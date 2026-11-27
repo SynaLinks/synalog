@@ -14,6 +14,12 @@
           "settings": {
             "reasoningEffort": "low"
           }
+        },
+        "inkling-2-mini:latest": {
+          "name": "inkling-2-mini:latest",
+          "settings": {
+            "reasoningEffort": "low"
+          }
         }
       }
     }
