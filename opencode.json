@@ -1,29 +1,5 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "providers": {
-    "ollama": {
-      "name": "Ollama (local)",
-      "npm": "@ai-sdk/openai-compatible",
-      "options": {
-        "baseURL": "http://127.0.0.1:11434/v1",
-        "apiKey": "ollama"
-      },
-      "models": {
-        "qwen3.8:27b-mlx": {
-          "name": "qwen3.8:27b-mlx",
-          "settings": {
-            "reasoningEffort": "low"
-          }
-        },
-        "inkling-2-mini:latest": {
-          "name": "inkling-2-mini:latest",
-          "settings": {
-            "reasoningEffort": "low"
-          }
-        }
-      }
-    }
-  },
   "model": "openrouter/moonshotai/kimi-k3",
   "compaction": {
     "auto": true,
@@ -81,13 +57,13 @@
     "coder": {
       "mode": "subagent",
       "description": "Implements one scoped change (edit files, run npm run build) and reports what it did",
-      "model": "openrouter/deepseek/deepseek-v4.1-flash-1017"
+      "model": "openrouter/thinkingmachines/inkling-2-mini"
     },
     "explore": {
-      "model": "openrouter/deepseek/deepseek-v4.1-flash-1017"
+      "model": "openrouter/thinkingmachines/inkling-2-mini"
     },
     "general": {
-      "model": "openrouter/deepseek/deepseek-v4.1-flash-1017"
+      "model": "openrouter/thinkingmachines/inkling-2-mini"
     }
   }
 }
