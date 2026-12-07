@@ -80,3 +80,18 @@ def test_program_rows(runner_for, engine, path, kind, rest):
     assert got == want, f"{predicate} on {engine}: got {got}, expected {want}"
     if (within := WITHIN.search(source)) is not None:
         assert elapsed <= float(within.group(1)), f"{predicate} on {engine}: {elapsed:.1f}s, past {within.group(1)}s"
+
+
+# What the compiler writes itself, never in a program.
+COMPILER_INTERNALS = {"Aggr", "Container", "MagicalEntangle", "ValueOfUnnested"}
+
+
+def test_every_builtin_runs_in_a_program():
+    """Every built-in a program can call is called by one of tests/programs,
+    which run on every engine: one that is not interchangeable fails there."""
+    import synalog
+
+    text = "\n".join(p.read_text() for p in PROGRAMS.rglob("*.l"))
+    named = [n for n in synalog.builtin_functions() if re.match(r"^[A-Z]", n)]
+    missing = [n for n in named if n not in COMPILER_INTERNALS and not re.search(rf"\b{n}\s*(\(|=)", text)]
+    assert not missing, f"built-ins no program runs: {missing}"

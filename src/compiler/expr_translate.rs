@@ -134,7 +134,6 @@ min,MIN
 mod,MOD
 nullif,NULLIF
 pow,POW
-rank,RANK
 regexp_contains,REGEXP_CONTAINS
 regexp_extract,REGEXP_EXTRACT
 regexp_replace,REGEXP_REPLACE
@@ -219,7 +218,6 @@ pub(crate) fn base_built_in_functions() -> HashMap<&'static str, &'static str> {
     let mut m = HashMap::new();
     m.insert("ToFloat64", "CAST(%s AS FLOAT64)");
     m.insert("ToInt64", "CAST(%s AS INT64)");
-    m.insert("ToUInt64", "CAST(%s AS UINT64)");
     m.insert("ToString", "CAST(%s AS STRING)");
     m.insert("1", "MIN(%s)");
     m.insert("Agg+", "SUM(%s)");
@@ -244,23 +242,19 @@ pub(crate) fn base_built_in_functions() -> HashMap<&'static str, &'static str> {
     // The values joined with `,`, as text; null when they all are (SQLite's
     // GROUP_CONCAT, which the other dialects follow).
     m.insert("StringAgg", "STRING_AGG(CAST({0} AS STRING), ',')");
-    m.insert("Median", "APPROX_QUANTILES(%s, 2)[OFFSET(1)]");
     m.insert("!", "NOT %s");
     m.insert("-", "- %s");
-    m.insert("DateAddDay", "DATE_ADD({0}, INTERVAL {1} DAY)");
-    m.insert("DateDiffDay", "DATE_DIFF({0}, {1}, DAY)");
     m.insert("Element", "(CASE WHEN {1} < 0 THEN NULL ELSE {0}[SAFE_OFFSET({1})] END)");
     m.insert("IsNull", "(%s IS NULL)");
     m.insert("Join", "ARRAY_TO_STRING(%s)");
     // A backslash escapes `%`, `_` and itself in a pattern on every engine;
     // without ESCAPE, only PostgreSQL and Spark would read it so.
     m.insert("Like", "({0} LIKE {1} ESCAPE '\\')");
+    m.insert("ILike", "(LOWER({0}) LIKE LOWER({1}) ESCAPE '\\')");
     m.insert("Range", "GENERATE_ARRAY(0, %s - 1)");
-    m.insert("RangeOf", "GENERATE_ARRAY(0, ARRAY_LENGTH(%s) - 1)");
     m.insert("Size", "ARRAY_LENGTH(%s)");
     m.insert("Sort", "ARRAY(SELECT x FROM UNNEST(%s) as x ORDER BY x)");
     m.insert("Split", "SPLIT({0}, {1})");
-    m.insert("TimestampAddDays", "TIMESTAMP_ADD({0}, INTERVAL {1} DAY)");
     m.insert("Unique", "ARRAY(SELECT DISTINCT x FROM UNNEST(%s) as x ORDER BY x)");
     m.insert("ValueOfUnnested", "%s");
     m.insert("MagicalEntangle", "{0}");
@@ -478,13 +472,26 @@ impl<'a> ExprTranslator<'a> {
         enum Task<'b> {
             Eval(&'b Json),
             Combine(CK, usize),
+            /// SQL already written.
+            Text(String),
         }
 
         let mut tasks: Vec<Task> = vec![Task::Eval(expression)];
         let mut results: Vec<String> = Vec::new();
+        // A window's partition or order item: a literal written as in a GROUP
+        // BY (`1 + 0`), as MySQL reads a bare number as a column's position.
+        fn window_key<'b>(this: &ExprTranslator, e: &'b Json) -> CompileResult<Task<'b>> {
+            match e.as_object().get("literal") {
+                Some(l) if l.as_object().contains_key("the_number") || l.as_object().contains_key("the_string") => {
+                    Ok(Task::Text(this.convert_to_sql_for_group_by(e)?))
+                }
+                _ => Ok(Task::Eval(e)),
+            }
+        }
 
         while let Some(task) = tasks.pop() {
             match task {
+                Task::Text(sql) => results.push(sql),
                 Task::Eval(expr) => {
                     if !expr.is_object() {
                         return Err(CompileError::new(
@@ -778,7 +785,7 @@ impl<'a> ExprTranslator<'a> {
                                             let elems = elements.as_array();
                                             tasks.push(Task::Combine(CK::JoinComma, elems.len()));
                                             for e in elems.iter().rev() {
-                                                tasks.push(Task::Eval(e));
+                                                tasks.push(window_key(self, e)?);
                                             }
                                         } else {
                                             results.push(String::new());
@@ -787,7 +794,7 @@ impl<'a> ExprTranslator<'a> {
                                     }
                                 }
                                 if !handled {
-                                    tasks.push(Task::Eval(expr2));
+                                    tasks.push(window_key(self, expr2)?);
                                 }
                             }
                             // arg1: partition_by (list expansion)
@@ -800,7 +807,7 @@ impl<'a> ExprTranslator<'a> {
                                             let elems = elements.as_array();
                                             tasks.push(Task::Combine(CK::JoinComma, elems.len()));
                                             for e in elems.iter().rev() {
-                                                tasks.push(Task::Eval(e));
+                                                tasks.push(window_key(self, e)?);
                                             }
                                         } else {
                                             results.push(String::new());
@@ -809,7 +816,7 @@ impl<'a> ExprTranslator<'a> {
                                     }
                                 }
                                 if !handled {
-                                    tasks.push(Task::Eval(expr1));
+                                    tasks.push(window_key(self, expr1)?);
                                 }
                             }
                             // arg0: aggregant
@@ -1604,8 +1611,7 @@ impl<'a> ExprTranslator<'a> {
     fn built_in_function_arity_range(f: &str) -> Option<(usize, usize)> {
         match f {
             "If" => Some((3, 3)),
-            "RegexpExtract" | "Like"
-            | "TimestampAddDays" | "Split" | "Element"
+            "RegexpExtract" | "Like" | "Split" | "Element"
             | "DateAddDay" | "DateDiffDay" | "Join" | "MagicalEntangle"
             | "ArrayConcat" => Some((2, 2)),
             _ => None, // Skip validation for functions with variable arity

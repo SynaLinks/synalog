@@ -11,6 +11,7 @@
 | `Split(s, sep)` | Split into an array at each `sep`, taken as text |
 | `Join(list, sep)` | Join array into a string |
 | `Like(s, pattern)` | SQL pattern match: `%` any text, `_` one character, a backslash escapes them (`"50\%"`) |
+| `ILike(s, pattern)` | `Like`, whatever the case |
 | `Format(fmt, ...)` | printf-style formatting |
 | `StartsWith(s, p)` / `EndsWith(s, p)` | Whether `s` starts / ends with `p` |
 | `Strpos(s, p)` | Position of `p` in `s` (**1-based**), 0 when absent |
@@ -32,12 +33,17 @@
 | `Element(a, i)` | Element access (**0-based** index); null below 0 or past the end |
 | `ArrayConcat(a, b)` | Concatenate arrays |
 | `Range(n)` | Array `[0, 1, ..., n-1]`, empty for 0 or less |
+| `Sort(a)` / `Unique(a)` | The elements in order / the distinct elements in order |
 
 `Size` of an empty list is 0, of a null list null. `Split("", ",")` is one empty part, `[""]`, and `Join` of an empty list is the empty text.
 
 ## Math functions
 
-`Abs`, `Floor`, `Ceil`, `Round`, `Sqrt`, `Exp`, `Log` (natural), `Sin`, `Cos`, `Pow(x, y)` (`x` to the power `y`, a double, as `x ^ y`).
+`Abs`, `Floor`, `Ceil` (or `Ceiling`), `Round`, `Sqrt`, `Exp`, `Log` and `Ln` (natural), `Log10`, `Sign`, `Mod(x, y)`, `Trunc`, `Sin`, `Cos`, `Tan`, `Asin`, `Acos`, `Atan`, `Atan2(y, x)`, `Sinh`, `Cosh`, `Tanh`, `Asinh`, `Acosh`, `Atanh`, `Pow(x, y)` (`x` to the power `y`, a double, as `x ^ y`).
+
+`DateAddDay(d, n)` is the date `n` days after the date `d`, as `YYYY-MM-DD`, and `DateDiffDay(a, b)` the days from `b` to `a` (see [Temporal data](temporal.md)).
+
+Every function here runs on every engine, with the same result.
 
 `Greatest(x, y, ...)` and `Least(x, y, ...)` are the greatest and least of their arguments, and null when one is null, as any arithmetic of a null is: `Greatest(x, Coalesce(y, 0))` skips a null `y`.
 
