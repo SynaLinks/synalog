@@ -2,7 +2,7 @@
 
 //! Directive check.
 //!
-//! `@OrderBy`, `@Limit`, `@Recursive` and `@Ground` are about a predicate of
+//! `@OrderBy`, `@Limit`, `@Recursive`, `@Ground` and `@Key` are about a predicate of
 //! the program. A directive naming a predicate that does not exist, or a column
 //! the predicate does not have, would be silently ignored or fail on the
 //! database; an `@OrderBy` item that is not a column would be raw SQL.
@@ -18,7 +18,7 @@ use super::assertions::{made_predicate, predicate_name, string_literal};
 use super::reserved::reserved_predicate_names;
 
 /// Directives about a predicate, checked here.
-const DIRECTIVES: &[&str] = &["@OrderBy", "@Limit", "@Recursive", "@Ground"];
+const DIRECTIVES: &[&str] = &["@OrderBy", "@Limit", "@Recursive", "@Ground", "@Key"];
 
 /// A directive that cannot apply.
 #[derive(Debug, Clone)]
@@ -189,6 +189,40 @@ pub fn check_directives(rules: &[&Json]) -> Vec<DirectiveError> {
                             errors.push(DirectiveError {
                                 message: format!(
                                     "@OrderBy({}): '{}' has no column '{}' (its columns: {})",
+                                    target,
+                                    target,
+                                    column,
+                                    columns.join(", ")
+                                ),
+                            });
+                        }
+                    }
+                }
+            }
+            "@Key" => {
+                if args.len() < 2 {
+                    errors.push(DirectiveError {
+                        message: format!("@Key({}): name the columns of the key, as strings", target),
+                    });
+                }
+                let mut seen = HashSet::new();
+                for arg in &args[1..] {
+                    let Some(column) = predicate_name(arg).or_else(|| string_literal(arg)) else {
+                        errors.push(DirectiveError {
+                            message: format!("@Key({}): each argument is a column name, as a string", target),
+                        });
+                        continue;
+                    };
+                    if !seen.insert(column.clone()) {
+                        errors.push(DirectiveError {
+                            message: format!("@Key({}): '{}' is named twice", target, column),
+                        });
+                    }
+                    if let Some(columns) = schema.get(&target) {
+                        if !columns.iter().any(|c| *c == column) {
+                            errors.push(DirectiveError {
+                                message: format!(
+                                    "@Key({}): '{}' has no column '{}' (its columns: {})",
                                     target,
                                     target,
                                     column,

@@ -15,7 +15,7 @@ FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(20, 0)))) AS x_5
 WHERE
-  (((x_5) % NULLIF(2, 0)) = 0) ORDER BY col0),
+  (((x_5) % NULLIF(2, 0)) = 0)),
 t_0_Top5 AS (SELECT
   x_5 AS col0
 FROM

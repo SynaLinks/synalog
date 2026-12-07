@@ -51,7 +51,7 @@ t_1_Person AS (SELECT
   Employees.url AS url
 FROM
   t_2_Employees AS Employees
-GROUP BY Employees.person_id, Employees.name, Employees.url ORDER BY person_id NULLS LAST),
+GROUP BY Employees.person_id, Employees.name, Employees.url),
 t_4_Clients AS (SELECT * FROM (
   
     SELECT
@@ -69,7 +69,7 @@ t_3_Client AS (SELECT
   Clients.client AS client
 FROM
   t_4_Clients AS Clients
-GROUP BY Clients.client_id, Clients.client ORDER BY client_id NULLS LAST),
+GROUP BY Clients.client_id, Clients.client),
 t_5_Orders AS (SELECT * FROM (
   
     SELECT

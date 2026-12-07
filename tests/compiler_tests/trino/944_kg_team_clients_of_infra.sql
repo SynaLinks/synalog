@@ -21,7 +21,7 @@ SELECT
   Teams.team AS team
 FROM
   t_0_Teams AS Teams
-GROUP BY 1, 2 ORDER BY team_id;
+GROUP BY 1, 2;
 
 -- Interacting with table synalog_home.synalog_home.Team
 
@@ -42,7 +42,7 @@ t_3_Client AS (SELECT
   Clients.client AS client
 FROM
   t_4_Clients AS Clients
-GROUP BY 1, 2 ORDER BY client_id),
+GROUP BY 1, 2),
 t_5_Engagements AS (SELECT * FROM (
   
     SELECT

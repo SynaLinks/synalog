@@ -16,7 +16,7 @@ drop type if exists synalogrecord519939597 cascade; create type synalogrecord519
 WITH t_0_Numbers_Numbers AS (SELECT
   x_3.unnested_pod AS x
 FROM
-  (select unnest([1, 2]::numeric[]) as unnested_pod) as x_3 ORDER BY x)
+  (select unnest([1, 2]) as unnested_pod) as x_3)
 SELECT
   Numbers_Numbers.x AS x
 FROM

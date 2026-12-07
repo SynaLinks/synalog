@@ -12,6 +12,7 @@ TopCustomers(customer_id:, total? += amount) distinct :- Orders(customer_id:, am
 |-----------|---------|
 | `@OrderBy(Pred, "col1", ...)` | Sort order. Append `"DESC"` for descending. |
 | `@Limit(Pred, n)` | Maximum number of rows. |
+| `@Key(Pred, "col1", ...)` | Columns no two rows share the values of. |
 | `@Recursive(Pred, n)` | Allow recursion with an iteration limit. See [Recursion](recursion.md). |
 | `@Ground(Pred)` | Force materialization before dependents (performance). |
 | `@Engine(name)` | Target SQL engine. See [Supported engines](../engines.md). |
@@ -26,6 +27,8 @@ TopCustomers(customer_id:, total? += amount) distinct :- Orders(customer_id:, am
 
 Each item is a column of the predicate, optionally followed by `ASC` or `DESC` and by `NULLS FIRST` or `NULLS LAST` (in any case): `"total DESC"`, `"name"`, `"score desc nulls last"`. Nulls come last in both directions unless `NULLS FIRST` says otherwise, text is ordered by code point (`"B"` before `"a"`, `"Z"` before `"a"`) and booleans false before true, on every engine. Rows equal on every item come in any order: end the list with a column that tells them apart (`"total DESC", "customer_id"`) for pages to be stable. Anything else, such as an expression (`"x * 2"`), is refused by both the verifier and the compiler, since the item is written into the SQL's `ORDER BY`. To order by a computed value, compute it in a column of the rule.
 
+The order is that of the predicate's own rows, as compiled or paged. A rule that reads the predicate reads its rows in no order, as SQL reads a subquery's, so its query is not sorted there; under an `@Limit`, the order chooses the rows kept, and they are sorted to choose them.
+
 !!! warning "`@OrderBy` is mandatory in practice"
     Put `@OrderBy` on **every concept and rule**. Without a stable sort order, pagination (`limit`/`offset` in [`compile()`](../python-api.md#compile)) returns rows in a non-deterministic order between calls.
 
@@ -38,6 +41,24 @@ Each item is a column of the predicate, optionally followed by `ASC` or `DESC` a
 The limit is a whole number of rows, 0 or more (0 gives no row). It is part of what the predicate holds: a rule that uses `TopCustomers` sees only its 10 rows, and so do its [assertions](../assertions.md).
 
 `@Limit` combines with the `limit` argument of `compile()`: the effective limit is `min(limit, @Limit)`.
+
+## `@Key`
+
+```synalog
+@Key(Payments, "psp_reference");
+@Key(OrderLines, "order_id", "line");
+Payments(psp_reference:, amount:) :- payments(psp_reference:, amount:);
+```
+
+A key is columns no two rows of the predicate share the values of, a NULL counting as equal to a NULL: a column that may be NULL is a key only if at most one row has it NULL. A predicate may have several keys, each one column or several together. Synalog does not check a key against the data, it trusts it: a key the data breaks makes a `distinct` rule built on it return duplicates.
+
+A `distinct` rule whose rows keep a key removes no duplicates (its SQL has no `GROUP BY`), so the database can give a page's first rows without reading them all. A rule keeps a key when it reads one keyed predicate, its other conditions only compare or compute (no join, no `in` over a list), and its head has every column of the key, unchanged, under any name:
+
+```synalog
+Payment(ref: psp_reference, amount:) distinct :- Payments(psp_reference:, amount:), amount > 0;
+```
+
+`Payment` then has the key `ref`, and a rule reading it keeps it the same way. [`synalog_verified::keys`](../verification.md) proves that such a rule's rows keep the key, and that rows with a key have no duplicates to remove.
 
 ## `@Recursive`
 

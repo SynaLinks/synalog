@@ -42,7 +42,7 @@ t_0_CategorySummary AS (SELECT
   SUM(CASE WHEN (Sales.amount >= 200) THEN 1 ELSE 0 END) AS high_value_count
 FROM
   t_1_Sales AS Sales
-GROUP BY 1 ORDER BY category)
+GROUP BY 1)
 SELECT
   CategorySummary.category AS category,
   CategorySummary.total AS total,

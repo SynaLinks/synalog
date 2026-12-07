@@ -1,7 +1,7 @@
 WITH t_0_P1 AS (SELECT
   (MOD(((x_2) * (17)), NULLIF(39, 0))) AS col0
 FROM
-  LATERAL (SELECT explode(FILTER(SEQUENCE(0, CAST(10 AS BIGINT)), x -> x < 10)) AS x_2) AS pushkin ORDER BY col0 NULLS LAST),
+  LATERAL (SELECT explode(FILTER(SEQUENCE(0, CAST(10 AS BIGINT)), x -> x < 10)) AS x_2) AS pushkin),
 t_0_P2 AS (SELECT
   x_5 AS col0
 FROM

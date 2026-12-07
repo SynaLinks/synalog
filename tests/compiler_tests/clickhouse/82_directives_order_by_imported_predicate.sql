@@ -13,7 +13,7 @@ WITH t_0_Numbers_Numbers AS (SELECT
   x_3 AS x
 FROM
   (SELECT 'singleton' as s) as unused_singleton
-  ARRAY JOIN [1, 2] AS x_3 ORDER BY x)
+  ARRAY JOIN [1, 2] AS x_3)
 SELECT
   Numbers_Numbers.x AS x
 FROM

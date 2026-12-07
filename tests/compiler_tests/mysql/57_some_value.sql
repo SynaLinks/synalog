@@ -28,15 +28,13 @@ WITH t_1_Readings AS (SELECT * FROM (
       70 AS value
   
 ) AS UNUSED_TABLE_NAME  ),
-t_0_SensorUnit AS (SELECT * FROM (
-SELECT
+t_0_SensorUnit AS (SELECT
   Readings.sensor AS sensor,
   MIN(Readings.unit) AS unit,
   SUM(Readings.value) AS total
 FROM
   t_1_Readings AS Readings
-GROUP BY 1
-) AS UNUSED_TABLE_NAME ORDER BY sensor IS NULL, sensor)
+GROUP BY 1)
 SELECT * FROM (
 SELECT
   SensorUnit.sensor AS sensor,

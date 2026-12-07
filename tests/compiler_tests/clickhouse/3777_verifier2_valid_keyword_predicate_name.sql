@@ -29,7 +29,7 @@ WITH t_3_N AS (SELECT * FROM (
 t_1_Order AS (SELECT
   t_2_N.n AS n
 FROM
-  t_3_N AS t_2_N ORDER BY n)
+  t_3_N AS t_2_N)
 SELECT
   t_0_Order.n AS n
 FROM

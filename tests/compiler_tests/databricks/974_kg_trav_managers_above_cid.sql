@@ -12,7 +12,7 @@ t_4_Person AS (SELECT
   Employees.url AS url
 FROM
   t_5_Employees AS Employees
-GROUP BY 1, 2, 3 ORDER BY person_id NULLS LAST),
+GROUP BY 1, 2, 3),
 t_7_Management AS (SELECT * FROM VALUES
   (1, 2),
   (1, 5),
@@ -71,7 +71,7 @@ t_4_Person AS (SELECT
   Employees.url AS url
 FROM
   t_5_Employees AS Employees
-GROUP BY 1, 2, 3 ORDER BY person_id NULLS LAST),
+GROUP BY 1, 2, 3),
 t_7_Management AS (SELECT * FROM VALUES
   (1, 2),
   (1, 5),
@@ -135,7 +135,7 @@ t_4_Person AS (SELECT
   Employees.url AS url
 FROM
   t_5_Employees AS Employees
-GROUP BY 1, 2, 3 ORDER BY person_id NULLS LAST),
+GROUP BY 1, 2, 3),
 t_7_Management AS (SELECT * FROM VALUES
   (1, 2),
   (1, 5),
@@ -199,7 +199,7 @@ t_4_Person AS (SELECT
   Employees.url AS url
 FROM
   t_5_Employees AS Employees
-GROUP BY 1, 2, 3 ORDER BY person_id NULLS LAST),
+GROUP BY 1, 2, 3),
 t_7_Management AS (SELECT * FROM VALUES
   (1, 2),
   (1, 5),
@@ -263,7 +263,7 @@ t_4_Person AS (SELECT
   Employees.url AS url
 FROM
   t_5_Employees AS Employees
-GROUP BY 1, 2, 3 ORDER BY person_id NULLS LAST),
+GROUP BY 1, 2, 3),
 t_7_Management AS (SELECT * FROM VALUES
   (1, 2),
   (1, 5),
@@ -327,7 +327,7 @@ t_4_Person AS (SELECT
   Employees.url AS url
 FROM
   t_5_Employees AS Employees
-GROUP BY 1, 2, 3 ORDER BY person_id NULLS LAST),
+GROUP BY 1, 2, 3),
 t_7_Management AS (SELECT * FROM VALUES
   (1, 2),
   (1, 5),
@@ -439,7 +439,7 @@ t_4_Person AS (SELECT
   Employees.url AS url
 FROM
   t_5_Employees AS Employees
-GROUP BY 1, 2, 3 ORDER BY person_id NULLS LAST),
+GROUP BY 1, 2, 3),
 t_7_Management AS (SELECT * FROM VALUES
   (1, 2),
   (1, 5),
@@ -510,7 +510,7 @@ t_4_Person AS (SELECT
   Employees.url AS url
 FROM
   t_5_Employees AS Employees
-GROUP BY 1, 2, 3 ORDER BY person_id NULLS LAST),
+GROUP BY 1, 2, 3),
 t_7_Management AS (SELECT * FROM VALUES
   (1, 2),
   (1, 5),
@@ -581,7 +581,7 @@ t_4_Person AS (SELECT
   Employees.url AS url
 FROM
   t_5_Employees AS Employees
-GROUP BY 1, 2, 3 ORDER BY person_id NULLS LAST),
+GROUP BY 1, 2, 3),
 t_7_Management AS (SELECT * FROM VALUES
   (1, 2),
   (1, 5),
@@ -652,7 +652,7 @@ t_4_Person AS (SELECT
   Employees.url AS url
 FROM
   t_5_Employees AS Employees
-GROUP BY 1, 2, 3 ORDER BY person_id NULLS LAST),
+GROUP BY 1, 2, 3),
 t_7_Management AS (SELECT * FROM VALUES
   (1, 2),
   (1, 5),
@@ -723,7 +723,7 @@ t_4_Person AS (SELECT
   Employees.url AS url
 FROM
   t_5_Employees AS Employees
-GROUP BY 1, 2, 3 ORDER BY person_id NULLS LAST),
+GROUP BY 1, 2, 3),
 t_7_Management AS (SELECT * FROM VALUES
   (1, 2),
   (1, 5),
@@ -794,7 +794,7 @@ t_4_Person AS (SELECT
   Employees.url AS url
 FROM
   t_5_Employees AS Employees
-GROUP BY 1, 2, 3 ORDER BY person_id NULLS LAST),
+GROUP BY 1, 2, 3),
 t_7_Management AS (SELECT * FROM VALUES
   (1, 2),
   (1, 5),

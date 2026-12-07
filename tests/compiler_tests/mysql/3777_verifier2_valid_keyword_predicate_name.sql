@@ -25,12 +25,10 @@ WITH t_3_N AS (SELECT * FROM (
       'z' AS s
   
 ) AS UNUSED_TABLE_NAME  ),
-t_1_Order AS (SELECT * FROM (
-SELECT
+t_1_Order AS (SELECT
   t_2_N.n AS n
 FROM
-  t_3_N AS t_2_N
-) AS UNUSED_TABLE_NAME ORDER BY n IS NULL, n)
+  t_3_N AS t_2_N)
 SELECT
   t_0_Order.n AS n
 FROM

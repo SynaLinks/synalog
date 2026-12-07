@@ -1,7 +1,7 @@
 WITH t_0_P1 AS (SELECT
   (MOD(((x_2) * (17)), NULLIF(39, 0))) AS col0
 FROM
-  UNNEST(GENERATE_ARRAY(0, 10 - 1)) as x_2 ORDER BY col0 NULLS LAST),
+  UNNEST(GENERATE_ARRAY(0, 10 - 1)) as x_2),
 t_0_P2 AS (SELECT
   x_5 AS col0
 FROM

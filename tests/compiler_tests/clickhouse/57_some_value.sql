@@ -35,7 +35,7 @@ t_0_SensorUnit AS (SELECT
   SUM(Readings.value) AS total
 FROM
   t_1_Readings AS Readings
-GROUP BY 1 ORDER BY sensor)
+GROUP BY 1)
 SELECT
   SensorUnit.sensor AS sensor,
   SensorUnit.unit AS unit,

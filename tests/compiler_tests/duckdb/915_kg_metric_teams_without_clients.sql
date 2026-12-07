@@ -26,7 +26,7 @@ t_1_Team AS (SELECT
   Teams.team AS team
 FROM
   t_2_Teams AS Teams
-GROUP BY Teams.team_id, Teams.team ORDER BY team_id),
+GROUP BY Teams.team_id, Teams.team),
 t_8_Clients AS (SELECT * FROM (
   
     SELECT
@@ -44,7 +44,7 @@ t_7_Client AS (SELECT
   Clients.client AS client
 FROM
   t_8_Clients AS Clients
-GROUP BY Clients.client_id, Clients.client ORDER BY client_id),
+GROUP BY Clients.client_id, Clients.client),
 t_9_Engagements AS (SELECT * FROM (
   
     SELECT

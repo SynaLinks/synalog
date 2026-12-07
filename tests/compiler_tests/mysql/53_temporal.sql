@@ -25,14 +25,12 @@ WITH t_1_Orders AS (SELECT * FROM (
       '2024-02-05 09:15:00' AS created_at
   
 ) AS UNUSED_TABLE_NAME  ),
-t_0_MonthlyCount AS (SELECT * FROM (
-SELECT
+t_0_MonthlyCount AS (SELECT
   SUBSTR(CAST(Orders.created_at AS CHAR), 1, 7) AS month,
   SUM(1) AS count
 FROM
   t_1_Orders AS Orders
-GROUP BY 1
-) AS UNUSED_TABLE_NAME ORDER BY month IS NULL, month)
+GROUP BY 1)
 SELECT * FROM (
 SELECT
   MonthlyCount.month AS month,
