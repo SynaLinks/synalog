@@ -115,14 +115,34 @@ tests/
   e2e/                    # End-to-end tests against live engines
 ```
 
+## Versioning
+
+A release number says what an upgrade can break. Synalog's surface is the language, the Python API, the CLI, and the rows the compiled SQL gives:
+
+| Release | What it may change |
+|---------|--------------------|
+| **Major** (`3.0.0`) | A program that compiled is refused, or its rows change; a function, argument or command is removed or renamed. |
+| **Minor** (`2.10.0`) | Additions: a directive, a function, an engine, an option. Every program that compiled still compiles, to the same rows. |
+| **Patch** (`2.9.1`) | Fixes that change no program's rows except to correct them: a crash, a refusal that should not be, SQL an engine rejects, a wrong row. |
+
+The SQL's text is not part of the surface, only its rows: a faster query giving the same rows is a minor or patch change. Rows come in the order `@OrderBy` gives, nowhere else, so the order of rows SQL leaves unordered is not part of it either.
+
+A change is described where it is made: each pull request adds its lines to [`CHANGELOG.md`](../CHANGELOG.md), under `## Unreleased`, in the heading that fits: `### Breaking`, `### Added`, `### Changed`, `### Fixed`. The headings it has set the release's number: `Breaking`, a major; `Added`, a minor; otherwise a patch.
+
+The version is written once, in `Cargo.toml`'s `[workspace.package]`: both crates inherit it, and maturin gives it to the Python package.
+
 ## Releasing
 
-Publishing to PyPI is automated by `.github/workflows/release.yml`, which triggers on a version tag:
+1. In `CHANGELOG.md`, rename `## Unreleased` to the release (`## 2.10.0 - 2026-12-14`) and start a new empty `## Unreleased` above it.
+2. Set the version in `Cargo.toml`'s `[workspace.package]`, then run `cargo check` so `Cargo.lock` follows.
+3. Merge that, then tag the merge commit and push the tag:
 
 ```bash
-git tag v0.1.0
-git push --tags
+git tag v2.10.0
+git push origin v2.10.0
 ```
+
+Publishing is automated by `.github/workflows/release.yml`, which triggers on the tag. It first checks that the tag is the version in `Cargo.toml` and that `CHANGELOG.md` has its section, and stops otherwise; once the wheels are on PyPI, it creates the GitHub release with that section as its notes.
 
 The workflow builds abi3 wheels (`cp310-abi3-*`, one wheel per platform/arch covers every Python ≥ 3.10) plus free-threaded (`python3.14t`) wheels for Linux (glibc and musl), Windows and macOS, builds the sdist, attests build provenance, and uploads everything with `maturin upload --skip-existing`. The regular `CI.yml` workflow builds the same wheels on every push to validate them, but never publishes.
 
