@@ -11,6 +11,10 @@ carries it.
 
 ## Unreleased
 
+### Fixed
+
+- Databricks compiles `x = value` in a rule's body (`n = Count{...}`, `next = bin + 1`), which it refused as a table named `=`: its library lacked the `=` rule every other engine has.
+
 ### Added
 
 - `@Key(Pred, "col", ...)` declares columns no two rows of a predicate share the values of, a NULL equal to a NULL. Synalog trusts it, it does not check the data. A `distinct` rule that reads one keyed predicate, only filters or computes from its rows, and keeps every column of a key compiles without its `GROUP BY`, and its predicate inherits the key. On a 138k-row table, a 100-row page of such a rule drops from 18.5 ms to 1.4 ms (DuckDB).
