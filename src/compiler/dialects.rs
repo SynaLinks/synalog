@@ -761,6 +761,13 @@ impl Dialect for SqLiteDialect {
 
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
+        // SQLite has no variance: from the sums of the values and of their
+        // squares, never below 0 (a rounding), null below two values for a
+        // sample's, as the other engines.
+        m.insert("VarPop", "MAX(AVG(CAST({0} AS REAL) * {0}) - AVG({0}) * AVG({0}), 0)");
+        m.insert("VarSamp", "(MAX(SUM(CAST({0} AS REAL) * {0}) - SUM(CAST({0} AS REAL)) * SUM({0}) / COUNT({0}), 0) / NULLIF(COUNT({0}) - 1, 0))");
+        m.insert("StddevPop", "SQRT(MAX(AVG(CAST({0} AS REAL) * {0}) - AVG({0}) * AVG({0}), 0))");
+        m.insert("StddevSamp", "SQRT((MAX(SUM(CAST({0} AS REAL) * {0}) - SUM(CAST({0} AS REAL)) * SUM({0}) / COUNT({0}), 0) / NULLIF(COUNT({0}) - 1, 0)))");
         m.insert("Strpos", "INSTR({0}, {1})");
         m.insert("Lpad", "(CASE WHEN LENGTH({0}) >= {1} THEN SUBSTR({0}, 1, {1}) ELSE SUBSTR(REPLACE(HEX(ZEROBLOB({1})), '00', {2}), 1, {1} - LENGTH({0})) || {0} END)");
         m.insert("Rpad", "(CASE WHEN LENGTH({0}) >= {1} THEN SUBSTR({0}, 1, {1}) ELSE {0} || SUBSTR(REPLACE(HEX(ZEROBLOB({1})), '00', {2}), 1, {1} - LENGTH({0})) END)");
@@ -1127,6 +1134,11 @@ impl Dialect for TrinoDialect {
 
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
+        // Hyperbolic functions the engine lacks, from EXP and LN; tanh and
+        // asinh from |x|, so that a large one neither overflows nor cancels.
+        m.insert("Asinh", "(SIGN({0}) * LN(ABS({0}) + SQRT(({0}) * ({0}) + 1)))");
+        m.insert("Acosh", "LN(({0}) + SQRT(({0}) * ({0}) - 1))");
+        m.insert("Atanh", "(LN((1 + ({0})) / (1 - ({0}))) / 2)");
         // ARRAY_JOIN skips nulls: the repetition of a null is null.
         m.insert("Repeat", "(CASE WHEN {0} IS NULL OR {1} IS NULL THEN NULL ELSE ARRAY_JOIN(REPEAT({0}, {1}), '') END)");
         // SUBSTR and REVERSE of an untyped null are ambiguous here.
@@ -1260,6 +1272,12 @@ impl Dialect for PrestoDialect {
 
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
+        // Hyperbolic functions the engine lacks, from EXP and LN; tanh and
+        // asinh from |x|, so that a large one neither overflows nor cancels.
+        m.insert("Sinh", "((EXP({0}) - EXP(-({0}))) / 2)");
+        m.insert("Asinh", "(SIGN({0}) * LN(ABS({0}) + SQRT(({0}) * ({0}) + 1)))");
+        m.insert("Acosh", "LN(({0}) + SQRT(({0}) * ({0}) - 1))");
+        m.insert("Atanh", "(LN((1 + ({0})) / (1 - ({0}))) / 2)");
         // ARRAY_JOIN skips nulls: the repetition of a null is null.
         m.insert("Repeat", "(CASE WHEN {0} IS NULL OR {1} IS NULL THEN NULL ELSE ARRAY_JOIN(REPEAT({0}, {1}), '') END)");
         // SUBSTR and REVERSE of an untyped null are ambiguous here.
@@ -1435,8 +1453,6 @@ impl Dialect for DatabricksDialect {
         // CONCAT concatenates arrays on Spark/Databricks; ARRAY_JOIN instead
         // stringifies an array with a delimiter (a different function).
         m.insert("ArrayConcat", "CONCAT({0}, {1})");
-        m.insert("JsonExtract", "GET_JSON_OBJECT({0}, {1})");
-        m.insert("JsonExtractScalar", "GET_JSON_OBJECT({0}, {1})");
         // Range/Size: the BigQuery defaults (GENERATE_ARRAY/ARRAY_LENGTH) do
         // not exist on Spark SQL; `Length` (string length) inherits the default
         // LENGTH — the previous ARRAY_SIZE override broke it for strings.
@@ -1456,10 +1472,7 @@ impl Dialect for DatabricksDialect {
         // ELEMENT_AT takes an INT index here, not a BIGINT (`ToInt64(...)`).
         m.insert("Element", "(CASE WHEN {1} < 0 THEN NULL ELSE ELEMENT_AT({0}, CAST({1} AS INT) + 1) END)");
         m.insert("Format", "FORMAT_STRING(%s)");
-        m.insert("DateDiff", "DATEDIFF({0}, {1}, {2})");
         m.insert("IsNull", "({0} IS NULL)");
-        m.insert("LogicalOr", "BOOL_OR(%s)");
-        m.insert("LogicalAnd", "BOOL_AND(%s)");
         // `++=` array concat aggregation: BigQuery's ARRAY_CONCAT_AGG default is
         // absent on Spark SQL.
         m.insert("Agg++", "FLATTEN(COLLECT_LIST(%s))");
@@ -1591,9 +1604,6 @@ impl Dialect for DuckDbDialect {
         m.insert("ToFloat64", "CAST(%s AS DOUBLE)");
         m.insert("DateAddDay", "DATE({0}, {1} || ' days')");
         m.insert("DateDiffDay", "CAST(JULIANDAY({0}) - JULIANDAY({1}) AS INT64)");
-        m.insert("CurrentTimestamp", "GET_CURRENT_TIMESTAMP()");
-        m.insert("TimeAdd", "{0} + to_microseconds(cast(1000000 * {1} as int64))");
-        m.insert("Rand", "RANDOM(%s)");
         m.insert("Log", "LN(%s)");
         m.insert("Set", "ARRAY_AGG(DISTINCT {0} ORDER BY {0})");
         m
@@ -1779,6 +1789,16 @@ impl Dialect for ClickHouseDialect {
 
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
+        // A sample's variance of one value is NaN here, null elsewhere.
+        m.insert("VarSamp", "(CASE WHEN COUNT({0}) > 1 THEN varSamp({0}) END)");
+        m.insert("StddevSamp", "(CASE WHEN COUNT({0}) > 1 THEN stddevSamp({0}) END)");
+        // Hyperbolic functions the engine lacks, from EXP and LN; tanh and
+        // asinh from |x|, so that a large one neither overflows nor cancels.
+        m.insert("Sinh", "((EXP({0}) - EXP(-({0}))) / 2)");
+        m.insert("Cosh", "((EXP({0}) + EXP(-({0}))) / 2)");
+        m.insert("Asinh", "(SIGN({0}) * LN(ABS({0}) + SQRT(({0}) * ({0}) + 1)))");
+        m.insert("Acosh", "LN(({0}) + SQRT(({0}) * ({0}) - 1))");
+        m.insert("Atanh", "(LN((1 + ({0})) / (1 - ({0}))) / 2)");
         // Typed even of a null: a column of type Nothing holds in no table.
         m.insert("ToString", "CAST(%s AS Nullable(String))");
         m.insert("ToFloat64", "CAST(%s AS Nullable(Float64))");
@@ -2031,6 +2051,14 @@ impl Dialect for MySqlDialect {
 
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
+        // Hyperbolic functions the engine lacks, from EXP and LN; tanh and
+        // asinh from |x|, so that a large one neither overflows nor cancels.
+        m.insert("Sinh", "((EXP({0}) - EXP(-({0}))) / 2)");
+        m.insert("Cosh", "((EXP({0}) + EXP(-({0}))) / 2)");
+        m.insert("Tanh", "(SIGN({0}) * (1 - EXP(-2 * ABS({0}))) / (1 + EXP(-2 * ABS({0}))))");
+        m.insert("Asinh", "(SIGN({0}) * LN(ABS({0}) + SQRT(({0}) * ({0}) + 1)))");
+        m.insert("Acosh", "LN(({0}) + SQRT(({0}) * ({0}) - 1))");
+        m.insert("Atanh", "(LN((1 + ({0})) / (1 - ({0}))) / 2)");
         m.insert("ToString", "CAST(%s AS CHAR)");
         m.insert("ToFloat64", "CAST(%s AS DOUBLE)");
         // Half away from zero, as elsewhere.
@@ -2058,7 +2086,6 @@ impl Dialect for MySqlDialect {
         // Lists of no element concatenated are an empty one; no list, null.
         m.insert("Agg++", "(CASE WHEN COUNT({0}) > 0 THEN CAST(CONCAT('[', COALESCE(GROUP_CONCAT(NULLIF(SUBSTR(CAST({0} AS CHAR), 2, CHAR_LENGTH(CAST({0} AS CHAR)) - 2), '') SEPARATOR ','), ''), ']') AS JSON) END)");
         m.insert("ArrayConcat", "JSON_MERGE_PRESERVE({0}, {1})");
-        m.insert("Concat", "JSON_MERGE_PRESERVE({0}, {1})");
         m.insert("Range", "(SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST({0}, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= {0})");
         m.insert("Join", "(CASE WHEN {0} IS NULL OR {1} IS NULL THEN NULL ELSE COALESCE((SELECT GROUP_CONCAT(synalog_j.v ORDER BY synalog_j.i SEPARATOR {1}) FROM (SELECT {0} AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (i FOR ORDINALITY, v TEXT COLLATE utf8mb4_0900_bin PATH '$')) AS synalog_j), '') END)");
         // The text quoted as JSON, each separator the end of an element.

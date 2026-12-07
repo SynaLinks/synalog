@@ -483,10 +483,9 @@ fn is_builtin(name: &str) -> bool {
         // Common functions
         "Range", "If", "Cast", "ToString", "ToInt", "ToFloat",
         "Abs", "Floor", "Ceil", "Round", "Sqrt", "Log", "Exp", "Pow",
-        "Length", "Substr", "Concat", "Upper", "Lower", "Trim",
-        "Split", "Join", "Replace", "RegexpMatch", "RegexpExtract",
-        "Date", "Timestamp", "DateDiff", "DateAdd",
-        "JsonParse", "JsonExtract", "JsonArray",
+        "Length", "Substr", "Upper", "Lower", "Trim",
+        "Split", "Join", "Replace", "RegexpExtract",
+        "Date", "JsonParse", "JsonArray",
     ];
     BUILTINS.contains(&name)
 }

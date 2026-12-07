@@ -405,7 +405,6 @@ fn test_duckdb_built_in_functions() {
     let d = get("duckdb").unwrap();
     let f = d.built_in_functions();
     assert!(f.contains_key("Log"), "duckdb should have Log");
-    assert!(f.contains_key("Rand"), "duckdb should have Rand");
     assert!(f.contains_key("Set"), "duckdb should have Set");
 }
 
