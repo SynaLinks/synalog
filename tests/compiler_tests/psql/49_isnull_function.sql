@@ -25,7 +25,7 @@ t_0_Flags AS (SELECT
   Data.id AS id,
   (Data.value IS NULL) AS missing
 FROM
-  t_1_Data AS Data ORDER BY id)
+  t_1_Data AS Data)
 SELECT
   Flags.id AS id,
   Flags.missing AS missing

@@ -65,7 +65,7 @@ t_3_Person AS (SELECT
   Employees.url AS url
 FROM
   t_4_Employees AS Employees
-GROUP BY Employees.person_id, Employees.name, Employees.url ORDER BY person_id),
+GROUP BY Employees.person_id, Employees.name, Employees.url),
 t_6_Management AS (SELECT * FROM (
   
     SELECT

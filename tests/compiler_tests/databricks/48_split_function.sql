@@ -7,7 +7,7 @@ t_0_Parsed AS (SELECT
   ARRAY_SIZE(SPLIT(t_1_Rows.line, REGEXP_REPLACE(",", '([^a-zA-Z0-9])', '\\\\$1'))) AS n,
   (CASE WHEN 0 < 0 THEN NULL ELSE ELEMENT_AT(SPLIT(t_1_Rows.line, REGEXP_REPLACE(",", '([^a-zA-Z0-9])', '\\\\$1')), CAST(0 AS INT) + 1) END) AS first
 FROM
-  t_2_Rows AS t_1_Rows ORDER BY line NULLS LAST)
+  t_2_Rows AS t_1_Rows)
 SELECT
   Parsed.line AS line,
   Parsed.n AS n,

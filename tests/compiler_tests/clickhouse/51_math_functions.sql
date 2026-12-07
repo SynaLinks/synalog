@@ -31,7 +31,7 @@ t_0_Computed AS (SELECT
   COS(CAST(Numbers.x AS Nullable(Float64))) AS c,
   POW(Numbers.x, 2) AS p
 FROM
-  t_1_Numbers AS Numbers ORDER BY x)
+  t_1_Numbers AS Numbers)
 SELECT
   Computed.x AS x,
   Computed.e AS e,

@@ -36,7 +36,7 @@ t_0_Computed AS (SELECT
   ABS(- ((1) * (Numbers.x))) AS abs_neg,
   ((Numbers.x) * (2)) AS doubled
 FROM
-  t_1_Numbers AS Numbers ORDER BY x)
+  t_1_Numbers AS Numbers)
 SELECT
   Computed.x AS x,
   Computed.sqrt_x AS sqrt_x,

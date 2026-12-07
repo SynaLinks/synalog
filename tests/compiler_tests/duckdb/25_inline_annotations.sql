@@ -7,7 +7,7 @@ create sequence if not exists synalog_home.eternal_logical_sequence;
 WITH t_0_P1 AS (SELECT
   ((((x_2.unnested_pod) * (17))) % NULLIF(39, 0)) AS col0
 FROM
-  (select unnest(Range(10)) as unnested_pod) as x_2 ORDER BY col0),
+  (select unnest(Range(10)) as unnested_pod) as x_2),
 t_0_P2 AS (SELECT
   x_5.unnested_pod AS col0
 FROM

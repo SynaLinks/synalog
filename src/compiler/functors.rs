@@ -989,9 +989,10 @@ impl Functors {
                 }
             } else if head_pred.starts_with('@')
                 && head_pred != "@Make"
-                // The ordering and limit are the result's, not each step's.
+                // The ordering, limit and keys are the result's, not each step's.
                 && head_pred != "@OrderBy"
                 && head_pred != "@Limit"
+                && head_pred != "@Key"
             {
                 walk_replace_predicate(r, predicate, &new_predicate_head_name);
                 for c in cover {
@@ -1094,10 +1095,11 @@ impl Functors {
                 }
             } else if head_pred.starts_with('@')
                 && head_pred != "@Make"
-                // The ordering and limit are the result's: on each step a
+                // The ordering, limit and keys are the result's: on each step a
                 // limit would cut what the next step starts from.
                 && head_pred != "@OrderBy"
                 && head_pred != "@Limit"
+                && head_pred != "@Key"
             {
                 for c in cover {
                     walk_replace_predicate(r, c, &format!("{}_ROne", c));

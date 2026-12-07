@@ -13,7 +13,7 @@ WITH t_0_P1 AS (SELECT
   ((((x_2) * (17))) % NULLIF(39, 0)) AS col0
 FROM
   (SELECT 'singleton' as s) as unused_singleton
-  ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(10, 0)))) AS x_2 ORDER BY col0),
+  ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(10, 0)))) AS x_2),
 t_0_P2 AS (SELECT
   x_5 AS col0
 FROM

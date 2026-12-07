@@ -79,7 +79,7 @@ t_4_Person AS (SELECT
   Employees.url AS url
 FROM
   t_5_Employees AS Employees
-GROUP BY Employees.person_id, Employees.name, Employees.url ORDER BY person_id),
+GROUP BY Employees.person_id, Employees.name, Employees.url),
 t_0_AssignmentPerson AS (SELECT
   Assignment.assignment_id AS assignment_id,
   Person.person_id AS person_id
@@ -111,7 +111,7 @@ t_11_Team AS (SELECT
   Teams.team AS team
 FROM
   t_12_Teams AS Teams
-GROUP BY Teams.team_id, Teams.team ORDER BY team_id),
+GROUP BY Teams.team_id, Teams.team),
 t_6_AssignmentTeam AS (SELECT
   t_7_Assignment.assignment_id AS assignment_id,
   t_8_Team.team_id AS team_id

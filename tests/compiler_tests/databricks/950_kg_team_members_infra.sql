@@ -8,7 +8,7 @@ t_1_Team AS (SELECT
   Teams.team AS team
 FROM
   t_2_Teams AS Teams
-GROUP BY 1, 2 ORDER BY team_id NULLS LAST),
+GROUP BY 1, 2),
 t_8_Employees AS (SELECT * FROM VALUES
   (1, "ann", "eng", 10, "active", "https://x/ann"),
   (2, "bob", "eng", 10, "active", "https://x/bob"),
@@ -22,7 +22,7 @@ t_6_Person AS (SELECT
   t_7_Employees.url AS url
 FROM
   t_8_Employees AS t_7_Employees
-GROUP BY 1, 2, 3 ORDER BY person_id NULLS LAST),
+GROUP BY 1, 2, 3),
 t_3_MemberOf AS (SELECT
   t_4_Person.person_id AS person_id,
   t_5_Team.team_id AS team_id

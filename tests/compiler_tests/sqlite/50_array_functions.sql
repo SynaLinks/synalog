@@ -17,7 +17,7 @@ t_0_Concatenated AS (SELECT
   JSON_ARRAY_LENGTH(ARRAY_CONCAT(Lists.a, Lists.b)) AS total_size,
   (CASE WHEN 0 < 0 THEN NULL ELSE JSON_EXTRACT(ARRAY_CONCAT(Lists.a, Lists.b), '$[' || 0 || ']') END) AS head
 FROM
-  t_1_Lists AS Lists ORDER BY id NULLS LAST)
+  t_1_Lists AS Lists)
 SELECT
   Concatenated.id AS id,
   Concatenated.total_size AS total_size,

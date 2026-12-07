@@ -41,7 +41,7 @@ t_0_Filtered AS (SELECT
 FROM
   t_1_Data AS Data
 WHERE
-  (Data.a >= Data.b) ORDER BY a)
+  (Data.a >= Data.b))
 SELECT
   Filtered.a AS a,
   Filtered.b AS b

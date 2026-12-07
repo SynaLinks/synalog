@@ -22,12 +22,10 @@ WITH t_1_Record AS (SELECT * FROM (
       6 AS c
   
 ) AS UNUSED_TABLE_NAME  ),
-t_0_CopyAll AS (SELECT * FROM (
-SELECT
+t_0_CopyAll AS (SELECT
   Record.*
 FROM
-  t_1_Record AS Record
-) AS UNUSED_TABLE_NAME ORDER BY a IS NULL, a)
+  t_1_Record AS Record)
 SELECT * FROM (
 SELECT
   CopyAll.a AS a,

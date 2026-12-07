@@ -3,7 +3,7 @@ WITH t_0_Sorted AS (SELECT
 FROM
   UNNEST(GENERATE_ARRAY(0, 20 - 1)) as x_5
 WHERE
-  ((MOD(x_5, NULLIF(2, 0))) = 0) ORDER BY col0 NULLS LAST),
+  ((MOD(x_5, NULLIF(2, 0))) = 0)),
 t_0_Top5 AS (SELECT
   x_5 AS col0
 FROM

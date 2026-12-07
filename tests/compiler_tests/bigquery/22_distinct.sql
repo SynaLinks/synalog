@@ -29,7 +29,7 @@ t_0_UniqueCategories AS (SELECT
   Data.category AS category
 FROM
   t_1_Data AS Data
-GROUP BY category ORDER BY category)
+GROUP BY category)
 SELECT
   UniqueCategories.category AS category
 FROM

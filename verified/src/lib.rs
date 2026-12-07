@@ -21,6 +21,8 @@
 //!   * [`plan::schedule`]: the order a compiled program's tables run in;
 //!   * [`contradiction::contradictory`]: comparisons that can never all hold;
 //!   * [`page::page`]: the rows a page of a predicate keeps;
+//!   * [`keys`]: a `distinct` rule that keeps a key has no duplicates to
+//!     remove;
 //!   * [`quote`]: text quoted into SQL, read back exactly as it was;
 //!   * [`cast::accepts`]: a `Cast` type name that cannot escape `CAST(...)`;
 //!   * [`home::writes_in_home`]: the statements a plan returns write in
@@ -50,6 +52,7 @@ use vstd::prelude::*;
 pub mod arity;
 pub mod cast;
 pub mod home;
+pub mod keys;
 pub mod contradiction;
 pub mod convergence;
 pub mod membership;

@@ -36,7 +36,7 @@ t_0_TeamLeaders AS (SELECT
   ArgMin(Score.player, Score.points, 1) AS bottom1
 FROM
   t_4_Score AS Score
-GROUP BY Score.team ORDER BY team)
+GROUP BY Score.team)
 SELECT
   TeamLeaders.team AS team,
   TeamLeaders.top2 AS top2,
