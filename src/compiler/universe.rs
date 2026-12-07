@@ -979,6 +979,25 @@ impl SynalogProgram {
         allocator
     }
 
+    /// The predicate's keys: those it declares (`@Key`), and those its one
+    /// rule keeps from the predicate it reads (`keys::kept_keys`).
+    /// `visiting` stops a recursion, whose keys are never inferred.
+    pub fn keys_of(&self, name: &str, visiting: &mut HashSet<String>) -> Vec<Vec<String>> {
+        let mut keys = self.annotations.keys(name);
+        if visiting.insert(name.to_string()) {
+            if let [rule] = self.get_predicate_rules(name).as_slice() {
+                keys.extend(self.kept_keys(rule, visiting));
+            }
+            visiting.remove(name);
+        }
+        keys
+    }
+
+    /// The keys of a rule's head, kept from the predicate its body reads.
+    fn kept_keys(&self, rule: &Json, visiting: &mut HashSet<String>) -> Vec<Vec<String>> {
+        crate::compiler::keys::kept_keys(rule, &mut |name| self.keys_of(name, visiting))
+    }
+
     /// Yield rules for a given predicate.
     pub fn get_predicate_rules(&self, predicate_name: &str) -> Vec<Json> {
         self.rules
@@ -1029,6 +1048,7 @@ impl SynalogProgram {
         &self,
         name: &str,
         allocator_is_none: bool,
+        keeps_order: bool,
     ) -> CompileResult<String> {
         let rules = self.get_predicate_rules(name);
 
@@ -1055,8 +1075,8 @@ impl SynalogProgram {
                 "Single rule is nil for predicate '{}'",
                 name
             );
-            let order_by = self.annotations.order_by_clause(name);
             let limit = self.annotations.limit_clause(name);
+            let order_by = self.kept_order_by(name, &limit, keeps_order);
             // An ORDER BY of expressions (`k IS NULL, k`) reads the output's
             // columns where it follows the rule's own query.
             let wrap = !order_by.is_empty()
@@ -1112,7 +1132,7 @@ impl SynalogProgram {
                         "SELECT * FROM VALUES\n  {}\nAS UNUSED_TABLE_NAME({}){}{}",
                         values.join(",\n  "),
                         cols.join(", "),
-                        self.annotations.order_by_clause(name),
+                        self.kept_order_by(name, &self.annotations.limit_clause(name), keeps_order),
                         self.annotations.limit_clause(name),
                     ));
                 }
@@ -1136,8 +1156,8 @@ impl SynalogProgram {
             })
             .collect();
 
-        let order_by = self.annotations.order_by_clause(name);
         let limit = self.annotations.limit_clause(name);
+        let order_by = self.kept_order_by(name, &limit, keeps_order);
 
         Ok(format!(
             "SELECT * FROM (\n{}\n) AS UNUSED_TABLE_NAME {} {}",
@@ -1147,10 +1167,30 @@ impl SynalogProgram {
         ))
     }
 
+    /// The predicate's `@OrderBy` where its query keeps it: under its
+    /// `@Limit`, whose rows it chooses, or on the final query (`keeps_order`).
+    /// A query read by another keeps no order (SQL gives a subquery's rows in
+    /// none), so sorting it there is work thrown away, which also stops an
+    /// engine from taking the first rows of the query around it without
+    /// reading them all.
+    fn kept_order_by(&self, name: &str, limit: &str, keeps_order: bool) -> String {
+        if limit.is_empty() && !keeps_order { String::new() } else { self.annotations.order_by_clause(name) }
+    }
+
+    /// The final query in its predicate's `@OrderBy` order, for a page that
+    /// takes every row.
+    fn ordered_query(&self, name: &str, query: String) -> String {
+        let order_by = self.annotations.order_by_clause(name);
+        if order_by.is_empty() {
+            return query;
+        }
+        format!("SELECT * FROM (\n{}\n) AS _ordered{}", query.trim_end_matches(';'), order_by)
+    }
+
     /// Produce SQL for a predicate using the shared allocator (allocator is NOT None).
     /// Used for CTE compilation and inline subqueries.
     pub fn predicate_sql(&self, name: &str) -> CompileResult<String> {
-        self.predicate_sql_ext(name, false)
+        self.predicate_sql_ext(name, false, false)
     }
 
     // Note: Python does per-rule type inference via ShouldTypecheck() + TypeInferenceForStructure.
@@ -1187,6 +1227,10 @@ impl SynalogProgram {
 
         self.run_injections(&mut s)?;
         rule_translate::finalize_rule_structure(&mut s);
+        // A distinct rule whose rows keep a key has no duplicates to remove
+        if s.distinct_denoted && !is_combine && !self.kept_keys(rule, &mut HashSet::new()).is_empty() {
+            s.distinct_vars.clear();
+        }
         s.sort_unnestings()?;
         // The rules of a predicate are combined by UNION ALL, which matches
         // columns by position, not by name: every rule selects its columns in
@@ -1570,7 +1614,8 @@ impl SynalogProgram {
 
         // Top-level compilation: allocator=None → fresh allocator per SingleRuleSql.
         // The fresh allocator is created inside predicate_sql_ext when allocator_is_none=true.
-        let sql = self.predicate_sql_ext(name, true)?;
+        // The final query keeps its order unless a page or a search orders it again
+        let sql = self.predicate_sql_ext(name, true, pagination.is_none() && search.is_none())?;
 
         // Process deferred WITH compilations iteratively (DFS post-order).
         // Each predicate_sql call may defer new items. We use a two-phase
@@ -1958,7 +2003,7 @@ impl SynalogProgram {
         let page = synalog_verified::page::page(pagination.limit, self.annotations.limit_of(name), pagination.offset);
         let (effective_limit, offset) = (page.limit, page.offset);
         if effective_limit.is_none() && offset.is_none() {
-            return query;
+            return self.ordered_query(name, query);
         }
         let dialect = dialects::get(self.annotations.engine()).ok();
         if let (Some(d), Some(skip)) = (dialect.as_ref(), offset) {

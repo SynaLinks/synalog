@@ -20,7 +20,7 @@ t_3_Team AS (SELECT
   Teams.team AS team
 FROM
   t_4_Teams AS Teams
-GROUP BY Teams.team_id, Teams.team ORDER BY team_id NULLS LAST),
+GROUP BY Teams.team_id, Teams.team),
 t_6_Clients AS (SELECT * FROM (
   
     SELECT
@@ -38,7 +38,7 @@ t_5_Client AS (SELECT
   Clients.client AS client
 FROM
   t_6_Clients AS Clients
-GROUP BY Clients.client_id, Clients.client ORDER BY client_id NULLS LAST),
+GROUP BY Clients.client_id, Clients.client),
 t_7_Engagements AS (SELECT * FROM (
   
     SELECT
@@ -118,7 +118,7 @@ t_10_Person AS (SELECT
   t_11_Employees.url AS url
 FROM
   t_12_Employees AS t_11_Employees
-GROUP BY t_11_Employees.person_id, t_11_Employees.name, t_11_Employees.url ORDER BY person_id NULLS LAST),
+GROUP BY t_11_Employees.person_id, t_11_Employees.name, t_11_Employees.url),
 t_8_MemberOf AS (SELECT
   Person.person_id AS person_id,
   t_9_Team.team_id AS team_id

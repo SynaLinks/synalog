@@ -3,7 +3,7 @@ WITH t_0_BigNumbers AS (SELECT
 FROM
   LATERAL (SELECT explode(FILTER(SEQUENCE(0, CAST(10 AS BIGINT)), x -> x < 10)) AS x_5) AS pushkin
 WHERE
-  (x_5 > 5) ORDER BY x NULLS LAST)
+  (x_5 > 5))
 SELECT
   BigNumbers.x AS x
 FROM

@@ -42,7 +42,7 @@ t_0_TeamLeaders AS (SELECT
   (ARRAY_AGG(Score.player order by Score.points))[1:1] AS bottom1
 FROM
   t_3_Score AS Score
-GROUP BY Score.team ORDER BY team)
+GROUP BY Score.team)
 SELECT
   TeamLeaders.team AS team,
   TeamLeaders.top2 AS top2,

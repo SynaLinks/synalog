@@ -18,7 +18,7 @@ WITH t_0_BigNumbers AS (SELECT
 FROM
   (select unnest(Range(10)) as unnested_pod) as x_5
 WHERE
-  (x_5.unnested_pod > 5) ORDER BY x)
+  (x_5.unnested_pod > 5))
 SELECT
   BigNumbers.x AS x
 FROM

@@ -55,15 +55,13 @@ WITH t_6_Employees AS (SELECT * FROM (
       'https://x/eve' AS url
   
 ) AS UNUSED_TABLE_NAME  ),
-t_4_Person AS (SELECT * FROM (
-SELECT
+t_4_Person AS (SELECT
   t_5_Employees.person_id AS person_id,
   t_5_Employees.name AS name,
   t_5_Employees.url AS url
 FROM
   t_6_Employees AS t_5_Employees
-GROUP BY 1, 2, 3
-) AS UNUSED_TABLE_NAME ORDER BY person_id IS NULL, person_id),
+GROUP BY 1, 2, 3),
 t_8_Teams AS (SELECT * FROM (
   
     SELECT
@@ -81,14 +79,12 @@ t_8_Teams AS (SELECT * FROM (
       'data' AS team
   
 ) AS UNUSED_TABLE_NAME  ),
-t_7_Team AS (SELECT * FROM (
-SELECT
+t_7_Team AS (SELECT
   Teams.team_id AS team_id,
   Teams.team AS team
 FROM
   t_8_Teams AS Teams
-GROUP BY 1, 2
-) AS UNUSED_TABLE_NAME ORDER BY team_id IS NULL, team_id),
+GROUP BY 1, 2),
 t_2_MemberOf AS (SELECT
   Person.person_id AS person_id,
   t_3_Team.team_id AS team_id
@@ -110,14 +106,12 @@ t_14_Clients AS (SELECT * FROM (
       'globex' AS client
   
 ) AS UNUSED_TABLE_NAME  ),
-t_13_Client AS (SELECT * FROM (
-SELECT
+t_13_Client AS (SELECT
   Clients.client_id AS client_id,
   Clients.client AS client
 FROM
   t_14_Clients AS Clients
-GROUP BY 1, 2
-) AS UNUSED_TABLE_NAME ORDER BY client_id IS NULL, client_id),
+GROUP BY 1, 2),
 t_15_Engagements AS (SELECT * FROM (
   
     SELECT

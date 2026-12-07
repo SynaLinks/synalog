@@ -25,13 +25,11 @@ WITH t_1_Data AS (SELECT * FROM (
       30 AS value
   
 ) AS UNUSED_TABLE_NAME  ),
-t_0_Flags AS (SELECT * FROM (
-SELECT
+t_0_Flags AS (SELECT
   Data.id AS id,
   (Data.value IS NULL) AS missing
 FROM
-  t_1_Data AS Data
-) AS UNUSED_TABLE_NAME ORDER BY id IS NULL, id)
+  t_1_Data AS Data)
 SELECT * FROM (
 SELECT
   Flags.id AS id,

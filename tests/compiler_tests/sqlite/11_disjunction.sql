@@ -27,7 +27,7 @@ WITH t_0_Classification AS (SELECT * FROM (
     WHERE
       (x_18.value >= 7)
   
-) AS UNUSED_TABLE_NAME  ORDER BY col0 )
+) AS UNUSED_TABLE_NAME  )
 SELECT
   Classification.col0 AS col0,
   Classification.col1 AS col1

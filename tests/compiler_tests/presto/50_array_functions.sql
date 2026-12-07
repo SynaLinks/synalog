@@ -17,7 +17,7 @@ t_0_Concatenated AS (SELECT
   CARDINALITY(Lists.a || Lists.b) AS total_size,
   (CASE WHEN 0 < 0 THEN NULL ELSE ELEMENT_AT(Lists.a || Lists.b, 0 + 1) END) AS head
 FROM
-  t_1_Lists AS Lists ORDER BY id)
+  t_1_Lists AS Lists)
 SELECT
   Concatenated.id AS id,
   Concatenated.total_size AS total_size,

@@ -20,7 +20,7 @@ t_0_MonthlyCount AS (SELECT
   SUM(1) AS count
 FROM
   t_1_Orders AS Orders
-GROUP BY SUBSTR(CAST(Orders.created_at AS TEXT), 1, 7) ORDER BY month)
+GROUP BY SUBSTR(CAST(Orders.created_at AS TEXT), 1, 7))
 SELECT
   MonthlyCount.month AS month,
   MonthlyCount.count AS count

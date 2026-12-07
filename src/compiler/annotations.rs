@@ -16,7 +16,7 @@ const ANNOTATING_PREDICATES: &[&str] = &[
     "@NoInject", "@Make", "@CompileAsTvf", "@With", "@NoWith",
     "@CompileAsUdf", "@ResetFlagValue",
     "@Engine", "@Recursive", "@Iteration", "@BareAggregation",
-    "@Assert",
+    "@Assert", "@Key",
 ];
 
 /// Parsed annotations from a Synalog program.
@@ -251,6 +251,17 @@ impl Annotations {
                                 .map(|(_, v)| v.clone())
                                 .collect()
                         ));
+                    }
+                }
+                "Key" => {
+                    // A key per annotation: a predicate may have several.
+                    if let Some(target) = Self::predicate_name_from_field(&fvs, "0") {
+                        let columns: Vec<Json> = fvs.iter().filter(|(k, _)| k != "0").map(|(_, v)| v.clone()).collect();
+                        let entry = per_predicate.entry(target).or_default();
+                        let keys = entry.entry("keys".to_string()).or_insert_with(|| Json::Array(Vec::new()));
+                        if let Json::Array(keys) = keys {
+                            keys.push(Json::Array(columns));
+                        }
                     }
                 }
                 "Limit" => {
@@ -702,6 +713,24 @@ impl Annotations {
     }
 
     /// Get ORDER BY columns for a predicate, if any.
+    /// The predicate's declared keys (`@Key`), each the columns no two of
+    /// its rows share the values of, a NULL counting as equal to a NULL.
+    pub fn keys(&self, pred_name: &str) -> Vec<Vec<String>> {
+        let Some(keys) = self.annotations.get(pred_name).and_then(|a| a.get("keys")) else {
+            return Vec::new();
+        };
+        keys.as_array()
+            .iter()
+            .map(|key| {
+                key.as_array()
+                    .iter()
+                    .filter_map(|c| Self::extract_predicate_name(c).or_else(|| extract_string_literal(c)))
+                    .collect::<Vec<_>>()
+            })
+            .filter(|key| !key.is_empty())
+            .collect()
+    }
+
     pub fn order_by(&self, pred_name: &str) -> Option<Vec<String>> {
         self.annotations
             .get(pred_name)

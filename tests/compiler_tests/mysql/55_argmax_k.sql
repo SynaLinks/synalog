@@ -40,15 +40,13 @@ WITH t_3_Score AS (SELECT * FROM (
       40 AS points
   
 ) AS UNUSED_TABLE_NAME  ),
-t_0_TeamLeaders AS (SELECT * FROM (
-SELECT
+t_0_TeamLeaders AS (SELECT
   Score.team AS team,
   JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(Score.player), '$[0]') ORDER BY Score.points DESC SEPARATOR ','), ']') AS JSON), CONCAT('$[0 to ', 2 - 1, ']')) AS top2,
   JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(Score.player), '$[0]') ORDER BY Score.points IS NULL ASC, Score.points ASC SEPARATOR ','), ']') AS JSON), CONCAT('$[0 to ', 1 - 1, ']')) AS bottom1
 FROM
   t_3_Score AS Score
-GROUP BY 1
-) AS UNUSED_TABLE_NAME ORDER BY team IS NULL, team)
+GROUP BY 1)
 SELECT * FROM (
 SELECT
   TeamLeaders.team AS team,

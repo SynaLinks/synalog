@@ -33,7 +33,7 @@ WITH t_1_Record AS (SELECT * FROM (
 t_0_CopyAll AS (SELECT
   Record.*
 FROM
-  t_1_Record AS Record ORDER BY a)
+  t_1_Record AS Record)
 SELECT
   CopyAll.a AS a,
   CopyAll.b AS b,

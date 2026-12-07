@@ -19,7 +19,7 @@ t_0_Parsed AS (SELECT
   CARDINALITY((CASE WHEN t_1_Rows.line = '' THEN ARRAY[''] ELSE STRING_TO_ARRAY(t_1_Rows.line, ',') END)) AS n,
   ((CASE WHEN t_1_Rows.line = '' THEN ARRAY[''] ELSE STRING_TO_ARRAY(t_1_Rows.line, ',') END))[0 + 1] AS first
 FROM
-  t_2_Rows AS t_1_Rows ORDER BY line)
+  t_2_Rows AS t_1_Rows)
 SELECT
   Parsed.line AS line,
   Parsed.n AS n,

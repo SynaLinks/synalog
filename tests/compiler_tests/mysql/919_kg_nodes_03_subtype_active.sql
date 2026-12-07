@@ -55,15 +55,13 @@ WITH t_2_Employees AS (SELECT * FROM (
       'https://x/eve' AS url
   
 ) AS UNUSED_TABLE_NAME  ),
-t_0_Person AS (SELECT * FROM (
-SELECT
+t_0_Person AS (SELECT
   t_1_Employees.person_id AS person_id,
   t_1_Employees.name AS name,
   t_1_Employees.url AS url
 FROM
   t_2_Employees AS t_1_Employees
-GROUP BY 1, 2, 3
-) AS UNUSED_TABLE_NAME ORDER BY person_id IS NULL, person_id)
+GROUP BY 1, 2, 3)
 SELECT * FROM (
 SELECT
   Person.person_id AS person_id,

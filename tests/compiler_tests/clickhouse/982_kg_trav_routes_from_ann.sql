@@ -64,7 +64,7 @@ SELECT
   Employees.url AS url
 FROM
   t_0_Employees AS Employees
-GROUP BY 1, 2, 3 ORDER BY person_id;
+GROUP BY 1, 2, 3;
 
 -- Interacting with table synalog_home.Person
 

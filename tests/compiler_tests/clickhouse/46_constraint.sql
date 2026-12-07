@@ -15,7 +15,7 @@ FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(10, 0)))) AS x_5
 WHERE
-  (x_5 > 5) ORDER BY x)
+  (x_5 > 5))
 SELECT
   BigNumbers.x AS x
 FROM

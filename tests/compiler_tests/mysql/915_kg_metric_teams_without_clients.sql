@@ -25,14 +25,12 @@ WITH t_2_Teams AS (SELECT * FROM (
       'data' AS team
   
 ) AS UNUSED_TABLE_NAME  ),
-t_1_Team AS (SELECT * FROM (
-SELECT
+t_1_Team AS (SELECT
   Teams.team_id AS team_id,
   Teams.team AS team
 FROM
   t_2_Teams AS Teams
-GROUP BY 1, 2
-) AS UNUSED_TABLE_NAME ORDER BY team_id IS NULL, team_id),
+GROUP BY 1, 2),
 t_8_Clients AS (SELECT * FROM (
   
     SELECT
@@ -45,14 +43,12 @@ t_8_Clients AS (SELECT * FROM (
       'globex' AS client
   
 ) AS UNUSED_TABLE_NAME  ),
-t_7_Client AS (SELECT * FROM (
-SELECT
+t_7_Client AS (SELECT
   Clients.client_id AS client_id,
   Clients.client AS client
 FROM
   t_8_Clients AS Clients
-GROUP BY 1, 2
-) AS UNUSED_TABLE_NAME ORDER BY client_id IS NULL, client_id),
+GROUP BY 1, 2),
 t_9_Engagements AS (SELECT * FROM (
   
     SELECT

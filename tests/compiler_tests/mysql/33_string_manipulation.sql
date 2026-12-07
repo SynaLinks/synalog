@@ -25,14 +25,12 @@ WITH t_1_Names AS (SELECT * FROM (
       'brown' AS last
   
 ) AS UNUSED_TABLE_NAME  ),
-t_0_FormattedNames AS (SELECT * FROM (
-SELECT
+t_0_FormattedNames AS (SELECT
   Names.first AS first,
   UPPER(Names.first) AS upper_first,
   CHAR_LENGTH(Names.last) AS len
 FROM
-  t_1_Names AS Names
-) AS UNUSED_TABLE_NAME ORDER BY first IS NULL, first)
+  t_1_Names AS Names)
 SELECT * FROM (
 SELECT
   FormattedNames.first AS first,

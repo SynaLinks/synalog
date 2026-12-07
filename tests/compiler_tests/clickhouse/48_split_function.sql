@@ -24,7 +24,7 @@ t_0_Parsed AS (SELECT
   length(splitByString(',', ifNull(t_1_Rows.line, ''))) AS n,
   (CASE WHEN 0 < 0 OR 0 >= length(splitByString(',', ifNull(t_1_Rows.line, ''))) THEN NULL ELSE arrayElement(splitByString(',', ifNull(t_1_Rows.line, '')), toInt64(0) + 1) END) AS first
 FROM
-  t_2_Rows AS t_1_Rows ORDER BY line)
+  t_2_Rows AS t_1_Rows)
 SELECT
   Parsed.line AS line,
   Parsed.n AS n,

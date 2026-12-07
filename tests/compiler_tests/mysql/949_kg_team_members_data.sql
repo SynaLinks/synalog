@@ -25,14 +25,12 @@ WITH t_2_Teams AS (SELECT * FROM (
       'data' AS team
   
 ) AS UNUSED_TABLE_NAME  ),
-t_1_Team AS (SELECT * FROM (
-SELECT
+t_1_Team AS (SELECT
   Teams.team_id AS team_id,
   Teams.team AS team
 FROM
   t_2_Teams AS Teams
-GROUP BY 1, 2
-) AS UNUSED_TABLE_NAME ORDER BY team_id IS NULL, team_id),
+GROUP BY 1, 2),
 t_8_Employees AS (SELECT * FROM (
   
     SELECT
@@ -80,15 +78,13 @@ t_8_Employees AS (SELECT * FROM (
       'https://x/eve' AS url
   
 ) AS UNUSED_TABLE_NAME  ),
-t_6_Person AS (SELECT * FROM (
-SELECT
+t_6_Person AS (SELECT
   t_7_Employees.person_id AS person_id,
   t_7_Employees.name AS name,
   t_7_Employees.url AS url
 FROM
   t_8_Employees AS t_7_Employees
-GROUP BY 1, 2, 3
-) AS UNUSED_TABLE_NAME ORDER BY person_id IS NULL, person_id),
+GROUP BY 1, 2, 3),
 t_3_MemberOf AS (SELECT
   t_4_Person.person_id AS person_id,
   t_5_Team.team_id AS team_id

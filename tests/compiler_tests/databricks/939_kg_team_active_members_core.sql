@@ -11,7 +11,7 @@ t_1_Person AS (SELECT
   t_2_Employees.url AS url
 FROM
   t_3_Employees AS t_2_Employees
-GROUP BY 1, 2, 3 ORDER BY person_id NULLS LAST),
+GROUP BY 1, 2, 3),
 t_0_Active AS (SELECT
   Person.person_id AS person_id
 FROM
@@ -30,7 +30,7 @@ t_9_Team AS (SELECT
   Teams.team AS team
 FROM
   t_10_Teams AS Teams
-GROUP BY 1, 2 ORDER BY team_id NULLS LAST),
+GROUP BY 1, 2),
 t_4_MemberOf AS (SELECT
   t_5_Person.person_id AS person_id,
   t_6_Team.team_id AS team_id
