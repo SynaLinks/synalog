@@ -175,10 +175,11 @@ impl TypesGraphBuilder {
 
     /// A subquery (`~P(x)`, `Count{y :- P(x, y)}`): its body meets the rule's
     /// variables it names; the others are its own, as when it is compiled
-    /// (`disambiguate_combine_variables`). Its value stays unknown.
-    fn fill_combine(&mut self, graph: &mut TypesGraph, combine: &Json) {
+    /// (`disambiguate_combine_variables`). Its value is its head's aggregate
+    /// (`Count(y)`, a number).
+    fn fill_combine(&mut self, graph: &mut TypesGraph, combine: &Json) -> (Expression, Bounds) {
         if !combine.is_object() {
-            return;
+            return (self.unknown(), (0, 0));
         }
         let mut mentioned = HashSet::new();
         crate::compiler::rule_translate::all_mentioned_variables(combine, &mut mentioned);
@@ -189,7 +190,21 @@ impl TypesGraphBuilder {
         }
         self.outer.extend(mentioned);
         self.fill_body(graph, combine);
+        let value = combine
+            .as_object()
+            .get("head")
+            .and_then(|head| head.as_object().get("record"))
+            .and_then(|record| record.as_object().get("field_value"))
+            .and_then(|fields| fields.as_array().first())
+            .and_then(|field| field.as_object().get("value"))
+            .and_then(|value| value.as_object().get("aggregation"))
+            .and_then(|aggregation| aggregation.as_object().get("expression"));
+        let converted = match value {
+            Some(expression) => self.convert_expression(graph, expression),
+            None => (self.unknown(), (0, 0)),
+        };
         (self.outer, self.locals) = (outer, locals);
+        converted
     }
 
     /// Process a field in the head.
@@ -374,8 +389,9 @@ impl TypesGraphBuilder {
 
         // Both sides of a comparison, as a condition or a value, are one type:
         // `1 < name` is a number against text, which every engine but SQLite
-        // refuses at run time.
-        if matches!(predicate_name, "<" | ">" | "<=" | ">=" | "==" | "!=") {
+        // refuses at run time. So are those of `=` where the parser keeps it a
+        // predicate (`n = Count{...}`).
+        if matches!(predicate_name, "<" | ">" | "<=" | ">=" | "==" | "!=" | "=") {
             let side = |field| Expression::predicate_addressing(predicate_name, field, predicate_id);
             graph.connect(Edge::equality(side("left"), side("right"), bounds));
         }
@@ -434,7 +450,7 @@ impl TypesGraphBuilder {
         }
 
         if let Some(combine) = expr_obj.get("combine") {
-            self.fill_combine(graph, combine);
+            return self.fill_combine(graph, combine);
         }
 
         // Default fallback
@@ -738,6 +754,119 @@ mod tests {
         // A number where the negated predicate holds text, as in an aggregate.
         assert!(!infers(&format!("{facts}\nLone(bin:) :- Card(bin:), ~Scheme(name: bin);")));
         assert!(!infers(&format!("{facts}\nN(bin:, n? += 1) distinct :- Card(bin:), n = Count{{s :- Scheme(name: s, fee: bin), s > 1}};")));
+        // Its value is its aggregate's: a count is a number.
+        assert!(infers(&format!("{facts}\nN(bin:, n:) :- Card(bin:), n = Count{{b :- Card(bin: b)}}, n > 1;")));
+        assert!(!infers(&format!("{facts}\nN(bin:, n:) :- Card(bin:), n = Count{{b :- Card(bin: b)}}, n == \"x\";")));
+    }
+
+    /// Every variable a rule names, at any depth.
+    fn named_variables(node: &Json, names: &mut HashSet<String>) {
+        match node {
+            Json::Object(o) => {
+                if let Some(name) = o.get("variable").and_then(|v| v.as_object().get("var_name")) {
+                    names.insert(if name.is_int() { name.as_int().to_string() } else { name.as_str().to_string() });
+                }
+                o.iter().for_each(|(_, child)| named_variables(child, names));
+            }
+            Json::Array(a) => a.iter().for_each(|child| named_variables(child, names)),
+            _ => {}
+        }
+    }
+
+    /// The variables an expression of the type graph stands for.
+    fn typed_variables(expression: &Expression, names: &mut HashSet<String>) {
+        match expression {
+            Expression::Variable { variable_name, .. } => {
+                names.insert(variable_name.split('@').next().unwrap_or_default().to_string());
+            }
+            Expression::SubscriptAddressing { base, .. } => typed_variables(base, names),
+            Expression::ListLiteral { elements, .. } => elements.iter().for_each(|e| typed_variables(e, names)),
+            Expression::RecordLiteral { fields, .. } => fields.values().for_each(|e| typed_variables(e, names)),
+            _ => {}
+        }
+    }
+
+    fn programs(dir: &std::path::Path, found: &mut Vec<std::path::PathBuf>) {
+        for entry in std::fs::read_dir(dir).unwrap().flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                programs(&path, found);
+            } else if path.extension().is_some_and(|e| e == "l") {
+                found.push(path);
+            }
+        }
+    }
+
+    /// Wherever a variable stands in a rule (a negation, an aggregate's body,
+    /// a condition, a list), the type graph has it: inference cannot pass over
+    /// a part of a rule, and a mistake there wait for the database. Checked on
+    /// every test program.
+    #[test]
+    fn test_every_variable_of_every_rule_is_typed() {
+        let mut files = Vec::new();
+        programs(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/programs"), &mut files);
+        let (mut rules, mut missed) = (0, Vec::new());
+        for file in &files {
+            let source = std::fs::read_to_string(file).unwrap();
+            let Ok(parsed) = crate::parser::parse_file(&source, None, &[]) else { continue };
+            let Some(all) = parsed.as_object().get("rule") else { continue };
+            for rule in all.as_array() {
+                let head = rule.as_object().get("head").and_then(|h| h.as_object().get("predicate_name"));
+                if head.is_none_or(|name| name.as_str().starts_with('@')) {
+                    continue;
+                }
+                rules += 1;
+                let mut named = HashSet::new();
+                named_variables(rule, &mut named);
+                let mut typed = HashSet::new();
+                for graph in TypesGraphBuilder::new().run_rules([rule]).values() {
+                    for edge in graph.edges() {
+                        match edge {
+                            Edge::Equality { left, right, .. } => [left, right].iter().for_each(|e| typed_variables(e, &mut typed)),
+                            Edge::EqualityOfElement { list, element, .. } => [list, element].iter().for_each(|e| typed_variables(e, &mut typed)),
+                            Edge::FieldBelonging { parent, field, .. } => [parent, field].iter().for_each(|e| typed_variables(e, &mut typed)),
+                            Edge::PredicateArgument { synalog_value, argument, .. } => [synalog_value, argument].iter().for_each(|e| typed_variables(e, &mut typed)),
+                        }
+                    }
+                }
+                let mut missing: Vec<_> = named.difference(&typed).cloned().collect();
+                if !missing.is_empty() {
+                    missing.sort();
+                    let text = rule.as_object().get("full_text").map(|t| t.as_str().to_string()).unwrap_or_default();
+                    missed.push(format!("{}: {:?} in {}", file.display(), missing, text));
+                }
+            }
+        }
+        assert!(rules > 5000, "{} rules read", rules);
+        assert!(missed.is_empty(), "{} rules have untyped variables, e.g.\n{}", missed.len(), missed.iter().take(15).cloned().collect::<Vec<_>>().join("\n"));
+    }
+
+    /// A type mistake refused at the top of a rule is refused wherever it
+    /// stands; the same rule with the right types is not.
+    #[test]
+    fn test_a_mistake_is_refused_in_every_context() {
+        let facts = r#"Card(bin: 4017, scheme: "GlobalCard");
+            Scheme(name: "GlobalCard", fee: 2);"#;
+        // (a mistake, the same with the right types), over `bin`, a number.
+        let mistakes = [
+            ("Scheme(name: bin)", "Scheme(fee: bin)"),
+            ("bin == \"x\"", "bin == 1"),
+        ];
+        let contexts = [
+            "C(bin:) :- Card(bin:), {};",
+            "C(bin:) :- Card(bin:), ~({});",
+            "C(bin:) :- Card(bin:), ~(Card(bin:), ~({}));",
+            "C(bin:) :- Card(bin:), ({} | Card(bin:));",
+            "C(bin:, n:) :- Card(bin:), n = Count{{b :- Card(bin: b), {}}};",
+            "C(bin:, n:) :- Card(bin:), n = Count{{b :- Card(bin: b), ~({})}};",
+        ];
+        for context in contexts {
+            for (wrong, right) in mistakes {
+                let rule = |atom: &str| format!("{facts}\n{}", context.replace("{}", atom).replace("{{", "{").replace("}}", "}"));
+                assert!(!infers(&rule(wrong)), "accepted: {}", rule(wrong));
+                assert!(infers(&rule(right)), "refused: {}", rule(right));
+            }
+        }
     }
 
     #[test]
