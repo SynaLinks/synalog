@@ -10,3 +10,12 @@ section into its own (`## 2.10.0 - 2026-12-14`), and its GitHub release
 carries it.
 
 ## Unreleased
+
+### Added
+
+- `@Key(Pred, "col", ...)` declares columns no two rows of a predicate share the values of, a NULL equal to a NULL. Synalog trusts it, it does not check the data. A `distinct` rule that reads one keyed predicate, only filters or computes from its rows, and keeps every column of a key compiles without its `GROUP BY`, and its predicate inherits the key. On a 138k-row table, a 100-row page of such a rule drops from 18.5 ms to 1.4 ms (DuckDB).
+
+### Changed
+
+- A predicate's `@OrderBy` sorts its query only under its `@Limit` and on the final query, not where another query reads it, as a CTE or a grounded table: SQL keeps no order there. A page of a `distinct` rule without a key drops from 18.5 ms to 9.1 ms. A list aggregated from a predicate with an `@OrderBy` and no `@Limit` no longer reads its rows sorted: SQL never promised that order.
+- ClickHouse runs programs whose predicates sort by a correlated subquery and are read by another, which it refused before.
