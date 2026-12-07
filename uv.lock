@@ -3281,7 +3281,6 @@ wheels = [
 
 [[package]]
 name = "synalog"
-version = "2.9.0"
 source = { editable = "." }
 dependencies = [
     { name = "click" },
@@ -3362,7 +3361,7 @@ requires-dist = [
     { name = "trino", marker = "extra == 'all-engines'" },
     { name = "trino", marker = "extra == 'trino'" },
 ]
-provides-extras = ["trino", "presto", "databricks", "bigquery", "clickhouse", "mysql", "all-engines"]
+provides-extras = ["all-engines", "bigquery", "clickhouse", "databricks", "mysql", "presto", "trino"]
 
 [package.metadata.requires-dev]
 dev = [
