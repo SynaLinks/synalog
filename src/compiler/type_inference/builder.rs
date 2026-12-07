@@ -11,7 +11,7 @@ use super::edge::{Bounds, Edge};
 use super::expression::Expression;
 use super::graph::TypesGraph;
 use crate::parser::Json;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// Builder for constructing type graphs from parsed Synalog programs.
 #[derive(Debug, Default)]
@@ -27,6 +27,13 @@ pub struct TypesGraphBuilder {
     rule_index: usize,
     /// Count of expressions that could not be read, each its own vertex.
     unknowns: usize,
+    /// The variables of the rule outside the subquery being traversed.
+    outer: HashSet<String>,
+    /// A subquery's own variables (not its rule's): their vertex, one per
+    /// subquery, as compiling renames them.
+    locals: HashMap<String, String>,
+    /// Count of subqueries, numbering their variables.
+    subqueries: usize,
 }
 
 impl TypesGraphBuilder {
@@ -42,11 +49,13 @@ impl TypesGraphBuilder {
         self.expressions_cache.clear();
         self.rule_index = 0;
         self.unknowns = 0;
+        self.subqueries = 0;
     }
 
     /// A variable of the rule being traversed.
     fn rule_variable(&mut self, name: &str) -> Expression {
-        self.get_or_cache(Expression::variable(&format!("{}@{}", name, self.rule_index)))
+        let key = self.locals.get(name).cloned().unwrap_or_else(|| format!("{}@{}", name, self.rule_index));
+        self.get_or_cache(Expression::variable(&key))
     }
 
     /// An expression that could not be read: a vertex of its own.
@@ -120,6 +129,9 @@ impl TypesGraphBuilder {
         if !rule.is_object() {
             return graph;
         }
+        self.outer.clear();
+        self.locals.clear();
+        crate::compiler::rule_translate::all_mentioned_variables(rule, &mut self.outer);
 
         // Process head fields
         let head = match rule.as_object().get("head") {
@@ -138,7 +150,12 @@ impl TypesGraphBuilder {
             }
         }
 
-        // Process body conjuncts
+        self.fill_body(&mut graph, rule);
+        graph
+    }
+
+    /// Process the conjuncts of a rule's or a subquery's body.
+    fn fill_body(&mut self, graph: &mut TypesGraph, rule: &Json) {
         if let Some(body) = rule.as_object().get("body") {
             if body.is_object() {
                 if let Some(conjunction) = body.as_object().get("conjunction") {
@@ -146,7 +163,7 @@ impl TypesGraphBuilder {
                         if let Some(conjuncts) = conjunction.as_object().get("conjunct") {
                             if conjuncts.is_array() {
                                 for conjunct in conjuncts.as_array() {
-                                    self.fill_conjunct(&mut graph, conjunct);
+                                    self.fill_conjunct(graph, conjunct);
                                 }
                             }
                         }
@@ -154,8 +171,25 @@ impl TypesGraphBuilder {
                 }
             }
         }
+    }
 
-        graph
+    /// A subquery (`~P(x)`, `Count{y :- P(x, y)}`): its body meets the rule's
+    /// variables it names; the others are its own, as when it is compiled
+    /// (`disambiguate_combine_variables`). Its value stays unknown.
+    fn fill_combine(&mut self, graph: &mut TypesGraph, combine: &Json) {
+        if !combine.is_object() {
+            return;
+        }
+        let mut mentioned = HashSet::new();
+        crate::compiler::rule_translate::all_mentioned_variables(combine, &mut mentioned);
+        let (outer, locals) = (self.outer.clone(), self.locals.clone());
+        self.subqueries += 1;
+        for name in mentioned.difference(&outer) {
+            self.locals.insert(name.clone(), format!("{}@{}.{}", name, self.rule_index, self.subqueries));
+        }
+        self.outer.extend(mentioned);
+        self.fill_body(graph, combine);
+        (self.outer, self.locals) = (outer, locals);
     }
 
     /// Process a field in the head.
@@ -397,6 +431,10 @@ impl TypesGraphBuilder {
         // Implication (if-then-else)
         if let Some(implication) = expr_obj.get("implication") {
             return self.convert_implication(graph, implication);
+        }
+
+        if let Some(combine) = expr_obj.get("combine") {
+            self.fill_combine(graph, combine);
         }
 
         // Default fallback
@@ -690,5 +728,23 @@ mod tests {
         // Text against a number: refused here, not by the database at run time.
         assert!(!infers(&format!("{facts}\nOdd(scheme:) :- Card(scheme:), 1 <= scheme;")));
         assert!(!infers(&format!("{facts}\nOdd(bin:) :- Card(bin:, scheme:), bin < scheme;")));
+    }
+
+    #[test]
+    fn test_a_subquery_is_typed_with_its_rule() {
+        let facts = r#"Card(bin: 4017, scheme: "GlobalCard");
+            Scheme(name: "GlobalCard", fee: 2);"#;
+        assert!(infers(&format!("{facts}\nLone(bin:) :- Card(bin:, scheme:), ~Scheme(name: scheme);")));
+        // A number where the negated predicate holds text, as in an aggregate.
+        assert!(!infers(&format!("{facts}\nLone(bin:) :- Card(bin:), ~Scheme(name: bin);")));
+        assert!(!infers(&format!("{facts}\nN(bin:, n? += 1) distinct :- Card(bin:), n = Count{{s :- Scheme(name: s, fee: bin), s > 1}};")));
+    }
+
+    #[test]
+    fn test_a_subquerys_own_variables_are_its_own() {
+        let facts = r#"Card(bin: 4017, scheme: "GlobalCard");
+            Scheme(name: "GlobalCard", fee: 2);"#;
+        // `x` is a number in one negation and text in the other: two variables.
+        assert!(infers(&format!("{facts}\nOdd(bin:) :- Card(bin:), ~Scheme(fee: x), ~Card(scheme: x);")));
     }
 }

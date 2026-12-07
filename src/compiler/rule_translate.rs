@@ -964,7 +964,7 @@ fn inline_predicate_values_recursive(
 /// Collect all variable names mentioned in an expression.
 /// When `dive_in_combines` is false (default), variables inside `combine` keys
 /// are NOT collected — they belong to a separate scope (matching Python's behavior).
-fn all_mentioned_variables(expr: &Json, vars: &mut HashSet<String>) {
+pub(crate) fn all_mentioned_variables(expr: &Json, vars: &mut HashSet<String>) {
     all_mentioned_variables_full(expr, vars, false, false);
 }
 
