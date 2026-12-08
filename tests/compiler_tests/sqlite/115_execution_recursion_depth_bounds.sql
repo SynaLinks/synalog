@@ -26,62 +26,19 @@ WITH RECURSIVE t_2_Edge AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_Reach_RecursiveCte AS (SELECT * FROM (
-  SELECT * FROM (
-    
-      SELECT
-        1 AS y,
-        0 AS synalog_step
-     UNION ALL
-    
-      SELECT
-        Edge.y AS y,
-        ((0) + (1)) AS synalog_step
-      FROM
-        t_2_Edge AS Edge
-      WHERE
-        (0 < 20) AND
-        (1 = 0) AND
-        (Edge.x = 1)
-     UNION ALL
-    
-      SELECT
-        t_4_Edge.y AS y,
-        ((((0) + (1))) + (1)) AS synalog_step
-      FROM
-        t_2_Edge AS t_6_Edge, t_2_Edge AS t_4_Edge
-      WHERE
-        (((0) + (1)) < 20) AND
-        (0 < 20) AND
-        (1 = 0) AND
-        (t_4_Edge.x = t_6_Edge.y) AND
-        (t_6_Edge.x = 1)
-     UNION ALL
-    
-      SELECT
-        t_9_Edge.y AS y,
-        ((((((0) + (1))) + (1))) + (1)) AS synalog_step
-      FROM
-        t_2_Edge AS t_13_Edge, t_2_Edge AS t_11_Edge, t_2_Edge AS t_9_Edge
-      WHERE
-        (((((0) + (1))) + (1)) < 20) AND
-        (((0) + (1)) < 20) AND
-        (0 < 20) AND
-        (1 = 0) AND
-        (t_9_Edge.x = t_11_Edge.y) AND
-        (t_11_Edge.x = t_13_Edge.y) AND
-        (t_13_Edge.x = 1)
-    
-  ) AS UNUSED_TABLE_NAME  
+  SELECT
+    1 AS y,
+    0 AS synalog_step
 ) AS UNUSED_TABLE_NAME
 UNION
 SELECT
-  t_16_Edge.y AS y,
-  ((t_15_Reach_RecursiveCte.synalog_step) + (1)) AS synalog_step
+  Edge.y AS y,
+  ((t_1_Reach_RecursiveCte.synalog_step) + (1)) AS synalog_step
 FROM
-  t_0_Reach_RecursiveCte AS t_15_Reach_RecursiveCte, t_2_Edge AS t_16_Edge
+  t_0_Reach_RecursiveCte AS t_1_Reach_RecursiveCte, t_2_Edge AS Edge
 WHERE
-  (t_15_Reach_RecursiveCte.synalog_step < 20) AND
-  (t_16_Edge.x = t_15_Reach_RecursiveCte.y))
+  (t_1_Reach_RecursiveCte.synalog_step < 20) AND
+  (Edge.x = t_1_Reach_RecursiveCte.y))
 SELECT
   Reach_RecursiveCte.y AS y
 FROM

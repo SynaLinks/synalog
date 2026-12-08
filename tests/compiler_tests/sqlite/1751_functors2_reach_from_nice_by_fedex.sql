@@ -82,130 +82,26 @@ WITH RECURSIVE t_2_Ship AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_Reach_RecursiveCte_f1 AS (SELECT * FROM (
-  SELECT * FROM (
-    
-      SELECT
-        Ship.src AS a,
-        Ship.dst AS b,
-        0 AS synalog_step
-      FROM
-        t_2_Ship AS Ship
-      WHERE
-        (Ship.carrier = 'fedex')
-     UNION ALL
-    
-      SELECT
-        t_7_Ship.src AS a,
-        t_5_Ship.dst AS b,
-        ((0) + (1)) AS synalog_step
-      FROM
-        t_2_Ship AS t_7_Ship, t_2_Ship AS t_5_Ship
-      WHERE
-        (0 < 6) AND
-        (1 = 0) AND
-        (t_5_Ship.carrier = 'fedex') AND
-        (t_5_Ship.src = t_7_Ship.dst) AND
-        (t_7_Ship.carrier = 'fedex')
-     UNION ALL
-    
-      SELECT
-        t_16_Ship.src AS a,
-        t_12_Ship.dst AS b,
-        ((((0) + (1))) + (1)) AS synalog_step
-      FROM
-        t_2_Ship AS t_16_Ship, t_2_Ship AS t_14_Ship, t_2_Ship AS t_12_Ship
-      WHERE
-        (((0) + (1)) < 6) AND
-        (0 < 6) AND
-        (1 = 0) AND
-        (t_12_Ship.src = t_14_Ship.dst) AND
-        (t_12_Ship.carrier = 'fedex') AND
-        (t_14_Ship.carrier = 'fedex') AND
-        (t_14_Ship.src = t_16_Ship.dst) AND
-        (t_16_Ship.carrier = 'fedex')
-     UNION ALL
-    
-      SELECT
-        t_28_Ship.src AS a,
-        t_21_Ship.dst AS b,
-        ((((((0) + (1))) + (1))) + (1)) AS synalog_step
-      FROM
-        t_2_Ship AS t_28_Ship, t_2_Ship AS t_26_Ship, t_2_Ship AS t_24_Ship, t_2_Ship AS t_21_Ship
-      WHERE
-        (((((0) + (1))) + (1)) < 6) AND
-        (((0) + (1)) < 6) AND
-        (0 < 6) AND
-        (1 = 0) AND
-        (t_21_Ship.src = t_24_Ship.dst) AND
-        (t_21_Ship.carrier = 'fedex') AND
-        (t_24_Ship.src = t_26_Ship.dst) AND
-        (t_24_Ship.carrier = 'fedex') AND
-        (t_26_Ship.carrier = 'fedex') AND
-        (t_26_Ship.src = t_28_Ship.dst) AND
-        (t_28_Ship.carrier = 'fedex')
-     UNION ALL
-    
-      SELECT
-        t_43_Ship.src AS a,
-        t_33_Ship.dst AS b,
-        ((((((((0) + (1))) + (1))) + (1))) + (1)) AS synalog_step
-      FROM
-        t_2_Ship AS t_43_Ship, t_2_Ship AS t_41_Ship, t_2_Ship AS t_39_Ship, t_2_Ship AS t_36_Ship, t_2_Ship AS t_33_Ship
-      WHERE
-        (((((((0) + (1))) + (1))) + (1)) < 6) AND
-        (((((0) + (1))) + (1)) < 6) AND
-        (((0) + (1)) < 6) AND
-        (0 < 6) AND
-        (1 = 0) AND
-        (t_33_Ship.src = t_36_Ship.dst) AND
-        (t_33_Ship.carrier = 'fedex') AND
-        (t_36_Ship.src = t_39_Ship.dst) AND
-        (t_36_Ship.carrier = 'fedex') AND
-        (t_39_Ship.src = t_41_Ship.dst) AND
-        (t_39_Ship.carrier = 'fedex') AND
-        (t_41_Ship.carrier = 'fedex') AND
-        (t_41_Ship.src = t_43_Ship.dst) AND
-        (t_43_Ship.carrier = 'fedex')
-     UNION ALL
-    
-      SELECT
-        t_61_Ship.src AS a,
-        t_48_Ship.dst AS b,
-        ((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1)) AS synalog_step
-      FROM
-        t_2_Ship AS t_61_Ship, t_2_Ship AS t_59_Ship, t_2_Ship AS t_57_Ship, t_2_Ship AS t_54_Ship, t_2_Ship AS t_51_Ship, t_2_Ship AS t_48_Ship
-      WHERE
-        (((((((((0) + (1))) + (1))) + (1))) + (1)) < 6) AND
-        (((((((0) + (1))) + (1))) + (1)) < 6) AND
-        (((((0) + (1))) + (1)) < 6) AND
-        (((0) + (1)) < 6) AND
-        (0 < 6) AND
-        (1 = 0) AND
-        (t_48_Ship.src = t_51_Ship.dst) AND
-        (t_48_Ship.carrier = 'fedex') AND
-        (t_51_Ship.src = t_54_Ship.dst) AND
-        (t_51_Ship.carrier = 'fedex') AND
-        (t_54_Ship.src = t_57_Ship.dst) AND
-        (t_54_Ship.carrier = 'fedex') AND
-        (t_57_Ship.src = t_59_Ship.dst) AND
-        (t_57_Ship.carrier = 'fedex') AND
-        (t_59_Ship.carrier = 'fedex') AND
-        (t_59_Ship.src = t_61_Ship.dst) AND
-        (t_61_Ship.carrier = 'fedex')
-    
-  ) AS UNUSED_TABLE_NAME  
+  SELECT
+    Ship.src AS a,
+    Ship.dst AS b,
+    0 AS synalog_step
+  FROM
+    t_2_Ship AS Ship
+  WHERE
+    (Ship.carrier = 'fedex')
 ) AS UNUSED_TABLE_NAME
 UNION
 SELECT
-  t_62_Reach_RecursiveCte_f1.a AS a,
-  t_64_Ship.dst AS b,
-  ((t_62_Reach_RecursiveCte_f1.synalog_step) + (1)) AS synalog_step
+  t_3_Reach_RecursiveCte_f1.a AS a,
+  t_5_Ship.dst AS b,
+  ((t_3_Reach_RecursiveCte_f1.synalog_step) + (1)) AS synalog_step
 FROM
-  t_1_Reach_RecursiveCte_f1 AS t_62_Reach_RecursiveCte_f1, t_2_Ship AS t_64_Ship
+  t_1_Reach_RecursiveCte_f1 AS t_3_Reach_RecursiveCte_f1, t_2_Ship AS t_5_Ship
 WHERE
-  (t_62_Reach_RecursiveCte_f1.synalog_step < 6) AND
-  (t_64_Ship.carrier = 'fedex') AND
-  (t_62_Reach_RecursiveCte_f1.b = t_64_Ship.src)),
+  (t_3_Reach_RecursiveCte_f1.synalog_step < 6) AND
+  (t_5_Ship.carrier = 'fedex') AND
+  (t_3_Reach_RecursiveCte_f1.b = t_5_Ship.src)),
 t_0_R AS (SELECT
   Reach_RecursiveCte_f1.a AS a,
   Reach_RecursiveCte_f1.b AS b

@@ -60,107 +60,23 @@ WHERE
   (t_4_HasPhone.phone = HasPhone.phone)
 GROUP BY HasPhone.account, t_4_HasPhone.account),
 t_2_Linked_RecursiveCte AS (SELECT * FROM (
-  SELECT * FROM (
-    
-      SELECT
-        Shares.a AS a,
-        Shares.b AS b,
-        0 AS synalog_step
-      FROM
-        t_3_Shares AS Shares
-     UNION ALL
-    
-      SELECT
-        t_8_Shares.a AS a,
-        t_6_Shares.b AS b,
-        ((0) + (1)) AS synalog_step
-      FROM
-        t_3_Shares AS t_8_Shares, t_3_Shares AS t_6_Shares
-      WHERE
-        (0 < 8) AND
-        (1 = 0) AND
-        (t_6_Shares.a = t_8_Shares.b)
-     UNION ALL
-    
-      SELECT
-        t_16_Shares.a AS a,
-        t_12_Shares.b AS b,
-        ((((0) + (1))) + (1)) AS synalog_step
-      FROM
-        t_3_Shares AS t_16_Shares, t_3_Shares AS t_14_Shares, t_3_Shares AS t_12_Shares
-      WHERE
-        (((0) + (1)) < 8) AND
-        (0 < 8) AND
-        (1 = 0) AND
-        (t_12_Shares.a = t_14_Shares.b) AND
-        (t_14_Shares.a = t_16_Shares.b)
-     UNION ALL
-    
-      SELECT
-        t_24_Shares.a AS a,
-        t_18_Shares.b AS b,
-        ((((((0) + (1))) + (1))) + (1)) AS synalog_step
-      FROM
-        t_3_Shares AS t_24_Shares, t_3_Shares AS t_22_Shares, t_3_Shares AS t_20_Shares, t_3_Shares AS t_18_Shares
-      WHERE
-        (((((0) + (1))) + (1)) < 8) AND
-        (((0) + (1)) < 8) AND
-        (0 < 8) AND
-        (1 = 0) AND
-        (t_18_Shares.a = t_20_Shares.b) AND
-        (t_20_Shares.a = t_22_Shares.b) AND
-        (t_22_Shares.a = t_24_Shares.b)
-     UNION ALL
-    
-      SELECT
-        t_34_Shares.a AS a,
-        t_26_Shares.b AS b,
-        ((((((((0) + (1))) + (1))) + (1))) + (1)) AS synalog_step
-      FROM
-        t_3_Shares AS t_34_Shares, t_3_Shares AS t_32_Shares, t_3_Shares AS t_30_Shares, t_3_Shares AS t_28_Shares, t_3_Shares AS t_26_Shares
-      WHERE
-        (((((((0) + (1))) + (1))) + (1)) < 8) AND
-        (((((0) + (1))) + (1)) < 8) AND
-        (((0) + (1)) < 8) AND
-        (0 < 8) AND
-        (1 = 0) AND
-        (t_26_Shares.a = t_28_Shares.b) AND
-        (t_28_Shares.a = t_30_Shares.b) AND
-        (t_30_Shares.a = t_32_Shares.b) AND
-        (t_32_Shares.a = t_34_Shares.b)
-     UNION ALL
-    
-      SELECT
-        t_46_Shares.a AS a,
-        t_36_Shares.b AS b,
-        ((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1)) AS synalog_step
-      FROM
-        t_3_Shares AS t_46_Shares, t_3_Shares AS t_44_Shares, t_3_Shares AS t_42_Shares, t_3_Shares AS t_40_Shares, t_3_Shares AS t_38_Shares, t_3_Shares AS t_36_Shares
-      WHERE
-        (((((((((0) + (1))) + (1))) + (1))) + (1)) < 8) AND
-        (((((((0) + (1))) + (1))) + (1)) < 8) AND
-        (((((0) + (1))) + (1)) < 8) AND
-        (((0) + (1)) < 8) AND
-        (0 < 8) AND
-        (1 = 0) AND
-        (t_36_Shares.a = t_38_Shares.b) AND
-        (t_38_Shares.a = t_40_Shares.b) AND
-        (t_40_Shares.a = t_42_Shares.b) AND
-        (t_42_Shares.a = t_44_Shares.b) AND
-        (t_44_Shares.a = t_46_Shares.b)
-    
-  ) AS UNUSED_TABLE_NAME  
+  SELECT
+    Shares.a AS a,
+    Shares.b AS b,
+    0 AS synalog_step
+  FROM
+    t_3_Shares AS Shares
 ) AS UNUSED_TABLE_NAME
 UNION
 SELECT
-  t_47_Linked_RecursiveCte.a AS a,
-  t_48_Shares.b AS b,
-  ((t_47_Linked_RecursiveCte.synalog_step) + (1)) AS synalog_step
+  t_6_Linked_RecursiveCte.a AS a,
+  t_7_Shares.b AS b,
+  ((t_6_Linked_RecursiveCte.synalog_step) + (1)) AS synalog_step
 FROM
-  t_2_Linked_RecursiveCte AS t_47_Linked_RecursiveCte, t_3_Shares AS t_48_Shares
+  t_2_Linked_RecursiveCte AS t_6_Linked_RecursiveCte, t_3_Shares AS t_7_Shares
 WHERE
-  (t_47_Linked_RecursiveCte.synalog_step < 8) AND
-  (t_48_Shares.a = t_47_Linked_RecursiveCte.b)),
+  (t_6_Linked_RecursiveCte.synalog_step < 8) AND
+  (t_7_Shares.a = t_6_Linked_RecursiveCte.b)),
 t_1_Linked AS (SELECT
   Linked_RecursiveCte.a AS a,
   Linked_RecursiveCte.b AS b
@@ -173,10 +89,10 @@ FROM
   t_0_Flagged AS Flagged, t_1_Linked AS Linked
 WHERE
   ((SELECT
-    MIN(MagicalEntangle(1, x_224.value)) AS synalog_value
+    MIN(MagicalEntangle(1, x_39.value)) AS synalog_value
   FROM
-    t_0_Flagged AS t_49_Flagged, JSON_EACH(JSON_ARRAY(0)) as x_224
+    t_0_Flagged AS t_10_Flagged, JSON_EACH(JSON_ARRAY(0)) as x_39
   WHERE
-    (t_49_Flagged.account = Linked.b)) IS NULL) AND
+    (t_10_Flagged.account = Linked.b)) IS NULL) AND
   (Linked.a = Flagged.account)
 GROUP BY Linked.b ORDER BY account NULLS LAST;

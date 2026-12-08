@@ -123,107 +123,23 @@ FROM
   t_7_U_MultBodyAggAux AS U_MultBodyAggAux
 GROUP BY U_MultBodyAggAux.a, U_MultBodyAggAux.b),
 t_5_Conn_RecursiveCte AS (SELECT * FROM (
-  SELECT * FROM (
-    
-      SELECT
-        U.a AS a,
-        U.b AS b,
-        0 AS synalog_step
-      FROM
-        t_6_U AS U
-     UNION ALL
-    
-      SELECT
-        t_12_U.a AS a,
-        t_10_U.b AS b,
-        ((0) + (1)) AS synalog_step
-      FROM
-        t_6_U AS t_12_U, t_6_U AS t_10_U
-      WHERE
-        (0 < 12) AND
-        (1 = 0) AND
-        (t_10_U.a = t_12_U.b)
-     UNION ALL
-    
-      SELECT
-        t_21_U.a AS a,
-        t_17_U.b AS b,
-        ((((0) + (1))) + (1)) AS synalog_step
-      FROM
-        t_6_U AS t_21_U, t_6_U AS t_19_U, t_6_U AS t_17_U
-      WHERE
-        (((0) + (1)) < 12) AND
-        (0 < 12) AND
-        (1 = 0) AND
-        (t_17_U.a = t_19_U.b) AND
-        (t_19_U.a = t_21_U.b)
-     UNION ALL
-    
-      SELECT
-        t_29_U.a AS a,
-        t_23_U.b AS b,
-        ((((((0) + (1))) + (1))) + (1)) AS synalog_step
-      FROM
-        t_6_U AS t_29_U, t_6_U AS t_27_U, t_6_U AS t_25_U, t_6_U AS t_23_U
-      WHERE
-        (((((0) + (1))) + (1)) < 12) AND
-        (((0) + (1)) < 12) AND
-        (0 < 12) AND
-        (1 = 0) AND
-        (t_23_U.a = t_25_U.b) AND
-        (t_25_U.a = t_27_U.b) AND
-        (t_27_U.a = t_29_U.b)
-     UNION ALL
-    
-      SELECT
-        t_39_U.a AS a,
-        t_31_U.b AS b,
-        ((((((((0) + (1))) + (1))) + (1))) + (1)) AS synalog_step
-      FROM
-        t_6_U AS t_39_U, t_6_U AS t_37_U, t_6_U AS t_35_U, t_6_U AS t_33_U, t_6_U AS t_31_U
-      WHERE
-        (((((((0) + (1))) + (1))) + (1)) < 12) AND
-        (((((0) + (1))) + (1)) < 12) AND
-        (((0) + (1)) < 12) AND
-        (0 < 12) AND
-        (1 = 0) AND
-        (t_31_U.a = t_33_U.b) AND
-        (t_33_U.a = t_35_U.b) AND
-        (t_35_U.a = t_37_U.b) AND
-        (t_37_U.a = t_39_U.b)
-     UNION ALL
-    
-      SELECT
-        t_51_U.a AS a,
-        t_41_U.b AS b,
-        ((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1)) AS synalog_step
-      FROM
-        t_6_U AS t_51_U, t_6_U AS t_49_U, t_6_U AS t_47_U, t_6_U AS t_45_U, t_6_U AS t_43_U, t_6_U AS t_41_U
-      WHERE
-        (((((((((0) + (1))) + (1))) + (1))) + (1)) < 12) AND
-        (((((((0) + (1))) + (1))) + (1)) < 12) AND
-        (((((0) + (1))) + (1)) < 12) AND
-        (((0) + (1)) < 12) AND
-        (0 < 12) AND
-        (1 = 0) AND
-        (t_41_U.a = t_43_U.b) AND
-        (t_43_U.a = t_45_U.b) AND
-        (t_45_U.a = t_47_U.b) AND
-        (t_47_U.a = t_49_U.b) AND
-        (t_49_U.a = t_51_U.b)
-    
-  ) AS UNUSED_TABLE_NAME  
+  SELECT
+    U.a AS a,
+    U.b AS b,
+    0 AS synalog_step
+  FROM
+    t_6_U AS U
 ) AS UNUSED_TABLE_NAME
 UNION
 SELECT
-  t_52_Conn_RecursiveCte.a AS a,
-  t_53_U.b AS b,
-  ((t_52_Conn_RecursiveCte.synalog_step) + (1)) AS synalog_step
+  t_10_Conn_RecursiveCte.a AS a,
+  t_11_U.b AS b,
+  ((t_10_Conn_RecursiveCte.synalog_step) + (1)) AS synalog_step
 FROM
-  t_5_Conn_RecursiveCte AS t_52_Conn_RecursiveCte, t_6_U AS t_53_U
+  t_5_Conn_RecursiveCte AS t_10_Conn_RecursiveCte, t_6_U AS t_11_U
 WHERE
-  (t_52_Conn_RecursiveCte.synalog_step < 12) AND
-  (t_53_U.a = t_52_Conn_RecursiveCte.b)),
+  (t_10_Conn_RecursiveCte.synalog_step < 12) AND
+  (t_11_U.a = t_10_Conn_RecursiveCte.b)),
 t_4_Conn AS (SELECT
   Conn_RecursiveCte.a AS a,
   Conn_RecursiveCte.b AS b
@@ -242,10 +158,10 @@ t_2_Comp_MultBodyAggAux AS (SELECT * FROM (
    UNION ALL
   
     SELECT
-      t_54_Node.n AS n,
-      t_54_Node.n AS c
+      t_15_Node.n AS n,
+      t_15_Node.n AS c
     FROM
-      t_3_Node AS t_54_Node
+      t_3_Node AS t_15_Node
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_Comp AS (SELECT
