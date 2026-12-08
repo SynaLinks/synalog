@@ -410,14 +410,16 @@ fn test_duckdb_built_in_functions() {
 
 #[test]
 fn test_bigquery_built_in_functions() {
-    // BigQuery uses the base functions but Like, whose LIKE has no ESCAPE
-    // clause (a backslash escapes already), Div and RegexpContains.
+    // BigQuery uses the base functions but Like and ILike, whose LIKE has no
+    // ESCAPE clause (a backslash escapes already), Div, RegexpContains, and
+    // Median and the day arithmetic, which every engine writes its own way.
     let d = get("bigquery").unwrap();
     let f = d.built_in_functions();
     let mut keys = f.keys().collect::<Vec<_>>();
     keys.sort();
-    assert_eq!(keys, vec![&"Div", &"Like", &"RegexpContains"]);
+    assert_eq!(keys, vec![&"DateAddDay", &"DateDiffDay", &"Div", &"ILike", &"Like", &"Median", &"RegexpContains"]);
     assert!(!f["Like"].contains("ESCAPE"));
+    assert!(!f["ILike"].contains("ESCAPE"));
 }
 
 #[test]

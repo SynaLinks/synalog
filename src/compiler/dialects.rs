@@ -768,9 +768,11 @@ impl Dialect for SqLiteDialect {
 
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
-        m.insert("Unique", "(SELECT json_group_array(value ORDER BY value) FROM (SELECT DISTINCT value FROM json_each({0})))");
+        m.insert("Unique", "(SELECT json_group_array(value) FROM (SELECT DISTINCT value FROM json_each({0}) ORDER BY value))");
         // The median, exact, between the two middle values for an even count.
-        m.insert("Median", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE (json_extract(json_group_array({0} ORDER BY {0}) FILTER (WHERE {0} IS NOT NULL), '$[' || ((COUNT({0}) - 1) / 2) || ']') + json_extract(json_group_array({0} ORDER BY {0}) FILTER (WHERE {0} IS NOT NULL), '$[' || (COUNT({0}) / 2) || ']')) / 2.0 END)");
+        // No ORDER BY in an aggregate (SQLite 3.44): the group's values, from the
+        // aggregate in a scalar subquery, numbered in order, the middle ones averaged.
+        m.insert("Median", "(SELECT AVG(value) FROM (SELECT value, ROW_NUMBER() OVER (ORDER BY value) AS synalog_r, COUNT(*) OVER () AS synalog_n FROM json_each((SELECT json_group_array({0}) FILTER (WHERE {0} IS NOT NULL)))) WHERE synalog_r IN ((synalog_n + 1) / 2, (synalog_n + 2) / 2))");
         // SQLite has no variance: from the sums of the values and of their
         // squares, never below 0 (a rounding), null below two values for a
         // sample's, as the other engines.
@@ -808,7 +810,7 @@ impl Dialect for SqLiteDialect {
         m.insert("Join", "(CASE WHEN {0} IS NULL OR {1} IS NULL THEN NULL ELSE COALESCE((SELECT GROUP_CONCAT(value, {1}) FROM (SELECT value FROM JSON_EACH({0}) WHERE value IS NOT NULL ORDER BY key)), '') END)");
         m.insert("Count", "COUNT(DISTINCT {0})");
         m.insert("StringAgg", "GROUP_CONCAT(%s)");
-        m.insert("Sort", "(SELECT json_group_array(value ORDER BY value) FROM json_each({0}))");
+        m.insert("Sort", "(SELECT json_group_array(value) FROM (SELECT value FROM json_each({0}) ORDER BY value))");
         m.insert("MagicalEntangle", "MagicalEntangle({0}, {1})");
         m.insert("Format", "Printf(%s)");
         m.insert("Least", "MIN(%s)");
@@ -1849,6 +1851,8 @@ impl Dialect for ClickHouseDialect {
         // asinh from |x|, so that a large one neither overflows nor cancels.
         m.insert("Sinh", "((EXP({0}) - EXP(-({0}))) / 2)");
         m.insert("Cosh", "((EXP({0}) + EXP(-({0}))) / 2)");
+        // ClickHouse's tanh is approximate on x86 (0.462118 for tanh(0.5)).
+        m.insert("Tanh", "(SIGN({0}) * (1 - EXP(-2 * ABS({0}))) / (1 + EXP(-2 * ABS({0}))))");
         m.insert("Asinh", "(SIGN({0}) * LN(ABS({0}) + SQRT(({0}) * ({0}) + 1)))");
         m.insert("Acosh", "LN(({0}) + SQRT(({0}) * ({0}) - 1))");
         m.insert("Atanh", "(LN((1 + ({0})) / (1 - ({0}))) / 2)");
