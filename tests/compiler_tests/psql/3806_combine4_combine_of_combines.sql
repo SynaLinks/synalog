@@ -67,7 +67,7 @@ t_3_C AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  (SELECT
+  CAST((SELECT
   MAX((CASE WHEN x_3 = 0 THEN CAST((SELECT
   SUM((CASE WHEN x_10 = 0 THEN O.amt ELSE NULL END)) AS synalog_value
 FROM
@@ -75,4 +75,4 @@ FROM
 WHERE
   (O.c = t_1_C.c)) AS numeric) ELSE NULL END)) AS synalog_value
 FROM
-  t_3_C AS t_1_C, UNNEST(ARRAY[0]) as x_3) AS m;
+  t_3_C AS t_1_C, UNNEST(ARRAY[0]) as x_3) AS numeric) AS m;
