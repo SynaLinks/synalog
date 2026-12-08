@@ -746,6 +746,31 @@ mod tests {
         assert!(!infers(&format!("{facts}\nOdd(bin:) :- Card(bin:, scheme:), bin < scheme;")));
     }
 
+    /// A built-in's argument of the wrong type is refused here, not by the
+    /// database at run time; of the right type, accepted.
+    #[test]
+    fn test_builtin_arguments_have_their_type() {
+        let facts = r#"Card(bin: 4017, scheme: "GlobalCard", active: true);"#;
+        for (wrong, right) in [
+            ("v = Upper(bin)", "v = Upper(scheme)"),
+            ("v = Substr(scheme, \"a\", 2)", "v = Substr(scheme, 1, 2)"),
+            ("v = Round(scheme)", "v = Round(bin)"),
+            ("v = scheme * 2", "v = bin * 2"),
+            ("v = -scheme", "v = -bin"),
+            ("v = Replace(bin, \"a\", \"b\")", "v = Replace(scheme, \"a\", \"b\")"),
+            ("v = Lpad(scheme, \"8\", \"0\")", "v = Lpad(scheme, 8, \"0\")"),
+            ("v = (bin && active)", "v = (active && active)"),
+            ("v = !bin", "v = !active"),
+        ] {
+            let rule = |call: &str| format!("{facts}\nT(v:) :- Card(bin:, scheme:, active:), {call};");
+            assert!(!infers(&rule(wrong)), "accepted: {wrong}");
+            assert!(infers(&rule(right)), "refused: {right}");
+        }
+        // An aggregate's argument, too.
+        assert!(!infers(&format!("{facts}\nT(scheme:, s? += scheme) distinct :- Card(scheme:);")));
+        assert!(infers(&format!("{facts}\nT(scheme:, s? += bin) distinct :- Card(scheme:, bin:);")));
+    }
+
     #[test]
     fn test_a_subquery_is_typed_with_its_rule() {
         let facts = r#"Card(bin: 4017, scheme: "GlobalCard");

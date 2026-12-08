@@ -54,6 +54,26 @@ pub fn built_in_restrictions(predicate_name: &str, field: &str) -> Option<Type> 
         ("Strpos" | "Div" | "Trunc", "synalog_value") => Some(Type::Number),
         ("Lpad" | "Rpad" | "Repeat" | "Replace" | "Trim" | "RegexpExtract" | "RegexpReplace", "synalog_value") => Some(Type::String),
 
+        // Arguments whose type the function requires on every engine: the
+        // database refuses anything else at run time (`Upper(4017)`,
+        // `Sum("a")`). A function taking more than one type (`Length` of text
+        // or a list, `++=` of text or lists, `StringAgg` of any value) is left
+        // free.
+        ("-" | "*" | "/" | "%" | "^", "left" | "right")
+        | ("-" | "Abs" | "Sign" | "Sqrt" | "Exp" | "Ln" | "Log" | "Log10" | "Floor" | "Ceil" | "Ceiling"
+            | "Trunc" | "Sin" | "Cos" | "Tan" | "Asin" | "Acos" | "Atan" | "Sinh" | "Cosh" | "Tanh"
+            | "Asinh" | "Acosh" | "Atanh" | "Agg+" | "Sum" | "Avg" | "Median" | "StddevPop"
+            | "StddevSamp" | "VarPop" | "VarSamp" | "CumulativeSum" | "WindowSum", "col0")
+        | ("Round" | "Pow" | "Atan2" | "Div" | "Mod", "col0" | "col1")
+        | ("Substr", "col1" | "col2")
+        | ("Lpad" | "Rpad" | "Repeat", "col1") => Some(Type::Number),
+        ("Upper" | "Lower" | "Trim" | "Ltrim" | "Rtrim" | "CharLength" | "Substr" | "Lpad" | "Rpad" | "Repeat" | "Split", "col0")
+        | ("Like" | "ILike" | "StartsWith" | "EndsWith" | "Strpos" | "RegexpContains"
+            | "RegexpExtract" | "RegexpExtractAll" | "Split", "col0" | "col1")
+        | ("Replace" | "RegexpReplace", "col0" | "col1" | "col2")
+        | ("Lpad" | "Rpad", "col2") => Some(Type::String),
+        ("&&" | "||", "left" | "right") | ("!", "col0") => Some(Type::Bool),
+
         _ => None,
     }
 }
