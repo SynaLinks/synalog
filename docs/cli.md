@@ -236,20 +236,6 @@ PublicOrders(order_id:, customer_id:, amount:, status:) :- public.orders(order_i
 
 Run it again when the schema changes: the declarations are regenerated, and a file's front matter (its description, keywords, ...) is kept as written. A table the database no longer has keeps its file, since entities and relationships may import it, and is listed. It needs a project connected to its database. PostgreSQL, Trino, Presto, Databricks and BigQuery can be introspected.
 
-## Add the skill to your coding agent
-
-Synalog ships an [Agent Skill](https://agentskills.io): a `SKILL.md` that teaches a coding agent the language, the CLI and the conventions, so it can write and run programs correctly. The skill follows the open Agent Skills standard, so it works with Claude Code, Cursor, Codex, OpenCode, Cline, Windsurf and many other agents.
-
-Install it with the [`skills`](https://www.npmjs.com/package/skills) CLI (GitHub is the registry, so there is nothing to publish or install first):
-
-```console
-$ npx skills add SynaLinks/synalog               # this project (./.claude/skills, ./.agents/skills, …)
-$ npx skills add SynaLinks/synalog -g            # user-wide (~/.claude/skills, …)
-$ npx skills add SynaLinks/synalog -a cursor codex   # only specific agents
-```
-
-The skill is maintained in the repository at [`skills/synalog/SKILL.md`](https://github.com/SynaLinks/synalog/blob/main/skills/synalog/SKILL.md); `npx skills add` copies it into the right location for each agent.
-
 ## Interactive session
 
 Running `synalog` with no arguments starts a REPL, in the spirit of `python`:

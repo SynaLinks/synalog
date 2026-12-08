@@ -96,17 +96,6 @@ synalog program.l run EngineeringTeam
 
 Running `synalog` with no arguments starts an interactive session where you build a program rule by rule and query it as you go. With uv, `uvx` runs the CLI without installing anything: `uvx synalog program.l run EngineeringTeam` (duckdb and the PostgreSQL driver are bundled). See [CLI interface](cli.md).
 
-### Add the skill to your coding agent
-
-Synalog ships an [Agent Skill](https://agentskills.io), a `SKILL.md` that teaches a coding agent the language, the CLI and the conventions. It follows the open Agent Skills standard, so it works with Claude Code, Cursor, Codex, OpenCode and many other agents. Install it with the [`skills`](https://www.npmjs.com/package/skills) CLI (GitHub is the registry, so there is nothing to publish or install first):
-
-```console
-$ npx skills add SynaLinks/synalog        # this project
-$ npx skills add SynaLinks/synalog -g     # user-wide, across all projects
-```
-
-Then lay out the project as [tables, entities, relationships and rules](language/index.md), one predicate per file. See [Add the skill to your coding agent](cli.md#add-the-skill-to-your-coding-agent) for the per-agent options.
-
 ## Querying a CSV file
 
 Real data lives in files or database tables, not inline facts. Here it is a small smoke-test dataset, in the `smoke` project:
