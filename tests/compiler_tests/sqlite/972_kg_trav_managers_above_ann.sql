@@ -84,107 +84,23 @@ WHERE
   (Management.employee_id = t_3_Person.person_id)
 GROUP BY Person.person_id, t_3_Person.person_id),
 t_1_Chain_RecursiveCte AS (SELECT * FROM (
-  SELECT * FROM (
-    
-      SELECT
-        Manages.employee_id AS employee_id,
-        Manages.manager_id AS manager_id,
-        0 AS synalog_step
-      FROM
-        t_2_Manages AS Manages
-     UNION ALL
-    
-      SELECT
-        t_10_Manages.employee_id AS employee_id,
-        t_8_Manages.manager_id AS manager_id,
-        ((0) + (1)) AS synalog_step
-      FROM
-        t_2_Manages AS t_10_Manages, t_2_Manages AS t_8_Manages
-      WHERE
-        (0 < 6) AND
-        (1 = 0) AND
-        (t_8_Manages.employee_id = t_10_Manages.manager_id)
-     UNION ALL
-    
-      SELECT
-        t_19_Manages.employee_id AS employee_id,
-        t_15_Manages.manager_id AS manager_id,
-        ((((0) + (1))) + (1)) AS synalog_step
-      FROM
-        t_2_Manages AS t_19_Manages, t_2_Manages AS t_17_Manages, t_2_Manages AS t_15_Manages
-      WHERE
-        (((0) + (1)) < 6) AND
-        (0 < 6) AND
-        (1 = 0) AND
-        (t_15_Manages.employee_id = t_17_Manages.manager_id) AND
-        (t_17_Manages.employee_id = t_19_Manages.manager_id)
-     UNION ALL
-    
-      SELECT
-        t_27_Manages.employee_id AS employee_id,
-        t_21_Manages.manager_id AS manager_id,
-        ((((((0) + (1))) + (1))) + (1)) AS synalog_step
-      FROM
-        t_2_Manages AS t_27_Manages, t_2_Manages AS t_25_Manages, t_2_Manages AS t_23_Manages, t_2_Manages AS t_21_Manages
-      WHERE
-        (((((0) + (1))) + (1)) < 6) AND
-        (((0) + (1)) < 6) AND
-        (0 < 6) AND
-        (1 = 0) AND
-        (t_21_Manages.employee_id = t_23_Manages.manager_id) AND
-        (t_23_Manages.employee_id = t_25_Manages.manager_id) AND
-        (t_25_Manages.employee_id = t_27_Manages.manager_id)
-     UNION ALL
-    
-      SELECT
-        t_37_Manages.employee_id AS employee_id,
-        t_29_Manages.manager_id AS manager_id,
-        ((((((((0) + (1))) + (1))) + (1))) + (1)) AS synalog_step
-      FROM
-        t_2_Manages AS t_37_Manages, t_2_Manages AS t_35_Manages, t_2_Manages AS t_33_Manages, t_2_Manages AS t_31_Manages, t_2_Manages AS t_29_Manages
-      WHERE
-        (((((((0) + (1))) + (1))) + (1)) < 6) AND
-        (((((0) + (1))) + (1)) < 6) AND
-        (((0) + (1)) < 6) AND
-        (0 < 6) AND
-        (1 = 0) AND
-        (t_29_Manages.employee_id = t_31_Manages.manager_id) AND
-        (t_31_Manages.employee_id = t_33_Manages.manager_id) AND
-        (t_33_Manages.employee_id = t_35_Manages.manager_id) AND
-        (t_35_Manages.employee_id = t_37_Manages.manager_id)
-     UNION ALL
-    
-      SELECT
-        t_49_Manages.employee_id AS employee_id,
-        t_39_Manages.manager_id AS manager_id,
-        ((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1)) AS synalog_step
-      FROM
-        t_2_Manages AS t_49_Manages, t_2_Manages AS t_47_Manages, t_2_Manages AS t_45_Manages, t_2_Manages AS t_43_Manages, t_2_Manages AS t_41_Manages, t_2_Manages AS t_39_Manages
-      WHERE
-        (((((((((0) + (1))) + (1))) + (1))) + (1)) < 6) AND
-        (((((((0) + (1))) + (1))) + (1)) < 6) AND
-        (((((0) + (1))) + (1)) < 6) AND
-        (((0) + (1)) < 6) AND
-        (0 < 6) AND
-        (1 = 0) AND
-        (t_39_Manages.employee_id = t_41_Manages.manager_id) AND
-        (t_41_Manages.employee_id = t_43_Manages.manager_id) AND
-        (t_43_Manages.employee_id = t_45_Manages.manager_id) AND
-        (t_45_Manages.employee_id = t_47_Manages.manager_id) AND
-        (t_47_Manages.employee_id = t_49_Manages.manager_id)
-    
-  ) AS UNUSED_TABLE_NAME  
+  SELECT
+    Manages.employee_id AS employee_id,
+    Manages.manager_id AS manager_id,
+    0 AS synalog_step
+  FROM
+    t_2_Manages AS Manages
 ) AS UNUSED_TABLE_NAME
 UNION
 SELECT
-  t_50_Chain_RecursiveCte.employee_id AS employee_id,
-  t_51_Manages.manager_id AS manager_id,
-  ((t_50_Chain_RecursiveCte.synalog_step) + (1)) AS synalog_step
+  t_8_Chain_RecursiveCte.employee_id AS employee_id,
+  t_9_Manages.manager_id AS manager_id,
+  ((t_8_Chain_RecursiveCte.synalog_step) + (1)) AS synalog_step
 FROM
-  t_1_Chain_RecursiveCte AS t_50_Chain_RecursiveCte, t_2_Manages AS t_51_Manages
+  t_1_Chain_RecursiveCte AS t_8_Chain_RecursiveCte, t_2_Manages AS t_9_Manages
 WHERE
-  (t_50_Chain_RecursiveCte.synalog_step < 6) AND
-  (t_51_Manages.employee_id = t_50_Chain_RecursiveCte.manager_id)),
+  (t_8_Chain_RecursiveCte.synalog_step < 6) AND
+  (t_9_Manages.employee_id = t_8_Chain_RecursiveCte.manager_id)),
 t_0_Chain AS (SELECT
   Chain_RecursiveCte.employee_id AS employee_id,
   Chain_RecursiveCte.manager_id AS manager_id

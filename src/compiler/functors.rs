@@ -1140,9 +1140,9 @@ impl Functors {
     /// derived it (`synalog_step`): a step reads the rows numbered below the
     /// depth, so the query stops where the unrolled steps stop, even when the
     /// rows never repeat (a count of hops round a cycle). `P` is its rows
-    /// without the number, distinct. Its first rows (`_init`) come with the
-    /// steps applied to no rows: a step can widen a column (an integer, then
-    /// a decimal), and the query keeps the types of its first rows. An
+    /// without the number, distinct. Where the query keeps the types of its
+    /// first rows (`widen`), they come (`_init`) with the steps applied to no
+    /// rows: a step can widen a column (an integer, then a decimal). An
     /// unbounded recursion (`@Recursive(P, -1)`) numbers nothing and stops
     /// when a step adds no new row. `universe.rs` writes the query.
     fn unfold_recursive_predicate_cte(
@@ -1152,6 +1152,7 @@ impl Functors {
         depth: i64,
         rules: &mut Vec<Json>,
         max_steps: usize,
+        widen: bool,
     ) -> CompileResult<bool> {
         let aux = format!("{}_MultBodyAggAux", p);
         if cover.len() != 2 || !cover.contains(p) || !cover.contains(&aux) {
@@ -1264,7 +1265,7 @@ impl Functors {
             args.push(format!("{}: v_step", CTE_STEP_FIELD));
         }
         let args = args.join(", ");
-        let widening = 2 * fields.len() + 1;
+        let widening = if widen { 2 * fields.len() + 1 } else { 0 };
         let mut typed = vec![format!("{cte}_t0({args}) :- {cte}_base({args}), 1 == 0;")];
         for k in 1..=widening {
             for rule in &step_rules {
@@ -1291,13 +1292,15 @@ impl Functors {
     }
 
     /// Unfold all recursions. `cte_steps` is how many recursive rules one
-    /// recursive query (`WITH RECURSIVE`) of the engine holds, 0 for none.
+    /// recursive query (`WITH RECURSIVE`) of the engine holds, 0 for none;
+    /// `cte_widen`, whether the query keeps the types of its first rows.
     pub fn unfold_recursions(
         &mut self,
         depth_map: &mut HashMap<String, HashMap<String, SerdeLikeValue>>,
         default_iterative: bool,
         default_depth: i64,
         cte_steps: usize,
+        cte_widen: bool,
     ) -> CompileResult<Vec<Json>> {
         let (should_recurse, my_cover) = self.recursive_analysis(
             depth_map, default_iterative, default_depth);
@@ -1321,7 +1324,7 @@ impl Functors {
             let stopped = depth_map.get(p).map_or(false, |m| m.contains_key("stop"));
             if cte_steps > 0
                 && !stopped
-                && self.unfold_recursive_predicate_cte(p, cover, depth, &mut new_rules, cte_steps)?
+                && self.unfold_recursive_predicate_cte(p, cover, depth, &mut new_rules, cte_steps, cte_widen)?
             {
                 continue;
             }
@@ -1803,7 +1806,7 @@ pub fn unfold_recursion(rules: &[Json], engine: &str) -> CompileResult<Vec<Json>
     let default_depth: i64 = 8;
 
     let mut functors = Functors::new(rules);
-    functors.unfold_recursions(&mut depth_map, default_iterative, default_depth, recursive_cte_steps(engine))
+    functors.unfold_recursions(&mut depth_map, default_iterative, default_depth, recursive_cte_steps(engine), recursive_cte_widens(engine))
 }
 
 /// How many recursive rules one recursive query (`WITH RECURSIVE`) holds on
@@ -1821,6 +1824,15 @@ fn recursive_cte_steps(engine: &str) -> usize {
         "psql" | "mysql" => 1,
         _ => 0,
     }
+}
+
+/// Whether a recursive query on `engine` keeps the types of its first rows,
+/// so that they must come with the steps' widest. SQLite's values carry
+/// their own type: there, the widening only adds reads of every table, and
+/// a closure of a closure read them past its limit of cursors in a
+/// statement ("VIEWs and/or subqueries nested too deep", SQLite 3.54).
+fn recursive_cte_widens(engine: &str) -> bool {
+    engine != "sqlite"
 }
 
 /// Process @Make annotations (functor applications).
