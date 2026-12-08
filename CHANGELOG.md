@@ -11,9 +11,7 @@ carries it.
 
 ## Unreleased
 
-### Fixed
-
-- Databricks compiles `x = value` in a rule's body (`n = Count{...}`, `next = bin + 1`), which it refused as a table named `=`: its library lacked the `=` rule every other engine has.
+## 2.10.0 - 2026-12-07
 
 ### Added
 
@@ -23,3 +21,7 @@ carries it.
 
 - A predicate's `@OrderBy` sorts its query only under its `@Limit` and on the final query, not where another query reads it, as a CTE or a grounded table: SQL keeps no order there. A page of a `distinct` rule without a key drops from 18.5 ms to 9.1 ms. A list aggregated from a predicate with an `@OrderBy` and no `@Limit` no longer reads its rows sorted: SQL never promised that order.
 - ClickHouse runs programs whose predicates sort by a correlated subquery and are read by another, which it refused before.
+
+### Fixed
+
+- Databricks compiles `x = value` in a rule's body (`n = Count{...}`, `next = bin + 1`), which it refused as a table named `=`: its library lacked the `=` rule every other engine has.
