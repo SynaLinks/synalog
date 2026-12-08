@@ -34,15 +34,13 @@ WITH t_3_Employee AS (SELECT * FROM (
       4 AS manager_id
   
 ) AS UNUSED_TABLE_NAME  ),
-t_0_ManagerPairs AS (SELECT * FROM (
-SELECT
+t_0_ManagerPairs AS (SELECT
   t_1_Employee.name AS employee,
   t_2_Employee.name AS manager
 FROM
   t_3_Employee AS t_1_Employee, t_3_Employee AS t_2_Employee
 WHERE
-  (t_2_Employee.id = t_1_Employee.manager_id)
-) AS UNUSED_TABLE_NAME ORDER BY employee IS NULL, employee)
+  (t_2_Employee.id = t_1_Employee.manager_id))
 SELECT * FROM (
 SELECT
   ManagerPairs.employee AS employee,

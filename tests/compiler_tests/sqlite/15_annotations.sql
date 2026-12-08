@@ -3,7 +3,7 @@ WITH t_0_Sorted AS (SELECT
 FROM
   JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 20) select n from t) where n < 20)) as x_5
 WHERE
-  ((((x_5.value) - (2) * CAST((x_5.value) / NULLIF(2, 0) AS INTEGER))) = 0) ORDER BY col0 NULLS LAST),
+  ((((x_5.value) - (2) * CAST((x_5.value) / NULLIF(2, 0) AS INTEGER))) = 0)),
 t_0_Top5 AS (SELECT
   x_5.value AS col0
 FROM

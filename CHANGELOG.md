@@ -14,3 +14,18 @@ carries it.
 ### Fixed
 
 - Types are inferred inside a negation (`~P(x)`) and an aggregate's body (`Count{…}`), as they are elsewhere in a rule, and an aggregate's value is its aggregate's type (`n = Count{…}` is a number): a variable a negated predicate takes in a column of another type is refused at compile time, as the positive predicate was, instead of failing at run time (comparing a number with text, which every engine but SQLite and MySQL refuses). So is an assertion whose `∃` applies a predicate to arguments in the wrong columns, explained with what each variable stands for.
+
+## 2.10.0 - 2026-12-07
+
+### Added
+
+- `@Key(Pred, "col", ...)` declares columns no two rows of a predicate share the values of, a NULL equal to a NULL. Synalog trusts it, it does not check the data. A `distinct` rule that reads one keyed predicate, only filters or computes from its rows, and keeps every column of a key compiles without its `GROUP BY`, and its predicate inherits the key. On a 138k-row table, a 100-row page of such a rule drops from 18.5 ms to 1.4 ms (DuckDB).
+
+### Changed
+
+- A predicate's `@OrderBy` sorts its query only under its `@Limit` and on the final query, not where another query reads it, as a CTE or a grounded table: SQL keeps no order there. A page of a `distinct` rule without a key drops from 18.5 ms to 9.1 ms. A list aggregated from a predicate with an `@OrderBy` and no `@Limit` no longer reads its rows sorted: SQL never promised that order.
+- ClickHouse runs programs whose predicates sort by a correlated subquery and are read by another, which it refused before.
+
+### Fixed
+
+- Databricks compiles `x = value` in a rule's body (`n = Count{...}`, `next = bin + 1`), which it refused as a table named `=`: its library lacked the `=` rule every other engine has.

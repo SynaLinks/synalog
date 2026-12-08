@@ -7,7 +7,7 @@ t_0_Subset AS (SELECT
   Data.c AS c,
   Data.d AS d
 FROM
-  t_1_Data AS Data ORDER BY d NULLS LAST)
+  t_1_Data AS Data)
 SELECT
   Subset.c AS c,
   Subset.d AS d

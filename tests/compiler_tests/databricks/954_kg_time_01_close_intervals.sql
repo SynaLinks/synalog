@@ -11,7 +11,7 @@ t_2_Person AS (SELECT
   Employees.url AS url
 FROM
   t_3_Employees AS Employees
-GROUP BY 1, 2, 3 ORDER BY person_id NULLS LAST),
+GROUP BY 1, 2, 3),
 t_5_Teams AS (SELECT * FROM VALUES
   (10, "core"),
   (20, "infra"),
@@ -22,7 +22,7 @@ t_4_Team AS (SELECT
   Teams.team AS team
 FROM
   t_5_Teams AS Teams
-GROUP BY 1, 2 ORDER BY team_id NULLS LAST),
+GROUP BY 1, 2),
 t_6_Events AS (SELECT * FROM VALUES
   (1, 10, "2022-01-01"),
   (1, 30, "2023-06-01"),

@@ -55,15 +55,13 @@ WITH RECURSIVE t_5_Employees AS (SELECT * FROM (
       'https://x/eve' AS url
   
 ) AS UNUSED_TABLE_NAME  ),
-t_4_Person AS (SELECT * FROM (
-SELECT
+t_4_Person AS (SELECT
   Employees.person_id AS person_id,
   Employees.name AS name,
   Employees.url AS url
 FROM
   t_5_Employees AS Employees
-GROUP BY 1, 2, 3
-) AS UNUSED_TABLE_NAME ORDER BY person_id IS NULL, person_id),
+GROUP BY 1, 2, 3),
 t_7_Management AS (SELECT * FROM (
   
     SELECT

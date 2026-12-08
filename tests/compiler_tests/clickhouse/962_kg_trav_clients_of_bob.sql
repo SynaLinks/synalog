@@ -64,7 +64,7 @@ SELECT
   Employees.url AS url
 FROM
   t_0_Employees AS Employees
-GROUP BY 1, 2, 3 ORDER BY person_id;
+GROUP BY 1, 2, 3;
 
 -- Interacting with table synalog_home.Person
 
@@ -91,7 +91,7 @@ SELECT
   Teams.team AS team
 FROM
   t_0_Teams AS Teams
-GROUP BY 1, 2 ORDER BY team_id;
+GROUP BY 1, 2;
 
 -- Interacting with table synalog_home.Team
 
@@ -113,7 +113,7 @@ SELECT
   Clients.client AS client
 FROM
   t_0_Clients AS Clients
-GROUP BY 1, 2 ORDER BY client_id;
+GROUP BY 1, 2;
 
 -- Interacting with table synalog_home.Client
 

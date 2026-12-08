@@ -11,7 +11,7 @@ t_0_TeamLeaders AS (SELECT
   (CASE WHEN COUNT(*) = 0 THEN NULL ELSE TRANSFORM(SLICE(SORT_ARRAY(COLLECT_LIST(STRUCT(Score.points AS value, Score.player AS arg))), 1, 1), s -> s.arg) END) AS bottom1
 FROM
   t_3_Score AS Score
-GROUP BY 1 ORDER BY team NULLS LAST)
+GROUP BY 1)
 SELECT
   TeamLeaders.team AS team,
   TeamLeaders.top2 AS top2,

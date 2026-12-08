@@ -31,7 +31,7 @@ t_0_FormattedNames AS (SELECT
   upperUTF8(Names.first) AS upper_first,
   lengthUTF8(Names.last) AS len
 FROM
-  t_1_Names AS Names ORDER BY first)
+  t_1_Names AS Names)
 SELECT
   FormattedNames.first AS first,
   FormattedNames.upper_first AS upper_first,

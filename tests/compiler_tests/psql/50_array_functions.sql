@@ -23,7 +23,7 @@ t_0_Concatenated AS (SELECT
   CARDINALITY(Lists.a || Lists.b) AS total_size,
   (Lists.a || Lists.b)[0 + 1] AS head
 FROM
-  t_1_Lists AS Lists ORDER BY id)
+  t_1_Lists AS Lists)
 SELECT
   Concatenated.id AS id,
   Concatenated.total_size AS total_size,

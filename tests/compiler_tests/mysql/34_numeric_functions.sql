@@ -26,15 +26,13 @@ WITH t_1_Numbers AS (SELECT * FROM (
       25 AS x
   
 ) AS UNUSED_TABLE_NAME  ),
-t_0_Computed AS (SELECT * FROM (
-SELECT
+t_0_Computed AS (SELECT
   Numbers.x AS x,
   SQRT(Numbers.x) AS sqrt_x,
   ABS(- ((1) * (Numbers.x))) AS abs_neg,
   ((Numbers.x) * (2)) AS doubled
 FROM
-  t_1_Numbers AS Numbers
-) AS UNUSED_TABLE_NAME ORDER BY x IS NULL, x)
+  t_1_Numbers AS Numbers)
 SELECT * FROM (
 SELECT
   Computed.x AS x,

@@ -30,7 +30,7 @@ t_0_ContactInfo AS (SELECT
   FLATTEN(COLLECT_LIST(ContactInfo_MultBodyAggAux.emails)) AS emails
 FROM
   t_1_ContactInfo_MultBodyAggAux AS ContactInfo_MultBodyAggAux
-GROUP BY 1 ORDER BY person NULLS LAST)
+GROUP BY 1)
 SELECT
   ContactInfo.person AS person,
   ContactInfo.phones AS phones,

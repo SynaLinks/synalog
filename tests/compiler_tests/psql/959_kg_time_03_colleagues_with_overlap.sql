@@ -57,7 +57,7 @@ t_4_Person AS (SELECT
   Employees.url AS url
 FROM
   t_5_Employees AS Employees
-GROUP BY Employees.person_id, Employees.name, Employees.url ORDER BY person_id),
+GROUP BY Employees.person_id, Employees.name, Employees.url),
 t_7_Teams AS (SELECT * FROM (
   
     SELECT
@@ -80,7 +80,7 @@ t_6_Team AS (SELECT
   Teams.team AS team
 FROM
   t_7_Teams AS Teams
-GROUP BY Teams.team_id, Teams.team ORDER BY team_id),
+GROUP BY Teams.team_id, Teams.team),
 t_8_Events AS (SELECT * FROM (
   
     SELECT

@@ -37,7 +37,7 @@ WITH t_0_Classification AS (SELECT * FROM (
     WHERE
       (JSON_VALUE(x_18.value, '$' RETURNING DOUBLE) >= 7)
   
-) AS UNUSED_TABLE_NAME  ORDER BY col0 IS NULL, col0 )
+) AS UNUSED_TABLE_NAME  )
 SELECT * FROM (
 SELECT
   Classification.col0 AS col0,

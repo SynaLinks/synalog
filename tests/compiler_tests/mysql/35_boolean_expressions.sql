@@ -30,15 +30,13 @@ WITH t_1_Data AS (SELECT * FROM (
       4 AS b
   
 ) AS UNUSED_TABLE_NAME  ),
-t_0_Filtered AS (SELECT * FROM (
-SELECT
+t_0_Filtered AS (SELECT
   Data.a AS a,
   Data.b AS b
 FROM
   t_1_Data AS Data
 WHERE
-  (Data.a >= Data.b)
-) AS UNUSED_TABLE_NAME ORDER BY a IS NULL, a)
+  (Data.a >= Data.b))
 SELECT * FROM (
 SELECT
   Filtered.a AS a,

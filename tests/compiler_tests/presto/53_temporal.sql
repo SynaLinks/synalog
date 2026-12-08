@@ -20,7 +20,7 @@ t_0_MonthlyCount AS (SELECT
   SUM(1) AS count
 FROM
   t_1_Orders AS Orders
-GROUP BY 1 ORDER BY month)
+GROUP BY 1)
 SELECT
   MonthlyCount.month AS month,
   MonthlyCount.count AS count

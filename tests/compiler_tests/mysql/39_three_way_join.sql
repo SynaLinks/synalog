@@ -57,8 +57,7 @@ t_3_Products AS (SELECT * FROM (
       150 AS price
   
 ) AS UNUSED_TABLE_NAME  ),
-t_0_OrderDetails AS (SELECT * FROM (
-SELECT
+t_0_OrderDetails AS (SELECT
   Orders.order_id AS order_id,
   Customers.name AS customer_name,
   Orders.product_id AS product_id,
@@ -67,8 +66,7 @@ FROM
   t_1_Orders AS Orders, t_2_Customers AS Customers, t_3_Products AS Products
 WHERE
   (Customers.customer_id = Orders.customer_id) AND
-  (Products.product_id = Orders.product_id)
-) AS UNUSED_TABLE_NAME ORDER BY order_id IS NULL, order_id)
+  (Products.product_id = Orders.product_id))
 SELECT * FROM (
 SELECT
   OrderDetails.order_id AS order_id,

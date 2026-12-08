@@ -22,14 +22,12 @@ WITH t_1_Lists AS (SELECT * FROM (
       JSON_ARRAY(6, 7, 8) AS b
   
 ) AS UNUSED_TABLE_NAME  ),
-t_0_Concatenated AS (SELECT * FROM (
-SELECT
+t_0_Concatenated AS (SELECT
   Lists.id AS id,
   JSON_LENGTH(JSON_MERGE_PRESERVE(Lists.a, Lists.b)) AS total_size,
   JSON_VALUE((CASE WHEN 0 < 0 THEN NULL ELSE JSON_EXTRACT(JSON_MERGE_PRESERVE(Lists.a, Lists.b), CONCAT('$[', 0, ']')) END), '$' RETURNING DOUBLE) AS head
 FROM
-  t_1_Lists AS Lists
-) AS UNUSED_TABLE_NAME ORDER BY id IS NULL, id)
+  t_1_Lists AS Lists)
 SELECT * FROM (
 SELECT
   Concatenated.id AS id,

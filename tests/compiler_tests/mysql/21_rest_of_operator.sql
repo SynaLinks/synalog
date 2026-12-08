@@ -31,13 +31,11 @@ WITH t_1_Data AS (SELECT * FROM (
       'z' AS d
   
 ) AS UNUSED_TABLE_NAME  ),
-t_0_Subset AS (SELECT * FROM (
-SELECT
+t_0_Subset AS (SELECT
   Data.c AS c,
   Data.d AS d
 FROM
-  t_1_Data AS Data
-) AS UNUSED_TABLE_NAME ORDER BY d IS NULL, d)
+  t_1_Data AS Data)
 SELECT * FROM (
 SELECT
   Subset.c AS c,
