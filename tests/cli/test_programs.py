@@ -20,6 +20,7 @@ DuckDB and SQLite with the facts it defines itself, executed by synalog
     # Expect: compile-error <Pred> <text>  compile() refuses <Pred> with an error containing <text>
     # Expect: run-error <Pred> <text>      running <Pred> fails on every engine with an error containing <text>
     # Expect: within <seconds>             each `rows` expectation runs within <seconds> on each engine
+    # Requires: sqlite <version>           SQLite runs it from that version: older, the program runs on DuckDB only
 
 Run with: python -m pytest tests/cli/test_programs.py
 """
@@ -39,6 +40,20 @@ import synalog
 
 PROGRAMS = Path(__file__).resolve().parents[1] / "programs"
 ENGINES = ("duckdb", "sqlite")
+
+REQUIRES = re.compile(r"^#\s*Requires:\s*sqlite\s+(\S+)\s*$", re.MULTILINE)
+
+
+def engines(source: str) -> tuple[str, ...]:
+    """The engines that run ``source`` here: SQLite only from the version its
+    ``# Requires: sqlite`` names (`Median=` orders inside an aggregate, SQLite
+    3.44), as Python links whichever SQLite its platform has."""
+    import sqlite3
+
+    m = REQUIRES.search(source)
+    if m and tuple(map(int, sqlite3.sqlite_version.split("."))) < tuple(map(int, m.group(1).split("."))):
+        return tuple(e for e in ENGINES if e != "sqlite")
+    return ENGINES
 EXPECT = re.compile(r"^#\s*Expect:\s*([\w-]+)\s*(.*)$")
 
 
@@ -94,10 +109,11 @@ def rows(source: str, root: str, predicate: str, **options) -> list[tuple]:
     """The rows of ``predicate``, executed by synalog (``options`` as
     ``synalog.execute``'s), the same on every engine."""
     found = {}
-    for engine in ENGINES:
+    run_on = engines(source)
+    for engine in run_on:
         result = synalog.execute(source, predicate, engine=engine, import_root=[root], **options)
         found[engine] = [tuple(row) for row in result[1]]
-    first, *others = ENGINES
+    first, *others = run_on
     for engine in others:
         # Engines agree on the rows; their order is the expectation's to check.
         assert same(sorted(found[engine], key=repr), sorted(found[first], key=repr)), (

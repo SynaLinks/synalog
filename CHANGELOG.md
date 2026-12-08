@@ -25,7 +25,7 @@ carries it.
 
 ### Fixed
 
-- `ILike`, `Median=` (exact on every engine: ClickHouse's `median` approximated, MySQL, Trino and Presto had none), `DateAddDay` and `DateDiffDay` (an ISO date; DuckDB had SQLite's SQL), `Sort` and `Unique` (DuckDB, ClickHouse, Trino, Presto, Databricks; MySQL refused them and sorted `Unique` as text), `SomeValue=` on SQLite, a sample's variance of one value on ClickHouse (null, not NaN), and a window over a constant partition on MySQL (`CumulativeSum(x, 1, t)`).
+- `ILike`, `Median=` (exact on every engine, SQLite from 3.44: ClickHouse's `median` approximated, MySQL, Trino and Presto had none), `DateAddDay` and `DateDiffDay` (an ISO date; DuckDB had SQLite's SQL), `Sort` and `Unique` (DuckDB, ClickHouse, Trino, Presto, Databricks; MySQL refused them and sorted `Unique` as text), `SomeValue=` on SQLite, a sample's variance of one value on ClickHouse (null, not NaN), and a window over a constant partition on MySQL (`CumulativeSum(x, 1, t)`).
 - A test runs every built-in on every engine (`test_every_builtin_runs_in_a_program`).
 
 ## 2.10.0 - 2026-12-07

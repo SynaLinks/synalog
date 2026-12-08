@@ -770,9 +770,9 @@ impl Dialect for SqLiteDialect {
         let mut m = HashMap::new();
         m.insert("Unique", "(SELECT json_group_array(value) FROM (SELECT DISTINCT value FROM json_each({0}) ORDER BY value))");
         // The median, exact, between the two middle values for an even count.
-        // No ORDER BY in an aggregate (SQLite 3.44): the group's values, from the
-        // aggregate in a scalar subquery, numbered in order, the middle ones averaged.
-        m.insert("Median", "(SELECT AVG(value) FROM (SELECT value, ROW_NUMBER() OVER (ORDER BY value) AS synalog_r, COUNT(*) OVER () AS synalog_n FROM json_each((SELECT json_group_array({0}) FILTER (WHERE {0} IS NOT NULL)))) WHERE synalog_r IN ((synalog_n + 1) / 2, (synalog_n + 2) / 2))");
+        // Needs SQLite 3.44 (ORDER BY in an aggregate): before it, no single
+        // expression orders a group's values, and an aggregate in a subquery is refused.
+        m.insert("Median", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE (json_extract(json_group_array({0} ORDER BY {0}) FILTER (WHERE {0} IS NOT NULL), '$[' || ((COUNT({0}) - 1) / 2) || ']') + json_extract(json_group_array({0} ORDER BY {0}) FILTER (WHERE {0} IS NOT NULL), '$[' || (COUNT({0}) / 2) || ']')) / 2.0 END)");
         // SQLite has no variance: from the sums of the values and of their
         // squares, never below 0 (a rounding), null below two values for a
         // sample's, as the other engines.

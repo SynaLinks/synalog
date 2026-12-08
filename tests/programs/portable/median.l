@@ -1,5 +1,6 @@
 # The median, exact: the middle value, or between the two middle ones; nulls
 # left out; null without a value.
+# Requires: sqlite 3.44
 # Expect: rows M = [("a", 3.0), ("b", 2.5), ("c", 5.0), ("d", None)]
 V(g: "a", x: 10);
 V(g: "a", x: 1);
