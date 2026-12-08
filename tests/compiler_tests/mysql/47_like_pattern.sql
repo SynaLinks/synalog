@@ -26,14 +26,12 @@ WITH t_1_Names AS (SELECT * FROM (
       'albert' AS name
   
 ) AS UNUSED_TABLE_NAME  ),
-t_0_StartsWithAl AS (SELECT * FROM (
-SELECT
+t_0_StartsWithAl AS (SELECT
   Names.name AS name
 FROM
   t_1_Names AS Names
 WHERE
-  (Names.name LIKE 'al%' ESCAPE '\')
-) AS UNUSED_TABLE_NAME ORDER BY name IS NULL, name)
+  (Names.name LIKE 'al%' ESCAPE '\'))
 SELECT * FROM (
 SELECT
   StartsWithAl.name AS name

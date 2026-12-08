@@ -8,12 +8,10 @@ SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
 
-WITH t_0_Numbers_Numbers AS (SELECT * FROM (
-SELECT
+WITH t_0_Numbers_Numbers AS (SELECT
   JSON_VALUE(x_3.value, '$' RETURNING DOUBLE) AS x
 FROM
-  LATERAL (SELECT synalog_u.value FROM (SELECT JSON_ARRAY(1, 2) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_3
-) AS UNUSED_TABLE_NAME ORDER BY x IS NULL, x)
+  LATERAL (SELECT synalog_u.value FROM (SELECT JSON_ARRAY(1, 2) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_3)
 SELECT
   Numbers_Numbers.x AS x
 FROM

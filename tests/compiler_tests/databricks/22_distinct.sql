@@ -9,7 +9,7 @@ t_0_UniqueCategories AS (SELECT
   Data.category AS category
 FROM
   t_1_Data AS Data
-GROUP BY 1 ORDER BY category NULLS LAST)
+GROUP BY 1)
 SELECT
   UniqueCategories.category AS category
 FROM

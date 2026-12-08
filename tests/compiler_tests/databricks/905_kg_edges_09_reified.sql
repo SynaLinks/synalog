@@ -21,7 +21,7 @@ t_4_Person AS (SELECT
   Employees.url AS url
 FROM
   t_5_Employees AS Employees
-GROUP BY 1, 2, 3 ORDER BY person_id NULLS LAST),
+GROUP BY 1, 2, 3),
 t_0_AssignmentPerson AS (SELECT
   Assignment.assignment_id AS assignment_id,
   Person.person_id AS person_id
@@ -41,7 +41,7 @@ t_11_Team AS (SELECT
   Teams.team AS team
 FROM
   t_12_Teams AS Teams
-GROUP BY 1, 2 ORDER BY team_id NULLS LAST),
+GROUP BY 1, 2),
 t_6_AssignmentTeam AS (SELECT
   t_7_Assignment.assignment_id AS assignment_id,
   t_8_Team.team_id AS team_id

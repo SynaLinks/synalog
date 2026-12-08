@@ -711,8 +711,31 @@ fn test_predicate_sql_order_by() {
         @OrderBy(T, col0);
         T("hello");
     "#);
-    let sql = compile_predicate(&program, "T").unwrap();
+    let sql = program.formatted_predicate_sql("T").unwrap();
     assert!(sql.contains("ORDER BY"), "SQL should have ORDER BY: {}", sql);
+}
+
+/// A query another reads is not sorted: its order would not survive, and
+/// sorting it stops the engine from taking a page's rows without reading
+/// them all. Under its `@Limit`, the order chooses the rows: it stays.
+#[test]
+fn test_order_by_only_where_it_is_kept() {
+    let program = make_universe_program(r#"
+        @Engine("duckdb");
+        @OrderBy(T, "x");
+        T(x:) :- x in [3, 1, 2];
+        U(x:) :- T(x:);
+        @OrderBy(L, "x");
+        @Limit(L, 2);
+        L(x:) :- x in [3, 1, 2];
+        V(x:) :- L(x:);
+    "#);
+    let read = program.formatted_predicate_sql("U").unwrap();
+    assert!(!read.contains("ORDER BY"), "SQL: {}", read);
+    let limited = program.formatted_predicate_sql("V").unwrap();
+    assert!(limited.contains("ORDER BY") && limited.contains("LIMIT 2"), "SQL: {}", limited);
+    let paged = program.formatted_predicate_sql_with_pagination("T", &Pagination { limit: Some(10), offset: None }).unwrap();
+    assert_eq!(paged.matches("ORDER BY").count(), 1, "SQL: {}", paged);
 }
 
 #[test]

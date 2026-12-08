@@ -11,7 +11,7 @@ t_1_Person AS (SELECT
   Employees.url AS url
 FROM
   t_2_Employees AS Employees
-GROUP BY 1, 2, 3 ORDER BY person_id NULLS LAST),
+GROUP BY 1, 2, 3),
 t_4_Clients AS (SELECT * FROM VALUES
   (100, "acme"),
   (200, "globex")
@@ -21,7 +21,7 @@ t_3_Client AS (SELECT
   Clients.client AS client
 FROM
   t_4_Clients AS Clients
-GROUP BY 1, 2 ORDER BY client_id NULLS LAST),
+GROUP BY 1, 2),
 t_5_Orders AS (SELECT * FROM VALUES
   (1, 100, 5),
   (1, 100, 7),

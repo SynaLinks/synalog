@@ -19,7 +19,7 @@ t_0_Parsed AS (SELECT
   LEN(SPLIT(t_1_Rows.line, ',')) AS n,
   (CASE WHEN 0 < 0 THEN NULL ELSE array_extract(SPLIT(t_1_Rows.line, ','), CAST(0 + 1 AS BIGINT)) END) AS first
 FROM
-  t_2_Rows AS t_1_Rows ORDER BY line)
+  t_2_Rows AS t_1_Rows)
 SELECT
   Parsed.line AS line,
   Parsed.n AS n,

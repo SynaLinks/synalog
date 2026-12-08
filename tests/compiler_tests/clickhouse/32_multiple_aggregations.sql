@@ -49,7 +49,7 @@ t_0_RegionStats AS (SELECT
   MIN(Sales.amount) AS min_sale
 FROM
   t_1_Sales AS Sales
-GROUP BY 1 ORDER BY region)
+GROUP BY 1)
 SELECT
   RegionStats.region AS region,
   RegionStats.total AS total,

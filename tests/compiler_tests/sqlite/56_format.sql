@@ -14,7 +14,7 @@ t_0_Labels AS (SELECT
   Items.name AS name,
   Printf('%s x%s', Items.name, SYNALOG_NUMBER_TEXT(Items.qty)) AS label
 FROM
-  t_1_Items AS Items ORDER BY name NULLS LAST)
+  t_1_Items AS Items)
 SELECT
   Labels.name AS name,
   Labels.label AS label

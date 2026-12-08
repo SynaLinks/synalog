@@ -11,7 +11,7 @@ t_2_Person AS (SELECT
   Employees.url AS url
 FROM
   t_3_Employees AS Employees
-GROUP BY 1, 2, 3 ORDER BY person_id NULLS LAST),
+GROUP BY 1, 2, 3),
 t_5_Mentoring AS (SELECT * FROM VALUES
   (2, 5),
   (1, 4)

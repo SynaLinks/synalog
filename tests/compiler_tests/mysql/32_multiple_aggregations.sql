@@ -40,8 +40,7 @@ WITH t_1_Sales AS (SELECT * FROM (
       300 AS amount
   
 ) AS UNUSED_TABLE_NAME  ),
-t_0_RegionStats AS (SELECT * FROM (
-SELECT
+t_0_RegionStats AS (SELECT
   Sales.region AS region,
   SUM(Sales.amount) AS total,
   SUM(1) AS count,
@@ -49,8 +48,7 @@ SELECT
   MIN(Sales.amount) AS min_sale
 FROM
   t_1_Sales AS Sales
-GROUP BY 1
-) AS UNUSED_TABLE_NAME ORDER BY region IS NULL, region)
+GROUP BY 1)
 SELECT * FROM (
 SELECT
   RegionStats.region AS region,

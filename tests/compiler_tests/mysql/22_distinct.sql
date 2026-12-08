@@ -35,13 +35,11 @@ WITH t_1_Data AS (SELECT * FROM (
       1 AS value
   
 ) AS UNUSED_TABLE_NAME  ),
-t_0_UniqueCategories AS (SELECT * FROM (
-SELECT
+t_0_UniqueCategories AS (SELECT
   Data.category AS category
 FROM
   t_1_Data AS Data
-GROUP BY 1
-) AS UNUSED_TABLE_NAME ORDER BY category IS NULL, category)
+GROUP BY 1)
 SELECT * FROM (
 SELECT
   UniqueCategories.category AS category

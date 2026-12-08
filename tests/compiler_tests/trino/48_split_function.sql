@@ -13,7 +13,7 @@ t_0_Parsed AS (SELECT
   CARDINALITY(SPLIT(t_1_Rows.line, ',')) AS n,
   (CASE WHEN 0 < 0 THEN NULL ELSE ELEMENT_AT(SPLIT(t_1_Rows.line, ','), 0 + 1) END) AS first
 FROM
-  t_2_Rows AS t_1_Rows ORDER BY line)
+  t_2_Rows AS t_1_Rows)
 SELECT
   Parsed.line AS line,
   Parsed.n AS n,

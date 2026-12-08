@@ -1,7 +1,7 @@
 WITH t_0_P1 AS (SELECT
   (((((x_2.value) * (17))) - (39) * CAST((((x_2.value) * (17))) / NULLIF(39, 0) AS INTEGER))) AS col0
 FROM
-  JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 10) select n from t) where n < 10)) as x_2 ORDER BY col0 NULLS LAST),
+  JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 10) select n from t) where n < 10)) as x_2),
 t_0_P2 AS (SELECT
   x_5.value AS col0
 FROM

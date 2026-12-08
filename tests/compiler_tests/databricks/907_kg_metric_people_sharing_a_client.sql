@@ -11,7 +11,7 @@ t_4_Person AS (SELECT
   t_5_Employees.url AS url
 FROM
   t_6_Employees AS t_5_Employees
-GROUP BY 1, 2, 3 ORDER BY person_id NULLS LAST),
+GROUP BY 1, 2, 3),
 t_8_Teams AS (SELECT * FROM VALUES
   (10, "core"),
   (20, "infra"),
@@ -22,7 +22,7 @@ t_7_Team AS (SELECT
   Teams.team AS team
 FROM
   t_8_Teams AS Teams
-GROUP BY 1, 2 ORDER BY team_id NULLS LAST),
+GROUP BY 1, 2),
 t_2_MemberOf AS (SELECT
   Person.person_id AS person_id,
   t_3_Team.team_id AS team_id
@@ -41,7 +41,7 @@ t_13_Client AS (SELECT
   Clients.client AS client
 FROM
   t_14_Clients AS Clients
-GROUP BY 1, 2 ORDER BY client_id NULLS LAST),
+GROUP BY 1, 2),
 t_15_Engagements AS (SELECT * FROM VALUES
   (10, 100),
   (20, 100),

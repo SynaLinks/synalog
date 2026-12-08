@@ -87,7 +87,7 @@ t_1_Person AS (SELECT
   Employees.url AS url
 FROM
   t_2_Employees AS Employees
-GROUP BY Employees.person_id, Employees.name, Employees.url ORDER BY person_id)
+GROUP BY Employees.person_id, Employees.name, Employees.url)
 SELECT
   Management.employee_id AS employee_id
 FROM

@@ -50,15 +50,13 @@ t_1_ContactInfo_MultBodyAggAux AS (SELECT * FROM (
       t_5_Emails AS t_4_Emails
   
 ) AS UNUSED_TABLE_NAME  ),
-t_0_ContactInfo AS (SELECT * FROM (
-SELECT
+t_0_ContactInfo AS (SELECT
   ContactInfo_MultBodyAggAux.person AS person,
   (CASE WHEN COUNT(ContactInfo_MultBodyAggAux.phones) > 0 THEN CAST(CONCAT('[', COALESCE(GROUP_CONCAT(NULLIF(SUBSTR(CAST(ContactInfo_MultBodyAggAux.phones AS CHAR), 2, CHAR_LENGTH(CAST(ContactInfo_MultBodyAggAux.phones AS CHAR)) - 2), '') SEPARATOR ','), ''), ']') AS JSON) END) AS phones,
   (CASE WHEN COUNT(ContactInfo_MultBodyAggAux.emails) > 0 THEN CAST(CONCAT('[', COALESCE(GROUP_CONCAT(NULLIF(SUBSTR(CAST(ContactInfo_MultBodyAggAux.emails AS CHAR), 2, CHAR_LENGTH(CAST(ContactInfo_MultBodyAggAux.emails AS CHAR)) - 2), '') SEPARATOR ','), ''), ']') AS JSON) END) AS emails
 FROM
   t_1_ContactInfo_MultBodyAggAux AS ContactInfo_MultBodyAggAux
-GROUP BY 1
-) AS UNUSED_TABLE_NAME ORDER BY person IS NULL, person)
+GROUP BY 1)
 SELECT * FROM (
 SELECT
   ContactInfo.person AS person,

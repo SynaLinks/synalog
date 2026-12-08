@@ -13,7 +13,7 @@ t_0_Parsed AS (SELECT
   ARRAY_LENGTH(SPLIT(t_1_Rows.line, ",")) AS n,
   (CASE WHEN 0 < 0 THEN NULL ELSE SPLIT(t_1_Rows.line, ",")[SAFE_OFFSET(0)] END) AS first
 FROM
-  t_2_Rows AS t_1_Rows ORDER BY line NULLS LAST)
+  t_2_Rows AS t_1_Rows)
 SELECT
   Parsed.line AS line,
   Parsed.n AS n,

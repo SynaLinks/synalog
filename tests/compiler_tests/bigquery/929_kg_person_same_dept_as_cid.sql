@@ -51,7 +51,7 @@ t_3_Person AS (SELECT
   t_4_Employees.url AS url
 FROM
   t_5_Employees AS t_4_Employees
-GROUP BY person_id, name, url ORDER BY person_id NULLS LAST),
+GROUP BY person_id, name, url),
 t_6_Dept AS (SELECT
   t_7_Employees.dept AS dept
 FROM

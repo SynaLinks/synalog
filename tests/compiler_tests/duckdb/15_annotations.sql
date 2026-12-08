@@ -9,7 +9,7 @@ WITH t_0_Sorted AS (SELECT
 FROM
   (select unnest(Range(20)) as unnested_pod) as x_5
 WHERE
-  (((x_5.unnested_pod) % NULLIF(2, 0)) = 0) ORDER BY col0),
+  (((x_5.unnested_pod) % NULLIF(2, 0)) = 0)),
 t_0_Top5 AS (SELECT
   x_5.unnested_pod AS col0
 FROM

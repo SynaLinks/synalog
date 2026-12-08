@@ -35,15 +35,13 @@ WITH t_1_Sales AS (SELECT * FROM (
       200 AS amount
   
 ) AS UNUSED_TABLE_NAME  ),
-t_0_CategorySummary AS (SELECT * FROM (
-SELECT
+t_0_CategorySummary AS (SELECT
   Sales.category AS category,
   SUM(Sales.amount) AS total,
   SUM(CASE WHEN (Sales.amount >= 200) THEN 1 ELSE 0 END) AS high_value_count
 FROM
   t_1_Sales AS Sales
-GROUP BY 1
-) AS UNUSED_TABLE_NAME ORDER BY category IS NULL, category)
+GROUP BY 1)
 SELECT * FROM (
 SELECT
   CategorySummary.category AS category,
