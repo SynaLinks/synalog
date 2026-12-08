@@ -21,8 +21,18 @@ carries it.
 
 ### Added
 
-- `@Key(Pred, "col", ...)` declares columns no two rows of a predicate share the values of, a NULL equal to a NULL. Synalog trusts it, it does not check the data. A `distinct` rule that reads one keyed predicate, only filters or computes from its rows, and keeps every column of a key compiles without its `GROUP BY`, and its predicate inherits the key. On a 138k-row table, a 100-row page of such a rule drops from 18.5 ms to 1.4 ms (DuckDB).
 - `VarPop=`, `VarSamp=`, `StddevPop=`, `StddevSamp=` on SQLite; `Sinh`, `Cosh`, `Tanh`, `Asinh`, `Acosh`, `Atanh` on MySQL, ClickHouse, Trino and Presto; `Countif=`, `LogicalAnd=`, `LogicalOr=` everywhere.
+
+### Fixed
+
+- `ILike`, `Median=` (exact on every engine: ClickHouse's `median` approximated, MySQL, Trino and Presto had none), `DateAddDay` and `DateDiffDay` (an ISO date; DuckDB had SQLite's SQL), `Sort` and `Unique` (DuckDB, ClickHouse, Trino, Presto, Databricks; MySQL refused them and sorted `Unique` as text), `SomeValue=` on SQLite, a sample's variance of one value on ClickHouse (null, not NaN), and a window over a constant partition on MySQL (`CumulativeSum(x, 1, t)`).
+- A test runs every built-in on every engine (`test_every_builtin_runs_in_a_program`).
+
+## 2.10.0 - 2026-12-07
+
+### Added
+
+- `@Key(Pred, "col", ...)` declares columns no two rows of a predicate share the values of, a NULL equal to a NULL. Synalog trusts it, it does not check the data. A `distinct` rule that reads one keyed predicate, only filters or computes from its rows, and keeps every column of a key compiles without its `GROUP BY`, and its predicate inherits the key. On a 138k-row table, a 100-row page of such a rule drops from 18.5 ms to 1.4 ms (DuckDB).
 
 ### Changed
 
@@ -31,5 +41,4 @@ carries it.
 
 ### Fixed
 
-- `ILike`, `Median=` (exact on every engine: ClickHouse's `median` approximated, MySQL, Trino and Presto had none), `DateAddDay` and `DateDiffDay` (an ISO date; DuckDB had SQLite's SQL), `Sort` and `Unique` (DuckDB, ClickHouse, Trino, Presto, Databricks; MySQL refused them and sorted `Unique` as text), `SomeValue=` on SQLite, a sample's variance of one value on ClickHouse (null, not NaN), and a window over a constant partition on MySQL (`CumulativeSum(x, 1, t)`).
-- A test runs every built-in on every engine (`test_every_builtin_runs_in_a_program`).
+- Databricks compiles `x = value` in a rule's body (`n = Count{...}`, `next = bin + 1`), which it refused as a table named `=`: its library lacked the `=` rule every other engine has.

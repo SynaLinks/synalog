@@ -1535,6 +1535,12 @@ impl Dialect for DatabricksDialect {
         // 0-indexed via `[0]`.
         r#"
 ->(left:, right:) = {arg: left, value: right};
+`=`(left:, right:) = right :- left == right;
+
+Arrow(left, right) = arrow :-
+  left == arrow.arg,
+  right == arrow.value;
+
 ArgMin(a) = SqlExpr(
   "SORT_ARRAY(COLLECT_LIST(STRUCT({value} AS value, {arg} AS arg)))[0].arg",
   {arg: a.arg, value: a.value});
