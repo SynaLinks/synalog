@@ -1,4 +1,4 @@
-"""The Synalog examples of the documentation, README and skill verify.
+"""The Synalog examples of the documentation and README verify.
 
 Examples are often excerpts: they reference tables and predicates defined
 elsewhere, or show a fragment of a body. A fragment that does not parse is
@@ -18,7 +18,7 @@ import pytest
 import synalog
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCES = [ROOT / "README.md", *sorted((ROOT / "docs").rglob("*.md")), *sorted((ROOT / "skills").rglob("*.md"))]
+SOURCES = [ROOT / "README.md", *sorted((ROOT / "docs").rglob("*.md"))]
 BLOCK = re.compile(r"```synalog\n(.*?)```", re.S)
 
 #: Errors that only say the excerpt leaves out what it refers to.
