@@ -59,7 +59,7 @@ SQL plus extensions. synalog emits Spark/Databricks-valid SQL instead:
 
 | Logica construct | upstream emits        | synalog emits (deviation)   |
 |------------------|-----------------------|------------------------------|
-| `Range(n)` / `RangeOf(a)` | `GENERATE_ARRAY(0, n - 1)` | `SEQUENCE(0, n - 1)` |
+| `Range(n)` | `GENERATE_ARRAY(0, n - 1)` | `SEQUENCE(0, n - 1)` |
 | `Size(arr)`      | `ARRAY_LENGTH(arr)`   | `SIZE(arr)`                 |
 | `Length(s)` (string) | `ARRAY_SIZE(s)` (wrong — array fn) | `LENGTH(s)` (default) |
 | `Element(arr, i)`| `arr[OFFSET(i)]`      | `ELEMENT_AT(arr, i + 1)`    |

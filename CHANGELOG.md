@@ -11,8 +11,22 @@ carries it.
 
 ## Unreleased
 
+### Breaking
+
+- Every built-in runs on every engine, with the same result; those that cannot are removed. 198 functions inherited from BigQuery's catalog compiled on every engine to SQL only BigQuery has. Removed, with what to use instead:
+  - kept elsewhere under another name: `ArrayAgg` (`List=`), `ArrayConcatAgg` (`++=`), `ArrayLength` (`Size`), `ArrayToString` (`Join`), `CharLength` (`Length`), `RegexpMatch` (`RegexpContains`), `ApproxCountDistinct` (`Count=`), `SafeDivide` (`/`, null for a zero divisor), `CurrentDate`/`CurrentTimestamp` (`Today`/`Now`), `Concat` (`ArrayConcat`);
+  - dates and times as BigQuery types (`Date*`, `Datetime*`, `Time*`, `Timestamp*`, `Unix*`, `Parse*`, `Format*`): dates are ISO text, with `DateAddDay`, `DateDiffDay`, `Substr` and `ToString` (docs/language/temporal.md);
+  - no syntax reaches them: window functions (`Rank`, `RowNumber`, `Lag`, `Lead`, `Ntile`, …; `Cumulative*` and `Window*` remain) and two-argument aggregates (`Corr`, `CovarPop`, `CovarSamp`);
+  - BigQuery only: geography (`St*`), networks (`Net*`), keysets and AEAD encryption (`Keys*`, `Aead*`), HyperLogLog (`Hll*`), approximate quantiles and tops, protocol buffers, `BitCast*`, `CodePoints*`, `FarmFingerprint`, `Safe*` arithmetic, hashes and base64 (SQLite has none), `GenerateUuid`, `Rand`, `RangeOf`, `TimestampAddDays`, `ToUInt64`, and the bitwise aggregates.
+
+### Added
+
+- `VarPop=`, `VarSamp=`, `StddevPop=`, `StddevSamp=` on SQLite; `Sinh`, `Cosh`, `Tanh`, `Asinh`, `Acosh`, `Atanh` on MySQL, ClickHouse, Trino and Presto; `Countif=`, `LogicalAnd=`, `LogicalOr=` everywhere.
+
 ### Fixed
 
+- `ILike`, `Median=` (exact on every engine, SQLite from 3.44: ClickHouse's `median` approximated, MySQL, Trino and Presto had none), `DateAddDay` and `DateDiffDay` (an ISO date; DuckDB had SQLite's SQL), `Sort` and `Unique` (DuckDB, ClickHouse, Trino, Presto, Databricks; MySQL refused them and sorted `Unique` as text), `SomeValue=` on SQLite, a sample's variance of one value on ClickHouse (null, not NaN), and a window over a constant partition on MySQL (`CumulativeSum(x, 1, t)`).
+- A test runs every built-in on every engine (`test_every_builtin_runs_in_a_program`).
 - A built-in's argument of the wrong type is refused at compile time instead of by the database at run time: arithmetic (`-`, `*`, `/`, `%`, `^`) and math functions (`Round`, `Sqrt`, …), numeric aggregates (`+=`, `Avg`, `Median`, …), text functions (`Upper`, `Substr`, `Replace`, `Like`, `Lpad`, …) and logic (`&&`, `||`, `!`). A function that takes more than one type (`Length`, `Max`, `Coalesce`, `++=`, `StringAgg`) is left free.
 - Types are inferred inside a negation (`~P(x)`) and an aggregate's body (`Count{…}`), as they are elsewhere in a rule, and an aggregate's value is its aggregate's type (`n = Count{…}` is a number): a variable a negated predicate takes in a column of another type is refused at compile time, as the positive predicate was, instead of failing at run time (comparing a number with text, which every engine but SQLite and MySQL refuses). So is an assertion whose `∃` applies a predicate to arguments in the wrong columns, explained with what each variable stands for.
 

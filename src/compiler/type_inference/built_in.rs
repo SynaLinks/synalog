@@ -67,7 +67,7 @@ pub fn built_in_restrictions(predicate_name: &str, field: &str) -> Option<Type> 
         | ("Round" | "Pow" | "Atan2" | "Div" | "Mod", "col0" | "col1")
         | ("Substr", "col1" | "col2")
         | ("Lpad" | "Rpad" | "Repeat", "col1") => Some(Type::Number),
-        ("Upper" | "Lower" | "Trim" | "Ltrim" | "Rtrim" | "CharLength" | "Substr" | "Lpad" | "Rpad" | "Repeat" | "Split", "col0")
+        ("Upper" | "Lower" | "Trim" | "Ltrim" | "Rtrim" | "Substr" | "Lpad" | "Rpad" | "Repeat" | "Split", "col0")
         | ("Like" | "ILike" | "StartsWith" | "EndsWith" | "Strpos" | "RegexpContains"
             | "RegexpExtract" | "RegexpExtractAll" | "Split", "col0" | "col1")
         | ("Replace" | "RegexpReplace", "col0" | "col1" | "col2")

@@ -269,7 +269,7 @@ pub fn check_safety(rules: &[&Json]) -> Vec<SafetyError> {
 /// (`Top2(x) = ArgMaxK(x, 2);`).
 const AGGREGATES: &[&str] = &[
     "Sum", "Count", "ExactCount", "Min", "Max", "Avg", "List", "Set", "Array", "StringAgg",
-    "Median", "SomeValue", "AnyValue", "ArgMax", "ArgMin", "ArgMaxK", "ArgMinK", "ArrayConcatAgg",
+    "Median", "SomeValue", "AnyValue", "ArgMax", "ArgMin", "ArgMaxK", "ArgMinK",
 ];
 
 /// An aggregate called where nothing aggregates: as a plain value

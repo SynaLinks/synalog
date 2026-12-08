@@ -608,6 +608,13 @@ impl Dialect for BigQueryDialect {
 
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
+        // LIKE, whatever the case.
+        m.insert("ILike", "(LOWER({0}) LIKE LOWER({1}))");
+        // The median, exact, between the two middle values for an even count.
+        m.insert("Median", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE (ARRAY_AGG({0} IGNORE NULLS ORDER BY {0})[OFFSET(DIV(COUNT({0}) - 1, 2))] + ARRAY_AGG({0} IGNORE NULLS ORDER BY {0})[OFFSET(DIV(COUNT({0}), 2))]) / 2 END)");
+        m.insert("DateDiffDay", "DATE_DIFF(CAST({0} AS DATE), CAST({1} AS DATE), DAY)");
+        // A date `{1}` days after `{0}`, as `YYYY-MM-DD`; the days from `{1}` to `{0}`.
+        m.insert("DateAddDay", "FORMAT_DATE('%F', DATE_ADD(CAST({0} AS DATE), INTERVAL {1} DAY))");
         m.insert("RegexpContains", "REGEXP_CONTAINS({0}, {1})");
         m.insert("Div", "CAST((CASE WHEN (({0}) < 0) <> (({1}) < 0) THEN CEIL(CAST({0} AS FLOAT64) / NULLIF({1}, 0)) ELSE FLOOR(CAST({0} AS FLOAT64) / NULLIF({1}, 0)) END) AS INT64)");
         // LIKE has no ESCAPE clause here: a backslash escapes already.
@@ -761,6 +768,18 @@ impl Dialect for SqLiteDialect {
 
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
+        m.insert("Unique", "(SELECT json_group_array(value) FROM (SELECT DISTINCT value FROM json_each({0}) ORDER BY value))");
+        // The median, exact, between the two middle values for an even count.
+        // Needs SQLite 3.44 (ORDER BY in an aggregate): before it, no single
+        // expression orders a group's values, and an aggregate in a subquery is refused.
+        m.insert("Median", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE (json_extract(json_group_array({0} ORDER BY {0}) FILTER (WHERE {0} IS NOT NULL), '$[' || ((COUNT({0}) - 1) / 2) || ']') + json_extract(json_group_array({0} ORDER BY {0}) FILTER (WHERE {0} IS NOT NULL), '$[' || (COUNT({0}) / 2) || ']')) / 2.0 END)");
+        // SQLite has no variance: from the sums of the values and of their
+        // squares, never below 0 (a rounding), null below two values for a
+        // sample's, as the other engines.
+        m.insert("VarPop", "MAX(AVG(CAST({0} AS REAL) * {0}) - AVG({0}) * AVG({0}), 0)");
+        m.insert("VarSamp", "(MAX(SUM(CAST({0} AS REAL) * {0}) - SUM(CAST({0} AS REAL)) * SUM({0}) / COUNT({0}), 0) / NULLIF(COUNT({0}) - 1, 0))");
+        m.insert("StddevPop", "SQRT(MAX(AVG(CAST({0} AS REAL) * {0}) - AVG({0}) * AVG({0}), 0))");
+        m.insert("StddevSamp", "SQRT((MAX(SUM(CAST({0} AS REAL) * {0}) - SUM(CAST({0} AS REAL)) * SUM({0}) / COUNT({0}), 0) / NULLIF(COUNT({0}) - 1, 0)))");
         m.insert("Strpos", "INSTR({0}, {1})");
         m.insert("Lpad", "(CASE WHEN LENGTH({0}) >= {1} THEN SUBSTR({0}, 1, {1}) ELSE SUBSTR(REPLACE(HEX(ZEROBLOB({1})), '00', {2}), 1, {1} - LENGTH({0})) || {0} END)");
         m.insert("Rpad", "(CASE WHEN LENGTH({0}) >= {1} THEN SUBSTR({0}, 1, {1}) ELSE {0} || SUBSTR(REPLACE(HEX(ZEROBLOB({1})), '00', {2}), 1, {1} - LENGTH({0})) END)");
@@ -791,16 +810,15 @@ impl Dialect for SqLiteDialect {
         m.insert("Join", "(CASE WHEN {0} IS NULL OR {1} IS NULL THEN NULL ELSE COALESCE((SELECT GROUP_CONCAT(value, {1}) FROM (SELECT value FROM JSON_EACH({0}) WHERE value IS NOT NULL ORDER BY key)), '') END)");
         m.insert("Count", "COUNT(DISTINCT {0})");
         m.insert("StringAgg", "GROUP_CONCAT(%s)");
-        m.insert("Sort", "SortList({0})");
+        m.insert("Sort", "(SELECT json_group_array(value) FROM (SELECT value FROM json_each({0}) ORDER BY value))");
         m.insert("MagicalEntangle", "MagicalEntangle({0}, {1})");
         m.insert("Format", "Printf(%s)");
         m.insert("Least", "MIN(%s)");
         m.insert("Greatest", "MAX(%s)");
         m.insert("ToString", "CAST(%s AS TEXT)");
         m.insert("DateAddDay", "DATE({0}, {1} || ' days')");
-        m.insert("DateDiffDay", "CAST(JULIANDAY({0}) - JULIANDAY({1}) AS INT64)");
+        m.insert("DateDiffDay", "CAST(JULIANDAY({0}) - JULIANDAY({1}) AS INTEGER)");
         // SomeValue: match Python's ARRAY_AGG approach for SQLite
-        m.insert("SomeValue", "ARRAY_AGG({0} IGNORE NULLS LIMIT 1)[OFFSET(0)]");
         m
     }
 
@@ -947,6 +965,11 @@ impl Dialect for PostgreSqlDialect {
 
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
+        // The median, exact, between the two middle values for an even count.
+        m.insert("Median", "PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY {0})");
+        m.insert("DateDiffDay", "(CAST({0} AS DATE) - CAST({1} AS DATE))");
+        // A date `{1}` days after `{0}`, as `YYYY-MM-DD`; the days from `{1}` to `{0}`.
+        m.insert("DateAddDay", "TO_CHAR(CAST({0} AS DATE) + CAST({1} AS INTEGER), 'YYYY-MM-DD')");
         m.insert("RegexpContains", "({0} ~ {1})");
         // The session's aggregate (`synalog.runners.PSQL_ARRAY_CONCAT_AGG`),
         // in synalog's schema, as everything synalog creates.
@@ -956,7 +979,6 @@ impl Dialect for PostgreSqlDialect {
         m.insert("Div", "CAST((CASE WHEN (({0}) < 0) <> (({1}) < 0) THEN CEIL(CAST({0} AS double precision) / NULLIF({1}, 0)) ELSE FLOOR(CAST({0} AS double precision) / NULLIF({1}, 0)) END) AS BIGINT)");
         // ARRAY_AGG of no rows is null: Range(0) is the empty array.
         m.insert("Range", "COALESCE((SELECT ARRAY_AGG(x) FROM GENERATE_SERIES(0, {0} - 1) as x), '{}')");
-        m.insert("RangeOf", "(SELECT ARRAY_AGG(x) FROM GENERATE_SERIES(0, ARRAY_LENGTH({0}, 1) - 1) as x)");
         m.insert("StringAgg", "STRING_AGG(CAST({0} AS TEXT), ',')");
         m.insert("ToString", "CAST(%s AS TEXT)");
         // A double rounds half to even here (2.5 to 2); a numeric rounds half
@@ -1127,6 +1149,19 @@ impl Dialect for TrinoDialect {
 
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
+        m.insert("Unique", "array_sort(array_distinct({0}))");
+        // A list's values in order; its distinct values, in order.
+        m.insert("Sort", "array_sort({0})");
+        // The median, exact, between the two middle values for an even count.
+        m.insert("Median", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE (element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST((COUNT({0}) + 1) / 2 AS INTEGER)) + element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(COUNT({0}) / 2 + 1 AS INTEGER))) / 2.0 END)");
+        m.insert("DateDiffDay", "date_diff('day', CAST({1} AS DATE), CAST({0} AS DATE))");
+        // A date `{1}` days after `{0}`, as `YYYY-MM-DD`; the days from `{1}` to `{0}`.
+        m.insert("DateAddDay", "CAST(date_add('day', {1}, CAST({0} AS DATE)) AS VARCHAR)");
+        // Hyperbolic functions the engine lacks, from EXP and LN; tanh and
+        // asinh from |x|, so that a large one neither overflows nor cancels.
+        m.insert("Asinh", "(SIGN({0}) * LN(ABS({0}) + SQRT(({0}) * ({0}) + 1)))");
+        m.insert("Acosh", "LN(({0}) + SQRT(({0}) * ({0}) - 1))");
+        m.insert("Atanh", "(LN((1 + ({0})) / (1 - ({0}))) / 2)");
         // ARRAY_JOIN skips nulls: the repetition of a null is null.
         m.insert("Repeat", "(CASE WHEN {0} IS NULL OR {1} IS NULL THEN NULL ELSE ARRAY_JOIN(REPEAT({0}, {1}), '') END)");
         // SUBSTR and REVERSE of an untyped null are ambiguous here.
@@ -1260,6 +1295,20 @@ impl Dialect for PrestoDialect {
 
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
+        m.insert("Unique", "array_sort(array_distinct({0}))");
+        // A list's values in order; its distinct values, in order.
+        m.insert("Sort", "array_sort({0})");
+        // The median, exact, between the two middle values for an even count.
+        m.insert("Median", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE (element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST((COUNT({0}) + 1) / 2 AS INTEGER)) + element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(COUNT({0}) / 2 + 1 AS INTEGER))) / 2.0 END)");
+        m.insert("DateDiffDay", "date_diff('day', CAST({1} AS DATE), CAST({0} AS DATE))");
+        // A date `{1}` days after `{0}`, as `YYYY-MM-DD`; the days from `{1}` to `{0}`.
+        m.insert("DateAddDay", "CAST(date_add('day', {1}, CAST({0} AS DATE)) AS VARCHAR)");
+        // Hyperbolic functions the engine lacks, from EXP and LN; tanh and
+        // asinh from |x|, so that a large one neither overflows nor cancels.
+        m.insert("Sinh", "((EXP({0}) - EXP(-({0}))) / 2)");
+        m.insert("Asinh", "(SIGN({0}) * LN(ABS({0}) + SQRT(({0}) * ({0}) + 1)))");
+        m.insert("Acosh", "LN(({0}) + SQRT(({0}) * ({0}) - 1))");
+        m.insert("Atanh", "(LN((1 + ({0})) / (1 - ({0}))) / 2)");
         // ARRAY_JOIN skips nulls: the repetition of a null is null.
         m.insert("Repeat", "(CASE WHEN {0} IS NULL OR {1} IS NULL THEN NULL ELSE ARRAY_JOIN(REPEAT({0}, {1}), '') END)");
         // SUBSTR and REVERSE of an untyped null are ambiguous here.
@@ -1411,6 +1460,14 @@ impl Dialect for DatabricksDialect {
 
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
+        m.insert("Unique", "array_sort(array_distinct({0}))");
+        // A list's values in order; its distinct values, in order.
+        m.insert("Sort", "array_sort({0})");
+        // The median, exact, between the two middle values for an even count.
+        m.insert("Median", "PERCENTILE({0}, 0.5)");
+        m.insert("DateDiffDay", "DATEDIFF(CAST({0} AS DATE), CAST({1} AS DATE))");
+        // A date `{1}` days after `{0}`, as `YYYY-MM-DD`; the days from `{1}` to `{0}`.
+        m.insert("DateAddDay", "CAST(DATE_ADD(CAST({0} AS DATE), {1}) AS STRING)");
         m.insert("Strpos", "INSTR({0}, {1})");
         m.insert("RegexpContains", "({0} RLIKE {1})");
         m.insert("RegexpExtract", "(CASE WHEN {0} RLIKE {1} THEN REGEXP_EXTRACT({0}, {1}, 0) END)");
@@ -1435,15 +1492,12 @@ impl Dialect for DatabricksDialect {
         // CONCAT concatenates arrays on Spark/Databricks; ARRAY_JOIN instead
         // stringifies an array with a delimiter (a different function).
         m.insert("ArrayConcat", "CONCAT({0}, {1})");
-        m.insert("JsonExtract", "GET_JSON_OBJECT({0}, {1})");
-        m.insert("JsonExtractScalar", "GET_JSON_OBJECT({0}, {1})");
         // Range/Size: the BigQuery defaults (GENERATE_ARRAY/ARRAY_LENGTH) do
         // not exist on Spark SQL; `Length` (string length) inherits the default
         // LENGTH — the previous ARRAY_SIZE override broke it for strings.
         // SEQUENCE(0, -1) counts down, [0, -1]: Range(0) is empty.
         // SEQUENCE takes integers: a number of a list Spark types as doubles is one.
         m.insert("Range", "FILTER(SEQUENCE(0, CAST({0} AS BIGINT)), x -> x < {0})");
-        m.insert("RangeOf", "SEQUENCE(0, SIZE(%s) - 1)");
         // SIZE(null) is -1 on Spark; ARRAY_SIZE(null) is null.
         m.insert("Size", "ARRAY_SIZE(%s)");
         // ELEMENT_AT is 1-based; the default `{0}[OFFSET({1})]` is BigQuery-only.
@@ -1456,10 +1510,7 @@ impl Dialect for DatabricksDialect {
         // ELEMENT_AT takes an INT index here, not a BIGINT (`ToInt64(...)`).
         m.insert("Element", "(CASE WHEN {1} < 0 THEN NULL ELSE ELEMENT_AT({0}, CAST({1} AS INT) + 1) END)");
         m.insert("Format", "FORMAT_STRING(%s)");
-        m.insert("DateDiff", "DATEDIFF({0}, {1}, {2})");
         m.insert("IsNull", "({0} IS NULL)");
-        m.insert("LogicalOr", "BOOL_OR(%s)");
-        m.insert("LogicalAnd", "BOOL_AND(%s)");
         // `++=` array concat aggregation: BigQuery's ARRAY_CONCAT_AGG default is
         // absent on Spark SQL.
         m.insert("Agg++", "FLATTEN(COLLECT_LIST(%s))");
@@ -1575,6 +1626,9 @@ impl Dialect for DuckDbDialect {
 
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
+        m.insert("Unique", "list_sort(list_distinct({0}))");
+        // The median, exact, between the two middle values for an even count.
+        m.insert("Median", "MEDIAN({0})");
         m.insert("RegexpContains", "regexp_matches({0}, {1})");
         m.insert("RegexpReplace", "regexp_replace({0}, {1}, {2}, 'g')");
         m.insert("RegexpExtract", "(CASE WHEN regexp_matches({0}, {1}) THEN regexp_extract({0}, {1}) END)");
@@ -1588,18 +1642,15 @@ impl Dialect for DuckDbDialect {
         m.insert("Join", "ARRAY_TO_STRING({0}, {1})");
         m.insert("Count", "COUNT(DISTINCT {0})");
         m.insert("StringAgg", "GROUP_CONCAT(%s)");
-        m.insert("Sort", "SortList({0})");
+        m.insert("Sort", "list_sort({0})");
         m.insert("MagicalEntangle", "(CASE WHEN {1} = 0 THEN {0} ELSE NULL END)");
         m.insert("Format", "Printf(%s)");
         m.insert("Least", "LEAST(%s)");
         m.insert("Greatest", "GREATEST(%s)");
         m.insert("ToString", "CAST(%s AS TEXT)");
         m.insert("ToFloat64", "CAST(%s AS DOUBLE)");
-        m.insert("DateAddDay", "DATE({0}, {1} || ' days')");
-        m.insert("DateDiffDay", "CAST(JULIANDAY({0}) - JULIANDAY({1}) AS INT64)");
-        m.insert("CurrentTimestamp", "GET_CURRENT_TIMESTAMP()");
-        m.insert("TimeAdd", "{0} + to_microseconds(cast(1000000 * {1} as int64))");
-        m.insert("Rand", "RANDOM(%s)");
+        m.insert("DateAddDay", "CAST(CAST({0} AS DATE) + CAST({1} AS INTEGER) AS VARCHAR)");
+        m.insert("DateDiffDay", "DATE_DIFF('day', CAST({1} AS DATE), CAST({0} AS DATE))");
         m.insert("Log", "LN(%s)");
         m.insert("Set", "ARRAY_AGG(DISTINCT {0} ORDER BY {0})");
         m
@@ -1785,6 +1836,26 @@ impl Dialect for ClickHouseDialect {
 
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
+        m.insert("Unique", "arraySort(arrayDistinct({0}))");
+        // A list's values in order; its distinct values, in order.
+        m.insert("Sort", "arraySort({0})");
+        // The median, exact, between the two middle values for an even count.
+        m.insert("Median", "quantileExactInclusive(0.5)({0})");
+        m.insert("DateDiffDay", "dateDiff('day', toDate({1}), toDate({0}))");
+        // A date `{1}` days after `{0}`, as `YYYY-MM-DD`; the days from `{1}` to `{0}`.
+        m.insert("DateAddDay", "toString(addDays(toDate({0}), {1}))");
+        // A sample's variance of one value is NaN here, null elsewhere.
+        m.insert("VarSamp", "(CASE WHEN COUNT({0}) > 1 THEN varSamp({0}) END)");
+        m.insert("StddevSamp", "(CASE WHEN COUNT({0}) > 1 THEN stddevSamp({0}) END)");
+        // Hyperbolic functions the engine lacks, from EXP and LN; tanh and
+        // asinh from |x|, so that a large one neither overflows nor cancels.
+        m.insert("Sinh", "((EXP({0}) - EXP(-({0}))) / 2)");
+        m.insert("Cosh", "((EXP({0}) + EXP(-({0}))) / 2)");
+        // ClickHouse's tanh is approximate on x86 (0.462118 for tanh(0.5)).
+        m.insert("Tanh", "(SIGN({0}) * (1 - EXP(-2 * ABS({0}))) / (1 + EXP(-2 * ABS({0}))))");
+        m.insert("Asinh", "(SIGN({0}) * LN(ABS({0}) + SQRT(({0}) * ({0}) + 1)))");
+        m.insert("Acosh", "LN(({0}) + SQRT(({0}) * ({0}) - 1))");
+        m.insert("Atanh", "(LN((1 + ({0})) / (1 - ({0}))) / 2)");
         // Typed even of a null: a column of type Nothing holds in no table.
         m.insert("ToString", "CAST(%s AS Nullable(String))");
         m.insert("ToFloat64", "CAST(%s AS Nullable(Float64))");
@@ -2037,6 +2108,16 @@ impl Dialect for MySqlDialect {
 
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
+        // A date `{1}` days after `{0}`, as `YYYY-MM-DD`; the days from `{1}` to `{0}`.
+        m.insert("DateAddDay", "DATE_FORMAT(DATE_ADD(CAST({0} AS DATE), INTERVAL {1} DAY), '%Y-%m-%d')");
+        // Hyperbolic functions the engine lacks, from EXP and LN; tanh and
+        // asinh from |x|, so that a large one neither overflows nor cancels.
+        m.insert("Sinh", "((EXP({0}) - EXP(-({0}))) / 2)");
+        m.insert("Cosh", "((EXP({0}) + EXP(-({0}))) / 2)");
+        m.insert("Tanh", "(SIGN({0}) * (1 - EXP(-2 * ABS({0}))) / (1 + EXP(-2 * ABS({0}))))");
+        m.insert("Asinh", "(SIGN({0}) * LN(ABS({0}) + SQRT(({0}) * ({0}) + 1)))");
+        m.insert("Acosh", "LN(({0}) + SQRT(({0}) * ({0}) - 1))");
+        m.insert("Atanh", "(LN((1 + ({0})) / (1 - ({0}))) / 2)");
         m.insert("ToString", "CAST(%s AS CHAR)");
         m.insert("ToFloat64", "CAST(%s AS DOUBLE)");
         // Half away from zero, as elsewhere.
@@ -2064,14 +2145,14 @@ impl Dialect for MySqlDialect {
         // Lists of no element concatenated are an empty one; no list, null.
         m.insert("Agg++", "(CASE WHEN COUNT({0}) > 0 THEN CAST(CONCAT('[', COALESCE(GROUP_CONCAT(NULLIF(SUBSTR(CAST({0} AS CHAR), 2, CHAR_LENGTH(CAST({0} AS CHAR)) - 2), '') SEPARATOR ','), ''), ']') AS JSON) END)");
         m.insert("ArrayConcat", "JSON_MERGE_PRESERVE({0}, {1})");
-        m.insert("Concat", "JSON_MERGE_PRESERVE({0}, {1})");
         m.insert("Range", "(SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST({0}, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= {0})");
         m.insert("Join", "(CASE WHEN {0} IS NULL OR {1} IS NULL THEN NULL ELSE COALESCE((SELECT GROUP_CONCAT(synalog_j.v ORDER BY synalog_j.i SEPARATOR {1}) FROM (SELECT {0} AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (i FOR ORDINALITY, v TEXT COLLATE utf8mb4_0900_bin PATH '$')) AS synalog_j), '') END)");
         // The text quoted as JSON, each separator the end of an element.
         m.insert("Split", "CAST(CONCAT('[', REPLACE(JSON_QUOTE({0}), SUBSTR(JSON_QUOTE({1}), 2, CHAR_LENGTH(JSON_QUOTE({1})) - 2), '\",\"'), ']') AS JSON)");
-        m.insert("Sort", "(SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(CAST(synalog_e.v AS CHAR) ORDER BY synalog_e.v IS NULL ASC, synalog_e.v ASC SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM (SELECT {0} AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (v JSON PATH '$')) AS synalog_e HAVING ANY_VALUE(synalog_s.synalog_a) IS NOT NULL)");
-        m.insert("Unique", "(SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(DISTINCT CAST(synalog_e.v AS CHAR) ORDER BY CAST(synalog_e.v AS CHAR) SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM (SELECT {0} AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (v JSON PATH '$')) AS synalog_e HAVING ANY_VALUE(synalog_s.synalog_a) IS NOT NULL)");
-        m.insert("Median", "");
+        // Null for a null list; values compared as JSON (numbers as numbers).
+        m.insert("Sort", "(CASE WHEN {0} IS NULL THEN NULL ELSE (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(CAST(synalog_e.v AS CHAR) ORDER BY synalog_e.v IS NULL ASC, synalog_e.v ASC SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM (SELECT {0} AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (v JSON PATH '$')) AS synalog_e) END)");
+        m.insert("Unique", "(CASE WHEN {0} IS NULL THEN NULL ELSE (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(CAST(synalog_d.v AS CHAR) ORDER BY synalog_d.v IS NULL ASC, synalog_d.v ASC SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM (SELECT DISTINCT synalog_e.v FROM (SELECT {0} AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (v JSON PATH '$')) AS synalog_e) AS synalog_d) END)");
+        m.insert("Median", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE (CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(GROUP_CONCAT({0} ORDER BY {0} SEPARATOR ','), ',', FLOOR((COUNT({0}) + 1) / 2)), ',', -1) AS DOUBLE) + CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(GROUP_CONCAT({0} ORDER BY {0} SEPARATOR ','), ',', FLOOR(COUNT({0}) / 2) + 1), ',', -1) AS DOUBLE)) / 2 END)");
         // The mean of integers is a DECIMAL of 4 decimals here.
         m.insert("Avg", "AVG(CAST(%s AS DOUBLE))");
         m

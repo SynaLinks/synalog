@@ -99,268 +99,66 @@ fn build_bulk_built_in_functions() -> HashMap<String, String> {
 abs,ABS
 acos,ACOS
 acosh,ACOSH
-aead.decrypt_bytes,AEAD.DECRYPT_BYTES
-aead.decrypt_string,AEAD.DECRYPT_STRING
-aead.encrypt,AEAD.ENCRYPT
 any_value,ANY_VALUE
-approx_count_distinct,APPROX_COUNT_DISTINCT
-approx_quantiles,APPROX_QUANTILES
-approx_top_count,APPROX_TOP_COUNT
-approx_top_sum,APPROX_TOP_SUM
-array_agg,ARRAY_AGG
 array_concat,ARRAY_CONCAT
-array_concat_agg,ARRAY_CONCAT_AGG
-array_length,ARRAY_LENGTH
-array_reverse,ARRAY_REVERSE
-array_to_string,ARRAY_TO_STRING
 asin,ASIN
 asinh,ASINH
 atan,ATAN
 atan2,ATAN2
 atanh,ATANH
 avg,AVG
-bit_and,BIT_AND
-bit_cast_to_int32,BIT_CAST_TO_INT32
-bit_cast_to_int64,BIT_CAST_TO_INT64
-bit_cast_to_uint32,BIT_CAST_TO_UINT32
-bit_cast_to_uint64,BIT_CAST_TO_UINT64
-bit_count,BIT_COUNT
-bit_or,BIT_OR
-bit_xor,BIT_XOR
-byte_length,BYTE_LENGTH
 ceil,CEIL
-char_length,CHAR_LENGTH
 coalesce,COALESCE
-code_points_to_bytes,CODE_POINTS_TO_BYTES
-code_points_to_string,CODE_POINTS_TO_STRING
-concat,CONCAT
-corr,CORR
 cos,COS
 cosh,COSH
 count,COUNT
-countif,COUNTIF
-covar_pop,COVAR_POP
-covar_samp,COVAR_SAMP
-cume_dist,CUME_DIST
-current_date,CURRENT_DATE
-current_datetime,CURRENT_DATETIME
-current_time,CURRENT_TIME
-current_timestamp,CURRENT_TIMESTAMP
 date,DATE
-date_add,DATE_ADD
-date_diff,DATE_DIFF
-date_from_unix_date,DATE_FROM_UNIX_DATE
-date_sub,DATE_SUB
-date_trunc,DATE_TRUNC
-datetime,DATETIME
-datetime_add,DATETIME_ADD
-datetime_diff,DATETIME_DIFF
-datetime_sub,DATETIME_SUB
-datetime_trunc,DATETIME_TRUNC
-dense_rank,DENSE_RANK
 div,DIV
 ends_with,ENDS_WITH
-error,ERROR
 exp,EXP
-farm_fingerprint,FARM_FINGERPRINT
-first_value,FIRST_VALUE
 floor,FLOOR
 format,FORMAT
-format_date,FORMAT_DATE
-format_datetime,FORMAT_DATETIME
-format_time,FORMAT_TIME
-format_timestamp,FORMAT_TIMESTAMP
-from_base32,FROM_BASE32
-from_base64,FROM_BASE64
-from_hex,FROM_HEX
-from_proto,FROM_PROTO
-generate_array,GENERATE_ARRAY
-generate_date_array,GENERATE_DATE_ARRAY
-generate_timestamp_array,GENERATE_TIMESTAMP_ARRAY
-generate_uuid,GENERATE_UUID
 greatest,GREATEST
-hll_count.extract,HLL_COUNT.EXTRACT
-hll_count.init,HLL_COUNT.INIT
-hll_count.merge,HLL_COUNT.MERGE
-hll_count.merge_partial,HLL_COUNT.MERGE_PARTIAL
-ieee_divide,IEEE_DIVIDE
 if,IF
 ifnull,IFNULL
-is_inf,IS_INF
-is_nan,IS_NAN
-json_extract,JSON_EXTRACT
-json_extract_scalar,JSON_EXTRACT_SCALAR
-json_query,JSON_QUERY
-json_value,JSON_VALUE
-keys.add_key_from_raw_bytes,KEYS.ADD_KEY_FROM_RAW_BYTES
-keys.keyset_from_json,KEYS.KEYSET_FROM_JSON
-keys.keyset_length,KEYS.KEYSET_LENGTH
-keys.keyset_to_json,KEYS.KEYSET_TO_JSON
-keys.new_keyset,KEYS.NEW_KEYSET
-keys.rotate_keyset,KEYS.ROTATE_KEYSET
-lag,LAG
-last_value,LAST_VALUE
-lead,LEAD
 least,LEAST
 length,LENGTH
 ln,LN
 log,LOG
 log10,LOG10
-logical_and,LOGICAL_AND
-logical_or,LOGICAL_OR
 lower,LOWER
 lpad,LPAD
 ltrim,LTRIM
 max,MAX
-md5,MD5
 min,MIN
 mod,MOD
-net.format_ip,NET.FORMAT_IP
-net.format_packed_ip,NET.FORMAT_PACKED_IP
-net.host,NET.HOST
-net.ip_from_string,NET.IP_FROM_STRING
-net.ip_in_net,NET.IP_IN_NET
-net.ip_net_mask,NET.IP_NET_MASK
-net.ip_to_string,NET.IP_TO_STRING
-net.ip_trunc,NET.IP_TRUNC
-net.ipv4_from_int64,NET.IPV4_FROM_INT64
-net.ipv4_to_int64,NET.IPV4_TO_INT64
-net.make_net,NET.MAKE_NET
-net.parse_ip,NET.PARSE_IP
-net.parse_packed_ip,NET.PARSE_PACKED_IP
-net.public_suffix,NET.PUBLIC_SUFFIX
-net.reg_domain,NET.REG_DOMAIN
-net.safe_ip_from_string,NET.SAFE_IP_FROM_STRING
-normalize,NORMALIZE
-normalize_and_casefold,NORMALIZE_AND_CASEFOLD
-nth_value,NTH_VALUE
-ntile,NTILE
 nullif,NULLIF
-parse_date,PARSE_DATE
-parse_datetime,PARSE_DATETIME
-parse_time,PARSE_TIME
-parse_timestamp,PARSE_TIMESTAMP
-percent_rank,PERCENT_RANK
-percentile_cont,PERCENTILE_CONT
-percentile_disc,PERCENTILE_DISC
 pow,POW
-proto_default_if_null,PROTO_DEFAULT_IF_NULL
-rand,RAND
-range_bucket,RANGE_BUCKET
-rank,RANK
 regexp_contains,REGEXP_CONTAINS
 regexp_extract,REGEXP_EXTRACT
-regexp_extract_all,REGEXP_EXTRACT_ALL
-regexp_match,REGEXP_MATCH
 regexp_replace,REGEXP_REPLACE
 repeat,REPEAT
 replace,REPLACE
 reverse,REVERSE
 round,ROUND
-row_number,ROW_NUMBER
 rpad,RPAD
 rtrim,RTRIM
-safe_add,SAFE_ADD
-safe_convert_bytes_to_string,SAFE_CONVERT_BYTES_TO_STRING
-safe_divide,SAFE_DIVIDE
-safe_multiply,SAFE_MULTIPLY
-safe_negate,SAFE_NEGATE
-safe_subtract,SAFE_SUBTRACT
-sha1,SHA1
-sha256,SHA256
-sha512,SHA512
 sign,SIGN
 sin,SIN
 sinh,SINH
 split,SPLIT
 sqrt,SQRT
-st_accum,ST_ACCUM
-st_area,ST_AREA
-st_asbinary,ST_ASBINARY
-st_asgeojson,ST_ASGEOJSON
-st_askml,ST_ASKML
-st_astext,ST_ASTEXT
-st_boundary,ST_BOUNDARY
-st_buffer,ST_BUFFER
-st_bufferwithtolerance,ST_BUFFERWITHTOLERANCE
-st_centroid,ST_CENTROID
-st_centroid_agg,ST_CENTROID_AGG
-st_closestpoint,ST_CLOSESTPOINT
-st_contains,ST_CONTAINS
-st_coveredby,ST_COVEREDBY
-st_covers,ST_COVERS
-st_difference,ST_DIFFERENCE
-st_dimension,ST_DIMENSION
-st_disjoint,ST_DISJOINT
-st_distance,ST_DISTANCE
-st_dwithin,ST_DWITHIN
-st_equals,ST_EQUALS
-st_geogfromgeojson,ST_GEOGFROMGEOJSON
-st_geogfromkml,ST_GEOGFROMKML
-st_geogfromtext,ST_GEOGFROMTEXT
-st_geogfromwkb,ST_GEOGFROMWKB
-st_geogpoint,ST_GEOGPOINT
-st_geogpointfromgeohash,ST_GEOGPOINTFROMGEOHASH
-st_geohash,ST_GEOHASH
-st_intersection,ST_INTERSECTION
-st_intersects,ST_INTERSECTS
-st_intersectsbox,ST_INTERSECTSBOX
-st_iscollection,ST_ISCOLLECTION
-st_isempty,ST_ISEMPTY
-st_length,ST_LENGTH
-st_makeline,ST_MAKELINE
-st_makepolygon,ST_MAKEPOLYGON
-st_makepolygonoriented,ST_MAKEPOLYGONORIENTED
-st_maxdistance,ST_MAXDISTANCE
-st_numpoints,ST_NUMPOINTS
-st_perimeter,ST_PERIMETER
-st_simplify,ST_SIMPLIFY
-st_snaptogrid,ST_SNAPTOGRID
-st_touches,ST_TOUCHES
-st_unaryunion,ST_UNARYUNION
-st_union,ST_UNION
-st_union_agg,ST_UNION_AGG
-st_within,ST_WITHIN
-st_x,ST_X
-st_y,ST_Y
 starts_with,STARTS_WITH
 stddev_pop,STDDEV_POP
 stddev_samp,STDDEV_SAMP
-string,STRING
 string_agg,STRING_AGG
 strpos,STRPOS
 substr,SUBSTR
 sum,SUM
 tan,TAN
 tanh,TANH
-time,TIME
-time_add,TIME_ADD
-time_diff,TIME_DIFF
-time_sub,TIME_SUB
-time_trunc,TIME_TRUNC
-timestamp,TIMESTAMP
-timestamp_add,TIMESTAMP_ADD
-timestamp_diff,TIMESTAMP_DIFF
-timestamp_from_unix_micros,TIMESTAMP_FROM_UNIX_MICROS
-timestamp_from_unix_millis,TIMESTAMP_FROM_UNIX_MILLIS
-timestamp_from_unix_seconds,TIMESTAMP_FROM_UNIX_SECONDS
-timestamp_micros,TIMESTAMP_MICROS
-timestamp_millis,TIMESTAMP_MILLIS
-timestamp_seconds,TIMESTAMP_SECONDS
-timestamp_sub,TIMESTAMP_SUB
-timestamp_trunc,TIMESTAMP_TRUNC
-to_base32,TO_BASE32
-to_base64,TO_BASE64
-to_code_points,TO_CODE_POINTS
-to_hex,TO_HEX
-to_json_string,TO_JSON_STRING
-to_proto,TO_PROTO
 trim,TRIM
 trunc,TRUNC
-unix_date,UNIX_DATE
-unix_micros,UNIX_MICROS
-unix_millis,UNIX_MILLIS
-unix_seconds,UNIX_SECONDS
 upper,UPPER
 var_pop,VAR_POP
 var_samp,VAR_SAMP";
@@ -420,7 +218,6 @@ pub(crate) fn base_built_in_functions() -> HashMap<&'static str, &'static str> {
     let mut m = HashMap::new();
     m.insert("ToFloat64", "CAST(%s AS FLOAT64)");
     m.insert("ToInt64", "CAST(%s AS INT64)");
-    m.insert("ToUInt64", "CAST(%s AS UINT64)");
     m.insert("ToString", "CAST(%s AS STRING)");
     m.insert("1", "MIN(%s)");
     m.insert("Agg+", "SUM(%s)");
@@ -434,29 +231,30 @@ pub(crate) fn base_built_in_functions() -> HashMap<&'static str, &'static str> {
     m.insert("Max", "MAX(%s)");
     m.insert("Min", "MIN(%s)");
     m.insert("Avg", "AVG(%s)");
+    // The rows where a condition holds, counted; whether it holds on all
+    // (`LogicalAnd`) or on some (`LogicalOr`) of them, nulls left out, as
+    // BOOL_AND/BOOL_OR, which not every engine has.
+    m.insert("Countif", "COUNT(CASE WHEN {0} THEN 1 END)");
+    m.insert("LogicalAnd", "(MIN(CASE WHEN {0} THEN 1 WHEN NOT ({0}) THEN 0 END) = 1)");
+    m.insert("LogicalOr", "(MAX(CASE WHEN {0} THEN 1 WHEN NOT ({0}) THEN 0 END) = 1)");
     m.insert("Sum", "SUM(%s)");
     m.insert("Array", "ARRAY_AGG(%s)");
     // The values joined with `,`, as text; null when they all are (SQLite's
     // GROUP_CONCAT, which the other dialects follow).
     m.insert("StringAgg", "STRING_AGG(CAST({0} AS STRING), ',')");
-    m.insert("Median", "APPROX_QUANTILES(%s, 2)[OFFSET(1)]");
     m.insert("!", "NOT %s");
     m.insert("-", "- %s");
-    m.insert("Concat", "ARRAY_CONCAT({0}, {1})");
-    m.insert("DateAddDay", "DATE_ADD({0}, INTERVAL {1} DAY)");
-    m.insert("DateDiffDay", "DATE_DIFF({0}, {1}, DAY)");
     m.insert("Element", "(CASE WHEN {1} < 0 THEN NULL ELSE {0}[SAFE_OFFSET({1})] END)");
     m.insert("IsNull", "(%s IS NULL)");
     m.insert("Join", "ARRAY_TO_STRING(%s)");
     // A backslash escapes `%`, `_` and itself in a pattern on every engine;
     // without ESCAPE, only PostgreSQL and Spark would read it so.
     m.insert("Like", "({0} LIKE {1} ESCAPE '\\')");
+    m.insert("ILike", "(LOWER({0}) LIKE LOWER({1}) ESCAPE '\\')");
     m.insert("Range", "GENERATE_ARRAY(0, %s - 1)");
-    m.insert("RangeOf", "GENERATE_ARRAY(0, ARRAY_LENGTH(%s) - 1)");
     m.insert("Size", "ARRAY_LENGTH(%s)");
     m.insert("Sort", "ARRAY(SELECT x FROM UNNEST(%s) as x ORDER BY x)");
     m.insert("Split", "SPLIT({0}, {1})");
-    m.insert("TimestampAddDays", "TIMESTAMP_ADD({0}, INTERVAL {1} DAY)");
     m.insert("Unique", "ARRAY(SELECT DISTINCT x FROM UNNEST(%s) as x ORDER BY x)");
     m.insert("ValueOfUnnested", "%s");
     m.insert("MagicalEntangle", "{0}");
@@ -674,13 +472,26 @@ impl<'a> ExprTranslator<'a> {
         enum Task<'b> {
             Eval(&'b Json),
             Combine(CK, usize),
+            /// SQL already written.
+            Text(String),
         }
 
         let mut tasks: Vec<Task> = vec![Task::Eval(expression)];
         let mut results: Vec<String> = Vec::new();
+        // A window's partition or order item: a literal written as in a GROUP
+        // BY (`1 + 0`), as MySQL reads a bare number as a column's position.
+        fn window_key<'b>(this: &ExprTranslator, e: &'b Json) -> CompileResult<Task<'b>> {
+            match e.as_object().get("literal") {
+                Some(l) if l.as_object().contains_key("the_number") || l.as_object().contains_key("the_string") => {
+                    Ok(Task::Text(this.convert_to_sql_for_group_by(e)?))
+                }
+                _ => Ok(Task::Eval(e)),
+            }
+        }
 
         while let Some(task) = tasks.pop() {
             match task {
+                Task::Text(sql) => results.push(sql),
                 Task::Eval(expr) => {
                     if !expr.is_object() {
                         return Err(CompileError::new(
@@ -974,7 +785,7 @@ impl<'a> ExprTranslator<'a> {
                                             let elems = elements.as_array();
                                             tasks.push(Task::Combine(CK::JoinComma, elems.len()));
                                             for e in elems.iter().rev() {
-                                                tasks.push(Task::Eval(e));
+                                                tasks.push(window_key(self, e)?);
                                             }
                                         } else {
                                             results.push(String::new());
@@ -983,7 +794,7 @@ impl<'a> ExprTranslator<'a> {
                                     }
                                 }
                                 if !handled {
-                                    tasks.push(Task::Eval(expr2));
+                                    tasks.push(window_key(self, expr2)?);
                                 }
                             }
                             // arg1: partition_by (list expansion)
@@ -996,7 +807,7 @@ impl<'a> ExprTranslator<'a> {
                                             let elems = elements.as_array();
                                             tasks.push(Task::Combine(CK::JoinComma, elems.len()));
                                             for e in elems.iter().rev() {
-                                                tasks.push(Task::Eval(e));
+                                                tasks.push(window_key(self, e)?);
                                             }
                                         } else {
                                             results.push(String::new());
@@ -1005,7 +816,7 @@ impl<'a> ExprTranslator<'a> {
                                     }
                                 }
                                 if !handled {
-                                    tasks.push(Task::Eval(expr1));
+                                    tasks.push(window_key(self, expr1)?);
                                 }
                             }
                             // arg0: aggregant
@@ -1800,8 +1611,7 @@ impl<'a> ExprTranslator<'a> {
     fn built_in_function_arity_range(f: &str) -> Option<(usize, usize)> {
         match f {
             "If" => Some((3, 3)),
-            "RegexpExtract" | "Like" | "ParseTimestamp" | "FormatTimestamp"
-            | "TimestampAddDays" | "Split" | "Element" | "Concat"
+            "RegexpExtract" | "Like" | "Split" | "Element"
             | "DateAddDay" | "DateDiffDay" | "Join" | "MagicalEntangle"
             | "ArrayConcat" => Some((2, 2)),
             _ => None, // Skip validation for functions with variable arity
