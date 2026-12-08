@@ -81,18 +81,6 @@ Or with [uv](https://docs.astral.sh/uv/): `uv add synalog` (or `uv pip install s
 
 Requires Python 3.10+. Wheels are published for Linux (x86_64, aarch64, armv7, s390x, ppc64le; glibc and musl), Windows (x64, x86, aarch64) and macOS (x86_64, aarch64).
 
-## Add the skill to your coding agent
-
-Synalog ships an [Agent Skill](https://agentskills.io), a `SKILL.md` that teaches a coding agent the language, the CLI and the conventions, so it writes and runs programs correctly. It follows the open Agent Skills standard, so it works with Claude Code, Cursor, Codex, OpenCode, Cline, Windsurf and 70+ other agents. Install it with the [`skills`](https://www.npmjs.com/package/skills) CLI (GitHub is the registry, so there is nothing to publish or install first):
-
-```bash
-npx skills add SynaLinks/synalog              # this project (./.claude/skills, ./.agents/skills, …)
-npx skills add SynaLinks/synalog -g           # user-wide (~/.claude/skills, …)
-npx skills add SynaLinks/synalog -a cursor codex   # only specific agents
-```
-
-The skill is maintained in this repo at [`skills/synalog/SKILL.md`](https://github.com/synalinks/synalog/blob/main/skills/synalog/SKILL.md); `npx skills add` copies it into the right place for each agent.
-
 ## Command-line interface
 
 Installing the package also installs a `synalog` command (also available as `python -m synalog`):
