@@ -21,6 +21,7 @@ carries it.
 
 ### Added
 
+- Assertions take the rest of Lean's first-order notation: `∃!` (exactly one), `∄`, binder predicates (`∀ x > 0, F`, `∃ x ∈ P, F`), membership (`x ∈ P`, `(x, y) ∈ R`, `x ∈ {a, b}`, `∉`), `True`/`False`, `true`/`false`, `&&`/`||`/`!`, `%`, `^`, `|x|`, `⌊x⌋`, `⌈x⌉`, `√x`, `max`, `min`, `Real.exp`, `Real.log`, `if c then a else b`, bounded sums (`∑ x ∈ P, t`), scientific literals (`1e-9`), coercions `↑x` and ascriptions `(x : ℝ)`. Each rewrite into first-order logic is proved in Verus to mean what Lean means (`verified/src/notation.rs`). `∏` is refused with its reason: Synalog has no product aggregate.
 - `VarPop=`, `VarSamp=`, `StddevPop=`, `StddevSamp=` on SQLite; `Sinh`, `Cosh`, `Tanh`, `Asinh`, `Acosh`, `Atanh` on MySQL, ClickHouse, Trino and Presto; `Countif=`, `LogicalAnd=`, `LogicalOr=` everywhere.
 
 ### Fixed

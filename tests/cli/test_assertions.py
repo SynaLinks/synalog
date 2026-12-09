@@ -368,3 +368,67 @@ def test_quote_value_and_statement_text():
     assert synalog.quote_value('a\n"b"') == '"a\\n\\"b\\""'
     assert synalog.quote_value("x" * 300).endswith("… (100 more characters)")
     assert synalog.statement_text("∀ x,\n  P x") == "∀ x, P x"
+
+
+# Lean's notation beyond `∀ ∃ ¬ ∧ ∨ → ↔`, each statement with the number of
+# counterexamples it has in LEAN_DATA: found when it is violated, none when not.
+LEAN_DATA = """\
+Item(id: 1, name: "a", price: 2.5, qty: 3, ok: true);
+Item(id: 2, name: "b", price: 4.0, qty: 0, ok: false);
+Tag(id: 1, tag: "x");
+Tag(id: 1, tag: "y");
+Tag(id: 2, tag: "y");
+Pos(id: 1);
+Pos(id: 2);
+Stock(id: 1, q: 3);
+Stock(id: 2, q: 0);
+"""
+LEAN_NOTATION = [
+ ('∀ i, Pos i → ∃! t, Tag i t', 1),                 # i=1 has two tags
+ ('∀ i, Pos i → exists! t, Tag i t ∧ t = "y"', 0),   # exactly one "y" each
+ ('∄ i, Tag i "x"', 1),
+ ('∀ i, Pos i → False', 2),
+ ('∀ i, Pos i → True', 0),
+ ('∀ i > 1, Pos i → Tag i "x"', 1),
+ ('∀ i, Pos i → ∃ q ≥ 1, ∃ n p o, Item i n p q o', 1),
+ ('∀ i ∈ Pos, Tag i "y"', 0),
+ ('∀ i ∈ Pos, Tag i "x"', 1),
+ ('∀ i t, Tag i t → i ∉ Pos', 3),
+ ('∀ i t, Tag i t → t ∈ {"x"}', 2),
+ ('∀ i t, Tag i t → t ∉ {"x", "y"}', 3),
+ ('∀ i, Pos i → (i, "x") ∈ Tag', 1),
+ ('∀ i, Pos i → "x" ∈ Tag i', 1),
+ ('∀ i, Pos i → i % 2 = 1', 1),
+ ('∀ i, Pos i → i ^ 2 = 1', 1),
+ ('∀ i n p q o, Item i n p q o → |p - 3| < 1', 1),
+ ('∀ i, Pos i → max i 1 = 1', 1),
+ ('∀ i, Pos i → min i 1 = 1', 0),
+ ('∀ i n p q o, Item i n p q o → ⌊p⌋ = 2', 1),
+ ('∀ i n p q o, Item i n p q o → ⌈p⌉ = 3', 1),
+ ('∀ i n p q o, Item i n p q o → √p ≤ 1.6', 1),
+ ('∀ i n p q o, Item i n p q o → Real.exp 0 = 1 ∧ Real.log 1 = 0', 0),
+ ('∀ i, Pos i → i ≤ 1.5e0', 1),
+ ('∀ i n p q o, Item i n p q o → o', 1),
+ ('∀ i n p q o, Item i n p q o → o = true', 1),
+ ('∀ i, Pos i → (if i > 1 then 10 else 0) = 0', 1),
+ ('∀ i, Pos i → if i > 1 then Tag i "x" else True', 1),
+ ('∀ i, Pos i → i ≥ 2 && i ≤ 2', 1),
+ ('∀ i, Pos i → !(i = 1) || Tag i "x"', 0),
+ ('∀ i, Pos i → (↑i : ℝ) ≥ 2', 1),
+ ('∀ i, Pos i → (∑ t ∈ Tag i, 1) = 1', 1),
+ ('∀ i, Pos i → (∑ j > 1, Stock j) ≥ 1', 2),
+ ('∀ i, Pos i → (∑ q ∈ Stock i, q) ≥ 1', 1),
+]
+
+
+@pytest.mark.parametrize(("statement", "expected"), LEAN_NOTATION)
+def test_lean_notation_finds_its_counterexamples(statement, expected):
+    # A statement holding a string literal is written in single quotes.
+    quoted = f"'{statement}'" if '"' in statement else f'"{statement}"'
+    source = LEAN_DATA + f"@Assert(Pos, c: {quoted});\n"
+    assert len(violations(source, "Pos", "c")) == expected
+
+
+def test_a_product_is_refused_with_its_reason():
+    with pytest.raises(Exception, match="no product aggregate"):
+        synalog.counterexamples(LEAN_DATA + '@Assert(Pos, c: "∏ i, Stock i = 0");\n', "Pos", "c")

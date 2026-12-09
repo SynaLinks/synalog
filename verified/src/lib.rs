@@ -43,6 +43,10 @@
 //!     the decision behind the undefined-reference and unknown-column checks;
 //!   * [`membership::first_duplicate`]: a repeated element, behind the
 //!     duplicate-column check.
+//!   * [`notation`]: Lean's notation in an assertion (`∃!`, `∄`, `x ∈ {a, b}`,
+//!     binder predicates, `if` on propositions) written back into first-order
+//!     logic with the meaning Lean gives it, and [`notation::fresh_primes`]:
+//!     the variable that rewrite binds captures nothing.
 //!
 //! `cargo verus verify` checks the proofs. A plain `cargo build` erases them
 //! and compiles the code as is.
@@ -56,6 +60,7 @@ pub mod keys;
 pub mod contradiction;
 pub mod convergence;
 pub mod membership;
+pub mod notation;
 pub mod page;
 pub mod plan;
 pub mod recursion;

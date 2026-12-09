@@ -33,7 +33,7 @@ use std::collections::{HashMap, HashSet};
 
 use crate::errors::VerifyError;
 use crate::parser::{parse_file, Json};
-use crate::assertion::{self, Expr, Schema, TranslateError, Translation};
+use crate::assertion::{self, BinOp, Expr, Schema, TranslateError, Translation};
 use crate::compiler::type_inference::{Type, TypeInference, TypesGraphBuilder};
 
 use super::reserved::reserved_predicate_names;
@@ -271,6 +271,19 @@ fn type_error(
     let statement = assertion::parse(&assertion.text).ok()?;
     let (mut stands, mut columns) = (Vec::new(), Vec::new());
     bindings(&statement, schema, types, &mut stands, &mut columns);
+    // A value written alone as a proposition reads as Lean's `v = true`: the
+    // type error is that coercion, not a comparison the statement wrote.
+    let mut alone = Vec::new();
+    propositions_alone(&statement, &mut alone);
+    for var in alone {
+        let prefix = format!("{var} = ");
+        if let Some(stand) = stands.iter().find(|s| s.starts_with(&prefix) && !s.ends_with("(bool)")) {
+            return Some(format!(
+                "'{var}' is written alone as a proposition, which means '{var} = true', but {stand}: \
+                 compare it instead (e.g. '{var} > 0')"
+            ));
+        }
+    }
     // Inference meets the two sides in no particular order: name them sorted.
     let mut sides = [error.left.to_string(), error.right.to_string()];
     sides.sort();
@@ -282,6 +295,26 @@ fn type_error(
         stands.join(", "),
         columns.join("; "),
     ))
+}
+
+/// The variables `expr` writes alone where a proposition stands (`P x → x`).
+fn propositions_alone(expr: &Expr, out: &mut Vec<String>) {
+    match expr {
+        Expr::Forall(_, body) | Expr::Exists(_, body) | Expr::Not(body) => propositions_alone(body, out),
+        Expr::Binary(BinOp::And | BinOp::Or | BinOp::Implies | BinOp::Iff, left, right) => {
+            propositions_alone(left, out);
+            propositions_alone(right, out);
+        }
+        Expr::Ite(c, a, b) => {
+            for part in [c, a, b] {
+                propositions_alone(part, out);
+            }
+        }
+        Expr::App(name, args) if args.is_empty() && name.chars().next().is_some_and(char::is_lowercase) => {
+            out.push(name.clone());
+        }
+        _ => {}
+    }
 }
 
 /// What each variable of `expr` stands for (`p = Sales.amount (number)`), and
@@ -297,9 +330,19 @@ fn bindings(
         Expr::Forall(_, body) | Expr::Exists(_, body) | Expr::Sum(_, body) | Expr::Not(body) | Expr::Neg(body) => {
             bindings(body, schema, types, stands, columns)
         }
-        Expr::Binary(_, left, right) => {
+        Expr::Binary(_, left, right) | Expr::Where(left, right) => {
             bindings(left, schema, types, stands, columns);
             bindings(right, schema, types, stands, columns);
+        }
+        Expr::Ite(c, a, b) => {
+            for part in [c, a, b] {
+                bindings(part, schema, types, stands, columns);
+            }
+        }
+        Expr::Call(_, args) => {
+            for arg in args {
+                bindings(arg, schema, types, stands, columns);
+            }
         }
         Expr::App(predicate, args) => {
             if let Some(names) = schema.get(predicate) {
@@ -326,7 +369,7 @@ fn bindings(
                 bindings(arg, schema, types, stands, columns);
             }
         }
-        Expr::Var(_) | Expr::Num(_) | Expr::Str(_) => {}
+        Expr::Var(_) | Expr::Num(_) | Expr::Str(_) | Expr::Bool(_) => {}
     }
 }
 
@@ -712,6 +755,25 @@ mod tests {
         assert!(reason.contains("c = Dominant.top (number)"), "{reason}");
         assert!(reason.contains("Dominant (card_bin, total, scheme, top)"), "{reason}");
         assert_eq!(reports[0].status, AssertionStatus::Unsupported);
+    }
+
+    #[test]
+    fn test_a_number_written_alone_as_a_proposition_is_an_error() {
+        let (_, errors) = check(&format!(
+            "{DOMINANT}\n{}",
+            r#"@Assert(Dominant, top: "∀ b c s p, Dominant b c s p → p");"#
+        ));
+        let [AssertionError::Statement { reason, .. }] = &errors[..] else { panic!("{errors:?}") };
+        assert!(reason.contains("'p' is written alone as a proposition"), "{reason}");
+        assert!(reason.contains("p = Dominant.top (number)"), "{reason}");
+    }
+
+    #[test]
+    fn test_a_bool_written_alone_as_a_proposition_holds() {
+        let (reports, errors) = check(r#"Item(id: 1, ok: true);
+@Assert(Item, ok: "∀ i o, Item i o → o");"#);
+        assert!(errors.is_empty(), "{errors:?}");
+        assert_eq!(reports[0].status, AssertionStatus::Unchecked);
     }
 
     #[test]

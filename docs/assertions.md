@@ -68,12 +68,23 @@ Statements are written as [Lean](https://lean-lang.org/) propositions, with the 
 |--------|-------|---------|
 | `∀ x y, F` | `forall x y, F` | `F` holds for all `x`, `y` |
 | `∃ x, F` | `exists x, F` | `F` holds for some `x` |
+| `∃! x, F` | `exists! x, F` | `F` holds for exactly one `x` |
+| `∄ x, F` | `¬ ∃ x, F` | `F` holds for no `x` |
+| `∀ x > b, F`, `∃ x ∈ P, F` | | binder predicates: `∀ x, x > b → F`, `∃ x, P x ∧ F` (any comparison, `∈`, `∉`) |
 | `F → G` | `F -> G` | if `F` then `G` (associates to the right) |
 | `F ↔ G` | `F <-> G` | `F` exactly when `G` |
-| `F ∧ G`, `F ∨ G`, `¬ F` | `F /\ G`, `F \/ G`, `not F` | and, or, not |
+| `F ∧ G`, `F ∨ G`, `¬ F` | `F /\ G`, `F \/ G`, `not F` (also `&&`, `\|\|`, `!`) | and, or, not |
+| `True`, `False` | | the propositions; `true`, `false` are values |
+| `x ∈ P`, `y ∈ P x`, `(x, y) ∈ R` | | membership: `P x`, `P x y`, `R x y` |
+| `x ∈ {a, b}`, `x ∉ {a, b}` | | `x = a ∨ x = b`, and its negation |
 | `=`, `≠`, `<`, `≤`, `>`, `≥` | `=`, `!=`, `<`, `<=`, `>`, `>=` | comparisons |
-| `+`, `-`, `*`, `/` | | arithmetic |
-| `∑ x, t` | `sum x, t` | sum of `t` over `x` |
+| `+`, `-`, `*`, `/`, `%`, `^` | | arithmetic, remainder, power |
+| `\|x\|`, `⌊x⌋`, `⌈x⌉`, `√x` | `abs x`, `Int.floor x`, `Int.ceil x`, `Real.sqrt x` | absolute value, floor, ceiling, square root |
+| `max a b`, `min a b`, `Real.exp x`, `Real.log x` | | larger, smaller, exponential, natural logarithm |
+| `if c then a else b` | | a value, or a proposition (`(c → a) ∧ (¬c → b)`) |
+| `∑ x, t`, `∑ x ∈ P, t` | `sum x, t` | sum of `t` over `x`, over the `x` of `P` (`∑ x ∈ P, 1` counts them) |
+
+A coercion `↑x` and a type ascription `(x : ℝ)` are accepted and ignored. A `∏` (product) is refused: Synalog has no product aggregate.
 
 ```synalog
 @Assert(Revenue, consistent: """forall c r s,
@@ -87,7 +98,9 @@ Synalog predicates have named columns; in a statement they take their arguments 
 - Applied to all its columns, a predicate is a **relation**, true or false: with `Ancestor(x:, y:)`, `Ancestor a b` holds when `Ancestor(x: a, y: b)` is a row.
 - Applied to all but its last column, it is a **function** returning the last one: with `Revenue(customer_id:, revenue:)`, the term `Revenue c` is the revenue of customer `c`, so `∀ c, Revenue c > 0` reads "every revenue is positive".
 
-A name bound by a quantifier is a variable; an unbound lowercase name is universally quantified. Literals are numbers and double-quoted strings.
+A name bound by a quantifier is a variable; an unbound lowercase name is universally quantified. Literals are numbers (`3`, `0.5`, `1e-9`), double-quoted strings and `true`, `false`.
+
+A statement holding a string literal is written in single or triple quotes, so its own double quotes do not end it: `@Assert(Order, known_status: '∀ o s, Status o s → s ∈ {"paid", "refunded"}');`.
 
 ## What to assert
 
