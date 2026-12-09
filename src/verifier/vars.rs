@@ -63,12 +63,17 @@ impl VarCollector {
         }
 
         // Implication
+        // `if c1 then v1 else if c2 then v2 else v3`: `if_then` lists the
+        // (condition, consequence) pairs, `otherwise` is the last value.
         if let Some(impl_obj) = obj.get("implication") {
-            if let Some(cond) = impl_obj.as_object().get("condition") {
-                Self::collect_expr_vars(cond, vars);
-            }
-            if let Some(cons) = impl_obj.as_object().get("consequence") {
-                Self::collect_expr_vars(cons, vars);
+            if let Some(if_thens) = impl_obj.as_object().get("if_then") {
+                for if_then in if_thens.as_array() {
+                    for part in ["condition", "consequence"] {
+                        if let Some(e) = if_then.as_object().get(part) {
+                            Self::collect_expr_vars(e, vars);
+                        }
+                    }
+                }
             }
             if let Some(otherwise) = impl_obj.as_object().get("otherwise") {
                 Self::collect_expr_vars(otherwise, vars);

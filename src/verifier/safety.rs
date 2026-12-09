@@ -596,6 +596,22 @@ mod tests {
     }
 
     #[test]
+    fn test_a_value_read_in_an_if_branch_is_checked() {
+        // In the condition, a consequence or the last value: each is read.
+        for (code, var) in [
+            ("S(a: 1);\nT(p:) :- S(a:), p == (if w > 9 then 1 else 0);", "w"),
+            ("S(a: 1);\nT(p:) :- S(a:), p == (if a > 9 then w else 0);", "w"),
+            ("S(a: 1);\nT(p:) :- S(a:), p == (if a > 9 then 1 else if a > 3 then 2 else w);", "w"),
+        ] {
+            let errors = program_safety(code);
+            let expected = format!("Unbound variable '{var}': its value is read");
+            assert!(errors.first().is_some_and(|e| e.contains(&expected)), "{code}: {errors:?}");
+        }
+        let bound = "S(a: 1);\nT(p:) :- S(a:), p == (if a > 9 then a else if a > 3 then 2 else 0);";
+        assert!(program_safety(bound).is_empty(), "{:?}", program_safety(bound));
+    }
+
+    #[test]
     fn test_a_unification_gives_a_value_from_bound_ones_in_any_order() {
         // Chained, written backwards, inside a disjunction reading outer
         // variables, from a combine, a record destructured, a literal: all bound.
