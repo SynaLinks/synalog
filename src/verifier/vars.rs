@@ -280,19 +280,57 @@ impl VarCollector {
 
     /// Get variables bound positively (safe to use in head/negation).
     pub fn positive_vars(rule: &Json) -> HashSet<String> {
-        let mut vars = HashSet::new();
+        Self::positive_vars_from(rule, HashSet::new())
+    }
+
+    /// The variables a rule's body gives a value, `given` included (the
+    /// caller binds those): `positive_vars` with variables bound elsewhere.
+    pub fn positive_vars_from(rule: &Json, given: HashSet<String>) -> HashSet<String> {
+        let mut vars = given;
         if let Some(body) = rule.as_object().get("body") {
             Self::collect_positive_vars(body, &mut vars);
         }
         vars
     }
 
+    /// The variables `body` gives a value, added to `vars` (those already
+    /// bound, outside it). A unification gives a value to a side only when
+    /// the other side's variables all have one (`s == a + 1` gives `s` once
+    /// `a` is bound, never `a`), to a fixpoint: the order of the conjuncts
+    /// is free.
     fn collect_positive_vars(body: &Json, vars: &mut HashSet<String>) {
         let obj = body.as_object();
         if let Some(conj) = obj.get("conjunction") {
             if let Some(conjuncts) = conj.as_object().get("conjunct") {
-                for c in conjuncts.as_array() {
-                    Self::collect_conjunct_positive_vars(c, vars);
+                loop {
+                    let before = vars.len();
+                    for c in conjuncts.as_array() {
+                        Self::collect_conjunct_positive_vars(c, vars);
+                    }
+                    if vars.len() == before {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    /// The variables an expression stands for as a pattern (a variable, or
+    /// a record of patterns): what a unification can give a value to.
+    fn collect_pattern_vars(expr: &Json, vars: &mut HashSet<String>) {
+        let obj = expr.as_object();
+        if let Some(var_obj) = obj.get("variable") {
+            let name = var_obj.as_object()["var_name"].as_var_name();
+            if name != "_" {
+                vars.insert(name);
+            }
+        } else if let Some(fv_arr) = obj
+            .get("record")
+            .and_then(|r| r.as_object().get("field_value"))
+        {
+            for fv in fv_arr.as_array() {
+                if let Some(e) = fv.as_object().get("value").and_then(|v| v.as_object().get("expression")) {
+                    Self::collect_pattern_vars(e, vars);
                 }
             }
         }
@@ -314,11 +352,18 @@ impl VarCollector {
 
         // Unification - binds variables (excluding those inside aggregations)
         if let Some(unif) = obj.get("unification") {
-            if let Some(lhs) = unif.as_object().get("left_hand_side") {
-                Self::collect_expr_vars_excluding_aggregations(lhs, vars);
-            }
-            if let Some(rhs) = unif.as_object().get("right_hand_side") {
-                Self::collect_expr_vars_excluding_aggregations(rhs, vars);
+            let unif = unif.as_object();
+            let (Some(lhs), Some(rhs)) = (unif.get("left_hand_side"), unif.get("right_hand_side"))
+            else {
+                return;
+            };
+            for (target, value) in [(lhs, rhs), (rhs, lhs)] {
+                // A combine's variables are its own, given values by its body.
+                let mut needed = HashSet::new();
+                Self::collect_expr_vars(&without_combines(value), &mut needed);
+                if needed.is_subset(vars) {
+                    Self::collect_pattern_vars(target, vars);
+                }
             }
             return;
         }
@@ -341,7 +386,8 @@ impl VarCollector {
                 // Intersection of all branches
                 let mut common: Option<HashSet<String>> = None;
                 for branch in branch_arr {
-                    let mut branch_vars = HashSet::new();
+                    // A branch reads what the conjunction already bound.
+                    let mut branch_vars = vars.clone();
                     Self::collect_positive_vars(branch, &mut branch_vars);
                     common = Some(match common {
                         None => branch_vars,
@@ -353,6 +399,40 @@ impl VarCollector {
                 }
             }
         }
+    }
+
+    /// Variables whose value the unifications of a rule body read: those of
+    /// either side that are not a pattern a unification gives a value to
+    /// (`a` in `s == a + 1`), a combine's own left out, in every branch of
+    /// its disjunctions.
+    pub fn read_vars(rule: &Json) -> HashSet<String> {
+        fn walk(body: &Json, read: &mut HashSet<String>, targets: &mut HashSet<String>) {
+            let Some(conj) = body.as_object().get("conjunction") else { return };
+            let Some(conjuncts) = conj.as_object().get("conjunct") else { return };
+            for conjunct in conjuncts.as_array() {
+                let obj = conjunct.as_object();
+                if let Some(unif) = obj.get("unification") {
+                    for side in ["left_hand_side", "right_hand_side"] {
+                        if let Some(e) = unif.as_object().get(side) {
+                            VarCollector::collect_expr_vars(&without_combines(e), read);
+                            VarCollector::collect_pattern_vars(e, targets);
+                        }
+                    }
+                } else if let Some(disj) = obj.get("disjunction") {
+                    if let Some(branches) = disj.as_object().get("disjunct") {
+                        for branch in branches.as_array() {
+                            walk(branch, read, targets);
+                        }
+                    }
+                }
+            }
+        }
+        let (mut read, mut targets) = (HashSet::new(), HashSet::new());
+        if let Some(body) = rule.as_object().get("body") {
+            walk(body, &mut read, &mut targets);
+        }
+        read.retain(|v| !targets.contains(v));
+        read
     }
 
     /// Variables of the comparisons (`x > 2`) of a rule body, in every
@@ -387,27 +467,29 @@ impl VarCollector {
         vars
     }
 
-    /// Get variables appearing in negated predicates.
-    pub fn negated_vars(rule: &Json) -> HashSet<String> {
+    /// Get variables appearing in negated predicates. `outer`: those the
+    /// rule binds outside its negations, which a negation's body reads
+    /// (`~(A(x: t), t == o + 1)` gives `t` a value from `o`).
+    pub fn negated_vars(rule: &Json, outer: &HashSet<String>) -> HashSet<String> {
         let mut vars = HashSet::new();
         if let Some(body) = rule.as_object().get("body") {
-            Self::collect_negated_vars(body, &mut vars);
+            Self::collect_negated_vars(body, outer, &mut vars);
         }
         vars
     }
 
-    fn collect_negated_vars(body: &Json, vars: &mut HashSet<String>) {
+    fn collect_negated_vars(body: &Json, outer: &HashSet<String>, vars: &mut HashSet<String>) {
         let obj = body.as_object();
         if let Some(conj) = obj.get("conjunction") {
             if let Some(conjuncts) = conj.as_object().get("conjunct") {
                 for c in conjuncts.as_array() {
-                    Self::collect_conjunct_negated_vars(c, vars);
+                    Self::collect_conjunct_negated_vars(c, outer, vars);
                 }
             }
         }
     }
 
-    fn collect_conjunct_negated_vars(conjunct: &Json, vars: &mut HashSet<String>) {
+    fn collect_conjunct_negated_vars(conjunct: &Json, outer: &HashSet<String>, vars: &mut HashSet<String>) {
         let obj = conjunct.as_object();
 
         // IsNull wrapping a combine = negation
@@ -428,7 +510,7 @@ impl VarCollector {
                                 // negated. One used once is a wildcard, refused.
                                 let mut inner = HashSet::new();
                                 Self::collect_expr_vars(expr, &mut inner);
-                                let mut bound = HashSet::new();
+                                let mut bound = outer.clone();
                                 let mut uses = std::collections::HashMap::new();
                                 if let Some(body) = combine.as_object().get("body") {
                                     Self::collect_positive_vars(body, &mut bound);
@@ -449,7 +531,7 @@ impl VarCollector {
         if let Some(disj) = obj.get("disjunction") {
             if let Some(branches) = disj.as_object().get("disjunct") {
                 for branch in branches.as_array() {
-                    Self::collect_negated_vars(branch, vars);
+                    Self::collect_negated_vars(branch, outer, vars);
                 }
             }
         }

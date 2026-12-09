@@ -21,6 +21,7 @@
 //! ├── Verify(VerifyError)
 //! │   ├── UnboundHeadVar { var, rule }
 //! │   ├── UnboundComparedVar { var, rule }
+//! │   ├── UnboundReadVar { var, rule }
 //! │   ├── UnsafeNegation { var, rule }
 //! │   ├── UnsafeAggregation { var, rule }
 //! │   ├── NegativeCycle { predicates }
@@ -135,6 +136,10 @@ pub enum VerifyError {
     /// Variable compared in the body but never given a value.
     #[error("Unbound variable '{var}': it is tested (compared, negated, matched) but never given a value in: {rule}")]
     UnboundComparedVar { var: String, rule: String },
+
+    /// Variable whose value a unification reads (`s == x + 1`), bound by nothing.
+    #[error("Unbound variable '{var}': its value is read but never given in: {rule}")]
+    UnboundReadVar { var: String, rule: String },
 
     /// Variable only appears in negated context.
     #[error("Unsafe negation: variable '{var}' only appears negated in: {rule}")]

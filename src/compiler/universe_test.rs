@@ -1759,3 +1759,13 @@ fn test_an_unsafe_rule_fails_naming_its_variable() {
     assert!(err.contains("Unbound variable 'am_' in head of rule"), "{err}");
     assert!(!err.contains("x_"), "{err}");
 }
+
+#[test]
+fn test_a_value_read_from_an_unbound_variable_fails_naming_it() {
+    let src = "S(id: 1, a: 2);\nT(id:, s:) distinct :- S(id:, a: am), s == am_ + 1;\n";
+    let parsed = crate::parser::parse_file(src, None, &[]).unwrap();
+    let p = SynalogProgram::new_with_engine(&parsed, HashMap::new(), HashMap::new(), Some("duckdb")).unwrap();
+    let err = p.formatted_predicate_sql("T").unwrap_err().to_string();
+    assert!(err.contains("Unbound variable 'am_': its value is read"), "{err}");
+    assert!(!err.contains("x_"), "{err}");
+}

@@ -28,6 +28,11 @@ pub enum SafetyError {
         rule: String,
         var: String,
     },
+    /// Variable whose value a unification reads, bound by nothing.
+    UnboundReadVar {
+        rule: String,
+        var: String,
+    },
     /// Variable only appears in negated context.
     UnsafeNegation {
         rule: String,
@@ -62,6 +67,9 @@ impl std::fmt::Display for SafetyError {
             SafetyError::UnboundComparedVar { rule, var } => {
                 write!(f, "Unbound variable '{}': it is tested (compared, negated, matched) but never given a value in: {}", var, rule)
             }
+            SafetyError::UnboundReadVar { rule, var } => {
+                write!(f, "Unbound variable '{}': its value is read but never given in: {}", var, rule)
+            }
             SafetyError::UnsafeNegation { rule, var } => {
                 write!(f, "Unsafe negation: variable '{}' only appears negated in: {}", var, rule)
             }
@@ -91,6 +99,9 @@ impl From<SafetyError> for VerifyError {
             }
             SafetyError::UnboundComparedVar { rule, var } => {
                 VerifyError::UnboundComparedVar { var, rule }
+            }
+            SafetyError::UnboundReadVar { rule, var } => {
+                VerifyError::UnboundReadVar { var, rule }
             }
             SafetyError::UnsafeNegation { rule, var } => {
                 VerifyError::UnsafeNegation { var, rule }
@@ -183,9 +194,7 @@ fn unbound_vars<'a>(vars: &'a [String], allowed: &'a HashSet<String>) -> Vec<Str
 /// binds, plus a value-function's input arguments (the caller binds those; the
 /// returned value still has to be body-bound).
 fn positive_vars(rule: &Json) -> HashSet<String> {
-    let mut positive = VarCollector::positive_vars(rule);
-    positive.extend(VarCollector::function_input_vars(rule));
-    positive
+    VarCollector::positive_vars_from(rule, VarCollector::function_input_vars(rule))
 }
 
 /// Check 1: All head variables must be positively bound in the body (range
@@ -208,8 +217,9 @@ fn check_safe_negation(rule: &Json) -> Vec<SafetyError> {
         return vec![];
     }
     let text = rule_text(rule);
-    let negated: Vec<String> = VarCollector::negated_vars(rule).into_iter().collect();
-    unbound_vars(&negated, &positive_vars(rule))
+    let positive = positive_vars(rule);
+    let negated: Vec<String> = VarCollector::negated_vars(rule, &positive).into_iter().collect();
+    unbound_vars(&negated, &positive)
         .into_iter()
         .map(|var| SafetyError::UnsafeNegation { rule: text.clone(), var })
         .collect()
@@ -246,9 +256,27 @@ fn check_compared_vars_bound(rule: &Json) -> Vec<SafetyError> {
         .collect()
 }
 
+/// Check 5: a variable whose value a unification reads (`s == x + 1`) must
+/// get it from somewhere: a unification gives a value only from bound ones.
+/// Reported before check 1: a head variable it was to give a value is
+/// unbound because of it.
+fn check_read_vars_bound(rule: &Json) -> Vec<SafetyError> {
+    if is_fact(rule) {
+        return vec![];
+    }
+    let text = rule_text(rule);
+    let mut read: Vec<String> = VarCollector::read_vars(rule).into_iter().collect();
+    read.sort();
+    unbound_vars(&read, &positive_vars(rule))
+        .into_iter()
+        .map(|var| SafetyError::UnboundReadVar { rule: text.clone(), var })
+        .collect()
+}
+
 /// Run all safety checks on a single rule.
 pub fn check_rule_safety(rule: &Json) -> Vec<SafetyError> {
     let mut errors = Vec::new();
+    errors.extend(check_read_vars_bound(rule));
     errors.extend(check_head_vars_bound(rule));
     errors.extend(check_compared_vars_bound(rule));
     errors.extend(check_safe_negation(rule));
@@ -556,6 +584,47 @@ mod tests {
         assert!(errors.is_empty(), "{:?}", errors);
         let errors = program_safety("V(g: 1, x: 2);\nQ(g:) :- V(g:), (combine Min= x :- V(g:, x:)) > 1;");
         assert!(errors.is_empty(), "{:?}", errors);
+    }
+
+    #[test]
+    fn test_a_value_read_from_an_unbound_variable_is_refused() {
+        // `am_` is bound by nothing: `s` cannot take its value. The read
+        // variable is the cause, reported first; `s`, in the head, follows.
+        let errors = program_safety("S(a: 1);\nT(s:) :- S(a: am), s == am_ + 1;");
+        assert!(errors[0].contains("Unbound variable 'am_': its value is read"), "{errors:?}");
+        assert!(errors.iter().all(|e| !e.contains("'am'")), "{errors:?}");
+    }
+
+    #[test]
+    fn test_a_unification_gives_a_value_from_bound_ones_in_any_order() {
+        // Chained, written backwards, inside a disjunction reading outer
+        // variables, from a combine, a record destructured, a literal: all bound.
+        for code in [
+            "S(a: 1);\nT(s:) :- t == s - 1, S(a:), s == a + 1;",
+            "S(a: 1);\nT(s:) :- S(a:), a + 1 == s;",
+            "S(a: 1);\nT(s:) :- S(a:), (s == a + 1 | s == a + 2);",
+            "S(a: 1);\nT(n:) :- S(a:), n == (combine += 1 :- S(a: b), b > a);",
+            "S(a: 1);\nT(p:) :- S(a:), {p:} == {p: a};",
+            "T(k:) :- k == Upper(\"x\");",
+        ] {
+            assert!(program_safety(code).is_empty(), "{code}: {:?}", program_safety(code));
+        }
+    }
+
+    #[test]
+    fn test_a_negation_gives_a_value_from_variables_bound_outside_it() {
+        // `t` takes its value from `o`, bound outside the negation.
+        let code = "S(o: 1);\nA(x: 2);\nT(o:) :- S(o:), ~(A(x: t), t == o + 1);";
+        assert!(program_safety(code).is_empty(), "{:?}", program_safety(code));
+        // Bound nowhere, inside or out, `u` is refused.
+        let code = "S(o: 1);\nA(x: 2);\nT(o:) :- S(o:), ~(A(x: t), t == u + 1);";
+        assert!(!program_safety(code).is_empty());
+    }
+
+    #[test]
+    fn test_unbound_on_both_sides_binds_neither() {
+        let errors = program_safety("T(x:, y:) :- x == y;");
+        assert_eq!(errors.len(), 2, "{errors:?}");
     }
 
     #[test]
