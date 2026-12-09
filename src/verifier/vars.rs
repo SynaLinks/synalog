@@ -96,62 +96,6 @@ impl VarCollector {
         }
     }
 
-    /// Collect variables from expression, stopping at aggregation function calls.
-    fn collect_expr_vars_excluding_aggregations(expr: &Json, vars: &mut HashSet<String>) {
-        let obj = expr.as_object();
-
-        // Variable
-        if let Some(var_obj) = obj.get("variable") {
-            let name = var_obj.as_object()["var_name"].as_var_name();
-            if name != "_" {
-                vars.insert(name);
-            }
-            return;
-        }
-
-        // Literal - no variables
-        if obj.contains_key("literal") {
-            return;
-        }
-
-        // Call - stop if it's an aggregation function
-        if let Some(call_obj) = obj.get("call") {
-            let pred_name = call_obj.as_object()["predicate_name"].as_str();
-            if AGGREGATION_FNS.contains(&pred_name) {
-                // Don't collect vars inside aggregations
-                return;
-            }
-            // Non-aggregation call: collect its args
-            Self::collect_record_vars_excluding_aggregations(call_obj.as_object().get("record"), vars);
-            return;
-        }
-
-        // Aggregation node
-        if obj.contains_key("aggregation") {
-            // Don't collect vars inside aggregations
-            return;
-        }
-
-        // Record fields
-        if let Some(record) = obj.get("record") {
-            Self::collect_record_vars_excluding_aggregations(Some(record), vars);
-        }
-    }
-
-    fn collect_record_vars_excluding_aggregations(record: Option<&Json>, vars: &mut HashSet<String>) {
-        let Some(rec) = record else { return };
-        let rec_obj = rec.as_object();
-        if let Some(fv_arr) = rec_obj.get("field_value") {
-            for fv in fv_arr.as_array() {
-                if let Some(value) = fv.as_object().get("value") {
-                    if let Some(expr) = value.as_object().get("expression") {
-                        Self::collect_expr_vars_excluding_aggregations(expr, vars);
-                    }
-                }
-            }
-        }
-    }
-
     fn collect_rule_vars(rule: &Json, vars: &mut HashSet<String>) {
         let obj = rule.as_object();
 

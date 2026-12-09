@@ -366,6 +366,17 @@ pub fn parse_record_internals(
             let observed_field;
             // A field is named by an identifier before its colon; a colon
             // elsewhere belongs to the value (`(combine += x :- P(x:))`).
+            if split(field_value, ":")?.len() > 2 {
+                let argument = field_value.view().trim();
+                return Err(ParsingException::new(
+                    format!(
+                        "Argument '{}' has more than one colon: write 'field: value' \
+                         or 'field:' (the field into a variable of its name).",
+                        argument
+                    ),
+                    field_value.clone(),
+                ));
+            }
             let colon_result = match split_in_one_or_two(field_value, ":")? {
                 Err((field, _)) if !is_field_name(field.view()) => Ok(field_value.clone()),
                 other => other,
@@ -464,6 +475,12 @@ pub fn parse_record_internals(
                                 // The highlight is lost where errors are shown as
                                 // text: the message names the argument itself.
                                 let argument = field_value.view().trim();
+                                if argument.is_empty() {
+                                    return Err(ParsingException::new(
+                                        "Empty argument: remove the extra comma.",
+                                        field_value.clone(),
+                                    ));
+                                }
                                 let named = if argument
                                     .chars()
                                     .all(|c| c.is_ascii_alphanumeric() || c == '_')
@@ -1019,9 +1036,20 @@ fn parse_subscript(s: &SpanString) -> ParseResult<Option<Json>> {
     );
     let record = parse_expression(&strip(&record_str))?;
     let last = path.last().unwrap();
+    let field = last.view().trim();
+    if field.is_empty()
+        || !field
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_')
+    {
+        return Ok(None);
+    }
     for b in last.view().bytes() {
         if !(b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_') {
-            return Err(ParsingException::new("Subscript must be lowercase.", s.clone()));
+            return Err(ParsingException::new(
+                format!("Field '{}' must be lowercase: write '{}'.", field, field.to_ascii_lowercase()),
+                s.clone(),
+            ));
         }
     }
     let sub = json_obj!(
@@ -1205,8 +1233,29 @@ fn actually_parse_expression(s: &SpanString) -> ParseResult<Json> {
     if let Some(v) = parse_array_sub(s)? {
         return Ok(json_obj!("call" => v));
     }
+    // The usual causes, named: the error is all a writer of the rule gets.
+    let text = s.view().trim();
+    let words: Vec<&str> = text.split_whitespace().collect();
+    let hint = if text.contains(';') {
+        " ';' ends a statement: write a disjunction with '|' ((a == 1 | a == 2)), \
+         or a list with 'in' (a in [1, 2])."
+            .to_string()
+    } else if let Some(word) = words.iter().find(|w| ["and", "or", "not"].contains(w)) {
+        let symbol = match *word { "and" => "&&", "or" => "||", _ => "!" };
+        format!(" Write '{}' for '{}'.", symbol, word)
+    } else if text.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+        && text.bytes().any(|b| b.is_ascii_uppercase())
+    {
+        format!(
+            " A variable is lowercase: write '{}' for '{}' (a capital starts a predicate).",
+            text.to_ascii_lowercase(),
+            text
+        )
+    } else {
+        String::new()
+    };
     Err(ParsingException::new(
-        "Could not parse expression of a value.",
+        format!("Could not parse expression of a value.{}", hint),
         s.clone(),
     ))
 }

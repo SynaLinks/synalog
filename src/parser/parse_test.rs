@@ -659,3 +659,31 @@ fn test_a_combine_is_a_positional_argument() {
     let parsed = parse_file("Q(a: 1, `b c`: 2);", None, &[]);
     assert!(parsed.is_ok(), "{:?}", parsed.err().map(|e| e.message));
 }
+
+#[test]
+fn test_a_parse_error_says_what_to_write() {
+    let message = |source: &str| {
+        parse_file(&format!("S(a: 1);\n{source}"), None, &[]).unwrap_err().message
+    };
+    for (source, expected) in [
+        ("T(s:) :- S(a:), s == a, s > 1 and s < 3;", "Write '&&' for 'and'."),
+        ("T(s:) :- S(a:), s == a, s < 1 or s > 3;", "Write '||' for 'or'."),
+        ("T(t:) :- S(a:), (t == 1; t == 2);", "write a disjunction with '|'"),
+        ("T(s:) :- S(a:), sA == a, s == sA;", "write 'sa' for 'sA'"),
+        ("T(x:) :- S(a: x:);", "Argument 'a: x:' has more than one colon"),
+        ("T(x:) :- S(a:,);", "Empty argument: remove the extra comma."),
+        ("T(s:) :- S(a:), s == a.B;", "Field 'B' must be lowercase: write 'b'."),
+    ] {
+        assert!(message(source).contains(expected), "{source}: {}", message(source));
+    }
+    // A number's dot is no subscript: `3.6 and` is reported for its `and`.
+    let decimal = message("T(s:) :- S(a:), s == a, s > 3.6 and s < 7.6;");
+    assert!(decimal.contains("Write '&&' for 'and'."), "{decimal}");
+}
+
+#[test]
+fn test_a_parse_error_marks_the_offending_text() {
+    let s = SpanString::new("T(s:) :- S(a:),\n  sA == a;".to_string());
+    let shown = ParsingException::new("Bad.", s.slice(18, 20)).show_message();
+    assert!(shown.contains("\n  sA == a;\n  ^^\n"), "{shown}");
+}

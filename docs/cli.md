@@ -130,6 +130,7 @@ Errors go to stderr (shown in red in a terminal) and exit with code 1; usage mis
 $ synalog -c 'Bad(x) :- x ==;' print Bad
 Parsing:
 Bad(x) :- x ==<EMPTY>
+              ^^^^^^^
 
 [ Error ] Could not parse expression of a value.
 $ echo $?
@@ -264,6 +265,7 @@ Errors never end the session: the offending input is simply not added, as `.show
 >>> Bad(x) :- x ==;
 Parsing:
 Bad(x) :- x ==<EMPTY>
+              ^^^^^^^
 
 [ Error ] Could not parse expression of a value.
 >>> .show

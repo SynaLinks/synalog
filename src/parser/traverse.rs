@@ -31,9 +31,28 @@ impl ParsingException {
             after_full
         };
         let mid = if mid_raw.is_empty() { "<EMPTY>" } else { mid_raw };
+        // A caret line under the offending text, on the line it starts on: a
+        // highlight is lost where the error is read as plain text.
+        let line_start = before.rfind('\n').map_or(0, |i| i + 1);
+        let column = before[line_start..].chars().count();
+        let width = mid.split('\n').next().unwrap_or("").chars().count().max(1);
+        let (first_tail, rest) = match after.find('\n') {
+            Some(i) if !mid.contains('\n') => (&after[..i], &after[i..]),
+            _ => (after, ""),
+        };
+        let (span_line, rest) = if mid.contains('\n') {
+            let i = mid.find('\n').unwrap();
+            (format!("{}{}", before, &mid[..i]), format!("{}{}", &mid[i..], after))
+        } else {
+            (format!("{}{}{}", before, mid, first_tail), rest.to_string())
+        };
         format!(
-            "Parsing:\n{}{}{}\n\n[ Error ] {}\n",
-            before, mid, after, self.message
+            "Parsing:\n{}\n{}{}{}\n\n[ Error ] {}\n",
+            span_line,
+            " ".repeat(column),
+            "^".repeat(width),
+            rest,
+            self.message
         )
     }
 

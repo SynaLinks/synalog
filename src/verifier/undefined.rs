@@ -235,10 +235,19 @@ pub fn check_undefined(rules: &[&Json]) -> Vec<UndefinedError> {
             continue;
         }
         let mut calls = BTreeSet::new();
-        collect_calls(rule, &mut calls);
+        collect_named(rule, "call", &mut calls);
         for name in calls {
             if looks_like_predicate(&name) && seen.insert(name.clone()) {
                 refs_to_check.push((name, rule_txt.clone(), true));
+            }
+        }
+        // A predicate named as a value (`L == x`) that nothing defines is a
+        // mistyped variable: it compiles to the string 'predicate_name:L'.
+        let mut values = BTreeSet::new();
+        collect_named(rule, "the_predicate", &mut values);
+        for name in values {
+            if looks_like_predicate(&name) && seen.insert(name.clone()) {
+                refs_to_check.push((name, rule_txt.clone(), false));
             }
         }
     }
@@ -410,20 +419,21 @@ fn documented_functions() -> &'static [&'static str] {
       "Abs", "Greatest", "Least", "Floor", "Ceil", "Sqrt", "Pow", "Exp", "Log", "Replace", "Trim"]
 }
 
-/// The names called as functions anywhere in `json` (`{"call": {...}}`).
-fn collect_calls(json: &Json, out: &mut BTreeSet<String>) {
+/// The names anywhere in `json` under `key`: called as functions (`"call"`) or
+/// written as values (`"the_predicate"`, `L` in `L == x`).
+fn collect_named(json: &Json, key: &str, out: &mut BTreeSet<String>) {
     match json {
         Json::Object(o) => {
-            if let Some(call) = o.get("call") {
+            if let Some(call) = o.get(key) {
                 if let Some(name) = call.as_object().get("predicate_name").filter(|n| n.is_string()) {
                     out.insert(name.as_str().to_string());
                 }
             }
             for v in o.values() {
-                collect_calls(v, out);
+                collect_named(v, key, out);
             }
         }
-        Json::Array(items) => items.iter().for_each(|i| collect_calls(i, out)),
+        Json::Array(items) => items.iter().for_each(|i| collect_named(i, key, out)),
         _ => {}
     }
 }
@@ -613,6 +623,15 @@ mod tests {
         assert_eq!(errors.len(), 1, "{:?}", errors);
         assert_eq!(errors[0].predicate, "Zzzqxw");
         assert_eq!(errors[0].suggestion, None);
+    }
+
+    #[test]
+    fn test_a_capitalized_value_nothing_defines_is_undefined() {
+        // `L` is a predicate name, not a variable: compiled, it is a string.
+        let errors = check("S(a: 1);\nT(s:) :- S(a:), L == a * 2.0, s == L;");
+        assert_eq!(errors.len(), 1, "{:?}", errors);
+        assert_eq!(errors[0].predicate, "L");
+        assert!(!errors[0].function);
     }
 
     #[test]
