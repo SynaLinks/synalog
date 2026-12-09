@@ -11,7 +11,7 @@ pub mod parse;
 pub mod report;
 pub mod translate;
 
-pub use parse::{parse, Expr, SyntaxError};
+pub use parse::{parse, BinOp, Expr, SyntaxError};
 pub use translate::{predicates, translate, Schema, TranslateError, Translation};
 
 use crate::parser::Json;

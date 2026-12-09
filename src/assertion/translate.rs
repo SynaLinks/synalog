@@ -32,7 +32,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use super::parse::{BinOp, Expr};
+use super::parse::{BinOp, Expr, Func};
 
 /// Columns of every predicate a statement may refer to, in declaration order.
 pub type Schema = HashMap<String, Vec<String>>;
@@ -242,15 +242,27 @@ pub fn predicates(statement: &Expr) -> Vec<String> {
                 walk(left, bound, found);
                 walk(right, bound, found);
             }
+            Expr::Where(left, right) => {
+                walk(left, bound, found);
+                walk(right, bound, found);
+            }
+            Expr::Ite(c, a, b) => {
+                walk(c, bound, found);
+                walk(a, bound, found);
+                walk(b, bound, found);
+            }
             Expr::App(name, args) => {
-                if is_predicate_name(name) && !bound.contains(name) && !found.contains(name) {
+                // `Real.exp x` is a function, not a predicate.
+                let function = !args.is_empty() && Func::named(name).is_some();
+                if is_predicate_name(name) && !function && !bound.contains(name) && !found.contains(name) {
                     found.push(name.clone());
                 }
                 for arg in args {
                     walk(arg, bound, found);
                 }
             }
-            Expr::Var(_) | Expr::Num(_) | Expr::Str(_) => {}
+            Expr::Call(_, args) => args.iter().for_each(|a| walk(a, bound, found)),
+            Expr::Var(_) | Expr::Num(_) | Expr::Str(_) | Expr::Bool(_) => {}
         }
     }
     let mut found = Vec::new();
@@ -289,6 +301,17 @@ impl Resolver {
             Expr::Binary(op, left, right) => {
                 Expr::Binary(*op, Box::new(self.resolve(left)?), Box::new(self.resolve(right)?))
             }
+            Expr::Where(condition, value) => {
+                Expr::Where(Box::new(self.resolve(condition)?), Box::new(self.resolve(value)?))
+            }
+            Expr::Ite(c, a, b) => Expr::Ite(
+                Box::new(self.resolve(c)?),
+                Box::new(self.resolve(a)?),
+                Box::new(self.resolve(b)?),
+            ),
+            Expr::Call(func, args) => {
+                Expr::Call(*func, args.iter().map(|a| self.resolve(a)).collect::<Result<_>>()?)
+            }
             Expr::App(name, args) => {
                 let bound = self.scope.iter().rev().find(|(n, _)| n == name).map(|(_, v)| v.clone());
                 if let Some(var) = bound {
@@ -296,6 +319,21 @@ impl Resolver {
                         return invalid(format!("'{}' is a variable and cannot be applied", name));
                     }
                     return Ok(Expr::Var(var));
+                }
+                if !args.is_empty() {
+                    if let Some((func, arity)) = Func::named(name) {
+                        if args.len() != arity {
+                            return invalid(format!(
+                                "'{}' takes {} argument{}, not {}",
+                                name,
+                                arity,
+                                if arity == 1 { "" } else { "s" },
+                                args.len()
+                            ));
+                        }
+                        let args = args.iter().map(|a| self.resolve(a)).collect::<Result<_>>()?;
+                        return Ok(Expr::Call(func, args));
+                    }
                 }
                 if !is_predicate_name(name) {
                     if !args.is_empty() {
@@ -314,7 +352,7 @@ impl Resolver {
                 let args = args.iter().map(|a| self.resolve(a)).collect::<Result<_>>()?;
                 Expr::App(name.clone(), args)
             }
-            Expr::Var(_) | Expr::Num(_) | Expr::Str(_) => expr.clone(),
+            Expr::Var(_) | Expr::Num(_) | Expr::Str(_) | Expr::Bool(_) => expr.clone(),
         })
     }
 
@@ -346,13 +384,22 @@ fn free_vars(expr: &Expr) -> Vec<String> {
                 walk(left, bound, out);
                 walk(right, bound, out);
             }
-            Expr::App(_, args) => args.iter().for_each(|a| walk(a, bound, out)),
+            Expr::Where(left, right) => {
+                walk(left, bound, out);
+                walk(right, bound, out);
+            }
+            Expr::Ite(c, a, b) => {
+                walk(c, bound, out);
+                walk(a, bound, out);
+                walk(b, bound, out);
+            }
+            Expr::App(_, args) | Expr::Call(_, args) => args.iter().for_each(|a| walk(a, bound, out)),
             Expr::Var(name) => {
                 if !bound.contains(name) && !out.contains(name) {
                     out.push(name.clone());
                 }
             }
-            Expr::Num(_) | Expr::Str(_) => {}
+            Expr::Num(_) | Expr::Str(_) | Expr::Bool(_) => {}
         }
     }
     let mut out = Vec::new();
@@ -369,11 +416,13 @@ fn unused_quantified(expr: &Expr) -> Option<(&'static str, &str)> {
                 !vars.iter().any(|v| v == var) && names(body, var)
             }
             Expr::Not(inner) | Expr::Neg(inner) => names(inner, var),
-            Expr::Binary(_, left, right) => names(left, var) || names(right, var),
+            Expr::Binary(_, left, right) | Expr::Where(left, right) => names(left, var) || names(right, var),
+            Expr::Ite(c, a, b) => names(c, var) || names(a, var) || names(b, var),
             // Applied (`e x`) still names it: that misuse has its own, clearer error.
             Expr::App(name, args) => name == var || args.iter().any(|a| names(a, var)),
+            Expr::Call(_, args) => args.iter().any(|a| names(a, var)),
             Expr::Var(name) => name == var,
-            Expr::Num(_) | Expr::Str(_) => false,
+            Expr::Num(_) | Expr::Str(_) | Expr::Bool(_) => false,
         }
     }
     match expr {
@@ -389,9 +438,12 @@ fn unused_quantified(expr: &Expr) -> Option<(&'static str, &str)> {
                 .or_else(|| unused_quantified(body))
         }
         Expr::Not(inner) | Expr::Neg(inner) => unused_quantified(inner),
-        Expr::Binary(_, left, right) => unused_quantified(left).or_else(|| unused_quantified(right)),
-        Expr::App(_, args) => args.iter().find_map(unused_quantified),
-        Expr::Var(_) | Expr::Num(_) | Expr::Str(_) => None,
+        Expr::Binary(_, left, right) | Expr::Where(left, right) => {
+            unused_quantified(left).or_else(|| unused_quantified(right))
+        }
+        Expr::Ite(c, a, b) => unused_quantified(c).or_else(|| unused_quantified(a)).or_else(|| unused_quantified(b)),
+        Expr::App(_, args) | Expr::Call(_, args) => args.iter().find_map(unused_quantified),
+        Expr::Var(_) | Expr::Num(_) | Expr::Str(_) | Expr::Bool(_) => None,
     }
 }
 
@@ -416,6 +468,18 @@ fn nnf(expr: &Expr, negate: bool) -> Nnf {
             let backward = Expr::Binary(BinOp::Implies, right.clone(), left.clone());
             nnf(&Expr::Binary(BinOp::And, Box::new(forward), Box::new(backward)), negate)
         }
+        // A proposition `if c then p else q` is `(c → p) ∧ (¬c → q)`.
+        Expr::Ite(c, then, otherwise) => {
+            let when = Expr::Binary(BinOp::Implies, c.clone(), then.clone());
+            let unless = Expr::Binary(BinOp::Implies, Box::new(Expr::Not(c.clone())), otherwise.clone());
+            nnf(&Expr::Binary(BinOp::And, Box::new(when), Box::new(unless)), negate)
+        }
+        // A `Bool` stands for a proposition as Lean coerces it: `b = true`.
+        Expr::Bool(_) | Expr::Var(_) => Nnf::Lit(Lit::Cmp {
+            op: if negate { BinOp::Ne } else { BinOp::Eq },
+            left: expr.clone(),
+            right: Expr::Bool(true),
+        }),
         Expr::Binary(op, left, right) if op.is_comparison() => {
             let op = if negate { negated(*op) } else { *op };
             Nnf::Lit(Lit::Cmp { op, left: (**left).clone(), right: (**right).clone() })
@@ -506,12 +570,18 @@ fn domain_of(lit: &Lit, var: &str, schema: &Schema) -> Option<(String, String)> 
                     .and_then(|i| columns.get(i).map(|c| (pred.clone(), c.clone())))
                     .or_else(|| args.iter().find_map(|a| in_expr(a, var, schema)))
             }
-            Expr::Binary(_, left, right) => in_expr(left, var, schema).or_else(|| in_expr(right, var, schema)),
+            Expr::Binary(_, left, right) | Expr::Where(left, right) => {
+                in_expr(left, var, schema).or_else(|| in_expr(right, var, schema))
+            }
+            Expr::Ite(c, a, b) => in_expr(c, var, schema)
+                .or_else(|| in_expr(a, var, schema))
+                .or_else(|| in_expr(b, var, schema)),
+            Expr::Call(_, args) => args.iter().find_map(|a| in_expr(a, var, schema)),
             Expr::Not(inner) | Expr::Neg(inner) => in_expr(inner, var, schema),
             Expr::Forall(vars, body) | Expr::Exists(vars, body) | Expr::Sum(vars, body) => {
                 if vars.iter().any(|v| v == var) { None } else { in_expr(body, var, schema) }
             }
-            Expr::Var(_) | Expr::Num(_) | Expr::Str(_) => None,
+            Expr::Var(_) | Expr::Num(_) | Expr::Str(_) | Expr::Bool(_) => None,
         }
     }
     fn in_nnf(nnf: &Nnf, var: &str, schema: &Schema) -> Option<(String, String)> {
@@ -756,12 +826,25 @@ impl Emitter<'_> {
                 }
                 Ok(format!("\"{}\"", s))
             }
+            Expr::Bool(b) => Ok(b.to_string()),
             Expr::Neg(inner) => Ok(format!("(-{})", self.term(inner, body)?)),
+            Expr::Call(func, args) => {
+                let args = args.iter().map(|a| self.term(a, body)).collect::<Result<Vec<_>>>()?;
+                Ok(format!("{}({})", func.synalog(), args.join(", ")))
+            }
+            Expr::Ite(c, then, otherwise) => Ok(format!(
+                "(if {} then {} else {})",
+                self.condition(c, body)?,
+                self.term(then, body)?,
+                self.term(otherwise, body)?
+            )),
             Expr::Binary(op, left, right) if op.is_arithmetic() => {
                 let symbol = match op {
                     BinOp::Add => "+",
                     BinOp::Sub => "-",
                     BinOp::Mul => "*",
+                    BinOp::Mod => "%",
+                    BinOp::Pow => "^",
                     _ => "/",
                 };
                 Ok(format!("({} {} {})", self.term(left, body)?, symbol, self.term(right, body)?))
@@ -787,7 +870,13 @@ impl Emitter<'_> {
             Expr::Sum(vars, summand) => {
                 let helper = self.helper();
                 let mut inner = Body::default();
-                let value = self.term(summand, &mut inner)?;
+                let value = match summand.as_ref() {
+                    Expr::Where(condition, value) => {
+                        self.guard(condition, &mut inner)?;
+                        self.term(value, &mut inner)?
+                    }
+                    summand => self.term(summand, &mut inner)?,
+                };
                 if inner.atoms.is_empty() {
                     return unsupported("a sum ranges over no predicate");
                 }
@@ -817,8 +906,73 @@ impl Emitter<'_> {
                 body.bound.insert(total.clone());
                 Ok(total)
             }
+            Expr::Where(..) => invalid("a binder predicate bounds a sum only ('∑ x ∈ s, f x')"),
             other => invalid(format!("'{}' is a formula, not a value", show(other))),
         }
+    }
+
+    /// Write the condition of a value's `if`: a Synalog boolean expression,
+    /// so comparisons and connectives, never a predicate's rows.
+    fn condition(&mut self, expr: &Expr, body: &mut Body) -> Result<String> {
+        match expr {
+            Expr::Binary(op, left, right) if op.is_comparison() => {
+                // An equality here tests a value: it gives none to a variable.
+                let equalities = body.equalities.len();
+                let written = self.comparison(*op, left, right, body)?;
+                body.equalities.truncate(equalities);
+                Ok(written)
+            }
+            Expr::Binary(op @ (BinOp::And | BinOp::Or | BinOp::Implies | BinOp::Iff), left, right) => {
+                let (l, r) = (self.condition(left, body)?, self.condition(right, body)?);
+                Ok(match op {
+                    BinOp::And => format!("({} && {})", l, r),
+                    BinOp::Or => format!("({} || {})", l, r),
+                    BinOp::Implies => format!("(!{} || {})", l, r),
+                    _ => format!("({} == {})", l, r),
+                })
+            }
+            Expr::Not(inner) => Ok(format!("!{}", self.condition(inner, body)?)),
+            Expr::Bool(_) | Expr::Var(_) => self.term(expr, body),
+            _ => unsupported(format!(
+                "the condition of an 'if' inside a value compares values; '{}' is not a comparison \
+                 (state a predicate's rows as a premise instead: 'P x → …')",
+                show(expr)
+            )),
+        }
+    }
+
+    /// Write the condition bounding a sum (`∑ x ∈ s, …`, `∑ x > 0, …`) into
+    /// its body: predicates its terms range over, comparisons that filter.
+    fn guard(&mut self, condition: &Expr, body: &mut Body) -> Result<()> {
+        let alternatives = dnf(&nnf(condition, false))?;
+        let [lits] = alternatives.as_slice() else {
+            return unsupported("the condition bounding a sum cannot hold '∨': split the sum in two");
+        };
+        for lit in lits {
+            match lit {
+                Lit::Atom { pred, args, positive: true } => {
+                    let atom = self.relation(pred, args, body)?;
+                    body.atoms.push(atom);
+                }
+                Lit::Atom { pred, args, positive: false } => {
+                    let mut inner = Body::default();
+                    let atom = self.relation(pred, args, &mut inner)?;
+                    body.atoms.append(&mut inner.atoms);
+                    body.atoms.push(format!("~{}", atom));
+                }
+                Lit::Cmp { op, left, right } if op.is_comparison() => {
+                    let filter = self.comparison(*op, left, right, body)?;
+                    body.atoms.push(filter);
+                }
+                Lit::Cmp { left, .. } => {
+                    return invalid(format!("'{}' is a value, not a formula", show(left)));
+                }
+                Lit::NotExists { .. } => {
+                    return unsupported("the condition bounding a sum cannot hold a quantifier");
+                }
+            }
+        }
+        Ok(())
     }
 
     fn comparison(&mut self, op: BinOp, left: &Expr, right: &Expr, body: &mut Body) -> Result<String> {
@@ -855,7 +1009,10 @@ fn is_computed(expr: &Expr) -> bool {
     match expr {
         Expr::Sum(..) | Expr::Neg(_) => true,
         Expr::Binary(op, ..) => op.is_arithmetic(),
-        Expr::Num(n) => n.contains('.'),
+        Expr::Call(Func::Sqrt | Func::Exp | Func::Log, _) => true,
+        Expr::Call(_, args) => args.iter().any(is_computed),
+        Expr::Ite(_, a, b) => is_computed(a) || is_computed(b),
+        Expr::Num(n) => n.contains(['.', 'e', 'E']),
         _ => false,
     }
 }
@@ -868,6 +1025,10 @@ fn show(expr: &Expr) -> String {
         Expr::Var(name) => display(name).to_string(),
         Expr::Num(n) => n.clone(),
         Expr::Str(s) => format!("\"{}\"", s),
+        Expr::Bool(b) => b.to_string(),
+        Expr::Call(func, _) => format!("{} ...", func.lean()),
+        Expr::Ite(..) => "if ...".into(),
+        Expr::Where(..) => "a bounded sum".into(),
         Expr::Forall(..) => "∀ ...".into(),
         Expr::Exists(..) => "∃ ...".into(),
         Expr::Sum(..) => "∑ ...".into(),
