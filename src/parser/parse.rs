@@ -461,8 +461,23 @@ pub fn parse_record_internals(
                                 result.push(Json::Object(fv));
                                 observed_field = format!("col{}", idx);
                             } else {
+                                // The highlight is lost where errors are shown as
+                                // text: the message names the argument itself.
+                                let argument = field_value.view().trim();
+                                let named = if argument
+                                    .chars()
+                                    .all(|c| c.is_ascii_alphanumeric() || c == '_')
+                                {
+                                    format!("'{}:'", argument)
+                                } else {
+                                    format!("'field: {}'", argument)
+                                };
                                 return Err(ParsingException::new(
-                                    "Positional argument can not go after non-positional arguments.",
+                                    format!(
+                                        "Positional argument '{}' can not go after named \
+                                         arguments: name it ({}) or put it first.",
+                                        argument, named
+                                    ),
                                     field_value.clone(),
                                 ));
                             }

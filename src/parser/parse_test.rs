@@ -497,7 +497,13 @@ fn test_too_many_colons_error() {
 #[test]
 fn test_positional_after_named_error() {
     let s = SpanString::new("Foo(name: x, y)".to_string());
-    assert!(parse_call(&s, false).is_err());
+    let message = parse_call(&s, false).unwrap_err().message;
+    // The argument is named: the highlight is lost where errors are text.
+    assert!(message.contains("Positional argument 'y'"), "{message}");
+    assert!(message.contains("name it ('y:')"), "{message}");
+    let s = SpanString::new("Foo(name: x, 1 + y)".to_string());
+    let message = parse_call(&s, false).unwrap_err().message;
+    assert!(message.contains("name it ('field: 1 + y')"), "{message}");
 }
 
 // ====== Front matter ======

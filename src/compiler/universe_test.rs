@@ -1747,3 +1747,15 @@ fn test_variable_equal_to_itself_is_a_condition() {
     // A is inlined: x is its value, 1.
     assert!(sql.contains("WHERE\n  (1 = 1)"), "SQL: {}", sql);
 }
+
+// ── an unsafe rule fails with the verifier's reason, in the rule's names ──
+
+#[test]
+fn test_an_unsafe_rule_fails_naming_its_variable() {
+    let src = "S(id: 1, a: 2);\nT(id:, am_:) distinct :- S(id:, a: am);\n";
+    let parsed = crate::parser::parse_file(src, None, &[]).unwrap();
+    let p = SynalogProgram::new_with_engine(&parsed, HashMap::new(), HashMap::new(), Some("duckdb")).unwrap();
+    let err = p.formatted_predicate_sql("T").unwrap_err().to_string();
+    assert!(err.contains("Unbound variable 'am_' in head of rule"), "{err}");
+    assert!(!err.contains("x_"), "{err}");
+}

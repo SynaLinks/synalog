@@ -1205,6 +1205,26 @@ impl SynalogProgram {
         is_combine: bool,
         must_not_be_nil: bool,
     ) -> CompileResult<String> {
+        // A rule that fails to compile because it is unsafe (a variable never
+        // given a value) fails on the compiler's own variable names (`x_1`):
+        // say what the verifier says instead, with the names the rule uses.
+        self.rule_sql(rule, external_vocabulary, external_types, is_combine, must_not_be_nil)
+            .map_err(|error| {
+                match crate::verifier::check_rule_safety(rule).into_iter().next() {
+                    Some(unsafe_rule) => CompileError::new(unsafe_rule.to_string(), ""),
+                    None => error,
+                }
+            })
+    }
+
+    fn rule_sql(
+        &self,
+        rule: &Json,
+        external_vocabulary: Option<&HashMap<String, String>>,
+        external_types: Option<&HashMap<String, Type>>,
+        is_combine: bool,
+        must_not_be_nil: bool,
+    ) -> CompileResult<String> {
         // Get dialect early to check decorate_combine_rule setting
         let dialect = dialects::get(self.annotations.engine())?;
 
