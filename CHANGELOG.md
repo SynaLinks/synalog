@@ -11,6 +11,8 @@ carries it.
 
 ## Unreleased
 
+## 3.0.0 - 2026-12-10
+
 ### Breaking
 
 - Every built-in runs on every engine, with the same result; those that cannot are removed. 198 functions inherited from BigQuery's catalog compiled on every engine to SQL only BigQuery has. Removed, with what to use instead:
