@@ -132,7 +132,7 @@ def test_imported_predicates_go_by_their_written_name(tmp_path):
     # An error names it the same way.
     wrong = 'import lib.family.Parent;\n@Assert(Use, arity: "∀ x, Use x → Parent x");\nUse(x:) :- Parent(x:);\n'
     errors, _ = synalog.check(wrong, import_root=roots, assertions=False)
-    assert errors == ["Invalid assertion 'Use.arity': 'Parent' has 2 columns (x, y) but is applied to 1 argument"]
+    assert errors == ["[ Error ] Verification: Invalid assertion 'Use.arity': 'Parent' has 2 columns (x, y) but is applied to 1 argument"]
 
 
 def test_a_written_name_already_taken_keeps_its_prefix(tmp_path):
@@ -162,11 +162,11 @@ def test_sum_spec_catches_a_missing_normalisation():
 def test_invalid_statement_is_a_check_error():
     errors, _ = synalog.check('@Assert(Near, t: "∀ x, Near x →");\n' + PARENT + NEAR)
     assert len(errors) == 1
-    assert errors[0].startswith("Invalid assertion 'Near.t': expected a formula")
+    assert errors[0].startswith("[ Error ] Verification: Invalid assertion 'Near.t': expected a formula")
 
     errors, _ = synalog.check('@Assert(Near, t: "∀ x, ¬ Near x");\n' + PARENT + NEAR)
     assert errors == [
-        "Invalid assertion 'Near.t': 'Near' has 2 columns (x, y) but is applied to 1 argument"
+        "[ Error ] Verification: Invalid assertion 'Near.t': 'Near' has 2 columns (x, y) but is applied to 1 argument"
     ]
 
 

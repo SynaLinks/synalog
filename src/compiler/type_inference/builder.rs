@@ -111,7 +111,10 @@ impl TypesGraphBuilder {
                 continue;
             }
 
-            let rule_graph = self.traverse_tree(&predicate_name, rule);
+            let mut rule_graph = self.traverse_tree(&predicate_name, rule);
+            if let Some(Json::Str(text)) = rule.as_object().get("full_text") {
+                rule_graph.set_rule(text);
+            }
             graphs
                 .entry(predicate_name)
                 .or_insert_with(TypesGraph::new)

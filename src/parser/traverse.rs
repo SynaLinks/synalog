@@ -31,9 +31,28 @@ impl ParsingException {
             after_full
         };
         let mid = if mid_raw.is_empty() { "<EMPTY>" } else { mid_raw };
+        // A caret line under the offending text, on the line it starts on: a
+        // highlight is lost where the error is read as plain text.
+        let line_start = before.rfind('\n').map_or(0, |i| i + 1);
+        let column = before[line_start..].chars().count();
+        let width = mid.split('\n').next().unwrap_or("").chars().count().max(1);
+        let (first_tail, rest) = match after.find('\n') {
+            Some(i) if !mid.contains('\n') => (&after[..i], &after[i..]),
+            _ => (after, ""),
+        };
+        let (span_line, rest) = if mid.contains('\n') {
+            let i = mid.find('\n').unwrap();
+            (format!("{}{}", before, &mid[..i]), format!("{}{}", &mid[i..], after))
+        } else {
+            (format!("{}{}{}", before, mid, first_tail), rest.to_string())
+        };
         format!(
-            "Parsing:\n{}{}{}\n\n[ Error ] {}\n",
-            before, mid, after, self.message
+            "{}\n{}\n{}{}{}\n",
+            crate::errors::tagged("Syntax", &self.message),
+            span_line,
+            " ".repeat(column),
+            "^".repeat(width),
+            rest
         )
     }
 
@@ -396,13 +415,13 @@ pub fn remove_comments(s: &SpanString) -> ParseResult<String> {
         match step.status {
             TraverseStatus::Unmatched => {
                 return Err(ParsingException::new(
-                    "Parenthesis matches nothing.",
+                    "Parenthesis matches nothing: close each (, [ and { with its ), ] and }, in order.",
                     s.slice(step.idx, step.idx + 1),
                 ));
             }
             TraverseStatus::EolInString => {
                 return Err(ParsingException::new(
-                    "End of line in string.",
+                    "End of line in string: close the string with its quote on the same line.",
                     s.slice(step.idx, step.idx),
                 ));
             }
@@ -478,7 +497,7 @@ pub fn split_raw(s: &SpanString, separator: &str) -> ParseResult<Vec<SpanString>
     while let Some(step) = t.next() {
         if step.status != TraverseStatus::Ok {
             return Err(ParsingException::new(
-                "Parenthesis matches nothing.",
+                "Parenthesis matches nothing: close each (, [ and { with its ), ] and }, in order.",
                 s.slice(step.idx, step.idx + 1),
             ));
         }

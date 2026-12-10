@@ -497,7 +497,13 @@ fn test_too_many_colons_error() {
 #[test]
 fn test_positional_after_named_error() {
     let s = SpanString::new("Foo(name: x, y)".to_string());
-    assert!(parse_call(&s, false).is_err());
+    let message = parse_call(&s, false).unwrap_err().message;
+    // The argument is named: the highlight is lost where errors are text.
+    assert!(message.contains("Positional argument 'y'"), "{message}");
+    assert!(message.contains("name it ('y:')"), "{message}");
+    let s = SpanString::new("Foo(name: x, 1 + y)".to_string());
+    let message = parse_call(&s, false).unwrap_err().message;
+    assert!(message.contains("name it ('field: 1 + y')"), "{message}");
 }
 
 // ====== Front matter ======
@@ -652,4 +658,43 @@ fn test_a_combine_is_a_positional_argument() {
     // A named field still is one.
     let parsed = parse_file("Q(a: 1, `b c`: 2);", None, &[]);
     assert!(parsed.is_ok(), "{:?}", parsed.err().map(|e| e.message));
+}
+
+#[test]
+fn test_a_parse_error_says_what_to_write() {
+    let message = |source: &str| {
+        parse_file(&format!("S(a: 1);\n{source}"), None, &[]).unwrap_err().message
+    };
+    for (source, expected) in [
+        ("T(s:) :- S(a:), s == a, s > 1 and s < 3;", "Write '&&' for 'and'."),
+        ("T(s:) :- S(a:), s == a, s < 1 or s > 3;", "Write '||' for 'or'."),
+        ("T(t:) :- S(a:), (t == 1; t == 2);", "write a disjunction with '|'"),
+        ("T(s:) :- S(a:), sA == a, s == sA;", "write 'sa' for 'sA'"),
+        ("T(x:) :- S(a: x:);", "Argument 'a: x:' has more than one colon"),
+        ("T(x:) :- S(a:,);", "Empty argument: remove the extra comma."),
+        ("T(s:) :- S(a:), s == a.B;", "Field 'B' must be lowercase: write 'b'."),
+        ("T(n?) distinct :- S(a:);", "write 'n? += x', with one of +=, ++=, Count=, Min="),
+        ("T(n? += a) :- S(a:);", "write 'distinct' after the head, 'T(...) distinct :- ...'"),
+        ("T(X:) :- S(a:);", "Record fields may not start with capital letter: write 'x:'."),
+        ("T(x:) :- S(a:) foo, x == a;", "Could not parse"),
+        ("T(x:) :- S(a:), x == a; R(x_a:) :- S(a: x_a);", "rename 'x_a'"),
+    ] {
+        assert!(message(source).contains(expected), "{source}: {}", message(source));
+    }
+    // A number's dot is no subscript: `3.6 and` is reported for its `and`.
+    let decimal = message("T(s:) :- S(a:), s == a, s > 3.6 and s < 7.6;");
+    assert!(decimal.contains("Write '&&' for 'and'."), "{decimal}");
+}
+
+#[test]
+fn test_a_parse_error_starts_with_the_error_tag() {
+    let err = parse_file("Bad(x) :- x ==;", None, &[]).unwrap_err().to_string();
+    assert!(err.starts_with("[ Error ] Syntax: Could not parse expression of a value."), "{err}");
+}
+
+#[test]
+fn test_a_parse_error_marks_the_offending_text() {
+    let s = SpanString::new("T(s:) :- S(a:),\n  sA == a;".to_string());
+    let shown = ParsingException::new("Bad.", s.slice(18, 20)).show_message();
+    assert!(shown.contains("\n  sA == a;\n  ^^\n"), "{shown}");
 }

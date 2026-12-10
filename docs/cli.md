@@ -122,16 +122,15 @@ $ synalog rules/top_customers.l run TopCustomers --load orders=data/orders.csv
 
 ### Errors
 
-Errors go to stderr (shown in red in a terminal) and exit with code 1; usage mistakes (unknown option, missing argument) exit with code 2. There are three layers, surfaced in the order the program is processed:
+Errors go to stderr (shown in red in a terminal) and exit with code 1; usage mistakes (unknown option, missing argument) exit with code 2. Every error in a program starts with the same tag, then its kind: `[ Error ] Syntax:`, `[ Error ] Verification:` or `[ Error ] Compile:`. The three kinds are surfaced in the order the program is processed:
 
 **Syntax errors** come from the parser. Both commands report them the same way, quoting the offending statement with a marker at the position where parsing stopped:
 
 ```console
 $ synalog -c 'Bad(x) :- x ==;' print Bad
-Parsing:
+[ Error ] Syntax: Could not parse expression of a value.
 Bad(x) :- x ==<EMPTY>
-
-[ Error ] Could not parse expression of a value.
+              ^^^^^^^
 $ echo $?
 1
 ```
@@ -141,15 +140,17 @@ $ echo $?
 ```console
 $ synalog -c 'A(x:, y:) :- B(x:);
 C(z:) :- D(w:);' print A
-Unbound variable 'y' in head of rule: A(x:, y:) :- B(x:)
-Unbound variable 'z' in head of rule: C(z:) :- D(w:)
+[ Error ] Verification: Unbound variable 'y' in head of rule: A(x:, y:) :- B(x:); give it a value in the body: read a column into it ('B(y:)', or 'B(column: y)'), or compute it ('y == ...').
+[ Error ] Verification: Unbound variable 'z' in head of rule: C(z:) :- D(w:); give it a value in the body: read a column into it ('D(z:)', or 'D(column: z)'), or compute it ('z == ...').
+[ Error ] Verification: Undefined predicate 'B': not defined and not a built-in; did you mean 'A'?
+[ Error ] Verification: Undefined predicate 'D': not defined and not a built-in; did you mean 'A'?
 ```
 
 **Compile errors** come from `print` and `run` when SQL generation fails, for example when the requested predicate does not exist:
 
 ```console
-$ synalog -c 'Greeting("hi");' run Missing
-Compile error: No rules are defining 'Missing', but compilation was requested.
+$ synalog -c 'Greeting(text: "hi");' run Missing
+[ Error ] Compile: No rules are defining 'Missing', but compilation was requested.
 ```
 
 A failing program never produces partial output: `run` either prints the table or the error.
@@ -262,10 +263,9 @@ Errors never end the session: the offending input is simply not added, as `.show
 ```console
 >>> Greeting("hi");
 >>> Bad(x) :- x ==;
-Parsing:
+[ Error ] Syntax: Could not parse expression of a value.
 Bad(x) :- x ==<EMPTY>
-
-[ Error ] Could not parse expression of a value.
+              ^^^^^^^
 >>> .show
 Greeting("hi");
 ```

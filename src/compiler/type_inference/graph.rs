@@ -10,12 +10,16 @@
 use super::edge::Edge;
 use super::expression::Expression;
 use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
 
 /// Graph storing type inference edges between expressions.
 #[derive(Debug, Clone, Default)]
 pub struct TypesGraph {
     /// The edges, each once, in the order they were connected.
     edges: Vec<Edge>,
+    /// The text of the rule each edge comes from, by the edge's index: what
+    /// a type error points to.
+    rules: Vec<Option<Arc<str>>>,
     /// The keys of the edges, to connect each once.
     keys: HashSet<EdgeKey>,
     /// The columns the edges hold: the fields of each predicate of their
@@ -72,6 +76,11 @@ impl TypesGraph {
 
     /// Connect two expressions with an edge.
     pub fn connect(&mut self, edge: Edge) {
+        self.connect_from(edge, None);
+    }
+
+    /// Connect an edge that comes from the rule `rule`.
+    fn connect_from(&mut self, edge: Edge, rule: Option<Arc<str>>) {
         if !self.keys.insert(EdgeKey::new(&edge)) {
             return; // Already have this edge
         }
@@ -84,6 +93,18 @@ impl TypesGraph {
             }
         }
         self.edges.push(edge);
+        self.rules.push(rule);
+    }
+
+    /// Mark every edge as coming from the rule whose text is `rule`.
+    pub fn set_rule(&mut self, rule: &str) {
+        let rule: Arc<str> = Arc::from(rule);
+        self.rules = vec![Some(rule); self.edges.len()];
+    }
+
+    /// The text of the rule edge `i` comes from, when known.
+    pub fn rule_of(&self, i: usize) -> Option<&Arc<str>> {
+        self.rules.get(i).and_then(|r| r.as_ref())
     }
 
     /// Get all edges in the graph.
@@ -103,8 +124,8 @@ impl TypesGraph {
 
     /// Merge another graph into this one.
     pub fn merge(&mut self, other: TypesGraph) {
-        for edge in other.edges {
-            self.connect(edge);
+        for (edge, rule) in other.edges.into_iter().zip(other.rules) {
+            self.connect_from(edge, rule);
         }
     }
 }

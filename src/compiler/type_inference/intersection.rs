@@ -18,21 +18,30 @@ pub struct TypeInferenceError {
     pub left: Type,
     pub right: Type,
     pub bounds: Bounds,
+    /// What in the program does not match, and the rule it is in, when the
+    /// inference knows: the message then says it instead of the types alone.
+    pub context: Option<String>,
 }
 
 impl TypeInferenceError {
     pub fn new(left: Type, right: Type, bounds: Bounds) -> Self {
-        Self { left, right, bounds }
+        Self { left, right, bounds, context: None }
+    }
+
+    /// The error, saying what does not match (`context`).
+    pub fn with_context(mut self, context: String) -> Self {
+        self.context = Some(context);
+        self
     }
 }
 
 impl fmt::Display for TypeInferenceError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(
-            f,
-            "Type mismatch: cannot match {} with {} at ({}, {})",
-            self.left, self.right, self.bounds.0, self.bounds.1
-        )
+        write!(f, "Type mismatch: cannot match {} with {}", self.left, self.right)?;
+        match &self.context {
+            Some(context) => write!(f, ": {}", context),
+            None => Ok(()),
+        }
     }
 }
 
@@ -175,8 +184,12 @@ mod tests {
         assert!(msg.contains("Type mismatch"));
         assert!(msg.contains("number"));
         assert!(msg.contains("string"));
-        assert!(msg.contains("10"));
-        assert!(msg.contains("20"));
+        // The parser gives no positions: the context says where instead.
+        let err = err.with_context("'x' (number) and 'y' (string)".to_string());
+        assert_eq!(
+            err.to_string(),
+            "Type mismatch: cannot match number with string: 'x' (number) and 'y' (string)"
+        );
     }
 
     #[test]

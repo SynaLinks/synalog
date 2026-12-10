@@ -22,9 +22,15 @@ pub enum SafetyError {
     UnboundHeadVar {
         rule: String,
         var: String,
+        hint: String,
     },
     /// Variable compared in the body but bound by nothing.
     UnboundComparedVar {
+        rule: String,
+        var: String,
+    },
+    /// Variable whose value a unification reads, bound by nothing.
+    UnboundReadVar {
         rule: String,
         var: String,
     },
@@ -32,11 +38,13 @@ pub enum SafetyError {
     UnsafeNegation {
         rule: String,
         var: String,
+        hint: String,
     },
     /// Variable in aggregation not bound outside.
     UnsafeAggregation {
         rule: String,
         var: String,
+        hint: String,
     },
     /// A function used as a condition: it holds whatever the function's value.
     FunctionAsCondition {
@@ -55,29 +63,7 @@ pub enum SafetyError {
 
 impl std::fmt::Display for SafetyError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            SafetyError::UnboundHeadVar { rule, var } => {
-                write!(f, "Unbound variable '{}' in head of rule: {}", var, rule)
-            }
-            SafetyError::UnboundComparedVar { rule, var } => {
-                write!(f, "Unbound variable '{}': it is tested (compared, negated, matched) but never given a value in: {}", var, rule)
-            }
-            SafetyError::UnsafeNegation { rule, var } => {
-                write!(f, "Unsafe negation: variable '{}' only appears negated in: {}", var, rule)
-            }
-            SafetyError::UnsafeAggregation { rule, var } => {
-                write!(f, "Unsafe aggregation: variable '{}' not bound outside aggregate in: {}", var, rule)
-            }
-            SafetyError::FunctionAsCondition { rule, function } => {
-                write!(f, "{}", crate::errors::function_as_condition_message(function, rule))
-            }
-            SafetyError::DisjunctionInside { rule } => {
-                write!(f, "{}", VerifyError::DisjunctionInside { rule: rule.clone() })
-            }
-            SafetyError::AggregateOutside { rule, function } => {
-                write!(f, "{}", crate::errors::aggregate_outside_message(function, rule))
-            }
-        }
+        write!(f, "{}", VerifyError::from(self.clone()))
     }
 }
 
@@ -86,17 +72,20 @@ impl std::error::Error for SafetyError {}
 impl From<SafetyError> for VerifyError {
     fn from(e: SafetyError) -> Self {
         match e {
-            SafetyError::UnboundHeadVar { rule, var } => {
-                VerifyError::UnboundHeadVar { var, rule }
+            SafetyError::UnboundHeadVar { rule, var, hint } => {
+                VerifyError::UnboundHeadVar { var, rule, hint }
             }
             SafetyError::UnboundComparedVar { rule, var } => {
                 VerifyError::UnboundComparedVar { var, rule }
             }
-            SafetyError::UnsafeNegation { rule, var } => {
-                VerifyError::UnsafeNegation { var, rule }
+            SafetyError::UnboundReadVar { rule, var } => {
+                VerifyError::UnboundReadVar { var, rule }
             }
-            SafetyError::UnsafeAggregation { rule, var } => {
-                VerifyError::UnsafeAggregation { var, rule }
+            SafetyError::UnsafeNegation { rule, var, hint } => {
+                VerifyError::UnsafeNegation { var, rule, hint }
+            }
+            SafetyError::UnsafeAggregation { rule, var, hint } => {
+                VerifyError::UnsafeAggregation { var, rule, hint }
             }
             SafetyError::FunctionAsCondition { rule, function } => {
                 VerifyError::FunctionAsCondition { function, rule }
@@ -183,9 +172,7 @@ fn unbound_vars<'a>(vars: &'a [String], allowed: &'a HashSet<String>) -> Vec<Str
 /// binds, plus a value-function's input arguments (the caller binds those; the
 /// returned value still has to be body-bound).
 fn positive_vars(rule: &Json) -> HashSet<String> {
-    let mut positive = VarCollector::positive_vars(rule);
-    positive.extend(VarCollector::function_input_vars(rule));
-    positive
+    VarCollector::positive_vars_from(rule, VarCollector::function_input_vars(rule))
 }
 
 /// Check 1: All head variables must be positively bound in the body (range
@@ -198,8 +185,104 @@ fn check_head_vars_bound(rule: &Json) -> Vec<SafetyError> {
     let head: Vec<String> = VarCollector::head_vars(rule).into_iter().collect();
     unbound_vars(&head, &positive_vars(rule))
         .into_iter()
-        .map(|var| SafetyError::UnboundHeadVar { rule: text.clone(), var })
+        .map(|var| {
+            let hint = unbound_head_hint(rule, &var);
+            SafetyError::UnboundHeadVar { rule: text.clone(), var, hint }
+        })
         .collect()
+}
+
+/// What to write for a head variable the body does not bind: when a body
+/// predicate reads the column of that name into another variable
+/// (`Measure(measure: ms)`), that variable; otherwise the ways to bind it.
+fn unbound_head_hint(rule: &Json, var: &str) -> String {
+    match rule.as_object().get("body").and_then(|body| column_read_into(body, var)) {
+        Some(other) => format!(
+            "the body reads the column '{var}' into '{other}': write '{var}: {other}' in the head."
+        ),
+        None => format!(
+            "give it a value in the body: {}, or compute it ('{var} == ...').",
+            read_into(rule, &var)
+        ),
+    }
+}
+
+/// How to read a column into `var`, shown on the first predicate the body
+/// reads: "read a column into it ('Numbers(y:)', or 'Numbers(column: y)')".
+fn read_into(rule: &Json, var: &str) -> String {
+    let conjuncts = rule
+        .as_object()
+        .get("body")
+        .and_then(|b| b.as_object().get("conjunction"))
+        .and_then(|c| c.as_object().get("conjunct"));
+    let read = conjuncts.and_then(|cs| {
+        cs.as_array().iter().find_map(|c| {
+            let name = c.as_object().get("predicate")?.as_object().get("predicate_name")?;
+            // A negation is `IsNull(combine ...)`: it reads no row.
+            (name.as_str() != "IsNull").then(|| name.as_str().to_string())
+        })
+    });
+    let p = read.unwrap_or_else(|| "P".to_string());
+    format!("read a column into it ('{p}({var}:)', or '{p}(column: {var})')")
+}
+
+/// The predicate and column a negated literal reads `var` from, as in
+/// `~Done(task: t)`: ("Done", "task").
+fn negated_column(rule: &Json, var: &str) -> Option<(String, String)> {
+    fn find(json: &Json, var: &str) -> Option<(String, String)> {
+        match json {
+            Json::Array(items) => items.iter().find_map(|j| find(j, var)),
+            Json::Object(obj) => {
+                if let (Some(Json::Str(name)), Some(record)) =
+                    (obj.get("predicate_name"), obj.get("record"))
+                {
+                    if name != "IsNull" {
+                        let fields = record.as_object().get("field_value");
+                        for fv in fields.map(|f| f.as_array().as_slice()).unwrap_or(&[]) {
+                            let fv = fv.as_object();
+                            let read = fv
+                                .get("value")
+                                .and_then(|v| v.as_object().get("expression"))
+                                .and_then(|e| e.as_object().get("variable"))
+                                .map(|v| v.as_object()["var_name"].as_var_name());
+                            if read.as_deref() == Some(var) {
+                                if let Some(Json::Str(field)) = fv.get("field") {
+                                    return Some((name.clone(), field.clone()));
+                                }
+                            }
+                        }
+                    }
+                }
+                obj.values().find_map(|j| find(j, var))
+            }
+            _ => None,
+        }
+    }
+    find(rule.as_object().get("body")?, var)
+}
+
+/// The variable a body predicate reads its column `column` into, when it is
+/// another variable than `column`.
+fn column_read_into(json: &Json, column: &str) -> Option<String> {
+    match json {
+        Json::Array(items) => items.iter().find_map(|j| column_read_into(j, column)),
+        Json::Object(obj) => {
+            if let Some(Json::Str(field)) = obj.get("field") {
+                if field == column {
+                    let read = obj
+                        .get("value")
+                        .and_then(|v| v.as_object().get("expression"))
+                        .and_then(|e| e.as_object().get("variable"))
+                        .map(|v| v.as_object()["var_name"].as_var_name());
+                    if let Some(other) = read.filter(|other| other != column) {
+                        return Some(other);
+                    }
+                }
+            }
+            obj.values().find_map(|j| column_read_into(j, column))
+        }
+        _ => None,
+    }
 }
 
 /// Check 2: Safe negation - negated variables must appear positively.
@@ -208,10 +291,20 @@ fn check_safe_negation(rule: &Json) -> Vec<SafetyError> {
         return vec![];
     }
     let text = rule_text(rule);
-    let negated: Vec<String> = VarCollector::negated_vars(rule).into_iter().collect();
-    unbound_vars(&negated, &positive_vars(rule))
+    let positive = positive_vars(rule);
+    let negated: Vec<String> = VarCollector::negated_vars(rule, &positive).into_iter().collect();
+    unbound_vars(&negated, &positive)
         .into_iter()
-        .map(|var| SafetyError::UnsafeNegation { rule: text.clone(), var })
+        .map(|var| {
+            let hint = match negated_column(rule, &var) {
+                Some((predicate, column)) => format!(
+                    "give '{var}' a value in a literal that is not negated, or write \
+                     '~{predicate}({column}: _)' if the negation does not compare it"
+                ),
+                None => format!("give '{var}' a value in a literal that is not negated"),
+            };
+            SafetyError::UnsafeNegation { rule: text.clone(), var, hint }
+        })
         .collect()
 }
 
@@ -224,7 +317,13 @@ fn check_safe_aggregation(rule: &Json) -> Vec<SafetyError> {
     let agg: Vec<String> = VarCollector::aggregation_vars(rule).into_iter().collect();
     unbound_vars(&agg, &positive_vars(rule))
         .into_iter()
-        .map(|var| SafetyError::UnsafeAggregation { rule: text.clone(), var })
+        .map(|var| {
+            let hint = format!(
+                "give '{var}' a value in the body ({}), or aggregate a variable the body gives",
+                read_into(rule, &var)
+            );
+            SafetyError::UnsafeAggregation { rule: text.clone(), var, hint }
+        })
         .collect()
 }
 
@@ -246,9 +345,27 @@ fn check_compared_vars_bound(rule: &Json) -> Vec<SafetyError> {
         .collect()
 }
 
+/// Check 5: a variable whose value a unification reads (`s == x + 1`) must
+/// get it from somewhere: a unification gives a value only from bound ones.
+/// Reported before check 1: a head variable it was to give a value is
+/// unbound because of it.
+fn check_read_vars_bound(rule: &Json) -> Vec<SafetyError> {
+    if is_fact(rule) {
+        return vec![];
+    }
+    let text = rule_text(rule);
+    let mut read: Vec<String> = VarCollector::read_vars(rule).into_iter().collect();
+    read.sort();
+    unbound_vars(&read, &positive_vars(rule))
+        .into_iter()
+        .map(|var| SafetyError::UnboundReadVar { rule: text.clone(), var })
+        .collect()
+}
+
 /// Run all safety checks on a single rule.
 pub fn check_rule_safety(rule: &Json) -> Vec<SafetyError> {
     let mut errors = Vec::new();
+    errors.extend(check_read_vars_bound(rule));
     errors.extend(check_head_vars_bound(rule));
     errors.extend(check_compared_vars_bound(rule));
     errors.extend(check_safe_negation(rule));
@@ -556,6 +673,89 @@ mod tests {
         assert!(errors.is_empty(), "{:?}", errors);
         let errors = program_safety("V(g: 1, x: 2);\nQ(g:) :- V(g:), (combine Min= x :- V(g:, x:)) > 1;");
         assert!(errors.is_empty(), "{:?}", errors);
+    }
+
+    #[test]
+    fn test_a_value_read_from_an_unbound_variable_is_refused() {
+        // `am_` is bound by nothing: `s` cannot take its value. The read
+        // variable is the cause, reported first; `s`, in the head, follows.
+        let errors = program_safety("S(a: 1);\nT(s:) :- S(a: am), s == am_ + 1;");
+        assert!(errors[0].contains("Unbound variable 'am_': its value is read"), "{errors:?}");
+        assert!(errors.iter().all(|e| !e.contains("'am'")), "{errors:?}");
+    }
+
+    #[test]
+    fn test_an_unbound_head_variable_says_what_to_write() {
+        let renamed = program_safety("M(measure: 1);\nC(measure:) :- M(measure: ms);");
+        assert!(
+            renamed.first().is_some_and(|e| e.contains(
+                "the body reads the column 'measure' into 'ms': write 'measure: ms' in the head."
+            )),
+            "{renamed:?}"
+        );
+        let missing = program_safety("M(measure: 1);\nC(label:) :- M(measure:);");
+        assert!(
+            missing.first().is_some_and(|e| e.contains("read a column into it ('M(label:)'")),
+            "{missing:?}"
+        );
+        let negated = program_safety("V(x: 1);\nD(w: 1);\nQ(x:) :- V(x:), ~D(w: y);");
+        assert!(
+            negated.iter().any(|e| e.contains("or write '~D(w: _)' if the negation does not compare it")),
+            "{negated:?}"
+        );
+        let aggregated = program_safety("V(x: 1);\nQ(s? += y) distinct :- V(x:);");
+        assert!(
+            aggregated.iter().any(|e| e.contains("give 'y' a value in the body (read a column into it ('V(y:)'")),
+            "{aggregated:?}"
+        );
+    }
+
+    #[test]
+    fn test_a_value_read_in_an_if_branch_is_checked() {
+        // In the condition, a consequence or the last value: each is read.
+        for (code, var) in [
+            ("S(a: 1);\nT(p:) :- S(a:), p == (if w > 9 then 1 else 0);", "w"),
+            ("S(a: 1);\nT(p:) :- S(a:), p == (if a > 9 then w else 0);", "w"),
+            ("S(a: 1);\nT(p:) :- S(a:), p == (if a > 9 then 1 else if a > 3 then 2 else w);", "w"),
+        ] {
+            let errors = program_safety(code);
+            let expected = format!("Unbound variable '{var}': its value is read");
+            assert!(errors.first().is_some_and(|e| e.contains(&expected)), "{code}: {errors:?}");
+        }
+        let bound = "S(a: 1);\nT(p:) :- S(a:), p == (if a > 9 then a else if a > 3 then 2 else 0);";
+        assert!(program_safety(bound).is_empty(), "{:?}", program_safety(bound));
+    }
+
+    #[test]
+    fn test_a_unification_gives_a_value_from_bound_ones_in_any_order() {
+        // Chained, written backwards, inside a disjunction reading outer
+        // variables, from a combine, a record destructured, a literal: all bound.
+        for code in [
+            "S(a: 1);\nT(s:) :- t == s - 1, S(a:), s == a + 1;",
+            "S(a: 1);\nT(s:) :- S(a:), a + 1 == s;",
+            "S(a: 1);\nT(s:) :- S(a:), (s == a + 1 | s == a + 2);",
+            "S(a: 1);\nT(n:) :- S(a:), n == (combine += 1 :- S(a: b), b > a);",
+            "S(a: 1);\nT(p:) :- S(a:), {p:} == {p: a};",
+            "T(k:) :- k == Upper(\"x\");",
+        ] {
+            assert!(program_safety(code).is_empty(), "{code}: {:?}", program_safety(code));
+        }
+    }
+
+    #[test]
+    fn test_a_negation_gives_a_value_from_variables_bound_outside_it() {
+        // `t` takes its value from `o`, bound outside the negation.
+        let code = "S(o: 1);\nA(x: 2);\nT(o:) :- S(o:), ~(A(x: t), t == o + 1);";
+        assert!(program_safety(code).is_empty(), "{:?}", program_safety(code));
+        // Bound nowhere, inside or out, `u` is refused.
+        let code = "S(o: 1);\nA(x: 2);\nT(o:) :- S(o:), ~(A(x: t), t == u + 1);";
+        assert!(!program_safety(code).is_empty());
+    }
+
+    #[test]
+    fn test_unbound_on_both_sides_binds_neither() {
+        let errors = program_safety("T(x:, y:) :- x == y;");
+        assert_eq!(errors.len(), 2, "{errors:?}");
     }
 
     #[test]

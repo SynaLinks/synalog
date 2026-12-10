@@ -99,7 +99,11 @@ pub fn check(source: &str, engine: &str) -> Result<CheckOutcome, JsValue> {
     let parsed = parse(source)?;
     let result = validate(&parsed);
     Ok(CheckOutcome {
-        errors: result.errors.iter().map(|e| e.to_string()).collect(),
+        errors: result
+            .errors
+            .iter()
+            .map(|e| crate::errors::tagged("Verification", &e.to_string()))
+            .collect(),
         warnings: result.warnings,
     })
 }

@@ -98,5 +98,19 @@ fn test_mismatched_aggregation_signatures_error() {
     "#;
     let result = parse_file(program, None, &[]);
     // Different aggregation operators across bodies should error
-    assert!(result.is_err());
+    let message = result.unwrap_err().message;
+    assert!(
+        message.contains("the rules of 'Count' give (type:, n? +=) and (type:, n? Max=)"),
+        "{message}"
+    );
+}
+
+#[test]
+fn test_a_distinct_rule_beside_a_plain_one_says_what_to_write() {
+    let program = r#"
+        Q(x:) distinct :- P(x:);
+        Q(x:) :- P(x:);
+    "#;
+    let message = parse_file(program, None, &[]).unwrap_err().message;
+    assert!(message.contains("write 'distinct' after the head of each, 'Q(...) distinct :- ...'"), "{message}");
 }

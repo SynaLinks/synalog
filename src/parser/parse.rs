@@ -40,7 +40,11 @@ pub fn parse_variable(s: &SpanString) -> ParseResult<Option<Json>> {
     }
     if s.starts_with("x_") {
         return Err(ParsingException::new(
-            "Variables starting with x_ are reserved to be Synalog compiler internal. Please use a different name.",
+            format!(
+                "Variables starting with x_ are reserved to be Synalog compiler internal: \
+                 rename '{}' to a name that does not start with x_.",
+                s.view()
+            ),
             s.clone(),
         ));
     }
@@ -315,7 +319,8 @@ pub fn parse_record_internals(
     let s = strip_spaces(input);
     if split(&s, ":-")?.len() > 1 {
         return Err(ParsingException::new(
-            "Unexpected :- in record internals.",
+            "Unexpected :- in record internals: for a negative value write a space, 'x: -1'; \
+             the rule's ':-' goes after the closing parenthesis.",
             s,
         ));
     }
@@ -366,6 +371,17 @@ pub fn parse_record_internals(
             let observed_field;
             // A field is named by an identifier before its colon; a colon
             // elsewhere belongs to the value (`(combine += x :- P(x:))`).
+            if split(field_value, ":")?.len() > 2 {
+                let argument = field_value.view().trim();
+                return Err(ParsingException::new(
+                    format!(
+                        "Argument '{}' has more than one colon: write 'field: value' \
+                         or 'field:' (the field into a variable of its name).",
+                        argument
+                    ),
+                    field_value.clone(),
+                ));
+            }
             let colon_result = match split_in_one_or_two(field_value, ":")? {
                 Err((field, _)) if !is_field_name(field.view()) => Ok(field_value.clone()),
                 other => other,
@@ -391,13 +407,17 @@ pub fn parse_record_internals(
                             && field.at(0).is_ascii_uppercase()
                         {
                             return Err(ParsingException::new(
-                                "Record fields may not start with capital letter.",
+                                format!(
+                                    "Record fields may not start with capital letter: write '{}:'.",
+                                    field.view().to_ascii_lowercase()
+                                ),
                                 field,
                             ));
                         }
                         if !field.is_empty() && field.at(0) == b'`' {
                             return Err(ParsingException::new(
-                                "Backticks in variable names are disallowed.",
+                                "Backticks in variable names are disallowed: read the column \
+                                 into a variable, '`my column`: my_column'.",
                                 field,
                             ));
                         }
@@ -417,7 +437,8 @@ pub fn parse_record_internals(
                         Err((field, value)) => {
                             if !is_aggregation_allowed {
                                 return Err(ParsingException::new(
-                                    "Aggregation of fields is only allowed in the head of a rule.",
+                                    "Aggregation of fields is only allowed in the head of a rule: \
+                                     in a body, aggregate with a combine, 'n == (combine += x :- P(x:))'.",
                                     field_value.clone(),
                                 ));
                             }
@@ -425,13 +446,19 @@ pub fn parse_record_internals(
                             observed_field = field.to_string();
                             if field.is_empty() {
                                 return Err(ParsingException::new(
-                                    "Aggregated fields have to be named.",
+                                    "Aggregated fields have to be named: write the column before \
+                                     the '?', 'n? += x'.",
                                     field_value.clone(),
                                 ));
                             }
                             let Some((op, expr)) = split_at_first(&value, "=")? else {
                                 return Err(ParsingException::new(
-                                    "An aggregated field needs an operator: `n? += x`.",
+                                    format!(
+                                        "An aggregated field needs an operator: write '{}? += x', \
+                                         with one of {}.",
+                                        field.view().trim(),
+                                        crate::errors::AGGREGATION_OPERATORS.join(", ")
+                                    ),
                                     value.clone(),
                                 ));
                             };
@@ -461,8 +488,29 @@ pub fn parse_record_internals(
                                 result.push(Json::Object(fv));
                                 observed_field = format!("col{}", idx);
                             } else {
+                                // The highlight is lost where errors are shown as
+                                // text: the message names the argument itself.
+                                let argument = field_value.view().trim();
+                                if argument.is_empty() {
+                                    return Err(ParsingException::new(
+                                        "Empty argument: remove the extra comma.",
+                                        field_value.clone(),
+                                    ));
+                                }
+                                let named = if argument
+                                    .chars()
+                                    .all(|c| c.is_ascii_alphanumeric() || c == '_')
+                                {
+                                    format!("'{}:'", argument)
+                                } else {
+                                    format!("'field: {}'", argument)
+                                };
                                 return Err(ParsingException::new(
-                                    "Positional argument can not go after non-positional arguments.",
+                                    format!(
+                                        "Positional argument '{}' can not go after named \
+                                         arguments: name it ({}) or put it first.",
+                                        argument, named
+                                    ),
                                     field_value.clone(),
                                 ));
                             }
@@ -512,7 +560,7 @@ fn parse_generic_call(
             };
             if step.status != TraverseStatus::Ok {
                 return Err(ParsingException::new(
-                    "Parenthesis matches nothing.",
+                    "Parenthesis matches nothing: close each (, [ and { with its ), ] and }, in order.",
                     s.slice(step.idx, step.idx + 1),
                 ));
             }
@@ -965,7 +1013,8 @@ fn parse_negation(s: &SpanString) -> ParseResult<Option<Json>> {
     }
     if parts.len() != 2 || !parts[0].is_empty() {
         return Err(ParsingException::new(
-            "Negation \"~\" is a unary operator.",
+            "Negation \"~\" is a unary operator: write '~P(x:)' for 'P does not hold', \
+             and '!=' for 'not equal'.",
             s.clone(),
         ));
     }
@@ -1004,9 +1053,20 @@ fn parse_subscript(s: &SpanString) -> ParseResult<Option<Json>> {
     );
     let record = parse_expression(&strip(&record_str))?;
     let last = path.last().unwrap();
+    let field = last.view().trim();
+    if field.is_empty()
+        || !field
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_')
+    {
+        return Ok(None);
+    }
     for b in last.view().bytes() {
         if !(b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_') {
-            return Err(ParsingException::new("Subscript must be lowercase.", s.clone()));
+            return Err(ParsingException::new(
+                format!("Field '{}' must be lowercase: write '{}'.", field, field.to_ascii_lowercase()),
+                s.clone(),
+            ));
         }
     }
     let sub = json_obj!(
@@ -1103,7 +1163,9 @@ pub fn parse_proposition(s: &SpanString) -> ParseResult<Json> {
     }
     if parse_implication(s)?.is_some() {
         return Err(ParsingException::new(
-            "If-then-else clause is only supported as an expression, not as a proposition.",
+            "If-then-else clause is only supported as an expression, not as a proposition: \
+             compare its value, '(if c then 1 else 0) == 1', or write the cases as conditions \
+             joined by '|'.",
             s.clone(),
         ));
     }
@@ -1190,8 +1252,29 @@ fn actually_parse_expression(s: &SpanString) -> ParseResult<Json> {
     if let Some(v) = parse_array_sub(s)? {
         return Ok(json_obj!("call" => v));
     }
+    // The usual causes, named: the error is all a writer of the rule gets.
+    let text = s.view().trim();
+    let words: Vec<&str> = text.split_whitespace().collect();
+    let hint = if text.contains(';') {
+        " ';' ends a statement: write a disjunction with '|' ((a == 1 | a == 2)), \
+         or a list with 'in' (a in [1, 2])."
+            .to_string()
+    } else if let Some(word) = words.iter().find(|w| ["and", "or", "not"].contains(w)) {
+        let symbol = match *word { "and" => "&&", "or" => "||", _ => "!" };
+        format!(" Write '{}' for '{}'.", symbol, word)
+    } else if text.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+        && text.bytes().any(|b| b.is_ascii_uppercase())
+    {
+        format!(
+            " A variable is lowercase: write '{}' for '{}' (a capital starts a predicate).",
+            text.to_ascii_lowercase(),
+            text
+        )
+    } else {
+        String::new()
+    };
     Err(ParsingException::new(
-        "Could not parse expression of a value.",
+        format!("Could not parse expression of a value.{}", hint),
         s.clone(),
     ))
 }
@@ -1213,7 +1296,7 @@ fn parse_head_call(s: &SpanString, distinct_from_outside: bool) -> ParseResult<(
     while let Some(step) = t.next() {
         if step.status != TraverseStatus::Ok {
             return Err(ParsingException::new(
-                "Parenthesis matches nothing.",
+                "Parenthesis matches nothing: close each (, [ and { with its ), ] and }, in order.",
                 s.slice(step.idx, step.idx + 1),
             ));
         }
@@ -1228,7 +1311,7 @@ fn parse_head_call(s: &SpanString, distinct_from_outside: bool) -> ParseResult<(
 
     if !saw_open {
         return Err(ParsingException::new(
-            "Found no call in rule head.",
+            "Found no call in rule head: write the head as a predicate call, 'Name(column: value)'.",
             s.clone(),
         ));
     }
@@ -1254,7 +1337,11 @@ fn parse_head_call(s: &SpanString, distinct_from_outside: bool) -> ParseResult<(
         for fv in fvs {
             if fv.as_object()["value"].as_object().contains_key("aggregation") {
                 return Err(ParsingException::new(
-                    "Aggregation appears in a non-distinct predicate. Did you forget distinct?",
+                    format!(
+                        "Aggregation appears in a non-distinct predicate: write 'distinct' \
+                         after the head, '{}(...) distinct :- ...'.",
+                        callj.as_object()["predicate_name"].as_str()
+                    ),
                     call_str.clone(),
                 ));
             }
@@ -1268,7 +1355,11 @@ fn parse_head_call(s: &SpanString, distinct_from_outside: bool) -> ParseResult<(
         let rest = strip(&post_call_str);
         if !rest.is_empty() {
             return Err(ParsingException::new(
-                "Unexpected text in the head of a rule.",
+                format!(
+                    "Unexpected text '{}' in the head of a rule: after the head's ')' come \
+                     only 'distinct', '= value', or ':-' and the body.",
+                    rest.view()
+                ),
                 rest,
             ));
         }
@@ -1321,7 +1412,7 @@ fn parse_functor_rule(s: &SpanString) -> ParseResult<Option<Json>> {
 
     if !definition_expr.as_object().contains_key("call") {
         return Err(ParsingException::new(
-            "Incorrect syntax for functor call.",
+            "Incorrect syntax for functor call: write 'NewPredicate := Functor(Arg: Value);'.",
             parts[1].clone(),
         ));
     }
@@ -1333,7 +1424,7 @@ fn parse_functor_rule(s: &SpanString) -> ParseResult<Option<Json>> {
             .contains_key("the_predicate"))
     {
         return Err(ParsingException::new(
-            "Incorrect syntax for functor call.",
+            "Incorrect syntax for functor call: write 'NewPredicate := Functor(Arg: Value);'.",
             parts[0].clone(),
         ));
     }
@@ -1435,7 +1526,7 @@ pub fn parse_rule(s: &SpanString) -> ParseResult<Json> {
     let parts = split(s, ":-")?;
     if parts.len() > 2 {
         return Err(ParsingException::new(
-            "Too many :- in a rule. Did you forget semicolon?",
+            "Too many :- in a rule: end each rule with ';'.",
             s.clone(),
         ));
     }
@@ -1460,7 +1551,8 @@ pub fn parse_rule(s: &SpanString) -> ParseResult<Json> {
     } else {
         if !(head_distinct.len() == 2 && head_distinct[1].is_empty()) {
             return Err(ParsingException::new(
-                "Can not parse rule head. Something is wrong with distinct.",
+                "Can not parse rule head. Something is wrong with distinct: write it once, \
+                 right after the head, 'P(x:) distinct :- ...'.",
                 head,
             ));
         }
@@ -1497,7 +1589,7 @@ fn split_import(import_str: &str) -> ParseResult<(String, String, Option<String>
     let (import_path, synonym) = if let Some(pos) = import_str.find(" as ") {
         if import_str[pos + 1..].contains(" as ") {
             return Err(ParsingException::new(
-                "Too many as",
+                "Too many 'as' in an import: write 'import file.Predicate as Name;'.",
                 SpanString::new(import_str.to_string()),
             ));
         }
@@ -1521,7 +1613,8 @@ fn split_import(import_str: &str) -> ParseResult<(String, String, Option<String>
             .is_uppercase()
     {
         return Err(ParsingException::new(
-            "One import per predicate please.",
+            "One import per predicate please: write 'import path.to.file.Predicate;', \
+             one line per predicate, the predicate last.",
             SpanString::new(import_str.to_string()),
         ));
     }
@@ -1933,13 +2026,21 @@ fn parse_file_internal(
             && !preds.contains(imported_pred_name)
         {
             return Err(ParsingException::new(
-                "Predicate imported but not defined.",
+                format!(
+                    "Predicate imported but not defined: '{}' defines no '{}'; import a \
+                     predicate the file defines.",
+                    file, imported_pred_name
+                ),
                 SpanString::new(format!("{} -> {}", file, imported_pred_name)),
             ));
         }
         if rename_count == 0 {
             return Err(ParsingException::new(
-                "Predicate imported but not used.",
+                format!(
+                    "Predicate imported but not used: no rule reads '{}' (from '{}'); read it, \
+                     or remove its import.",
+                    imported_as, file
+                ),
                 SpanString::new(format!("{} -> {}", file, imported_as)),
             ));
         }

@@ -32,17 +32,7 @@ pub enum RecursionError {
 
 impl std::fmt::Display for RecursionError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            RecursionError::NoBaseCase { predicate, .. } => {
-                write!(f, "Recursive predicate '{}' has no base case", predicate)
-            }
-            RecursionError::TrivialLoop { predicate, .. } => {
-                write!(f, "Trivial infinite loop: '{}' calls itself with same arguments", predicate)
-            }
-            RecursionError::UnboundedRecursion { predicate, .. } => {
-                write!(f, "Recursive predicate '{}' missing @Recursive annotation", predicate)
-            }
-        }
+        write!(f, "{}", VerifyError::from(self.clone()))
     }
 }
 

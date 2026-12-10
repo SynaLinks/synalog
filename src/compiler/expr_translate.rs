@@ -1500,7 +1500,7 @@ impl<'a> ExprTranslator<'a> {
                         CK::Cast(func) => {
                             if args.len() != 2 {
                                 return Err(CompileError::new(
-                                    format!("{} requires 2 arguments", func), ""));
+                                    format!("{func} requires 2 arguments: write '{func}(value, \"TYPE\")'"), ""));
                             }
                             let type_name = args[1].trim_matches('\'').trim_matches('"');
                             // The type is pasted in unquoted: it must be a plain
@@ -1509,7 +1509,7 @@ impl<'a> ExprTranslator<'a> {
                             // without verifying).
                             if !synalog_verified::cast::accepts(&type_name.chars().collect()) {
                                 return Err(CompileError::new(
-                                    format!("{}: '{}' is not a type name — write a type of letters, digits, '_', spaces and balanced '()<>'", func, type_name), ""));
+                                    format!("{}: '{}' is not a type name: write a type of letters, digits, '_', spaces and balanced '()<>'", func, type_name), ""));
                             }
                             let type_name = self.dialect.cast_type(type_name);
                             results.push(if func == "TryCast" {

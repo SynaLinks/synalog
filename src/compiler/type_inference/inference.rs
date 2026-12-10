@@ -14,11 +14,38 @@ use super::graph::TypesGraph;
 use super::intersection::{intersect, intersect_list_element, TypeInferenceError};
 use super::types::Type;
 use std::collections::HashMap;
+use std::sync::Arc;
+
+/// What a type error says of edge `i` of `edges`: its two sides, their
+/// types, and the rule the edge comes from.
+fn mismatch(edges: &[(String, Edge)], rules: &[Option<Arc<str>>], i: usize, a: &Type, b: &Type) -> String {
+    let (left, right) = edges[i].1.vertices();
+    let rule = rules[i].as_deref().map(|r| format!(", in: {}", r)).unwrap_or_default();
+    format!(
+        "{} and {}{}; a column or a variable has one type wherever it is used: give them \
+         the same type, or convert one with 'Cast(value, \"TYPE\")'",
+        typed(left, a), typed(right, b), rule
+    )
+}
+
+/// An expression and, unless it is a literal (its words say it), its type:
+/// "column 'name' of 'P' (number)", "a string".
+fn typed(e: &Expression, t: &Type) -> String {
+    match e {
+        Expression::StringLiteral
+        | Expression::NumberLiteral
+        | Expression::BooleanLiteral
+        | Expression::NullLiteral => e.describe(),
+        _ => format!("{} ({})", e.describe(), t),
+    }
+}
 
 /// Type inference engine that propagates types through the type graph.
 pub struct TypeInference {
     /// All edges across all predicates: (predicate_name, edge)
     all_edges: Vec<(String, Edge)>,
+    /// The text of the rule each edge of `all_edges` comes from.
+    rules: Vec<Option<Arc<str>>>,
     /// Type graphs by predicate name.
     graphs: HashMap<String, TypesGraph>,
 }
@@ -27,15 +54,22 @@ impl TypeInference {
     /// Create a new type inference engine from predicate graphs.
     pub fn new(graphs: HashMap<String, TypesGraph>) -> Self {
         let mut all_edges = Vec::new();
+        let mut rules = Vec::new();
 
-        for (name, graph) in &graphs {
-            for edge in graph.edges() {
+        // In the predicates' order, not the map's: the first edge that does
+        // not match, the one an error names, is the same at every run.
+        let mut names: Vec<&String> = graphs.keys().collect();
+        names.sort();
+        for (name, graph) in names.into_iter().map(|n| (n, &graphs[n])) {
+            for (i, edge) in graph.edges().iter().enumerate() {
                 all_edges.push((name.clone(), edge.clone()));
+                rules.push(graph.rule_of(i).cloned());
             }
         }
 
         Self {
             all_edges,
+            rules,
             graphs,
         }
     }
@@ -78,7 +112,7 @@ impl TypeInference {
         let mut ids: HashMap<String, usize> = HashMap::new();
         let mut store: Vec<Type> = Vec::new();
         let mut sides: Vec<[Option<usize>; 2]> = Vec::with_capacity(self.all_edges.len());
-        for (_, edge) in &self.all_edges {
+        for (i, (_, edge)) in self.all_edges.iter().enumerate() {
             let (a, b) = edge.vertices();
             let mut side_ids = [None, None];
             for (side, v) in [a, b].into_iter().enumerate() {
@@ -86,7 +120,14 @@ impl TypeInference {
                     let t = v.get_type().clone();
                     let id = match ids.get(&k) {
                         Some(&id) => {
-                            store[id] = intersect(store[id].clone(), t, (0, 0))?;
+                            let elsewhere = store[id].clone();
+                            store[id] = intersect(elsewhere.clone(), t.clone(), (0, 0)).map_err(|e| {
+                                let rule = self.rules[i].as_deref().map(|r| format!(" in: {}", r)).unwrap_or_default();
+                                e.with_context(format!(
+                                    "{} is {} in one use and {} in another{}; give it one type, or convert it with 'Cast(value, \"TYPE\")'",
+                                    v.describe(), elsewhere, t, rule
+                                ))
+                            })?;
                             id
                         }
                         None => {
@@ -152,7 +193,9 @@ impl TypeInference {
             for i in 0..self.all_edges.len() {
                 match &kinds[i] {
                     Kind::Equality(bounds) => {
-                        let r = intersect(current(&self.all_edges, &store, i, 0), current(&self.all_edges, &store, i, 1), *bounds)?;
+                        let (a, b) = (current(&self.all_edges, &store, i, 0), current(&self.all_edges, &store, i, 1));
+                        let r = intersect(a.clone(), b.clone(), *bounds)
+                            .map_err(|e| e.with_context(mismatch(&self.all_edges, &self.rules, i, &a, &b)))?;
                         changed |= assign(&mut self.all_edges, &mut store, i, 0, &r);
                         changed |= assign(&mut self.all_edges, &mut store, i, 1, &r);
                     }
@@ -162,7 +205,9 @@ impl TypeInference {
                             changed |= assign(&mut self.all_edges, &mut store, i, 0, &Type::list(Type::Any));
                             continue;
                         }
-                        let r = intersect_list_element(&list_type, current(&self.all_edges, &store, i, 1), *bounds)?;
+                        let element = current(&self.all_edges, &store, i, 1);
+                        let r = intersect_list_element(&list_type, element.clone(), *bounds)
+                            .map_err(|e| e.with_context(mismatch(&self.all_edges, &self.rules, i, &list_type, &element)))?;
                         changed |= assign(&mut self.all_edges, &mut store, i, 1, &r);
                         changed |= assign(&mut self.all_edges, &mut store, i, 0, &Type::list(r));
                     }
@@ -176,7 +221,8 @@ impl TypeInference {
                         if let Type::Record { fields, is_opened } = &parent_type {
                             let field_type = current(&self.all_edges, &store, i, 1);
                             let r = match fields.get(name) {
-                                Some(existing) => intersect(field_type, existing.clone(), *bounds)?,
+                                Some(existing) => intersect(field_type.clone(), existing.clone(), *bounds)
+                                    .map_err(|e| e.with_context(mismatch(&self.all_edges, &self.rules, i, &parent_type, &field_type)))?,
                                 None => field_type,
                             };
                             let mut new_fields = fields.clone();

@@ -21,6 +21,7 @@
 //! ├── Verify(VerifyError)
 //! │   ├── UnboundHeadVar { var, rule }
 //! │   ├── UnboundComparedVar { var, rule }
+//! │   ├── UnboundReadVar { var, rule }
 //! │   ├── UnsafeNegation { var, rule }
 //! │   ├── UnsafeAggregation { var, rule }
 //! │   ├── NegativeCycle { predicates }
@@ -42,6 +43,17 @@
 
 use thiserror::Error;
 
+/// The tag every error synalog finds in a program starts with, followed by
+/// its kind: `[ Error ] Syntax: ...`, `[ Error ] Verification: ...`,
+/// `[ Error ] Compile: ...`.
+pub const ERROR_TAG: &str = "[ Error ]";
+
+/// `message` as synalog shows an error of `kind` ("Syntax",
+/// "Verification", "Compile"): `[ Error ] <kind>: <message>`.
+pub fn tagged(kind: &str, message: &str) -> String {
+    format!("{ERROR_TAG} {kind}: {message}")
+}
+
 /// Result type alias using `anyhow::Error` for flexible error handling.
 pub type Result<T> = std::result::Result<T, SynalogError>;
 
@@ -57,7 +69,7 @@ pub enum SynalogError {
     Compile(#[from] CompileError),
 
     /// Verification error.
-    #[error(transparent)]
+    #[error("{}", tagged("Verification", &.0.to_string()))]
     Verify(#[from] VerifyError),
 
     /// I/O error.
@@ -73,7 +85,7 @@ pub enum SynalogError {
 #[derive(Error, Debug, Clone)]
 pub enum ParseError {
     /// Syntax error in source code.
-    #[error("Syntax error: {message}")]
+    #[error("{}", tagged("Syntax", message))]
     Syntax {
         message: String,
         /// Source location context (before, highlighted, after).
@@ -117,7 +129,7 @@ impl std::error::Error for SourceLocation {}
 #[derive(Error, Debug, Clone)]
 pub enum CompileError {
     /// Generic compilation error with rule context.
-    #[error("Compile error: {message}")]
+    #[error("{}", tagged("Compile", message))]
     Generic { message: String, rule: String },
 }
 
@@ -129,20 +141,24 @@ pub enum CompileError {
 #[derive(Error, Debug, Clone)]
 pub enum VerifyError {
     /// Variable in head not bound in body.
-    #[error("Unbound variable '{var}' in head of rule: {rule}")]
-    UnboundHeadVar { var: String, rule: String },
+    #[error("Unbound variable '{var}' in head of rule: {rule}; {hint}")]
+    UnboundHeadVar { var: String, rule: String, hint: String },
 
     /// Variable compared in the body but never given a value.
     #[error("Unbound variable '{var}': it is tested (compared, negated, matched) but never given a value in: {rule}")]
     UnboundComparedVar { var: String, rule: String },
 
+    /// Variable whose value a unification reads (`s == x + 1`), bound by nothing.
+    #[error("Unbound variable '{var}': its value is read but never given in: {rule}")]
+    UnboundReadVar { var: String, rule: String },
+
     /// Variable only appears in negated context.
-    #[error("Unsafe negation: variable '{var}' only appears negated in: {rule}")]
-    UnsafeNegation { var: String, rule: String },
+    #[error("Unsafe negation: variable '{var}' only appears negated in: {rule}; {hint}")]
+    UnsafeNegation { var: String, rule: String, hint: String },
 
     /// Variable in aggregation not bound outside.
-    #[error("Unsafe aggregation: variable '{var}' not bound outside aggregate in: {rule}")]
-    UnsafeAggregation { var: String, rule: String },
+    #[error("Unsafe aggregation: variable '{var}' not bound outside aggregate in: {rule}; {hint}")]
+    UnsafeAggregation { var: String, rule: String, hint: String },
 
     /// An aggregate (`Sum`, `Max`, `ArgMaxK`, ...) called outside an aggregation.
     #[error("{}", aggregate_outside_message(function, rule))]
@@ -157,23 +173,23 @@ pub enum VerifyError {
     FunctionAsCondition { function: String, rule: String },
 
     /// Negative recursion cycle detected.
-    #[error("Negative recursion cycle: {}", predicates.join(" -> "))]
+    #[error("Negative recursion cycle: {}; a predicate can not depend on its own negation: compute the negated predicate without reading the others of the cycle", predicates.join(" -> "))]
     NegativeCycle { predicates: Vec<String> },
 
     /// Recursive predicate has no base case.
-    #[error("Recursive predicate '{predicate}' has no base case")]
+    #[error("Recursive predicate '{predicate}' has no base case: add a rule of '{predicate}' whose body does not read '{predicate}' or what it recurses through (its first rows)")]
     NoBaseCase { predicate: String, rule: String },
 
     /// Trivial infinite loop.
-    #[error("Trivial infinite loop: '{predicate}' calls itself with same arguments")]
+    #[error("Trivial infinite loop: '{predicate}' calls itself with same arguments in: {rule}; the rule adds no row: remove it, or call '{predicate}' with other values")]
     TrivialLoop { predicate: String, rule: String },
 
     /// Recursive predicate without @Recursive bound.
-    #[error("Recursive predicate '{predicate}' missing @Recursive annotation")]
+    #[error("Recursive predicate '{predicate}' missing @Recursive annotation: add '@Recursive({predicate}, N);' before its rules, N the most steps the recursion takes")]
     UnboundedRecursion { predicate: String, rule: String },
 
     /// Predicate called with wrong arity.
-    #[error("Arity mismatch for '{predicate}': expected {expected}, got {actual}")]
+    #[error("Arity mismatch for '{predicate}': expected {expected} arguments, got {actual}")]
     ArityMismatch {
         predicate: String,
         expected: usize,
@@ -181,11 +197,14 @@ pub enum VerifyError {
     },
 
     /// Named call references a column the definition does not provide.
-    #[error("Unknown column '{column}' for predicate '{predicate}'")]
-    UnknownColumn { predicate: String, column: String },
+    #[error("Unknown column '{column}' for predicate '{predicate}'; {}", match columns.is_empty() {
+        true => format!("'{}' has no named column", predicate),
+        false => format!("its columns are {}", columns.join(", ")),
+    })]
+    UnknownColumn { predicate: String, column: String, columns: Vec<String> },
 
     /// A head names the same column twice.
-    #[error("Column '{column}' appears twice in the head of '{predicate}'")]
+    #[error("Column '{column}' appears twice in the head of '{predicate}': keep one '{column}:', or rename the other")]
     DuplicateColumn { predicate: String, column: String },
 
     /// Predicate name collides with a built-in library predicate.
@@ -193,7 +212,7 @@ pub enum VerifyError {
     ReservedPredicateName { predicate: String, function: bool },
 
     /// Raw-SQL `SqlExpr` escape hatch used in a user rule.
-    #[error("Unsafe SqlExpr in rule '{predicate}': raw SQL bypasses verification and portability")]
+    #[error("Unsafe SqlExpr in rule '{predicate}': raw SQL bypasses verification and portability; write it with Synalog's functions and operators")]
     UnsafeSqlExpr { predicate: String },
 
     /// A table the program reads, named with text that is not a table name.
@@ -201,7 +220,7 @@ pub enum VerifyError {
     InvalidTableName { predicate: String, table: String },
 
     /// A `Cast`/`TryCast` whose type name is not a plain type name.
-    #[error("Unsafe Cast type in rule '{predicate}': '{type_name}' is not a type name — write a type of letters, digits, '_', spaces and balanced '()<>' (`TEXT`, `DECIMAL(38, 2)`, `ARRAY<INT64>`)")]
+    #[error("Unsafe Cast type in rule '{predicate}': '{type_name}' is not a type name: write a type of letters, digits, '_', spaces and balanced '()<>' (`TEXT`, `DECIMAL(38, 2)`, `ARRAY<INT64>`)")]
     UnsafeCastType { predicate: String, type_name: String },
 
     /// A database table read outside the rule that declares it.
@@ -216,7 +235,7 @@ pub enum VerifyError {
     MissingName,
 
     /// A file's front matter has no description, or an empty one.
-    #[error("The front matter has no description{}: say what {} — in the words someone would search for (description: ...)", match predicate { Some(p) => format!(" for '{}'", p), None => String::new() }, match predicate { Some(_) => "its rows are", None => "this file is about" })]
+    #[error("The front matter has no description{}: say what {}, in the words someone would search for (description: ...)", match predicate { Some(p) => format!(" for '{}'", p), None => String::new() }, match predicate { Some(_) => "its rows are", None => "this file is about" })]
     MissingDescription { predicate: Option<String> },
 
     /// A directive (`@OrderBy`, `@Limit`, ...) that cannot apply.
@@ -236,9 +255,9 @@ pub enum VerifyError {
     PositionalArguments { predicate: String },
 
     /// Reference to a predicate that is not defined and is not a built-in.
-    #[error("Undefined predicate '{predicate}'{}", match suggestion {
-        Some(s) => format!(" — did you mean '{}'?", s),
-        None => String::new(),
+    #[error("Undefined predicate '{predicate}': not defined and not a built-in; {}", match suggestion {
+        Some(s) => format!("did you mean '{}'?", s),
+        None => format!("define it with a rule ('{}(column: ...) :- ...;') or fix its name", predicate),
     })]
     UndefinedPredicate {
         predicate: String,
@@ -247,14 +266,13 @@ pub enum VerifyError {
     },
 
     /// Call of a function that is not defined and is not a built-in.
-    #[error("Undefined function '{function}': not defined and not a built-in{}", match suggestion {
-        Some(s) => format!(" — did you mean '{}'?", s),
-        None => String::new(),
-    })]
+    #[error("{}", undefined_function_message(function, suggestion.as_deref(), *aggregate))]
     UndefinedFunction {
         function: String,
         suggestion: Option<String>,
         rule: String,
+        /// Called as an aggregation operator (`n? Stddev= x`).
+        aggregate: bool,
     },
 
     /// `@Assert` not shaped as `(Predicate, name: "text", ...)`.
@@ -346,6 +364,7 @@ mod tests {
         let err = VerifyError::UnboundHeadVar {
             var: "y".to_string(),
             rule: "Test(x, y) :- Source(x)".to_string(),
+            hint: String::new(),
         };
         assert!(err.to_string().contains("Unbound variable 'y'"));
     }
@@ -366,12 +385,43 @@ mod tests {
         result.add_error(VerifyError::UnboundHeadVar {
             var: "x".to_string(),
             rule: "Test(x) :- Source()".to_string(),
+            hint: String::new(),
         });
         assert!(!result.is_valid());
     }
 }
 
-/// The message of [`VerifyError::FunctionAsCondition`].
+/// The aggregation operators the language reference documents
+/// (docs/language/aggregation.md), listed in the errors that ask for one.
+pub const AGGREGATION_OPERATORS: &[&str] = &[
+    "+=", "++=", "Count=", "Min=", "Max=", "Avg=", "List=", "Set=", "ArgMax=", "ArgMin=", "Median=",
+    "VarPop=", "VarSamp=", "StddevPop=", "StddevSamp=", "Countif=", "LogicalAnd=", "LogicalOr=",
+    "ExactCount=", "AnyValue=", "Array=", "StringAgg=",
+];
+
+/// The message of [`VerifyError::UndefinedFunction`]: for an aggregation
+/// operator, the operators there are; for a function, the closest name or
+/// how to define it.
+pub fn undefined_function_message(function: &str, suggestion: Option<&str>, aggregate: bool) -> String {
+    if aggregate {
+        let closest = match suggestion {
+            Some(s) => format!("did you mean '{}='? The aggregation operators are", s),
+            None => "write one of the aggregation operators".to_string(),
+        };
+        return format!(
+            "Undefined aggregation operator '{function}=': not a built-in; {closest}: {}",
+            AGGREGATION_OPERATORS.join(", ")
+        );
+    }
+    match suggestion {
+        Some(s) => format!("Undefined function '{function}': not defined and not a built-in; did you mean '{s}'?"),
+        None => format!(
+            "Undefined function '{function}': not defined and not a built-in; \
+             define it ('{function}(x) = ...;') or call a built-in function"
+        ),
+    }
+}
+
 /// The message of an aggregate called outside an aggregation.
 pub fn aggregate_outside_message(function: &str, rule: &str) -> String {
     if function == "ArgMaxK" || function == "ArgMinK" {
@@ -389,6 +439,7 @@ pub fn aggregate_outside_message(function: &str, rule: &str) -> String {
     )
 }
 
+/// The message of [`VerifyError::FunctionAsCondition`].
 pub fn function_as_condition_message(function: &str, rule: &str) -> String {
     format!(
         "'{f}' is a function: as a condition, {f}(...) holds whatever its value; \

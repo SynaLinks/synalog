@@ -76,11 +76,7 @@ pub struct PositionalError {
 
 impl std::fmt::Display for PositionalError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(
-            f,
-            "Positional arguments in '{}': Synalog requires named arguments — use `field_name: value` instead of positional arguments",
-            self.predicate
-        )
+        write!(f, "{}", VerifyError::from(self.clone()))
     }
 }
 

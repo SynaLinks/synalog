@@ -637,7 +637,7 @@ impl SynalogProgram {
         {
             let user: Vec<&Json> = extended_rules.iter().collect();
             if let Some(e) = crate::verifier::check_sqlexpr(&user).into_iter().next() {
-                return Err(CompileError::new(e.to_string(), ""));
+                return Err(CompileError::verification(e.to_string()));
             }
         }
 
@@ -783,8 +783,8 @@ impl SynalogProgram {
                     return Err(CompileError::new(
                         format!(
                             "Either all rules of a predicate must be distinct denoted \
-                             or none. Predicate '{}' violates it.",
-                            p
+                             or none. Predicate '{p}' violates it: write 'distinct' after the \
+                             head of each rule, '{p}(...) distinct :- ...', or of none."
                         ),
                         r.as_object()
                             .get("full_text")
@@ -816,10 +816,7 @@ impl SynalogProgram {
         // Run type inference
         let mut inference = TypeInference::new(graphs);
         if let Err(e) = inference.infer() {
-            return Err(CompileError::new(
-                format!("Type inference error: {}", e),
-                String::new(),
-            ));
+            return Err(CompileError::new(e.to_string(), String::new()));
         }
 
         // Collect the inferred column types per predicate. These feed downstream
@@ -1198,6 +1195,26 @@ impl SynalogProgram {
     /// Produce SQL for a given rule in the program (Python's `SingleRuleSql`).
     /// Uses the shared `self.allocator` RefCell.
     pub fn single_rule_sql(
+        &self,
+        rule: &Json,
+        external_vocabulary: Option<&HashMap<String, String>>,
+        external_types: Option<&HashMap<String, Type>>,
+        is_combine: bool,
+        must_not_be_nil: bool,
+    ) -> CompileResult<String> {
+        // A rule that fails to compile because it is unsafe (a variable never
+        // given a value) fails on the compiler's own variable names (`x_1`):
+        // say what the verifier says instead, with the names the rule uses.
+        self.rule_sql(rule, external_vocabulary, external_types, is_combine, must_not_be_nil)
+            .map_err(|error| {
+                match crate::verifier::check_rule_safety(rule).into_iter().next() {
+                    Some(unsafe_rule) => CompileError::verification(unsafe_rule.to_string()),
+                    None => error,
+                }
+            })
+    }
+
+    fn rule_sql(
         &self,
         rule: &Json,
         external_vocabulary: Option<&HashMap<String, String>>,

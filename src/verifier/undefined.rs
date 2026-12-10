@@ -49,25 +49,13 @@ pub struct UndefinedError {
     /// The name is called as a function (`F(x)` in a value), not referenced
     /// as a predicate.
     pub function: bool,
+    /// The function is an aggregation operator (`n? Stddev= x`).
+    pub aggregate: bool,
 }
 
 impl std::fmt::Display for UndefinedError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        if self.function {
-            return write!(f, "{}", VerifyError::from(self.clone()));
-        }
-        match &self.suggestion {
-            Some(s) => write!(
-                f,
-                "Undefined predicate '{}': not defined and not a built-in — did you mean '{}'?",
-                self.predicate, s
-            ),
-            None => write!(
-                f,
-                "Undefined predicate '{}': not defined and not a built-in",
-                self.predicate
-            ),
-        }
+        write!(f, "{}", VerifyError::from(self.clone()))
     }
 }
 
@@ -80,6 +68,7 @@ impl From<UndefinedError> for VerifyError {
                 function: e.predicate,
                 suggestion: e.suggestion,
                 rule: e.rule,
+                aggregate: e.aggregate,
             };
         }
         VerifyError::UndefinedPredicate {
@@ -171,7 +160,12 @@ fn levenshtein(a: &str, b: &str) -> usize {
 fn closest_match<'a>(name: &str, candidates: &'a HashSet<String>) -> Option<&'a String> {
     let max_dist = (name.chars().count() / 3).max(1);
     let mut best: Option<(&String, usize)> = None;
-    for cand in candidates {
+    // An operator (`=`, `+`) is no name to propose.
+    let candidates: Vec<&'a String> = candidates
+        .iter()
+        .filter(|c| c.starts_with(|ch: char| ch.is_alphabetic()))
+        .collect();
+    for cand in candidates.iter().copied() {
         let dist = levenshtein(name, cand);
         if dist == 0 || dist > max_dist {
             continue;
@@ -180,7 +174,14 @@ fn closest_match<'a>(name: &str, candidates: &'a HashSet<String>) -> Option<&'a 
             best = Some((cand, dist));
         }
     }
-    best.map(|(c, _)| c)
+    // A shortened name ('Stddev' for 'StddevPop'): the shortest it begins.
+    let lower = name.to_lowercase();
+    best.map(|(c, _)| c).or_else(|| {
+        candidates
+            .into_iter()
+            .filter(|c| name.chars().count() >= 4 && c.to_lowercase().starts_with(&lower) && *c != name)
+            .min_by_key(|c| (c.chars().count(), (*c).clone()))
+    })
 }
 
 /// Run the undefined-reference check over all rules.
@@ -198,6 +199,14 @@ pub fn check_undefined(rules: &[&Json]) -> Vec<UndefinedError> {
     // For a function call, suggest a documented function too.
     let mut fn_candidates = defined.clone();
     fn_candidates.extend(documented_functions().iter().map(|s| s.to_string()));
+    // For an aggregation operator, suggest a documented aggregate.
+    let mut aggregate_candidates = defined.clone();
+    aggregate_candidates.extend(
+        crate::errors::AGGREGATION_OPERATORS
+            .iter()
+            .map(|op| op.trim_end_matches('=').to_string())
+            .filter(|name| looks_like_predicate(name)),
+    );
 
     // The predicate-like references to settle, first occurrence only, in the
     // order they appear (a rule's body references before its value calls): each
@@ -205,8 +214,9 @@ pub fn check_undefined(rules: &[&Json]) -> Vec<UndefinedError> {
     // provide it. Which are missing is the Verus-proved
     // `synalog_verified::membership::absent`.
     let mut seen = HashSet::new();
-    // (name, defining rule text, whether it was a value call).
-    let mut refs_to_check: Vec<(String, String, bool)> = Vec::new();
+    // (name, defining rule text, whether it was a value call, whether an
+    // aggregation operator).
+    let mut refs_to_check: Vec<(String, String, bool, bool)> = Vec::new();
     for rule in rules {
         let rule_txt = rule_text(rule);
         let head_is_annotation = rule.as_object()["head"].as_object()["predicate_name"]
@@ -225,7 +235,7 @@ pub fn check_undefined(rules: &[&Json]) -> Vec<UndefinedError> {
         }
         for name in refs {
             if looks_like_predicate(&name) && seen.insert(name.clone()) {
-                refs_to_check.push((name, rule_txt.clone(), false));
+                refs_to_check.push((name, rule_txt.clone(), false, false));
             }
         }
 
@@ -235,10 +245,22 @@ pub fn check_undefined(rules: &[&Json]) -> Vec<UndefinedError> {
             continue;
         }
         let mut calls = BTreeSet::new();
-        collect_calls(rule, &mut calls);
+        collect_named(rule, "call", &mut calls);
+        let mut operators = BTreeSet::new();
+        collect_aggregation_operators(rule, &mut operators);
         for name in calls {
             if looks_like_predicate(&name) && seen.insert(name.clone()) {
-                refs_to_check.push((name, rule_txt.clone(), true));
+                let aggregate = operators.contains(&name);
+                refs_to_check.push((name, rule_txt.clone(), true, aggregate));
+            }
+        }
+        // A predicate named as a value (`L == x`) that nothing defines is a
+        // mistyped variable: it compiles to the string 'predicate_name:L'.
+        let mut values = BTreeSet::new();
+        collect_named(rule, "the_predicate", &mut values);
+        for name in values {
+            if looks_like_predicate(&name) && seen.insert(name.clone()) {
+                refs_to_check.push((name, rule_txt.clone(), false, false));
             }
         }
     }
@@ -263,7 +285,7 @@ pub fn check_undefined(rules: &[&Json]) -> Vec<UndefinedError> {
     }
     let mut ref_ids: Vec<u64> = Vec::with_capacity(refs_to_check.len());
     let mut index_of: HashMap<u64, usize> = HashMap::new();
-    for (idx, (name, _, _)) in refs_to_check.iter().enumerate() {
+    for (idx, (name, _, _, _)) in refs_to_check.iter().enumerate() {
         let id = match ids.get(name.as_str()) {
             Some(&id) => id,
             None => {
@@ -279,14 +301,19 @@ pub fn check_undefined(rules: &[&Json]) -> Vec<UndefinedError> {
 
     let mut errors = Vec::new();
     for id in synalog_verified::membership::absent(&ref_ids, &allowed_ids) {
-        let (name, rule_txt, is_function) = &refs_to_check[index_of[&id]];
-        let candidates = if *is_function { &fn_candidates } else { &pred_candidates };
+        let (name, rule_txt, is_function, is_aggregate) = &refs_to_check[index_of[&id]];
+        let candidates = match (is_aggregate, is_function) {
+            (true, _) => &aggregate_candidates,
+            (false, true) => &fn_candidates,
+            (false, false) => &pred_candidates,
+        };
         let suggestion = closest_match(name, candidates).cloned();
         errors.push(UndefinedError {
             predicate: name.clone(),
             suggestion,
             rule: rule_txt.clone(),
             function: *is_function,
+            aggregate: *is_aggregate,
         });
     }
 
@@ -410,20 +437,46 @@ fn documented_functions() -> &'static [&'static str] {
       "Abs", "Greatest", "Least", "Floor", "Ceil", "Sqrt", "Pow", "Exp", "Log", "Replace", "Trim"]
 }
 
-/// The names called as functions anywhere in `json` (`{"call": {...}}`).
-fn collect_calls(json: &Json, out: &mut BTreeSet<String>) {
+/// The names anywhere in `json` under `key`: called as functions (`"call"`) or
+/// written as values (`"the_predicate"`, `L` in `L == x`).
+fn collect_named(json: &Json, key: &str, out: &mut BTreeSet<String>) {
     match json {
         Json::Object(o) => {
-            if let Some(call) = o.get("call") {
+            if let Some(call) = o.get(key) {
                 if let Some(name) = call.as_object().get("predicate_name").filter(|n| n.is_string()) {
                     out.insert(name.as_str().to_string());
                 }
             }
             for v in o.values() {
-                collect_calls(v, out);
+                collect_named(v, key, out);
             }
         }
-        Json::Array(items) => items.iter().for_each(|i| collect_calls(i, out)),
+        Json::Array(items) => items.iter().for_each(|i| collect_named(i, key, out)),
+        _ => {}
+    }
+}
+
+/// The aggregation operators anywhere in `json`: the function an aggregation
+/// calls (`Max` of `n? Max= x`, or of `(combine Max= x :- ...)`), not the
+/// functions of its argument.
+fn collect_aggregation_operators(json: &Json, out: &mut BTreeSet<String>) {
+    match json {
+        Json::Object(o) => {
+            let operator = o
+                .get("aggregation")
+                .filter(|a| a.is_object())
+                .and_then(|a| a.as_object().get("expression"))
+                .and_then(|e| e.as_object().get("call"))
+                .and_then(|c| c.as_object().get("predicate_name"))
+                .filter(|n| n.is_string());
+            if let Some(name) = operator {
+                out.insert(name.as_str().to_string());
+            }
+            for v in o.values() {
+                collect_aggregation_operators(v, out);
+            }
+        }
+        Json::Array(items) => items.iter().for_each(|i| collect_aggregation_operators(i, out)),
         _ => {}
     }
 }
@@ -515,6 +568,35 @@ mod tests {
         let parsed = parse(code);
         let rules: Vec<&Json> = parsed.as_object()["rule"].as_array().iter().collect();
         check_undefined(&rules)
+    }
+
+    #[test]
+    fn test_an_unknown_aggregation_operator_lists_the_operators() {
+        let errors = check("P(x: 1);\nQ(n? Stddev= x) distinct :- P(x:);");
+        assert_eq!(errors.len(), 1, "{:?}", errors);
+        assert!(errors[0].aggregate);
+        let message = errors[0].to_string();
+        assert!(message.starts_with("Undefined aggregation operator 'Stddev='"), "{message}");
+        // A name the operator starts with is proposed.
+        assert!(message.contains("did you mean 'StddevPop='?"), "{message}");
+        assert!(message.contains("The aggregation operators are: +=, ++=, Count=,"), "{message}");
+        // An argument's function is no operator.
+        let errors = check("P(x: 1);\nQ(n? Max= Lenght(x)) distinct :- P(x:);");
+        assert!(!errors[0].aggregate, "{:?}", errors);
+        // A near name is proposed as an operator.
+        let errors = check("P(x: 1);\nQ(n? Medain= x) distinct :- P(x:);");
+        assert!(errors[0].to_string().contains("did you mean 'Median='?"), "{}", errors[0]);
+    }
+
+    #[test]
+    fn test_the_listed_aggregation_operators_are_built_in() {
+        for op in crate::errors::AGGREGATION_OPERATORS.iter().filter(|op| op.starts_with(|c: char| c.is_ascii_uppercase())) {
+            let name = op.trim_end_matches('=');
+            assert!(
+                builtin_function_names().contains(name) || reserved_predicate_names().contains(name),
+                "{name} is not a built-in"
+            );
+        }
     }
 
     #[test]
@@ -616,6 +698,15 @@ mod tests {
     }
 
     #[test]
+    fn test_a_capitalized_value_nothing_defines_is_undefined() {
+        // `L` is a predicate name, not a variable: compiled, it is a string.
+        let errors = check("S(a: 1);\nT(s:) :- S(a:), L == a * 2.0, s == L;");
+        assert_eq!(errors.len(), 1, "{:?}", errors);
+        assert_eq!(errors[0].predicate, "L");
+        assert!(!errors[0].function);
+    }
+
+    #[test]
     fn test_builtin_not_flagged() {
         // Today/Now and built-in functions are not undefined.
         let errors = check(
@@ -659,6 +750,12 @@ mod tests {
         let errors = check("Node(x:) :- x in [1];\nSink(x:) :- Node(x:), ~Edeg(a: x);");
         assert_eq!(errors.len(), 1);
         assert_eq!(errors[0].predicate, "Edeg");
+    }
+
+    #[test]
+    fn test_an_operator_is_never_proposed_for_a_name() {
+        let errors = check("A(x:) :- B(x:);");
+        assert!(errors.iter().all(|e| e.suggestion.as_deref() != Some("=")), "{:?}", errors);
     }
 
     #[test]
