@@ -47,12 +47,12 @@ impl ParsingException {
             (format!("{}{}{}", before, mid, first_tail), rest.to_string())
         };
         format!(
-            "Parsing:\n{}\n{}{}{}\n\n[ Error ] {}\n",
+            "{}\n{}\n{}{}{}\n",
+            crate::errors::tagged("Syntax", &self.message),
             span_line,
             " ".repeat(column),
             "^".repeat(width),
-            rest,
-            self.message
+            rest
         )
     }
 

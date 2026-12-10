@@ -160,7 +160,12 @@ fn levenshtein(a: &str, b: &str) -> usize {
 fn closest_match<'a>(name: &str, candidates: &'a HashSet<String>) -> Option<&'a String> {
     let max_dist = (name.chars().count() / 3).max(1);
     let mut best: Option<(&String, usize)> = None;
-    for cand in candidates {
+    // An operator (`=`, `+`) is no name to propose.
+    let candidates: Vec<&'a String> = candidates
+        .iter()
+        .filter(|c| c.starts_with(|ch: char| ch.is_alphabetic()))
+        .collect();
+    for cand in candidates.iter().copied() {
         let dist = levenshtein(name, cand);
         if dist == 0 || dist > max_dist {
             continue;
@@ -173,8 +178,8 @@ fn closest_match<'a>(name: &str, candidates: &'a HashSet<String>) -> Option<&'a 
     let lower = name.to_lowercase();
     best.map(|(c, _)| c).or_else(|| {
         candidates
-            .iter()
-            .filter(|c| name.chars().count() >= 4 && c.to_lowercase().starts_with(&lower) && **c != name)
+            .into_iter()
+            .filter(|c| name.chars().count() >= 4 && c.to_lowercase().starts_with(&lower) && *c != name)
             .min_by_key(|c| (c.chars().count(), (*c).clone()))
     })
 }
@@ -745,6 +750,12 @@ mod tests {
         let errors = check("Node(x:) :- x in [1];\nSink(x:) :- Node(x:), ~Edeg(a: x);");
         assert_eq!(errors.len(), 1);
         assert_eq!(errors[0].predicate, "Edeg");
+    }
+
+    #[test]
+    fn test_an_operator_is_never_proposed_for_a_name() {
+        let errors = check("A(x:) :- B(x:);");
+        assert!(errors.iter().all(|e| e.suggestion.as_deref() != Some("=")), "{:?}", errors);
     }
 
     #[test]

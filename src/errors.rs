@@ -43,6 +43,17 @@
 
 use thiserror::Error;
 
+/// The tag every error synalog finds in a program starts with, followed by
+/// its kind: `[ Error ] Syntax: ...`, `[ Error ] Verification: ...`,
+/// `[ Error ] Compile: ...`.
+pub const ERROR_TAG: &str = "[ Error ]";
+
+/// `message` as synalog shows an error of `kind` ("Syntax",
+/// "Verification", "Compile"): `[ Error ] <kind>: <message>`.
+pub fn tagged(kind: &str, message: &str) -> String {
+    format!("{ERROR_TAG} {kind}: {message}")
+}
+
 /// Result type alias using `anyhow::Error` for flexible error handling.
 pub type Result<T> = std::result::Result<T, SynalogError>;
 
@@ -58,7 +69,7 @@ pub enum SynalogError {
     Compile(#[from] CompileError),
 
     /// Verification error.
-    #[error(transparent)]
+    #[error("{}", tagged("Verification", &.0.to_string()))]
     Verify(#[from] VerifyError),
 
     /// I/O error.
@@ -74,7 +85,7 @@ pub enum SynalogError {
 #[derive(Error, Debug, Clone)]
 pub enum ParseError {
     /// Syntax error in source code.
-    #[error("Syntax error: {message}")]
+    #[error("{}", tagged("Syntax", message))]
     Syntax {
         message: String,
         /// Source location context (before, highlighted, after).
@@ -118,7 +129,7 @@ impl std::error::Error for SourceLocation {}
 #[derive(Error, Debug, Clone)]
 pub enum CompileError {
     /// Generic compilation error with rule context.
-    #[error("Compile error: {message}")]
+    #[error("{}", tagged("Compile", message))]
     Generic { message: String, rule: String },
 }
 

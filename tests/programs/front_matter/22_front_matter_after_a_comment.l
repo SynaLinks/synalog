@@ -3,6 +3,6 @@
 name: Total
 description: Three numbers.
 ---
-# Expect: error Parsing
+# Expect: error [ Error ] Syntax
 @OrderBy(Total, "x");
 Total(x:) :- x in [1, 2, 3];

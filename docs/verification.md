@@ -148,7 +148,7 @@ Test(x:, y:) :- Numbers(x:);
 errors, warnings = synalog.check(bad_source)
 for e in errors:
     print(e)
-# Unbound variable 'y' in head of rule: Test(x:, y:) :- Numbers(x:); give it a value in the body: read a column into it ('P(y:)', or 'P(column: y)'), or compute it ('y == ...').
+# [ Error ] Verification: Unbound variable 'y' in head of rule: Test(x:, y:) :- Numbers(x:); give it a value in the body: read a column into it ('Numbers(y:)', or 'Numbers(column: y)'), or compute it ('y == ...').
 ```
 
 `check()` returns the errors and the warnings as two lists. No error means the program is structurally valid and safe to compile; warnings do not make it invalid.

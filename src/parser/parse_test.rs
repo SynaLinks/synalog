@@ -687,6 +687,12 @@ fn test_a_parse_error_says_what_to_write() {
 }
 
 #[test]
+fn test_a_parse_error_starts_with_the_error_tag() {
+    let err = parse_file("Bad(x) :- x ==;", None, &[]).unwrap_err().to_string();
+    assert!(err.starts_with("[ Error ] Syntax: Could not parse expression of a value."), "{err}");
+}
+
+#[test]
 fn test_a_parse_error_marks_the_offending_text() {
     let s = SpanString::new("T(s:) :- S(a:),\n  sA == a;".to_string());
     let shown = ParsingException::new("Bad.", s.slice(18, 20)).show_message();

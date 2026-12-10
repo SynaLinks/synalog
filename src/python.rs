@@ -238,7 +238,11 @@ fn check(
         let parsed = parse_source(source, None, import_root)?;
         let names = PredicateNames::of(&parsed);
         let result = validate(&parsed);
-        let errors = result.errors.iter().map(|e| names.written(&e.to_string())).collect();
+        let errors = result
+            .errors
+            .iter()
+            .map(|e| crate::errors::tagged("Verification", &names.written(&e.to_string())))
+            .collect();
         let warnings = result.warnings.iter().map(|w| names.written(w)).collect();
         Ok((errors, warnings))
     })

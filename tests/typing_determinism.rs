@@ -28,7 +28,7 @@ fn a_type_error_says_what_does_not_match_and_where() {
     };
     let added = message("M(v: 1.0);\nS(x:) :- M(v:), x == v + \"a\";\n");
     assert!(added.contains("in: S(x:) :- M(v:), x == v + \"a\""), "{added}");
-    assert!(added.contains("cannot match number with string: "), "{added}");
+    assert!(added.starts_with("[ Error ] Compile: Type mismatch: cannot match number with string: "), "{added}");
     assert!(added.contains("convert one with 'Cast(value, \"TYPE\")'"), "{added}");
     assert!(!added.contains("at (0, 0)"), "{added}");
     let logged = message("M(v: \"a\");\nS(x:) :- M(v:), x == Log(v);\n");

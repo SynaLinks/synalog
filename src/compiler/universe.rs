@@ -637,7 +637,7 @@ impl SynalogProgram {
         {
             let user: Vec<&Json> = extended_rules.iter().collect();
             if let Some(e) = crate::verifier::check_sqlexpr(&user).into_iter().next() {
-                return Err(CompileError::new(e.to_string(), ""));
+                return Err(CompileError::verification(e.to_string()));
             }
         }
 
@@ -816,10 +816,7 @@ impl SynalogProgram {
         // Run type inference
         let mut inference = TypeInference::new(graphs);
         if let Err(e) = inference.infer() {
-            return Err(CompileError::new(
-                format!("Type inference error: {}", e),
-                String::new(),
-            ));
+            return Err(CompileError::new(e.to_string(), String::new()));
         }
 
         // Collect the inferred column types per predicate. These feed downstream
@@ -1211,7 +1208,7 @@ impl SynalogProgram {
         self.rule_sql(rule, external_vocabulary, external_types, is_combine, must_not_be_nil)
             .map_err(|error| {
                 match crate::verifier::check_rule_safety(rule).into_iter().next() {
-                    Some(unsafe_rule) => CompileError::new(unsafe_rule.to_string(), ""),
+                    Some(unsafe_rule) => CompileError::verification(unsafe_rule.to_string()),
                     None => error,
                 }
             })

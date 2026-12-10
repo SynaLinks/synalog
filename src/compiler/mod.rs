@@ -25,6 +25,9 @@ pub fn home_schema() -> &'static str {
 pub struct CompileError {
     pub message: String,
     pub rule_text: String,
+    /// The error's kind in its tag: "Compile", or "Verification" for a
+    /// verifier's error the compiler meets.
+    pub kind: &'static str,
 }
 
 impl CompileError {
@@ -32,7 +35,13 @@ impl CompileError {
         CompileError {
             message: message.into(),
             rule_text: rule_text.into(),
+            kind: "Compile",
         }
+    }
+
+    /// A verifier's error, met while compiling.
+    pub fn verification(message: impl Into<String>) -> Self {
+        CompileError { kind: "Verification", ..CompileError::new(message, "") }
     }
 
     /// Convert to the unified error type.
@@ -46,10 +55,11 @@ impl CompileError {
 
 impl fmt::Display for CompileError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let tagged = crate::errors::tagged(self.kind, &self.message);
         if self.rule_text.is_empty() {
-            write!(f, "Compile error: {}", self.message)
+            write!(f, "{}", tagged)
         } else {
-            write!(f, "Compile error in rule: {}\n{}", self.rule_text, self.message)
+            write!(f, "{}\nIn rule: {}", tagged, self.rule_text)
         }
     }
 }
