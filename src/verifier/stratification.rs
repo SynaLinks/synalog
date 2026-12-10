@@ -21,7 +21,7 @@ pub struct StratificationError {
 
 impl std::fmt::Display for StratificationError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "Negative recursion cycle detected: {}", self.cycle.join(" -> "))
+        write!(f, "{}", VerifyError::from(self.clone()))
     }
 }
 

@@ -783,8 +783,8 @@ impl SynalogProgram {
                     return Err(CompileError::new(
                         format!(
                             "Either all rules of a predicate must be distinct denoted \
-                             or none. Predicate '{}' violates it.",
-                            p
+                             or none. Predicate '{p}' violates it: write 'distinct' after the \
+                             head of each rule, '{p}(...) distinct :- ...', or of none."
                         ),
                         r.as_object()
                             .get("full_text")

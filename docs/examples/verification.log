@@ -1,7 +1,7 @@
 $ synalog.check('verification.l')
 5 error(s) found:
-  - Unbound variable 'y' in head of rule: Test(x:, y:) :- Numbers(x:)
-  - Recursive predicate 'Loop' has no base case
-  - Trivial infinite loop: 'Loop' calls itself with same arguments
-  - Recursive predicate 'Loop' missing @Recursive annotation
+  - Unbound variable 'y' in head of rule: Test(x:, y:) :- Numbers(x:); give it a value in the body: read a column into it ('P(y:)', or 'P(column: y)'), or compute it ('y == ...').
+  - Recursive predicate 'Loop' has no base case: add a rule of 'Loop' whose body does not read 'Loop' or what it recurses through (its first rows)
+  - Trivial infinite loop: 'Loop' calls itself with same arguments in: Loop(x:) :- Loop(x:); the rule adds no row: remove it, or call 'Loop' with other values
+  - Recursive predicate 'Loop' missing @Recursive annotation: add '@Recursive(Loop, N);' before its rules, N the most steps the recursion takes
   - Reserved predicate name 'Num': it is a built-in library predicate and cannot be redefined

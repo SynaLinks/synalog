@@ -40,6 +40,8 @@ pub enum ArityError {
     UnknownColumn {
         predicate: String,
         column: String,
+        /// The columns the definition provides, sorted.
+        columns: Vec<String>,
         rule: String,
     },
 }
@@ -55,36 +57,11 @@ impl std::fmt::Display for ArityError {
             } => {
                 write!(
                     f,
-                    "Predicate '{}' defined with inconsistent arities: {} and {}",
-                    predicate, first_arity, second_arity
+                    "Predicate '{}' defined with inconsistent arities: {} and {}; give every rule of '{}' the same columns",
+                    predicate, first_arity, second_arity, predicate
                 )
             }
-            ArityError::Mismatch {
-                predicate,
-                expected,
-                actual,
-                ..
-            } => {
-                write!(
-                    f,
-                    "Arity mismatch for '{}': expected {} arguments, got {}",
-                    predicate, expected, actual
-                )
-            }
-            ArityError::DuplicateColumn {
-                predicate, column, ..
-            } => {
-                write!(f, "Column '{}' appears twice in the head of '{}'", column, predicate)
-            }
-            ArityError::UnknownColumn {
-                predicate, column, ..
-            } => {
-                write!(
-                    f,
-                    "Unknown column '{}' for predicate '{}'",
-                    column, predicate
-                )
-            }
+            _ => write!(f, "{}", VerifyError::from(self.clone())),
         }
     }
 }
@@ -118,8 +95,8 @@ impl From<ArityError> for VerifyError {
                 predicate, column, ..
             } => VerifyError::DuplicateColumn { predicate, column },
             ArityError::UnknownColumn {
-                predicate, column, ..
-            } => VerifyError::UnknownColumn { predicate, column },
+                predicate, column, columns, ..
+            } => VerifyError::UnknownColumn { predicate, column, columns },
         }
     }
 }
@@ -247,10 +224,18 @@ fn check_call_shape(
         name_of.insert(id, c.as_str());
         col_ids.push(id);
     }
-    for id in synalog_verified::membership::absent(&col_ids, &allowed_ids) {
+    let unknown = synalog_verified::membership::absent(&col_ids, &allowed_ids);
+    if unknown.is_empty() {
+        return;
+    }
+    // `*` is a head's `..rest`, not a column a call can name.
+    let mut columns: Vec<String> = def.named_fields.iter().filter(|c| *c != "*").cloned().collect();
+    columns.sort();
+    for id in unknown {
         errors.push(ArityError::UnknownColumn {
             predicate: pred_name.to_string(),
             column: name_of[&id].to_string(),
+            columns: columns.clone(),
             rule: rule_txt.to_string(),
         });
     }
@@ -563,6 +548,7 @@ mod tests {
         let errors = check_usage_arity(&rules);
         assert_eq!(errors.len(), 1, "{:?}", errors);
         assert!(matches!(&errors[0], ArityError::UnknownColumn { column, .. } if column == "nope"));
+        assert!(errors[0].to_string().ends_with("; its columns are a, b"), "{}", errors[0]);
     }
 
     #[test]
@@ -571,7 +557,10 @@ mod tests {
         let rules: Vec<&Json> = parsed.as_object()["rule"].as_array().iter().collect();
         let errors = check_consistent_definitions(&rules);
         assert_eq!(errors.len(), 1, "{:?}", errors);
-        assert_eq!(errors[0].to_string(), "Column 'x' appears twice in the head of 'V'");
+        assert_eq!(
+            errors[0].to_string(),
+            "Column 'x' appears twice in the head of 'V': keep one 'x:', or rename the other"
+        );
     }
 
     #[test]

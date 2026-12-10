@@ -415,13 +415,13 @@ pub fn remove_comments(s: &SpanString) -> ParseResult<String> {
         match step.status {
             TraverseStatus::Unmatched => {
                 return Err(ParsingException::new(
-                    "Parenthesis matches nothing.",
+                    "Parenthesis matches nothing: close each (, [ and { with its ), ] and }, in order.",
                     s.slice(step.idx, step.idx + 1),
                 ));
             }
             TraverseStatus::EolInString => {
                 return Err(ParsingException::new(
-                    "End of line in string.",
+                    "End of line in string: close the string with its quote on the same line.",
                     s.slice(step.idx, step.idx),
                 ));
             }
@@ -497,7 +497,7 @@ pub fn split_raw(s: &SpanString, separator: &str) -> ParseResult<Vec<SpanString>
     while let Some(step) = t.next() {
         if step.status != TraverseStatus::Ok {
             return Err(ParsingException::new(
-                "Parenthesis matches nothing.",
+                "Parenthesis matches nothing: close each (, [ and { with its ), ] and }, in order.",
                 s.slice(step.idx, step.idx + 1),
             ));
         }

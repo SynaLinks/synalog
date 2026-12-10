@@ -598,14 +598,17 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern,
 
     def verify(eng: str, open_session) -> bool:
         """Run the assertions against the database; False if any is violated."""
-        selected = [
-            assertion
-            for assertion in assertions(source, engine=eng, import_root=roots)
-            if not predicates or assertion["predicate"] in predicates
-        ]
+        stated = assertions(source, engine=eng, import_root=roots)
+        selected = [assertion for assertion in stated if not predicates or assertion["predicate"] in predicates]
         unknown = set(predicates) - {assertion["predicate"] for assertion in selected}
         if unknown:
-            raise ValueError(f"No assertion for {', '.join(sorted(unknown))}")
+            asserted = sorted({assertion["predicate"] for assertion in stated})
+            where = (
+                f"the predicates with one are {', '.join(asserted)}"
+                if asserted
+                else "the program states no @Assert"
+            )
+            raise ValueError(f"No assertion for {', '.join(sorted(unknown))}: {where}")
         shown = VERIFY_LIMIT if limit is None else limit
         ok = True
         for assertion in selected:
@@ -721,7 +724,7 @@ class Repl:
 
         out.print(
             f"Synalog {__version__} on [bold]{self.engine}[/bold]"
-            " — type .help for help",
+            ". Type .help for help.",
             highlight=False,
         )
         while True:
@@ -853,7 +856,7 @@ class Repl:
             self.statements = []
             self.loads = []
         else:
-            print_error(f"unknown command '{name}' — try .help")
+            print_error(f"unknown command '{name}': try .help")
         return True
 
 

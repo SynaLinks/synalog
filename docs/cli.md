@@ -142,8 +142,8 @@ $ echo $?
 ```console
 $ synalog -c 'A(x:, y:) :- B(x:);
 C(z:) :- D(w:);' print A
-Unbound variable 'y' in head of rule: A(x:, y:) :- B(x:)
-Unbound variable 'z' in head of rule: C(z:) :- D(w:)
+Unbound variable 'y' in head of rule: A(x:, y:) :- B(x:); give it a value in the body: read a column into it ('P(y:)', or 'P(column: y)'), or compute it ('y == ...').
+Unbound variable 'z' in head of rule: C(z:) :- D(w:); give it a value in the body: read a column into it ('P(z:)', or 'P(column: z)'), or compute it ('z == ...').
 ```
 
 **Compile errors** come from `print` and `run` when SQL generation fails, for example when the requested predicate does not exist:

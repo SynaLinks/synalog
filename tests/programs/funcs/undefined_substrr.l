@@ -1,5 +1,5 @@
 # A function nothing defines is refused.
-# Expect: error Undefined function 'Substrr': not defined and not a built-in — did you mean 'Substr'?
+# Expect: error Undefined function 'Substrr': not defined and not a built-in; did you mean 'Substr'?
 C(id: 1, code: "AB-001", zone: "north", x: 12.5);
 C(id: 2, code: "AB-017", zone: "south", x: -3.75);
 C(id: 3, code: "XY-200", zone: "north", x: 0.0);

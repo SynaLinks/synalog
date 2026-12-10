@@ -157,6 +157,46 @@ impl Expression {
     }
 }
 
+impl Expression {
+    /// The expression in the words of the program, for an error: "'x'",
+    /// "column 'price' of 'Order'", "a string".
+    pub fn describe(&self) -> String {
+        match self {
+            Expression::Variable { variable_name, .. } => {
+                let name = variable_name.split('@').next().unwrap_or(variable_name);
+                if name.starts_with('_') {
+                    "a computed value".to_string()
+                } else {
+                    format!("'{}'", name)
+                }
+            }
+            Expression::PredicateAddressing { predicate_name, field, .. } => {
+                let named = predicate_name.starts_with(|c: char| c.is_ascii_alphabetic());
+                match (named, field.as_str()) {
+                    (true, "synalog_value") => format!("the value of '{}(...)'", predicate_name),
+                    // A function's arguments are its columns col0, col1...
+                    (true, f) if f.strip_prefix("col").is_some_and(|n| n.parse::<usize>().is_ok()) => {
+                        let n: usize = f["col".len()..].parse().unwrap_or(0);
+                        format!("argument {} of '{}(...)'", n + 1, predicate_name)
+                    }
+                    (true, _) => format!("column '{}' of '{}'", field, predicate_name),
+                    (false, "synalog_value") => format!("the result of '{}'", predicate_name),
+                    (false, _) => format!("an operand of '{}'", predicate_name),
+                }
+            }
+            Expression::SubscriptAddressing { base, subscript_field, .. } => {
+                format!("field '{}' of {}", subscript_field, base.describe())
+            }
+            Expression::StringLiteral => "a string".to_string(),
+            Expression::NumberLiteral => "a number".to_string(),
+            Expression::BooleanLiteral => "a boolean".to_string(),
+            Expression::NullLiteral => "null".to_string(),
+            Expression::ListLiteral { .. } => "a list".to_string(),
+            Expression::RecordLiteral { .. } => "a record".to_string(),
+        }
+    }
+}
+
 impl fmt::Display for Expression {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {

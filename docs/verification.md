@@ -38,7 +38,7 @@ errors, warnings = synalog.check('''
     Now(timestamp: now),
     timestamp == SqlExpr("{t} - INTERVAL 10 MINUTE", {t: now});
 ''')
-# errors: ["Unsafe SqlExpr in rule 'TenMinutesAgo': raw SQL bypasses verification and portability"]
+# errors: ["Unsafe SqlExpr in rule 'TenMinutesAgo': raw SQL bypasses verification and portability; write it with Synalog's functions and operators"]
 ```
 
 The safe alternative is to express the logic in Synalog. For date/time math, stay on the string→int pipeline (`Substr` → `ToInt64` → `ToString`); see [temporal data](language/temporal.md#relative-dates-and-times).
@@ -99,7 +99,7 @@ name: TopCustomers
 @OrderBy(TopCustomers, "customer_id");
 TopCustomers(customer_id:) :- customer_id in Range(3);
 ''')
-# errors: ["The front matter has no description for 'TopCustomers': say what its rows are — in the words someone would search for (description: ...)"]
+# errors: ["The front matter has no description for 'TopCustomers': say what its rows are, in the words someone would search for (description: ...)"]
 ```
 
 ## Proved algorithms
@@ -148,7 +148,7 @@ Test(x:, y:) :- Numbers(x:);
 errors, warnings = synalog.check(bad_source)
 for e in errors:
     print(e)
-# Unbound variable 'y' in head of rule: Test(x:, y:) :- Numbers(x:)
+# Unbound variable 'y' in head of rule: Test(x:, y:) :- Numbers(x:); give it a value in the body: read a column into it ('P(y:)', or 'P(column: y)'), or compute it ('y == ...').
 ```
 
 `check()` returns the errors and the warnings as two lists. No error means the program is structurally valid and safe to compile; warnings do not make it invalid.

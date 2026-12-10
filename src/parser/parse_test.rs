@@ -673,6 +673,11 @@ fn test_a_parse_error_says_what_to_write() {
         ("T(x:) :- S(a: x:);", "Argument 'a: x:' has more than one colon"),
         ("T(x:) :- S(a:,);", "Empty argument: remove the extra comma."),
         ("T(s:) :- S(a:), s == a.B;", "Field 'B' must be lowercase: write 'b'."),
+        ("T(n?) distinct :- S(a:);", "write 'n? += x', with one of +=, ++=, Count=, Min="),
+        ("T(n? += a) :- S(a:);", "write 'distinct' after the head, 'T(...) distinct :- ...'"),
+        ("T(X:) :- S(a:);", "Record fields may not start with capital letter: write 'x:'."),
+        ("T(x:) :- S(a:) foo, x == a;", "Could not parse"),
+        ("T(x:) :- S(a:), x == a; R(x_a:) :- S(a: x_a);", "rename 'x_a'"),
     ] {
         assert!(message(source).contains(expected), "{source}: {}", message(source));
     }

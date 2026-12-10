@@ -152,8 +152,13 @@ pub fn multi_body_aggregation_rewrite(rules_json: &Json) -> ParseResult<Json> {
     let split_aggregation = |rule: &Json| -> ParseResult<(Json, Json)> {
         let mut r = rule.clone();
         if !r.as_object().contains_key("distinct_denoted") {
+            let name = r.as_object()["head"].as_object()["predicate_name"].as_str();
             return Err(ParsingException::new(
-                "Inconsistency in distinct denoting.",
+                format!(
+                    "Inconsistency in distinct denoting: either every rule of '{name}' is \
+                     distinct or none is; write 'distinct' after the head of each, \
+                     '{name}(...) distinct :- ...', or of none."
+                ),
                 SpanString::new(
                     r.as_object()["head"].as_object()["predicate_name"]
                         .as_str()
@@ -241,9 +246,34 @@ pub fn multi_body_aggregation_rewrite(rules_json: &Json) -> ParseResult<Json> {
                     strip_aggregation_heritage(&existing.as_object()["field_value"]);
                 let observed = strip_aggregation_heritage(&aggregation_fvs);
                 if expected.to_string_fmt(false) != observed.to_string_fmt(false) {
+                    // The columns of a head, with the operator of those it aggregates.
+                    let signature = |fvs: &Json| -> String {
+                        fvs.as_array()
+                            .iter()
+                            .map(|fv| {
+                                let fv = fv.as_object();
+                                let field = match &fv["field"] {
+                                    Json::Str(f) => f.clone(),
+                                    other => other.to_string_fmt(false),
+                                };
+                                match fv["value"].as_object().get("aggregation") {
+                                    Some(a) => format!("{}? {}=", field, a.as_object()["operator"].as_str()),
+                                    None => format!("{}:", field),
+                                }
+                            })
+                            .collect::<Vec<_>>()
+                            .join(", ")
+                    };
                     let ft = rule.as_object()["full_text"].clone();
                     return Err(ParsingException::new(
-                        "Signature differs for bodies.",
+                        format!(
+                            "Signature differs for bodies: the rules of '{}' give ({}) and ({}); \
+                             write the same columns, with the same aggregation operators, in \
+                             each rule.",
+                            name,
+                            signature(&existing.as_object()["field_value"]),
+                            signature(&aggregation_fvs)
+                        ),
                         SpanString::new(if ft.is_string() { ft.as_str().to_string() } else { String::new() }),
                     ));
                 }
