@@ -623,10 +623,14 @@ impl Functors {
                 }
                 let call_key = self.call_key(&rule_predicate_name, args_map);
                 if let Some(cached) = self.cached_calls.get(&call_key) {
-                    // Already have a new name for this predicate with these args
-                    extended_args_map.insert(rule_predicate_name, cached.clone());
-                    // Still need to add this rule to update (all rules of this predicate)
-                    rules_to_update.push(r);
+                    // Already have a new name for this predicate with these args.
+                    extended_args_map.insert(rule_predicate_name.clone(), cached.clone());
+                    // Its other rules are copied by the call that named it: an
+                    // earlier call already copied them all, and copying them
+                    // again would define the shared predicate twice.
+                    if predicates_to_annotate.contains(&rule_predicate_name) {
+                        rules_to_update.push(r);
+                    }
                 } else {
                     let new_name = format!("{}_f{}", rule_predicate_name, self.creation_count);
                     extended_args_map.insert(rule_predicate_name.clone(), new_name.clone());
