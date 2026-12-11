@@ -11,6 +11,10 @@ carries it.
 
 ## Unreleased
 
+### Fixed
+
+- A minus before a call negates it: `y == -Log(x)` was read as a call of a table named `-Log`.
+
 ## 3.0.0 - 2026-12-10
 
 ### Breaking

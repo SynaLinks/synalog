@@ -162,6 +162,17 @@ fn test_parse_expression_infix_plus() {
 }
 
 #[test]
+fn test_parse_expression_unary_minus_of_a_call() {
+    let s = SpanString::new("-Log(x)".to_string());
+    let result = parse_expression(&s).unwrap();
+    let call = result.as_object()["call"].as_object();
+    assert_eq!(call["predicate_name"], Json::Str("-".to_string()));
+    let operand = &call["record"].as_object()["field_value"].as_array()[0];
+    let inner = operand.as_object()["value"].as_object()["expression"].as_object()["call"].as_object();
+    assert_eq!(inner["predicate_name"], Json::Str("Log".to_string()));
+}
+
+#[test]
 fn test_parse_expression_infix_multiply() {
     let s = SpanString::new("a * b".to_string());
     let result = parse_expression(&s).unwrap();
