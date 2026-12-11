@@ -348,6 +348,13 @@ pub trait Dialect {
     /// Synalog source code for the dialect's standard library.
     fn library_program(&self) -> &'static str;
 
+    /// Functions a built-in calls that the engine does not have, each a
+    /// (name, statement creating it for the script): the statement precedes
+    /// every statement of a plan calling the function.
+    fn function_definitions(&self) -> &'static [(&'static str, &'static str)] {
+        &[]
+    }
+
     /// UNNEST phrase template with `{0}` for array, `{1}` for alias.
     fn unnest_phrase(&self) -> &'static str;
 
@@ -613,33 +620,11 @@ impl Dialect for BigQueryDialect {
         // The median, exact, between the two middle values for an even count.
         m.insert("Median", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE (ARRAY_AGG({0} IGNORE NULLS ORDER BY {0})[OFFSET(DIV(COUNT({0}) - 1, 2))] + ARRAY_AGG({0} IGNORE NULLS ORDER BY {0})[OFFSET(DIV(COUNT({0}), 2))]) / 2 END)");
         m.insert("DateDiffDay", "DATE_DIFF(CAST({0} AS DATE), CAST({1} AS DATE), DAY)");
-        // Levenshtein: EDIT_DISTANCE counts characters. JaroWinkler, which BigQuery
-        // lacks: a recursion over the characters of the first text, each matched
-        // to the first free equal character of the second within the window
-        // (docs/language/functions.md); its 500 steps bound the first text's length.
-        m.insert("Levenshtein", "EDIT_DISTANCE({0}, {1})");
-        m.insert("JaroWinkler", concat!(
-            "(SELECT CASE WHEN synalog_a IS NULL OR synalog_b IS NULL THEN NULL WHEN synalog_n = 0 AND synalog_m ",
-            "= 0 THEN 1.0 WHEN synalog_n = 0 OR synalog_m = 0 THEN 0.0 ELSE (WITH RECURSIVE synalog_w AS (SELECT ",
-            "0 AS i, REPEAT('0', synalog_m) AS s UNION ALL SELECT i + 1, COALESCE((SELECT SUBSTR(s, 1, j - 1) || ",
-            "'1' || SUBSTR(s, j + 1) || SUBSTR(synalog_a, i + 1, 1) FROM UNNEST(GENERATE_ARRAY(1, synalog_m)) AS ",
-            "j WHERE ABS(i + 1 - j) <= synalog_r AND SUBSTR(s, j, 1) = '0' AND SUBSTR(synalog_b, j, 1) = ",
-            "SUBSTR(synalog_a, i + 1, 1) ORDER BY j LIMIT 1), s) FROM synalog_w WHERE i < synalog_n) SELECT CASE ",
-            "WHEN synalog_c = 0 THEN 0.0 WHEN synalog_j > 0.7 THEN synalog_j + synalog_p * (1 - synalog_j) / 10 ",
-            "ELSE synalog_j END FROM (SELECT synalog_c, (CAST(synalog_c AS FLOAT64) / synalog_n + CAST(synalog_c ",
-            "AS FLOAT64) / synalog_m + CAST(synalog_c - DIV(x, 2) AS FLOAT64) / synalog_c) / 3 AS synalog_j FROM ",
-            "(SELECT LENGTH(s) - synalog_m AS synalog_c, (SELECT COUNTIF(SUBSTR(s, j, 1) = '1' AND ",
-            "SUBSTR(synalog_b, j, 1) <> SUBSTR(s, synalog_m + j - LENGTH(REPLACE(SUBSTR(s, 1, j), '1', '')), 1)) ",
-            "FROM UNNEST(GENERATE_ARRAY(1, synalog_m)) AS j) AS x FROM synalog_w WHERE i = synalog_n))) END FROM ",
-            "(SELECT synalog_a, synalog_b, synalog_n, synalog_m, GREATEST(DIV(GREATEST(synalog_n, synalog_m), 2) ",
-            "- 1, 0) AS synalog_r, IF(LEAST(synalog_n, synalog_m) >= 1 AND SUBSTR(synalog_a, 1, 1) = ",
-            "SUBSTR(synalog_b, 1, 1), 1, 0) + IF(LEAST(synalog_n, synalog_m) >= 2 AND SUBSTR(synalog_a, 1, 2) = ",
-            "SUBSTR(synalog_b, 1, 2), 1, 0) + IF(LEAST(synalog_n, synalog_m) >= 3 AND SUBSTR(synalog_a, 1, 3) = ",
-            "SUBSTR(synalog_b, 1, 3), 1, 0) + IF(LEAST(synalog_n, synalog_m) >= 4 AND SUBSTR(synalog_a, 1, 4) = ",
-            "SUBSTR(synalog_b, 1, 4), 1, 0) AS synalog_p FROM (SELECT synalog_t.synalog_a, synalog_t.synalog_b, ",
-            "LENGTH(synalog_t.synalog_a) AS synalog_n, LENGTH(synalog_t.synalog_b) AS synalog_m FROM ",
-            "UNNEST([STRUCT(CAST({0} AS STRING) AS synalog_a, CAST({1} AS STRING) AS synalog_b)]) AS synalog_t)))",
-        ));
+        // String distances over characters, from BigQuery's temporary JavaScript
+        // functions (`function_definitions`): EDIT_DISTANCE is not documented to
+        // count characters, and a recursive WITH is refused inside an expression.
+        m.insert("Levenshtein", "synalog_levenshtein({0}, {1})");
+        m.insert("JaroWinkler", "synalog_jaro_winkler({0}, {1})");
         // A date `{1}` days after `{0}`, as `YYYY-MM-DD`; the days from `{1}` to `{0}`.
         m.insert("DateAddDay", "FORMAT_DATE('%F', DATE_ADD(CAST({0} AS DATE), INTERVAL {1} DAY))");
         m.insert("RegexpContains", "REGEXP_CONTAINS({0}, {1})");
@@ -690,6 +675,47 @@ Array(a) = SqlExpr(
   "ARRAY_AGG({value} order by [{arg}][offset(0)])",
   {arg: a.arg, value: a.value});
 "#
+    }
+
+    fn function_definitions(&self) -> &'static [(&'static str, &'static str)] {
+        // Over code points (`Array.from`), as the other engines count
+        // characters; the algorithms of docs/language/functions.md. A text is
+        // a string literal: the body has no double quote and no backslash.
+        &[
+            ("synalog_levenshtein", concat!(
+                "CREATE TEMP FUNCTION IF NOT EXISTS synalog_levenshtein(a STRING, b STRING) RETURNS INT64 LANGUAGE js AS \"",
+                "if (a === null || b === null) return null; ",
+                "const x = Array.from(a), y = Array.from(b); ",
+                "let p = []; for (let j = 0; j <= y.length; j++) p.push(j); ",
+                "for (let i = 1; i <= x.length; i++) { ",
+                "const c = [i]; ",
+                "for (let j = 1; j <= y.length; j++) c.push(Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1))); ",
+                "p = c; } ",
+                "return p[y.length];",
+                "\";",
+            )),
+            ("synalog_jaro_winkler", concat!(
+                "CREATE TEMP FUNCTION IF NOT EXISTS synalog_jaro_winkler(a STRING, b STRING) RETURNS FLOAT64 LANGUAGE js AS \"",
+                "if (a === null || b === null) return null; ",
+                "const x = Array.from(a), y = Array.from(b), n = x.length, m = y.length; ",
+                "if (n === 0 && m === 0) return 1; ",
+                "if (n === 0 || m === 0) return 0; ",
+                "const w = Math.max(Math.floor(Math.max(n, m) / 2) - 1, 0), taken = new Array(m).fill(false), ma = []; ",
+                "for (let i = 0; i < n; i++) { ",
+                "for (let j = Math.max(0, i - w); j < Math.min(m, i + w + 1); j++) { ",
+                "if (!taken[j] && y[j] === x[i]) { taken[j] = true; ma.push(x[i]); break; } } } ",
+                "const c = ma.length; ",
+                "if (c === 0) return 0; ",
+                "let k = 0, o = 0; ",
+                "for (let j = 0; j < m; j++) if (taken[j]) { if (y[j] !== ma[k]) o++; k++; } ",
+                "const jaro = (c / n + c / m + (c - Math.floor(o / 2)) / c) / 3; ",
+                "if (jaro <= 0.7) return jaro; ",
+                "let p = 0; ",
+                "while (p < Math.min(4, n, m) && x[p] === y[p]) p++; ",
+                "return jaro + p * (1 - jaro) / 10;",
+                "\";",
+            )),
+        ]
     }
 
     fn unnest_phrase(&self) -> &'static str { "UNNEST({0}) as {1}" }

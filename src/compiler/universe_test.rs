@@ -1782,3 +1782,20 @@ fn mysql_lets_a_recursion_run_per_character_only_where_a_string_distance_is_call
     assert!(sql("JaroWinkler(a, b)").contains("cte_max_recursion_depth"));
     assert!(!sql("Length(a)").contains("cte_max_recursion_depth"));
 }
+
+#[test]
+fn bigquery_defines_a_string_distance_in_each_step_calling_it() {
+    let source = "@Engine(\"bigquery\");\nP(a: \"x\", b: \"y\");\n@Ground(Q);\nQ(d:) :- P(a:, b:), d == JaroWinkler(a, b);\nR(e:) :- Q(d: e);";
+    let parsed = crate::parser::parse_file(source, None, &[]).unwrap();
+    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new()).unwrap();
+    let plan = program.formatted_predicate_plan("R", None, None).unwrap();
+    let sql: Vec<&String> = plan.iter().filter_map(|s| match s { PlanStep::Sql(sql) => Some(sql), _ => None }).collect();
+    let defines = |s: &str| s.contains("CREATE TEMP FUNCTION IF NOT EXISTS synalog_jaro_winkler");
+    for step in &sql {
+        // The definition names the function once; a call, once more.
+        let calls = step.matches("synalog_jaro_winkler(").count() - usize::from(defines(step));
+        assert_eq!(defines(step), calls > 0, "{step}");
+    }
+    assert!(sql.iter().any(|s| defines(s)));
+    assert!(!sql.iter().any(|s| s.contains("synalog_levenshtein")));
+}
