@@ -2102,3 +2102,45 @@ fn test_implication_expression() {
     let result = ql.convert_to_sql(&expr).unwrap();
     assert!(result.contains("CASE"), "Got: {}", result);
 }
+
+fn make_quantile_call(fraction: Json) -> Json {
+    let argument = |i: i64, e: Json| crate::json_obj!(
+        "field" => Json::Int(i),
+        "value" => crate::json_obj!("expression" => e)
+    );
+    crate::json_obj!(
+        "call" => crate::json_obj!(
+            "predicate_name" => "Quantile",
+            "record" => crate::json_obj!(
+                "field_value" => Json::Array(vec![
+                    argument(0, crate::json_obj!("variable" => crate::json_obj!("var_name" => "x"))),
+                    argument(1, fraction),
+                ])
+            )
+        )
+    )
+}
+
+#[test]
+fn test_quantile_takes_a_literal_fraction_from_0_to_1() {
+    let ql = make_duckdb_translator();
+    let number = |n: &str| crate::json_obj!("literal" => crate::json_obj!(
+        "the_number" => crate::json_obj!("number" => n)
+    ));
+    assert_eq!(ql.convert_to_sql(&make_quantile_call(number("0.9"))).unwrap(), "QUANTILE_CONT(t_0.col0, 0.9E0)");
+    let whole = crate::json_obj!("literal" => crate::json_obj!("the_number" => Json::Int(1)));
+    assert_eq!(ql.convert_to_sql(&make_quantile_call(whole)).unwrap(), "QUANTILE_CONT(t_0.col0, 1)");
+    for refused in [number("1.5"), crate::json_obj!("variable" => crate::json_obj!("var_name" => "y"))] {
+        let error = ql.convert_to_sql(&make_quantile_call(refused)).unwrap_err();
+        assert!(error.to_string().contains("Quantile's fraction is a number from 0 to 1"), "{error}");
+    }
+}
+
+#[test]
+fn test_mode_breaks_ties_by_the_least_value() {
+    let ql = make_duckdb_translator();
+    assert_eq!(
+        ql.convert_to_sql(&make_unary_call("Mode", "x")).unwrap(),
+        "list_sort(list_transform(map_entries(histogram(t_0.col0)), lambda synalog_e: {'n': -CAST(synalog_e.value AS BIGINT), 'v': synalog_e.key}))[1].v"
+    );
+}
