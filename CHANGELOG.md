@@ -15,6 +15,7 @@ carries it.
 
 - `ArgMax=`, `ArgMin=`, `ArgMaxK` and `ArgMinK` break a tie of scores by the item, on every engine: `ArgMax=` gives the greatest of the tied items, `ArgMin=` the least. Which one came back changed from run to run.
 - Two functors substituting the same predicate share the copy of a predicate both depend on (`A := F(T: U); B := G(T: U);`, `F` and `G` reading a predicate built from `T`). The copy was defined once per functor: a distinct or aggregating one was refused ("multiple rules are not currently supported"), another gave each of its rows once per functor.
+- A rule that aggregates can group by a `combine` of its body (`R(t:, n? += 1) distinct :- C(c:), t == (combine += a :- O(c:, a:))`): on DuckDB, PostgreSQL and SQLite the `GROUP BY` translated the combine again, under new table names, and DuckDB and PostgreSQL refused it.
 - A minus before a call negates it: `y == -Log(x)` was read as a call of a table named `-Log`.
 
 ## 3.0.0 - 2026-12-10

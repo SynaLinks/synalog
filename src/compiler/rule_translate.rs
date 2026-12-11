@@ -705,6 +705,7 @@ impl RuleStructure {
 
         // SELECT clause
         let mut fields = Vec::with_capacity(self.select.len());
+        let mut select_sql: HashMap<&String, String> = HashMap::new();
         for (field_name, expression) in &self.select {
             let column_type = subquery_translator.column_type(&self.this_predicate_name, field_name).unwrap_or(Type::Any);
             let mut sql_expr = ql.convert_to_sql_expecting(expression, &column_type)?;
@@ -715,6 +716,7 @@ impl RuleStructure {
                     sql_expr = format!("CAST(null AS {})", t);
                 }
             }
+            select_sql.insert(field_name, sql_expr.clone());
             let sql_field = sql_column(field_name, dialect);
             if field_name == "*" || sql_expr.ends_with(".*") {
                 fields.push(sql_expr);
@@ -826,8 +828,14 @@ impl RuleStructure {
                 GroupBySpec::Expr => {
                     self.distinct_vars.iter()
                         .filter_map(|v| {
-                            self.select.get(v)
-                                .and_then(|expr| ql.convert_to_sql_for_group_by(expr).ok())
+                            // A combine is grouped by the SQL selected for it:
+                            // translated again, its subquery's tables get new
+                            // names, and the engine cannot tell it is the
+                            // selected expression.
+                            self.select.get(v).and_then(|expr| match select_sql.get(v) {
+                                Some(sql) if has_combine(expr) => Some(sql.clone()),
+                                _ => ql.convert_to_sql_for_group_by(expr).ok(),
+                            })
                         })
                         .collect()
                 }
