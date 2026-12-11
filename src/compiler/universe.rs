@@ -667,6 +667,11 @@ impl SynalogProgram {
         // The program's own @Ground, read before the compiler grounds a
         // recursion's steps: those tables stay after a run.
         annotations.own_grounds = temp_annotations.grounded_predicates();
+        let mut called = std::collections::BTreeSet::new();
+        for (_, rule) in &rules {
+            crate::verifier::collect_named(rule, "call", &mut called);
+        }
+        annotations.recursion_per_character = called.contains("Levenshtein") || called.contains("JaroWinkler");
         // An explicit engine override wins over any `@Engine` annotation so that
         // dialect-dependent behavior (dataset selection, type-checking, SQLite
         // specifics) stays consistent with the dialect chosen above.

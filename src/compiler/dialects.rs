@@ -613,6 +613,33 @@ impl Dialect for BigQueryDialect {
         // The median, exact, between the two middle values for an even count.
         m.insert("Median", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE (ARRAY_AGG({0} IGNORE NULLS ORDER BY {0})[OFFSET(DIV(COUNT({0}) - 1, 2))] + ARRAY_AGG({0} IGNORE NULLS ORDER BY {0})[OFFSET(DIV(COUNT({0}), 2))]) / 2 END)");
         m.insert("DateDiffDay", "DATE_DIFF(CAST({0} AS DATE), CAST({1} AS DATE), DAY)");
+        // Levenshtein: EDIT_DISTANCE counts characters. JaroWinkler, which BigQuery
+        // lacks: a recursion over the characters of the first text, each matched
+        // to the first free equal character of the second within the window
+        // (docs/language/functions.md); its 500 steps bound the first text's length.
+        m.insert("Levenshtein", "EDIT_DISTANCE({0}, {1})");
+        m.insert("JaroWinkler", concat!(
+            "(SELECT CASE WHEN synalog_a IS NULL OR synalog_b IS NULL THEN NULL WHEN synalog_n = 0 AND synalog_m ",
+            "= 0 THEN 1.0 WHEN synalog_n = 0 OR synalog_m = 0 THEN 0.0 ELSE (WITH RECURSIVE synalog_w AS (SELECT ",
+            "0 AS i, REPEAT('0', synalog_m) AS s UNION ALL SELECT i + 1, COALESCE((SELECT SUBSTR(s, 1, j - 1) || ",
+            "'1' || SUBSTR(s, j + 1) || SUBSTR(synalog_a, i + 1, 1) FROM UNNEST(GENERATE_ARRAY(1, synalog_m)) AS ",
+            "j WHERE ABS(i + 1 - j) <= synalog_r AND SUBSTR(s, j, 1) = '0' AND SUBSTR(synalog_b, j, 1) = ",
+            "SUBSTR(synalog_a, i + 1, 1) ORDER BY j LIMIT 1), s) FROM synalog_w WHERE i < synalog_n) SELECT CASE ",
+            "WHEN synalog_c = 0 THEN 0.0 WHEN synalog_j > 0.7 THEN synalog_j + synalog_p * (1 - synalog_j) / 10 ",
+            "ELSE synalog_j END FROM (SELECT synalog_c, (CAST(synalog_c AS FLOAT64) / synalog_n + CAST(synalog_c ",
+            "AS FLOAT64) / synalog_m + CAST(synalog_c - DIV(x, 2) AS FLOAT64) / synalog_c) / 3 AS synalog_j FROM ",
+            "(SELECT LENGTH(s) - synalog_m AS synalog_c, (SELECT COUNTIF(SUBSTR(s, j, 1) = '1' AND ",
+            "SUBSTR(synalog_b, j, 1) <> SUBSTR(s, synalog_m + j - LENGTH(REPLACE(SUBSTR(s, 1, j), '1', '')), 1)) ",
+            "FROM UNNEST(GENERATE_ARRAY(1, synalog_m)) AS j) AS x FROM synalog_w WHERE i = synalog_n))) END FROM ",
+            "(SELECT synalog_a, synalog_b, synalog_n, synalog_m, GREATEST(DIV(GREATEST(synalog_n, synalog_m), 2) ",
+            "- 1, 0) AS synalog_r, IF(LEAST(synalog_n, synalog_m) >= 1 AND SUBSTR(synalog_a, 1, 1) = ",
+            "SUBSTR(synalog_b, 1, 1), 1, 0) + IF(LEAST(synalog_n, synalog_m) >= 2 AND SUBSTR(synalog_a, 1, 2) = ",
+            "SUBSTR(synalog_b, 1, 2), 1, 0) + IF(LEAST(synalog_n, synalog_m) >= 3 AND SUBSTR(synalog_a, 1, 3) = ",
+            "SUBSTR(synalog_b, 1, 3), 1, 0) + IF(LEAST(synalog_n, synalog_m) >= 4 AND SUBSTR(synalog_a, 1, 4) = ",
+            "SUBSTR(synalog_b, 1, 4), 1, 0) AS synalog_p FROM (SELECT synalog_t.synalog_a, synalog_t.synalog_b, ",
+            "LENGTH(synalog_t.synalog_a) AS synalog_n, LENGTH(synalog_t.synalog_b) AS synalog_m FROM ",
+            "UNNEST([STRUCT(CAST({0} AS STRING) AS synalog_a, CAST({1} AS STRING) AS synalog_b)]) AS synalog_t)))",
+        ));
         // A date `{1}` days after `{0}`, as `YYYY-MM-DD`; the days from `{1}` to `{0}`.
         m.insert("DateAddDay", "FORMAT_DATE('%F', DATE_ADD(CAST({0} AS DATE), INTERVAL {1} DAY))");
         m.insert("RegexpContains", "REGEXP_CONTAINS({0}, {1})");
@@ -818,6 +845,43 @@ impl Dialect for SqLiteDialect {
         m.insert("ToString", "CAST(%s AS TEXT)");
         m.insert("DateAddDay", "DATE({0}, {1} || ' days')");
         m.insert("DateDiffDay", "CAST(JULIANDAY({0}) - JULIANDAY({1}) AS INTEGER)");
+        // Levenshtein and JaroWinkler over characters (docs/language/functions.md),
+        // which SQLite lacks: a recursion over the cells of the two texts' grid.
+        m.insert("Levenshtein", concat!(
+            "(SELECT CASE WHEN synalog_a IS NULL OR synalog_b IS NULL THEN NULL WHEN synalog_n = 0 THEN synalog_m ",
+            "WHEN synalog_m = 0 THEN synalog_n ELSE (WITH RECURSIVE synalog_l(i, j, r, d) AS (SELECT 1, 1, '[' || ",
+            "REPLACE(HEX(ZEROBLOB(synalog_m)), '00', '0,') || '0]', 0 UNION ALL SELECT CASE WHEN j = synalog_m ",
+            "THEN i + 1 ELSE i END, j % synalog_m + 1, JSON_SET(r, '$[' || j || ']', MIN(CASE WHEN i = 1 THEN j ",
+            "ELSE JSON_EXTRACT(r, '$[' || j || ']') END + 1, CASE WHEN j = 1 THEN i ELSE JSON_EXTRACT(r, '$[' || ",
+            "(j - 1) || ']') END + 1, CASE WHEN j = 1 THEN i - 1 ELSE d END + (SUBSTR(synalog_a, i, 1) <> ",
+            "SUBSTR(synalog_b, j, 1)))), CASE WHEN i = 1 THEN j ELSE JSON_EXTRACT(r, '$[' || j || ']') END FROM ",
+            "synalog_l WHERE i <= synalog_n) SELECT JSON_EXTRACT(r, '$[' || synalog_m || ']') FROM synalog_l ",
+            "WHERE i > synalog_n) END FROM (SELECT synalog_a, synalog_b, LENGTH(synalog_a) AS synalog_n, ",
+            "LENGTH(synalog_b) AS synalog_m FROM (SELECT {0} AS synalog_a, {1} AS synalog_b)))",
+        ));
+        m.insert("JaroWinkler", concat!(
+            "(SELECT CASE WHEN synalog_a IS NULL OR synalog_b IS NULL THEN NULL WHEN synalog_n = 0 AND synalog_m ",
+            "= 0 THEN 1.0 WHEN synalog_n = 0 OR synalog_m = 0 THEN 0.0 ELSE (WITH RECURSIVE synalog_w(i, j, s, h, ",
+            "x) AS (SELECT 1, 1, REPLACE(HEX(ZEROBLOB(synalog_m)), '00', '0'), 0, 0 UNION ALL SELECT CASE WHEN j ",
+            "= synalog_m THEN i + 1 ELSE i END, j % synalog_m + 1, CASE WHEN i <= synalog_n AND h = 0 AND ABS(i - ",
+            "j) <= synalog_r AND SUBSTR(s, j, 1) = '0' AND SUBSTR(synalog_a, i, 1) = SUBSTR(synalog_b, j, 1) THEN ",
+            "SUBSTR(s, 1, j - 1) || '1' || SUBSTR(s, j + 1) || SUBSTR(synalog_a, i, 1) ELSE s END, CASE WHEN j = ",
+            "synalog_m THEN 0 WHEN i <= synalog_n AND h = 0 AND ABS(i - j) <= synalog_r AND SUBSTR(s, j, 1) = '0' ",
+            "AND SUBSTR(synalog_a, i, 1) = SUBSTR(synalog_b, j, 1) THEN 1 ELSE h END, x + (i > synalog_n AND ",
+            "SUBSTR(s, j, 1) = '1' AND SUBSTR(synalog_b, j, 1) <> SUBSTR(s, synalog_m + j - ",
+            "LENGTH(REPLACE(SUBSTR(s, 1, j), '1', '')), 1)) FROM synalog_w WHERE i <= synalog_n + 1) SELECT CASE ",
+            "WHEN synalog_c = 0 THEN 0.0 WHEN synalog_j > 0.7 THEN synalog_j + synalog_p * (1 - synalog_j) / 10 ",
+            "ELSE synalog_j END FROM (SELECT synalog_c, (CAST(synalog_c AS REAL) / synalog_n + CAST(synalog_c AS ",
+            "REAL) / synalog_m + CAST(synalog_c - x / 2 AS REAL) / synalog_c) / 3 AS synalog_j FROM (SELECT ",
+            "LENGTH(s) - synalog_m AS synalog_c, x FROM synalog_w WHERE i > synalog_n + 1))) END FROM (SELECT ",
+            "synalog_a, synalog_b, synalog_n, synalog_m, MAX(MAX(synalog_n, synalog_m) / 2 - 1, 0) AS synalog_r, ",
+            "(SUBSTR(synalog_a, 1, 1) = SUBSTR(synalog_b, 1, 1) AND MIN(synalog_n, synalog_m) >= 1) + ",
+            "(SUBSTR(synalog_a, 1, 2) = SUBSTR(synalog_b, 1, 2) AND MIN(synalog_n, synalog_m) >= 2) + ",
+            "(SUBSTR(synalog_a, 1, 3) = SUBSTR(synalog_b, 1, 3) AND MIN(synalog_n, synalog_m) >= 3) + ",
+            "(SUBSTR(synalog_a, 1, 4) = SUBSTR(synalog_b, 1, 4) AND MIN(synalog_n, synalog_m) >= 4) AS synalog_p ",
+            "FROM (SELECT synalog_a, synalog_b, LENGTH(synalog_a) AS synalog_n, LENGTH(synalog_b) AS synalog_m ",
+            "FROM (SELECT {0} AS synalog_a, {1} AS synalog_b))))",
+        ));
         // SomeValue: match Python's ARRAY_AGG approach for SQLite
         m
     }
@@ -968,6 +1032,46 @@ impl Dialect for PostgreSqlDialect {
         // The median, exact, between the two middle values for an even count.
         m.insert("Median", "PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY {0})");
         m.insert("DateDiffDay", "(CAST({0} AS DATE) - CAST({1} AS DATE))");
+        // Levenshtein and JaroWinkler over characters (docs/language/functions.md):
+        // a recursion over the cells of the two texts' grid. fuzzystrmatch's
+        // levenshtein needs an extension and stops at 255 characters.
+        m.insert("Levenshtein", concat!(
+            "(SELECT CASE WHEN synalog_a IS NULL OR synalog_b IS NULL THEN NULL WHEN synalog_n = 0 THEN synalog_m ",
+            "WHEN synalog_m = 0 THEN synalog_n ELSE (WITH RECURSIVE synalog_l(i, j, r, d) AS (SELECT 1, 1, ",
+            "ARRAY_FILL(0, ARRAY[synalog_m + 1]), 0 UNION ALL SELECT CASE WHEN j = synalog_m THEN i + 1 ELSE i ",
+            "END, j % synalog_m + 1, r[1:j] || LEAST(CASE WHEN i = 1 THEN j ELSE r[j + 1] END + 1, CASE WHEN j = ",
+            "1 THEN i ELSE r[j] END + 1, CASE WHEN j = 1 THEN i - 1 ELSE d END + CASE WHEN SUBSTR(synalog_a, i, ",
+            "1) = SUBSTR(synalog_b, j, 1) THEN 0 ELSE 1 END) || r[j + 2:], CASE WHEN i = 1 THEN j ELSE r[j + 1] ",
+            "END FROM synalog_l WHERE i <= synalog_n) SELECT r[synalog_m + 1] FROM synalog_l WHERE i > synalog_n) ",
+            "END FROM (SELECT synalog_a, synalog_b, LENGTH(synalog_a) AS synalog_n, LENGTH(synalog_b) AS ",
+            "synalog_m FROM (SELECT {0} AS synalog_a, {1} AS synalog_b) AS synalog_s) AS synalog_t)",
+        ));
+        m.insert("JaroWinkler", concat!(
+            "(SELECT CASE WHEN synalog_a IS NULL OR synalog_b IS NULL THEN NULL WHEN synalog_n = 0 AND synalog_m ",
+            "= 0 THEN CAST(1 AS double precision) WHEN synalog_n = 0 OR synalog_m = 0 THEN CAST(0 AS double ",
+            "precision) ELSE (WITH RECURSIVE synalog_w(i, j, s, h, x) AS (SELECT 1, 1, REPEAT('0', synalog_m), 0, ",
+            "0 UNION ALL SELECT CASE WHEN j = synalog_m THEN i + 1 ELSE i END, j % synalog_m + 1, CASE WHEN i <= ",
+            "synalog_n AND h = 0 AND ABS(i - j) <= synalog_r AND SUBSTR(s, j, 1) = '0' AND SUBSTR(synalog_a, i, ",
+            "1) = SUBSTR(synalog_b, j, 1) THEN SUBSTR(s, 1, j - 1) || '1' || SUBSTR(s, j + 1) || ",
+            "SUBSTR(synalog_a, i, 1) ELSE s END, CASE WHEN j = synalog_m THEN 0 WHEN i <= synalog_n AND h = 0 AND ",
+            "ABS(i - j) <= synalog_r AND SUBSTR(s, j, 1) = '0' AND SUBSTR(synalog_a, i, 1) = SUBSTR(synalog_b, j, ",
+            "1) THEN 1 ELSE h END, x + CASE WHEN i > synalog_n AND SUBSTR(s, j, 1) = '1' AND SUBSTR(synalog_b, j, ",
+            "1) <> SUBSTR(s, synalog_m + j - LENGTH(REPLACE(SUBSTR(s, 1, j), '1', '')), 1) THEN 1 ELSE 0 END FROM ",
+            "synalog_w WHERE i <= synalog_n + 1) SELECT CASE WHEN synalog_c = 0 THEN CAST(0 AS double precision) ",
+            "WHEN synalog_j > 0.7 THEN synalog_j + synalog_p * (1 - synalog_j) / 10 ELSE synalog_j END FROM ",
+            "(SELECT synalog_c, (CAST(synalog_c AS double precision) / synalog_n + CAST(synalog_c AS double ",
+            "precision) / synalog_m + CAST(synalog_c - x / 2 AS double precision) / synalog_c) / 3 AS synalog_j ",
+            "FROM (SELECT LENGTH(s) - synalog_m AS synalog_c, x FROM synalog_w WHERE i > synalog_n + 1) AS ",
+            "synalog_e) AS synalog_f) END FROM (SELECT synalog_a, synalog_b, synalog_n, synalog_m, ",
+            "GREATEST(GREATEST(synalog_n, synalog_m) / 2 - 1, 0) AS synalog_r, CASE WHEN LEAST(synalog_n, ",
+            "synalog_m) >= 1 AND SUBSTR(synalog_a, 1, 1) = SUBSTR(synalog_b, 1, 1) THEN 1 ELSE 0 END + CASE WHEN ",
+            "LEAST(synalog_n, synalog_m) >= 2 AND SUBSTR(synalog_a, 1, 2) = SUBSTR(synalog_b, 1, 2) THEN 1 ELSE 0 ",
+            "END + CASE WHEN LEAST(synalog_n, synalog_m) >= 3 AND SUBSTR(synalog_a, 1, 3) = SUBSTR(synalog_b, 1, ",
+            "3) THEN 1 ELSE 0 END + CASE WHEN LEAST(synalog_n, synalog_m) >= 4 AND SUBSTR(synalog_a, 1, 4) = ",
+            "SUBSTR(synalog_b, 1, 4) THEN 1 ELSE 0 END AS synalog_p FROM (SELECT synalog_a, synalog_b, ",
+            "LENGTH(synalog_a) AS synalog_n, LENGTH(synalog_b) AS synalog_m FROM (SELECT {0} AS synalog_a, {1} AS ",
+            "synalog_b) AS synalog_s) AS synalog_t) AS synalog_u)",
+        ));
         // A date `{1}` days after `{0}`, as `YYYY-MM-DD`; the days from `{1}` to `{0}`.
         m.insert("DateAddDay", "TO_CHAR(CAST({0} AS DATE) + CAST({1} AS INTEGER), 'YYYY-MM-DD')");
         m.insert("RegexpContains", "({0} ~ {1})");
@@ -1155,6 +1259,36 @@ impl Dialect for TrinoDialect {
         // The median, exact, between the two middle values for an even count.
         m.insert("Median", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE (element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST((COUNT({0}) + 1) / 2 AS INTEGER)) + element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(COUNT({0}) / 2 + 1 AS INTEGER))) / 2.0 END)");
         m.insert("DateDiffDay", "date_diff('day', CAST({1} AS DATE), CAST({0} AS DATE))");
+        // levenshtein_distance counts characters. JaroWinkler, which the engine lacks
+        // (docs/language/functions.md): a fold over the characters of the first text,
+        // its state the second's matched flags then the first's matched characters.
+        m.insert("Levenshtein", "levenshtein_distance({0}, {1})");
+        m.insert("JaroWinkler", concat!(
+            "element_at(transform(ARRAY[CAST({0} AS VARCHAR)], synalog_a -> element_at(transform(ARRAY[CAST({1} ",
+            "AS VARCHAR)], synalog_b -> CASE WHEN synalog_a IS NULL OR synalog_b IS NULL THEN NULL WHEN ",
+            "length(synalog_a) = 0 AND length(synalog_b) = 0 THEN CAST(1 AS DOUBLE) WHEN length(synalog_a) = 0 OR ",
+            "length(synalog_b) = 0 THEN CAST(0 AS DOUBLE) ELSE element_at(transform(ARRAY[reduce(sequence(1, ",
+            "length(synalog_a)), rpad('', length(synalog_b), '0'), (synalog_s, i) -> ",
+            "element_at(transform(ARRAY[array_min(filter(sequence(1, length(synalog_b)), j -> abs(i - j) <= ",
+            "greatest(greatest(length(synalog_a), length(synalog_b)) / 2 - 1, 0) AND substr(synalog_s, j, 1) = ",
+            "'0' AND substr(synalog_b, j, 1) = substr(synalog_a, i, 1)))], j -> CASE WHEN j IS NULL THEN ",
+            "synalog_s ELSE substr(synalog_s, 1, j - 1) || '1' || substr(synalog_s, j + 1) || substr(synalog_a, ",
+            "i, 1) END), 1), synalog_s -> synalog_s)], synalog_s -> CASE WHEN (length(synalog_s) - ",
+            "length(synalog_b)) = 0 THEN CAST(0 AS DOUBLE) ELSE ",
+            "element_at(transform(ARRAY[(CAST((length(synalog_s) - length(synalog_b)) AS DOUBLE) / ",
+            "length(synalog_a) + CAST((length(synalog_s) - length(synalog_b)) AS DOUBLE) / length(synalog_b) + ",
+            "CAST((length(synalog_s) - length(synalog_b)) - cardinality(filter(sequence(1, length(synalog_b)), j ",
+            "-> substr(synalog_s, j, 1) = '1' AND substr(synalog_b, j, 1) <> substr(synalog_s, length(synalog_b) ",
+            "+ j - length(replace(substr(synalog_s, 1, j), '1', '')), 1))) / 2 AS DOUBLE) / (length(synalog_s) - ",
+            "length(synalog_b))) / 3], synalog_j -> CASE WHEN synalog_j > 0.7 THEN synalog_j + (CASE WHEN ",
+            "least(length(synalog_a), length(synalog_b)) >= 1 AND substr(synalog_a, 1, 1) = substr(synalog_b, 1, ",
+            "1) THEN 1 ELSE 0 END + CASE WHEN least(length(synalog_a), length(synalog_b)) >= 2 AND ",
+            "substr(synalog_a, 1, 2) = substr(synalog_b, 1, 2) THEN 1 ELSE 0 END + CASE WHEN ",
+            "least(length(synalog_a), length(synalog_b)) >= 3 AND substr(synalog_a, 1, 3) = substr(synalog_b, 1, ",
+            "3) THEN 1 ELSE 0 END + CASE WHEN least(length(synalog_a), length(synalog_b)) >= 4 AND ",
+            "substr(synalog_a, 1, 4) = substr(synalog_b, 1, 4) THEN 1 ELSE 0 END) * (1 - synalog_j) / 10 ELSE ",
+            "synalog_j END), 1) END), 1) END), 1)), 1)",
+        ));
         // A date `{1}` days after `{0}`, as `YYYY-MM-DD`; the days from `{1}` to `{0}`.
         m.insert("DateAddDay", "CAST(date_add('day', {1}, CAST({0} AS DATE)) AS VARCHAR)");
         // Hyperbolic functions the engine lacks, from EXP and LN; tanh and
@@ -1301,6 +1435,36 @@ impl Dialect for PrestoDialect {
         // The median, exact, between the two middle values for an even count.
         m.insert("Median", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE (element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST((COUNT({0}) + 1) / 2 AS INTEGER)) + element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(COUNT({0}) / 2 + 1 AS INTEGER))) / 2.0 END)");
         m.insert("DateDiffDay", "date_diff('day', CAST({1} AS DATE), CAST({0} AS DATE))");
+        // levenshtein_distance counts characters. JaroWinkler, which the engine lacks
+        // (docs/language/functions.md): a fold over the characters of the first text,
+        // its state the second's matched flags then the first's matched characters.
+        m.insert("Levenshtein", "levenshtein_distance({0}, {1})");
+        m.insert("JaroWinkler", concat!(
+            "element_at(transform(ARRAY[CAST({0} AS VARCHAR)], synalog_a -> element_at(transform(ARRAY[CAST({1} ",
+            "AS VARCHAR)], synalog_b -> CASE WHEN synalog_a IS NULL OR synalog_b IS NULL THEN NULL WHEN ",
+            "length(synalog_a) = 0 AND length(synalog_b) = 0 THEN CAST(1 AS DOUBLE) WHEN length(synalog_a) = 0 OR ",
+            "length(synalog_b) = 0 THEN CAST(0 AS DOUBLE) ELSE element_at(transform(ARRAY[reduce(sequence(1, ",
+            "length(synalog_a)), rpad('', length(synalog_b), '0'), (synalog_s, i) -> ",
+            "element_at(transform(ARRAY[array_min(filter(sequence(1, length(synalog_b)), j -> abs(i - j) <= ",
+            "greatest(greatest(length(synalog_a), length(synalog_b)) / 2 - 1, 0) AND substr(synalog_s, j, 1) = ",
+            "'0' AND substr(synalog_b, j, 1) = substr(synalog_a, i, 1)))], j -> CASE WHEN j IS NULL THEN ",
+            "synalog_s ELSE substr(synalog_s, 1, j - 1) || '1' || substr(synalog_s, j + 1) || substr(synalog_a, ",
+            "i, 1) END), 1), synalog_s -> synalog_s)], synalog_s -> CASE WHEN (length(synalog_s) - ",
+            "length(synalog_b)) = 0 THEN CAST(0 AS DOUBLE) ELSE ",
+            "element_at(transform(ARRAY[(CAST((length(synalog_s) - length(synalog_b)) AS DOUBLE) / ",
+            "length(synalog_a) + CAST((length(synalog_s) - length(synalog_b)) AS DOUBLE) / length(synalog_b) + ",
+            "CAST((length(synalog_s) - length(synalog_b)) - cardinality(filter(sequence(1, length(synalog_b)), j ",
+            "-> substr(synalog_s, j, 1) = '1' AND substr(synalog_b, j, 1) <> substr(synalog_s, length(synalog_b) ",
+            "+ j - length(replace(substr(synalog_s, 1, j), '1', '')), 1))) / 2 AS DOUBLE) / (length(synalog_s) - ",
+            "length(synalog_b))) / 3], synalog_j -> CASE WHEN synalog_j > 0.7 THEN synalog_j + (CASE WHEN ",
+            "least(length(synalog_a), length(synalog_b)) >= 1 AND substr(synalog_a, 1, 1) = substr(synalog_b, 1, ",
+            "1) THEN 1 ELSE 0 END + CASE WHEN least(length(synalog_a), length(synalog_b)) >= 2 AND ",
+            "substr(synalog_a, 1, 2) = substr(synalog_b, 1, 2) THEN 1 ELSE 0 END + CASE WHEN ",
+            "least(length(synalog_a), length(synalog_b)) >= 3 AND substr(synalog_a, 1, 3) = substr(synalog_b, 1, ",
+            "3) THEN 1 ELSE 0 END + CASE WHEN least(length(synalog_a), length(synalog_b)) >= 4 AND ",
+            "substr(synalog_a, 1, 4) = substr(synalog_b, 1, 4) THEN 1 ELSE 0 END) * (1 - synalog_j) / 10 ELSE ",
+            "synalog_j END), 1) END), 1) END), 1)), 1)",
+        ));
         // A date `{1}` days after `{0}`, as `YYYY-MM-DD`; the days from `{1}` to `{0}`.
         m.insert("DateAddDay", "CAST(date_add('day', {1}, CAST({0} AS DATE)) AS VARCHAR)");
         // Hyperbolic functions the engine lacks, from EXP and LN; tanh and
@@ -1466,6 +1630,35 @@ impl Dialect for DatabricksDialect {
         // The median, exact, between the two middle values for an even count.
         m.insert("Median", "PERCENTILE({0}, 0.5)");
         m.insert("DateDiffDay", "DATEDIFF(CAST({0} AS DATE), CAST({1} AS DATE))");
+        // levenshtein counts characters. JaroWinkler, which Spark lacks
+        // (docs/language/functions.md): a fold over the characters of the first text,
+        // its state the second's matched flags then the first's matched characters.
+        m.insert("Levenshtein", "levenshtein({0}, {1})");
+        m.insert("JaroWinkler", concat!(
+            "transform(array(CAST({0} AS STRING)), synalog_a -> transform(array(CAST({1} AS STRING)), synalog_b ",
+            "-> (CASE WHEN synalog_a IS NULL OR synalog_b IS NULL THEN NULL WHEN length(synalog_a) = 0 AND ",
+            "length(synalog_b) = 0 THEN CAST(1 AS DOUBLE) WHEN length(synalog_a) = 0 OR length(synalog_b) = 0 ",
+            "THEN CAST(0 AS DOUBLE) ELSE transform(array(aggregate(sequence(1, length(synalog_a)), rpad('', ",
+            "length(synalog_b), '0'), (synalog_s, i) -> transform(array(array_min(filter(sequence(1, ",
+            "length(synalog_b)), j -> abs(i - j) <= greatest(greatest(length(synalog_a), length(synalog_b)) div 2 ",
+            "- 1, 0) AND substr(synalog_s, j, 1) = '0' AND substr(synalog_b, j, 1) = substr(synalog_a, i, 1)))), ",
+            "j -> (CASE WHEN j IS NULL THEN synalog_s ELSE substr(synalog_s, 1, j - 1) || '1' || ",
+            "substr(synalog_s, j + 1) || substr(synalog_a, i, 1) END))[0])), synalog_s -> (CASE WHEN ",
+            "(length(synalog_s) - length(synalog_b)) = 0 THEN CAST(0 AS DOUBLE) ELSE ",
+            "transform(array((CAST((length(synalog_s) - length(synalog_b)) AS DOUBLE) / length(synalog_a) + ",
+            "CAST((length(synalog_s) - length(synalog_b)) AS DOUBLE) / length(synalog_b) + ",
+            "CAST((length(synalog_s) - length(synalog_b)) - size(filter(sequence(1, length(synalog_b)), j -> ",
+            "substr(synalog_s, j, 1) = '1' AND substr(synalog_b, j, 1) <> substr(synalog_s, length(synalog_b) + j ",
+            "- length(replace(substr(synalog_s, 1, j), '1', '')), 1))) div 2 AS DOUBLE) / (length(synalog_s) - ",
+            "length(synalog_b))) / 3), synalog_j -> (CASE WHEN synalog_j > 0.7 THEN synalog_j + (CASE WHEN ",
+            "least(length(synalog_a), length(synalog_b)) >= 1 AND substr(synalog_a, 1, 1) = substr(synalog_b, 1, ",
+            "1) THEN 1 ELSE 0 END + CASE WHEN least(length(synalog_a), length(synalog_b)) >= 2 AND ",
+            "substr(synalog_a, 1, 2) = substr(synalog_b, 1, 2) THEN 1 ELSE 0 END + CASE WHEN ",
+            "least(length(synalog_a), length(synalog_b)) >= 3 AND substr(synalog_a, 1, 3) = substr(synalog_b, 1, ",
+            "3) THEN 1 ELSE 0 END + CASE WHEN least(length(synalog_a), length(synalog_b)) >= 4 AND ",
+            "substr(synalog_a, 1, 4) = substr(synalog_b, 1, 4) THEN 1 ELSE 0 END) * (1 - synalog_j) / 10 ELSE ",
+            "synalog_j END))[0] END))[0] END))[0])[0]",
+        ));
         // A date `{1}` days after `{0}`, as `YYYY-MM-DD`; the days from `{1}` to `{0}`.
         m.insert("DateAddDay", "CAST(DATE_ADD(CAST({0} AS DATE), {1}) AS STRING)");
         m.insert("Strpos", "INSTR({0}, {1})");
@@ -1651,6 +1844,43 @@ impl Dialect for DuckDbDialect {
         m.insert("ToFloat64", "CAST(%s AS DOUBLE)");
         m.insert("DateAddDay", "CAST(CAST({0} AS DATE) + CAST({1} AS INTEGER) AS VARCHAR)");
         m.insert("DateDiffDay", "DATE_DIFF('day', CAST({1} AS DATE), CAST({0} AS DATE))");
+        // levenshtein and jaro_winkler_similarity count bytes here (`café` is 5):
+        // over characters (docs/language/functions.md), a fold over the first text's
+        // characters; JaroWinkler's state the second's matched flags then the first's
+        // matched characters.
+        m.insert("Levenshtein", concat!(
+            "list_transform([{0}], lambda synalog_a: list_transform([{1}], lambda synalog_b: CASE WHEN synalog_a ",
+            "IS NULL OR synalog_b IS NULL THEN NULL ELSE list_reduce(range(1, length(synalog_a) + 1), lambda ",
+            "synalog_p, i: list_reduce(range(1, length(synalog_b) + 1), lambda synalog_c, j: ",
+            "list_append(synalog_c, least(synalog_p[j + 1] + 1, synalog_c[j] + 1, synalog_p[j] + CASE WHEN ",
+            "substr(synalog_a, i, 1) = substr(synalog_b, j, 1) THEN 0 ELSE 1 END)), [i]), range(0, ",
+            "length(synalog_b) + 1))[length(synalog_b) + 1] END)[1])[1]",
+        ));
+        m.insert("JaroWinkler", concat!(
+            "list_transform([{0}], lambda synalog_a: list_transform([{1}], lambda synalog_b: CASE WHEN synalog_a ",
+            "IS NULL OR synalog_b IS NULL THEN NULL WHEN length(synalog_a) = 0 AND length(synalog_b) = 0 THEN ",
+            "CAST(1 AS DOUBLE) WHEN length(synalog_a) = 0 OR length(synalog_b) = 0 THEN CAST(0 AS DOUBLE) ELSE ",
+            "list_transform([list_reduce(range(1, length(synalog_a) + 1), lambda synalog_s, i: ",
+            "list_transform([list_min(list_filter(range(1, length(synalog_b) + 1), lambda j: abs(i - j) <= ",
+            "greatest(greatest(length(synalog_a), length(synalog_b)) // 2 - 1, 0) AND substr(synalog_s, j, 1) = ",
+            "'0' AND substr(synalog_b, j, 1) = substr(synalog_a, i, 1)))], lambda j: CASE WHEN j IS NULL THEN ",
+            "synalog_s ELSE substr(synalog_s, 1, j - 1) || '1' || substr(synalog_s, j + 1) || substr(synalog_a, ",
+            "i, 1) END)[1], repeat('0', length(synalog_b)))], lambda synalog_s: CASE WHEN (length(synalog_s) - ",
+            "length(synalog_b)) = 0 THEN CAST(0 AS DOUBLE) ELSE list_transform([(CAST((length(synalog_s) - ",
+            "length(synalog_b)) AS DOUBLE) / length(synalog_a) + CAST((length(synalog_s) - length(synalog_b)) AS ",
+            "DOUBLE) / length(synalog_b) + CAST((length(synalog_s) - length(synalog_b)) - ",
+            "len(list_filter(range(1, length(synalog_b) + 1), lambda j: substr(synalog_s, j, 1) = '1' AND ",
+            "substr(synalog_b, j, 1) <> substr(synalog_s, length(synalog_b) + j - ",
+            "length(replace(substr(synalog_s, 1, j), '1', '')), 1))) // 2 AS DOUBLE) / (length(synalog_s) - ",
+            "length(synalog_b))) / 3], lambda synalog_j: CASE WHEN synalog_j > 0.7 THEN synalog_j + (CASE WHEN ",
+            "least(length(synalog_a), length(synalog_b)) >= 1 AND substr(synalog_a, 1, 1) = substr(synalog_b, 1, ",
+            "1) THEN 1 ELSE 0 END + CASE WHEN least(length(synalog_a), length(synalog_b)) >= 2 AND ",
+            "substr(synalog_a, 1, 2) = substr(synalog_b, 1, 2) THEN 1 ELSE 0 END + CASE WHEN ",
+            "least(length(synalog_a), length(synalog_b)) >= 3 AND substr(synalog_a, 1, 3) = substr(synalog_b, 1, ",
+            "3) THEN 1 ELSE 0 END + CASE WHEN least(length(synalog_a), length(synalog_b)) >= 4 AND ",
+            "substr(synalog_a, 1, 4) = substr(synalog_b, 1, 4) THEN 1 ELSE 0 END) * (1 - synalog_j) / 10 ELSE ",
+            "synalog_j END)[1] END)[1] END)[1])[1]",
+        ));
         m.insert("Log", "LN(%s)");
         m.insert("Set", "ARRAY_AGG(DISTINCT {0} ORDER BY {0})");
         m
@@ -1842,6 +2072,57 @@ impl Dialect for ClickHouseDialect {
         // The median, exact, between the two middle values for an even count.
         m.insert("Median", "quantileExactInclusive(0.5)({0})");
         m.insert("DateDiffDay", "dateDiff('day', toDate({1}), toDate({0}))");
+        // editDistanceUTF8 counts characters but gives the bytes of the other text
+        // when one is empty. jaroWinklerSimilarity counts bytes and halves the
+        // transpositions without rounding down: a fold over the first text's
+        // characters (docs/language/functions.md), its state the second's matched
+        // flags then the first's matched characters.
+        m.insert("Levenshtein", concat!(
+            "arrayElement(arrayMap(synalog_a -> arrayElement(arrayMap(synalog_b -> multiIf(synalog_a IS NULL OR ",
+            "synalog_b IS NULL, NULL, synalog_a = '', lengthUTF8(synalog_b), synalog_b = '', ",
+            "lengthUTF8(synalog_a), editDistanceUTF8(synalog_a, synalog_b)), [{1}]), 1), [{0}]), 1)",
+        ));
+        m.insert("JaroWinkler", concat!(
+            "arrayElement(arrayMap(synalog_a -> arrayElement(arrayMap(synalog_b -> if(synalog_a IS NULL OR ",
+            "synalog_b IS NULL, NULL, if(toInt64(lengthUTF8(assumeNotNull(synalog_a))) = 0 AND ",
+            "toInt64(lengthUTF8(assumeNotNull(synalog_b))) = 0, CAST(1 AS Float64), ",
+            "if(toInt64(lengthUTF8(assumeNotNull(synalog_a))) = 0 OR ",
+            "toInt64(lengthUTF8(assumeNotNull(synalog_b))) = 0, CAST(0 AS Float64), ",
+            "arrayElement(arrayMap(synalog_s -> if((toInt64(lengthUTF8(synalog_s)) - ",
+            "toInt64(lengthUTF8(assumeNotNull(synalog_b)))) = 0, CAST(0 AS Float64), ",
+            "arrayElement(arrayMap(synalog_j -> if(synalog_j > 0.7, synalog_j + ",
+            "(if(least(toInt64(lengthUTF8(assumeNotNull(synalog_a))), ",
+            "toInt64(lengthUTF8(assumeNotNull(synalog_b)))) >= 1 AND substringUTF8(assumeNotNull(synalog_a), 1, ",
+            "1) = substringUTF8(assumeNotNull(synalog_b), 1, 1), 1, 0) + ",
+            "if(least(toInt64(lengthUTF8(assumeNotNull(synalog_a))), ",
+            "toInt64(lengthUTF8(assumeNotNull(synalog_b)))) >= 2 AND substringUTF8(assumeNotNull(synalog_a), 1, ",
+            "2) = substringUTF8(assumeNotNull(synalog_b), 1, 2), 1, 0) + ",
+            "if(least(toInt64(lengthUTF8(assumeNotNull(synalog_a))), ",
+            "toInt64(lengthUTF8(assumeNotNull(synalog_b)))) >= 3 AND substringUTF8(assumeNotNull(synalog_a), 1, ",
+            "3) = substringUTF8(assumeNotNull(synalog_b), 1, 3), 1, 0) + ",
+            "if(least(toInt64(lengthUTF8(assumeNotNull(synalog_a))), ",
+            "toInt64(lengthUTF8(assumeNotNull(synalog_b)))) >= 4 AND substringUTF8(assumeNotNull(synalog_a), 1, ",
+            "4) = substringUTF8(assumeNotNull(synalog_b), 1, 4), 1, 0)) * (1 - synalog_j) / 10, synalog_j), ",
+            "[(CAST((toInt64(lengthUTF8(synalog_s)) - toInt64(lengthUTF8(assumeNotNull(synalog_b)))) AS Float64) ",
+            "/ toInt64(lengthUTF8(assumeNotNull(synalog_a))) + CAST((toInt64(lengthUTF8(synalog_s)) - ",
+            "toInt64(lengthUTF8(assumeNotNull(synalog_b)))) AS Float64) / ",
+            "toInt64(lengthUTF8(assumeNotNull(synalog_b))) + CAST((toInt64(lengthUTF8(synalog_s)) - ",
+            "toInt64(lengthUTF8(assumeNotNull(synalog_b)))) - intDiv(toInt64(arrayCount(j -> ",
+            "substringUTF8(synalog_s, j, 1) = '1' AND substringUTF8(assumeNotNull(synalog_b), j, 1) != ",
+            "substringUTF8(synalog_s, toInt64(lengthUTF8(assumeNotNull(synalog_b))) + j - ",
+            "toInt64(lengthUTF8(replaceAll(substringUTF8(synalog_s, 1, j), '1', ''))), 1), range(1, ",
+            "toInt64(lengthUTF8(assumeNotNull(synalog_b))) + 1))), 2) AS Float64) / ",
+            "(toInt64(lengthUTF8(synalog_s)) - toInt64(lengthUTF8(assumeNotNull(synalog_b))))) / 3]), 1)), ",
+            "[arrayFold((synalog_s, i) -> arrayElement(arrayMap(j -> if(j = 0, synalog_s, ",
+            "concat(substringUTF8(synalog_s, 1, j - 1), '1', substringUTF8(synalog_s, j + 1), ",
+            "substringUTF8(assumeNotNull(synalog_a), i, 1))), [arrayFirst(j -> abs(i - j) <= ",
+            "greatest(intDiv(greatest(toInt64(lengthUTF8(assumeNotNull(synalog_a))), ",
+            "toInt64(lengthUTF8(assumeNotNull(synalog_b)))), 2) - 1, 0) AND substringUTF8(synalog_s, j, 1) = '0' ",
+            "AND substringUTF8(assumeNotNull(synalog_b), j, 1) = substringUTF8(assumeNotNull(synalog_a), i, 1), ",
+            "range(1, toInt64(lengthUTF8(assumeNotNull(synalog_b))) + 1))]), 1), range(1, ",
+            "toInt64(lengthUTF8(assumeNotNull(synalog_a))) + 1), repeat('0', ",
+            "toUInt64(toInt64(lengthUTF8(assumeNotNull(synalog_b))))))]), 1)))), [{1}]), 1), [{0}]), 1)",
+        ));
         // A date `{1}` days after `{0}`, as `YYYY-MM-DD`; the days from `{1}` to `{0}`.
         m.insert("DateAddDay", "toString(addDays(toDate({0}), {1}))");
         // A sample's variance of one value is NaN here, null elsewhere.
@@ -2131,6 +2412,51 @@ impl Dialect for MySqlDialect {
         m.insert("Strpos", "LOCATE({1}, {0})");
         m.insert("Log", "LN(%s)");
         m.insert("DateDiffDay", "DATEDIFF({0}, {1})");
+        // Levenshtein and JaroWinkler over characters (docs/language/functions.md),
+        // which MySQL lacks: a recursion over the cells of the two texts' grid
+        // (as deep as the texts: the preamble lifts cte_max_recursion_depth), the
+        // characters compared as themselves, whatever the column's collation.
+        m.insert("Levenshtein", concat!(
+            "(SELECT CASE WHEN synalog_a IS NULL OR synalog_b IS NULL THEN NULL WHEN synalog_n = 0 THEN synalog_m ",
+            "WHEN synalog_m = 0 THEN synalog_n ELSE (WITH RECURSIVE synalog_l(i, j, r, d) AS (SELECT 1, 1, ",
+            "CAST(CONCAT('[', REPEAT('0,', synalog_m), '0]') AS JSON), 0 UNION ALL SELECT CASE WHEN j = synalog_m ",
+            "THEN i + 1 ELSE i END, j % synalog_m + 1, JSON_SET(r, CONCAT('$[', j, ']'), LEAST(CASE WHEN i = 1 ",
+            "THEN j ELSE JSON_EXTRACT(r, CONCAT('$[', j, ']')) END + 1, CASE WHEN j = 1 THEN i ELSE ",
+            "JSON_EXTRACT(r, CONCAT('$[', j - 1, ']')) END + 1, CASE WHEN j = 1 THEN i - 1 ELSE d END + CASE WHEN ",
+            "SUBSTR(synalog_a, i, 1) = SUBSTR(synalog_b, j, 1) THEN 0 ELSE 1 END)), CASE WHEN i = 1 THEN j ELSE ",
+            "JSON_EXTRACT(r, CONCAT('$[', j, ']')) END FROM synalog_l WHERE i <= synalog_n) SELECT ",
+            "CAST(JSON_EXTRACT(r, CONCAT('$[', synalog_m, ']')) AS SIGNED) FROM synalog_l WHERE i > synalog_n) ",
+            "END FROM (SELECT synalog_a, synalog_b, CHAR_LENGTH(synalog_a) AS synalog_n, CHAR_LENGTH(synalog_b) ",
+            "AS synalog_m FROM (SELECT CONVERT({0} USING utf8mb4) COLLATE utf8mb4_0900_bin AS synalog_a, ",
+            "CONVERT({1} USING utf8mb4) COLLATE utf8mb4_0900_bin AS synalog_b) AS synalog_s) AS synalog_t)",
+        ));
+        m.insert("JaroWinkler", concat!(
+            "(SELECT CASE WHEN synalog_a IS NULL OR synalog_b IS NULL THEN NULL WHEN synalog_n = 0 AND synalog_m ",
+            "= 0 THEN CAST(1 AS DOUBLE) WHEN synalog_n = 0 OR synalog_m = 0 THEN CAST(0 AS DOUBLE) ELSE (WITH ",
+            "RECURSIVE synalog_w(i, j, s, h, x) AS (SELECT 1, 1, CONCAT(REPEAT('0', synalog_m), SUBSTR(synalog_a, ",
+            "1, 0)), 0, 0 UNION ALL SELECT CASE WHEN j = synalog_m THEN i + 1 ELSE i END, j % synalog_m + 1, CASE ",
+            "WHEN i <= synalog_n AND h = 0 AND ABS(i - j) <= synalog_r AND SUBSTR(s, j, 1) = '0' AND ",
+            "SUBSTR(synalog_a, i, 1) = SUBSTR(synalog_b, j, 1) THEN CONCAT(SUBSTR(s, 1, j - 1), '1', SUBSTR(s, j ",
+            "+ 1), SUBSTR(synalog_a, i, 1)) ELSE s END, CASE WHEN j = synalog_m THEN 0 WHEN i <= synalog_n AND h ",
+            "= 0 AND ABS(i - j) <= synalog_r AND SUBSTR(s, j, 1) = '0' AND SUBSTR(synalog_a, i, 1) = ",
+            "SUBSTR(synalog_b, j, 1) THEN 1 ELSE h END, x + CASE WHEN i > synalog_n AND SUBSTR(s, j, 1) = '1' AND ",
+            "SUBSTR(synalog_b, j, 1) <> SUBSTR(s, synalog_m + j - CHAR_LENGTH(REPLACE(SUBSTR(s, 1, j), '1', '')), ",
+            "1) THEN 1 ELSE 0 END FROM synalog_w WHERE i <= synalog_n + 1) SELECT CASE WHEN synalog_c = 0 THEN ",
+            "CAST(0 AS DOUBLE) WHEN synalog_j > 0.7 THEN synalog_j + synalog_p * (1 - synalog_j) / 10 ELSE ",
+            "synalog_j END FROM (SELECT synalog_c, (CAST(synalog_c AS DOUBLE) / synalog_n + CAST(synalog_c AS ",
+            "DOUBLE) / synalog_m + CAST(synalog_c - x DIV 2 AS DOUBLE) / synalog_c) / 3 AS synalog_j FROM (SELECT ",
+            "CHAR_LENGTH(s) - synalog_m AS synalog_c, x FROM synalog_w WHERE i > synalog_n + 1) AS synalog_e) AS ",
+            "synalog_f) END FROM (SELECT synalog_a, synalog_b, synalog_n, synalog_m, GREATEST(GREATEST(synalog_n, ",
+            "synalog_m) DIV 2 - 1, 0) AS synalog_r, CASE WHEN LEAST(synalog_n, synalog_m) >= 1 AND ",
+            "SUBSTR(synalog_a, 1, 1) = SUBSTR(synalog_b, 1, 1) THEN 1 ELSE 0 END + CASE WHEN LEAST(synalog_n, ",
+            "synalog_m) >= 2 AND SUBSTR(synalog_a, 1, 2) = SUBSTR(synalog_b, 1, 2) THEN 1 ELSE 0 END + CASE WHEN ",
+            "LEAST(synalog_n, synalog_m) >= 3 AND SUBSTR(synalog_a, 1, 3) = SUBSTR(synalog_b, 1, 3) THEN 1 ELSE 0 ",
+            "END + CASE WHEN LEAST(synalog_n, synalog_m) >= 4 AND SUBSTR(synalog_a, 1, 4) = SUBSTR(synalog_b, 1, ",
+            "4) THEN 1 ELSE 0 END AS synalog_p FROM (SELECT synalog_a, synalog_b, CHAR_LENGTH(synalog_a) AS ",
+            "synalog_n, CHAR_LENGTH(synalog_b) AS synalog_m FROM (SELECT CONVERT({0} USING utf8mb4) COLLATE ",
+            "utf8mb4_0900_bin AS synalog_a, CONVERT({1} USING utf8mb4) COLLATE utf8mb4_0900_bin AS synalog_b) AS ",
+            "synalog_s) AS synalog_t) AS synalog_u)",
+        ));
         m.insert("AnyValue", "ANY_VALUE(%s)");
         m.insert("RegexpExtract", "REGEXP_SUBSTR({0}, {1})");
         m.insert("StringAgg", "GROUP_CONCAT(CAST({0} AS CHAR) SEPARATOR ',')");

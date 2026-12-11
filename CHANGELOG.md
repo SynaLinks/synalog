@@ -11,6 +11,10 @@ carries it.
 
 ## Unreleased
 
+### Added
+
+- `Levenshtein(a, b)`, the edit distance, and `JaroWinkler(a, b)`, the Jaro-Winkler similarity, between two texts, over characters, the same on every engine (docs/language/functions.md). DuckDB's `levenshtein` and `jaro_winkler_similarity` and ClickHouse's `jaroWinklerSimilarity` count bytes, ClickHouse's also halves the transpositions without rounding down: where an engine has no function that agrees, the compiler writes it out. On MySQL, a program calling either sets `cte_max_recursion_depth` to its maximum in its preamble, so that a recursion runs as many steps as its texts need.
+
 ## 3.0.0 - 2026-12-10
 
 ### Breaking

@@ -1769,3 +1769,16 @@ fn test_a_value_read_from_an_unbound_variable_fails_naming_it() {
     assert!(err.contains("Unbound variable 'am_': its value is read"), "{err}");
     assert!(!err.contains("x_"), "{err}");
 }
+
+#[test]
+fn mysql_lets_a_recursion_run_per_character_only_where_a_string_distance_is_called() {
+    let sql = |body: &str| {
+        let source = format!("@Engine(\"mysql\");\nP(a: \"x\", b: \"y\");\nQ(d:) :- P(a:, b:), d == {body};");
+        let parsed = crate::parser::parse_file(&source, None, &[]).unwrap();
+        let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new()).unwrap();
+        program.formatted_predicate_sql("Q").unwrap()
+    };
+    assert!(sql("Levenshtein(a, b)").contains("cte_max_recursion_depth"));
+    assert!(sql("JaroWinkler(a, b)").contains("cte_max_recursion_depth"));
+    assert!(!sql("Length(a)").contains("cte_max_recursion_depth"));
+}
