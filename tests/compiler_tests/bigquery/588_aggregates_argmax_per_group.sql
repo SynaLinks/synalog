@@ -20,7 +20,7 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   V.g AS g,
-  ARRAY_AGG(V.n order by  [V.s][offset(0)] desc, [V.n][offset(0)] desc limit 1)[OFFSET(0)] AS w
+  ARRAY_AGG(V.n order by  [V.s][offset(0)] desc, TO_JSON_STRING(V.n) desc limit 1)[OFFSET(0)] AS w
 FROM
   t_1_V AS V
 GROUP BY g ORDER BY g;

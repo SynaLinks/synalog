@@ -644,19 +644,19 @@ impl Dialect for BigQueryDialect {
 
 # All ORDER BY arguments are wrapped, to avoid confusion with
 # column index.
-ArgMin(a) = SqlExpr("ARRAY_AGG({arg} order by [{value}][offset(0)], [{arg}][offset(0)] limit 1)[OFFSET(0)]",
+ArgMin(a) = SqlExpr("ARRAY_AGG({arg} order by [{value}][offset(0)], TO_JSON_STRING({arg}) limit 1)[OFFSET(0)]",
                     {arg: a.arg, value: a.value});
 
 ArgMax(a) = SqlExpr(
-  "ARRAY_AGG({arg} order by  [{value}][offset(0)] desc, [{arg}][offset(0)] desc limit 1)[OFFSET(0)]",
+  "ARRAY_AGG({arg} order by  [{value}][offset(0)] desc, TO_JSON_STRING({arg}) desc limit 1)[OFFSET(0)]",
   {arg: a.arg, value: a.value});
 
 ArgMaxK(a, l) = SqlExpr(
-  "ARRAY_AGG({arg} order by  [{value}][offset(0)] desc, [{arg}][offset(0)] desc limit {lim})",
+  "ARRAY_AGG({arg} order by  [{value}][offset(0)] desc, TO_JSON_STRING({arg}) desc limit {lim})",
   {arg: a.arg, value: a.value, lim: l});
 
 ArgMinK(a, l) = SqlExpr(
-  "ARRAY_AGG({arg} order by  [{value}][offset(0)], [{arg}][offset(0)] limit {lim})",
+  "ARRAY_AGG({arg} order by  [{value}][offset(0)], TO_JSON_STRING({arg}) limit {lim})",
   {arg: a.arg, value: a.value, lim: l});
 
 Array(a) = SqlExpr(

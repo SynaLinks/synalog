@@ -16,7 +16,7 @@ WITH t_4_N AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_A AS (SELECT
-  ARRAY_AGG(STRUCT(t_2_N.n AS n, t_2_N.s AS s) order by  [t_2_N.n][offset(0)] desc, [STRUCT(t_2_N.n AS n, t_2_N.s AS s)][offset(0)] desc limit 1)[OFFSET(0)] AS best
+  ARRAY_AGG(STRUCT(t_2_N.n AS n, t_2_N.s AS s) order by  [t_2_N.n][offset(0)] desc, TO_JSON_STRING(STRUCT(t_2_N.n AS n, t_2_N.s AS s)) desc limit 1)[OFFSET(0)] AS best
 FROM
   t_4_N AS t_2_N)
 SELECT

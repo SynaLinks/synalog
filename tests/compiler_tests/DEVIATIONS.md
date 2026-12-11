@@ -921,5 +921,6 @@ returned depends on the order the engine reads the rows in, and changes from
 run to run. synalog orders by the score, then by the item (`ARRAY_AGG(x ORDER
 BY s DESC, x DESC)`, DuckDB's `argmax(x, (s, x))`), so `ArgMax=` gives the
 greatest of the tied items and `ArgMin=` the least, on every engine;
-`ArgMaxK`/`ArgMinK` order their ties the same way. Every golden of an
+`ArgMaxK`/`ArgMinK` order their ties the same way. BigQuery cannot order a record or a list (STRUCT, ARRAY): it orders tied
+items by `TO_JSON_STRING(x)`, which every type has. Every golden of an
 `ArgMax`, `ArgMin`, `ArgMaxK` or `ArgMinK` differs from upstream by this.

@@ -26,7 +26,7 @@ WITH t_1_P AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  ARRAY_AGG(P.r.name order by  [P.r.age][offset(0)] desc, [P.r.name][offset(0)] desc limit 1)[OFFSET(0)] AS n
+  ARRAY_AGG(P.r.name order by  [P.r.age][offset(0)] desc, TO_JSON_STRING(P.r.name) desc limit 1)[OFFSET(0)] AS n
 FROM
   t_1_P AS P
 WHERE

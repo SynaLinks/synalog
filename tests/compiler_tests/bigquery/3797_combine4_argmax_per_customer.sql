@@ -63,7 +63,7 @@ t_3_C AS (SELECT * FROM (
 SELECT
   t_0_C.c AS c,
   (SELECT
-  ARRAY_AGG(O.id order by  [O.amt][offset(0)] desc, [O.id][offset(0)] desc limit 1)[OFFSET(0)] AS synalog_value
+  ARRAY_AGG(O.id order by  [O.amt][offset(0)] desc, TO_JSON_STRING(O.id) desc limit 1)[OFFSET(0)] AS synalog_value
 FROM
   t_2_O AS O
 WHERE

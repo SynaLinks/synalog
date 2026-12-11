@@ -91,6 +91,6 @@ FROM
   t_3_S AS S
 GROUP BY r)
 SELECT
-  ARRAY_AGG(t_0_T.r order by  [t_0_T.t][offset(0)] desc, [t_0_T.r][offset(0)] desc limit 1)[OFFSET(0)] AS r
+  ARRAY_AGG(t_0_T.r order by  [t_0_T.t][offset(0)] desc, TO_JSON_STRING(t_0_T.r) desc limit 1)[OFFSET(0)] AS r
 FROM
   t_2_T AS t_0_T;

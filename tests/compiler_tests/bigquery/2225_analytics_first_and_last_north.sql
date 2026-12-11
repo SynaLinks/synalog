@@ -85,8 +85,8 @@ WITH t_2_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  ARRAY_AGG(S.v order by [S.d][offset(0)], [S.v][offset(0)] limit 1)[OFFSET(0)] AS first,
-  ARRAY_AGG(S.v order by  [S.d][offset(0)] desc, [S.v][offset(0)] desc limit 1)[OFFSET(0)] AS last
+  ARRAY_AGG(S.v order by [S.d][offset(0)], TO_JSON_STRING(S.v) limit 1)[OFFSET(0)] AS first,
+  ARRAY_AGG(S.v order by  [S.d][offset(0)] desc, TO_JSON_STRING(S.v) desc limit 1)[OFFSET(0)] AS last
 FROM
   t_2_S AS S
 WHERE

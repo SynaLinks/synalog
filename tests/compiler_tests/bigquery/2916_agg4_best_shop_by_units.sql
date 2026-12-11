@@ -88,6 +88,6 @@ FROM
   t_3_S AS S
 GROUP BY shop)
 SELECT
-  ARRAY_AGG(t_0_U.shop order by  [t_0_U.u][offset(0)] desc, [t_0_U.shop][offset(0)] desc limit 1)[OFFSET(0)] AS best
+  ARRAY_AGG(t_0_U.shop order by  [t_0_U.u][offset(0)] desc, TO_JSON_STRING(t_0_U.shop) desc limit 1)[OFFSET(0)] AS best
 FROM
   t_2_U AS t_0_U;
