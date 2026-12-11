@@ -715,6 +715,20 @@ impl<'a> ExprTranslator<'a> {
                             }
                         }
 
+                        // BigQuery orders no record or list: ties of such items
+                        // are ordered by their JSON text. An item of unknown
+                        // type is ordered as itself (the dialect's template).
+                        if pred_name == "SynalogOrderKey" {
+                            let fvs = co["record"].as_object()["field_value"].as_array();
+                            let arg = fvs.first()
+                                .and_then(|fv| fv.as_object()["value"].as_object().get("expression"));
+                            if let Some(arg) = arg.filter(|a| matches!(self.value_type(a), Type::Record { .. } | Type::List(_))) {
+                                tasks.push(Task::Combine(CK::Template("TO_JSON_STRING({0})".to_string()), 1));
+                                tasks.push(Task::Eval(arg));
+                                continue;
+                            }
+                        }
+
                         // Concatenating an empty list written out changes
                         // nothing, and Trino and Presto cannot type `ARRAY[]`.
                         if pred_name == "ArrayConcat" {

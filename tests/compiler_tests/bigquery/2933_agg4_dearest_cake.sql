@@ -82,7 +82,7 @@ WITH t_1_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  ARRAY_AGG(S.id order by  [S.price][offset(0)] desc, TO_JSON_STRING(S.id) desc limit 1)[OFFSET(0)] AS id
+  ARRAY_AGG(S.id order by  [S.price][offset(0)] desc, [S.id][offset(0)] desc limit 1)[OFFSET(0)] AS id
 FROM
   t_1_S AS S
 WHERE

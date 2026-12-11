@@ -56,7 +56,7 @@ WITH t_2_Sales AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_BestQuarter AS (SELECT
   Sales.col0 AS col0,
-  ARRAY_AGG(Sales.col1 order by  [Sales.col2][offset(0)] desc, TO_JSON_STRING(Sales.col1) desc limit 1)[OFFSET(0)] AS best_quarter
+  ARRAY_AGG(Sales.col1 order by  [Sales.col2][offset(0)] desc, [Sales.col1][offset(0)] desc limit 1)[OFFSET(0)] AS best_quarter
 FROM
   t_2_Sales AS Sales
 GROUP BY col0)

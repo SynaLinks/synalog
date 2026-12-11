@@ -608,6 +608,10 @@ impl Dialect for BigQueryDialect {
 
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
+        // The key ArgMin/ArgMax order tied items by: the item itself,
+        // wrapped so that a number is not a column index; a record or a
+        // list, which BigQuery cannot order, by its JSON text (expr_translate).
+        m.insert("SynalogOrderKey", "[{0}][offset(0)]");
         // LIKE, whatever the case.
         m.insert("ILike", "(LOWER({0}) LIKE LOWER({1}))");
         // The median, exact, between the two middle values for an even count.
@@ -644,20 +648,20 @@ impl Dialect for BigQueryDialect {
 
 # All ORDER BY arguments are wrapped, to avoid confusion with
 # column index.
-ArgMin(a) = SqlExpr("ARRAY_AGG({arg} order by [{value}][offset(0)], TO_JSON_STRING({arg}) limit 1)[OFFSET(0)]",
-                    {arg: a.arg, value: a.value});
+ArgMin(a) = SqlExpr("ARRAY_AGG({arg} order by [{value}][offset(0)], {key} limit 1)[OFFSET(0)]",
+                    {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg)});
 
 ArgMax(a) = SqlExpr(
-  "ARRAY_AGG({arg} order by  [{value}][offset(0)] desc, TO_JSON_STRING({arg}) desc limit 1)[OFFSET(0)]",
-  {arg: a.arg, value: a.value});
+  "ARRAY_AGG({arg} order by  [{value}][offset(0)] desc, {key} desc limit 1)[OFFSET(0)]",
+  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg)});
 
 ArgMaxK(a, l) = SqlExpr(
-  "ARRAY_AGG({arg} order by  [{value}][offset(0)] desc, TO_JSON_STRING({arg}) desc limit {lim})",
-  {arg: a.arg, value: a.value, lim: l});
+  "ARRAY_AGG({arg} order by  [{value}][offset(0)] desc, {key} desc limit {lim})",
+  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), lim: l});
 
 ArgMinK(a, l) = SqlExpr(
-  "ARRAY_AGG({arg} order by  [{value}][offset(0)], TO_JSON_STRING({arg}) limit {lim})",
-  {arg: a.arg, value: a.value, lim: l});
+  "ARRAY_AGG({arg} order by  [{value}][offset(0)], {key} limit {lim})",
+  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), lim: l});
 
 Array(a) = SqlExpr(
   "ARRAY_AGG({value} order by [{arg}][offset(0)])",

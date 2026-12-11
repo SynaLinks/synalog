@@ -23,7 +23,7 @@ Non-aggregated head columns (`category` above) become the grouping key, like `GR
 | `col? ArgMax= item -> score` | The `item` with the highest `score` |
 | `col? ArgMin= item -> score` | The `item` with the lowest `score` |
 
-Of items tied on the score, `ArgMax=` gives the greatest item and `ArgMin=` the least: the item of the greatest, or least, `(score, item)` pair. On BigQuery, which cannot order a record or a list, tied items are ordered by their JSON text (`TO_JSON_STRING`) instead: the same item as elsewhere for text, but numbers compare as text there (`"9"` after `"10"`).
+Of items tied on the score, `ArgMax=` gives the greatest item and `ArgMin=` the least: the item of the greatest, or least, `(score, item)` pair. On BigQuery, which cannot order a record or a list, tied items that are records or lists are ordered by their JSON text (`TO_JSON_STRING`) instead, which can pick another of them than the other engines.
 
 ```synalog
 # Sum

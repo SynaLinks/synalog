@@ -87,6 +87,6 @@ FROM
   t_2_Sale AS Sale
 GROUP BY region)
 SELECT
-  ARRAY_AGG(R.region order by  [R.revenue][offset(0)] desc, TO_JSON_STRING(R.region) desc limit 1)[OFFSET(0)] AS region
+  ARRAY_AGG(R.region order by  [R.revenue][offset(0)] desc, [R.region][offset(0)] desc limit 1)[OFFSET(0)] AS region
 FROM
   t_1_R AS R;

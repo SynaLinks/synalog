@@ -83,7 +83,7 @@ WITH t_2_S AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_T AS (SELECT
   S.shop AS shop,
-  ARRAY_AGG(S.id order by  [S.price][offset(0)], TO_JSON_STRING(S.id) limit 1) AS l
+  ARRAY_AGG(S.id order by  [S.price][offset(0)], [S.id][offset(0)] limit 1) AS l
 FROM
   t_2_S AS S
 GROUP BY shop)

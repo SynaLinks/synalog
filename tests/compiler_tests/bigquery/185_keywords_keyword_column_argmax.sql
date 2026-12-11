@@ -11,6 +11,6 @@ WITH t_2_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  ARRAY_AGG(t_0_S.`order` order by  [t_0_S.s][offset(0)] desc, TO_JSON_STRING(t_0_S.`order`) desc limit 1)[OFFSET(0)] AS `order`
+  ARRAY_AGG(t_0_S.`order` order by  [t_0_S.s][offset(0)] desc, [t_0_S.`order`][offset(0)] desc limit 1)[OFFSET(0)] AS `order`
 FROM
   t_2_S AS t_0_S;
