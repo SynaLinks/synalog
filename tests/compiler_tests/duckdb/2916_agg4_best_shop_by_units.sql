@@ -94,6 +94,6 @@ FROM
   t_3_S AS S
 GROUP BY S.shop)
 SELECT
-  argmax(t_0_U.shop, t_0_U.u) AS best
+  argmax(t_0_U.shop, (t_0_U.u, t_0_U.shop)) FILTER (WHERE t_0_U.u IS NOT NULL) AS best
 FROM
   t_2_U AS t_0_U;

@@ -81,7 +81,7 @@ WITH t_1_Sale AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  (ARRAY_AGG(Sale.region order by Sale.qty))[1] AS region
+  (ARRAY_AGG(Sale.region order by Sale.qty, Sale.region))[1] AS region
 FROM
   t_1_Sale AS Sale
 WHERE

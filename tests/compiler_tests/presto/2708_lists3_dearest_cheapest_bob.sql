@@ -82,8 +82,8 @@ WITH t_2_I AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  (ARRAY_AGG(I.item order by I.price desc))[1] AS dear,
-  (ARRAY_AGG(I.item order by I.price))[1] AS cheap
+  (ARRAY_AGG(I.item order by I.price desc, I.item desc))[1] AS dear,
+  (ARRAY_AGG(I.item order by I.price, I.item))[1] AS cheap
 FROM
   t_2_I AS I
 WHERE

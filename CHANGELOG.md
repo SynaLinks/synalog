@@ -13,6 +13,7 @@ carries it.
 
 ### Fixed
 
+- `ArgMax=`, `ArgMin=`, `ArgMaxK` and `ArgMinK` break a tie of scores by the item, on every engine: `ArgMax=` gives the greatest of the tied items, `ArgMin=` the least. Which one came back changed from run to run.
 - A minus before a call negates it: `y == -Log(x)` was read as a call of a table named `-Log`.
 
 ## 3.0.0 - 2026-12-10

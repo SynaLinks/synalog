@@ -88,7 +88,7 @@ WITH t_2_B AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_L AS (SELECT
-  argmax({title: B.title, pages: B.pages}, B.pages) AS best
+  argmax({title: B.title, pages: B.pages}, (B.pages, {title: B.title, pages: B.pages})) FILTER (WHERE B.pages IS NOT NULL) AS best
 FROM
   t_2_B AS B
 WHERE

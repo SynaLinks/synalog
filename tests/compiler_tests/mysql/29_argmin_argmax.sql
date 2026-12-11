@@ -66,7 +66,7 @@ WITH t_2_Sales AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_BestQuarter AS (SELECT
   Sales.col0 AS col0,
-  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(Sales.col1), '$[0]') ORDER BY Sales.col2 DESC SEPARATOR ','), ']') AS JSON), '$[0]') AS best_quarter
+  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(Sales.col1), '$[0]') ORDER BY Sales.col2 DESC, Sales.col1 DESC SEPARATOR ','), ']') AS JSON), '$[0]') AS best_quarter
 FROM
   t_2_Sales AS Sales
 GROUP BY 1)

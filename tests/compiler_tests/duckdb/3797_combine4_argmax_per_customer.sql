@@ -69,7 +69,7 @@ t_3_C AS (SELECT * FROM (
 SELECT
   t_0_C.c AS c,
   (SELECT
-  argmax((CASE WHEN x_10.unnested_pod = 0 THEN {arg: O.id, value: O.amt} ELSE NULL END).arg, (CASE WHEN x_10.unnested_pod = 0 THEN {arg: O.id, value: O.amt} ELSE NULL END).value) AS synalog_value
+  argmax((CASE WHEN x_10.unnested_pod = 0 THEN {arg: O.id, value: O.amt} ELSE NULL END).arg, ((CASE WHEN x_10.unnested_pod = 0 THEN {arg: O.id, value: O.amt} ELSE NULL END).value, (CASE WHEN x_10.unnested_pod = 0 THEN {arg: O.id, value: O.amt} ELSE NULL END).arg)) FILTER (WHERE (CASE WHEN x_10.unnested_pod = 0 THEN {arg: O.id, value: O.amt} ELSE NULL END).value IS NOT NULL) AS synalog_value
 FROM
   t_2_O AS O, (select unnest([0]) as unnested_pod) as x_10
 WHERE

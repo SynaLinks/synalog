@@ -34,7 +34,7 @@ WITH t_2_L AS (SELECT * FROM (
 SELECT
   t_0_L.k AS k,
   (SELECT
-  argmin(x_17.unnested_pod.arg, x_17.unnested_pod.value) AS synalog_value
+  argmin(x_17.unnested_pod.arg, (x_17.unnested_pod.value, x_17.unnested_pod.arg)) FILTER (WHERE x_17.unnested_pod.value IS NOT NULL) AS synalog_value
 FROM
   (select unnest(t_0_L.l) as unnested_pod) as x_7, (select unnest([0]) as unnested_pod) as x_8, (select unnest([(CASE WHEN x_8.unnested_pod = 0 THEN {arg: x_7.unnested_pod, value: ABS(((((x_7.unnested_pod) * (x_7.unnested_pod))) - (20)))} ELSE NULL END)]) as unnested_pod) as x_17) AS v
 FROM

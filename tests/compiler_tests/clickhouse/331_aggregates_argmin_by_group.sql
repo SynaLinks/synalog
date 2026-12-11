@@ -37,7 +37,7 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   V.g AS g,
-  argMin(V.n, V.s) AS w
+  argMinIf(V.n, (V.s, V.n), V.s IS NOT NULL) AS w
 FROM
   t_1_V AS V
 GROUP BY 1 ORDER BY g;

@@ -644,19 +644,19 @@ impl Dialect for BigQueryDialect {
 
 # All ORDER BY arguments are wrapped, to avoid confusion with
 # column index.
-ArgMin(a) = SqlExpr("ARRAY_AGG({arg} order by [{value}][offset(0)] limit 1)[OFFSET(0)]",
+ArgMin(a) = SqlExpr("ARRAY_AGG({arg} order by [{value}][offset(0)], [{arg}][offset(0)] limit 1)[OFFSET(0)]",
                     {arg: a.arg, value: a.value});
 
 ArgMax(a) = SqlExpr(
-  "ARRAY_AGG({arg} order by  [{value}][offset(0)] desc limit 1)[OFFSET(0)]",
+  "ARRAY_AGG({arg} order by  [{value}][offset(0)] desc, [{arg}][offset(0)] desc limit 1)[OFFSET(0)]",
   {arg: a.arg, value: a.value});
 
 ArgMaxK(a, l) = SqlExpr(
-  "ARRAY_AGG({arg} order by  [{value}][offset(0)] desc limit {lim})",
+  "ARRAY_AGG({arg} order by  [{value}][offset(0)] desc, [{arg}][offset(0)] desc limit {lim})",
   {arg: a.arg, value: a.value, lim: l});
 
 ArgMinK(a, l) = SqlExpr(
-  "ARRAY_AGG({arg} order by  [{value}][offset(0)] limit {lim})",
+  "ARRAY_AGG({arg} order by  [{value}][offset(0)], [{arg}][offset(0)] limit {lim})",
   {arg: a.arg, value: a.value, lim: l});
 
 Array(a) = SqlExpr(
@@ -1021,19 +1021,19 @@ impl Dialect for PostgreSqlDialect {
 ->(left:, right:) = {arg: left, value: right};
 `=`(left:, right:) = right :- left == right;
 
-ArgMin(a) = SqlExpr("(ARRAY_AGG({arg} order by {value} nulls last))[1]",
+ArgMin(a) = SqlExpr("(ARRAY_AGG({arg} order by {value} nulls last, {arg} nulls last))[1]",
                     {arg: a.arg, value: a.value});
 
 ArgMax(a) = SqlExpr(
-  "(ARRAY_AGG({arg} order by {value} desc nulls last))[1]",
+  "(ARRAY_AGG({arg} order by {value} desc nulls last, {arg} desc nulls last))[1]",
   {arg: a.arg, value: a.value});
 
 ArgMaxK(a, l) = SqlExpr(
-  "(ARRAY_AGG({arg} order by {value} desc nulls last))[1:{lim}]",
+  "(ARRAY_AGG({arg} order by {value} desc nulls last, {arg} desc nulls last))[1:{lim}]",
   {arg: a.arg, value: a.value, lim: l});
 
 ArgMinK(a, l) = SqlExpr(
-  "(ARRAY_AGG({arg} order by {value}))[1:{lim}]",
+  "(ARRAY_AGG({arg} order by {value}, {arg}))[1:{lim}]",
   {arg: a.arg, value: a.value, lim: l});
 
 Array(a) = SqlExpr(
@@ -1211,19 +1211,19 @@ impl Dialect for TrinoDialect {
 ->(left:, right:) = {arg: left, value: right};
 `=`(left:, right:) = right :- left == right;
 
-ArgMin(a) = SqlExpr("(ARRAY_AGG({arg} order by {value}))[1]",
+ArgMin(a) = SqlExpr("(ARRAY_AGG({arg} order by {value}, {arg}))[1]",
                     {arg: a.arg, value: a.value});
 
 ArgMax(a) = SqlExpr(
-  "(ARRAY_AGG({arg} order by {value} desc))[1]",
+  "(ARRAY_AGG({arg} order by {value} desc, {arg} desc))[1]",
   {arg: a.arg, value: a.value});
 
 ArgMaxK(a, l) = SqlExpr(
-  "SLICE(ARRAY_AGG({arg} order by {value} desc), 1, {lim})",
+  "SLICE(ARRAY_AGG({arg} order by {value} desc, {arg} desc), 1, {lim})",
   {arg: a.arg, value: a.value, lim: l});
 
 ArgMinK(a, l) = SqlExpr(
-  "SLICE(ARRAY_AGG({arg} order by {value}), 1, {lim})",
+  "SLICE(ARRAY_AGG({arg} order by {value}, {arg}), 1, {lim})",
   {arg: a.arg, value: a.value, lim: l});
 
 Array(a) = SqlExpr(
@@ -1353,19 +1353,19 @@ impl Dialect for PrestoDialect {
 ->(left:, right:) = {arg: left, value: right};
 `=`(left:, right:) = right :- left == right;
 
-ArgMin(a) = SqlExpr("(ARRAY_AGG({arg} order by {value}))[1]",
+ArgMin(a) = SqlExpr("(ARRAY_AGG({arg} order by {value}, {arg}))[1]",
                     {arg: a.arg, value: a.value});
 
 ArgMax(a) = SqlExpr(
-  "(ARRAY_AGG({arg} order by {value} desc))[1]",
+  "(ARRAY_AGG({arg} order by {value} desc, {arg} desc))[1]",
   {arg: a.arg, value: a.value});
 
 ArgMaxK(a, l) = SqlExpr(
-  "SLICE(ARRAY_AGG({arg} order by {value} desc), 1, {lim})",
+  "SLICE(ARRAY_AGG({arg} order by {value} desc, {arg} desc), 1, {lim})",
   {arg: a.arg, value: a.value, lim: l});
 
 ArgMinK(a, l) = SqlExpr(
-  "SLICE(ARRAY_AGG({arg} order by {value}), 1, {lim})",
+  "SLICE(ARRAY_AGG({arg} order by {value}, {arg}), 1, {lim})",
   {arg: a.arg, value: a.value, lim: l});
 
 Array(a) = SqlExpr(
@@ -1678,17 +1678,17 @@ Arrow(left, right) = arrow :-
   right == arrow.value;
 
 ArgMin(arr) = SqlExpr(
-    "argmin({a}, {v})", {a: arr.arg, v: arr.value});
+    "argmin({a}, ({v}, {a})) FILTER (WHERE {v} IS NOT NULL)", {a: arr.arg, v: arr.value});
 
 ArgMax(arr) = SqlExpr(
-    "argmax({a}, {v})", {a: arr.arg, v: arr.value});
+    "argmax({a}, ({v}, {a})) FILTER (WHERE {v} IS NOT NULL)", {a: arr.arg, v: arr.value});
 
 ArgMaxK(a, l) = SqlExpr(
-  "(array_agg({arg_1} order by {value_1} desc))[1:{lim}]",
+  "(array_agg({arg_1} order by {value_1} desc, {arg_1} desc))[1:{lim}]",
   {arg_1: a.arg, value_1: a.value, lim: l});
 
 ArgMinK(a, l) = SqlExpr(
-  "(array_agg({arg_1} order by {value_1}))[1:{lim}]",
+  "(array_agg({arg_1} order by {value_1}, {arg_1}))[1:{lim}]",
   {arg_1: a.arg, value_1: a.value, lim: l});
 
 Array(a) = SqlExpr(
@@ -1926,16 +1926,16 @@ impl Dialect for ClickHouseDialect {
 ->(left:, right:) = {arg: left, value: right};
 `=`(left:, right:) = right :- left == right;
 
-ArgMin(a) = SqlExpr("argMin({arg}, {value})", {arg: a.arg, value: a.value});
+ArgMin(a) = SqlExpr("argMinIf({arg}, ({value}, {arg}), {value} IS NOT NULL)", {arg: a.arg, value: a.value});
 
-ArgMax(a) = SqlExpr("argMax({arg}, {value})", {arg: a.arg, value: a.value});
+ArgMax(a) = SqlExpr("argMaxIf({arg}, ({value}, {arg}), {value} IS NOT NULL)", {arg: a.arg, value: a.value});
 
 ArgMaxK(a, l) = SqlExpr(
-  "arraySlice(arrayMap(t -> t.2, arrayReverseSort(t -> t.1, groupArray(tuple({value}, {arg})))), 1, {lim})",
+  "arraySlice(arrayMap(t -> t.2, arrayReverseSort(groupArray(tuple({value}, {arg})))), 1, {lim})",
   {arg: a.arg, value: a.value, lim: l});
 
 ArgMinK(a, l) = SqlExpr(
-  "arraySlice(arrayMap(t -> t.2, arraySort(t -> t.1, groupArray(tuple({value}, {arg})))), 1, {lim})",
+  "arraySlice(arrayMap(t -> t.2, arraySort(groupArray(tuple({value}, {arg})))), 1, {lim})",
   {arg: a.arg, value: a.value, lim: l});
 
 Array(a) = SqlExpr(
@@ -2181,19 +2181,19 @@ impl Dialect for MySqlDialect {
 `=`(left:, right:) = right :- left == right;
 
 ArgMin(a) = SqlExpr(
-  "JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY({arg}), '$[0]') ORDER BY {value} IS NULL ASC, {value} ASC SEPARATOR ','), ']') AS JSON), '$[0]')",
+  "JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY({arg}), '$[0]') ORDER BY {value} IS NULL ASC, {value} ASC, {arg} IS NULL ASC, {arg} ASC SEPARATOR ','), ']') AS JSON), '$[0]')",
   {arg: a.arg, value: a.value});
 
 ArgMax(a) = SqlExpr(
-  "JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY({arg}), '$[0]') ORDER BY {value} DESC SEPARATOR ','), ']') AS JSON), '$[0]')",
+  "JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY({arg}), '$[0]') ORDER BY {value} DESC, {arg} DESC SEPARATOR ','), ']') AS JSON), '$[0]')",
   {arg: a.arg, value: a.value});
 
 ArgMaxK(a, l) = SqlExpr(
-  "JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY({arg}), '$[0]') ORDER BY {value} DESC SEPARATOR ','), ']') AS JSON), CONCAT('$[0 to ', {lim} - 1, ']'))",
+  "JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY({arg}), '$[0]') ORDER BY {value} DESC, {arg} DESC SEPARATOR ','), ']') AS JSON), CONCAT('$[0 to ', {lim} - 1, ']'))",
   {arg: a.arg, value: a.value, lim: l});
 
 ArgMinK(a, l) = SqlExpr(
-  "JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY({arg}), '$[0]') ORDER BY {value} IS NULL ASC, {value} ASC SEPARATOR ','), ']') AS JSON), CONCAT('$[0 to ', {lim} - 1, ']'))",
+  "JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY({arg}), '$[0]') ORDER BY {value} IS NULL ASC, {value} ASC, {arg} IS NULL ASC, {arg} ASC SEPARATOR ','), ']') AS JSON), CONCAT('$[0 to ', {lim} - 1, ']'))",
   {arg: a.arg, value: a.value, lim: l});
 
 Array(a) = SqlExpr(

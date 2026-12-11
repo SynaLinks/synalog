@@ -74,7 +74,7 @@ t_3_C AS (SELECT * FROM (
 SELECT
   t_0_C.c AS c,
   (SELECT
-  argMax(O.id, O.amt) AS synalog_value
+  argMaxIf(O.id, (O.amt, O.id), O.amt IS NOT NULL) AS synalog_value
 FROM
   t_2_O AS O
 WHERE

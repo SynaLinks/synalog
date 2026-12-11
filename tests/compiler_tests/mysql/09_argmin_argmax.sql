@@ -26,11 +26,11 @@ WITH t_2_Score AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_BestPlayer AS (SELECT
-  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(Score.player), '$[0]') ORDER BY Score.points DESC SEPARATOR ','), ']') AS JSON), '$[0]') AS synalog_value
+  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(Score.player), '$[0]') ORDER BY Score.points DESC, Score.player DESC SEPARATOR ','), ']') AS JSON), '$[0]') AS synalog_value
 FROM
   t_2_Score AS Score),
 t_3_WorstPlayer AS (SELECT
-  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(t_4_Score.player), '$[0]') ORDER BY t_4_Score.points IS NULL ASC, t_4_Score.points ASC SEPARATOR ','), ']') AS JSON), '$[0]') AS synalog_value
+  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(t_4_Score.player), '$[0]') ORDER BY t_4_Score.points IS NULL ASC, t_4_Score.points ASC, t_4_Score.player IS NULL ASC, t_4_Score.player ASC SEPARATOR ','), ']') AS JSON), '$[0]') AS synalog_value
 FROM
   t_2_Score AS t_4_Score)
 SELECT

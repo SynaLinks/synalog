@@ -93,7 +93,7 @@ WITH t_1_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argMax(S.id, S.price) AS id
+  argMaxIf(S.id, (S.price, S.id), S.price IS NOT NULL) AS id
 FROM
   t_1_S AS S
 WHERE

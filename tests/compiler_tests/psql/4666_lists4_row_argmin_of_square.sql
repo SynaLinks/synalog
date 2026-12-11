@@ -35,7 +35,7 @@ WITH t_2_L AS (SELECT * FROM (
 SELECT
   t_0_L.k AS k,
   (SELECT
-  (ARRAY_AGG((x_17).arg order by (x_17).value nulls last))[1] AS synalog_value
+  (ARRAY_AGG((x_17).arg order by (x_17).value nulls last, (x_17).arg nulls last))[1] AS synalog_value
 FROM
   UNNEST(t_0_L.l) as x_7, UNNEST(ARRAY[0]) as x_8, LATERAL (SELECT UNNEST(ARRAY[(CASE WHEN x_8 = 0 THEN ROW(x_7, ABS(((((x_7) * (x_7))) - (20))))::synalogrecord15014184063026700746 ELSE NULL END)]) AS x_17) AS pushkin_x_17) AS v
 FROM

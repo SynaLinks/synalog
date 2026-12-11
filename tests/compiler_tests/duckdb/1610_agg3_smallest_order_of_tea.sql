@@ -102,7 +102,7 @@ WITH t_1_Sale AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argmin(Sale.region, Sale.qty) AS region
+  argmin(Sale.region, (Sale.qty, Sale.region)) FILTER (WHERE Sale.qty IS NOT NULL) AS region
 FROM
   t_1_Sale AS Sale
 WHERE

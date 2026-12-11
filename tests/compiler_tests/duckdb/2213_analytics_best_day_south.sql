@@ -106,7 +106,7 @@ WITH t_1_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argmax(S.d, ((((S.v) * (100))) - (S.d))) AS d
+  argmax(S.d, (((((S.v) * (100))) - (S.d)), S.d)) FILTER (WHERE ((((S.v) * (100))) - (S.d)) IS NOT NULL) AS d
 FROM
   t_1_S AS S
 WHERE

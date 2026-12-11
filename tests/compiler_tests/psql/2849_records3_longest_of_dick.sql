@@ -71,7 +71,7 @@ WITH t_2_B AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_L AS (SELECT
-  (ARRAY_AGG(ROW(B.pages, B.title)::synalogrecord17820905766429059989 order by B.pages desc nulls last))[1] AS best
+  (ARRAY_AGG(ROW(B.pages, B.title)::synalog_home.synalogrecord17820905766429059989 order by B.pages desc nulls last, ROW(B.pages, B.title)::synalog_home.synalogrecord17820905766429059989 desc nulls last))[1] AS best
 FROM
   t_2_B AS B
 WHERE

@@ -913,3 +913,13 @@ equality is one it hashes: `COALESCE(a, 0) = COALESCE(b, 0) AND (a IS NULL) =
 `ARRAY[ROW(a)] = ARRAY[ROW(b)]` of a value of another or unknown type. Upstream
 writes `a IS b`, which only SQLite accepts. `x is null` stays SQL's null test,
 and `==` keeps SQL's `=`.
+
+## `ArgMax=` and `ArgMin=` break ties by the item
+
+Upstream orders the rows by the score alone: of items tied on it, the one
+returned depends on the order the engine reads the rows in, and changes from
+run to run. synalog orders by the score, then by the item (`ARRAY_AGG(x ORDER
+BY s DESC, x DESC)`, DuckDB's `argmax(x, (s, x))`), so `ArgMax=` gives the
+greatest of the tied items and `ArgMin=` the least, on every engine;
+`ArgMaxK`/`ArgMinK` order their ties the same way. Every golden of an
+`ArgMax`, `ArgMin`, `ArgMaxK` or `ArgMinK` differs from upstream by this.

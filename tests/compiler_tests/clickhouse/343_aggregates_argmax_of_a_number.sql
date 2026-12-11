@@ -27,6 +27,6 @@ WITH t_1_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argMax(V.id, V.s) AS w
+  argMaxIf(V.id, (V.s, V.id), V.s IS NOT NULL) AS w
 FROM
   t_1_V AS V;

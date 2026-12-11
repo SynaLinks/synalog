@@ -69,7 +69,7 @@ CREATE TABLE synalog_home.BestQuarter ENGINE = Memory AS WITH t_1_Sales AS (SELE
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Sales.col0 AS col0,
-  argMax(Sales.col1, Sales.col2) AS best_quarter
+  argMaxIf(Sales.col1, (Sales.col2, Sales.col1), Sales.col2 IS NOT NULL) AS best_quarter
 FROM
   t_1_Sales AS Sales
 GROUP BY 1;

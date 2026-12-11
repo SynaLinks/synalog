@@ -32,7 +32,7 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   V.g AS g,
-  (ARRAY_AGG(V.n order by V.s nulls last))[1] AS w
+  (ARRAY_AGG(V.n order by V.s nulls last, V.n nulls last))[1] AS w
 FROM
   t_1_V AS V
 GROUP BY V.g ORDER BY g;

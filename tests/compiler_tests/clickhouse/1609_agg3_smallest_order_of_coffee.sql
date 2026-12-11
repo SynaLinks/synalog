@@ -92,7 +92,7 @@ WITH t_1_Sale AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argMin(Sale.region, Sale.qty) AS region
+  argMinIf(Sale.region, (Sale.qty, Sale.region), Sale.qty IS NOT NULL) AS region
 FROM
   t_1_Sale AS Sale
 WHERE

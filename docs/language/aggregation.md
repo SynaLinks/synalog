@@ -23,6 +23,8 @@ Non-aggregated head columns (`category` above) become the grouping key, like `GR
 | `col? ArgMax= item -> score` | The `item` with the highest `score` |
 | `col? ArgMin= item -> score` | The `item` with the lowest `score` |
 
+Of items tied on the score, `ArgMax=` gives the greatest item and `ArgMin=` the least: the item of the greatest, or least, `(score, item)` pair, the same on every engine.
+
 ```synalog
 # Sum
 Revenue(total? += amount) distinct :- Orders(amount:);
@@ -50,7 +52,7 @@ TopSeller(name? ArgMax= name -> revenue) distinct :- Sales(name:, revenue:);
 
 ## More aggregating functions
 
-In addition to the operators above: `Median= x` (exact: the middle value, or the mean of the two middle ones; on SQLite from 3.44), `VarPop= x`, `VarSamp= x`, `StddevPop= x`, `StddevSamp= x` (of a population, and of a sample, null below two values), `Countif= condition` (the rows where it holds), `LogicalAnd= condition` and `LogicalOr= condition` (whether it holds on all, on some), `ExactCount= x` (the distinct values, counted), `AnyValue= x` (any value), `Array= key -> value` (the values in an array, ordered by their key), `StringAgg= x` (the values as text, joined with `,`, in no particular order; null when they are all null), `1= x` (any single value), and `ArgMaxK` and `ArgMinK` (the `k` items of highest or lowest score). These two take how many items to keep: name one with its count, then aggregate with the name:
+In addition to the operators above: `Median= x` (exact: the middle value, or the mean of the two middle ones; on SQLite from 3.44), `VarPop= x`, `VarSamp= x`, `StddevPop= x`, `StddevSamp= x` (of a population, and of a sample, null below two values), `Countif= condition` (the rows where it holds), `LogicalAnd= condition` and `LogicalOr= condition` (whether it holds on all, on some), `ExactCount= x` (the distinct values, counted), `AnyValue= x` (any value), `Array= key -> value` (the values in an array, ordered by their key), `StringAgg= x` (the values as text, joined with `,`, in no particular order; null when they are all null), `1= x` (any single value), and `ArgMaxK` and `ArgMinK` (the `k` items of highest or lowest score, ordered by score, then tied scores by item as `ArgMax=` and `ArgMin=` break ties: greatest first for `ArgMaxK`, least first for `ArgMinK`). These two take how many items to keep: name one with its count, then aggregate with the name:
 
 ```synalog
 Top3(x) = ArgMaxK(x, 3);

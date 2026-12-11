@@ -53,7 +53,7 @@ WITH t_1_P AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argmax(P.r.name, P.r.age) AS n
+  argmax(P.r.name, (P.r.age, P.r.name)) FILTER (WHERE P.r.age IS NOT NULL) AS n
 FROM
   t_1_P AS P
 WHERE

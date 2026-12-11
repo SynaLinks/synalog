@@ -82,7 +82,7 @@ WITH t_2_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_T AS (SELECT
-  ARRAY_AGG(S.id order by  [S.price][offset(0)] desc limit 2) AS l
+  ARRAY_AGG(S.id order by  [S.price][offset(0)] desc, [S.id][offset(0)] desc limit 2) AS l
 FROM
   t_2_S AS S
 WHERE

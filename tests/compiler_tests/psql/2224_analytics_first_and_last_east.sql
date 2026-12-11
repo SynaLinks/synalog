@@ -91,8 +91,8 @@ WITH t_2_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  (ARRAY_AGG(S.v order by S.d nulls last))[1] AS first,
-  (ARRAY_AGG(S.v order by S.d desc nulls last))[1] AS last
+  (ARRAY_AGG(S.v order by S.d nulls last, S.v nulls last))[1] AS first,
+  (ARRAY_AGG(S.v order by S.d desc nulls last, S.v desc nulls last))[1] AS last
 FROM
   t_2_S AS S
 WHERE

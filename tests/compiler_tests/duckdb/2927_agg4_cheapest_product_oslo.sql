@@ -88,7 +88,7 @@ WITH t_1_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argmin(S.product, S.price) AS p
+  argmin(S.product, (S.price, S.product)) FILTER (WHERE S.price IS NOT NULL) AS p
 FROM
   t_1_S AS S
 WHERE

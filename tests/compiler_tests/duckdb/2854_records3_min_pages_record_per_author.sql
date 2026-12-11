@@ -71,7 +71,7 @@ WITH t_3_B AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_1_M AS (SELECT
   B.author AS author,
-  argmin({title: B.title, v: B.pages}, B.pages) AS m
+  argmin({title: B.title, v: B.pages}, (B.pages, {title: B.title, v: B.pages})) FILTER (WHERE B.pages IS NOT NULL) AS m
 FROM
   t_3_B AS B
 GROUP BY B.author)

@@ -57,7 +57,7 @@ CREATE TABLE synalog_home.synalog_home.BestQuarter AS WITH t_1_Sales AS (SELECT 
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Sales.col0 AS col0,
-  (ARRAY_AGG(Sales.col1 order by Sales.col2 desc))[1] AS best_quarter
+  (ARRAY_AGG(Sales.col1 order by Sales.col2 desc, Sales.col1 desc))[1] AS best_quarter
 FROM
   t_1_Sales AS Sales
 GROUP BY 1;

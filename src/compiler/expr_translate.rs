@@ -938,9 +938,10 @@ impl<'a> ExprTranslator<'a> {
                             // CASE: PostgreSQL has no IF.
                             tasks.push(Task::Combine(CK::Template(
                                 "(CASE WHEN {0} THEN {1} ELSE {2} END)".to_string()), 3));
-                        // Handle Array/ArgMin/ArgMax with arrow argument for SQLite
-                        // Arrow expressions are converted to records {arg: ..., value: ...}
-                        } else if (pred_name == "Array" || pred_name == "ArgMin" || pred_name == "ArgMax")
+                        // Handle Array with an arrow argument (ArgMin and ArgMax
+                        // are the dialect library's): arrow expressions are
+                        // converted to records {arg: ..., value: ...}
+                        } else if pred_name == "Array"
                                   && num_args == 1
                                   && !indexed.is_empty() {
                             let first_arg = indexed[0].1;
@@ -1010,12 +1011,13 @@ impl<'a> ExprTranslator<'a> {
                             }
 
                             if let (Some(arg_e), Some(val_e)) = (&arg_expr, &value_expr) {
-                                // Handle arrow syntax (i -> expr) for Array/ArgMin/ArgMax
+                                // Handle arrow syntax (i -> expr) for Array
                                 let dialect_name = self.dialect.name();
                                 let arg_sql = self.convert_to_sql(arg_e)?;
                                 let value_sql = self.convert_to_sql(val_e)?;
 
-                                if dialect_name == "sqlite" {
+                                let result_sql = match dialect_name {
+                                    "sqlite" => {
                                     // For SQLite: Array({arg: a, value: v})
                                     // With MagicalEntangle:
                                     //   ArgMin(JSON_EXTRACT(MagicalEntangle(JSON_OBJECT('arg', a, 'value', v), cor), "$.value"),
@@ -1034,101 +1036,23 @@ impl<'a> ExprTranslator<'a> {
                                         // No correlation: just use value and arg directly
                                         (value_sql.clone(), arg_sql.clone())
                                     };
-
-                                    let result_sql = if pred_name == "Array" {
-                                        format!("ArgMin({}, {}, null)", final_value, final_arg)
-                                    } else if pred_name == "ArgMin" {
-                                        format!("JSON_EXTRACT(ArgMin({}, {}, 1), '$[0]')", final_value, final_arg)
-                                    } else { // ArgMax
-                                        format!("JSON_EXTRACT(ArgMax({}, {}, 1), '$[0]')", final_value, final_arg)
-                                    };
-                                    results.push(result_sql);
-                                    continue;
-                                } else if dialect_name == "bigquery" {
-                                    // For BigQuery:
-                                    // Array(i -> v) => ARRAY_AGG(v order by [i][offset(0)])
-                                    // ArgMin(i -> v) => ARRAY_AGG(v order by [i][offset(0)] limit 1)[OFFSET(0)]
-                                    // ArgMax(i -> v) => ARRAY_AGG(v order by [i][offset(0)] desc limit 1)[OFFSET(0)]
-                                    let result_sql = if pred_name == "Array" {
-                                        format!("ARRAY_AGG({} order by [{}][offset(0)])", value_sql, arg_sql)
-                                    } else if pred_name == "ArgMin" {
-                                        format!("ARRAY_AGG({} order by [{}][offset(0)] limit 1)[OFFSET(0)]", value_sql, arg_sql)
-                                    } else { // ArgMax
-                                        format!("ARRAY_AGG({} order by  [{}][offset(0)] desc limit 1)[OFFSET(0)]", value_sql, arg_sql)
-                                    };
-                                    results.push(result_sql);
-                                    continue;
-                                } else if dialect_name == "duckdb" {
-                                    // For DuckDB:
-                                    // Array(i -> v) => ARRAY_AGG(v order by i)
-                                    // ArgMin(i -> v) => argmin(i, v) (built-in function)
-                                    // ArgMax(i -> v) => argmax(i, v) (built-in function)
-                                    let result_sql = if pred_name == "Array" {
-                                        format!("ARRAY_AGG({} order by {})", value_sql, arg_sql)
-                                    } else if pred_name == "ArgMin" {
-                                        format!("argmin({}, {})", arg_sql, value_sql)
-                                    } else { // ArgMax
-                                        format!("argmax({}, {})", arg_sql, value_sql)
-                                    };
-                                    results.push(result_sql);
-                                    continue;
-                                } else if dialect_name == "psql" {
-                                    // For PostgreSQL, only handle Array specially
-                                    // ArgMin/ArgMax use complex library definitions with record wrapping
-                                    if pred_name == "Array" {
-                                        results.push(format!("ARRAY_AGG({} order by {})", value_sql, arg_sql));
-                                        continue;
+                                    Some(format!("ArgMin({}, {}, null)", final_value, final_arg))
                                     }
-                                    // Fall through for ArgMin/ArgMax to use library
-                                } else if dialect_name == "trino" || dialect_name == "presto" {
-                                    // For Trino, Presto:
-                                    // Array(i -> v) => ARRAY_AGG(v order by i)
-                                    // ArgMin(i -> v) => (ARRAY_AGG(i order by v))[1]
-                                    // ArgMax(i -> v) => (ARRAY_AGG(i order by v desc))[1]
-                                    let result_sql = if pred_name == "Array" {
-                                        format!("ARRAY_AGG({} order by {})", value_sql, arg_sql)
-                                    } else if pred_name == "ArgMin" {
-                                        format!("(ARRAY_AGG({} order by {}))[1]", arg_sql, value_sql)
-                                    } else { // ArgMax
-                                        format!("(ARRAY_AGG({} order by {} desc))[1]", arg_sql, value_sql)
-                                    };
-                                    results.push(result_sql);
-                                    continue;
-                                } else if dialect_name == "databricks" {
+                                    "bigquery" => Some(format!("ARRAY_AGG({} order by [{}][offset(0)])", value_sql, arg_sql)),
+                                    "duckdb" | "psql" | "trino" | "presto" => Some(format!("ARRAY_AGG({} order by {})", value_sql, arg_sql)),
                                     // Spark/Databricks COLLECT_LIST has no in-aggregate ORDER BY,
-                                    // so collect STRUCT pairs and sort the resulting array:
-                                    // Array(i -> v)  => sort by arg, project value
-                                    // ArgMin(i -> v) => sort by value asc, take first arg
-                                    // ArgMax(i -> v) => sort by value desc, take first arg
-                                    let result_sql = if pred_name == "Array" {
-                                        format!(
-                                            "TRANSFORM(ARRAY_SORT(COLLECT_LIST(STRUCT({} AS arg, {} AS value))), s -> s.value)",
-                                            arg_sql, value_sql
-                                        )
-                                    } else if pred_name == "ArgMin" {
-                                        format!(
-                                            "SORT_ARRAY(COLLECT_LIST(STRUCT({} AS value, {} AS arg)))[0].arg",
-                                            value_sql, arg_sql
-                                        )
-                                    } else { // ArgMax
-                                        format!(
-                                            "SORT_ARRAY(COLLECT_LIST(STRUCT({} AS value, {} AS arg)), false)[0].arg",
-                                            value_sql, arg_sql
-                                        )
-                                    };
-                                    results.push(result_sql);
-                                    continue;
-                                } else if dialect_name == "clickhouse" {
+                                    // so collect STRUCT pairs, sort by arg, project value.
+                                    "databricks" => Some(format!(
+                                        "TRANSFORM(ARRAY_SORT(COLLECT_LIST(STRUCT({} AS arg, {} AS value))), s -> s.value)",
+                                        arg_sql, value_sql
+                                    )),
                                     // groupArray skips nulls: the pairs are collected
                                     // in tuples, sorted by their key.
-                                    let result_sql = if pred_name == "Array" {
-                                        format!("arrayMap(synalog_t -> synalog_t.2, arraySort(synalog_t -> synalog_t.1, groupArray(tuple({}, {}))))", arg_sql, value_sql)
-                                    } else if pred_name == "ArgMin" {
-                                        format!("argMin({}, {})", arg_sql, value_sql)
-                                    } else {
-                                        format!("argMax({}, {})", arg_sql, value_sql)
-                                    };
-                                    results.push(result_sql);
+                                    "clickhouse" => Some(format!("arrayMap(synalog_t -> synalog_t.2, arraySort(synalog_t -> synalog_t.1, groupArray(tuple({}, {}))))", arg_sql, value_sql)),
+                                    _ => None,
+                                };
+                                if let Some(sql) = result_sql {
+                                    results.push(sql);
                                     continue;
                                 }
                                 // Fall through for other dialects

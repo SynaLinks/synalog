@@ -109,6 +109,6 @@ FROM
   t_3_S AS S
 GROUP BY S.p)
 SELECT
-  (ARRAY_AGG(t_0_T.p order by t_0_T.t desc nulls last))[1] AS b
+  (ARRAY_AGG(t_0_T.p order by t_0_T.t desc nulls last, t_0_T.p desc nulls last))[1] AS b
 FROM
   t_2_T AS t_0_T;

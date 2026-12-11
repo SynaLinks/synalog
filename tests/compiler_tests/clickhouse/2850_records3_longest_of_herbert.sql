@@ -75,7 +75,7 @@ WITH t_2_B AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_L AS (SELECT
-  argMax(CAST(tuple(B.pages, B.title) AS Tuple(pages Nullable(Float64), title Nullable(String))), B.pages) AS best
+  argMaxIf(CAST(tuple(B.pages, B.title) AS Tuple(pages Nullable(Float64), title Nullable(String))), (B.pages, CAST(tuple(B.pages, B.title) AS Tuple(pages Nullable(Float64), title Nullable(String)))), B.pages IS NOT NULL) AS best
 FROM
   t_2_B AS B
 WHERE

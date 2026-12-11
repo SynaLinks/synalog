@@ -37,6 +37,6 @@ WITH t_1_Score AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argmax(Score.name, Score.s) AS name
+  argmax(Score.name, (Score.s, Score.name)) FILTER (WHERE Score.s IS NOT NULL) AS name
 FROM
   t_1_Score AS Score;

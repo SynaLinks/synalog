@@ -279,6 +279,40 @@ def number_text(value):
     return text.rstrip("0").rstrip(".") if "." in text else text
 
 
+class _ArgMin:
+    """Logica's `ArgMin(item, score, limit)` and `ArgMax`, ordered by the
+    score, then by the item, nulls last: of tied scores, ArgMin keeps the
+    least item and ArgMax the greatest, as on the other engines (Logica's
+    keep the first one they see). A null limit keeps every item (`Array=`)."""
+
+    descending = False
+
+    def __init__(self):
+        self.pairs = []
+        self.limit = None
+
+    def step(self, item, score, limit):
+        if limit is not None and limit <= 0:
+            raise ValueError(f"{type(self).__name__[1:]}'s limit must be positive")
+        self.limit = limit
+        self.pairs.append((score, item))
+
+    def finalize(self):
+        # A null sorts after every value, in both directions.
+        def key(pair):
+            score, item = pair
+            if self.descending:
+                return (score is not None, score, item is not None, item)
+            return (score is None, score, item is None, item)
+
+        ordered = sorted(self.pairs, key=key, reverse=self.descending)
+        return json.dumps([item for _, item in ordered[: self.limit]])
+
+
+class _ArgMax(_ArgMin):
+    descending = True
+
+
 def sqlite_semantics(conn: sqlite3.Connection) -> None:
     """Make SQLite's string functions behave as on the other engines: UPPER and
     LOWER convert every letter, not only ASCII ones (`Upper("café")`), LIKE
@@ -286,6 +320,8 @@ def sqlite_semantics(conn: sqlite3.Connection) -> None:
     conn.create_function("UPPER", 1, lambda s: s.upper() if isinstance(s, str) else s, deterministic=True)
     conn.create_function("LOWER", 1, lambda s: s.lower() if isinstance(s, str) else s, deterministic=True)
     conn.execute("PRAGMA case_sensitive_like = ON")
+    conn.create_aggregate("ArgMin", 3, _ArgMin)
+    conn.create_aggregate("ArgMax", 3, _ArgMax)
     # The text of a number: SQLite has no exact decimals to round it with.
     conn.create_function("SYNALOG_NUMBER_TEXT", 1, number_text, deterministic=True)
     # Logica's Split fails on a null; a null splits to null.

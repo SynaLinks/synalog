@@ -37,7 +37,7 @@ WITH t_1_P AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argMax(tupleElement(tupleElement(P.r, 'home'), 'city'), tupleElement(P.r, 'age')) AS c
+  argMaxIf(tupleElement(tupleElement(P.r, 'home'), 'city'), (tupleElement(P.r, 'age'), tupleElement(tupleElement(P.r, 'home'), 'city')), tupleElement(P.r, 'age') IS NOT NULL) AS c
 FROM
   t_1_P AS P
 WHERE

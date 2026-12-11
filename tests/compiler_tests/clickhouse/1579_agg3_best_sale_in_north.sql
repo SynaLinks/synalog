@@ -92,7 +92,7 @@ WITH t_1_Sale AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argMax(Sale.id, ((Sale.qty) * (Sale.price))) AS id
+  argMaxIf(Sale.id, (((Sale.qty) * (Sale.price)), Sale.id), ((Sale.qty) * (Sale.price)) IS NOT NULL) AS id
 FROM
   t_1_Sale AS Sale
 WHERE

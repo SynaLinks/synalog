@@ -87,6 +87,6 @@ FROM
   t_2_Sale AS Sale
 GROUP BY 1)
 SELECT
-  (ARRAY_AGG(R.region order by R.revenue desc))[1] AS region
+  (ARRAY_AGG(R.region order by R.revenue desc, R.region desc))[1] AS region
 FROM
   t_1_R AS R;

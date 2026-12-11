@@ -90,7 +90,7 @@ WITH t_1_Ship AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   (SELECT
-  (ARRAY_AGG(((CASE WHEN x_9 = 0 THEN ROW(Ship.id, Ship.kg)::synalogrecord15014184063026700746 ELSE NULL END)).arg order by ((CASE WHEN x_9 = 0 THEN ROW(Ship.id, Ship.kg)::synalogrecord15014184063026700746 ELSE NULL END)).value desc nulls last))[1] AS synalog_value
+  (ARRAY_AGG(((CASE WHEN x_9 = 0 THEN ROW(Ship.id, Ship.kg)::synalog_home.synalogrecord15014184063026700746 ELSE NULL END)).arg order by ((CASE WHEN x_9 = 0 THEN ROW(Ship.id, Ship.kg)::synalog_home.synalogrecord15014184063026700746 ELSE NULL END)).value desc nulls last, ((CASE WHEN x_9 = 0 THEN ROW(Ship.id, Ship.kg)::synalog_home.synalogrecord15014184063026700746 ELSE NULL END)).arg desc nulls last))[1] AS synalog_value
 FROM
   t_1_Ship AS Ship, UNNEST(ARRAY[0]) as x_9
 WHERE

@@ -32,8 +32,8 @@ WITH t_3_Score AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_TeamLeaders AS (SELECT
   Score.team AS team,
-  ARRAY_AGG(Score.player order by  [Score.points][offset(0)] desc limit 2) AS top2,
-  ARRAY_AGG(Score.player order by  [Score.points][offset(0)] limit 1) AS bottom1
+  ARRAY_AGG(Score.player order by  [Score.points][offset(0)] desc, [Score.player][offset(0)] desc limit 2) AS top2,
+  ARRAY_AGG(Score.player order by  [Score.points][offset(0)], [Score.player][offset(0)] limit 1) AS bottom1
 FROM
   t_3_Score AS Score
 GROUP BY team)
