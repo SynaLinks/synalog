@@ -1904,25 +1904,30 @@ impl Dialect for DuckDbDialect {
         // over characters (docs/language/functions.md), a fold over the first text's
         // characters; JaroWinkler's state the second's matched flags then the first's
         // matched characters.
+        // DuckDB before 2.0 folds only into the type of the list's elements: each
+        // position is wrapped in that type (a list, a text) and unwrapped by name.
         m.insert("Levenshtein", concat!(
             "list_transform([{0}], lambda synalog_a: list_transform([{1}], lambda synalog_b: CASE WHEN synalog_a ",
-            "IS NULL OR synalog_b IS NULL THEN NULL ELSE list_reduce(range(1, length(synalog_a) + 1), lambda ",
-            "synalog_p, i: list_reduce(range(1, length(synalog_b) + 1), lambda synalog_c, j: ",
-            "list_append(synalog_c, least(synalog_p[j + 1] + 1, synalog_c[j] + 1, synalog_p[j] + CASE WHEN ",
-            "substr(synalog_a, i, 1) = substr(synalog_b, j, 1) THEN 0 ELSE 1 END)), [i]), range(0, ",
-            "length(synalog_b) + 1))[length(synalog_b) + 1] END)[1])[1]",
+            "IS NULL OR synalog_b IS NULL THEN NULL ELSE list_reduce(list_transform(range(1, length(synalog_a) + ",
+            "1), lambda i: [i]), lambda synalog_p, synalog_i: list_transform([synalog_i[1]], lambda i: ",
+            "list_reduce(list_transform(range(1, length(synalog_b) + 1), lambda j: [j]), lambda synalog_c, ",
+            "synalog_j: list_transform([synalog_j[1]], lambda j: list_append(synalog_c, least(synalog_p[j + 1] + ",
+            "1, synalog_c[j] + 1, synalog_p[j] + CASE WHEN substr(synalog_a, i, 1) = substr(synalog_b, j, 1) ",
+            "THEN 0 ELSE 1 END)))[1], [i]))[1], range(0, length(synalog_b) + 1))[length(synalog_b) + 1] ",
+            "END)[1])[1]",
         ));
         m.insert("JaroWinkler", concat!(
             "list_transform([{0}], lambda synalog_a: list_transform([{1}], lambda synalog_b: CASE WHEN synalog_a ",
             "IS NULL OR synalog_b IS NULL THEN NULL WHEN length(synalog_a) = 0 AND length(synalog_b) = 0 THEN ",
             "CAST(1 AS DOUBLE) WHEN length(synalog_a) = 0 OR length(synalog_b) = 0 THEN CAST(0 AS DOUBLE) ELSE ",
-            "list_transform([list_reduce(range(1, length(synalog_a) + 1), lambda synalog_s, i: ",
+            "list_transform([list_reduce(list_transform(range(1, length(synalog_a) + 1), lambda i: CAST(i AS ",
+            "VARCHAR)), lambda synalog_s, synalog_i: list_transform([CAST(synalog_i AS BIGINT)], lambda i: ",
             "list_transform([list_min(list_filter(range(1, length(synalog_b) + 1), lambda j: abs(i - j) <= ",
             "greatest(greatest(length(synalog_a), length(synalog_b)) // 2 - 1, 0) AND substr(synalog_s, j, 1) = ",
             "'0' AND substr(synalog_b, j, 1) = substr(synalog_a, i, 1)))], lambda j: CASE WHEN j IS NULL THEN ",
             "synalog_s ELSE substr(synalog_s, 1, j - 1) || '1' || substr(synalog_s, j + 1) || substr(synalog_a, ",
-            "i, 1) END)[1], repeat('0', length(synalog_b)))], lambda synalog_s: CASE WHEN (length(synalog_s) - ",
-            "length(synalog_b)) = 0 THEN CAST(0 AS DOUBLE) ELSE list_transform([(CAST((length(synalog_s) - ",
+            "i, 1) END)[1])[1], repeat('0', length(synalog_b)))], lambda synalog_s: CASE WHEN (length(synalog_s) ",
+            "- length(synalog_b)) = 0 THEN CAST(0 AS DOUBLE) ELSE list_transform([(CAST((length(synalog_s) - ",
             "length(synalog_b)) AS DOUBLE) / length(synalog_a) + CAST((length(synalog_s) - length(synalog_b)) AS ",
             "DOUBLE) / length(synalog_b) + CAST((length(synalog_s) - length(synalog_b)) - ",
             "len(list_filter(range(1, length(synalog_b) + 1), lambda j: substr(synalog_s, j, 1) = '1' AND ",
