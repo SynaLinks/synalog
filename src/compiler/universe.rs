@@ -891,7 +891,7 @@ impl SynalogProgram {
         let operand_ty = || operand.map(|o| self.operand_type(o, body)).unwrap_or(Type::Any);
         match agg_name {
             // sum / average / count(+= 1): always numeric.
-            "Agg+" | "Avg" => Type::Number,
+            "Agg+" | "Avg" | "Quantile" => Type::Number,
             "StringAgg" => Type::String,
             // identity-preserving aggregations carry the operand's type.
             "Min" | "Max" => operand_ty(),
