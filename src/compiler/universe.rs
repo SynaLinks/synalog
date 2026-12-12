@@ -672,6 +672,11 @@ impl SynalogProgram {
         // The program's own @Ground, read before the compiler grounds a
         // recursion's steps: those tables stay after a run.
         annotations.own_grounds = temp_annotations.grounded_predicates();
+        let mut called = std::collections::BTreeSet::new();
+        for (_, rule) in &rules {
+            crate::verifier::collect_named(rule, "call", &mut called);
+        }
+        annotations.recursion_per_character = called.contains("Levenshtein") || called.contains("JaroWinkler");
         // An explicit engine override wins over any `@Engine` annotation so that
         // dialect-dependent behavior (dataset selection, type-checking, SQLite
         // specifics) stays consistent with the dialect chosen above.
@@ -1599,8 +1604,27 @@ impl SynalogProgram {
         pagination: Option<&Pagination>,
         search: Option<&str>,
     ) -> CompileResult<Vec<PlanStep>> {
-        let plan = self.unchecked_plan(name, pagination, search)?;
+        let mut plan = self.unchecked_plan(name, pagination, search)?;
         let engine = self.annotations.engine();
+        // A function the dialect defines lives for its script only (BigQuery's
+        // temporary functions), and each step is a script of its own: the
+        // definition precedes every statement calling it.
+        let definitions = dialects::get(engine)?.function_definitions();
+        let define = |sql: &mut String| {
+            let needed: Vec<&str> = definitions.iter()
+                .filter(|(function, _)| sql.contains(&format!("{function}(")))
+                .map(|(_, definition)| *definition)
+                .collect();
+            if !needed.is_empty() {
+                *sql = format!("{}\n{}", needed.join("\n"), sql);
+            }
+        };
+        for step in &mut plan {
+            match step {
+                PlanStep::Setup(sql) | PlanStep::Sql(sql) => define(sql),
+                PlanStep::Loop { body, changed, .. } => body.iter_mut().chain([changed]).for_each(define),
+            }
+        }
         let scripts = plan.iter().flat_map(|step| match step {
             PlanStep::Setup(sql) | PlanStep::Sql(sql) => vec![sql.as_str()],
             PlanStep::Loop { body, changed, .. } => body.iter().map(String::as_str).chain([changed.as_str()]).collect(),

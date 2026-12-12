@@ -412,14 +412,14 @@ fn test_duckdb_built_in_functions() {
 fn test_bigquery_built_in_functions() {
     // BigQuery uses the base functions but Like and ILike, whose LIKE has no
     // ESCAPE clause (a backslash escapes already), Div, RegexpContains, and
-    // Median, Quantile, Mode and the day arithmetic, which every engine
-    // writes its own way, and SynalogOrderKey, the key ArgMin/ArgMax order
+    // Median, Quantile, Mode, the day arithmetic and the string distances, which every
+    // engine writes its own way, and SynalogOrderKey, the key ArgMin/ArgMax order
     // tied items by.
     let d = get("bigquery").unwrap();
     let f = d.built_in_functions();
     let mut keys = f.keys().collect::<Vec<_>>();
     keys.sort();
-    assert_eq!(keys, vec![&"DateAddDay", &"DateDiffDay", &"Div", &"ILike", &"Like", &"Median", &"Mode", &"Quantile", &"RegexpContains", &"SynalogOrderKey"]);
+    assert_eq!(keys, vec![&"DateAddDay", &"DateDiffDay", &"Div", &"ILike", &"JaroWinkler", &"Levenshtein", &"Like", &"Median", &"Mode", &"Quantile", &"RegexpContains", &"SynalogOrderKey"]);
     assert!(!f["Like"].contains("ESCAPE"));
     assert!(!f["ILike"].contains("ESCAPE"));
 }
@@ -837,4 +837,17 @@ fn mysql_writes_a_decimal_literal_as_a_double() {
     let d = get("mysql").unwrap();
     assert_eq!(d.float_literal("1.5"), "1.5e0");
     assert_eq!(d.float_literal("2e10"), "2e10");
+}
+
+#[test]
+fn every_engine_has_the_string_distances_naming_each_text_once() {
+    // A text written once: nested calls would otherwise grow exponentially.
+    for engine in SUPPORTED_ENGINES {
+        let f = get(engine).unwrap().built_in_functions();
+        for name in ["Levenshtein", "JaroWinkler"] {
+            let template = f.get(name).unwrap_or_else(|| panic!("{engine} has no {name}"));
+            assert_eq!(template.matches("{0}").count(), 1, "{engine} {name}");
+            assert_eq!(template.matches("{1}").count(), 1, "{engine} {name}");
+        }
+    }
 }
