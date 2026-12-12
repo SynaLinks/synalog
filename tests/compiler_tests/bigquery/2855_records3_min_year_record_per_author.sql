@@ -65,7 +65,7 @@ WITH t_3_B AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_1_M AS (SELECT
   B.author AS author,
-  ARRAY_AGG(STRUCT(B.title AS title, B.year AS v) order by [B.year][offset(0)] limit 1)[OFFSET(0)] AS m
+  ARRAY_AGG(STRUCT(B.title AS title, B.year AS v) order by [B.year][offset(0)], TO_JSON_STRING(STRUCT(B.title AS title, B.year AS v)) limit 1)[OFFSET(0)] AS m
 FROM
   t_3_B AS B
 GROUP BY author)

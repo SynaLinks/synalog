@@ -91,6 +91,6 @@ FROM
   t_3_S AS S
 GROUP BY 1)
 SELECT
-  (ARRAY_AGG(t_0_T.r order by t_0_T.t desc))[1] AS r
+  (ARRAY_AGG(t_0_T.r order by t_0_T.t desc, t_0_T.r desc))[1] AS r
 FROM
   t_2_T AS t_0_T;

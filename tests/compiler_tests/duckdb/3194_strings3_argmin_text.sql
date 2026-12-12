@@ -37,6 +37,6 @@ WITH t_1_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argmin(V.id, V.w) AS id
+  argmin(V.id, (V.w, V.id)) FILTER (WHERE V.w IS NOT NULL) AS id
 FROM
   t_1_V AS V;

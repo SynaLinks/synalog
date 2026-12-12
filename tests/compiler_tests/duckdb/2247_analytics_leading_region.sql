@@ -97,6 +97,6 @@ FROM
   t_3_S AS S
 GROUP BY S.r)
 SELECT
-  argmax(t_0_T.r, t_0_T.t) AS r
+  argmax(t_0_T.r, (t_0_T.t, t_0_T.r)) FILTER (WHERE t_0_T.t IS NOT NULL) AS r
 FROM
   t_2_T AS t_0_T;

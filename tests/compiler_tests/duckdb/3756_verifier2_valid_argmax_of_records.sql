@@ -22,7 +22,7 @@ WITH t_4_N AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_A AS (SELECT
-  argmax({n: t_2_N.n, s: t_2_N.s}, t_2_N.n) AS best
+  argmax({n: t_2_N.n, s: t_2_N.s}, (t_2_N.n, {n: t_2_N.n, s: t_2_N.s})) FILTER (WHERE t_2_N.n IS NOT NULL) AS best
 FROM
   t_4_N AS t_2_N)
 SELECT

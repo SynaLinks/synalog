@@ -64,7 +64,7 @@ WITH t_2_B AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_L AS (SELECT
-  (ARRAY_AGG(CAST(ROW(B.pages, B.title) AS ROW(pages double, title varchar)) order by B.pages desc))[1] AS best
+  (ARRAY_AGG(CAST(ROW(B.pages, B.title) AS ROW(pages double, title varchar)) order by B.pages desc, CAST(ROW(B.pages, B.title) AS ROW(pages double, title varchar)) desc))[1] AS best
 FROM
   t_2_B AS B
 WHERE

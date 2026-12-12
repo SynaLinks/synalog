@@ -81,7 +81,7 @@ WITH t_1_Sale AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  ARRAY_AGG(Sale.id order by  [((Sale.qty) * (Sale.price))][offset(0)] desc limit 1)[OFFSET(0)] AS id
+  ARRAY_AGG(Sale.id order by  [((Sale.qty) * (Sale.price))][offset(0)] desc, [Sale.id][offset(0)] desc limit 1)[OFFSET(0)] AS id
 FROM
   t_1_Sale AS Sale
 WHERE

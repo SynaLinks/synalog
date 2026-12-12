@@ -27,7 +27,7 @@ WITH t_4_N AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_A AS (SELECT
-  argMax(CAST(tuple(t_2_N.n, t_2_N.s) AS Tuple(n Nullable(Float64), s Nullable(String))), t_2_N.n) AS best
+  argMaxIf(CAST(tuple(t_2_N.n, t_2_N.s) AS Tuple(n Nullable(Float64), s Nullable(String))), (t_2_N.n, CAST(tuple(t_2_N.n, t_2_N.s) AS Tuple(n Nullable(Float64), s Nullable(String)))), t_2_N.n IS NOT NULL) AS best
 FROM
   t_4_N AS t_2_N)
 SELECT

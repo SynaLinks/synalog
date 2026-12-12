@@ -413,12 +413,13 @@ fn test_bigquery_built_in_functions() {
     // BigQuery uses the base functions but Like and ILike, whose LIKE has no
     // ESCAPE clause (a backslash escapes already), Div, RegexpContains, and
     // Median, Quantile, Mode and the day arithmetic, which every engine
-    // writes its own way.
+    // writes its own way, and SynalogOrderKey, the key ArgMin/ArgMax order
+    // tied items by.
     let d = get("bigquery").unwrap();
     let f = d.built_in_functions();
     let mut keys = f.keys().collect::<Vec<_>>();
     keys.sort();
-    assert_eq!(keys, vec![&"DateAddDay", &"DateDiffDay", &"Div", &"ILike", &"Like", &"Median", &"Mode", &"Quantile", &"RegexpContains"]);
+    assert_eq!(keys, vec![&"DateAddDay", &"DateDiffDay", &"Div", &"ILike", &"Like", &"Median", &"Mode", &"Quantile", &"RegexpContains", &"SynalogOrderKey"]);
     assert!(!f["Like"].contains("ESCAPE"));
     assert!(!f["ILike"].contains("ESCAPE"));
 }

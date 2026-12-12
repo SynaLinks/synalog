@@ -83,7 +83,7 @@ WITH t_2_S AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_T AS (SELECT
   S.shop AS shop,
-  SLICE(ARRAY_AGG(S.id order by S.price), 1, 1) AS l
+  SLICE(ARRAY_AGG(S.id order by S.price, S.id), 1, 1) AS l
 FROM
   t_2_S AS S
 GROUP BY 1)

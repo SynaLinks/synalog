@@ -82,7 +82,7 @@ WITH t_1_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  (ARRAY_AGG(S.id order by S.price desc))[1] AS id
+  (ARRAY_AGG(S.id order by S.price desc, S.id desc))[1] AS id
 FROM
   t_1_S AS S
 WHERE

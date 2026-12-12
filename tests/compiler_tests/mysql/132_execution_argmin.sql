@@ -21,6 +21,6 @@ WITH t_1_Price AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(Price.item), '$[0]') ORDER BY Price.p IS NULL ASC, Price.p ASC SEPARATOR ','), ']') AS JSON), '$[0]') AS item
+  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(Price.item), '$[0]') ORDER BY Price.p IS NULL ASC, Price.p ASC, Price.item IS NULL ASC, Price.item ASC SEPARATOR ','), ']') AS JSON), '$[0]') AS item
 FROM
   t_1_Price AS Price;

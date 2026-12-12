@@ -22,6 +22,6 @@ WITH t_2_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argMax(t_0_S."order", t_0_S.s) AS "order"
+  argMaxIf(t_0_S."order", (t_0_S.s, t_0_S."order"), t_0_S.s IS NOT NULL) AS "order"
 FROM
   t_2_S AS t_0_S;

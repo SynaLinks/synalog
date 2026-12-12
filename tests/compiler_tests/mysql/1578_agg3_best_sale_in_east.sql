@@ -91,7 +91,7 @@ WITH t_1_Sale AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(Sale.id), '$[0]') ORDER BY ((Sale.qty) * (Sale.price)) DESC SEPARATOR ','), ']') AS JSON), '$[0]') AS id
+  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(Sale.id), '$[0]') ORDER BY ((Sale.qty) * (Sale.price)) DESC, Sale.id DESC SEPARATOR ','), ']') AS JSON), '$[0]') AS id
 FROM
   t_1_Sale AS Sale
 WHERE

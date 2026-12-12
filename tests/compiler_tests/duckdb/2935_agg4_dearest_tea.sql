@@ -88,7 +88,7 @@ WITH t_1_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argmax(S.id, S.price) AS id
+  argmax(S.id, (S.price, S.id)) FILTER (WHERE S.price IS NOT NULL) AS id
 FROM
   t_1_S AS S
 WHERE

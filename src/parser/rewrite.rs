@@ -100,6 +100,54 @@ pub fn dnf_rewrite(rules_json: &Json) -> Json {
     Json::Array(out)
 }
 
+/// Whether `json` holds a combine, or reads a variable of `of_combines`.
+fn reads_a_combine(json: &Json, of_combines: &std::collections::HashSet<String>) -> bool {
+    match json {
+        Json::Object(o) => {
+            o.contains_key("combine")
+                || o.get("var_name").is_some_and(|v| v.is_string() && of_combines.contains(v.as_str()))
+                || o.values().any(|v| reads_a_combine(v, of_combines))
+        }
+        Json::Array(a) => a.iter().any(|v| reads_a_combine(v, of_combines)),
+        _ => false,
+    }
+}
+
+/// Whether a rule's head groups by a value computed by a combine: a column
+/// it does not aggregate holds a combine, or a variable the body equates
+/// with one (`t == (combine += a :- ...)`, or with such a variable).
+fn groups_by_a_combine(rule: &Json) -> bool {
+    let conjuncts: &[Json] = rule.as_object().get("body")
+        .and_then(|b| b.as_object().get("conjunction"))
+        .map(|c| c.as_object()["conjunct"].as_array().as_slice())
+        .unwrap_or(&[]);
+    let mut of_combines = std::collections::HashSet::new();
+    loop {
+        let before = of_combines.len();
+        for c in conjuncts {
+            let Some(u) = c.as_object().get("unification") else { continue };
+            let (l, r) = (&u.as_object()["left_hand_side"], &u.as_object()["right_hand_side"]);
+            for (side, other) in [(l, r), (r, l)] {
+                if let Some(v) = side.as_object().get("variable") {
+                    if reads_a_combine(other, &of_combines) {
+                        of_combines.insert(v.as_object()["var_name"].as_str().to_string());
+                    }
+                }
+            }
+        }
+        if of_combines.len() == before {
+            break;
+        }
+    }
+    rule.as_object()["head"].as_object()["record"].as_object()["field_value"]
+        .as_array()
+        .iter()
+        .any(|fv| {
+            let value = fv.as_object()["value"].as_object();
+            !value.contains_key("aggregation") && reads_a_combine(&fv.as_object()["value"], &of_combines)
+        })
+}
+
 fn strip_aggregation_heritage(field_values: &Json) -> Json {
     let mut copy = field_values.clone();
     for fv in copy.as_array_mut() {
@@ -132,9 +180,16 @@ pub fn multi_body_aggregation_rewrite(rules_json: &Json) -> ParseResult<Json> {
         }
     }
 
+    // A predicate of several distinct rules aggregates their union; one that
+    // groups by a combine aggregates its rule's rows, the combine computed
+    // first: an engine cannot group by a correlated subquery (ClickHouse,
+    // Databricks), or match one to the grouped expression.
     let multi: Vec<&str> = by_name
         .iter()
-        .filter(|(_, rs)| rs.len() > 1 && rs[0].as_object().contains_key("distinct_denoted"))
+        .filter(|(_, rs)| {
+            rs[0].as_object().contains_key("distinct_denoted")
+                && (rs.len() > 1 || groups_by_a_combine(rs[0]))
+        })
         .map(|(n, _)| n.as_str())
         .collect();
 
@@ -325,6 +380,23 @@ pub fn multi_body_aggregation_rewrite(rules_json: &Json) -> ParseResult<Json> {
         );
         aggregating_rule.insert("distinct_denoted".into(), Json::Bool(true));
         new_rules.push(Json::Object(aggregating_rule));
+        // One rule's auxiliary would be inlined back into the aggregating
+        // rule: it stays a table of its own.
+        if by_name[name_index[*name]].1.len() == 1 {
+            let aux = format!("{}_MultBodyAggAux", name);
+            new_rules.push(json_obj!(
+                "head" => json_obj!(
+                    "predicate_name" => "@NoInject",
+                    "record" => json_obj!("field_value" => Json::Array(vec![json_obj!(
+                        "field" => Json::Int(0),
+                        "value" => json_obj!("expression" => json_obj!(
+                            "literal" => json_obj!("the_predicate" => json_obj!("predicate_name" => aux.as_str()))
+                        ))
+                    )]))
+                ),
+                "full_text" => format!("@NoInject({})", aux)
+            ));
+        }
     }
 
     Ok(Json::Array(new_rules))

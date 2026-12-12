@@ -64,7 +64,7 @@ WITH t_2_B AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_L AS (SELECT
-  ARRAY_AGG(STRUCT(B.title AS title, B.pages AS pages) order by  [B.pages][offset(0)] desc limit 1)[OFFSET(0)] AS best
+  ARRAY_AGG(STRUCT(B.title AS title, B.pages AS pages) order by  [B.pages][offset(0)] desc, TO_JSON_STRING(STRUCT(B.title AS title, B.pages AS pages)) desc limit 1)[OFFSET(0)] AS best
 FROM
   t_2_B AS B
 WHERE

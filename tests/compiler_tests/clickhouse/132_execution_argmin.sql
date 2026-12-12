@@ -22,6 +22,6 @@ WITH t_1_Price AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argMin(Price.item, Price.p) AS item
+  argMinIf(Price.item, (Price.p, Price.item), Price.p IS NOT NULL) AS item
 FROM
   t_1_Price AS Price;

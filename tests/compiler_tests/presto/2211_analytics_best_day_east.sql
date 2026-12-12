@@ -85,7 +85,7 @@ WITH t_1_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  (ARRAY_AGG(S.d order by ((((S.v) * (100))) - (S.d)) desc))[1] AS d
+  (ARRAY_AGG(S.d order by ((((S.v) * (100))) - (S.d)) desc, S.d desc))[1] AS d
 FROM
   t_1_S AS S
 WHERE

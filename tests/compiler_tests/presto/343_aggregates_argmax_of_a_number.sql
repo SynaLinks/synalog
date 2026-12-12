@@ -16,6 +16,6 @@ WITH t_1_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  (ARRAY_AGG(V.id order by V.s desc))[1] AS w
+  (ARRAY_AGG(V.id order by V.s desc, V.id desc))[1] AS w
 FROM
   t_1_V AS V;

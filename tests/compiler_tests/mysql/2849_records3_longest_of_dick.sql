@@ -74,7 +74,7 @@ WITH t_2_B AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_L AS (SELECT
-  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(JSON_OBJECT('title', B.title, 'pages', B.pages)), '$[0]') ORDER BY B.pages DESC SEPARATOR ','), ']') AS JSON), '$[0]') AS best
+  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(JSON_OBJECT('title', B.title, 'pages', B.pages)), '$[0]') ORDER BY B.pages DESC, JSON_OBJECT('title', B.title, 'pages', B.pages) DESC SEPARATOR ','), ']') AS JSON), '$[0]') AS best
 FROM
   t_2_B AS B
 WHERE

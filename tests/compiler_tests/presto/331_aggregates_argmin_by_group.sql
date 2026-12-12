@@ -26,7 +26,7 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   V.g AS g,
-  (ARRAY_AGG(V.n order by V.s))[1] AS w
+  (ARRAY_AGG(V.n order by V.s, V.n))[1] AS w
 FROM
   t_1_V AS V
 GROUP BY 1 ORDER BY g;

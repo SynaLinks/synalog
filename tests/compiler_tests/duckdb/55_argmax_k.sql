@@ -53,8 +53,8 @@ WITH t_3_Score AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_TeamLeaders AS (SELECT
   Score.team AS team,
-  (array_agg(Score.player order by Score.points desc))[1:2] AS top2,
-  (array_agg(Score.player order by Score.points))[1:1] AS bottom1
+  (array_agg(Score.player order by Score.points desc, Score.player desc))[1:2] AS top2,
+  (array_agg(Score.player order by Score.points, Score.player))[1:1] AS bottom1
 FROM
   t_3_Score AS Score
 GROUP BY Score.team)

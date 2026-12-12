@@ -99,6 +99,6 @@ FROM
   t_3_S AS S
 GROUP BY 1)
 SELECT
-  argMax(t_0_U.shop, t_0_U.u) AS best
+  argMaxIf(t_0_U.shop, (t_0_U.u, t_0_U.shop), t_0_U.u IS NOT NULL) AS best
 FROM
   t_2_U AS t_0_U;

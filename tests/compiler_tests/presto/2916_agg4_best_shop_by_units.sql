@@ -88,6 +88,6 @@ FROM
   t_3_S AS S
 GROUP BY 1)
 SELECT
-  (ARRAY_AGG(t_0_U.shop order by t_0_U.u desc))[1] AS best
+  (ARRAY_AGG(t_0_U.shop order by t_0_U.u desc, t_0_U.shop desc))[1] AS best
 FROM
   t_2_U AS t_0_U;
