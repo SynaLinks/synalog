@@ -386,13 +386,14 @@ pub fn check_safety(rules: &[&Json]) -> Vec<SafetyError> {
 /// (`Top2(x) = ArgMaxK(x, 2);`).
 const AGGREGATES: &[&str] = &[
     "Sum", "Count", "ExactCount", "Min", "Max", "Avg", "List", "Set", "Array", "StringAgg",
-    "Median", "SomeValue", "AnyValue", "ArgMax", "ArgMin", "ArgMaxK", "ArgMinK",
+    "Median", "Quantile", "Mode", "SomeValue", "AnyValue", "ArgMax", "ArgMin", "ArgMaxK", "ArgMinK",
 ];
 
 /// An aggregate called where nothing aggregates: as a plain value
 /// (`Q(t: Sum(p)) distinct`) or in a condition (`p == Max(p)`), which SQL
 /// refuses (`GROUP BY` or `WHERE` holding an aggregate); and `ArgMaxK` or
-/// `ArgMinK` aggregating without the number of values to keep.
+/// `ArgMinK` aggregating without the number of values to keep, `Quantile`
+/// without its fraction.
 fn check_aggregates_outside(rules: &[&Json]) -> Vec<SafetyError> {
     fn call_of(e: &Json) -> Option<(&str, usize)> {
         let c = e.as_object().get("call").filter(|c| c.is_object())?.as_object();
@@ -466,7 +467,7 @@ fn check_aggregates_outside(rules: &[&Json]) -> Vec<SafetyError> {
                     // needs its count.
                     let e = agg.as_object().get("expression").unwrap_or(agg);
                     if let Some((name, n)) = call_of(e) {
-                        if (name == "ArgMaxK" || name == "ArgMinK") && n < 2 {
+                        if matches!(name, "ArgMaxK" | "ArgMinK" | "Quantile") && n < 2 {
                             found.push(name.to_string());
                         }
                         if let Some(fvs) = e.as_object()["call"].as_object().get("record")
@@ -628,6 +629,20 @@ mod tests {
         assert!(errors.iter().any(|e| e.contains("A disjunction inside")), "{errors:?}");
         // At the top of a body, a disjunction is alternatives of the rule.
         assert!(program_safety("V(x: 1);\nQ(x:) :- V(x:), (x == 1 | x == 2);").is_empty());
+    }
+
+    #[test]
+    fn test_quantile_and_mode_aggregate_only_as_operators() {
+        // Quantile aggregates under a name that gives its fraction.
+        let errors = program_safety("V(x: 1);\nQ(p? Quantile= x) distinct :- V(x:);");
+        assert!(errors.iter().any(|e| e.contains("Quantile is an aggregate that takes the fraction")), "{errors:?}");
+        assert!(program_safety("P90(x) = Quantile(x, 0.9);\nV(x: 1);\nQ(p? P90= x) distinct :- V(x:);").is_empty());
+        // Called as a value, both are refused.
+        let errors = program_safety("P90(x) = Quantile(x, 0.9);\nV(x: 1);\nQ(p: P90(x)) :- V(x:);");
+        assert!(errors.iter().any(|e| e.contains("'P90' is an aggregate")), "{errors:?}");
+        let errors = program_safety("V(x: 1);\nQ(m: Mode(x)) :- V(x:);");
+        assert!(errors.iter().any(|e| e.contains("'Mode' is an aggregate")), "{errors:?}");
+        assert!(program_safety("V(x: 1);\nQ(m? Mode= x) distinct :- V(x:);").is_empty());
     }
 
     #[test]

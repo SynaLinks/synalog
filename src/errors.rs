@@ -394,7 +394,7 @@ mod tests {
 /// The aggregation operators the language reference documents
 /// (docs/language/aggregation.md), listed in the errors that ask for one.
 pub const AGGREGATION_OPERATORS: &[&str] = &[
-    "+=", "++=", "Count=", "Min=", "Max=", "Avg=", "List=", "Set=", "ArgMax=", "ArgMin=", "Median=",
+    "+=", "++=", "Count=", "Min=", "Max=", "Avg=", "List=", "Set=", "ArgMax=", "ArgMin=", "Median=", "Mode=",
     "VarPop=", "VarSamp=", "StddevPop=", "StddevSamp=", "Countif=", "LogicalAnd=", "LogicalOr=",
     "ExactCount=", "AnyValue=", "Array=", "StringAgg=",
 ];
@@ -430,6 +430,13 @@ pub fn aggregate_outside_message(function: &str, rule: &str) -> String {
              `Top2(x) = {f}(x, 2);`, and aggregate with it in a head with distinct, \
              `best? Top2= item -> score`, in: {rule}",
             f = function, rule = rule
+        );
+    }
+    if function == "Quantile" {
+        return format!(
+            "Quantile is an aggregate that takes the fraction of the values below it: name it with \
+             the fraction, `P90(x) = Quantile(x, 0.9);`, and aggregate with it in a head with \
+             distinct, `p90? P90= x`, in: {rule}"
         );
     }
     format!(

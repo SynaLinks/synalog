@@ -24,7 +24,7 @@ This matters most for AI agents: it prevents producing programs that parse corre
 | **Assertions** | An `@Assert` statement that does not parse or contradicts the program, an assertion stated twice |
 | **Tables** | A database table read anywhere but in its declaration, the rule whose body is that table alone (`Orders(id:) :- orders(id:);`): `~orders(id:)`, or a join or a filter on `orders(...)`, is refused; the rest of the program reads the predicate that declares it |
 | **Undefined function** | A call of a function neither defined in the program nor built in (`Substrr(s, 1, 2)`), with the closest name when one is near |
-| **Aggregates** | An aggregate called where nothing aggregates: as a value (`Q(t: Sum(x))`) or in a condition (`x == Max(x)`); `ArgMaxK` or `ArgMinK` without the number of items to keep |
+| **Aggregates** | An aggregate called where nothing aggregates: as a value (`Q(t: Sum(x))`) or in a condition (`x == Max(x)`); `ArgMaxK` or `ArgMinK` without the number of items to keep, `Quantile` without its fraction |
 | **Disjunction inside** | A disjunction inside a negation `~(A \| B)` or a `combine`, which does not compile: its alternatives go in a predicate of their own |
 | **Contradictions** (warning) | A rule whose comparisons can never all hold (`a < b, a >= b`; `x > 10, x < 5`; `k == 1, k == 2`), so it gives no row |
 

@@ -1119,7 +1119,10 @@ impl<'a> ExprTranslator<'a> {
                                     ));
                                 }
                             }
-                            if matches!(pred_name, "Element" | "ValueOfUnnested") {
+                            if pred_name == "Quantile" {
+                                quantile_fraction(indexed.get(1).map(|(_, e)| *e))?;
+                            }
+                            if matches!(pred_name, "Element" | "ValueOfUnnested" | "Mode") {
                                 tasks.push(Task::Combine(CK::JsonScalar(self.value_type(expr)), 1));
                             }
                             tasks.push(Task::Combine(CK::Template(tmpl.clone()), num_args));
@@ -1551,7 +1554,7 @@ impl<'a> ExprTranslator<'a> {
             "If" => Some((3, 3)),
             "RegexpExtract" | "Like" | "Split" | "Element"
             | "DateAddDay" | "DateDiffDay" | "Join" | "MagicalEntangle"
-            | "ArrayConcat" => Some((2, 2)),
+            | "ArrayConcat" | "Quantile" => Some((2, 2)),
             _ => None, // Skip validation for functions with variable arity
         }
     }
@@ -2060,6 +2063,27 @@ impl<'a> ExprTranslator<'a> {
 
 /// Apply a SQL template with positional arguments.
 /// Supports `%s` (single substitution) and `{0}`, `{1}` (indexed).
+/// The fraction of a `Quantile`, its second argument: a number literal from
+/// 0 to 1, as the engines take it (ClickHouse's a constant parameter).
+fn quantile_fraction(fraction: Option<&Json>) -> CompileResult<()> {
+    let p = fraction.and_then(|f| f.as_object().get("literal"))
+        .and_then(|l| l.as_object().get("the_number"))
+        .map(|n| if n.is_int() {
+            n.as_int() as f64
+        } else if n.is_object() {
+            n.as_object().get("number").and_then(|t| t.as_str().parse().ok()).unwrap_or(f64::NAN)
+        } else {
+            n.to_string_fmt(false).parse().unwrap_or(f64::NAN)
+        });
+    match p {
+        Some(p) if (0.0..=1.0).contains(&p) => Ok(()),
+        _ => Err(CompileError::new(
+            "Quantile's fraction is a number from 0 to 1, written as a literal: `P90(x) = Quantile(x, 0.9);`",
+            "",
+        )),
+    }
+}
+
 fn apply_template(template: &str, args: &[String]) -> String {
     if template.contains("{0}") || template.contains("{1}") || template.contains("{2}") {
         let mut result = template.to_string();
@@ -2356,10 +2380,10 @@ impl<'a> ExprTranslator<'a> {
         let name = call.as_object()["predicate_name"].as_str().to_string();
         match name.as_str() {
             "+" | "-" | "*" | "/" | "%" | "^" | "Length" | "Size" | "ToInt64" | "ToFloat64" | "Abs"
-            | "Round" | "Floor" | "Ceil" | "Sqrt" | "Exp" | "Log" | "Pow" | "Sin" | "Cos" => Type::Number,
+            | "Round" | "Floor" | "Ceil" | "Sqrt" | "Exp" | "Log" | "Pow" | "Sin" | "Cos" | "Quantile" => Type::Number,
             "Split" => Type::List(Box::new(Type::String)),
             "Range" => Type::List(Box::new(Type::Number)),
-            "Coalesce" | "Least" | "Greatest" | "ArrayConcat" | "ValueOfUnnested" => call.as_object()
+            "Coalesce" | "Least" | "Greatest" | "ArrayConcat" | "ValueOfUnnested" | "Mode" => call.as_object()
                 .get("record")
                 .and_then(|r| r.as_object().get("field_value"))
                 .map(|fvs| {

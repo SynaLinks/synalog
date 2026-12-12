@@ -52,18 +52,23 @@ TopSeller(name? ArgMax= name -> revenue) distinct :- Sales(name:, revenue:);
 
 ## More aggregating functions
 
-In addition to the operators above: `Median= x` (exact: the middle value, or the mean of the two middle ones; on SQLite from 3.44), `VarPop= x`, `VarSamp= x`, `StddevPop= x`, `StddevSamp= x` (of a population, and of a sample, null below two values), `Countif= condition` (the rows where it holds), `LogicalAnd= condition` and `LogicalOr= condition` (whether it holds on all, on some), `ExactCount= x` (the distinct values, counted), `AnyValue= x` (any value), `Array= key -> value` (the values in an array, ordered by their key), `StringAgg= x` (the values as text, joined with `,`, in no particular order; null when they are all null), `1= x` (any single value), and `ArgMaxK` and `ArgMinK` (the `k` items of highest or lowest score, ordered by score, then tied scores by item as `ArgMax=` and `ArgMin=` break ties: greatest first for `ArgMaxK`, least first for `ArgMinK`). These two take how many items to keep: name one with its count, then aggregate with the name:
+In addition to the operators above: `Median= x` (exact: the middle value, or the mean of the two middle ones; on SQLite from 3.44), `Mode= x` (the most frequent value; of values as frequent, the least), `VarPop= x`, `VarSamp= x`, `StddevPop= x`, `StddevSamp= x` (of a population, and of a sample, null below two values), `Countif= condition` (the rows where it holds), `LogicalAnd= condition` and `LogicalOr= condition` (whether it holds on all, on some), `ExactCount= x` (the distinct values, counted), `AnyValue= x` (any value), `Array= key -> value` (the values in an array, ordered by their key), `StringAgg= x` (the values as text, joined with `,`, in no particular order; null when they are all null), `1= x` (any single value), and `ArgMaxK` and `ArgMinK` (the `k` items of highest or lowest score, ordered by score, then tied scores by item as `ArgMax=` and `ArgMin=` break ties: greatest first for `ArgMaxK`, least first for `ArgMinK`), and `Quantile` (the value a fraction `p` of the values is below: exact, linear between the two values around it, as SQL's `PERCENTILE_CONT` and numpy's default; on SQLite from 3.44). These take a parameter, how many items to keep or the fraction: name one with it, then aggregate with the name:
 
 ```synalog
 Top3(x) = ArgMaxK(x, 3);
 Podium(race:, top? Top3= runner -> points) distinct :- Result(race:, runner:, points:);
+
+P90(x) = Quantile(x, 0.9);
+Latency(service:, p90? P90= ms) distinct :- Request(service:, ms:);
 ```
+
+The fraction is a number literal from 0 to 1, anything else is refused at compile time: `Quantile(x, 0)` is the least value, `Quantile(x, 1)` the greatest, `Quantile(x, 0.5)` the median.
 
 An aggregate aggregates only as an operator (`n? Max= x`) or in a `combine`: called as a value (`Q(t: Max(x))`) or in a condition (`x == Max(x)`), it is refused.
 
 ## Nulls and empty groups
 
-`+=`, `Min=`, `Max=`, `Avg=` and `Count=` skip a null value; `List=` and `Set=` collect it like any other (`List= x` over 1, null, 2 is `[1, null, 2]`). `Min=` and `Max=` order booleans false before true, and text by code point (`"B"` before `"a"`).
+`+=`, `Min=`, `Max=`, `Avg=`, `Count=`, `Median=`, `Mode=` and a `Quantile` skip a null value; `List=` and `Set=` collect it like any other (`List= x` over 1, null, 2 is `[1, null, 2]`). `Min=` and `Max=` order booleans false before true, and text by code point (`"B"` before `"a"`).
 
 With a grouping key, a group exists only when it has rows, so an aggregation over no rows gives no row. Without one, it gives a single row: `+=`, `Min=`, `Max=`, `Avg=`, `List=`, `Set=` and `Array=` are null there and `Count=` is 0. To count 0 instead of null, use `Coalesce`:
 

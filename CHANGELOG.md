@@ -11,6 +11,10 @@ carries it.
 
 ## Unreleased
 
+### Added
+
+- `Mode= x`: the most frequent value, the least of those as frequent, nulls left out; and `Quantile`, the quantile of a fraction from 0 to 1, exact (linear between the two values around it, as `PERCENTILE_CONT`), named with its fraction like `ArgMaxK` with its count: `P90(x) = Quantile(x, 0.9);` then `p90? P90= x`. A fraction out of 0 to 1, or not a literal, is refused at compile time. On every engine; SQLite from 3.44.
+
 ### Fixed
 
 - `ArgMax=`, `ArgMin=`, `ArgMaxK` and `ArgMinK` break a tie of scores by the item, on every engine: `ArgMax=` gives the greatest of the tied items, `ArgMin=` the least. Which one came back changed from run to run.
