@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import functools
 import json
+import re
 import os
 import sys
 import zlib
@@ -138,6 +139,19 @@ def made_predicate(head):
         return None
 
 
+#: A program's or fixture's `# Requires: sqlite X.Y`: the SQLite it needs.
+REQUIRES_SQLITE = re.compile(r"^#\s*Requires:\s*sqlite\s+(\S+)\s*$", re.MULTILINE)
+
+
+def skip_if_sqlite_too_old(engine: str, source: str) -> None:
+    """Skip on a SQLite older than the `# Requires: sqlite` the source names."""
+    if engine == "sqlite" and (needs := REQUIRES_SQLITE.search(source)):
+        import sqlite3
+
+        if tuple(map(int, sqlite3.sqlite_version.split("."))) < tuple(map(int, needs.group(1).split("."))):
+            pytest.skip(f"SQLite {sqlite3.sqlite_version} here; the program needs {needs.group(1)}")
+
+
 def plan_fixture(engine: str, name: str) -> list[dict]:
     """The plan of a fixture's last predicate for `engine` (``synalog.plan``),
     after the steps that create the tables it reads: executed, each recursion
@@ -146,6 +160,7 @@ def plan_fixture(engine: str, name: str) -> list[dict]:
 
     path = fixture_path(engine, name)
     source = path.read_text()
+    skip_if_sqlite_too_old(engine, source)
     import_root = [str(FIXTURES_DIR)]
     return _table_steps(name) + synalog.plan(
         source, last_predicate(source, import_root), engine=engine, import_root=import_root

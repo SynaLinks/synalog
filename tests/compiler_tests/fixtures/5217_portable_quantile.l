@@ -1,4 +1,5 @@
 # Test: Quantiles, exact, by linear interpolation; the 0.5 one is the median. (from tests/programs/portable/quantile.l)
+# Requires: sqlite 3.44
 
 V(g: "a", x: 10);
 V(g: "a", x: 1);
