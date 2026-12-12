@@ -13,6 +13,7 @@ carries it.
 
 ### Added
 
+- `Mode= x`: the most frequent value, the least of those as frequent, nulls left out; and `Quantile`, the quantile of a fraction from 0 to 1, exact (linear between the two values around it, as `PERCENTILE_CONT`), named with its fraction like `ArgMaxK` with its count: `P90(x) = Quantile(x, 0.9);` then `p90? P90= x`. A fraction out of 0 to 1, or not a literal, is refused at compile time. On every engine; SQLite from 3.44.
 - `Levenshtein(a, b)`, the edit distance, and `JaroWinkler(a, b)`, the Jaro-Winkler similarity, between two texts, over characters, the same on every engine (docs/language/functions.md). DuckDB's `levenshtein` and `jaro_winkler_similarity` and ClickHouse's `jaroWinklerSimilarity` count bytes, ClickHouse's also halves the transpositions without rounding down: where an engine has no function that agrees, the compiler writes it out; on BigQuery, as temporary JavaScript functions, declared in each statement that calls them. On MySQL, a program calling either sets `cte_max_recursion_depth` to its maximum in its preamble, so that a recursion runs as many steps as its texts need.
 
 ## 3.0.0 - 2026-12-10

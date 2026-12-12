@@ -145,7 +145,12 @@ pub fn table_reference(table: &str, dialect: &dyn dialects::Dialect) -> CompileR
     match inner {
         Some(inner) if dialect.name() == "bigquery" => Ok(format!("`{}`", inner)),
         Some(inner) => Ok(inner.split('.').map(|p| dialect.quote_identifier(p)).collect::<Vec<_>>().join(".")),
-        None => Ok(table.to_string()),
+        // A part that is a keyword (`case`, `order`) is quoted, or it does not parse.
+        None => Ok(table
+            .split('.')
+            .map(|p| if dialects::is_sql_keyword(p) || dialect.reserves(p) { dialect.quote_identifier(p) } else { p.to_string() })
+            .collect::<Vec<_>>()
+            .join(".")),
     }
 }
 
@@ -891,7 +896,7 @@ impl SynalogProgram {
         let operand_ty = || operand.map(|o| self.operand_type(o, body)).unwrap_or(Type::Any);
         match agg_name {
             // sum / average / count(+= 1): always numeric.
-            "Agg+" | "Avg" => Type::Number,
+            "Agg+" | "Avg" | "Quantile" => Type::Number,
             "StringAgg" => Type::String,
             // identity-preserving aggregations carry the operand's type.
             "Min" | "Max" => operand_ty(),

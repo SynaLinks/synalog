@@ -46,8 +46,8 @@ pub fn built_in_restrictions(predicate_name: &str, field: &str) -> Option<Type> 
         // number's text, for one, is written the same on every engine only
         // when the compiler knows it is a number.
         ("-" | "*" | "/" | "%" | "^" | "Agg+" | "Avg" | "Count" | "Length" | "Size" | "ToInt64"
-            | "ToFloat64" | "Abs" | "Round" | "Floor" | "Ceil" | "Sqrt" | "Exp" | "Log" | "Pow",
-            "synalog_value") => Some(Type::Number),
+            | "ToFloat64" | "Abs" | "Round" | "Floor" | "Ceil" | "Sqrt" | "Exp" | "Log" | "Pow"
+            | "Quantile", "synalog_value") => Some(Type::Number),
         ("ToString" | "Upper" | "Lower" | "Substr" | "Format" | "Join" | "StringAgg", "synalog_value") => Some(Type::String),
         ("==" | "!=" | "&&" | "||" | "!" | "Like" | "IsNull" | "ILike" | "StartsWith" | "EndsWith"
             | "RegexpContains", "synalog_value") => Some(Type::Bool),
@@ -64,7 +64,7 @@ pub fn built_in_restrictions(predicate_name: &str, field: &str) -> Option<Type> 
             | "Trunc" | "Sin" | "Cos" | "Tan" | "Asin" | "Acos" | "Atan" | "Sinh" | "Cosh" | "Tanh"
             | "Asinh" | "Acosh" | "Atanh" | "Agg+" | "Sum" | "Avg" | "Median" | "StddevPop"
             | "StddevSamp" | "VarPop" | "VarSamp" | "CumulativeSum" | "WindowSum", "col0")
-        | ("Round" | "Pow" | "Atan2" | "Div" | "Mod", "col0" | "col1")
+        | ("Round" | "Pow" | "Atan2" | "Div" | "Mod" | "Quantile", "col0" | "col1")
         | ("Substr", "col1" | "col2")
         | ("Lpad" | "Rpad" | "Repeat", "col1") => Some(Type::Number),
         ("Upper" | "Lower" | "Trim" | "Ltrim" | "Rtrim" | "Substr" | "Lpad" | "Rpad" | "Repeat" | "Split", "col0")

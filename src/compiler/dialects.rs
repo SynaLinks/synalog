@@ -619,6 +619,10 @@ impl Dialect for BigQueryDialect {
         m.insert("ILike", "(LOWER({0}) LIKE LOWER({1}))");
         // The median, exact, between the two middle values for an even count.
         m.insert("Median", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE (ARRAY_AGG({0} IGNORE NULLS ORDER BY {0})[OFFSET(DIV(COUNT({0}) - 1, 2))] + ARRAY_AGG({0} IGNORE NULLS ORDER BY {0})[OFFSET(DIV(COUNT({0}), 2))]) / 2 END)");
+        // The `{1}` quantile, exact: between the two values around it, linearly.
+        m.insert("Quantile", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE CAST(ARRAY_AGG({0} IGNORE NULLS ORDER BY {0})[OFFSET(CAST(FLOOR((COUNT({0}) - 1) * {1}) AS INT64))] AS FLOAT64) + ((COUNT({0}) - 1) * {1} - FLOOR((COUNT({0}) - 1) * {1})) * (CAST(ARRAY_AGG({0} IGNORE NULLS ORDER BY {0})[OFFSET(CAST(CEIL((COUNT({0}) - 1) * {1}) AS INT64))] AS FLOAT64) - CAST(ARRAY_AGG({0} IGNORE NULLS ORDER BY {0})[OFFSET(CAST(FLOOR((COUNT({0}) - 1) * {1}) AS INT64))] AS FLOAT64)) END)");
+        // The most frequent value, the least of those as frequent.
+        m.insert("Mode", "(SELECT synalog_m FROM UNNEST(ARRAY_AGG({0} IGNORE NULLS)) AS synalog_m GROUP BY synalog_m ORDER BY COUNT(*) DESC, synalog_m LIMIT 1)");
         m.insert("DateDiffDay", "DATE_DIFF(CAST({0} AS DATE), CAST({1} AS DATE), DAY)");
         // String distances over characters, from BigQuery's temporary JavaScript
         // functions (`function_definitions`): EDIT_DISTANCE is not documented to
@@ -826,6 +830,10 @@ impl Dialect for SqLiteDialect {
         // Needs SQLite 3.44 (ORDER BY in an aggregate): before it, no single
         // expression orders a group's values, and an aggregate in a subquery is refused.
         m.insert("Median", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE (json_extract(json_group_array({0} ORDER BY {0}) FILTER (WHERE {0} IS NOT NULL), '$[' || ((COUNT({0}) - 1) / 2) || ']') + json_extract(json_group_array({0} ORDER BY {0}) FILTER (WHERE {0} IS NOT NULL), '$[' || (COUNT({0}) / 2) || ']')) / 2.0 END)");
+        // The `{1}` quantile, exact: between the two values around it, linearly.
+        m.insert("Quantile", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE CAST(json_extract(json_group_array({0} ORDER BY {0}) FILTER (WHERE {0} IS NOT NULL), '$[' || CAST(FLOOR((COUNT({0}) - 1) * {1}) AS INTEGER) || ']') AS REAL) + ((COUNT({0}) - 1) * {1} - FLOOR((COUNT({0}) - 1) * {1})) * (CAST(json_extract(json_group_array({0} ORDER BY {0}) FILTER (WHERE {0} IS NOT NULL), '$[' || CAST(CEIL((COUNT({0}) - 1) * {1}) AS INTEGER) || ']') AS REAL) - CAST(json_extract(json_group_array({0} ORDER BY {0}) FILTER (WHERE {0} IS NOT NULL), '$[' || CAST(FLOOR((COUNT({0}) - 1) * {1}) AS INTEGER) || ']') AS REAL)) END)");
+        // The most frequent value, the least of those as frequent.
+        m.insert("Mode", "(SELECT synalog_m.value FROM json_each(json_group_array({0})) AS synalog_m WHERE synalog_m.value IS NOT NULL GROUP BY synalog_m.value ORDER BY COUNT(*) DESC, synalog_m.value LIMIT 1)");
         // SQLite has no variance: from the sums of the values and of their
         // squares, never below 0 (a rounding), null below two values for a
         // sample's, as the other engines.
@@ -1057,6 +1065,10 @@ impl Dialect for PostgreSqlDialect {
         let mut m = HashMap::new();
         // The median, exact, between the two middle values for an even count.
         m.insert("Median", "PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY {0})");
+        // The `{1}` quantile, exact: between the two values around it, linearly.
+        m.insert("Quantile", "PERCENTILE_CONT({1}) WITHIN GROUP (ORDER BY {0})");
+        // The most frequent value, the least of those as frequent.
+        m.insert("Mode", "MODE() WITHIN GROUP (ORDER BY {0})");
         m.insert("DateDiffDay", "(CAST({0} AS DATE) - CAST({1} AS DATE))");
         // Levenshtein and JaroWinkler over characters (docs/language/functions.md):
         // a recursion over the cells of the two texts' grid. fuzzystrmatch's
@@ -1284,6 +1296,10 @@ impl Dialect for TrinoDialect {
         m.insert("Sort", "array_sort({0})");
         // The median, exact, between the two middle values for an even count.
         m.insert("Median", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE (element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST((COUNT({0}) + 1) / 2 AS INTEGER)) + element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(COUNT({0}) / 2 + 1 AS INTEGER))) / 2.0 END)");
+        // The `{1}` quantile, exact: between the two values around it, linearly.
+        m.insert("Quantile", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE CAST(element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(FLOOR((COUNT({0}) - 1) * {1}) AS INTEGER) + 1) AS DOUBLE) + ((COUNT({0}) - 1) * {1} - FLOOR((COUNT({0}) - 1) * {1})) * (CAST(element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(CEIL((COUNT({0}) - 1) * {1}) AS INTEGER) + 1) AS DOUBLE) - CAST(element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(FLOOR((COUNT({0}) - 1) * {1}) AS INTEGER) + 1) AS DOUBLE)) END)");
+        // The most frequent value, the least of those as frequent.
+        m.insert("Mode", "array_min(transform(map_entries(histogram({0})), synalog_e -> ROW(-synalog_e[2], synalog_e[1])))[2]");
         m.insert("DateDiffDay", "date_diff('day', CAST({1} AS DATE), CAST({0} AS DATE))");
         // levenshtein_distance counts characters. JaroWinkler, which the engine lacks
         // (docs/language/functions.md): a fold over the characters of the first text,
@@ -1460,6 +1476,10 @@ impl Dialect for PrestoDialect {
         m.insert("Sort", "array_sort({0})");
         // The median, exact, between the two middle values for an even count.
         m.insert("Median", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE (element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST((COUNT({0}) + 1) / 2 AS INTEGER)) + element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(COUNT({0}) / 2 + 1 AS INTEGER))) / 2.0 END)");
+        // The `{1}` quantile, exact: between the two values around it, linearly.
+        m.insert("Quantile", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE CAST(element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(FLOOR((COUNT({0}) - 1) * {1}) AS INTEGER) + 1) AS DOUBLE) + ((COUNT({0}) - 1) * {1} - FLOOR((COUNT({0}) - 1) * {1})) * (CAST(element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(CEIL((COUNT({0}) - 1) * {1}) AS INTEGER) + 1) AS DOUBLE) - CAST(element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(FLOOR((COUNT({0}) - 1) * {1}) AS INTEGER) + 1) AS DOUBLE)) END)");
+        // The most frequent value, the least of those as frequent.
+        m.insert("Mode", "array_min(transform(map_entries(histogram({0})), synalog_e -> ROW(-synalog_e[2], synalog_e[1])))[2]");
         m.insert("DateDiffDay", "date_diff('day', CAST({1} AS DATE), CAST({0} AS DATE))");
         // levenshtein_distance counts characters. JaroWinkler, which the engine lacks
         // (docs/language/functions.md): a fold over the characters of the first text,
@@ -1655,6 +1675,11 @@ impl Dialect for DatabricksDialect {
         m.insert("Sort", "array_sort({0})");
         // The median, exact, between the two middle values for an even count.
         m.insert("Median", "PERCENTILE({0}, 0.5)");
+        // The `{1}` quantile, exact: between the two values around it, linearly.
+        m.insert("Quantile", "PERCENTILE({0}, {1})");
+        // The most frequent value, the least of those as frequent: a fold over
+        // the values in order, counting runs (`mode` picks any of a tie).
+        m.insert("Mode", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE aggregate(array_sort(collect_list({0})), named_struct('c', array_sort(collect_list({0}))[0], 'r', 0, 'b', array_sort(collect_list({0}))[0], 't', 0), (synalog_a, synalog_v) -> named_struct('c', synalog_v, 'r', IF(synalog_v = synalog_a.c, synalog_a.r + 1, 1), 'b', IF(IF(synalog_v = synalog_a.c, synalog_a.r + 1, 1) > synalog_a.t, synalog_v, synalog_a.b), 't', GREATEST(synalog_a.t, IF(synalog_v = synalog_a.c, synalog_a.r + 1, 1))), synalog_a -> synalog_a.b) END)");
         m.insert("DateDiffDay", "DATEDIFF(CAST({0} AS DATE), CAST({1} AS DATE))");
         // levenshtein counts characters. JaroWinkler, which Spark lacks
         // (docs/language/functions.md): a fold over the characters of the first text,
@@ -1848,6 +1873,11 @@ impl Dialect for DuckDbDialect {
         m.insert("Unique", "list_sort(list_distinct({0}))");
         // The median, exact, between the two middle values for an even count.
         m.insert("Median", "MEDIAN({0})");
+        // The `{1}` quantile, exact: between the two values around it, linearly.
+        m.insert("Quantile", "QUANTILE_CONT({0}, {1})");
+        // The most frequent value, the least of those as frequent: the counts
+        // sorted explicitly (`mode` leaves a tie unspecified).
+        m.insert("Mode", "list_sort(list_transform(map_entries(histogram({0})), lambda synalog_e: {'n': -CAST(synalog_e.value AS BIGINT), 'v': synalog_e.key}))[1].v");
         m.insert("RegexpContains", "regexp_matches({0}, {1})");
         m.insert("RegexpReplace", "regexp_replace({0}, {1}, {2}, 'g')");
         m.insert("RegexpExtract", "(CASE WHEN regexp_matches({0}, {1}) THEN regexp_extract({0}, {1}) END)");
@@ -2097,6 +2127,11 @@ impl Dialect for ClickHouseDialect {
         m.insert("Sort", "arraySort({0})");
         // The median, exact, between the two middle values for an even count.
         m.insert("Median", "quantileExactInclusive(0.5)({0})");
+        // The `{1}` quantile, exact: between the two values around it, linearly.
+        m.insert("Quantile", "quantileExactInclusive({1})({0})");
+        // The most frequent value, the least of those as frequent: in the values
+        // in order, the first to reach the most occurrences.
+        m.insert("Mode", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE arraySort(groupArray({0}))[indexOf(arrayEnumerateUniq(arraySort(groupArray({0}))), arrayMax(arrayEnumerateUniq(arraySort(groupArray({0})))))] END)");
         m.insert("DateDiffDay", "dateDiff('day', toDate({1}), toDate({0}))");
         // editDistanceUTF8 counts characters but gives the bytes of the other text
         // when one is empty. jaroWinklerSimilarity counts bytes and halves the
@@ -2505,6 +2540,11 @@ impl Dialect for MySqlDialect {
         m.insert("Sort", "(CASE WHEN {0} IS NULL THEN NULL ELSE (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(CAST(synalog_e.v AS CHAR) ORDER BY synalog_e.v IS NULL ASC, synalog_e.v ASC SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM (SELECT {0} AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (v JSON PATH '$')) AS synalog_e) END)");
         m.insert("Unique", "(CASE WHEN {0} IS NULL THEN NULL ELSE (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(CAST(synalog_d.v AS CHAR) ORDER BY synalog_d.v IS NULL ASC, synalog_d.v ASC SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM (SELECT DISTINCT synalog_e.v FROM (SELECT {0} AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (v JSON PATH '$')) AS synalog_e) AS synalog_d) END)");
         m.insert("Median", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE (CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(GROUP_CONCAT({0} ORDER BY {0} SEPARATOR ','), ',', FLOOR((COUNT({0}) + 1) / 2)), ',', -1) AS DOUBLE) + CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(GROUP_CONCAT({0} ORDER BY {0} SEPARATOR ','), ',', FLOOR(COUNT({0}) / 2) + 1), ',', -1) AS DOUBLE)) / 2 END)");
+        // The `{1}` quantile, exact: between the two values around it, linearly.
+        m.insert("Quantile", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(GROUP_CONCAT({0} ORDER BY {0} SEPARATOR ','), ',', FLOOR((COUNT({0}) - 1) * {1}) + 1), ',', -1) AS DOUBLE) + ((COUNT({0}) - 1) * {1} - FLOOR((COUNT({0}) - 1) * {1})) * (CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(GROUP_CONCAT({0} ORDER BY {0} SEPARATOR ','), ',', CEIL((COUNT({0}) - 1) * {1}) + 1), ',', -1) AS DOUBLE) - CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(GROUP_CONCAT({0} ORDER BY {0} SEPARATOR ','), ',', FLOOR((COUNT({0}) - 1) * {1}) + 1), ',', -1) AS DOUBLE)) END)");
+        // The most frequent value, the least of those as frequent, as JSON: the
+        // compiler reads it as the value's type (`json_scalar`).
+        m.insert("Mode", "(SELECT synalog_m.v FROM (SELECT JSON_ARRAYAGG({0}) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (v JSON PATH '$')) AS synalog_m WHERE synalog_m.v <> CAST('null' AS JSON) GROUP BY synalog_m.v ORDER BY COUNT(*) DESC, synalog_m.v LIMIT 1)");
         // The mean of integers is a DECIMAL of 4 decimals here.
         m.insert("Avg", "AVG(CAST(%s AS DOUBLE))");
         m

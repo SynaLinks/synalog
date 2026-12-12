@@ -17,14 +17,13 @@ from pathlib import Path
 
 import pytest
 
-from conftest import ENGINES
+from conftest import ENGINES, skip_if_sqlite_too_old
 from test_e2e import _normalize_value
 
 PROGRAMS = Path(__file__).resolve().parents[1] / "programs"
 EXPECT = re.compile(r"^#\s*Expect:\s*(rows|page|search)\s+(.*)$")
 WITHIN = re.compile(r"^#\s*Expect:\s*within\s+(\S+)\s*$", re.MULTILINE)
 # SQLite runs the program from this version (tests/cli/test_programs.py).
-REQUIRES_SQLITE = re.compile(r"^#\s*Requires:\s*sqlite\s+(\S+)\s*$", re.MULTILINE)
 
 
 def expectations():
@@ -63,11 +62,7 @@ def test_program_rows(runner_for, engine, path, kind, rest):
     import synalog
 
     source = path.read_text()
-    if engine == "sqlite" and (needs := REQUIRES_SQLITE.search(source)):
-        import sqlite3
-
-        if tuple(map(int, sqlite3.sqlite_version.split("."))) < tuple(map(int, needs.group(1).split("."))):
-            pytest.skip(f"SQLite {sqlite3.sqlite_version} here; the program needs {needs.group(1)}")
+    skip_if_sqlite_too_old(engine, source)
     runner = runner_for(engine)
     spec, literal = (part.strip() for part in rest.split("=", 1))
     options = {}
