@@ -94,6 +94,17 @@ fn test_table_reference() {
 }
 
 #[test]
+fn test_table_reference_quotes_a_keyword() {
+    // `case` and `order` are tables a dataset can have: bare, they do not parse.
+    let duckdb = crate::compiler::dialects::get("duckdb").unwrap();
+    let mysql = crate::compiler::dialects::get("mysql").unwrap();
+    assert_eq!(table_reference("case", duckdb.as_ref()).unwrap(), "\"case\"");
+    assert_eq!(table_reference("sales.order", duckdb.as_ref()).unwrap(), "sales.\"order\"");
+    assert_eq!(table_reference("rank", mysql.as_ref()).unwrap(), mysql.quote_identifier("rank"));
+    assert_eq!(table_reference("rank", duckdb.as_ref()).unwrap(), "rank");
+}
+
+#[test]
 fn test_table_reference_quotes_what_looks_like_sql() {
     // Parentheses and colons are part of a name: quoted, they call and read nothing.
     for (engine, expected) in [
