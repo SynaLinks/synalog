@@ -1810,3 +1810,22 @@ fn bigquery_defines_a_string_distance_in_each_step_calling_it() {
     assert!(sql.iter().any(|s| defines(s)));
     assert!(!sql.iter().any(|s| s.contains("synalog_levenshtein")));
 }
+
+#[test]
+fn test_bigquery_argmax_ties_by_json_text_of_records_only() {
+    // BigQuery orders no STRUCT: tied records go by their JSON text, tied
+    // numbers by themselves, as on the other engines.
+    let source = r#"
+        @Engine("bigquery");
+        V(n: 1, s: 2);
+        R(best? ArgMax= {n:, s:} -> s) distinct :- V(n:, s:);
+        N(best? ArgMax= n -> s) distinct :- V(n:, s:);
+    "#;
+    let parsed = crate::parser::parse_file(source, None, &[]).unwrap();
+    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new()).unwrap();
+    let records = program.predicate_sql("R").unwrap();
+    assert!(records.contains("desc, TO_JSON_STRING(STRUCT("), "{}", records);
+    let numbers = program.predicate_sql("N").unwrap();
+    assert!(!numbers.contains("TO_JSON_STRING"), "{}", numbers);
+    assert!(numbers.contains("desc, [1][offset(0)] desc"), "{}", numbers);
+}

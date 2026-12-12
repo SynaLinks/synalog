@@ -91,7 +91,7 @@ WITH t_1_Sale AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(Sale.region), '$[0]') ORDER BY Sale.qty IS NULL ASC, Sale.qty ASC SEPARATOR ','), ']') AS JSON), '$[0]') AS region
+  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(Sale.region), '$[0]') ORDER BY Sale.qty IS NULL ASC, Sale.qty ASC, Sale.region IS NULL ASC, Sale.region ASC SEPARATOR ','), ']') AS JSON), '$[0]') AS region
 FROM
   t_1_Sale AS Sale
 WHERE

@@ -41,7 +41,7 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   V.g AS g,
-  argmax(V.n, V.s) AS w
+  argmax(V.n, (V.s, V.n)) FILTER (WHERE V.s IS NOT NULL) AS w
 FROM
   t_1_V AS V
 GROUP BY V.g ORDER BY g;

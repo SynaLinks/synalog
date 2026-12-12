@@ -63,7 +63,7 @@ WITH t_1_Sale AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  (ARRAY_AGG(Sale.id order by Sale.amount desc nulls last))[1] AS best
+  (ARRAY_AGG(Sale.id order by Sale.amount desc nulls last, Sale.id desc nulls last))[1] AS best
 FROM
   t_1_Sale AS Sale
 WHERE

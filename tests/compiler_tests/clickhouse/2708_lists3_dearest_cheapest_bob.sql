@@ -93,8 +93,8 @@ WITH t_2_I AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argMax(I.item, I.price) AS dear,
-  argMin(I.item, I.price) AS cheap
+  argMaxIf(I.item, (I.price, I.item), I.price IS NOT NULL) AS dear,
+  argMinIf(I.item, (I.price, I.item), I.price IS NOT NULL) AS cheap
 FROM
   t_2_I AS I
 WHERE

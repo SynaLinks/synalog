@@ -82,7 +82,7 @@ WITH t_2_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_T AS (SELECT
-  SLICE(ARRAY_AGG(S.id order by S.price desc), 1, 3) AS l
+  SLICE(ARRAY_AGG(S.id order by S.price desc, S.id desc), 1, 3) AS l
 FROM
   t_2_S AS S
 WHERE

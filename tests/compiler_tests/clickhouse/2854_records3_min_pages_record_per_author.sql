@@ -76,7 +76,7 @@ WITH t_3_B AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_1_M AS (SELECT
   B.author AS author,
-  argMin(CAST(tuple(B.title, B.pages) AS Tuple(title Nullable(String), v Nullable(Float64))), B.pages) AS m
+  argMinIf(CAST(tuple(B.title, B.pages) AS Tuple(title Nullable(String), v Nullable(Float64))), (B.pages, CAST(tuple(B.title, B.pages) AS Tuple(title Nullable(String), v Nullable(Float64)))), B.pages IS NOT NULL) AS m
 FROM
   t_3_B AS B
 GROUP BY 1)

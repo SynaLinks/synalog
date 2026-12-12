@@ -108,6 +108,6 @@ FROM
   t_2_Sale AS Sale
 GROUP BY Sale.region)
 SELECT
-  argmax(R.region, R.revenue) AS region
+  argmax(R.region, (R.revenue, R.region)) FILTER (WHERE R.revenue IS NOT NULL) AS region
 FROM
   t_1_R AS R;

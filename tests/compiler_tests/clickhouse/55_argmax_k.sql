@@ -43,8 +43,8 @@ WITH t_3_Score AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_TeamLeaders AS (SELECT
   Score.team AS team,
-  arraySlice(arrayMap(t -> t.2, arrayReverseSort(t -> t.1, groupArray(tuple(Score.points, Score.player)))), 1, 2) AS top2,
-  arraySlice(arrayMap(t -> t.2, arraySort(t -> t.1, groupArray(tuple(Score.points, Score.player)))), 1, 1) AS bottom1
+  arraySlice(arrayMap(t -> t.2, arrayReverseSort(groupArray(tuple(Score.points, Score.player)))), 1, 2) AS top2,
+  arraySlice(arrayMap(t -> t.2, arraySort(groupArray(tuple(Score.points, Score.player)))), 1, 1) AS bottom1
 FROM
   t_3_Score AS Score
 GROUP BY 1)

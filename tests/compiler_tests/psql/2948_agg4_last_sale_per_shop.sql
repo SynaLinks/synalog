@@ -89,7 +89,7 @@ WITH t_1_S AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   S.shop AS shop,
-  (ARRAY_AGG(S.id order by S.day desc nulls last))[1] AS id
+  (ARRAY_AGG(S.id order by S.day desc nulls last, S.id desc nulls last))[1] AS id
 FROM
   t_1_S AS S
 GROUP BY S.shop ORDER BY shop, id;

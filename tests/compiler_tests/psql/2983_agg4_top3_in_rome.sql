@@ -88,7 +88,7 @@ WITH t_2_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_T AS (SELECT
-  (ARRAY_AGG(S.id order by S.price desc nulls last))[1:3] AS l
+  (ARRAY_AGG(S.id order by S.price desc nulls last, S.id desc nulls last))[1:3] AS l
 FROM
   t_2_S AS S
 WHERE

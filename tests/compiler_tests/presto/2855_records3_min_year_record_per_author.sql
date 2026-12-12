@@ -65,7 +65,7 @@ WITH t_3_B AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_1_M AS (SELECT
   B.author AS author,
-  (ARRAY_AGG(CAST(ROW(B.title, B.year) AS ROW(title varchar, v double)) order by B.year))[1] AS m
+  (ARRAY_AGG(CAST(ROW(B.title, B.year) AS ROW(title varchar, v double)) order by B.year, CAST(ROW(B.title, B.year) AS ROW(title varchar, v double))))[1] AS m
 FROM
   t_3_B AS B
 GROUP BY 1)

@@ -77,7 +77,7 @@ WITH t_2_Sales AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_BestQuarter AS (SELECT
   Sales.col0 AS col0,
-  argmax(Sales.col1, Sales.col2) AS best_quarter
+  argmax(Sales.col1, (Sales.col2, Sales.col1)) FILTER (WHERE Sales.col2 IS NOT NULL) AS best_quarter
 FROM
   t_2_Sales AS Sales
 GROUP BY Sales.col0)

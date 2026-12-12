@@ -97,6 +97,6 @@ FROM
   t_2_Sale AS Sale
 GROUP BY 1)
 SELECT
-  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(R.region), '$[0]') ORDER BY R.revenue DESC SEPARATOR ','), ']') AS JSON), '$[0]') AS region
+  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(R.region), '$[0]') ORDER BY R.revenue DESC, R.region DESC SEPARATOR ','), ']') AS JSON), '$[0]') AS region
 FROM
   t_1_R AS R;

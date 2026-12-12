@@ -26,6 +26,6 @@ WITH t_1_Score AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(Score.name), '$[0]') ORDER BY Score.s DESC SEPARATOR ','), ']') AS JSON), '$[0]') AS name
+  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(Score.name), '$[0]') ORDER BY Score.s DESC, Score.name DESC SEPARATOR ','), ']') AS JSON), '$[0]') AS name
 FROM
   t_1_Score AS Score;

@@ -72,7 +72,7 @@ WITH t_3_B AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_1_M AS (SELECT
   B.author AS author,
-  (ARRAY_AGG(ROW(B.title, B.year)::synalogrecord14279614345574163515 order by B.year nulls last))[1] AS m
+  (ARRAY_AGG(ROW(B.title, B.year)::synalog_home.synalogrecord14279614345574163515 order by B.year nulls last, ROW(B.title, B.year)::synalog_home.synalogrecord14279614345574163515 nulls last))[1] AS m
 FROM
   t_3_B AS B
 GROUP BY B.author)

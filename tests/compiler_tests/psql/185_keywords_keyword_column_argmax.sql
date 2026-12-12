@@ -17,6 +17,6 @@ WITH t_2_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  (ARRAY_AGG(t_0_S."order" order by t_0_S.s desc nulls last))[1] AS "order"
+  (ARRAY_AGG(t_0_S."order" order by t_0_S.s desc nulls last, t_0_S."order" desc nulls last))[1] AS "order"
 FROM
   t_2_S AS t_0_S;

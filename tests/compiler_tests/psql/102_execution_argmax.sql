@@ -22,6 +22,6 @@ WITH t_1_Score AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  (ARRAY_AGG(Score.name order by Score.s desc nulls last))[1] AS name
+  (ARRAY_AGG(Score.name order by Score.s desc nulls last, Score.name desc nulls last))[1] AS name
 FROM
   t_1_Score AS Score;

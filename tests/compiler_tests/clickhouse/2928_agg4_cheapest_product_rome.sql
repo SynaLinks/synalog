@@ -93,7 +93,7 @@ WITH t_1_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argMin(S.product, S.price) AS p
+  argMinIf(S.product, (S.price, S.product), S.price IS NOT NULL) AS p
 FROM
   t_1_S AS S
 WHERE

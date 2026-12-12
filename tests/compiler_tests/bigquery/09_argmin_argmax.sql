@@ -16,11 +16,11 @@ WITH t_2_Score AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_BestPlayer AS (SELECT
-  ARRAY_AGG(Score.player order by  [Score.points][offset(0)] desc limit 1)[OFFSET(0)] AS synalog_value
+  ARRAY_AGG(Score.player order by  [Score.points][offset(0)] desc, [Score.player][offset(0)] desc limit 1)[OFFSET(0)] AS synalog_value
 FROM
   t_2_Score AS Score),
 t_3_WorstPlayer AS (SELECT
-  ARRAY_AGG(t_4_Score.player order by [t_4_Score.points][offset(0)] limit 1)[OFFSET(0)] AS synalog_value
+  ARRAY_AGG(t_4_Score.player order by [t_4_Score.points][offset(0)], [t_4_Score.player][offset(0)] limit 1)[OFFSET(0)] AS synalog_value
 FROM
   t_2_Score AS t_4_Score)
 SELECT

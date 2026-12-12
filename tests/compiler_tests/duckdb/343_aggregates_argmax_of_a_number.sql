@@ -37,6 +37,6 @@ WITH t_1_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argmax(V.id, V.s) AS w
+  argmax(V.id, (V.s, V.id)) FILTER (WHERE V.s IS NOT NULL) AS w
 FROM
   t_1_V AS V;

@@ -27,11 +27,11 @@ WITH t_2_Score AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_BestPlayer AS (SELECT
-  argMax(Score.player, Score.points) AS synalog_value
+  argMaxIf(Score.player, (Score.points, Score.player), Score.points IS NOT NULL) AS synalog_value
 FROM
   t_2_Score AS Score),
 t_3_WorstPlayer AS (SELECT
-  argMin(t_4_Score.player, t_4_Score.points) AS synalog_value
+  argMinIf(t_4_Score.player, (t_4_Score.points, t_4_Score.player), t_4_Score.points IS NOT NULL) AS synalog_value
 FROM
   t_2_Score AS t_4_Score)
 SELECT

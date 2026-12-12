@@ -96,8 +96,8 @@ WITH t_2_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argMin(S.v, S.d) AS first,
-  argMax(S.v, S.d) AS last
+  argMinIf(S.v, (S.d, S.v), S.d IS NOT NULL) AS first,
+  argMaxIf(S.v, (S.d, S.v), S.d IS NOT NULL) AS last
 FROM
   t_2_S AS S
 WHERE

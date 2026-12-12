@@ -78,7 +78,7 @@ WITH t_1_Sale AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argmax(Sale.id, Sale.amount) AS best
+  argmax(Sale.id, (Sale.amount, Sale.id)) FILTER (WHERE Sale.amount IS NOT NULL) AS best
 FROM
   t_1_Sale AS Sale
 WHERE

@@ -16,6 +16,13 @@ carries it.
 - `Mode= x`: the most frequent value, the least of those as frequent, nulls left out; and `Quantile`, the quantile of a fraction from 0 to 1, exact (linear between the two values around it, as `PERCENTILE_CONT`), named with its fraction like `ArgMaxK` with its count: `P90(x) = Quantile(x, 0.9);` then `p90? P90= x`. A fraction out of 0 to 1, or not a literal, is refused at compile time. On every engine; SQLite from 3.44.
 - `Levenshtein(a, b)`, the edit distance, and `JaroWinkler(a, b)`, the Jaro-Winkler similarity, between two texts, over characters, the same on every engine (docs/language/functions.md). DuckDB's `levenshtein` and `jaro_winkler_similarity` and ClickHouse's `jaroWinklerSimilarity` count bytes, ClickHouse's also halves the transpositions without rounding down: where an engine has no function that agrees, the compiler writes it out; on BigQuery, as temporary JavaScript functions, declared in each statement that calls them. On MySQL, a program calling either sets `cte_max_recursion_depth` to its maximum in its preamble, so that a recursion runs as many steps as its texts need.
 
+### Fixed
+
+- `ArgMax=`, `ArgMin=`, `ArgMaxK` and `ArgMinK` break a tie of scores by the item, on every engine: `ArgMax=` gives the greatest of the tied items, `ArgMin=` the least. Which one came back changed from run to run.
+- Two functors substituting the same predicate share the copy of a predicate both depend on (`A := F(T: U); B := G(T: U);`, `F` and `G` reading a predicate built from `T`). The copy was defined once per functor: a distinct or aggregating one was refused ("multiple rules are not currently supported"), another gave each of its rows once per functor.
+- A rule that aggregates can group by a `combine` of its body (`R(t:, n? += 1) distinct :- C(c:), t == (combine += a :- O(c:, a:))`): the combine is computed first, and its rows grouped by it after. DuckDB and PostgreSQL refused the `GROUP BY` of a combine translated a second time, Databricks and ClickHouse any `GROUP BY` of a correlated subquery.
+- A minus before a call negates it: `y == -Log(x)` was read as a call of a table named `-Log`.
+
 ## 3.0.0 - 2026-12-10
 
 ### Breaking

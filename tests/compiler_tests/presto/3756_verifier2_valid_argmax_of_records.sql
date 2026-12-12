@@ -16,7 +16,7 @@ WITH t_4_N AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_A AS (SELECT
-  (ARRAY_AGG(CAST(ROW(t_2_N.n, t_2_N.s) AS ROW(n double, s varchar)) order by t_2_N.n desc))[1] AS best
+  (ARRAY_AGG(CAST(ROW(t_2_N.n, t_2_N.s) AS ROW(n double, s varchar)) order by t_2_N.n desc, CAST(ROW(t_2_N.n, t_2_N.s) AS ROW(n double, s varchar)) desc))[1] AS best
 FROM
   t_4_N AS t_2_N)
 SELECT

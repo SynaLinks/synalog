@@ -23,7 +23,7 @@ WITH t_4_N AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_A AS (SELECT
-  (ARRAY_AGG(ROW(t_2_N.n, t_2_N.s)::synalogrecord11818666937534187641 order by t_2_N.n desc nulls last))[1] AS best
+  (ARRAY_AGG(ROW(t_2_N.n, t_2_N.s)::synalog_home.synalogrecord11818666937534187641 order by t_2_N.n desc nulls last, ROW(t_2_N.n, t_2_N.s)::synalog_home.synalogrecord11818666937534187641 desc nulls last))[1] AS best
 FROM
   t_4_N AS t_2_N)
 SELECT

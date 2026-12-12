@@ -82,7 +82,7 @@ WITH t_1_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  (ARRAY_AGG(S.product order by S.price))[1] AS p
+  (ARRAY_AGG(S.product order by S.price, S.product))[1] AS p
 FROM
   t_1_S AS S
 WHERE

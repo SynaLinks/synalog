@@ -75,7 +75,7 @@ WITH t_3_B AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_1_M AS (SELECT
   B.author AS author,
-  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(JSON_OBJECT('title', B.title, 'v', B.year)), '$[0]') ORDER BY B.year IS NULL ASC, B.year ASC SEPARATOR ','), ']') AS JSON), '$[0]') AS m
+  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(JSON_OBJECT('title', B.title, 'v', B.year)), '$[0]') ORDER BY B.year IS NULL ASC, B.year ASC, JSON_OBJECT('title', B.title, 'v', B.year) IS NULL ASC, JSON_OBJECT('title', B.title, 'v', B.year) ASC SEPARATOR ','), ']') AS JSON), '$[0]') AS m
 FROM
   t_3_B AS B
 GROUP BY 1)

@@ -94,7 +94,7 @@ WITH t_1_Ship AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   (SELECT
-  argMax(Ship.id, Ship.kg) AS synalog_value
+  argMaxIf(Ship.id, (Ship.kg, Ship.id), Ship.kg IS NOT NULL) AS synalog_value
 FROM
   t_1_Ship AS Ship
 WHERE

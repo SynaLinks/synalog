@@ -98,6 +98,6 @@ FROM
   t_2_Sale AS Sale
 GROUP BY 1)
 SELECT
-  argMax(R.region, R.revenue) AS region
+  argMaxIf(R.region, (R.revenue, R.region), R.revenue IS NOT NULL) AS region
 FROM
   t_1_R AS R;

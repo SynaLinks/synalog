@@ -88,7 +88,7 @@ WITH t_1_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  (ARRAY_AGG(S.product order by S.price nulls last))[1] AS p
+  (ARRAY_AGG(S.product order by S.price nulls last, S.product nulls last))[1] AS p
 FROM
   t_1_S AS S
 WHERE

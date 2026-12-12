@@ -569,7 +569,10 @@ fn parse_generic_call(
                 let pred_span = s.slice(0, found_idx);
                 let pred = pred_span.view();
 
-                let all_good = pred.bytes().all(|c| {
+                // A name after a leading `-` is negated, not called: `-Log(x)`
+                // is `-(Log(x))`; `-(x)` alone stays the call of `-`.
+                let negated = pred.len() > 1 && pred.starts_with('-');
+                let all_good = !negated && pred.bytes().all(|c| {
                     c.is_ascii_alphanumeric() || b"@_.+-`".contains(&c)
                 });
 

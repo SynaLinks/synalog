@@ -62,7 +62,7 @@ WITH t_2_Sales AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_BestQuarter AS (SELECT
   Sales.col0 AS col0,
-  (ARRAY_AGG(Sales.col1 order by Sales.col2 desc nulls last))[1] AS best_quarter
+  (ARRAY_AGG(Sales.col1 order by Sales.col2 desc nulls last, Sales.col1 desc nulls last))[1] AS best_quarter
 FROM
   t_2_Sales AS Sales
 GROUP BY Sales.col0)

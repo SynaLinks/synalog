@@ -27,6 +27,6 @@ WITH t_1_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argMin(V.id, V.w) AS id
+  argMinIf(V.id, (V.w, V.id), V.w IS NOT NULL) AS id
 FROM
   t_1_V AS V;

@@ -34,7 +34,7 @@ WITH t_1_P AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  (ARRAY_AGG((P.r).name order by (P.r).age desc nulls last))[1] AS n
+  (ARRAY_AGG((P.r).name order by (P.r).age desc nulls last, (P.r).name desc nulls last))[1] AS n
 FROM
   t_1_P AS P
 WHERE

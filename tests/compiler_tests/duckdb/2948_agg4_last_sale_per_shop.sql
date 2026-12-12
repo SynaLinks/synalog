@@ -89,7 +89,7 @@ WITH t_1_S AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   S.shop AS shop,
-  argmax(S.id, S.day) AS id
+  argmax(S.id, (S.day, S.id)) FILTER (WHERE S.day IS NOT NULL) AS id
 FROM
   t_1_S AS S
 GROUP BY S.shop ORDER BY shop, id;

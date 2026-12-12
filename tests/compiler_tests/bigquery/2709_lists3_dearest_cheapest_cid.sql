@@ -82,8 +82,8 @@ WITH t_2_I AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  ARRAY_AGG(I.item order by  [I.price][offset(0)] desc limit 1)[OFFSET(0)] AS dear,
-  ARRAY_AGG(I.item order by [I.price][offset(0)] limit 1)[OFFSET(0)] AS cheap
+  ARRAY_AGG(I.item order by  [I.price][offset(0)] desc, [I.item][offset(0)] desc limit 1)[OFFSET(0)] AS dear,
+  ARRAY_AGG(I.item order by [I.price][offset(0)], [I.item][offset(0)] limit 1)[OFFSET(0)] AS cheap
 FROM
   t_2_I AS I
 WHERE

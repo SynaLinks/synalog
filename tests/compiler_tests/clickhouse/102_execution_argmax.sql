@@ -27,6 +27,6 @@ WITH t_1_Score AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argMax(Score.name, Score.s) AS name
+  argMaxIf(Score.name, (Score.s, Score.name), Score.s IS NOT NULL) AS name
 FROM
   t_1_Score AS Score;

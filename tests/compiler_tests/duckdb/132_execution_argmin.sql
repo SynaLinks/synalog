@@ -32,6 +32,6 @@ WITH t_1_Price AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argmin(Price.item, Price.p) AS item
+  argmin(Price.item, (Price.p, Price.item)) FILTER (WHERE Price.p IS NOT NULL) AS item
 FROM
   t_1_Price AS Price;

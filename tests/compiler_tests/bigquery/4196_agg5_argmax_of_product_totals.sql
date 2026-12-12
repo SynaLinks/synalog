@@ -103,6 +103,6 @@ FROM
   t_3_S AS S
 GROUP BY p)
 SELECT
-  ARRAY_AGG(t_0_T.p order by  [t_0_T.t][offset(0)] desc limit 1)[OFFSET(0)] AS b
+  ARRAY_AGG(t_0_T.p order by  [t_0_T.t][offset(0)] desc, [t_0_T.p][offset(0)] desc limit 1)[OFFSET(0)] AS b
 FROM
   t_2_T AS t_0_T;
