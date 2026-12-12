@@ -24,6 +24,14 @@
 | `RegexpContains(s, r)` | Whether the regular expression `r` matches in `s` |
 | `RegexpExtract(s, r)` | The first match of `r` in `s`, null when none |
 | `RegexpReplace(s, r, b)` | Every match of `r` in `s` replaced by `b` |
+| `Levenshtein(a, b)` | The edit distance from `a` to `b`: the fewest insertions, deletions and substitutions of a character that turn one into the other |
+| `JaroWinkler(a, b)` | The Jaro-Winkler similarity of `a` and `b`, from 0 (nothing in common) to 1 (identical) |
+
+`Levenshtein` and `JaroWinkler` count characters, not bytes: `Levenshtein("café", "cafe")` is 1. They compare characters exactly, case and accents included (`Levenshtein("Ab", "ab")` is 1): compare `Lower(a)` and `Lower(b)` to ignore the case. Either is null when a text is.
+
+`JaroWinkler` is Winkler's: characters of `a` and `b` match when equal and at most `max(|a|, |b|) / 2 - 1` positions apart (rounded down, at least 0), each character of `a` in turn taking the first character of `b` not yet taken; `m` matches, `t` transpositions (half the matched characters out of order, rounded down) give the Jaro similarity `(m / |a| + m / |b| + (m - t) / m) / 3`, 0 without a match. Above 0.7, the first `p` characters the texts share, at most 4, raise it to `jaro + p * (1 - jaro) / 10`. Two empty texts are identical (1); an empty text and another, 0. `JaroWinkler("martha", "marhta")` is 0.9611111111111111, `JaroWinkler("dixon", "dicksonx")` 0.8133333333333332.
+
+To match names: `Levenshtein(a, b) <= 2`, or `JaroWinkler(Lower(a), Lower(b)) > 0.9`.
 
 ## Array functions
 

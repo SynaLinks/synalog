@@ -434,12 +434,13 @@ pub fn check_table_reads(rules: &[&Json]) -> Vec<TableReadError> {
 fn documented_functions() -> &'static [&'static str] {
     &["Substr", "Length", "Upper", "Lower", "Split", "Join", "Like", "Format", "Size", "Element",
       "ArrayConcat", "Range", "ToInt64", "ToFloat64", "ToString", "IsNull", "Coalesce", "Round",
-      "Abs", "Greatest", "Least", "Floor", "Ceil", "Sqrt", "Pow", "Exp", "Log", "Replace", "Trim"]
+      "Abs", "Greatest", "Least", "Floor", "Ceil", "Sqrt", "Pow", "Exp", "Log", "Replace", "Trim",
+      "Levenshtein", "JaroWinkler"]
 }
 
 /// The names anywhere in `json` under `key`: called as functions (`"call"`) or
 /// written as values (`"the_predicate"`, `L` in `L == x`).
-fn collect_named(json: &Json, key: &str, out: &mut BTreeSet<String>) {
+pub(crate) fn collect_named(json: &Json, key: &str, out: &mut BTreeSet<String>) {
     match json {
         Json::Object(o) => {
             if let Some(call) = o.get(key) {

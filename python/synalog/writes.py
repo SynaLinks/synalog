@@ -2,7 +2,8 @@
 
 synalog writes in `synalog_home` only, on every engine: its tables, the types,
 sequence and aggregate its sessions need, and the schema itself (a plan's
-temporary tables on PostgreSQL, in `pg_temp`, are the session's). On Trino and
+temporary tables on PostgreSQL, in `pg_temp`, and BigQuery's temporary
+functions are the session's). On Trino and
 Presto the schema is in a catalog of the same name, `synalog_home.synalog_home`:
 there, `synalog_home.t` is a schema of the customer's catalog, and outside.
 
@@ -74,6 +75,10 @@ def writes_outside_home(sql: str, engine: str) -> list[str]:
         verb = re.sub(r"\s+", " ", verb.upper())
         name = target.strip('`"').lower()
         schema_itself = verb.startswith(("CREATE SCHEMA", "CREATE DATABASE"))
+        # A BigQuery temporary function is the job's own, gone when it ends
+        # (`Levenshtein`, `JaroWinkler`): a name in a dataset would not be.
+        if engine == "bigquery" and verb.startswith(("CREATE TEMP FUNCTION", "CREATE TEMPORARY FUNCTION")) and "." not in name:
+            continue
         if (name == home(engine) if schema_itself else name.startswith((home(engine) + ".", "pg_temp."))):
             continue
         outside.append(f"{verb} {target}")

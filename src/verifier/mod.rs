@@ -42,6 +42,7 @@ pub use reserved::{ReservedError, check_reserved, reserved_predicate_names};
 pub use sqlexpr::{SqlExprError, check_sqlexpr};
 pub use cast::{CastError, check_cast};
 pub use positional::{PositionalError, check_positional};
+pub(crate) use undefined::collect_named;
 pub use undefined::{TableReadError, UndefinedError, builtin_function_names, check_table_reads, check_undefined};
 pub use orderby::{OrderByError, check_order_by};
 pub use front_matter::{DescriptionError, NameError, check_description, check_name};

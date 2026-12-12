@@ -116,3 +116,22 @@ fn text_an_engine_reads_otherwise_is_refused() {
     assert!(!ok("SELECT r'a\\'", "bigquery"));
     assert!(!ok("SELECT '''a'b'''", "bigquery"));
 }
+
+#[test]
+fn bigquery_temporary_javascript_functions_only() {
+    let bigquery = crate::compiler::dialects::get("bigquery").unwrap();
+    for (_, definition) in bigquery.function_definitions() {
+        assert!(ok(definition, "bigquery"), "{definition}");
+        assert!(!ok(definition, "duckdb"), "{definition}");
+    }
+    for sql in [
+        "CREATE FUNCTION f(a STRING) RETURNS INT64 LANGUAGE js AS \"return 1;\"",
+        "CREATE TEMP FUNCTION d.f(a STRING) RETURNS INT64 LANGUAGE js AS \"return 1;\"",
+        "CREATE TEMP FUNCTION f(a STRING) RETURNS INT64 LANGUAGE python AS \"return 1\"",
+        "CREATE TEMP FUNCTION f(x FLOAT64) RETURNS FLOAT64 REMOTE WITH CONNECTION us.c OPTIONS (endpoint = \"https://x\")",
+        "CREATE TEMP FUNCTION f(a STRING) AS ((SELECT COUNT(*) FROM orders))",
+        "CREATE TEMP FUNCTION f(a STRING) RETURNS INT64 LANGUAGE js AS \"return 1;\" OPTIONS (library = \"gs://x\")",
+    ] {
+        assert!(!ok(sql, "bigquery"), "{sql}");
+    }
+}

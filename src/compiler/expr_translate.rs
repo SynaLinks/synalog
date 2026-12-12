@@ -1554,7 +1554,7 @@ impl<'a> ExprTranslator<'a> {
             "If" => Some((3, 3)),
             "RegexpExtract" | "Like" | "Split" | "Element"
             | "DateAddDay" | "DateDiffDay" | "Join" | "MagicalEntangle"
-            | "ArrayConcat" | "Quantile" => Some((2, 2)),
+            | "ArrayConcat" | "Quantile" | "Levenshtein" | "JaroWinkler" => Some((2, 2)),
             _ => None, // Skip validation for functions with variable arity
         }
     }

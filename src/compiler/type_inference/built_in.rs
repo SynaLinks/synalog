@@ -51,7 +51,7 @@ pub fn built_in_restrictions(predicate_name: &str, field: &str) -> Option<Type> 
         ("ToString" | "Upper" | "Lower" | "Substr" | "Format" | "Join" | "StringAgg", "synalog_value") => Some(Type::String),
         ("==" | "!=" | "&&" | "||" | "!" | "Like" | "IsNull" | "ILike" | "StartsWith" | "EndsWith"
             | "RegexpContains", "synalog_value") => Some(Type::Bool),
-        ("Strpos" | "Div" | "Trunc", "synalog_value") => Some(Type::Number),
+        ("Strpos" | "Div" | "Trunc" | "Levenshtein" | "JaroWinkler", "synalog_value") => Some(Type::Number),
         ("Lpad" | "Rpad" | "Repeat" | "Replace" | "Trim" | "RegexpExtract" | "RegexpReplace", "synalog_value") => Some(Type::String),
 
         // Arguments whose type the function requires on every engine: the
@@ -69,7 +69,7 @@ pub fn built_in_restrictions(predicate_name: &str, field: &str) -> Option<Type> 
         | ("Lpad" | "Rpad" | "Repeat", "col1") => Some(Type::Number),
         ("Upper" | "Lower" | "Trim" | "Ltrim" | "Rtrim" | "Substr" | "Lpad" | "Rpad" | "Repeat" | "Split", "col0")
         | ("Like" | "ILike" | "StartsWith" | "EndsWith" | "Strpos" | "RegexpContains"
-            | "RegexpExtract" | "RegexpExtractAll" | "Split", "col0" | "col1")
+            | "RegexpExtract" | "RegexpExtractAll" | "Split" | "Levenshtein" | "JaroWinkler", "col0" | "col1")
         | ("Replace" | "RegexpReplace", "col0" | "col1" | "col2")
         | ("Lpad" | "Rpad", "col2") => Some(Type::String),
         ("&&" | "||", "left" | "right") | ("!", "col0") => Some(Type::Bool),

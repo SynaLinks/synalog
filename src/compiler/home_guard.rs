@@ -305,7 +305,8 @@ impl<'a> Reader<'a> {
         if is_word(s.get(i), "or") && is_word(s.get(i + 1), "replace") {
             i += 2;
         }
-        if is_word(s.get(i), "temp") || is_word(s.get(i), "temporary") {
+        let temp = is_word(s.get(i), "temp") || is_word(s.get(i), "temporary");
+        if temp {
             i += 1;
         }
         let kind = word_of(s.get(i)).unwrap_or_default();
@@ -364,6 +365,31 @@ impl<'a> Reader<'a> {
             "sequence" => {
                 let end = self.target(WRITE, s, i);
                 self.only(s, end, &[]);
+            }
+            // BigQuery's temporary JavaScript function (`Dialect::function_definitions`):
+            // it lives for the script, and its body runs in BigQuery's JavaScript
+            // sandbox, which reads and writes no table. Its form only:
+            // `name(p TYPE, ...) RETURNS TYPE LANGUAGE js AS "..."`.
+            "function" if temp && self.engine == "bigquery" => {
+                let rest = &s[i..];
+                let mut k = 2;
+                let mut shaped = matches!(rest, [Raw::Word(_), Raw::Open, ..]);
+                while shaped && !matches!(rest.get(k), Some(Raw::Sym(')'))) {
+                    shaped = matches!((rest.get(k), rest.get(k + 1)), (Some(Raw::Word(_)), Some(Raw::Word(_))));
+                    k += 2;
+                    if matches!(rest.get(k), Some(Raw::Sym(','))) {
+                        k += 1;
+                    }
+                }
+                shaped = shaped
+                    && rest.len() == k + 7
+                    && is_word(rest.get(k + 1), "returns")
+                    && matches!(rest.get(k + 2), Some(Raw::Word(_)))
+                    && is_word(rest.get(k + 3), "language")
+                    && is_word(rest.get(k + 4), "js")
+                    && is_word(rest.get(k + 5), "as")
+                    && matches!(rest.get(k + 6), Some(Raw::Str(_)));
+                self.push(if shaped { OTHER } else { FORBIDDEN });
             }
             _ => self.push(FORBIDDEN),
         }
