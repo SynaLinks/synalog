@@ -2412,7 +2412,7 @@ impl SynalogProgram {
     }
 
     /// The body of a recursive query: its first rows, then its steps. DuckDB
-    /// takes several steps in parentheses, SQLite one after the other.
+    /// takes several steps in parentheses, SQLite and MySQL one after the other.
     fn recursive_cte_sql(&self, init: &str, steps: &[String]) -> String {
         let first = format!("SELECT * FROM (\n{}\n) AS UNUSED_TABLE_NAME", indent2(init));
         let steps = if steps.len() == 1 {

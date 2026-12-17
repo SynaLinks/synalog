@@ -1816,16 +1816,17 @@ pub fn unfold_recursion(rules: &[Json], engine: &str) -> CompileResult<Vec<Json>
 /// How many recursive rules one recursive query (`WITH RECURSIVE`) holds on
 /// `engine`, 0 where synalog does not write one. DuckDB, SQLite and
 /// PostgreSQL take `UNION` between the steps, which drops a row met before:
-/// the query ends with the recursion. PostgreSQL takes one recursive rule
-/// (a second is "a recursive reference ... more than once"). Trino and
-/// BigQuery take only `UNION ALL`, whose rows multiply with the paths to
-/// them, Trino stops at 10 steps unless told otherwise, Spark has the query
-/// from 4.1 only, and Presto not at all.
+/// the query ends with the recursion, and so does MySQL. PostgreSQL takes one
+/// recursive rule (a second is "a recursive reference ... more than once").
+/// BigQuery and ClickHouse take only `UNION ALL`, whose rows multiply with
+/// the paths to them. Trino takes `UNION` but runs a fixed number of steps
+/// (10 unless told otherwise) and fails when the last one still finds rows,
+/// even rows met before. Spark has the query from 4.1 only, and Presto not
+/// at all.
 fn recursive_cte_steps(engine: &str) -> usize {
     match engine {
-        "duckdb" | "sqlite" => usize::MAX,
-        // MySQL, as PostgreSQL, reads the recursion once in its step.
-        "psql" | "mysql" => 1,
+        "duckdb" | "sqlite" | "mysql" => usize::MAX,
+        "psql" => 1,
         _ => 0,
     }
 }

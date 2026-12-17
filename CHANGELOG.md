@@ -18,6 +18,7 @@ carries it.
 
 ### Fixed
 
+- MySQL: a recursion with several recursive rules, each reading it once, is one recursive query (`WITH RECURSIVE`), as on DuckDB and SQLite. It was written out step by step, and MySQL refused the compiled script of one with two rules at the default depth ("Common table expression expansion exceeded an implementation limit").
 - `ArgMax=`, `ArgMin=`, `ArgMaxK` and `ArgMinK` break a tie of scores by the item, on every engine: `ArgMax=` gives the greatest of the tied items, `ArgMin=` the least. Which one came back changed from run to run.
 - Two functors substituting the same predicate share the copy of a predicate both depend on (`A := F(T: U); B := G(T: U);`, `F` and `G` reading a predicate built from `T`). The copy was defined once per functor: a distinct or aggregating one was refused ("multiple rules are not currently supported"), another gave each of its rows once per functor.
 - A rule that aggregates can group by a `combine` of its body (`R(t:, n? += 1) distinct :- C(c:), t == (combine += a :- O(c:, a:))`): the combine is computed first, and its rows grouped by it after. DuckDB and PostgreSQL refused the `GROUP BY` of a combine translated a second time, Databricks and ClickHouse any `GROUP BY` of a correlated subquery.

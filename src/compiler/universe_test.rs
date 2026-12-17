@@ -1629,8 +1629,10 @@ fn test_two_recursive_rules_are_one_query_where_the_engine_takes_them() {
                   R(x: b) distinct :- R(x: a), E(a:, b:);\nR(x: a) distinct :- R(x: b), E(a:, b:);\n";
     let duckdb = compiled(&format!("@Engine(\"duckdb\");\n{source}"), "R");
     assert!(duckdb.contains("WITH RECURSIVE") && duckdb.contains("UNION\n(\n"), "{duckdb}");
-    let sqlite = compiled(&format!("@Engine(\"sqlite\");\n{source}"), "R");
-    assert!(sqlite.contains("WITH RECURSIVE") && !sqlite.contains("UNION\n(\n"), "{sqlite}");
+    for engine in ["sqlite", "mysql"] {
+        let sql = compiled(&format!("@Engine(\"{engine}\");\n{source}"), "R");
+        assert!(sql.contains("WITH RECURSIVE") && !sql.contains("UNION\n(\n"), "{engine}: {sql}");
+    }
     // PostgreSQL takes one recursive rule: the steps are unrolled.
     let psql = compiled(&format!("@Engine(\"psql\");\n{source}"), "R");
     assert!(!psql.contains("RECURSIVE"), "{psql}");
