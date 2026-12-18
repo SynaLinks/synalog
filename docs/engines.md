@@ -1,9 +1,9 @@
 # Supported engines
 
-Synalog compiles to nine SQL dialects. Select the target with the `@Engine` annotation in the program, or override it with the `engine` keyword of any [Python API](python-api.md) function.
+Synalog compiles to nine SQL dialects. A program names no engine, so the same program runs on every one: select the target with the `engine` keyword of any [Python API](python-api.md) function, or `--engine` on the [command line](cli.md).
 
-| Engine | `@Engine` value | Notes |
-|--------|-----------------|-------|
+| Engine | `engine` value | Notes |
+|--------|----------------|-------|
 | DuckDB | `duckdb` | Default engine |
 | SQLite | `sqlite` | |
 | PostgreSQL | `psql` | |
@@ -14,12 +14,7 @@ Synalog compiles to nine SQL dialects. Select the target with the `@Engine` anno
 | ClickHouse | `clickhouse` | 26.3 or later; a list is never null |
 | MySQL | `mysql` | 8.4 or later; lists and records are JSON |
 
-```synalog
-@Engine("psql");
-```
-
 ```python
-# Or override per call:
 sql = synalog.compile(source, "TopCustomers", engine="bigquery")
 ```
 

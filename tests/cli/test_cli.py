@@ -291,12 +291,12 @@ def test_import_root_flag(tmp_path):
     assert passing.returncode == 0, passing.stderr
 
 
-def test_engine_annotation_picks_runner(tmp_path):
+def test_engine_option_picks_runner(tmp_path):
     # trino has a runner now; without the driver or a connection it should fail with a
     # trino-specific message, not the generic "no local runner".
     path = tmp_path / "trino.l"
-    path.write_text('@Engine("trino");\nGreeting(text: "hi");\n')
-    result = synalog(str(path), "run", "Greeting", cwd=tmp_path)
+    path.write_text('Greeting(text: "hi");\n')
+    result = synalog(str(path), "run", "Greeting", "--engine", "trino", cwd=tmp_path)
     assert result.returncode == 1
     assert "trino" in result.stderr
     assert "no local runner" not in result.stderr
@@ -431,8 +431,8 @@ def test_connect_test_names_a_missing_secret(tmp_path):
 
 def test_remote_engine_without_a_project_says_how_to_connect(tmp_path):
     path = tmp_path / "p.l"
-    path.write_text('@Engine("trino");\nGreeting(text: "hi");\n')
-    result = synalog(str(path), "run", "Greeting", cwd=tmp_path)
+    path.write_text('Greeting(text: "hi");\n')
+    result = synalog(str(path), "run", "Greeting", "--engine", "trino", cwd=tmp_path)
     assert result.returncode == 1
     assert "synalog connect trino" in result.stderr
 
@@ -444,7 +444,7 @@ def test_connection_is_used_by_run(tmp_path):
     from synalog import project
 
     project.write(tmp_path, "trino", {"host": "127.0.0.1", "port": 1, "catalog": "memory", "user": "nobody"})
-    (tmp_path / "p.l").write_text('@Engine("trino");\nGreeting(text: "hi");\n')
+    (tmp_path / "p.l").write_text('Greeting(text: "hi");\n')
     result = synalog("p.l", "run", "Greeting", cwd=tmp_path)
     assert result.returncode == 1
     assert "needs the project's connection" not in result.stderr
@@ -1014,7 +1014,7 @@ def test_two_projects_keep_their_own_secrets(tmp_path, monkeypatch):
 
 
 def test_project_engine_and_connection_used_by_run(tmp_path):
-    # No --engine, no @Engine: the project's engine runs it, with its
+    # No --engine: the project's engine runs it, with its
     # connection (a bogus server, so it fails past connection resolution).
     program = _project(tmp_path, '[connection]\nengine = "trino"\nhost = "127.0.0.1"\nport = 1\ncatalog = "memory"\nuser = "nobody"\n')
     result = synalog(str(program), "run", "Greeting", cwd=tmp_path)

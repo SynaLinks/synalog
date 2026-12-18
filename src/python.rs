@@ -32,17 +32,15 @@ fn parse_source(
     parse_file(source, file_name, &import_root.unwrap_or_default()).map_err(map_err)
 }
 
-/// Validate an optional engine override against the known SQL dialects.
+/// Validate the engine argument against the known SQL dialects.
 ///
 /// Produces a clear, self-contained error (not a "Compile error", since this is
 /// also reached from the non-compiling `parse`/`check` entry points) listing the
-/// supported engines. `None` is always valid: it means "use the source's
-/// `@Engine` (defaulting to duckdb)".
-fn check_engine(engine: Option<&str>) -> PyResult<()> {
+/// supported engines.
+fn check_engine(engine: &str) -> PyResult<()> {
     match engine {
-        None => Ok(()),
-        Some(engine) if dialects::SUPPORTED_ENGINES.contains(&engine) => Ok(()),
-        Some(engine) => Err(PyValueError::new_err(format!(
+        engine if dialects::SUPPORTED_ENGINES.contains(&engine) => Ok(()),
+        engine => Err(PyValueError::new_err(format!(
             "Unsupported engine '{}'. Supported engines: {}.",
             engine,
             dialects::SUPPORTED_ENGINES.join(", ")
@@ -50,11 +48,9 @@ fn check_engine(engine: Option<&str>) -> PyResult<()> {
     }
 }
 
-/// Build a program, optionally overriding the engine declared via `@Engine`.
-/// When `engine` is `None`, the engine is read from the source (defaulting to
-/// `duckdb`), preserving the previous behavior.
-fn build_program(parsed: &Json, engine: Option<&str>) -> PyResult<SynalogProgram> {
-    SynalogProgram::new_with_engine(
+/// Build a program for `engine`.
+fn build_program(parsed: &Json, engine: &str) -> PyResult<SynalogProgram> {
+    SynalogProgram::new(
         parsed,
         HashMap::new(),
         HashMap::new(),
@@ -65,16 +61,16 @@ fn build_program(parsed: &Json, engine: Option<&str>) -> PyResult<SynalogProgram
 
 /// Parse a Synalog program and return its AST as a JSON string.
 ///
-/// `file_name` is used in error messages. `engine` overrides the program's
-/// `@Engine` annotation (default: duckdb). `import_root` lists directories
-/// where `import` statements look up `.l` files (default: the current
-/// directory). Raises ValueError on syntax errors.
+/// `file_name` is used in error messages. `engine` is the SQL dialect the
+/// program is for (default: duckdb). `import_root` lists directories where
+/// `import` statements look up `.l` files (default: the current directory).
+/// Raises ValueError on syntax errors.
 #[pyfunction]
-#[pyo3(signature = (source, file_name=None, engine=None, import_root=None))]
+#[pyo3(signature = (source, file_name=None, engine="duckdb", import_root=None))]
 fn parse(
     source: &str,
     file_name: Option<&str>,
-    engine: Option<&str>,
+    engine: &str,
     import_root: Option<Vec<String>>,
 ) -> PyResult<String> {
     check_engine(engine)?;
@@ -85,21 +81,21 @@ fn parse(
 /// Compile one predicate of a Synalog program to SQL.
 ///
 /// `limit`/`offset` paginate the final result; `limit` is combined with the
-/// program's `@Limit` annotation as min(limit, @Limit). `engine` overrides
-/// the program's `@Engine` annotation (default: duckdb). `import_root` lists
-/// directories where `import` statements look up `.l` files (default: the
-/// current directory). Raises ValueError on syntax or compilation errors.
+/// program's `@Limit` annotation as min(limit, @Limit). `engine` is the SQL
+/// dialect to compile for (default: duckdb). `import_root` lists directories
+/// where `import` statements look up `.l` files (default: the current
+/// directory). Raises ValueError on syntax or compilation errors.
 ///
 /// The GIL is released while compiling: threads compile side by side.
 #[pyfunction]
-#[pyo3(signature = (source, predicate, limit=None, offset=None, engine=None, import_root=None))]
+#[pyo3(signature = (source, predicate, limit=None, offset=None, engine="duckdb", import_root=None))]
 fn compile(
     py: Python<'_>,
     source: &str,
     predicate: &str,
     limit: Option<u64>,
     offset: Option<u64>,
-    engine: Option<&str>,
+    engine: &str,
     import_root: Option<Vec<String>>,
 ) -> PyResult<String> {
     py.detach(|| {
@@ -115,14 +111,14 @@ fn compile(
 ///
 /// The GIL is released while compiling.
 #[pyfunction]
-#[pyo3(signature = (source, predicates, limit=None, offset=None, engine=None, import_root=None))]
+#[pyo3(signature = (source, predicates, limit=None, offset=None, engine="duckdb", import_root=None))]
 fn compile_many(
     py: Python<'_>,
     source: &str,
     predicates: Vec<String>,
     limit: Option<u64>,
     offset: Option<u64>,
-    engine: Option<&str>,
+    engine: &str,
     import_root: Option<Vec<String>>,
 ) -> PyResult<HashMap<String, String>> {
     let predicates: Vec<&str> = predicates.iter().map(String::as_str).collect();
@@ -135,7 +131,7 @@ fn compile_predicates(
     predicates: &[&str],
     limit: Option<u64>,
     offset: Option<u64>,
-    engine: Option<&str>,
+    engine: &str,
     import_root: Option<Vec<String>>,
 ) -> PyResult<HashMap<String, String>> {
     check_engine(engine)?;
@@ -161,11 +157,11 @@ fn compile_predicates(
 /// PostgreSQL, `REGEXP` on SQLite, `regexp_matches` on DuckDB, `REGEXP_LIKE`
 /// elsewhere) — it is *not* a SQL `LIKE` pattern.
 ///
-/// `engine` overrides the program's `@Engine` annotation (default: duckdb).
+/// `engine` is the SQL dialect to compile for (default: duckdb).
 /// `import_root` lists directories where `import` statements look up `.l` files.
 /// Raises ValueError on syntax or compilation errors.
 #[pyfunction]
-#[pyo3(signature = (source, predicate, pattern, limit=None, offset=None, engine=None, import_root=None))]
+#[pyo3(signature = (source, predicate, pattern, limit=None, offset=None, engine="duckdb", import_root=None))]
 fn search(
     py: Python<'_>,
     source: &str,
@@ -173,7 +169,7 @@ fn search(
     pattern: &str,
     limit: Option<u64>,
     offset: Option<u64>,
-    engine: Option<&str>,
+    engine: &str,
     import_root: Option<Vec<String>>,
 ) -> PyResult<String> {
     py.detach(|| {
@@ -190,14 +186,14 @@ fn search(
 
 /// Compile every defined predicate to SQL; returns {predicate_name: sql}.
 ///
-/// `engine` overrides the program's `@Engine` annotation (default: duckdb).
+/// `engine` is the SQL dialect to compile for (default: duckdb).
 /// Raises ValueError on syntax or compilation errors.
 #[pyfunction]
-#[pyo3(signature = (source, engine=None, import_root=None))]
+#[pyo3(signature = (source, engine="duckdb", import_root=None))]
 fn compile_all(
     py: Python<'_>,
     source: &str,
-    engine: Option<&str>,
+    engine: &str,
     import_root: Option<Vec<String>>,
 ) -> PyResult<HashMap<String, String>> {
     py.detach(|| {
@@ -223,14 +219,14 @@ fn compile_all(
 /// invalid: they report assertions that are well-formed but cannot be checked
 /// against a database.
 ///
-/// `engine` overrides the program's `@Engine` annotation (default: duckdb).
+/// `engine` is the SQL dialect to compile for (default: duckdb).
 /// Raises ValueError on syntax errors.
 #[pyfunction]
-#[pyo3(signature = (source, engine=None, import_root=None))]
+#[pyo3(signature = (source, engine="duckdb", import_root=None))]
 fn check(
     py: Python<'_>,
     source: &str,
-    engine: Option<&str>,
+    engine: &str,
     import_root: Option<Vec<String>>,
 ) -> PyResult<(Vec<String>, Vec<String>)> {
     py.detach(|| {
@@ -264,11 +260,11 @@ fn check(
 /// Invalid assertions (a statement that does not parse, a duplicate, ...) are
 /// reported by `check`, not here. Raises ValueError on syntax errors.
 #[pyfunction]
-#[pyo3(signature = (source, engine=None, import_root=None))]
+#[pyo3(signature = (source, engine="duckdb", import_root=None))]
 fn assertions(
     py: Python<'_>,
     source: &str,
-    engine: Option<&str>,
+    engine: &str,
     import_root: Option<Vec<String>>,
 ) -> PyResult<Vec<Py<PyAny>>> {
     let (names, found) = py.detach(|| {
@@ -332,7 +328,7 @@ fn dependencies(
 /// Raises ValueError if there is no such assertion, if it is pending or cannot be
 /// checked, and on syntax or compilation errors.
 #[pyfunction]
-#[pyo3(signature = (source, predicate, name, limit=None, offset=None, engine=None, import_root=None))]
+#[pyo3(signature = (source, predicate, name, limit=None, offset=None, engine="duckdb", import_root=None))]
 #[allow(clippy::too_many_arguments)]
 fn counterexamples(
     py: Python<'_>,
@@ -341,7 +337,7 @@ fn counterexamples(
     name: &str,
     limit: Option<u64>,
     offset: Option<u64>,
-    engine: Option<&str>,
+    engine: &str,
     import_root: Option<Vec<String>>,
 ) -> PyResult<String> {
     py.detach(|| {
@@ -372,14 +368,14 @@ fn counterexamples(
 /// Raises ValueError if a listed assertion does not exist, is pending or
 /// cannot be checked, and on syntax or compilation errors.
 #[pyfunction]
-#[pyo3(signature = (source, assertions=None, limit=None, offset=None, engine=None, import_root=None))]
+#[pyo3(signature = (source, assertions=None, limit=None, offset=None, engine="duckdb", import_root=None))]
 fn counterexamples_all(
     py: Python<'_>,
     source: &str,
     assertions: Option<Vec<(String, String)>>,
     limit: Option<u64>,
     offset: Option<u64>,
-    engine: Option<&str>,
+    engine: &str,
     import_root: Option<Vec<String>>,
 ) -> PyResult<HashMap<(String, String), String>> {
     py.detach(|| {
@@ -457,7 +453,7 @@ fn run_tag() -> String {
 /// that name of `predicate`; with `pattern`, the predicate's rows matching it,
 /// as `search`. `limit`/`offset` paginate as in `compile`.
 #[pyfunction]
-#[pyo3(signature = (source, predicate, limit=None, offset=None, engine=None, import_root=None, pattern=None, assertion=None))]
+#[pyo3(signature = (source, predicate, limit=None, offset=None, engine="duckdb", import_root=None, pattern=None, assertion=None))]
 #[allow(clippy::too_many_arguments)]
 fn plan(
     py: Python<'_>,
@@ -465,7 +461,7 @@ fn plan(
     predicate: &str,
     limit: Option<u64>,
     offset: Option<u64>,
-    engine: Option<&str>,
+    engine: &str,
     import_root: Option<Vec<String>>,
     pattern: Option<&str>,
     assertion: Option<&str>,

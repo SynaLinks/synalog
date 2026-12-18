@@ -19,10 +19,10 @@ const ALL_ENGINES: &[&str] = &[
 ];
 
 /// Helper: compile a program in fact mode and return search SQL for a predicate.
-fn search_sql(source: &str, predicate: &str, pattern: &str) -> String {
+fn search_sql(engine: &str, source: &str, predicate: &str, pattern: &str) -> String {
     let parsed = parse_file(source, None, &[]).expect("parse should succeed");
     let program =
-        SynalogProgram::new(&parsed, HashMap::new(), HashMap::new())
+        SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), engine)
             .expect("compile should succeed");
     let pagination = Pagination {
         limit: None,
@@ -35,6 +35,7 @@ fn search_sql(source: &str, predicate: &str, pattern: &str) -> String {
 
 /// Helper: compile with pagination.
 fn search_sql_with_pagination(
+    engine: &str,
     source: &str,
     predicate: &str,
     pattern: &str,
@@ -43,7 +44,7 @@ fn search_sql_with_pagination(
 ) -> String {
     let parsed = parse_file(source, None, &[]).expect("parse should succeed");
     let program =
-        SynalogProgram::new(&parsed, HashMap::new(), HashMap::new())
+        SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), engine)
             .expect("compile should succeed");
     let pagination = Pagination { limit, offset };
     program
@@ -53,13 +54,14 @@ fn search_sql_with_pagination(
 
 /// Helper: attempt search and return Result.
 fn search_sql_result(
+    engine: &str,
     source: &str,
     predicate: &str,
     pattern: &str,
 ) -> Result<String, String> {
     let parsed = parse_file(source, None, &[]).expect("parse should succeed");
     let program =
-        SynalogProgram::new(&parsed, HashMap::new(), HashMap::new())
+        SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), engine)
             .expect("compile should succeed");
     let pagination = Pagination {
         limit: None,
@@ -72,35 +74,21 @@ fn search_sql_result(
 
 // Programs that define facts (fact mode) so they compile as self-contained queries.
 
-fn program_for(engine: &str) -> String {
-    format!(
-        r#"
-@Engine("{}");
-
+const PROGRAM: &str = r#"
 Data(category: "A", value: 1);
 Data(category: "B", value: 2);
 
 @OrderBy(Test, "category");
 Test(category:) distinct :- Data(category:);
-"#,
-        engine
-    )
-}
+"#;
 
-fn multi_col_program_for(engine: &str) -> String {
-    format!(
-        r#"
-@Engine("{}");
-
+const MULTI_COL_PROGRAM: &str = r#"
 Data(category: "A", value: 1);
 Data(category: "B", value: 2);
 
 @OrderBy(Test, "category");
 Test(category:, value:) :- Data(category:, value:);
-"#,
-        engine
-    )
-}
+"#;
 
 // ---------------------------------------------------------------------------
 // Engine-specific regex syntax
@@ -108,43 +96,43 @@ Test(category:, value:) :- Data(category:, value:);
 
 #[test]
 fn search_sqlite_uses_regexp() {
-    let sql = search_sql(&program_for("sqlite"), "Test", "ship.*");
+    let sql = search_sql("sqlite", PROGRAM, "Test", "ship.*");
     assert!(sql.contains("REGEXP"), "SQLite should use REGEXP, got:\n{}", sql);
 }
 
 #[test]
 fn search_psql_uses_tilde() {
-    let sql = search_sql(&program_for("psql"), "Test", "ship.*");
+    let sql = search_sql("psql", PROGRAM, "Test", "ship.*");
     assert!(sql.contains(" ~ "), "PostgreSQL should use ~ operator, got:\n{}", sql);
 }
 
 #[test]
 fn search_duckdb_uses_regexp_matches() {
-    let sql = search_sql(&program_for("duckdb"), "Test", "ship.*");
+    let sql = search_sql("duckdb", PROGRAM, "Test", "ship.*");
     assert!(sql.contains("regexp_matches("), "DuckDB should use regexp_matches(), got:\n{}", sql);
 }
 
 #[test]
 fn search_bigquery_uses_regexp_like() {
-    let sql = search_sql(&program_for("bigquery"), "Test", "ship.*");
+    let sql = search_sql("bigquery", PROGRAM, "Test", "ship.*");
     assert!(sql.contains("REGEXP_LIKE("), "BigQuery should use REGEXP_LIKE(), got:\n{}", sql);
 }
 
 #[test]
 fn search_trino_uses_regexp_like() {
-    let sql = search_sql(&program_for("trino"), "Test", "ship.*");
+    let sql = search_sql("trino", PROGRAM, "Test", "ship.*");
     assert!(sql.contains("REGEXP_LIKE("), "Trino should use REGEXP_LIKE(), got:\n{}", sql);
 }
 
 #[test]
 fn search_presto_uses_regexp_like() {
-    let sql = search_sql(&program_for("presto"), "Test", "ship.*");
+    let sql = search_sql("presto", PROGRAM, "Test", "ship.*");
     assert!(sql.contains("REGEXP_LIKE("), "Presto should use REGEXP_LIKE(), got:\n{}", sql);
 }
 
 #[test]
 fn search_databricks_uses_regexp_like() {
-    let sql = search_sql(&program_for("databricks"), "Test", "ship.*");
+    let sql = search_sql("databricks", PROGRAM, "Test", "ship.*");
     assert!(sql.contains("REGEXP_LIKE("), "Databricks should use REGEXP_LIKE(), got:\n{}", sql);
 }
 
@@ -155,7 +143,7 @@ fn search_databricks_uses_regexp_like() {
 #[test]
 fn search_pattern_appears_in_sql_all_engines() {
     for engine in ALL_ENGINES {
-        let sql = search_sql(&program_for(engine), "Test", "ship.*");
+        let sql = search_sql(engine, PROGRAM, "Test", "ship.*");
         assert!(
             sql.contains("ship.*"),
             "{}: pattern should appear in SQL, got:\n{}",
@@ -172,7 +160,7 @@ fn search_pattern_appears_in_sql_all_engines() {
 #[test]
 fn search_wraps_in_subquery_all_engines() {
     for engine in ALL_ENGINES {
-        let sql = search_sql(&program_for(engine), "Test", "test");
+        let sql = search_sql(engine, PROGRAM, "Test", "test");
         assert!(
             sql.contains("_searched"),
             "{}: should wrap in _searched subquery, got:\n{}",
@@ -199,7 +187,7 @@ fn search_keeps_preamble_outside_wrapper_duckdb() {
     // preamble included — in `SELECT * FROM (...) AS _searched`, producing SQL
     // that fails to parse ("syntax error at or near create"). The preamble
     // must come before the search wrapper, not inside it.
-    let sql = search_sql(&program_for("duckdb"), "Test", "A");
+    let sql = search_sql("duckdb", PROGRAM, "Test", "A");
     let create = sql.find("create schema").expect("duckdb preamble present");
     let wrapper = sql.find("SELECT * FROM (").expect("search wrapper present");
     assert!(
@@ -235,7 +223,7 @@ fn string_type(engine: &str) -> &'static str {
 #[test]
 fn search_casts_columns_to_dialect_string_type_all_engines() {
     for engine in ALL_ENGINES {
-        let sql = search_sql(&program_for(engine), "Test", "test");
+        let sql = search_sql(engine, PROGRAM, "Test", "test");
         let expected = format!("CAST(category AS {})", string_type(engine));
         assert!(
             sql.contains(&expected),
@@ -254,7 +242,7 @@ fn search_casts_columns_to_dialect_string_type_all_engines() {
 #[test]
 fn search_multiple_columns_uses_or_all_engines() {
     for engine in ALL_ENGINES {
-        let sql = search_sql(&multi_col_program_for(engine), "Test", "test");
+        let sql = search_sql(engine, MULTI_COL_PROGRAM, "Test", "test");
         assert!(
             sql.contains(" OR "),
             "{}: multiple columns should be joined with OR, got:\n{}",
@@ -287,7 +275,7 @@ fn search_multiple_columns_uses_or_all_engines() {
 fn search_with_limit_all_engines() {
     for engine in ALL_ENGINES {
         let sql = search_sql_with_pagination(
-            &program_for(engine),
+            engine, PROGRAM,
             "Test",
             "test",
             Some(10),
@@ -306,7 +294,7 @@ fn search_with_limit_all_engines() {
 fn search_with_offset_all_engines() {
     for engine in ALL_ENGINES {
         let sql = search_sql_with_pagination(
-            &program_for(engine),
+            engine, PROGRAM,
             "Test",
             "test",
             None,
@@ -322,7 +310,7 @@ fn search_with_offset_all_engines() {
 fn search_with_limit_and_offset_all_engines() {
     for engine in ALL_ENGINES {
         let sql = search_sql_with_pagination(
-            &program_for(engine),
+            engine, PROGRAM,
             "Test",
             "test",
             Some(10),
@@ -342,7 +330,7 @@ fn search_with_limit_and_offset_all_engines() {
 fn search_without_pagination_all_engines() {
     for engine in ALL_ENGINES {
         let sql = search_sql_with_pagination(
-            &program_for(engine),
+            engine, PROGRAM,
             "Test",
             "test",
             None,
@@ -372,7 +360,7 @@ fn search_escapes_single_quotes_all_engines() {
     for engine in ALL_ENGINES {
         // A quote of the pattern is escaped: doubled in a single-quoted
         // literal, or inside a double-quoted one (Databricks, BigQuery).
-        let sql = search_sql(&program_for(engine), "Test", "it's");
+        let sql = search_sql(engine, PROGRAM, "Test", "it's");
         assert!(
             sql.contains("it''s") || sql.contains("\"it's\""),
             "{}: single quotes in pattern should be escaped, got:\n{}",
@@ -389,7 +377,7 @@ fn search_escapes_single_quotes_all_engines() {
 #[test]
 fn search_nonexistent_predicate_returns_error_all_engines() {
     for engine in ALL_ENGINES {
-        let result = search_sql_result(&program_for(engine), "NonExistent", "test");
+        let result = search_sql_result(engine, PROGRAM, "NonExistent", "test");
         assert!(
             result.is_err(),
             "{}: should error on nonexistent predicate",
@@ -404,7 +392,7 @@ fn a_search_pattern_never_ends_its_literal() {
     // ending a literal with `\'` or `\"` would run what follows as SQL.
     for engine in ALL_ENGINES {
         for pattern in ["\\'); DROP TABLE t; --", "\\\"); DROP TABLE t; --", "'); DROP TABLE t; --"] {
-            let sql = search_sql(&program_for(engine), "Test", pattern);
+            let sql = search_sql(engine, PROGRAM, "Test", pattern);
             let statements = sql.matches("DROP TABLE t").count();
             assert_eq!(statements, 1, "{engine}: {sql}");
             if matches!(*engine, "databricks" | "bigquery") {

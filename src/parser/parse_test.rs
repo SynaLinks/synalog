@@ -227,9 +227,9 @@ fn test_parse_call_named_args() {
 
 #[test]
 fn test_parse_call_imperative() {
-    let s = SpanString::new("@Engine(\"duckdb\")".to_string());
+    let s = SpanString::new("@Limit(T, 10)".to_string());
     let result = parse_call(&s, false).unwrap().unwrap();
-    assert_eq!(result.as_object()["predicate_name"], Json::Str("@Engine".to_string()));
+    assert_eq!(result.as_object()["predicate_name"], Json::Str("@Limit".to_string()));
 }
 
 #[test]
@@ -337,11 +337,11 @@ fn test_parse_rule_distinct() {
 
 #[test]
 fn test_parse_rule_imperative() {
-    let s = SpanString::new("@Engine(\"duckdb\")".to_string());
+    let s = SpanString::new("@Limit(T, 10)".to_string());
     let result = parse_rule(&s).unwrap();
     assert_eq!(
         result.as_object()["head"].as_object()["predicate_name"],
-        Json::Str("@Engine".to_string())
+        Json::Str("@Limit".to_string())
     );
 }
 
@@ -421,7 +421,7 @@ fn test_parse_file_with_comments() {
 #[test]
 fn test_parse_file_imperative() {
     let program = r#"
-        @Engine("duckdb");
+        @Limit(Person, 10);
         Person(name: "Alice");
     "#;
     let result = parse_file(program, None, &[]).unwrap();
@@ -429,7 +429,7 @@ fn test_parse_file_imperative() {
     assert_eq!(rules.len(), 2);
     assert_eq!(
         rules[0].as_object()["head"].as_object()["predicate_name"],
-        Json::Str("@Engine".to_string())
+        Json::Str("@Limit".to_string())
     );
 }
 

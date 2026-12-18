@@ -1,6 +1,4 @@
 # run: MonthlyOrders, JanuaryOrders, OrderHours, ActiveSubscriptions
-@Engine("duckdb");
-
 Orders(order_id: 1, created_at: "2024-01-15 10:30:00");
 Orders(order_id: 2, created_at: "2024-01-28 18:05:00");
 Orders(order_id: 3, created_at: "2024-02-03 09:00:00");

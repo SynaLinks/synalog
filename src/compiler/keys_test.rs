@@ -4,23 +4,22 @@ use std::collections::{HashMap, HashSet};
 
 use crate::compiler::universe::SynalogProgram;
 
-fn program(source: &str) -> SynalogProgram {
+fn program(engine: &str, source: &str) -> SynalogProgram {
     let parsed = crate::parser::parse_file(source, None, &[]).unwrap();
-    SynalogProgram::new(&parsed, HashMap::new(), HashMap::new()).unwrap()
+    SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), engine).unwrap()
 }
 
 const PAYMENTS: &str = r#"
-    @Engine("duckdb");
     @Key(Payments, "ref");
     Payments(ref:, amount:) :- payments(ref:, amount:);
 "#;
 
 fn sql(rules: &str, name: &str) -> String {
-    program(&format!("{}{}", PAYMENTS, rules)).formatted_predicate_sql(name).unwrap()
+    program("duckdb", &format!("{}{}", PAYMENTS, rules)).formatted_predicate_sql(name).unwrap()
 }
 
 fn keys(rules: &str, name: &str) -> Vec<Vec<String>> {
-    program(&format!("{}{}", PAYMENTS, rules)).keys_of(name, &mut HashSet::new())
+    program("duckdb", &format!("{}{}", PAYMENTS, rules)).keys_of(name, &mut HashSet::new())
 }
 
 #[test]
@@ -70,26 +69,24 @@ fn an_aggregation_keeps_its_group_by() {
 #[test]
 fn a_recursion_infers_no_key() {
     let source = r#"
-        @Engine("duckdb");
         Edge(a:, b:) :- edges(a:, b:);
         Reach(a:, b:) distinct :- Edge(a:, b:);
         Reach(a:, b:) distinct :- Reach(a:, b: c), Edge(a: c, b:);
     "#;
-    assert!(program(source).keys_of("Reach", &mut HashSet::new()).is_empty());
+    assert!(program("duckdb", source).keys_of("Reach", &mut HashSet::new()).is_empty());
 }
 
 /// The rules synalog writes for a recursion name their variables by number.
 #[test]
 fn rules_with_numbered_variables_compile() {
     let source = r#"
-        @Engine("psql");
         Edge(1, 2);
         Edge(2, 3);
         DirectPath(a, b) :- Edge(a, b);
         @OrderBy(Test, "src", "dst");
         Test(src: a, dst: b) :- DirectPath(a, b);
     "#;
-    program(source).formatted_predicate_sql("Test").unwrap();
+    program("psql", source).formatted_predicate_sql("Test").unwrap();
 }
 
 #[test]

@@ -15,7 +15,7 @@ const ANNOTATING_PREDICATES: &[&str] = &[
     "@Limit", "@OrderBy", "@Ground", "@Flag", "@DefineFlag",
     "@NoInject", "@Make", "@CompileAsTvf", "@With", "@NoWith",
     "@CompileAsUdf", "@ResetFlagValue",
-    "@Engine", "@Recursive", "@Iteration", "@BareAggregation",
+    "@Recursive", "@Iteration", "@BareAggregation",
     "@Assert", "@Key",
 ];
 
@@ -26,7 +26,7 @@ pub struct Annotations {
     pub annotations: HashMap<String, HashMap<String, Json>>,
     /// Compiled flag values (defaults merged with user overrides).
     pub flag_values: HashMap<String, String>,
-    /// Default engine name.
+    /// The engine the program compiles for, given by the caller.
     pub engine: String,
     /// @CompileAsUdf predicate names.
     pub compile_as_udf: HashSet<String>,
@@ -34,8 +34,6 @@ pub struct Annotations {
     pub compile_as_tvf: HashMap<String, Vec<String>>,
     /// @BareAggregation entries: predicate_name → semigroup name.
     pub bare_aggregation: HashMap<String, String>,
-    /// Engine sub-keys (motherduck, threads, type_checking).
-    pub engine_options: HashMap<String, Json>,
     /// The program's grounded tables are its session's own (a plan that
     /// Synalog runs): on PostgreSQL they are temporary tables, which no
     /// other session sees, and which need no schema to be created.
@@ -138,13 +136,11 @@ pub fn order_by_item_error(item: &str) -> Option<String> {
 impl Annotations {
     /// Extract annotations from parsed rules.
     /// Follows Python's two-pass approach: first @DefineFlag/@ResetFlagValue, then the rest.
-    pub fn extract(rules: &[(String, Json)]) -> CompileResult<Self> {
-        let mut engine = "duckdb".to_string();
-        let mut engine_options: HashMap<String, Json> = HashMap::new();
+    pub fn extract(rules: &[(String, Json)], engine: &str) -> CompileResult<Self> {
         let mut flag_defaults: HashMap<String, String> = HashMap::new();
         let mut flag_resets: HashMap<String, String> = HashMap::new();
 
-        // ── Pass 1: Extract @DefineFlag, @ResetFlagValue, and @Engine ──
+        // ── Pass 1: Extract @DefineFlag and @ResetFlagValue ──
 
         for (_pred_name, rule) in rules {
             let ro = rule.as_object();
@@ -165,19 +161,6 @@ impl Annotations {
             let fvs = Self::field_values(head);
 
             match ann_name {
-                "Engine" => {
-                    if let Some((_, val)) = fvs.iter().find(|(k, _)| k == "0") {
-                        if let Some(s) = extract_string_literal(val) {
-                            engine = s;
-                        }
-                    }
-                    // Collect engine sub-keys (motherduck, threads, type_checking)
-                    for (k, v) in &fvs {
-                        if k != "0" {
-                            engine_options.insert(k.clone(), v.clone());
-                        }
-                    }
-                }
                 "DefineFlag" => {
                     let flag_name = fvs.iter()
                         .find(|(k, _)| k == "0")
@@ -230,7 +213,7 @@ impl Annotations {
             let fvs = Self::field_values(head);
 
             match ann_name {
-                "Engine" | "DefineFlag" | "ResetFlagValue" => {
+                "DefineFlag" | "ResetFlagValue" => {
                     // Already handled in pass 1
                 }
                 "OrderBy" => {
@@ -374,11 +357,10 @@ impl Annotations {
         Ok(Annotations {
             annotations: per_predicate,
             flag_values,
-            engine,
+            engine: engine.to_string(),
             compile_as_udf,
             compile_as_tvf,
             bare_aggregation,
-            engine_options,
             session_tables: false,
             run_tag: None,
             own_grounds: HashSet::new(),
@@ -433,39 +415,6 @@ impl Annotations {
     /// Get the target engine name.
     pub fn engine(&self) -> &str {
         &self.engine
-    }
-
-    /// Whether the engine is DuckDB with motherduck enabled.
-    pub fn is_motherduck(&self) -> bool {
-        self.engine_options.get("motherduck")
-            .map(|v| !v.is_null())
-            .unwrap_or(false)
-    }
-
-    /// Whether type checking is enabled for the current engine.
-    /// Matches Python's ShouldTypecheck().
-    pub fn should_typecheck(&self) -> bool {
-        let typechecks_by_default = self.engine_typechecks_by_default();
-
-        // Check @Engine annotation for explicit type_checking setting
-        if let Some(type_checking) = self.engine_options.get("type_checking") {
-            if type_checking.is_bool() {
-                return match type_checking {
-                    Json::Bool(b) => *b,
-                    _ => typechecks_by_default,
-                };
-            }
-            // If type_checking is present but not a bool, treat as enabled
-            return true;
-        }
-
-        typechecks_by_default
-    }
-
-    /// Whether the engine typechecks by default.
-    fn engine_typechecks_by_default(&self) -> bool {
-        // All engines typecheck by default
-        true
     }
 
     /// The schema of the tables the program computes: synalog's own, on
@@ -588,21 +537,7 @@ impl Annotations {
                      drop type if exists {home}.synalogrecord893574736 cascade; \
                      create type {home}.synalogrecord893574736 as struct(nirvana numeric);\n"
                 ));
-                if self.is_motherduck() {
-                    preamble.push('\n'); // Sequences not supported in MotherDuck
-                } else {
-                    preamble.push_str(&format!("create sequence if not exists {home}.eternal_logical_sequence;\n\n"));
-                }
-                // Thread count
-                if let Some(threads_val) = self.engine_options.get("threads") {
-                    if let Some(s) = extract_string_literal(threads_val) {
-                        if let Ok(n) = s.parse::<i64>() {
-                            preamble.push_str(&format!("set threads to {};\n", n));
-                        }
-                    } else if threads_val.is_int() {
-                        preamble.push_str(&format!("set threads to {};\n", threads_val.as_int()));
-                    }
-                }
+                preamble.push_str(&format!("create sequence if not exists {home}.eternal_logical_sequence;\n\n"));
             }
             "clickhouse" => {
                 // An outer join's missing side is null, as on every engine
@@ -972,6 +907,13 @@ mod annotations_test;
 /// `@Dataset` and `@AttachDatabase`, upstream's, are none, so a program
 /// writes in `synalog_home` only and opens no other database.
 pub fn unknown_directive(name: &str) -> Option<String> {
+    if name == "@Engine" {
+        return Some(
+            "@Engine is not a directive: a program names no engine, so it runs on every one. \
+             Pass the engine to the call that compiles or runs it (engine=..., --engine)."
+                .to_string(),
+        );
+    }
     (!ANNOTATING_PREDICATES.contains(&name)).then(|| {
         format!(
             "Only {} and {} special predicates are allowed.",

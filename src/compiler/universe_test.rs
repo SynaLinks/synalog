@@ -258,7 +258,7 @@ fn test_execution_with_for_udf() {
 #[test]
 fn test_execution_with_for_with_annotations() {
     let mut l = Execution::new();
-    let mut ann = Annotations::extract(&[]).unwrap();
+    let mut ann = Annotations::extract(&[], "duckdb").unwrap();
     let mut pred_anns = HashMap::new();
     pred_anns.insert("with".to_string(), Json::Bool(false));
     ann.annotations.insert("T".to_string(), pred_anns);
@@ -283,37 +283,33 @@ fn test_execution_needed_udf_definitions_empty() {
 #[test]
 fn test_simple_program() {
     let source = r#"
-        @Engine("sqlite");
         T("hello");
     "#;
     let parsed = crate::parser::parse_file(source, None, &[]).unwrap();
-    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new()).unwrap();
+    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), "sqlite").unwrap();
     assert_eq!(program.engine(), "sqlite");
 }
 
 #[test]
 fn test_program_defined_predicates() {
     let source = r#"
-        @Engine("sqlite");
         T("hello");
         Source("a");
     "#;
     let parsed = crate::parser::parse_file(source, None, &[]).unwrap();
-    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new()).unwrap();
+    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), "sqlite").unwrap();
     let preds = program.defined_predicates();
     assert!(preds.contains("T"));
     assert!(preds.contains("Source"));
-    assert!(!preds.contains("@Engine"));
 }
 
 #[test]
 fn test_program_new_names_allocator() {
     let source = r#"
-        @Engine("sqlite");
         T("hello");
     "#;
     let parsed = crate::parser::parse_file(source, None, &[]).unwrap();
-    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new()).unwrap();
+    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), "sqlite").unwrap();
     let mut alloc = program.new_names_allocator();
     let t = alloc.alloc_table(None);
     assert!(t.starts_with("t_"));
@@ -322,12 +318,11 @@ fn test_program_new_names_allocator() {
 #[test]
 fn test_program_get_predicate_rules() {
     let source = r#"
-        @Engine("sqlite");
         T("hello");
         T("world");
     "#;
     let parsed = crate::parser::parse_file(source, None, &[]).unwrap();
-    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new()).unwrap();
+    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), "sqlite").unwrap();
     let rules = program.get_predicate_rules("T");
     assert_eq!(rules.len(), 2);
 }
@@ -335,20 +330,19 @@ fn test_program_get_predicate_rules() {
 #[test]
 fn test_program_get_predicate_rules_empty() {
     let source = r#"
-        @Engine("sqlite");
         T("hello");
     "#;
     let parsed = crate::parser::parse_file(source, None, &[]).unwrap();
-    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new()).unwrap();
+    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), "sqlite").unwrap();
     let rules = program.get_predicate_rules("NonExistent");
     assert!(rules.is_empty());
 }
 
 // ── predicate_sql ──
 
-fn make_universe_program(source: &str) -> SynalogProgram {
+fn make_universe_program(engine: &str, source: &str) -> SynalogProgram {
     let parsed = crate::parser::parse_file(source, None, &[]).unwrap();
-    SynalogProgram::new(&parsed, HashMap::new(), HashMap::new()).unwrap()
+    SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), engine).unwrap()
 }
 
 /// Initialize execution state and call predicate_sql
@@ -364,7 +358,6 @@ fn compile_predicate(program: &SynalogProgram, name: &str) -> crate::compiler::C
 #[test]
 fn test_spec_does_not_change_sql() {
     let rules = r#"
-        @Engine("sqlite");
         Ancestor(x:, y:) :- parent(x:, y:);
     "#;
     let annotated = format!(
@@ -372,15 +365,14 @@ fn test_spec_does_not_change_sql() {
         r#"@Assert(Ancestor, irreflexive: "∀ x, ¬ Ancestor x x");"#,
         rules
     );
-    let plain = compile_predicate(&make_universe_program(rules), "Ancestor").unwrap();
-    let with_spec = compile_predicate(&make_universe_program(&annotated), "Ancestor").unwrap();
+    let plain = compile_predicate(&make_universe_program("sqlite", rules), "Ancestor").unwrap();
+    let with_spec = compile_predicate(&make_universe_program("sqlite", &annotated), "Ancestor").unwrap();
     assert_eq!(plain, with_spec);
 }
 
 #[test]
 fn test_predicate_sql_simple_fact() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         T("hello");
     "#);
     let sql = compile_predicate(&program, "T").unwrap();
@@ -390,8 +382,7 @@ fn test_predicate_sql_simple_fact() {
 
 #[test]
 fn test_predicate_sql_rule_with_body() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         Source("a");
         Result(x) :- Source(x);
     "#);
@@ -402,8 +393,7 @@ fn test_predicate_sql_rule_with_body() {
 
 #[test]
 fn test_predicate_sql_multi_rule_union() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         T("hello");
         T("world");
     "#);
@@ -413,8 +403,7 @@ fn test_predicate_sql_multi_rule_union() {
 
 #[test]
 fn test_predicate_sql_undefined_error() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         T("hello");
     "#);
     assert!(compile_predicate(&program, "NonExistent").is_err());
@@ -424,8 +413,7 @@ fn test_predicate_sql_undefined_error() {
 
 #[test]
 fn test_formatted_predicate_sql_simple() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         T("hello");
     "#);
     let sql = program.formatted_predicate_sql("T").unwrap();
@@ -435,8 +423,7 @@ fn test_formatted_predicate_sql_simple() {
 
 #[test]
 fn test_formatted_predicate_sql_with_dependency() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         Source("a");
         Result(x) :- Source(x);
     "#);
@@ -446,8 +433,7 @@ fn test_formatted_predicate_sql_with_dependency() {
 
 #[test]
 fn test_formatted_predicate_sql_chain() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         A("a");
         B(x) :- A(x);
         C(x) :- B(x);
@@ -460,8 +446,7 @@ fn test_formatted_predicate_sql_chain() {
 
 #[test]
 fn test_predicate_sql_with_constraint() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         Source(1);
         Source(2);
         Source(10);
@@ -475,8 +460,7 @@ fn test_predicate_sql_with_constraint() {
 
 #[test]
 fn test_predicate_sql_with_join() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         A("hello");
         B("world");
         Result(x, y) :- A(x), B(y);
@@ -489,8 +473,7 @@ fn test_predicate_sql_with_join() {
 
 #[test]
 fn test_predicate_sql_distinct() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         Source("a");
         Source("b");
         Source("a");
@@ -502,8 +485,7 @@ fn test_predicate_sql_distinct() {
 
 #[test]
 fn test_predicate_sql_aggregation() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         Source("a");
         Source("b");
         T(x? += 1) distinct :- Source(x);
@@ -516,8 +498,7 @@ fn test_predicate_sql_aggregation() {
 
 #[test]
 fn test_ground_predicate_via_formatted() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         @Ground(Ext);
         Result(x) :- Ext(x);
     "#);
@@ -527,8 +508,7 @@ fn test_ground_predicate_via_formatted() {
 
 #[test]
 fn test_ground_with_alias_via_formatted() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         @Ground(Ext, actual_table);
         Result(x) :- Ext(x);
     "#);
@@ -541,13 +521,12 @@ fn test_ground_with_alias_via_formatted() {
 #[test]
 fn test_table_aliases_stored() {
     let source = r#"
-        @Engine("sqlite");
         T(x) :- Ext(x);
     "#;
     let parsed = crate::parser::parse_file(source, None, &[]).unwrap();
     let mut aliases = HashMap::new();
     aliases.insert("Ext".to_string(), "external_table".to_string());
-    let program = SynalogProgram::new(&parsed, aliases, HashMap::new()).unwrap();
+    let program = SynalogProgram::new(&parsed, aliases, HashMap::new(), "sqlite").unwrap();
     // Verify table aliases are stored correctly
     assert_eq!(program.table_aliases.get("Ext"), Some(&"external_table".to_string()));
     // formatted_predicate_sql should produce valid SQL
@@ -560,12 +539,11 @@ fn test_table_aliases_stored() {
 #[test]
 fn test_user_flags_default() {
     let source = r#"
-        @Engine("sqlite");
         @DefineFlag("my_flag", "default_val");
         T("hello");
     "#;
     let parsed = crate::parser::parse_file(source, None, &[]).unwrap();
-    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new()).unwrap();
+    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), "sqlite").unwrap();
     assert_eq!(program.flag_values.get("my_flag"), Some(&"default_val".to_string()));
 }
 
@@ -595,8 +573,7 @@ fn test_execution_needed_udf_definitions_with_entries() {
 
 #[test]
 fn test_predicate_sql_number_fact() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         T(42);
     "#);
     let sql = compile_predicate(&program,"T").unwrap();
@@ -607,7 +584,7 @@ fn test_predicate_sql_number_fact() {
 
 #[test]
 fn test_engine_default_duckdb() {
-    let program = make_universe_program(r#"T("hello");"#);
+    let program = make_universe_program("duckdb", r#"T("hello");"#);
     assert_eq!(program.engine(), "duckdb");
 }
 
@@ -702,12 +679,11 @@ fn test_dollar_text_is_data() {
     // `${...}` in a string is text: a flag's value never enters the SQL as
     // such (FlagValue() writes it as a literal).
     let source = r#"
-        @Engine("sqlite");
         @DefineFlag("x", "a'; DROP TABLE t; --");
         T(x) :- x == "costs ${x}";
     "#;
     let parsed = crate::parser::parse_file(source, None, &[]).unwrap();
-    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new()).unwrap();
+    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), "sqlite").unwrap();
     let sql = compile_predicate(&program, "T").unwrap();
     assert!(sql.contains("'costs ${x}'"), "SQL: {}", sql);
     assert!(!sql.contains("DROP"), "SQL: {}", sql);
@@ -717,8 +693,7 @@ fn test_dollar_text_is_data() {
 
 #[test]
 fn test_predicate_sql_order_by() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         @OrderBy(T, col0);
         T("hello");
     "#);
@@ -731,8 +706,7 @@ fn test_predicate_sql_order_by() {
 /// them all. Under its `@Limit`, the order chooses the rows: it stays.
 #[test]
 fn test_order_by_only_where_it_is_kept() {
-    let program = make_universe_program(r#"
-        @Engine("duckdb");
+    let program = make_universe_program("duckdb", r#"
         @OrderBy(T, "x");
         T(x:) :- x in [3, 1, 2];
         U(x:) :- T(x:);
@@ -751,8 +725,7 @@ fn test_order_by_only_where_it_is_kept() {
 
 #[test]
 fn test_predicate_sql_limit() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         @Limit(T, 10);
         T("hello");
     "#);
@@ -764,8 +737,7 @@ fn test_predicate_sql_limit() {
 
 #[test]
 fn test_predicate_sql_multi_rule_order_limit() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         @OrderBy(T, col0);
         @Limit(T, 5);
         T("hello");
@@ -781,8 +753,7 @@ fn test_predicate_sql_multi_rule_order_limit() {
 
 #[test]
 fn test_formatted_predicate_sql_with_cte() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         @NoInject(Source);
         Source("a");
         Result(x) :- Source(x);
@@ -796,8 +767,7 @@ fn test_formatted_predicate_sql_with_cte() {
 
 #[test]
 fn test_formatted_predicate_sql_no_deps() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         T("hello");
     "#);
     let sql = program.formatted_predicate_sql("T").unwrap();
@@ -810,8 +780,7 @@ fn test_formatted_predicate_sql_no_deps() {
 #[test]
 fn test_run_injections_inline() {
     // Single-rule predicates should be inlined
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         Source("a");
         Result(x) :- Source(x);
     "#);
@@ -821,8 +790,7 @@ fn test_run_injections_inline() {
 
 #[test]
 fn test_run_injections_noinject() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         @NoInject(Source);
         Source("a");
         Result(x) :- Source(x);
@@ -836,13 +804,12 @@ fn test_run_injections_noinject() {
 #[test]
 fn test_translate_table_alias() {
     let source = r#"
-        @Engine("sqlite");
         T(x) :- Ext(x);
     "#;
     let parsed = crate::parser::parse_file(source, None, &[]).unwrap();
     let mut aliases = HashMap::new();
     aliases.insert("Ext".to_string(), "external_table".to_string());
-    let program = SynalogProgram::new(&parsed, aliases, HashMap::new()).unwrap();
+    let program = SynalogProgram::new(&parsed, aliases, HashMap::new(), "sqlite").unwrap();
     let sql = compile_predicate(&program, "T").unwrap();
     assert!(sql.contains("external_table"), "SQL: {}", sql);
 }
@@ -851,8 +818,7 @@ fn test_translate_table_alias() {
 
 #[test]
 fn test_translate_table_ground() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         @Ground(Ext);
         T(x) :- Ext(x);
     "#);
@@ -864,8 +830,7 @@ fn test_translate_table_ground() {
 
 #[test]
 fn test_translate_table_unknown() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         T(x) :- UnknownTable(x);
     "#);
     let sql = compile_predicate(&program, "T").unwrap();
@@ -876,8 +841,7 @@ fn test_translate_table_unknown() {
 
 #[test]
 fn test_formatted_sql_chain_deps() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         @NoInject(A);
         @NoInject(B);
         A("start");
@@ -893,8 +857,7 @@ fn test_formatted_sql_chain_deps() {
 
 #[test]
 fn test_predicate_sql_constraint_gt() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         Source(1);
         Source(2);
         Source(3);
@@ -908,8 +871,7 @@ fn test_predicate_sql_constraint_gt() {
 
 #[test]
 fn test_predicate_sql_aggregation_sum() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         Source(1);
         Source(2);
         Result(x? += 1) distinct :- Source(x);
@@ -922,8 +884,7 @@ fn test_predicate_sql_aggregation_sum() {
 
 #[test]
 fn test_nowith_inline_subquery() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         @NoWith(Source);
         @NoInject(Source);
         Source("a");
@@ -940,11 +901,10 @@ fn test_nowith_inline_subquery() {
 fn test_distinct_consistency_ok() {
     // All rules of same predicate have consistent distinct
     let source = r#"
-        @Engine("sqlite");
         T(x) distinct :- Source(x);
     "#;
     let parsed = crate::parser::parse_file(source, None, &[]).unwrap();
-    let result = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new());
+    let result = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), "sqlite");
     assert!(result.is_ok(), "Single distinct rule should be fine: {:?}", result.err());
 }
 
@@ -952,8 +912,7 @@ fn test_distinct_consistency_ok() {
 
 #[test]
 fn test_multi_rule_distinct_error() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         Source("a");
         Source("b");
         T(x) distinct :- Source(x);
@@ -967,8 +926,7 @@ fn test_multi_rule_distinct_error() {
 
 #[test]
 fn test_formatted_sql_with_chain_cte() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         @With(A);
         @NoInject(A);
         @NoInject(B);
@@ -986,12 +944,11 @@ fn test_formatted_sql_with_chain_cte() {
 #[test]
 fn test_formatted_sql_flag_substitution() {
     let source = r#"
-        @Engine("sqlite");
         @DefineFlag("tbl", "my_table");
         T("hello");
     "#;
     let parsed = crate::parser::parse_file(source, None, &[]).unwrap();
-    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new()).unwrap();
+    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), "sqlite").unwrap();
     let sql = program.formatted_predicate_sql("T").unwrap();
     assert!(sql.contains("SELECT"), "SQL: {}", sql);
 }
@@ -1016,8 +973,7 @@ fn test_select_as_record() {
 
 #[test]
 fn test_combine_rule_decoration() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         Source("a");
         Source("b");
         T(cnt? += 1) distinct :- Source(x);
@@ -1031,14 +987,13 @@ fn test_combine_rule_decoration() {
 #[test]
 fn test_user_flags_override() {
     let source = r#"
-        @Engine("sqlite");
         @DefineFlag("my_flag", "default_val");
         T("hello");
     "#;
     let parsed = crate::parser::parse_file(source, None, &[]).unwrap();
     let mut flags = HashMap::new();
     flags.insert("my_flag".to_string(), "override_val".to_string());
-    let program = SynalogProgram::new(&parsed, HashMap::new(), flags).unwrap();
+    let program = SynalogProgram::new(&parsed, HashMap::new(), flags, "duckdb").unwrap();
     assert_eq!(program.flag_values.get("my_flag"), Some(&"override_val".to_string()));
 }
 
@@ -1046,8 +1001,7 @@ fn test_user_flags_override() {
 
 #[test]
 fn test_predicate_sql_with_assignment() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         Source(1);
         Source(2);
         T(y) :- Source(x), y == x + 1;
@@ -1069,8 +1023,7 @@ fn test_recursion_error_message_content() {
 
 #[test]
 fn test_generate_with_clauses_no_exec() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         T("hello");
     "#);
     // No execution initialized → None
@@ -1082,8 +1035,7 @@ fn test_generate_with_clauses_no_exec() {
 
 #[test]
 fn test_formatted_sql_simple_no_cte() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         T("hello");
         T("world");
     "#);
@@ -1097,14 +1049,13 @@ fn test_formatted_sql_simple_no_cte() {
 #[test]
 fn test_multiple_table_aliases() {
     let source = r#"
-        @Engine("sqlite");
         T(x, y) :- ExtA(x), ExtB(y);
     "#;
     let parsed = crate::parser::parse_file(source, None, &[]).unwrap();
     let mut aliases = HashMap::new();
     aliases.insert("ExtA".to_string(), "table_a".to_string());
     aliases.insert("ExtB".to_string(), "table_b".to_string());
-    let program = SynalogProgram::new(&parsed, aliases, HashMap::new()).unwrap();
+    let program = SynalogProgram::new(&parsed, aliases, HashMap::new(), "sqlite").unwrap();
     let sql = compile_predicate(&program, "T").unwrap();
     assert!(sql.contains("table_a"), "SQL: {}", sql);
     assert!(sql.contains("table_b"), "SQL: {}", sql);
@@ -1137,8 +1088,7 @@ fn test_execution_table_maps() {
 
 #[test]
 fn test_predicate_sql_named_fields() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         T(name: "hello", value: 42);
     "#);
     let sql = compile_predicate(&program, "T").unwrap();
@@ -1173,8 +1123,7 @@ fn test_inject_structure_preserves_unnesting() {
 
 #[test]
 fn test_with_clause_compilation_chain() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         @With(Source);
         @NoInject(Source);
         Source("a");
@@ -1191,8 +1140,7 @@ fn test_with_clause_compilation_chain() {
 
 #[test]
 fn test_with_clause_multiple_deps() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         @With(A);
         @With(B);
         @NoInject(A);
@@ -1209,8 +1157,7 @@ fn test_with_clause_multiple_deps() {
 
 #[test]
 fn test_formatted_predicate_sql_with_order() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         @OrderBy(T, col0);
         T("hello");
         T("world");
@@ -1223,8 +1170,7 @@ fn test_formatted_predicate_sql_with_order() {
 
 #[test]
 fn test_formatted_predicate_sql_with_limit() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         @Limit(T, 5);
         T("hello");
     "#);
@@ -1236,8 +1182,7 @@ fn test_formatted_predicate_sql_with_limit() {
 
 #[test]
 fn test_formatted_predicate_sql_combine() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         Source("a");
         Source("b");
         T(x? += 1) distinct :- Source(x);
@@ -1250,8 +1195,7 @@ fn test_formatted_predicate_sql_combine() {
 
 #[test]
 fn test_predicate_sql_if_expression() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         Source(1);
         Source(2);
         T(y) :- Source(x), y == If(x > 1, "big", "small");
@@ -1264,8 +1208,7 @@ fn test_predicate_sql_if_expression() {
 
 #[test]
 fn test_predicate_sql_cast() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         Source(1);
         T(y) :- Source(x), y == Cast(x, "TEXT");
     "#);
@@ -1280,11 +1223,10 @@ fn test_predicate_sql_sqlexpr() {
     // User SqlExpr is a raw-SQL escape hatch: the compiler refuses it, even
     // when a host skips the verifier.
     let parsed = crate::parser::parse_file(r#"
-        @Engine("sqlite");
         Source(1);
         T(y) :- Source(x), y == SqlExpr("{0} + 10", x);
     "#, None, &[]).unwrap();
-    let err = match SynalogProgram::new(&parsed, HashMap::new(), HashMap::new()) {
+    let err = match SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), "sqlite") {
         Ok(_) => panic!("expected SqlExpr to be refused"),
         Err(e) => e.to_string(),
     };
@@ -1296,12 +1238,11 @@ fn test_predicate_sql_sqlexpr() {
 #[test]
 fn test_predicate_sql_flagvalue() {
     let source = r#"
-        @Engine("sqlite");
         @DefineFlag("my_table", "users");
         T(FlagValue("my_table"));
     "#;
     let parsed = crate::parser::parse_file(source, None, &[]).unwrap();
-    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new()).unwrap();
+    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), "sqlite").unwrap();
     let sql = compile_predicate(&program, "T").unwrap();
     assert!(sql.contains("users"), "SQL should contain flag value: {}", sql);
 }
@@ -1310,8 +1251,7 @@ fn test_predicate_sql_flagvalue() {
 
 #[test]
 fn test_predicate_sql_list_literal() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         T([1, 2, 3]);
     "#);
     let sql = compile_predicate(&program, "T").unwrap();
@@ -1322,8 +1262,7 @@ fn test_predicate_sql_list_literal() {
 
 #[test]
 fn test_predicate_sql_unnesting() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         Source([1, 2, 3]);
         T(x) :- Source(list), x in list;
     "#);
@@ -1335,8 +1274,7 @@ fn test_predicate_sql_unnesting() {
 
 #[test]
 fn test_predicate_sql_boolean() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         Source(1);
         Source(2);
         T(x, x > 1) :- Source(x);
@@ -1349,8 +1287,7 @@ fn test_predicate_sql_boolean() {
 
 #[test]
 fn test_predicate_sql_subscript() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         Source(1);
         T(x) :- Source(x);
     "#);
@@ -1362,8 +1299,7 @@ fn test_predicate_sql_subscript() {
 
 #[test]
 fn test_predicate_sql_complex_body() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         Users("alice", 25);
         Users("bob", 30);
         Orders("alice", 100);
@@ -1397,8 +1333,7 @@ fn test_execution_defines_and_exports() {
 
 #[test]
 fn test_combine_expression_full_pipeline() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         Source(1);
         Source(2);
         Source(3);
@@ -1418,8 +1353,7 @@ fn test_combine_expression_full_pipeline() {
 
 #[test]
 fn test_with_clause_generation() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         @With(A);
         @With(B);
         @NoInject(A);
@@ -1439,8 +1373,7 @@ fn test_with_clause_generation() {
 
 #[test]
 fn test_translate_table_multiple_references() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         @With(Source);
         @NoInject(Source);
         Source("a");
@@ -1457,8 +1390,7 @@ fn test_translate_table_multiple_references() {
 
 #[test]
 fn test_predicate_sql_arithmetic() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         Source(1);
         Source(2);
         T(y) :- Source(x), y == x * 2 + 1;
@@ -1471,8 +1403,7 @@ fn test_predicate_sql_arithmetic() {
 
 #[test]
 fn test_formatted_predicate_sql_single_fact_no_with() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         T("hello");
     "#);
     let sql = program.formatted_predicate_sql("T").unwrap();
@@ -1489,7 +1420,7 @@ fn test_injected_fact_compiles_the_same_every_time() {
                   Missing(a:, b:) :- Want(a:, b:), ~Have(a:, b:);\n";
     let compile = || {
         let parsed = crate::parser::parse_file(source, None, &[]).unwrap();
-        let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new()).unwrap();
+        let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), "bigquery").unwrap();
         program.formatted_predicate_sql("Missing").unwrap()
     };
     let first = compile();
@@ -1498,9 +1429,9 @@ fn test_injected_fact_compiles_the_same_every_time() {
     }
 }
 
-fn plan_of(source: &str, predicate: &str) -> Vec<PlanStep> {
+fn plan_of(engine: &str, source: &str, predicate: &str) -> Vec<PlanStep> {
     let parsed = crate::parser::parse_file(source, None, &[]).unwrap();
-    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new()).unwrap();
+    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), engine).unwrap();
     program.formatted_predicate_plan(predicate, None, None).unwrap()
 }
 
@@ -1517,14 +1448,14 @@ const CHAIN: &str = "Next(x:, y: x + 1) :- x in Range(10);\n";
 /// An engine without a recursive query (`WITH RECURSIVE`, see
 /// `test_a_linear_distinct_recursion_is_one_recursive_query`): its deep
 /// recursions are computed into tables.
-const LOOPING: &str = "@Engine(\"bigquery\");\n";
+const LOOPING: &str = "bigquery";
 
 #[test]
 fn test_a_linear_distinct_recursion_is_semi_naive() {
     let source = format!(
-        "{LOOPING}{CHAIN}@Recursive(Reach, 40);\nReach(y: 0) distinct;\nReach(y:) distinct :- Reach(y: x), Next(x:, y:);\n"
+        "{CHAIN}@Recursive(Reach, 40);\nReach(y: 0) distinct;\nReach(y:) distinct :- Reach(y: x), Next(x:, y:);\n"
     );
-    let plan = plan_of(&source, "Reach");
+    let plan = plan_of(LOOPING, &source, "Reach");
     let found = loops(&plan);
     assert_eq!(found.len(), 1);
     let (body, repetitions, changed) = found[0];
@@ -1543,9 +1474,9 @@ fn test_a_linear_distinct_recursion_is_semi_naive() {
 #[test]
 fn test_an_odd_number_of_steps_ends_with_one_step() {
     let source = format!(
-        "{LOOPING}{CHAIN}@Recursive(Reach, 41);\nReach(y: 0) distinct;\nReach(y:) distinct :- Reach(y: x), Next(x:, y:);\n"
+        "{CHAIN}@Recursive(Reach, 41);\nReach(y: 0) distinct;\nReach(y:) distinct :- Reach(y: x), Next(x:, y:);\n"
     );
-    let plan = plan_of(&source, "Reach");
+    let plan = plan_of(LOOPING, &source, "Reach");
     let at = plan.iter().position(|s| matches!(s, PlanStep::Loop { .. })).unwrap();
     assert_eq!(loops(&plan)[0].1, 20);
     // The 41st step, after the loop: the new rows from the delta, added.
@@ -1569,7 +1500,7 @@ fn test_recursions_semi_naive_cannot_split_recompute_every_step() {
          Path(a:, b: c) distinct :- Path(a:, b:), Path(a: b, b: c);\n",
     ];
     for (source, predicate) in cases.iter().zip(["Dist", "Path"]) {
-        let plan = plan_of(source, predicate);
+        let plan = plan_of("duckdb", source, predicate);
         let found = loops(&plan);
         assert_eq!(found.len(), 1, "{predicate}");
         assert!(found[0].2.contains("EXCEPT"), "{predicate}: {}", found[0].2);
@@ -1580,22 +1511,22 @@ fn test_recursions_semi_naive_cannot_split_recompute_every_step() {
 #[test]
 fn test_compile_writes_the_loop_out_and_refuses_one_too_long() {
     let source = format!(
-        "{LOOPING}{CHAIN}@Recursive(Reach, 30);\nReach(y: 0) distinct;\nReach(y:) distinct :- Reach(y: x), Next(x:, y:);\n"
+        "{CHAIN}@Recursive(Reach, 30);\nReach(y: 0) distinct;\nReach(y:) distinct :- Reach(y: x), Next(x:, y:);\n"
     );
     let parsed = crate::parser::parse_file(&source, None, &[]).unwrap();
-    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new()).unwrap();
+    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), LOOPING).unwrap();
     let sql = program.formatted_predicate_sql("Reach").unwrap();
     assert_eq!(sql.matches("INSERT INTO synalog_home.Reach_sn_full").count(), 30);
     let deep = source.replace("@Recursive(Reach, 30)", "@Recursive(Reach, -1)");
     let parsed = crate::parser::parse_file(&deep, None, &[]).unwrap();
-    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new()).unwrap();
+    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), LOOPING).unwrap();
     let error = program.formatted_predicate_sql("Reach").unwrap_err();
     assert!(error.message.contains("more steps than a SQL script can hold"), "{}", error.message);
 }
 
-fn compiled(source: &str, predicate: &str) -> String {
+fn compiled(engine: &str, source: &str, predicate: &str) -> String {
     let parsed = crate::parser::parse_file(source, None, &[]).unwrap();
-    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new()).unwrap();
+    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), engine).unwrap();
     program.formatted_predicate_sql(predicate).unwrap()
 }
 
@@ -1605,20 +1536,19 @@ fn test_a_linear_distinct_recursion_is_one_recursive_query() {
         "{CHAIN}@Recursive(Reach, 40);\nReach(y: 0) distinct;\nReach(y:) distinct :- Reach(y: x), Next(x:, y:);\n"
     );
     for engine in ["duckdb", "sqlite", "psql"] {
-        let source = format!("@Engine(\"{engine}\");\n{reach}");
         // One query, writing no table: its rows numbered by step, up to the depth.
-        let plan = plan_of(&source, "Reach");
+        let plan = plan_of(engine, &reach, "Reach");
         assert!(loops(&plan).is_empty(), "{engine}");
-        let sql = compiled(&source, "Reach");
+        let sql = compiled(engine, &reach, "Reach");
         assert!(sql.contains("WITH RECURSIVE"), "{engine}: {sql}");
         assert!(sql.contains(".synalog_step < 40)"), "{engine}: {sql}");
         assert!(!sql.contains("CREATE TABLE"), "{engine}: {sql}");
         // Until it converges: no number, `UNION` ends it.
-        let sql = compiled(&source.replace("@Recursive(Reach, 40)", "@Recursive(Reach, -1)"), "Reach");
+        let sql = compiled(engine, &reach.replace("@Recursive(Reach, 40)", "@Recursive(Reach, -1)"), "Reach");
         assert!(sql.contains("WITH RECURSIVE") && !sql.contains("synalog_step"), "{engine}: {sql}");
     }
     for engine in ["trino", "presto", "bigquery", "databricks"] {
-        let sql = compiled(&format!("@Engine(\"{engine}\");\n{reach}"), "Reach");
+        let sql = compiled(engine, &reach, "Reach");
         assert!(!sql.contains("RECURSIVE"), "{engine}: {sql}");
     }
 }
@@ -1627,14 +1557,14 @@ fn test_a_linear_distinct_recursion_is_one_recursive_query() {
 fn test_two_recursive_rules_are_one_query_where_the_engine_takes_them() {
     let source = "E(a: 1, b: 2);\n@Recursive(R, 2);\nR(x: 1) distinct;\n\
                   R(x: b) distinct :- R(x: a), E(a:, b:);\nR(x: a) distinct :- R(x: b), E(a:, b:);\n";
-    let duckdb = compiled(&format!("@Engine(\"duckdb\");\n{source}"), "R");
+    let duckdb = compiled("duckdb", source, "R");
     assert!(duckdb.contains("WITH RECURSIVE") && duckdb.contains("UNION\n(\n"), "{duckdb}");
     for engine in ["sqlite", "mysql"] {
-        let sql = compiled(&format!("@Engine(\"{engine}\");\n{source}"), "R");
+        let sql = compiled(engine, source, "R");
         assert!(sql.contains("WITH RECURSIVE") && !sql.contains("UNION\n(\n"), "{engine}: {sql}");
     }
     // PostgreSQL takes one recursive rule: the steps are unrolled.
-    let psql = compiled(&format!("@Engine(\"psql\");\n{source}"), "R");
+    let psql = compiled("psql", source, "R");
     assert!(!psql.contains("RECURSIVE"), "{psql}");
 }
 
@@ -1652,18 +1582,18 @@ fn test_recursions_one_query_cannot_hold_are_unrolled() {
           @Recursive(Odd, 5);\nOdd(x: y + 1) distinct :- Even(x: y), y < 6;\n"),
     ];
     for (predicate, source) in cases {
-        let sql = compiled(&format!("@Engine(\"duckdb\");\n{source}"), predicate);
+        let sql = compiled("duckdb", source, predicate);
         assert!(!sql.contains("RECURSIVE"), "{predicate}: {sql}");
     }
 }
 
 #[test]
 fn test_a_functor_copies_the_recursive_query_with_its_steps() {
-    let source = "@Engine(\"duckdb\");\nShip(src: \"a\", dst: \"b\");\nEdge(a: \"x\", b: \"x\");\n\
+    let source = "Ship(src: \"a\", dst: \"b\");\nEdge(a: \"x\", b: \"x\");\n\
                   @Recursive(Reach, 6);\nReach(a:, b:) distinct :- Edge(a:, b:);\n\
                   Reach(a:, b: c) distinct :- Reach(a:, b:), Edge(a: b, b: c);\n\
                   Route(a: src, b: dst) :- Ship(src:, dst:);\nR := Reach(Edge: Route);\n";
-    let sql = compiled(source, "R");
+    let sql = compiled("duckdb", source, "R");
     // The copy is the query (not the original), and its step reads it.
     assert!(sql.contains("WITH RECURSIVE"), "{sql}");
     assert!(sql.contains("_Reach_RecursiveCte_f1 AS ("), "{sql}");
@@ -1675,9 +1605,9 @@ fn test_a_functor_copies_the_recursive_query_with_its_steps() {
 fn test_column_type_intersects_its_rules() {
     // `[]` in one fact and `["x"]` in another: a list of text, every time.
     for _ in 0..8 {
-        let src = "@Engine(\"psql\");\nR(id: 1, r: {tags: [\"x\"]});\nR(id: 2, r: {tags: []});\nQ(id:, n: Size(r.tags)) :- R(id:, r:);";
+        let src = "R(id: 1, r: {tags: [\"x\"]});\nR(id: 2, r: {tags: []});\nQ(id:, n: Size(r.tags)) :- R(id:, r:);";
         let parsed = crate::parser::parse_file(src, None, &[]).unwrap();
-        let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new()).unwrap();
+        let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), "psql").unwrap();
         let r = &program.predicate_types["R"]["r"];
         assert_eq!(r.to_string(), Type::Record {
             fields: [("tags".to_string(), Type::list(Type::String))].into_iter().collect(),
@@ -1688,7 +1618,7 @@ fn test_column_type_intersects_its_rules() {
 
 #[test]
 fn test_empty_list_typed_on_postgresql() {
-    let program = make_universe_program("@Engine(\"psql\");\nF(k: 1, l: [1]);\nF(k: 2, l: []);\nQ(s: Join([], \",\"));");
+    let program = make_universe_program("psql", "F(k: 1, l: [1]);\nF(k: 2, l: []);\nQ(s: Join([], \",\"));");
     let f = compile_predicate(&program, "F").unwrap();
     assert!(f.contains("CAST('{}' AS numeric[])"), "{}", f);
     let q = compile_predicate(&program, "Q").unwrap();
@@ -1696,9 +1626,9 @@ fn test_empty_list_typed_on_postgresql() {
 }
 
 fn presto_page(limit: Option<u64>, offset: Option<u64>) -> String {
-    let src = "@Engine(\"presto\");\n@OrderBy(V, \"x\");\nV(x:) :- x in [1, 2, 3];\n";
+    let src = "@OrderBy(V, \"x\");\nV(x:) :- x in [1, 2, 3];\n";
     let parsed = crate::parser::parse_file(src, None, &[]).unwrap();
-    let p = SynalogProgram::new_with_engine(&parsed, HashMap::new(), HashMap::new(), Some("presto")).unwrap();
+    let p = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), "presto").unwrap();
     let sql = p.formatted_predicate_sql_with_pagination("V", &Pagination { limit, offset }).unwrap();
     sql.lines().filter(|l| l.contains("synalog_row >")).collect()
 }
@@ -1717,9 +1647,9 @@ fn test_page_past_the_last_row_number_keeps_every_row() {
 
 #[test]
 fn test_recursion_as_deep_as_an_integer_goes() {
-    let src = "@Engine(\"sqlite\");\nE(a: 1, b: 2);\n@Recursive(P, 9223372036854775807);\nP(a:, b:) :- E(a:, b:);\nP(a:, b:) :- P(a:, b: c), E(a: c, b:);\n";
+    let src = "E(a: 1, b: 2);\n@Recursive(P, 9223372036854775807);\nP(a:, b:) :- E(a:, b:);\nP(a:, b:) :- P(a:, b: c), E(a: c, b:);\n";
     let parsed = crate::parser::parse_file(src, None, &[]).unwrap();
-    let p = SynalogProgram::new_with_engine(&parsed, HashMap::new(), HashMap::new(), Some("sqlite")).unwrap();
+    let p = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), "sqlite").unwrap();
     let err = p.formatted_predicate_sql("P").unwrap_err().to_string();
     assert!(err.contains("more steps than a SQL script can hold"), "{err}");
 }
@@ -1728,8 +1658,7 @@ fn test_recursion_as_deep_as_an_integer_goes() {
 
 #[test]
 fn test_rules_naming_fields_in_different_orders_select_them_in_one_order() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         P(a: 1, b: 2);
         P(b: 3, a: 4);
     "#);
@@ -1741,8 +1670,7 @@ fn test_rules_naming_fields_in_different_orders_select_them_in_one_order() {
 
 #[test]
 fn test_null_equal_to_null_is_a_condition() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         Q(ok: true) :- null == null;
     "#);
     let sql = compile_predicate(&program, "Q").unwrap();
@@ -1751,8 +1679,7 @@ fn test_null_equal_to_null_is_a_condition() {
 
 #[test]
 fn test_variable_equal_to_itself_is_a_condition() {
-    let program = make_universe_program(r#"
-        @Engine("sqlite");
+    let program = make_universe_program("sqlite", r#"
         A(x: 1);
         Q(x:) :- A(x:), x == x;
     "#);
@@ -1767,7 +1694,7 @@ fn test_variable_equal_to_itself_is_a_condition() {
 fn test_an_unsafe_rule_fails_naming_its_variable() {
     let src = "S(id: 1, a: 2);\nT(id:, am_:) distinct :- S(id:, a: am);\n";
     let parsed = crate::parser::parse_file(src, None, &[]).unwrap();
-    let p = SynalogProgram::new_with_engine(&parsed, HashMap::new(), HashMap::new(), Some("duckdb")).unwrap();
+    let p = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), "duckdb").unwrap();
     let err = p.formatted_predicate_sql("T").unwrap_err().to_string();
     assert!(err.contains("Unbound variable 'am_' in head of rule"), "{err}");
     assert!(!err.contains("x_"), "{err}");
@@ -1777,7 +1704,7 @@ fn test_an_unsafe_rule_fails_naming_its_variable() {
 fn test_a_value_read_from_an_unbound_variable_fails_naming_it() {
     let src = "S(id: 1, a: 2);\nT(id:, s:) distinct :- S(id:, a: am), s == am_ + 1;\n";
     let parsed = crate::parser::parse_file(src, None, &[]).unwrap();
-    let p = SynalogProgram::new_with_engine(&parsed, HashMap::new(), HashMap::new(), Some("duckdb")).unwrap();
+    let p = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), "duckdb").unwrap();
     let err = p.formatted_predicate_sql("T").unwrap_err().to_string();
     assert!(err.contains("Unbound variable 'am_': its value is read"), "{err}");
     assert!(!err.contains("x_"), "{err}");
@@ -1786,9 +1713,9 @@ fn test_a_value_read_from_an_unbound_variable_fails_naming_it() {
 #[test]
 fn mysql_lets_a_recursion_run_per_character_only_where_a_string_distance_is_called() {
     let sql = |body: &str| {
-        let source = format!("@Engine(\"mysql\");\nP(a: \"x\", b: \"y\");\nQ(d:) :- P(a:, b:), d == {body};");
+        let source = format!("P(a: \"x\", b: \"y\");\nQ(d:) :- P(a:, b:), d == {body};");
         let parsed = crate::parser::parse_file(&source, None, &[]).unwrap();
-        let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new()).unwrap();
+        let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), "mysql").unwrap();
         program.formatted_predicate_sql("Q").unwrap()
     };
     assert!(sql("Levenshtein(a, b)").contains("cte_max_recursion_depth"));
@@ -1798,9 +1725,9 @@ fn mysql_lets_a_recursion_run_per_character_only_where_a_string_distance_is_call
 
 #[test]
 fn bigquery_defines_a_string_distance_in_each_step_calling_it() {
-    let source = "@Engine(\"bigquery\");\nP(a: \"x\", b: \"y\");\n@Ground(Q);\nQ(d:) :- P(a:, b:), d == JaroWinkler(a, b);\nR(e:) :- Q(d: e);";
+    let source = "P(a: \"x\", b: \"y\");\n@Ground(Q);\nQ(d:) :- P(a:, b:), d == JaroWinkler(a, b);\nR(e:) :- Q(d: e);";
     let parsed = crate::parser::parse_file(source, None, &[]).unwrap();
-    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new()).unwrap();
+    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), "bigquery").unwrap();
     let plan = program.formatted_predicate_plan("R", None, None).unwrap();
     let sql: Vec<&String> = plan.iter().filter_map(|s| match s { PlanStep::Sql(sql) => Some(sql), _ => None }).collect();
     let defines = |s: &str| s.contains("CREATE TEMP FUNCTION IF NOT EXISTS synalog_jaro_winkler");
@@ -1818,13 +1745,12 @@ fn test_bigquery_argmax_ties_by_json_text_of_records_only() {
     // BigQuery orders no STRUCT: tied records go by their JSON text, tied
     // numbers by themselves, as on the other engines.
     let source = r#"
-        @Engine("bigquery");
         V(n: 1, s: 2);
         R(best? ArgMax= {n:, s:} -> s) distinct :- V(n:, s:);
         N(best? ArgMax= n -> s) distinct :- V(n:, s:);
     "#;
     let parsed = crate::parser::parse_file(source, None, &[]).unwrap();
-    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new()).unwrap();
+    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), "bigquery").unwrap();
     let records = program.predicate_sql("R").unwrap();
     assert!(records.contains("desc, TO_JSON_STRING(STRUCT("), "{}", records);
     let numbers = program.predicate_sql("N").unwrap();

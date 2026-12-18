@@ -15,7 +15,6 @@ Requires the logica package:
 """
 
 import os
-import re
 import signal
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -50,7 +49,8 @@ def last_predicate(rules):
 def check_fixture(l_path, timeout=15):
     """Compile a fixture with upstream Logica; returns a status string."""
     source = open(l_path).read()
-    source = '@Engine("sqlite");\n' + re.sub(r'@Engine\([^)]*\)\s*;?\s*', '', source)
+    # Upstream Logica reads its engine from the program.
+    source = '@Engine("sqlite");\n' + source
 
     old_handler = signal.signal(signal.SIGALRM, _timeout_handler)
     signal.alarm(timeout)

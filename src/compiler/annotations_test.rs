@@ -3,9 +3,9 @@
 use super::*;
 use crate::parser::parse_file;
 
-fn parse_annotations(source: &str) -> Annotations {
+fn rules_of(source: &str) -> Vec<(String, Json)> {
     let parsed = parse_file(source, None, &[]).unwrap();
-    let rules: Vec<(String, Json)> = parsed
+    parsed
         .as_object()["rule"].as_array()
         .iter()
         .map(|r| {
@@ -14,51 +14,31 @@ fn parse_annotations(source: &str) -> Annotations {
                 .to_string();
             (name, r.clone())
         })
-        .collect();
-    Annotations::extract(&rules).unwrap()
+        .collect()
+}
+
+fn parse_annotations(engine: &str, source: &str) -> Annotations {
+    Annotations::extract(&rules_of(source), engine).unwrap()
 }
 
 // ── engine ──
 
 #[test]
-fn test_engine_default() {
-    let ann = parse_annotations(r#"T("hello");"#);
-    assert_eq!(ann.engine(), "duckdb");
+fn test_engine_is_the_callers() {
+    assert_eq!(parse_annotations("sqlite", r#"T("hello");"#).engine(), "sqlite");
 }
 
 #[test]
-fn test_engine_sqlite() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
-        T("hello");
-    "#);
-    assert_eq!(ann.engine(), "sqlite");
-}
-
-#[test]
-fn test_engine_bigquery() {
-    let ann = parse_annotations(r#"
-        @Engine("bigquery");
-        T("hello");
-    "#);
-    assert_eq!(ann.engine(), "bigquery");
-}
-
-#[test]
-fn test_engine_psql() {
-    let ann = parse_annotations(r#"
-        @Engine("psql");
-        T("hello");
-    "#);
-    assert_eq!(ann.engine(), "psql");
+fn test_engine_directive_is_refused() {
+    let error = Annotations::extract(&rules_of(r#"@Engine("sqlite"); T("hello");"#), "duckdb").err().unwrap();
+    assert!(error.message.contains("Pass the engine"), "{}", error.message);
 }
 
 // ── ground ──
 
 #[test]
 fn test_ground() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @Ground(MyTable);
         T(x) :- MyTable(x);
     "#);
@@ -69,8 +49,7 @@ fn test_ground() {
 
 #[test]
 fn test_ground_overwrite_default() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @Ground(MyTable);
         T(x) :- MyTable(x);
     "#);
@@ -80,8 +59,7 @@ fn test_ground_overwrite_default() {
 
 #[test]
 fn test_no_ground() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         T("hello");
     "#);
     assert!(ann.ground("T").is_none());
@@ -89,8 +67,7 @@ fn test_no_ground() {
 
 #[test]
 fn test_ground_with_alias() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @Ground(Pred, actual_table);
         T(x) :- Pred(x);
     "#);
@@ -104,8 +81,7 @@ fn test_ground_with_alias() {
 
 #[test]
 fn test_grounded_predicates() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @Ground(A);
         @Ground(B);
         T(x) :- A(x), B(x);
@@ -118,8 +94,7 @@ fn test_grounded_predicates() {
 
 #[test]
 fn test_grounded_predicates_empty() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         T("hello");
     "#);
     assert!(ann.grounded_predicates().is_empty());
@@ -129,8 +104,7 @@ fn test_grounded_predicates_empty() {
 
 #[test]
 fn test_use_with_default() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         T("hello");
     "#);
     assert!(ann.use_with("T"));
@@ -138,8 +112,7 @@ fn test_use_with_default() {
 
 #[test]
 fn test_use_with_explicit() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @With(T);
         T("hello");
     "#);
@@ -148,8 +121,7 @@ fn test_use_with_explicit() {
 
 #[test]
 fn test_use_with_nowith() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @NoWith(T);
         T("hello");
     "#);
@@ -160,8 +132,7 @@ fn test_use_with_nowith() {
 
 #[test]
 fn test_force_with_default() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         T("hello");
     "#);
     assert!(!ann.force_with("T"));
@@ -169,8 +140,7 @@ fn test_force_with_default() {
 
 #[test]
 fn test_force_with_explicit() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @With(T);
         T("hello");
     "#);
@@ -181,8 +151,7 @@ fn test_force_with_explicit() {
 
 #[test]
 fn test_no_inject_default() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         T("hello");
     "#);
     assert!(!ann.no_inject("T"));
@@ -190,8 +159,7 @@ fn test_no_inject_default() {
 
 #[test]
 fn test_no_inject_explicit() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @NoInject(T);
         T("hello");
     "#);
@@ -202,8 +170,7 @@ fn test_no_inject_explicit() {
 
 #[test]
 fn test_ok_injection_default() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         T("hello");
     "#);
     assert!(ann.ok_injection("T"));
@@ -211,8 +178,7 @@ fn test_ok_injection_default() {
 
 #[test]
 fn test_ok_injection_blocked_by_noinject() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @NoInject(T);
         T("hello");
     "#);
@@ -221,8 +187,7 @@ fn test_ok_injection_blocked_by_noinject() {
 
 #[test]
 fn test_ok_injection_blocked_by_ground() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @Ground(T);
         T("hello");
     "#);
@@ -231,8 +196,7 @@ fn test_ok_injection_blocked_by_ground() {
 
 #[test]
 fn test_ok_injection_blocked_by_force_with() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @With(T);
         T("hello");
     "#);
@@ -241,8 +205,7 @@ fn test_ok_injection_blocked_by_force_with() {
 
 #[test]
 fn test_ok_injection_blocked_by_limit() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @Limit(T, 10);
         T("hello");
     "#);
@@ -253,8 +216,7 @@ fn test_ok_injection_blocked_by_limit() {
 
 #[test]
 fn test_order_by() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @OrderBy(T, col1);
         T("hello");
     "#);
@@ -266,8 +228,7 @@ fn test_order_by() {
 
 #[test]
 fn test_order_by_none() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         T("hello");
     "#);
     assert!(ann.order_by("T").is_none());
@@ -275,8 +236,7 @@ fn test_order_by_none() {
 
 #[test]
 fn test_order_by_clause() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @OrderBy(T, col1);
         T("hello");
     "#);
@@ -287,8 +247,7 @@ fn test_order_by_clause() {
 
 #[test]
 fn test_order_by_clause_empty() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         T("hello");
     "#);
     assert_eq!(ann.order_by_clause("T"), "");
@@ -298,8 +257,7 @@ fn test_order_by_clause_empty() {
 
 #[test]
 fn test_limit() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @Limit(T, 10);
         T("hello");
     "#);
@@ -308,8 +266,7 @@ fn test_limit() {
 
 #[test]
 fn test_limit_none() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         T("hello");
     "#);
     assert!(ann.limit_of("T").is_none());
@@ -317,8 +274,7 @@ fn test_limit_none() {
 
 #[test]
 fn test_limit_clause() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @Limit(T, 5);
         T("hello");
     "#);
@@ -327,8 +283,7 @@ fn test_limit_clause() {
 
 #[test]
 fn test_limit_clause_empty() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         T("hello");
     "#);
     assert_eq!(ann.limit_clause("T"), "");
@@ -338,8 +293,7 @@ fn test_limit_clause_empty() {
 
 #[test]
 fn test_get_annotation_rules_returns_none() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         T("hello");
     "#);
     assert!(ann.get_annotation_rules("Recursive").is_none());
@@ -349,8 +303,7 @@ fn test_get_annotation_rules_returns_none() {
 
 #[test]
 fn test_define_flag() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @DefineFlag("my_flag", "default_val");
         T("hello");
     "#);
@@ -359,8 +312,7 @@ fn test_define_flag() {
 
 #[test]
 fn test_define_flag_empty_default() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @DefineFlag("my_flag");
         T("hello");
     "#);
@@ -372,7 +324,7 @@ fn test_define_flag_empty_default() {
 
 #[test]
 fn test_extract_empty_rules() {
-    let ann = Annotations::extract(&[]).unwrap();
+    let ann = Annotations::extract(&[], "duckdb").unwrap();
     assert_eq!(ann.engine(), "duckdb");
     assert!(ann.annotations.is_empty());
     assert!(ann.flag_values.is_empty());
@@ -382,8 +334,7 @@ fn test_extract_empty_rules() {
 
 #[test]
 fn test_multiple_annotations_same_predicate() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @Ground(T);
         @OrderBy(T, col1);
         @Limit(T, 100);
@@ -399,8 +350,7 @@ fn test_multiple_annotations_same_predicate() {
 #[test]
 fn test_extract_string_literal_nested() {
     // Parser sometimes produces {"the_string": {"the_string": "value"}}
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @DefineFlag("nested_flag", "nested_val");
         T("hello");
     "#);
@@ -412,8 +362,7 @@ fn test_extract_string_literal_nested() {
 #[test]
 fn test_field_values_with_int_field() {
     // Ensure we parse annotations where field indices are integers
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @OrderBy(T, col1, col2);
         T("hello");
     "#);
@@ -425,8 +374,7 @@ fn test_field_values_with_int_field() {
 
 #[test]
 fn test_get_annotation_rules_engine() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @Recursive(T, 5);
         T("hello");
     "#);
@@ -438,8 +386,7 @@ fn test_get_annotation_rules_engine() {
 
 #[test]
 fn test_limit_none_value() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         T("hello");
     "#);
     assert_eq!(ann.limit_of("T"), None);
@@ -450,8 +397,7 @@ fn test_limit_none_value() {
 
 #[test]
 fn test_grounded_predicates_with_alias() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @Ground(A, actual_table);
         T(x) :- A(x);
     "#);
@@ -463,8 +409,7 @@ fn test_grounded_predicates_with_alias() {
 
 #[test]
 fn test_order_by_multiple_cols() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @OrderBy(T, col1, col2, col3);
         T("hello");
     "#);
@@ -476,8 +421,7 @@ fn test_order_by_multiple_cols() {
 
 #[test]
 fn test_order_by_clause_multiple() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @OrderBy(T, col1, col2);
         T("hello");
     "#);
@@ -489,8 +433,7 @@ fn test_order_by_clause_multiple() {
 
 #[test]
 fn test_ok_injection_blocked_by_orderby() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @OrderBy(T, col1);
         T("hello");
     "#);
@@ -502,8 +445,7 @@ fn test_ok_injection_blocked_by_orderby() {
 
 #[test]
 fn test_use_with_false() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @NoWith(T);
         T("hello");
     "#);
@@ -515,8 +457,7 @@ fn test_use_with_false() {
 
 #[test]
 fn test_use_with_default_true() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         T("hello");
     "#);
     // Default use_with should be true
@@ -527,8 +468,7 @@ fn test_use_with_default_true() {
 
 #[test]
 fn test_force_with_true() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @With(T);
         T("hello");
     "#);
@@ -540,8 +480,7 @@ fn test_force_with_true() {
 
 #[test]
 fn test_ok_injection_blocked_by_with_annotation() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @With(T);
         T("hello");
     "#);
@@ -552,8 +491,7 @@ fn test_ok_injection_blocked_by_with_annotation() {
 
 #[test]
 fn test_ok_injection_default_allows() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         T("hello");
     "#);
     assert!(ann.ok_injection("T"), "Default should allow injection");
@@ -563,8 +501,7 @@ fn test_ok_injection_default_allows() {
 
 #[test]
 fn test_ground_returns_ground_info() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @Ground(T, actual_table);
         T("hello");
     "#);
@@ -578,8 +515,7 @@ fn test_ground_returns_ground_info() {
 
 #[test]
 fn test_ground_no_alias() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @Ground(T);
         T("hello");
     "#);
@@ -593,8 +529,7 @@ fn test_ground_no_alias() {
 
 #[test]
 fn test_limit_value_number() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @Limit(T, 100);
         T("hello");
     "#);
@@ -606,8 +541,7 @@ fn test_limit_value_number() {
 
 #[test]
 fn test_order_by_single_col() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @OrderBy(T, col0);
         T("hello");
     "#);
@@ -619,8 +553,7 @@ fn test_order_by_single_col() {
 
 #[test]
 fn test_define_flag_default_value() {
-    let ann = parse_annotations(r#"
-        @Engine("sqlite");
+    let ann = parse_annotations("sqlite", r#"
         @DefineFlag("test_flag", "default_val");
         T("hello");
     "#);

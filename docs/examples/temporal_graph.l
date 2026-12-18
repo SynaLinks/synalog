@@ -1,6 +1,4 @@
 # run: MemberOf, ActiveMember, Colleague, ReachedBy
-@Engine("duckdb");
-
 # An event log: one row per role change, no end date.
 Assignments(person_id: 1, team_id: "core", changed_at: "2024-01-01");
 Assignments(person_id: 1, team_id: "platform", changed_at: "2026-02-01");

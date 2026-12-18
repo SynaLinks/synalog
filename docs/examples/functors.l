@@ -1,6 +1,4 @@
 # run: CustomerRevenue, JohnsRevenue, EnterpriseRevenue, SMBRevenue
-@Engine("duckdb");
-
 Orders(customer_name: "John", user_id: 1, amount: 100);
 Orders(customer_name: "John", user_id: 1, amount: 250);
 Orders(customer_name: "Mary", user_id: 2, amount: 4000);

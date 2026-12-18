@@ -25,8 +25,6 @@ A Synalog project maps **tables** (the data), defines **entities** and **relatio
 import synalog
 
 source = """
-@Engine("duckdb");
-
 Employee(name: "Alice", department: "Engineering", salary: 75000);
 Employee(name: "Bob", department: "Marketing", salary: 65000);
 Employee(name: "Charlie", department: "Engineering", salary: 80000);
@@ -178,7 +176,7 @@ The limit combines with the [`@Limit` directive](language/directives.md): the ef
 
 ## Choosing an engine
 
-The target SQL dialect is set with the `@Engine` annotation in the program, or overridden with the `engine` keyword of the [Python API](python-api.md) functions:
+A program names no engine: the target SQL dialect is the `engine` keyword of the [Python API](python-api.md) functions:
 
 ```python
 sql = synalog.compile(source, "EngineeringTeam", engine="psql")

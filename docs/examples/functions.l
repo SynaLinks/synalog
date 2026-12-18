@@ -1,6 +1,4 @@
 # run: ProductLabel, Rounded, Casts
-@Engine("duckdb");
-
 Products(name: "espresso machine", price: 249.99);
 Products(name: "grinder", price: 79.5);
 
