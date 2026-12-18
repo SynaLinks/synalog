@@ -1,6 +1,6 @@
 # Python API
 
-The `synalog` package exposes ten functions that take a program (`parse`, `compile`, `search`, `compile_all`, `check`, `assertions`, `counterexamples`, `counterexamples_all`, `plan`, `execute`) two that take nothing and return the names Synalog has already reserved (`reserved_predicates`, `builtin_functions`), and two that render text a report does not control (`quote_value`, `statement_text`). The program functions all accept an optional `engine` keyword that overrides the program's `@Engine` annotation (one of `sqlite`, `duckdb`, `bigquery`, `psql`, `presto`, `trino`, `databricks`; default `duckdb`) and an optional `import_root` keyword listing directories where `import` statements look up `.l` files (default: the current directory). They raise `ValueError` on syntax or compilation errors.
+The `synalog` package exposes ten functions that take a program (`parse`, `compile`, `search`, `compile_all`, `check`, `assertions`, `counterexamples`, `counterexamples_all`, `plan`, `execute`) two that take nothing and return the names Synalog has already reserved (`reserved_predicates`, `builtin_functions`), and two that render text a report does not control (`quote_value`, `statement_text`). The program functions all accept an optional `engine` keyword, the SQL dialect to compile for (one of `sqlite`, `duckdb`, `bigquery`, `psql`, `presto`, `trino`, `databricks`; default `duckdb`) and an optional `import_root` keyword listing directories where `import` statements look up `.l` files (default: the current directory). They raise `ValueError` on syntax or compilation errors.
 
 ## `parse`
 
@@ -152,7 +152,7 @@ Run a predicate on its database and return `(columns, rows)`. Synalog runs the p
 columns, rows = synalog.execute(source, "TopCustomers", limit=20)
 ```
 
-- The engine is `engine`, else the program's `@Engine`, else the [project](cli.md#projects-layertoml)'s, else duckdb; the connection is the project's `[connection]` — found from `project`, a folder, or else from the current directory — when it is to that engine.
+- The engine is `engine`, else the [project](cli.md#projects-layertoml)'s, else duckdb; the connection is the project's `[connection]` — found from `project`, a folder, or else from the current directory — when it is to that engine.
 - `pattern` keeps the rows where some column matches it, as [`search`](#search); `limit`/`offset` paginate as in `compile`.
 - `assertion` returns the counterexamples of the assertion of that name of `predicate` instead of its rows.
 - `loads` is a sequence of `(table, path)` pairs: csv/tsv/json/jsonl/parquet files loaded as tables first (duckdb and sqlite).

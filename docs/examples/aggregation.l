@@ -1,6 +1,4 @@
 # run: Stats, PriceStats, UniqueRegions, TopSeller
-@Engine("duckdb");
-
 Sales(category: "books", region: "eu", seller: "ann", amount: 120);
 Sales(category: "books", region: "us", seller: "bob", amount: 80);
 Sales(category: "games", region: "eu", seller: "ann", amount: 300);

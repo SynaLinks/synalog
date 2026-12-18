@@ -1,6 +1,4 @@
 # run: AllManagers, ShippingCost
-@Engine("duckdb");
-
 Employees(employee_id: 1, manager_id: null);
 Employees(employee_id: 2, manager_id: 1);
 Employees(employee_id: 3, manager_id: 2);

@@ -21889,11 +21889,10 @@ def _timeout_handler(signum, frame):
     raise TimeoutError("Compilation timed out")
 
 
-import re as _re
-
 def _with_engine(source, engine):
-    """An @Engine line first — after the YAML front matter when the file opens
-    with one (front matter must open the file); same as tests/common/mod.rs."""
+    """An @Engine line first, which upstream Logica reads its engine from
+    (synalog takes it as an argument), after the YAML front matter when the
+    file opens with one (front matter must open the file)."""
     annotation = '@Engine("{}");\n'.format(engine)
     lines = source.splitlines(keepends=True)
     if lines and lines[0].rstrip() == '---':
@@ -21901,11 +21900,6 @@ def _with_engine(source, engine):
             if line.rstrip() == '---':
                 return ''.join(lines[:i + 1]) + annotation + ''.join(lines[i + 1:])
     return annotation + source
-
-
-def _strip_engine(source):
-    """Remove @Engine(...) annotation from source."""
-    return _re.sub(r'@Engine\([^)]*\)\s*;?\s*', '', source)
 
 
 def fixture_stems(engine):
@@ -21950,7 +21944,7 @@ def _rebrand(sql, engine=None):
 def generate_for_file(l_path, engine, timeout=30):
     """Try to compile a .l file. Returns (predicate, sql) or error tuple."""
     source = open(l_path).read()
-    source = _with_engine(_strip_engine(source), engine)
+    source = _with_engine(source, engine)
 
     old_handler = signal.signal(signal.SIGALRM, _timeout_handler)
     signal.alarm(timeout)

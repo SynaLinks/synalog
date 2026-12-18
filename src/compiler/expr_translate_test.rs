@@ -1947,13 +1947,12 @@ fn test_cast_function() {
 fn test_flagvalue_function_defined() {
     // Use integration test through SynalogProgram instead
     let source = r#"
-        @Engine("sqlite");
         @DefineFlag("my_flag", "flag_val");
         T(FlagValue("my_flag"));
     "#;
     let parsed = crate::parser::parse_file(source, None, &[]).unwrap();
     let program = crate::compiler::universe::SynalogProgram::new(
-        &parsed, HashMap::new(), HashMap::new()).unwrap();
+        &parsed, HashMap::new(), HashMap::new(), "sqlite").unwrap();
     let sql = program.formatted_predicate_sql("T").unwrap();
     assert!(sql.contains("flag_val"), "SQL should contain flag value: {}", sql);
 }

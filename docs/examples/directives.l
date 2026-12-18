@@ -1,6 +1,4 @@
 # run: TopCustomers
-@Engine("duckdb");
-
 Orders(customer_id: 100, amount: 250);
 Orders(customer_id: 100, amount: 1200);
 Orders(customer_id: 200, amount: 80);

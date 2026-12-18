@@ -3,8 +3,9 @@
 
 Both implementations run in-process: synalog through its PyO3 extension
 (`synalog.parse` / `synalog.compile`), logica through its Python modules.
-Each compiler-test fixture is benchmarked once per engine, with the
-`@Engine` annotation prepended so both sides compile for the same dialect.
+Each compiler-test fixture is benchmarked once per engine: logica reads it
+from an `@Engine` annotation prepended to its copy of the source, synalog
+from its `engine` argument.
 
 Results are stored under docs/benchmark/ (raw results.json plus a generated
 summary.md) so the documentation's Benchmark page always displays the latest
@@ -91,22 +92,22 @@ def time_python_compile(source: str, predicate: str) -> float:
     return (end - start) * 1000  # ms
 
 
-def time_rust_parse(source: str, roots: list) -> float:
+def time_rust_parse(source: str, engine: str, roots: list) -> float:
     """Time the synalog (Rust) parser through the PyO3 extension."""
     import synalog
 
     start = time.perf_counter()
-    synalog.parse(source, import_root=roots)
+    synalog.parse(source, engine=engine, import_root=roots)
     end = time.perf_counter()
     return (end - start) * 1000  # ms
 
 
-def time_rust_compile(source: str, predicate: str, roots: list) -> float:
+def time_rust_compile(source: str, predicate: str, engine: str, roots: list) -> float:
     """Time the synalog (Rust) compiler through the PyO3 extension."""
     import synalog
 
     start = time.perf_counter()
-    synalog.compile(source, predicate, import_root=roots)
+    synalog.compile(source, predicate, engine=engine, import_root=roots)
     end = time.perf_counter()
     return (end - start) * 1000  # ms
 
@@ -121,7 +122,7 @@ def time_rust_check(source: str, engine: str) -> float:
     import synalog
 
     start = time.perf_counter()
-    synalog.check(source, engine)
+    synalog.check(source, engine=engine)
     end = time.perf_counter()
     return (end - start) * 1000  # ms
 
@@ -161,9 +162,8 @@ def benchmark_file(filepath: Path, roots: list, engine: str) -> dict:
     if not predicate:
         return None
 
-    # Same annotated source for both implementations: each compiles for
-    # the engine declared in the program.
-    source = f'@Engine("{engine}");\n' + raw
+    # logica reads its engine from the program, synalog from its argument.
+    logica_source = f'@Engine("{engine}");\n' + raw
 
     result = {
         "file": filepath.name,
@@ -174,14 +174,14 @@ def benchmark_file(filepath: Path, roots: list, engine: str) -> dict:
 
     # Python parse
     try:
-        result["python_parse_ms"] = best_ms(time_python_parse, source)
+        result["python_parse_ms"] = best_ms(time_python_parse, logica_source)
     except Exception as e:
         result["python_parse_ms"] = -1
         result["python_parse_error"] = str(e)
 
     # Python compile
     try:
-        result["python_compile_ms"] = best_ms(time_python_compile, source, predicate)
+        result["python_compile_ms"] = best_ms(time_python_compile, logica_source, predicate)
     except Exception as e:
         result["python_compile_ms"] = -1
         result["python_compile_error"] = str(e)
@@ -189,21 +189,21 @@ def benchmark_file(filepath: Path, roots: list, engine: str) -> dict:
     # Rust parse (catch BaseException: a Rust panic surfaces as PanicException,
     # which is not an Exception subclass and would otherwise abort the run).
     try:
-        result["rust_parse_ms"] = best_ms(time_rust_parse, source, roots)
+        result["rust_parse_ms"] = best_ms(time_rust_parse, raw, engine, roots)
     except BaseException as e:
         result["rust_parse_ms"] = -1
         result["rust_parse_error"] = str(e)
 
     # Rust compile
     try:
-        result["rust_compile_ms"] = best_ms(time_rust_compile, source, predicate, roots)
+        result["rust_compile_ms"] = best_ms(time_rust_compile, raw, predicate, engine, roots)
     except BaseException as e:
         result["rust_compile_ms"] = -1
         result["rust_compile_error"] = str(e)
 
     # Rust verify (synalog.check): Rust-only stage, no Python counterpart.
     try:
-        result["rust_check_ms"] = best_ms(time_rust_check, source, engine)
+        result["rust_check_ms"] = best_ms(time_rust_check, raw, engine)
     except BaseException as e:
         result["rust_check_ms"] = -1
         result["rust_check_error"] = str(e)

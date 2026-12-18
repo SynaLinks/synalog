@@ -1,6 +1,4 @@
 # run: Person, Team, Client, MemberOf, EngagedWith, WorksWithClient, ReportsTo
-@Engine("duckdb");
-
 Employees(person_id: 1, name: "Ada", role: "engineer", manager_id: 2);
 Employees(person_id: 2, name: "Grace", role: "lead", manager_id: null);
 Employees(person_id: 3, name: "Alan", role: "engineer", manager_id: 2);

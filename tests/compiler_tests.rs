@@ -23,7 +23,7 @@ use std::time::Duration;
 use synalog::compiler::universe::SynalogProgram;
 use synalog::parser::parse_file;
 
-use common::{last_predicate, strip_engine, with_engine};
+use common::last_predicate;
 
 /// Strip type preamble definitions from SQL and normalize for comparison.
 ///
@@ -261,11 +261,8 @@ fn run_compiler_feature_tests(engine: &str) {
         let source = std::fs::read_to_string(fixture_source(&dir, stem)).unwrap();
         let expected_sql = std::fs::read_to_string(&sql_path).unwrap_or_default();
 
-        // Strip existing engine annotation and add the correct one
-        let clean = strip_engine(&source);
-        let full_source = with_engine(&clean, engine);
-
-        let full_source_clone = full_source.clone();
+        let full_source_clone = source.clone();
+        let engine_name = engine.to_string();
         let stem_str = stem.to_string();
         let roots = import_roots();
         let (tx, rx) = mpsc::channel();
@@ -278,7 +275,7 @@ fn run_compiler_feature_tests(engine: &str) {
                         parse_file(&full_source_clone, None, &roots).expect("parse failed");
                     let pred = last_predicate(&parsed, &full_source_clone)
                         .unwrap_or_else(|| panic!("No predicate found in {}", stem_str));
-                    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new())
+                    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), &engine_name)
                         .expect("program creation failed");
                     let sql = program
                         .formatted_predicate_sql(&pred)
@@ -418,11 +415,8 @@ fn run_compiler_fail_tests(engine: &str) {
         total += 1;
         let source = std::fs::read_to_string(fixture_source(&dir, stem)).unwrap();
 
-        // Strip existing engine annotation and add the correct one
-        let clean = strip_engine(&source);
-        let full_source = with_engine(&clean, engine);
-
-        let full_source_clone = full_source.clone();
+        let full_source_clone = source.clone();
+        let engine_name = engine.to_string();
         let roots = import_roots();
         let (tx, rx) = mpsc::channel();
 
@@ -433,7 +427,7 @@ fn run_compiler_fail_tests(engine: &str) {
                     let parsed =
                         parse_file(&full_source_clone, None, &roots).expect("parse failed");
                     let pred = last_predicate(&parsed, &full_source_clone).unwrap_or("Test".to_string());
-                    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new())
+                    let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), &engine_name)
                         .expect("program creation failed");
                     let _sql = program
                         .formatted_predicate_sql(&pred)

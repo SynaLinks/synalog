@@ -90,7 +90,6 @@ fn test_rule_structure_new() {
 #[test]
 fn test_extract_rule_structure_simple_fact() {
     let (s, _d) = compile_single_rule(r#"
-        @Engine("sqlite");
         T("hello");
     "#);
     assert!(s.tables.is_empty());
@@ -100,7 +99,6 @@ fn test_extract_rule_structure_simple_fact() {
 #[test]
 fn test_extract_rule_structure_with_body() {
     let (s, _d) = compile_single_rule(r#"
-        @Engine("sqlite");
         Result(x) :- Source(x);
     "#);
     assert!(!s.tables.is_empty());
@@ -109,7 +107,6 @@ fn test_extract_rule_structure_with_body() {
 #[test]
 fn test_extract_rule_structure_named_field() {
     let (s, _d) = compile_single_rule(r#"
-        @Engine("sqlite");
         T(name: "hello");
     "#);
     assert!(s.select.contains_key("name"), "Got keys: {:?}", s.select.keys().collect::<Vec<_>>());
@@ -118,7 +115,6 @@ fn test_extract_rule_structure_named_field() {
 #[test]
 fn test_extract_rule_structure_multi_field() {
     let (s, _d) = compile_single_rule(r#"
-        @Engine("sqlite");
         T("hello", "world");
     "#);
     assert!(s.select.contains_key("col0"));
@@ -128,7 +124,6 @@ fn test_extract_rule_structure_multi_field() {
 #[test]
 fn test_extract_rule_structure_predicate_name() {
     let (s, _d) = compile_single_rule(r#"
-        @Engine("sqlite");
         MyPred("hello");
     "#);
     assert_eq!(s.this_predicate_name, "MyPred");
@@ -139,7 +134,6 @@ fn test_extract_rule_structure_predicate_name() {
 #[test]
 fn test_vars_vocabulary() {
     let (s, d) = compile_single_rule(r#"
-        @Engine("sqlite");
         Result(x) :- Source(x);
     "#);
     let vocab = s.vars_vocabulary(d.as_ref());
@@ -151,7 +145,6 @@ fn test_vars_vocabulary() {
 #[test]
 fn test_finalize_rule_structure() {
     let source = r#"
-        @Engine("sqlite");
         Result(x) :- Source(x);
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -172,7 +165,6 @@ fn test_finalize_rule_structure() {
 #[test]
 fn test_finalize_clears_unifications() {
     let source = r#"
-        @Engine("sqlite");
         Result(x) :- Source(x);
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -195,7 +187,6 @@ fn test_finalize_clears_unifications() {
 #[test]
 fn test_decorate_combine_rule() {
     let source = r#"
-        @Engine("sqlite");
         T(x? += 1) distinct :- Source(x);
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -216,7 +207,6 @@ fn test_decorate_combine_rule() {
 #[test]
 fn test_extract_rule_structure_with_allocator() {
     let source = r#"
-        @Engine("sqlite");
         Result(x) :- Source(x);
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -238,7 +228,6 @@ fn test_extract_rule_structure_with_allocator() {
 #[test]
 fn test_extract_rule_structure_with_vocabulary() {
     let source = r#"
-        @Engine("sqlite");
         Result(x) :- Source(x);
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -265,7 +254,6 @@ fn test_extract_rule_structure_with_vocabulary() {
 #[test]
 fn test_eliminate_internal_variables() {
     let source = r#"
-        @Engine("sqlite");
         Result(y) :- Source(x), x == y;
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -312,7 +300,6 @@ fn test_unifications_to_constraints_skip_equal() {
 #[test]
 fn test_inline_predicate_values_no_change() {
     let source = r#"
-        @Engine("sqlite");
         T("hello");
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -346,7 +333,6 @@ impl crate::compiler::expr_translate::SubqueryTranslator for MockTranslator {
 #[test]
 fn test_as_sql_simple_fact() {
     let (s, d) = compile_single_rule(r#"
-        @Engine("sqlite");
         T("hello");
     "#);
     let mock = MockTranslator;
@@ -359,7 +345,6 @@ fn test_as_sql_simple_fact() {
 #[test]
 fn test_as_sql_with_body() {
     let source = r#"
-        @Engine("sqlite");
         Result(x) :- Source(x);
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -384,7 +369,6 @@ fn test_as_sql_with_body() {
 #[test]
 fn test_as_sql_with_constraint() {
     let source = r#"
-        @Engine("sqlite");
         Result(x) :- Source(x), x > 5;
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -408,7 +392,6 @@ fn test_as_sql_with_constraint() {
 #[test]
 fn test_as_sql_distinct_group_by() {
     let source = r#"
-        @Engine("sqlite");
         T(x) distinct :- Source(x);
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -432,7 +415,6 @@ fn test_as_sql_distinct_group_by() {
 #[test]
 fn test_as_sql_group_by_name() {
     let source = r#"
-        @Engine("bigquery");
         T(x) distinct :- Source(x);
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -456,7 +438,6 @@ fn test_as_sql_group_by_name() {
 #[test]
 fn test_as_sql_group_by_index() {
     let source = r#"
-        @Engine("trino");
         T(x) distinct :- Source(x);
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -514,7 +495,6 @@ fn test_names_allocator_hint_special_chars() {
 #[test]
 fn test_extract_rule_structure_multiple_body() {
     let (s, _d) = compile_single_rule(r#"
-        @Engine("sqlite");
         Result(x, y) :- A(x), B(y);
     "#);
     assert!(s.tables.len() >= 2, "Should have at least 2 tables: {:?}", s.tables);
@@ -525,7 +505,6 @@ fn test_extract_rule_structure_multiple_body() {
 #[test]
 fn test_extract_rule_structure_constraint() {
     let (s, _d) = compile_single_rule(r#"
-        @Engine("sqlite");
         Result(x) :- Source(x), x > 5;
     "#);
     assert!(!s.constraints.is_empty(), "Should have constraints");
@@ -536,7 +515,6 @@ fn test_extract_rule_structure_constraint() {
 #[test]
 fn test_finalize_distinct_with_aggregation() {
     let source = r#"
-        @Engine("sqlite");
         T(x? += 1) distinct :- Source(x);
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -560,7 +538,6 @@ fn test_finalize_distinct_with_aggregation() {
 #[test]
 fn test_as_sql_with_unnest() {
     let source = r#"
-        @Engine("sqlite");
         T(x) :- Source(list), x in list;
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -586,7 +563,6 @@ fn test_as_sql_with_unnest() {
 #[test]
 fn test_vars_vocabulary_with_external_vocabulary() {
     let source = r#"
-        @Engine("sqlite");
         T(x) :- Source(x);
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -607,7 +583,6 @@ fn test_vars_vocabulary_with_external_vocabulary() {
 #[test]
 fn test_as_sql_with_order_by_and_limit() {
     let source = r#"
-        @Engine("sqlite");
         T("hello");
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -629,7 +604,6 @@ fn test_as_sql_with_order_by_and_limit() {
 #[test]
 fn test_as_sql_group_by_index_spec() {
     let source = r#"
-        @Engine("trino");
         Source(1);
         Source(2);
         T(x, cnt? += 1) distinct :- Source(x);
@@ -656,7 +630,6 @@ fn test_as_sql_group_by_index_spec() {
 #[test]
 fn test_as_sql_group_by_name_spec() {
     let source = r#"
-        @Engine("bigquery");
         Source(1);
         T(x, cnt? += 1) distinct :- Source(x);
     "#;
@@ -679,7 +652,6 @@ fn test_as_sql_group_by_name_spec() {
 #[test]
 fn test_inline_predicate_values() {
     let source = r#"
-        @Engine("sqlite");
         T(x) :- Source(x), x == Helper(x);
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -792,7 +764,6 @@ fn test_replace_variable_basic() {
 #[test]
 fn test_decorate_combine_rule_entangle() {
     let source = r#"
-        @Engine("sqlite");
         T(x? += 1) distinct :- Source(x);
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -810,7 +781,6 @@ fn test_decorate_combine_rule_entangle() {
 #[test]
 fn test_disambiguate_combine_vars_no_combine() {
     let source = r#"
-        @Engine("sqlite");
         T("hello");
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -829,7 +799,6 @@ fn test_disambiguate_combine_vars_no_combine() {
 #[test]
 fn test_extract_equality_in_body() {
     let source = r#"
-        @Engine("sqlite");
         T(x) :- Source(x), x == 5;
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -913,7 +882,6 @@ fn test_replace_variable_int_var_name() {
 #[test]
 fn test_as_sql_with_unnest_phrase() {
     let source = r#"
-        @Engine("sqlite");
         T(x) :- Source(list), x in list;
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -936,7 +904,6 @@ fn test_as_sql_with_unnest_phrase() {
 fn test_as_sql_empty_from_singleton() {
     // A fact with no body predicates should use singleton table
     let (s, d) = compile_single_rule(r#"
-        @Engine("sqlite");
         T("hello");
     "#);
     let mock = MockTranslator;
@@ -1012,7 +979,6 @@ fn test_has_record_non_object() {
 #[test]
 fn test_extract_equality_assignment_in_body() {
     let source = r#"
-        @Engine("sqlite");
         T(y) :- Source(x), y = x + 1;
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -1031,7 +997,6 @@ fn test_extract_equality_assignment_in_body() {
 #[test]
 fn test_extract_inclusion_container() {
     let source = r#"
-        @Engine("sqlite");
         T(x) :- x in Container([1, 2, 3]);
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -1050,7 +1015,6 @@ fn test_extract_inclusion_container() {
 #[test]
 fn test_extract_head_with_equality() {
     let source = r#"
-        @Engine("sqlite");
         T(x, y) :- Source(x), y == x + 1;
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -1068,7 +1032,6 @@ fn test_extract_head_with_equality() {
 #[test]
 fn test_disambiguate_combine_variables_with_combine() {
     let source = r#"
-        @Engine("sqlite");
         Source(1);
         Source(2);
         T(x? += 1) distinct :- Source(x);
@@ -1130,7 +1093,6 @@ fn test_unifications_to_constraints_constant_comparison() {
 #[test]
 fn test_inline_predicate_values_with_user_call() {
     let source = r#"
-        @Engine("sqlite");
         T(MyFunc(x)) :- Source(x);
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();

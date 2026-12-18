@@ -1,6 +1,4 @@
 # run: OrderWithTax, ContactableCustomer, Inactive, OrderSize, UserDisplay
-@Engine("duckdb");
-
 Customers(customer_id: 1, full_name: "Ada Lovelace", email: "ada@example.com", phone: null);
 Customers(customer_id: 2, full_name: null, email: null, phone: "555-0102");
 Customers(customer_id: 3, full_name: "Grace Hopper", email: "grace@example.com", phone: "555-0103");

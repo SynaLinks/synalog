@@ -97,29 +97,6 @@ fn strip_parser_metadata(v: &mut serde_json::Value) {
     }
 }
 
-/// Strip @Engine annotation from source.
-pub fn strip_engine(source: &str) -> String {
-    let re = regex::Regex::new(r#"@Engine\([^)]*\)\s*;?\s*"#).unwrap();
-    re.replace_all(source, "").to_string()
-}
-
-/// `source` targeting `engine`: an `@Engine` line first, after the YAML front
-/// matter when the file opens with one (front matter must open the file).
-pub fn with_engine(source: &str, engine: &str) -> String {
-    let annotation = format!("@Engine(\"{}\");\n", engine);
-    let mut lines = source.split_inclusive('\n');
-    if lines.next().is_some_and(|first| first.trim_end() == "---") {
-        let mut split = source.split_inclusive('\n').next().unwrap().len();
-        for line in lines {
-            split += line.len();
-            if line.trim_end() == "---" {
-                return format!("{}{}{}", &source[..split], annotation, &source[split..]);
-            }
-        }
-    }
-    format!("{}{}", annotation, source)
-}
-
 /// The predicate of the last rule the fixture itself writes: what a fixture
 /// tests. A rule is the fixture's when its text (`full_text`, verbatim) is in
 /// `source`, not merged in from an imported file; the last one is the one

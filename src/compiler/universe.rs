@@ -589,24 +589,14 @@ impl SynalogProgram {
     /// 3. Add library rules
     /// 4. Extract annotations
     /// 5. Build UDFs
+    ///
+    /// `engine` is the SQL dialect to compile for: the program itself names
+    /// none, so the same source compiles for every engine.
     pub fn new(
         parsed: &Json,
         table_aliases: HashMap<String, String>,
         user_flags: HashMap<String, String>,
-    ) -> CompileResult<Self> {
-        Self::new_with_engine(parsed, table_aliases, user_flags, None)
-    }
-
-    /// Create a new program with an optional engine override.
-    ///
-    /// When `engine_override` is `Some`, it takes precedence over any `@Engine`
-    /// annotation in the source (and over the default engine). This lets callers
-    /// select the SQL dialect programmatically instead of writing `@Engine(...)`.
-    pub fn new_with_engine(
-        parsed: &Json,
-        table_aliases: HashMap<String, String>,
-        user_flags: HashMap<String, String>,
-        engine_override: Option<&str>,
+        engine: &str,
     ) -> CompileResult<Self> {
         let po = parsed.as_object();
         let raw_rule_list: Vec<Json> = po["rule"].as_array().to_vec();
@@ -621,14 +611,10 @@ impl SynalogProgram {
                 (name, r.clone())
             })
             .collect();
-        let temp_annotations = Annotations::extract(&temp_rules)?;
-        let engine = match engine_override {
-            Some(e) => e.to_string(),
-            None => temp_annotations.engine().to_string(),
-        };
+        let temp_annotations = Annotations::extract(&temp_rules, engine)?;
 
         let unfolded_rules =
-            crate::compiler::functors::unfold_recursion(&raw_rule_list, &engine)?;
+            crate::compiler::functors::unfold_recursion(&raw_rule_list, engine)?;
 
         // Step 2: Run @Make functors
         let (extended_rules, functors_args_of) =
@@ -647,7 +633,7 @@ impl SynalogProgram {
         }
 
         // Step 3: Add library program rules
-        let dialect = dialects::get(&engine)?;
+        let dialect = dialects::get(engine)?;
         let lib_program = dialect.library_program();
         let mut all_rules = extended_rules;
         let mut library_predicates = HashSet::new();
@@ -668,7 +654,7 @@ impl SynalogProgram {
         }
 
         // Extract annotations (recompute after functors added rules)
-        let mut annotations = Annotations::extract(&rules)?;
+        let mut annotations = Annotations::extract(&rules, engine)?;
         // The program's own @Ground, read before the compiler grounds a
         // recursion's steps: those tables stay after a run.
         annotations.own_grounds = temp_annotations.grounded_predicates();
@@ -677,12 +663,6 @@ impl SynalogProgram {
             crate::verifier::collect_named(rule, "call", &mut called);
         }
         annotations.recursion_per_character = called.contains("Levenshtein") || called.contains("JaroWinkler");
-        // An explicit engine override wins over any `@Engine` annotation so that
-        // dialect-dependent behavior (dataset selection, type-checking, SQLite
-        // specifics) stays consistent with the dialect chosen above.
-        if let Some(e) = engine_override {
-            annotations.engine = e.to_string();
-        }
         // Presto and Trino inline a CTE everywhere it is read: a predicate
         // read by several rules, each read by several more, is copied until
         // the query passes their limit of stages (100 on Presto, 150 on
@@ -709,12 +689,7 @@ impl SynalogProgram {
         // Check distinct consistency
         Self::check_distinct_consistency(&rules)?;
 
-        // Run type checking if enabled for the engine
-        let (typing_preamble, predicate_signatures, predicate_types) = if annotations.should_typecheck() {
-            Self::run_typechecker(&rules)?
-        } else {
-            (String::new(), HashMap::new(), HashMap::new())
-        };
+        let (typing_preamble, predicate_signatures, predicate_types) = Self::run_typechecker(&rules)?;
 
         // Build custom aggregation semigroups from @BareAggregation annotations
         let custom_aggregation_semigroup: HashMap<String, String> = annotations

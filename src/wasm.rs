@@ -21,13 +21,12 @@ fn err(e: impl std::fmt::Display) -> JsValue {
     JsValue::from_str(&e.to_string())
 }
 
-/// Normalise the engine argument: an empty string means "use the program's
-/// `@Engine` annotation (default: duckdb)". A non-empty value must be one of
-/// the supported dialects.
-fn engine_arg(engine: &str) -> Result<Option<&str>, JsValue> {
+/// Normalise the engine argument: an empty string means duckdb. A non-empty
+/// value must be one of the supported dialects.
+fn engine_arg(engine: &str) -> Result<&str, JsValue> {
     match engine {
-        "" => Ok(None),
-        e if dialects::SUPPORTED_ENGINES.contains(&e) => Ok(Some(e)),
+        "" => Ok("duckdb"),
+        e if dialects::SUPPORTED_ENGINES.contains(&e) => Ok(e),
         e => Err(err(format!(
             "Unsupported engine '{}'. Supported engines: {}.",
             e,
@@ -40,8 +39,8 @@ fn parse(source: &str) -> Result<Json, JsValue> {
     parse_file(source, None, &[]).map_err(err)
 }
 
-fn build(parsed: &Json, engine: Option<&str>) -> Result<SynalogProgram, JsValue> {
-    SynalogProgram::new_with_engine(
+fn build(parsed: &Json, engine: &str) -> Result<SynalogProgram, JsValue> {
+    SynalogProgram::new(
         parsed,
         HashMap::new(),
         HashMap::new(),
@@ -69,8 +68,8 @@ pub fn predicates(source: &str, engine: &str) -> Result<Vec<String>, JsValue> {
     Ok(program.user_defined_predicates())
 }
 
-/// Compile a single predicate of `source` to SQL for `engine` (empty = the
-/// program's `@Engine`, default duckdb). Errors (syntax or compilation) come
+/// Compile a single predicate of `source` to SQL for `engine` (empty =
+/// duckdb). Errors (syntax or compilation) come
 /// back as the rejected promise / thrown string.
 #[wasm_bindgen]
 pub fn compile(source: &str, predicate: &str, engine: &str) -> Result<String, JsValue> {

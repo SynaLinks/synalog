@@ -11,7 +11,6 @@ refuses the program when it finds some.
 
 from __future__ import annotations
 
-import json
 import os
 from collections.abc import Mapping
 from pathlib import Path
@@ -26,23 +25,6 @@ DEFAULT_ENGINE = "duckdb"
 SHOWN = 3
 
 
-def program_engine(source: str, roots: list[str] | None) -> str | None:
-    """Return the engine declared via @Engine, or None."""
-    ast = json.loads(_synalog.parse(source, import_root=roots))
-    for rule in ast.get("rule", []):
-        head = rule.get("head", {})
-        if head.get("predicate_name") != "@Engine":
-            continue
-        for field_value in head.get("record", {}).get("field_value", []):
-            literal = (
-                field_value.get("value", {}).get("expression", {}).get("literal", {})
-            )
-            name = literal.get("the_string", {}).get("the_string")
-            if name:
-                return name
-    return None
-
-
 def project_engine(project_file: Path | None) -> str | None:
     """The engine the project connects to, if it has a connection (read
     from ``layer.toml`` alone: no secret is needed to know it)."""
@@ -53,19 +35,17 @@ def project_engine(project_file: Path | None) -> str | None:
 
 
 def resolve_connection(
-    source: str,
     engine: str | None,
     project: str | os.PathLike | None,
-    import_root: list[str] | None,
 ) -> tuple[str, dict | None]:
-    """The engine a program runs on — `engine`, else its `@Engine`, else the
-    project's, else duckdb — and the project's connection when it is to that
+    """The engine a program runs on — `engine`, else the project's, else
+    duckdb — and the project's connection when it is to that
     engine. The project is the ``layer.toml`` found from `project`, a
     folder (default: the current directory). Secrets are read only for that
     connection: a program run in memory needs none."""
     project_file = projects.find(project if project is not None else os.getcwd())
     connected_to = project_engine(project_file)
-    resolved = engine or program_engine(source, import_root) or connected_to or DEFAULT_ENGINE
+    resolved = engine or connected_to or DEFAULT_ENGINE
     if project_file is None or connected_to != resolved:
         return resolved, None
     return resolved, projects.resolve(project_file.parent)
@@ -151,16 +131,17 @@ def check(
     reached is a warning, not an error. ``assertions=False`` skips the
     database.
 
-    ``engine`` overrides the program's ``@Engine`` annotation, which overrides
-    the project's engine (default: duckdb). Raises ValueError on syntax errors.
+    ``engine`` is the SQL dialect the program runs on (default: the project's
+    engine, else duckdb). Raises ValueError on syntax errors.
     """
-    errors, warnings = _synalog.check(source, engine=engine, import_root=import_root)
+    # The verifier reads no engine: a given one is only validated here.
+    errors, warnings = _synalog.check(source, engine=engine or DEFAULT_ENGINE, import_root=import_root)
     if errors or not assertions:
         return errors, warnings
-    if not _synalog.assertions(source, engine=engine, import_root=import_root):
+    if not _synalog.assertions(source, engine=engine or DEFAULT_ENGINE, import_root=import_root):
         return errors, warnings
     try:
-        resolved, connection = resolve_connection(source, engine, project, import_root)
+        resolved, connection = resolve_connection(engine, project)
         if connection is None:
             return errors, warnings  # no database: the verifier's answer stands
         errors.extend(violated_assertions(source, resolved, import_root, connection))

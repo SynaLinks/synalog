@@ -65,7 +65,6 @@ fn test_serde_like_value_zero() {
 #[test]
 fn test_functors_no_makes() {
     let source = r#"
-        @Engine("sqlite");
         T("hello");
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -77,7 +76,6 @@ fn test_functors_no_makes() {
 #[test]
 fn test_run_makes_preserves_rules() {
     let source = r#"
-        @Engine("sqlite");
         A("hello");
         B("world");
     "#;
@@ -92,7 +90,6 @@ fn test_run_makes_preserves_rules() {
 #[test]
 fn test_run_makes_with_deps_no_makes() {
     let source = r#"
-        @Engine("sqlite");
         T("hello");
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -106,7 +103,6 @@ fn test_run_makes_with_deps_no_makes() {
 #[test]
 fn test_simple_functor() {
     let source = r#"
-        @Engine("sqlite");
         F(x) = x;
         @Make(T, F);
         T(1);
@@ -123,7 +119,6 @@ fn test_simple_functor() {
 #[test]
 fn test_functors_new() {
     let source = r#"
-        @Engine("sqlite");
         T("hello");
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -138,7 +133,6 @@ fn test_functors_new() {
 #[test]
 fn test_functors_get_args_of_map_empty() {
     let source = r#"
-        @Engine("sqlite");
         T("hello");
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -154,7 +148,6 @@ fn test_functors_get_args_of_map_empty() {
 #[test]
 fn test_unfold_recursion_no_recursion() {
     let source = r#"
-        @Engine("sqlite");
         T("hello");
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -166,7 +159,6 @@ fn test_unfold_recursion_no_recursion() {
 #[test]
 fn test_unfold_recursion_preserves_rules() {
     let source = r#"
-        @Engine("sqlite");
         A("hello");
         B(x) :- A(x);
     "#;
@@ -181,7 +173,6 @@ fn test_unfold_recursion_preserves_rules() {
 #[test]
 fn test_run_makes_multiple_predicates() {
     let source = r#"
-        @Engine("sqlite");
         A("hello");
         B("world");
         C(x) :- A(x);
@@ -197,7 +188,6 @@ fn test_run_makes_multiple_predicates() {
 #[test]
 fn test_run_makes_with_deps_returns_tuple() {
     let source = r#"
-        @Engine("sqlite");
         A("hello");
         B(x) :- A(x);
     "#;
@@ -228,7 +218,6 @@ fn test_unfold_recursion_empty_input() {
 #[test]
 fn test_walk_collects_predicate_names() {
     let source = r#"
-        @Engine("sqlite");
         Result(x) :- Source(x);
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -250,7 +239,6 @@ fn test_walk_collects_predicate_names() {
 #[test]
 fn test_extract_predicate_names() {
     let source = r#"
-        @Engine("sqlite");
         A("hello");
         B(x) :- A(x);
     "#;
@@ -268,7 +256,6 @@ fn test_extract_predicate_names() {
 #[test]
 fn test_defined_predicates_rules() {
     let source = r#"
-        @Engine("sqlite");
         A("hello");
         B("world");
         A("foo");
@@ -288,7 +275,6 @@ fn test_defined_predicates_rules() {
 #[test]
 fn test_walk_replace_predicate() {
     let source = r#"
-        @Engine("sqlite");
         A("hello");
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -310,7 +296,6 @@ fn test_walk_replace_predicate() {
 #[test]
 fn test_functors_all_rules_of() {
     let source = r#"
-        @Engine("sqlite");
         A("hello");
         A("world");
         B(x) :- A(x);
@@ -325,7 +310,6 @@ fn test_functors_all_rules_of() {
 #[test]
 fn test_functors_get_constant_function() {
     let source = r#"
-        @Engine("sqlite");
         T("hello");
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -344,7 +328,6 @@ fn test_functors_get_constant_function() {
 #[test]
 fn test_functors_call_key() {
     let source = r#"
-        @Engine("sqlite");
         T("hello");
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -359,7 +342,6 @@ fn test_functors_call_key() {
 #[test]
 fn test_functors_build_direct_args() {
     let source = r#"
-        @Engine("sqlite");
         @Make(T, F, {arg: Source});
         F(x) = x;
         Source("hello");
@@ -391,7 +373,6 @@ fn test_serde_like_value_min_int() {
 #[test]
 fn test_run_makes_simple_functor() {
     let source = r#"
-        @Engine("sqlite");
         F(x) = x;
         @Make(T, F, {arg: "hello"});
     "#;
@@ -407,7 +388,6 @@ fn test_run_makes_simple_functor() {
 #[test]
 fn test_unfold_recursion_with_depth() {
     let source = r#"
-        @Engine("sqlite");
         Source("a");
         A(x) :- Source(x);
         B(x) :- A(x);
@@ -424,7 +404,6 @@ fn test_unfold_recursion_with_depth() {
 #[test]
 fn test_functors_new_with_many_rules() {
     let source = r#"
-        @Engine("sqlite");
         A("hello");
         B("world");
         C(x) :- A(x);
@@ -441,7 +420,6 @@ fn test_functors_new_with_many_rules() {
 #[test]
 fn test_functors_collect_annotations() {
     let source = r#"
-        @Engine("sqlite");
         @OrderBy(T, "col0");
         T("hello");
     "#;
@@ -538,7 +516,6 @@ fn test_get_flat_recursion_functor_two_preds() {
 #[test]
 fn test_unfold_recursion_with_recursive_annotation() {
     let source = r#"
-        @Engine("sqlite");
         @Recursive(Path, 3);
         Edge(1, 2);
         Edge(2, 3);
@@ -555,7 +532,6 @@ fn test_unfold_recursion_with_recursive_annotation() {
 #[test]
 fn test_unfold_recursion_no_recursive_annotation() {
     let source = r#"
-        @Engine("sqlite");
         A("hello");
         B(x) :- A(x);
     "#;
@@ -568,7 +544,6 @@ fn test_unfold_recursion_no_recursive_annotation() {
 #[test]
 fn test_unfold_recursion_duckdb_engine() {
     let source = r#"
-        @Engine("duckdb");
         @Recursive(Path, 5);
         Edge(1, 2);
         Path(a, b) :- Edge(a, b);
@@ -585,7 +560,6 @@ fn test_unfold_recursion_duckdb_engine() {
 #[test]
 fn test_run_makes_with_simple_make() {
     let source = r#"
-        @Engine("sqlite");
         F(x) = x + 1;
         Source(1);
         @Make(Result, F, {source: Source});
@@ -600,7 +574,6 @@ fn test_run_makes_with_simple_make() {
 #[test]
 fn test_run_makes_with_two_makes() {
     let source = r#"
-        @Engine("sqlite");
         F(x) = x;
         @Make(T1, F);
         @Make(T2, F);
@@ -617,7 +590,6 @@ fn test_run_makes_with_two_makes() {
 #[test]
 fn test_run_makes_with_deps_actual_make() {
     let source = r#"
-        @Engine("sqlite");
         F(x) = x;
         @Make(T, F);
         Source(1);
@@ -634,7 +606,6 @@ fn test_run_makes_with_deps_actual_make() {
 #[test]
 fn test_functors_update_structure_via_make() {
     let source = r#"
-        @Engine("sqlite");
         Inc(x) = x + 1;
         Source(1);
         @Make(Result, Inc);
@@ -651,7 +622,6 @@ fn test_functors_update_structure_via_make() {
 #[test]
 fn test_functors_args_of_unknown() {
     let source = r#"
-        @Engine("sqlite");
         A("hello");
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -666,7 +636,6 @@ fn test_functors_args_of_unknown() {
 #[test]
 fn test_functors_all_rules_of_with_deps() {
     let source = r#"
-        @Engine("sqlite");
         Helper(x) = x;
         Main(x) :- Helper(x);
     "#;
@@ -683,7 +652,6 @@ fn test_functors_all_rules_of_with_deps() {
 #[test]
 fn test_collect_annotations_with_limit() {
     let source = r#"
-        @Engine("sqlite");
         @Limit(T, 10);
         T("hello");
         T("world");
@@ -700,7 +668,6 @@ fn test_collect_annotations_with_limit() {
 #[test]
 fn test_collect_annotations_with_orderby() {
     let source = r#"
-        @Engine("sqlite");
         @OrderBy(T, col0);
         T("hello");
     "#;
@@ -718,7 +685,6 @@ fn test_collect_annotations_with_orderby() {
 #[test]
 fn test_recursive_single_predicate_is_cut() {
     let source = r#"
-        @Engine("sqlite");
         @Recursive(A, 3);
         A(x) :- A(x);
     "#;
@@ -754,7 +720,6 @@ fn test_is_cut_of_cover_mutual_recursion() {
 #[test]
 fn test_unfold_mutual_recursion() {
     let source = r#"
-        @Engine("sqlite");
         @Recursive(A, 3);
         Base(1);
         A(x) :- B(x);
@@ -773,7 +738,6 @@ fn test_unfold_mutual_recursion() {
 #[test]
 fn test_run_makes_with_string_constant() {
     let source = r#"
-        @Engine("sqlite");
         F(x, c) = x + c;
         @Make(Result, F, {c: "hello"});
         Source(1);
@@ -789,7 +753,6 @@ fn test_run_makes_with_string_constant() {
 #[test]
 fn test_run_makes_with_int_constant() {
     let source = r#"
-        @Engine("sqlite");
         F(x, c) = x + c;
         @Make(Result, F, {c: 42});
         Source(1);
@@ -814,7 +777,6 @@ fn test_serde_like_value_str_variant() {
 #[test]
 fn test_functors_build_args_transitive() {
     let source = r#"
-        @Engine("sqlite");
         A("base");
         B(x) :- A(x);
         C(x) :- B(x);
@@ -835,7 +797,6 @@ fn test_functors_build_args_transitive() {
 #[test]
 fn test_walk_replace_predicate_in_array() {
     let source = r#"
-        @Engine("sqlite");
         A("hello");
         B(x) :- A(x);
     "#;
@@ -857,7 +818,6 @@ fn test_walk_replace_predicate_in_array() {
 #[test]
 fn test_build_args_unknown_functor() {
     let source = r#"
-        @Engine("sqlite");
         A("hello");
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
@@ -873,7 +833,6 @@ fn test_build_args_unknown_functor() {
 #[test]
 fn test_unfold_recursion_default_depth() {
     let source = r#"
-        @Engine("sqlite");
         @Recursive(A);
         Base(1);
         A(x) :- A(x);
@@ -891,7 +850,6 @@ fn test_unfold_recursion_default_depth() {
 #[test]
 fn test_unfold_recursion_duckdb() {
     let source = r#"
-        @Engine("duckdb");
         @Recursive(A, 3);
         Base(1);
         A(x) :- A(x);
@@ -908,7 +866,6 @@ fn test_unfold_recursion_duckdb() {
 #[test]
 fn test_run_makes_with_deps_simple() {
     let source = r#"
-        @Engine("sqlite");
         Adder(x, c) = x + c;
         @Make(AddFive, Adder, {c: 5});
         Source(1);
@@ -925,7 +882,6 @@ fn test_run_makes_with_deps_simple() {
 #[test]
 fn test_functors_new_rules_of() {
     let source = r#"
-        @Engine("sqlite");
         A("hello");
         A("world");
         B(x) :- A(x);
@@ -944,7 +900,6 @@ fn test_functors_new_rules_of() {
 #[test]
 fn test_functors_defined_predicates() {
     let source = r#"
-        @Engine("sqlite");
         A("hello");
         B(x) :- A(x);
     "#;
@@ -961,7 +916,6 @@ fn test_functors_defined_predicates() {
 #[test]
 fn test_extract_predicate_names_body() {
     let source = r#"
-        @Engine("sqlite");
         T(x) :- A(x), B(x);
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();

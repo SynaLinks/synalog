@@ -1,11 +1,4 @@
 <div align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/synalinks/synalog/main/img/synalog-dark.svg">
-  <img height="200" alt="Synalog" src="https://raw.githubusercontent.com/synalinks/synalog/main/img/synalog-light.svg">
-</picture>
-</div>
-
-<div align="center">
 
 ![Beta](https://img.shields.io/badge/Release-Beta-blue.svg)
 [![PyPI](https://img.shields.io/pypi/v/synalog?logo=pypi&logoColor=white&cacheSeconds=86400)](https://pypi.org/project/synalog/)
@@ -53,8 +46,6 @@ import duckdb
 import synalog
 
 source = """
-@Engine("duckdb");
-
 Employee(name: "Alice", department: "Engineering", salary: 75000);
 Employee(name: "Bob", department: "Marketing", salary: 65000);
 Employee(name: "Charlie", department: "Engineering", salary: 80000);
@@ -106,7 +97,7 @@ $ synalog program.l run EngineeringTeam
 ```
 
 - `-` as the file reads the program from stdin; `-c PROGRAM` passes the program text inline, like `python -c`.
-- `--engine` overrides the program's `@Engine` annotation (default `duckdb`).
+- `--engine` is the SQL dialect the program runs on (default: the project's engine, else `duckdb`).
 - `--limit` / `--offset` paginate the result.
 - `--csv` (with `run`) prints results as CSV instead of the rendered table.
 - `--search REGEX` (with `print`/`run`) keeps only rows where some column matches the regular expression `REGEX`, e.g. `synalog program.l run Customers --search "(?i)acme"`. In the interactive session the same is `.search Customers (?i)acme`.
@@ -128,7 +119,7 @@ user = "analyst"
 schema = "public"
 ```
 
-Secrets never go in the file (synalog refuses it): each comes from the environment as `SYNALOG_<ENGINE>_<FIELD>` — `SYNALOG_PSQL_PASSWORD`, `SYNALOG_DATABRICKS_ACCESS_TOKEN`, or `GOOGLE_APPLICATION_CREDENTIALS` for BigQuery — usually from the project's `.env`, kept out of git. Inside the project (from the program's folder or the current directory, and their parents), `run`, `print` and `verify` use that engine and connection, imports resolve from the project's folder, and `synalog introspect` writes the project's `tables/`, one file per table of the database. The project's file is the only place a connection comes from; `--engine` and an `@Engine` annotation choose the dialect, and a remote engine runs only through the project's connection to it. `synalog connect <engine> key=value ...` writes it — the non-secret fields to `layer.toml`, the secret ones to `.env` — `synalog connect` shows it (secrets hidden), `synalog connect clear` removes it. The fields of every engine are in `synalog.project.ENGINES`.
+Secrets never go in the file (synalog refuses it): each comes from the environment as `SYNALOG_<ENGINE>_<FIELD>` — `SYNALOG_PSQL_PASSWORD`, `SYNALOG_DATABRICKS_ACCESS_TOKEN`, or `GOOGLE_APPLICATION_CREDENTIALS` for BigQuery — usually from the project's `.env`, kept out of git. Inside the project (from the program's folder or the current directory, and their parents), `run`, `print` and `verify` use that engine and connection, imports resolve from the project's folder, and `synalog introspect` writes the project's `tables/`, one file per table of the database. The project's file is the only place a connection comes from; `--engine` chooses the dialect, and a remote engine runs only through the project's connection to it. `synalog connect <engine> key=value ...` writes it — the non-secret fields to `layer.toml`, the secret ones to `.env` — `synalog connect` shows it (secrets hidden), `synalog connect clear` removes it. The fields of every engine are in `synalog.project.ENGINES`.
 
 Running `synalog` with no arguments starts an interactive session, in the spirit of `python` (the options above, e.g. `--engine` or `--load`, apply to it too):
 
@@ -155,8 +146,6 @@ Type a rule ending in `;` to add it to the session program (it is validated firs
 import synalog
 
 source = """
-@Engine("duckdb");
-
 Employee(name: "Alice", department: "Engineering", salary: 75000);
 Employee(name: "Bob", department: "Marketing", salary: 65000);
 Employee(name: "Charlie", department: "Engineering", salary: 80000);
@@ -247,7 +236,7 @@ sql = synalog.counterexamples(source, "Revenue", "known_customer", limit=5)
 rows = duckdb.sql(sql).fetchall()   # [] when the assertion holds
 ```
 
-All of these functions accept an optional `engine` keyword that overrides the program's `@Engine` annotation (one of `sqlite`, `duckdb`, `bigquery`, `psql`, `presto`, `trino`, `databricks`, `clickhouse`, `mysql`; default `duckdb`) and an optional `import_root` keyword listing directories where `import` statements look up `.l` files (default: the current directory). They raise `ValueError` on syntax or compilation errors.
+All of these functions accept an optional `engine` keyword, the SQL dialect to compile for (one of `sqlite`, `duckdb`, `bigquery`, `psql`, `presto`, `trino`, `databricks`, `clickhouse`, `mysql`; default `duckdb`) and an optional `import_root` keyword listing directories where `import` statements look up `.l` files (default: the current directory). They raise `ValueError` on syntax or compilation errors.
 
 ## Language overview
 
@@ -405,7 +394,6 @@ TopCustomers(customer_id:, total? += amount) distinct :- Orders(customer_id:, am
 | `@Limit(Pred, n)` | Maximum number of rows |
 | `@Recursive(Pred, n)` | Allow recursion with iteration limit |
 | `@Ground(Pred)` | Force materialization before dependents |
-| `@Engine(name)` | Target SQL engine |
 
 ### Functors
 
@@ -577,8 +565,8 @@ An assertion is a check on the data it runs on, not a proof for all data: one th
 
 ## Supported engines
 
-| Engine | `@Engine` value | Notes |
-|--------|-----------------|-------|
+| Engine | `engine` value | Notes |
+|--------|----------------|-------|
 | DuckDB | `duckdb` | Default engine |
 | SQLite | `sqlite` | |
 | PostgreSQL | `psql` | |

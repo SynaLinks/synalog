@@ -13,7 +13,7 @@ verifier's errors if it is invalid.
 
 ``-`` as the file reads the program from stdin; ``-c PROGRAM`` passes the
 program text inline (like ``python -c``), replacing FILE. ``--engine``
-overrides the program's ``@Engine`` annotation. ``--load table=path`` loads a
+is the SQL dialect the program runs on (default: the project's, else duckdb). ``--load table=path`` loads a
 csv/tsv/json/jsonl/parquet file as a table before running. ``import
 path.to.file.Pred;`` statements resolve ``path/to/file.l`` against the
 program file's directory, then the current directory (override with
@@ -50,7 +50,7 @@ from ._synalog import (
     assertions,
     statement_text,
 )
-from .checking import program_engine, project_engine as _project_engine, shown_value, violated_assertions
+from .checking import project_engine as _project_engine, shown_value, violated_assertions
 from .runners import RunnerUnavailable, run_plan, run_sql, session
 
 DEFAULT_ENGINE = "duckdb"
@@ -432,7 +432,7 @@ def cmd_introspect(args: tuple[str, ...], project_file: Path | None) -> int:
 @click.option(
     "--engine",
     type=click.Choice(sorted(SUPPORTED_ENGINES)),
-    help="Target SQL dialect (default: the program's @Engine,"
+    help="Target SQL dialect (default: the project's engine,"
     f" else {DEFAULT_ENGINE}).",
 )
 @click.option("--limit", type=int, help="Limit result rows.")
@@ -521,10 +521,10 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern,
         default_engine = _project_engine(project_file)
     except ValueError as e:
         fail(e)
+    resolved = engine or default_engine or DEFAULT_ENGINE
     if inline is None:
         if not args:
-            repl_engine = engine or default_engine or DEFAULT_ENGINE
-            sys.exit(Repl(repl_engine, project_file, import_roots(None, import_root), loads).run())
+            sys.exit(Repl(resolved, project_file, import_roots(None, import_root), loads).run())
         file = args[0]
         if len(args) < 2:
             raise click.UsageError(f"missing command (one of: {', '.join(COMMANDS)})")
@@ -550,7 +550,7 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern,
 
     roots = import_roots(file, import_root)
 
-    def compile_pred(predicate: str, eng: str | None) -> str:
+    def compile_pred(predicate: str, eng: str) -> str:
         """Compile a predicate to SQL, applying --search when given."""
         if search_pattern is not None:
             return search(
@@ -571,7 +571,7 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern,
             import_root=roots,
         )
 
-    def validate_or_fail(eng: str | None) -> None:
+    def validate_or_fail(eng: str) -> None:
         """Run the verifier over the whole program; abort on any error."""
         errors, warnings = check(source, engine=eng, import_root=roots)
         for warning in warnings:
@@ -640,20 +640,17 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern,
 
     try:
         if command == "verify":
-            resolved = engine or program_engine(source, roots) or default_engine or DEFAULT_ENGINE
             validate_or_fail(resolved)
             with session(resolved, project_connection(resolved, project_file), loads) as s:
                 ok = verify(resolved, s)
             if not ok:
                 sys.exit(1)
         elif command == "print":
-            dialect = engine or default_engine
-            validate_or_fail(dialect)
+            validate_or_fail(resolved)
             for predicate in predicates:
-                sql = compile_pred(predicate, dialect)
+                sql = compile_pred(predicate, resolved)
                 print_sql(sql.rstrip(";\n") + ";")
         else:  # run
-            resolved = engine or program_engine(source, roots) or default_engine or DEFAULT_ENGINE
             validate_or_fail(resolved)
             with session(resolved, project_connection(resolved, project_file), loads) as s:
                 # run has a database: a violated assertion refuses the program.
