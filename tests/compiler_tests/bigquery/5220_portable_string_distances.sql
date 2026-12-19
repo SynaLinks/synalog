@@ -1,5 +1,4 @@
--- Compiled by SynaLog — logic programming for AI agents (https://github.com/synalinks/synalog).
--- Copyright 2025-2026 Yoan Sallami (Synalinks Team).
+-- Compiled by SynaLog: logic programming for AI agents
 -- SPDX-License-Identifier: Apache-2.0
 
 CREATE TEMP FUNCTION IF NOT EXISTS synalog_levenshtein(a STRING, b STRING) RETURNS INT64 LANGUAGE js AS "if (a === null || b === null) return null; const x = Array.from(a), y = Array.from(b); let p = []; for (let j = 0; j <= y.length; j++) p.push(j); for (let i = 1; i <= x.length; i++) { const c = [i]; for (let j = 1; j <= y.length; j++) c.push(Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1))); p = c; } return p[y.length];";
