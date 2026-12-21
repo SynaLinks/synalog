@@ -1,5 +1,4 @@
--- Compiled by SynaLog — logic programming for AI agents (https://github.com/synalinks/synalog).
--- Copyright 2025-2026 Yoan Sallami (Synalinks Team).
+-- Compiled by SynaLog: logic programming for AI agents
 -- SPDX-License-Identifier: Apache-2.0
 
 WITH t_1_W AS (SELECT * FROM VALUES

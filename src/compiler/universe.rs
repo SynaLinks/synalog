@@ -254,8 +254,7 @@ pub enum PlanStep {
 
 /// Authorship and license banner prepended to every compiled query.
 const QUERY_HEADER: &str = "\
--- Compiled by SynaLog — logic programming for AI agents (https://github.com/synalinks/synalog).\n\
--- Copyright 2025-2026 Yoan Sallami (Synalinks Team).\n\
+-- Compiled by SynaLog: logic programming for AI agents\n\
 -- SPDX-License-Identifier: Apache-2.0\n";
 
 /// Most repetitions a script writes out: past this, it would be huge.

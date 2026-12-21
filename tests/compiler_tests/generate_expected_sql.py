@@ -21923,9 +21923,7 @@ def fixture_source(engine, stem):
 # and no banner; synalog renames the brand and prepends an authorship header.
 # Rewrite the upstream output so regenerated goldens match synalog's.
 _HEADER = (
-    "-- Compiled by SynaLog — logic programming for AI agents "
-    "(https://github.com/synalinks/synalog).\n"
-    "-- Copyright 2025-2026 Yoan Sallami (Synalinks Team).\n"
+    "-- Compiled by SynaLog: logic programming for AI agents\n"
     "-- SPDX-License-Identifier: Apache-2.0\n\n"
 )
 
