@@ -300,7 +300,7 @@ dependencies = [
 
 [[package]]
 name = "synalog"
-version = "3.0.0"
+version = "3.1.0"
 dependencies = [
  "anyhow",
  "indexmap",
@@ -316,7 +316,7 @@ dependencies = [
 
 [[package]]
 name = "synalog-verified"
-version = "3.0.0"
+version = "3.1.0"
 dependencies = [
  "vstd",
 ]
