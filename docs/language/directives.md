@@ -81,6 +81,10 @@ The table is named after the predicate, in Synalog's schema, `synalog_home` on e
 
 As in Logica, the table is built in place under that name, dropped and created again by every run that needs it, from the data as it is then, and it stays after the run: it holds the predicate's rows of the last run, which other programs and tools can read. Runs at once that ground the same predicate build the same table, so one can read rows the other built, or fail. On PostgreSQL the table is dropped alone, never `CASCADE`: a view of yours built on it fails the drop and is not dropped with it. On ClickHouse it is a `MergeTree`, which a restart keeps; on SQLite, whose `synalog_home` is an in-memory database, it lasts as long as the connection. The tables synalog grounds itself (a recursion's steps, a predicate read twice) are a [plan](../python-api.md#plan)'s own (temporary tables on PostgreSQL, a name ending with a tag unique to the run elsewhere), dropped when it ends.
 
+## `@Engine` (deprecated)
+
+A program names no engine: the call that compiles or runs it does, with the `engine` keyword of the [Python API](../python-api.md) or `--engine` on the [command line](../cli.md), so the same program runs on every [engine](../engines.md). `@Engine(name)` is still read, as the engine of a call given none, and `check` warns of it. It will be removed in the next major release.
+
 ## `@Assert`
 
 States a property of a predicate in first-order logic. Each property has a name, given as a named argument:

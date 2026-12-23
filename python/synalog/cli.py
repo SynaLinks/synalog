@@ -13,7 +13,8 @@ verifier's errors if it is invalid.
 
 ``-`` as the file reads the program from stdin; ``-c PROGRAM`` passes the
 program text inline (like ``python -c``), replacing FILE. ``--engine``
-is the SQL dialect the program runs on (default: the project's, else duckdb). ``--load table=path`` loads a
+is the SQL dialect the program runs on (default: the one a deprecated
+``@Engine`` names, else the project's, else duckdb). ``--load table=path`` loads a
 csv/tsv/json/jsonl/parquet file as a table before running. ``import
 path.to.file.Pred;`` statements resolve ``path/to/file.l`` against the
 program file's directory, then the current directory (override with
@@ -48,6 +49,7 @@ from ._synalog import (
     plan,
     search,
     assertions,
+    declared_engine,
     statement_text,
 )
 from .checking import project_engine as _project_engine, shown_value, violated_assertions
@@ -521,10 +523,9 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern,
         default_engine = _project_engine(project_file)
     except ValueError as e:
         fail(e)
-    resolved = engine or default_engine or DEFAULT_ENGINE
     if inline is None:
         if not args:
-            sys.exit(Repl(resolved, project_file, import_roots(None, import_root), loads).run())
+            sys.exit(Repl(engine or default_engine or DEFAULT_ENGINE, project_file, import_roots(None, import_root), loads).run())
         file = args[0]
         if len(args) < 2:
             raise click.UsageError(f"missing command (one of: {', '.join(COMMANDS)})")
@@ -639,6 +640,8 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern,
         return ok
 
     try:
+        # A deprecated @Engine still names the engine when --engine does not.
+        resolved = engine or declared_engine(source, roots) or default_engine or DEFAULT_ENGINE
         if command == "verify":
             validate_or_fail(resolved)
             with session(resolved, project_connection(resolved, project_file), loads) as s:

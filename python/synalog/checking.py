@@ -35,17 +35,20 @@ def project_engine(project_file: Path | None) -> str | None:
 
 
 def resolve_connection(
+    source: str,
     engine: str | None,
     project: str | os.PathLike | None,
+    import_root: list[str] | None,
 ) -> tuple[str, dict | None]:
-    """The engine a program runs on — `engine`, else the project's, else
-    duckdb — and the project's connection when it is to that
+    """The engine a program runs on — `engine`, else the one its deprecated
+    `@Engine` names, else the project's, else duckdb — and the project's
+    connection when it is to that
     engine. The project is the ``layer.toml`` found from `project`, a
     folder (default: the current directory). Secrets are read only for that
     connection: a program run in memory needs none."""
     project_file = projects.find(project if project is not None else os.getcwd())
     connected_to = project_engine(project_file)
-    resolved = engine or connected_to or DEFAULT_ENGINE
+    resolved = engine or _synalog.declared_engine(source, import_root=import_root) or connected_to or DEFAULT_ENGINE
     if project_file is None or connected_to != resolved:
         return resolved, None
     return resolved, projects.resolve(project_file.parent)
@@ -135,13 +138,13 @@ def check(
     engine, else duckdb). Raises ValueError on syntax errors.
     """
     # The verifier reads no engine: a given one is only validated here.
-    errors, warnings = _synalog.check(source, engine=engine or DEFAULT_ENGINE, import_root=import_root)
+    errors, warnings = _synalog.check(source, engine=engine, import_root=import_root)
     if errors or not assertions:
         return errors, warnings
-    if not _synalog.assertions(source, engine=engine or DEFAULT_ENGINE, import_root=import_root):
+    if not _synalog.assertions(source, engine=engine, import_root=import_root):
         return errors, warnings
     try:
-        resolved, connection = resolve_connection(engine, project)
+        resolved, connection = resolve_connection(source, engine, project, import_root)
         if connection is None:
             return errors, warnings  # no database: the verifier's answer stands
         errors.extend(violated_assertions(source, resolved, import_root, connection))

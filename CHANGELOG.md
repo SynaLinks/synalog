@@ -16,6 +16,11 @@ carries it.
 - `Mode= x`: the most frequent value, the least of those as frequent, nulls left out; and `Quantile`, the quantile of a fraction from 0 to 1, exact (linear between the two values around it, as `PERCENTILE_CONT`), named with its fraction like `ArgMaxK` with its count: `P90(x) = Quantile(x, 0.9);` then `p90? P90= x`. A fraction out of 0 to 1, or not a literal, is refused at compile time. On every engine; SQLite from 3.44.
 - `Levenshtein(a, b)`, the edit distance, and `JaroWinkler(a, b)`, the Jaro-Winkler similarity, between two texts, over characters, the same on every engine (docs/language/functions.md). DuckDB's `levenshtein` and `jaro_winkler_similarity` and ClickHouse's `jaroWinklerSimilarity` count bytes, ClickHouse's also halves the transpositions without rounding down: where an engine has no function that agrees, the compiler writes it out; on BigQuery, as temporary JavaScript functions, declared in each statement that calls them. On MySQL, a program calling either sets `cte_max_recursion_depth` to its maximum in its preamble, so that a recursion runs as many steps as its texts need.
 
+### Changed
+
+- `@Engine` is deprecated, and will be removed in the next major release: the engine is passed to the call that compiles or runs the program (`engine=` in Python, `--engine` on the command line, the engine argument in wasm), so the same source runs on every engine. Until then a program that has one runs as before: it names the engine of a call given none, before the project's, and its `motherduck` and `threads` options apply. `check` and the command line warn of it (`@Engine is deprecated ...`), and the documentation no longer shows it.
+- `synalog print` without `--engine` compiles for the engine `run` would use (a deprecated `@Engine`'s, else the project's, else duckdb). It took the project's engine before a program's `@Engine`, so it could print another dialect's SQL than the one `run` ran.
+
 ### Fixed
 
 - MySQL: a recursion with several recursive rules, each reading it once, is one recursive query (`WITH RECURSIVE`), as on DuckDB and SQLite. It was written out step by step, and MySQL refused the compiled script of one with two rules at the default depth ("Common table expression expansion exceeded an implementation limit").
