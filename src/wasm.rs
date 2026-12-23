@@ -12,6 +12,7 @@ use std::collections::HashMap;
 
 use wasm_bindgen::prelude::*;
 
+use crate::compiler::annotations::engine_for;
 use crate::compiler::dialects;
 use crate::compiler::universe::{SynalogProgram, Pagination};
 use crate::parser::{parse_file, Json};
@@ -21,12 +22,13 @@ fn err(e: impl std::fmt::Display) -> JsValue {
     JsValue::from_str(&e.to_string())
 }
 
-/// Normalise the engine argument: an empty string means duckdb. A non-empty
-/// value must be one of the supported dialects.
-fn engine_arg(engine: &str) -> Result<&str, JsValue> {
+/// Normalise the engine argument: an empty string means the engine the
+/// program's deprecated `@Engine` names, else duckdb. A non-empty value must
+/// be one of the supported dialects.
+fn engine_arg(engine: &str) -> Result<Option<&str>, JsValue> {
     match engine {
-        "" => Ok("duckdb"),
-        e if dialects::SUPPORTED_ENGINES.contains(&e) => Ok(e),
+        "" => Ok(None),
+        e if dialects::SUPPORTED_ENGINES.contains(&e) => Ok(Some(e)),
         e => Err(err(format!(
             "Unsupported engine '{}'. Supported engines: {}.",
             e,
@@ -39,12 +41,12 @@ fn parse(source: &str) -> Result<Json, JsValue> {
     parse_file(source, None, &[]).map_err(err)
 }
 
-fn build(parsed: &Json, engine: &str) -> Result<SynalogProgram, JsValue> {
+fn build(parsed: &Json, engine: Option<&str>) -> Result<SynalogProgram, JsValue> {
     SynalogProgram::new(
         parsed,
         HashMap::new(),
         HashMap::new(),
-        engine,
+        &engine_for(parsed, engine),
     )
     .map_err(err)
 }
@@ -68,8 +70,8 @@ pub fn predicates(source: &str, engine: &str) -> Result<Vec<String>, JsValue> {
     Ok(program.user_defined_predicates())
 }
 
-/// Compile a single predicate of `source` to SQL for `engine` (empty =
-/// duckdb). Errors (syntax or compilation) come
+/// Compile a single predicate of `source` to SQL for `engine` (empty = its
+/// deprecated `@Engine`'s, else duckdb). Errors (syntax or compilation) come
 /// back as the rejected promise / thrown string.
 #[wasm_bindgen]
 pub fn compile(source: &str, predicate: &str, engine: &str) -> Result<String, JsValue> {

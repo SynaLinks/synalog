@@ -291,6 +291,44 @@ def test_import_root_flag(tmp_path):
     assert passing.returncode == 0, passing.stderr
 
 
+DEPRECATION = "@Engine is deprecated"
+
+
+def test_deprecated_engine_directive_picks_the_runner_and_warns(tmp_path):
+    # As --engine trino below, from the program: @Engine still names the
+    # engine of a run given none, and the run says it is deprecated.
+    path = tmp_path / "trino.l"
+    path.write_text('@Engine("trino");\nGreeting(text: "hi");\n')
+    result = synalog(str(path), "run", "Greeting", cwd=tmp_path)
+    assert result.returncode == 1
+    assert "trino" in result.stderr
+    assert "no local runner" not in result.stderr
+    assert DEPRECATION in result.stderr
+
+
+def test_engine_option_overrides_the_deprecated_directive(tmp_path):
+    path = tmp_path / "p.l"
+    path.write_text('@Engine("trino");\nGreeting(text: "hi");\n')
+    result = synalog(str(path), "run", "Greeting", "--engine", "duckdb", "--csv", cwd=tmp_path)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.splitlines() == ["text", "hi"]
+    assert DEPRECATION in result.stderr
+
+
+def test_deprecated_engine_directive_in_the_python_api(tmp_path):
+    import synalog as api
+
+    source = '@Engine("sqlite");\nT(x: 1);\nP(y:) :- T(x:), y == ToString(x);\n'
+    plain = 'T(x: 1);\nP(y:) :- T(x:), y == ToString(x);\n'
+    assert api.compile(source, "P") == api.compile(plain, "P", engine="sqlite")
+    assert api.compile(source, "P", engine="psql") == api.compile(plain, "P", engine="psql")
+    errors, warnings = api.check(source, project=tmp_path)
+    assert errors == []
+    assert [w for w in warnings if DEPRECATION in w]
+    assert api.check(plain, project=tmp_path) == ([], [])
+    assert api.execute(source, "P", project=tmp_path) == (["y"], [("1",)])
+
+
 def test_engine_option_picks_runner(tmp_path):
     # trino has a runner now; without the driver or a connection it should fail with a
     # trino-specific message, not the generic "no local runner".

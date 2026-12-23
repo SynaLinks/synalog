@@ -34,6 +34,10 @@ pub struct Annotations {
     pub compile_as_tvf: HashMap<String, Vec<String>>,
     /// @BareAggregation entries: predicate_name → semigroup name.
     pub bare_aggregation: HashMap<String, String>,
+    /// The options of a deprecated `@Engine` (motherduck, threads), which
+    /// still apply until it is removed. Its `type_checking` never turned
+    /// type checking off, so nothing reads it.
+    pub engine_options: HashMap<String, Json>,
     /// The program's grounded tables are its session's own (a plan that
     /// Synalog runs): on PostgreSQL they are temporary tables, which no
     /// other session sees, and which need no schema to be created.
@@ -139,8 +143,9 @@ impl Annotations {
     pub fn extract(rules: &[(String, Json)], engine: &str) -> CompileResult<Self> {
         let mut flag_defaults: HashMap<String, String> = HashMap::new();
         let mut flag_resets: HashMap<String, String> = HashMap::new();
+        let mut engine_options: HashMap<String, Json> = HashMap::new();
 
-        // ── Pass 1: Extract @DefineFlag and @ResetFlagValue ──
+        // ── Pass 1: Extract @DefineFlag, @ResetFlagValue and @Engine's options ──
 
         for (_pred_name, rule) in rules {
             let ro = rule.as_object();
@@ -161,6 +166,10 @@ impl Annotations {
             let fvs = Self::field_values(head);
 
             match ann_name {
+                "Engine" => {
+                    // Its name is read by `declared_engine`, for the caller.
+                    engine_options.extend(fvs.iter().filter(|(k, _)| k != "0").cloned());
+                }
                 "DefineFlag" => {
                     let flag_name = fvs.iter()
                         .find(|(k, _)| k == "0")
@@ -213,7 +222,7 @@ impl Annotations {
             let fvs = Self::field_values(head);
 
             match ann_name {
-                "DefineFlag" | "ResetFlagValue" => {
+                "Engine" | "DefineFlag" | "ResetFlagValue" => {
                     // Already handled in pass 1
                 }
                 "OrderBy" => {
@@ -361,6 +370,7 @@ impl Annotations {
             compile_as_udf,
             compile_as_tvf,
             bare_aggregation,
+            engine_options,
             session_tables: false,
             run_tag: None,
             own_grounds: HashSet::new(),
@@ -415,6 +425,11 @@ impl Annotations {
     /// Get the target engine name.
     pub fn engine(&self) -> &str {
         &self.engine
+    }
+
+    /// Whether a deprecated `@Engine` asks for MotherDuck.
+    pub fn is_motherduck(&self) -> bool {
+        self.engine_options.get("motherduck").is_some_and(|v| !v.is_null())
     }
 
     /// The schema of the tables the program computes: synalog's own, on
@@ -537,7 +552,19 @@ impl Annotations {
                      drop type if exists {home}.synalogrecord893574736 cascade; \
                      create type {home}.synalogrecord893574736 as struct(nirvana numeric);\n"
                 ));
-                preamble.push_str(&format!("create sequence if not exists {home}.eternal_logical_sequence;\n\n"));
+                if self.is_motherduck() {
+                    preamble.push('\n'); // Sequences not supported in MotherDuck
+                } else {
+                    preamble.push_str(&format!("create sequence if not exists {home}.eternal_logical_sequence;\n\n"));
+                }
+                if let Some(threads) = self.engine_options.get("threads") {
+                    let count = extract_string_literal(threads)
+                        .and_then(|s| s.parse::<i64>().ok())
+                        .or_else(|| threads.is_int().then(|| threads.as_int()));
+                    if let Some(count) = count {
+                        preamble.push_str(&format!("set threads to {};\n", count));
+                    }
+                }
             }
             "clickhouse" => {
                 // An outer join's missing side is null, as on every engine
@@ -907,12 +934,9 @@ mod annotations_test;
 /// `@Dataset` and `@AttachDatabase`, upstream's, are none, so a program
 /// writes in `synalog_home` only and opens no other database.
 pub fn unknown_directive(name: &str) -> Option<String> {
-    if name == "@Engine" {
-        return Some(
-            "@Engine is not a directive: a program names no engine, so it runs on every one. \
-             Pass the engine to the call that compiles or runs it (engine=..., --engine)."
-                .to_string(),
-        );
+    // Deprecated, so accepted without being listed among the allowed.
+    if name == DEPRECATED_ENGINE_DIRECTIVE {
+        return None;
     }
     (!ANNOTATING_PREDICATES.contains(&name)).then(|| {
         format!(
@@ -923,3 +947,36 @@ pub fn unknown_directive(name: &str) -> Option<String> {
     })
 }
 
+
+/// `@Engine`, which named a program's engine: deprecated, the caller passes
+/// it. Until it is removed it still names the engine of a call given none.
+pub const DEPRECATED_ENGINE_DIRECTIVE: &str = "@Engine";
+
+/// The engine of a call given none.
+pub const DEFAULT_ENGINE: &str = "duckdb";
+
+/// What `check` says of a program that still has an `@Engine`.
+pub const ENGINE_DIRECTIVE_DEPRECATION: &str =
+    "@Engine is deprecated and will be removed in the next major release: pass the engine \
+     to the call that compiles or runs the program (engine=..., --engine).";
+
+/// The engine a deprecated `@Engine` of the parsed program names, if any.
+pub fn declared_engine(parsed: &Json) -> Option<String> {
+    parsed.as_object()["rule"].as_array().iter().find_map(|rule| {
+        let head = rule.as_object().get("head")?.as_object();
+        (head["predicate_name"].as_str() == DEPRECATED_ENGINE_DIRECTIVE)
+            .then(|| Annotations::field_values(head))?
+            .iter()
+            .find(|(k, _)| k == "0")
+            .and_then(|(_, v)| extract_string_literal(v))
+    })
+}
+
+/// The engine a program compiles for: the caller's, else the one its
+/// deprecated `@Engine` names, else duckdb.
+pub fn engine_for(parsed: &Json, engine: Option<&str>) -> String {
+    engine
+        .map(str::to_string)
+        .or_else(|| declared_engine(parsed))
+        .unwrap_or_else(|| DEFAULT_ENGINE.to_string())
+}

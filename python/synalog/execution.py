@@ -42,7 +42,7 @@ def execute(
     and sqlite). Raises ValueError on an invalid program, and the driver's
     errors.
     """
-    resolved, connection = resolve_connection(engine, project)
+    resolved, connection = resolve_connection(source, engine, project, import_root)
     steps = _synalog.plan(
         source,
         predicate,

@@ -51,6 +51,7 @@ pub use directives::{DirectiveError, check_directives};
 pub use dependencies::dependencies;
 pub use assertions::{AssertionError, AssertionReport, AssertionStatus, check_assertions, assertion_check};
 
+use crate::compiler::annotations::{DEPRECATED_ENGINE_DIRECTIVE, ENGINE_DIRECTIVE_DEPRECATION};
 use crate::parser::Json;
 use crate::errors::{VerifyError, VerifyResult};
 
@@ -272,6 +273,10 @@ pub fn validate(parsed: &Json) -> CheckResult {
     // Check 14: Directives (@OrderBy, @Limit, ... about what the program defines)
     for err in directives::check_directives(&all_rules) {
         result.errors.push(CheckError::Directive(err));
+    }
+
+    if all_rules.iter().any(|r| r.as_object()["head"].as_object()["predicate_name"].as_str() == DEPRECATED_ENGINE_DIRECTIVE) {
+        result.warnings.push(ENGINE_DIRECTIVE_DEPRECATION.to_string());
     }
 
     // Check 15: Rules whose conditions contradict each other give no row.

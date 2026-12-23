@@ -29,9 +29,40 @@ fn test_engine_is_the_callers() {
 }
 
 #[test]
-fn test_engine_directive_is_refused() {
-    let error = Annotations::extract(&rules_of(r#"@Engine("sqlite"); T("hello");"#), "duckdb").err().unwrap();
-    assert!(error.message.contains("Pass the engine"), "{}", error.message);
+fn test_deprecated_engine_directive_names_the_engine_of_a_call_given_none() {
+    let parsed = parse_file(r#"@Engine("sqlite"); T("hello");"#, None, &[]).unwrap();
+    assert_eq!(declared_engine(&parsed).as_deref(), Some("sqlite"));
+    assert_eq!(engine_for(&parsed, None), "sqlite");
+    assert_eq!(engine_for(&parsed, Some("psql")), "psql");
+}
+
+#[test]
+fn test_engine_is_duckdb_when_nothing_names_one() {
+    let parsed = parse_file(r#"T("hello");"#, None, &[]).unwrap();
+    assert_eq!(declared_engine(&parsed), None);
+    assert_eq!(engine_for(&parsed, None), "duckdb");
+}
+
+#[test]
+fn test_deprecated_engine_directive_keeps_its_options() {
+    let plain = parse_annotations("duckdb", r#"T("hello");"#);
+    assert!(plain.preamble().contains("create sequence"));
+    assert!(!plain.preamble().contains("set threads"));
+
+    let ann = parse_annotations("duckdb", r#"@Engine("duckdb", motherduck: true, threads: "4", type_checking: false); T("hello");"#);
+    assert_eq!(ann.engine(), "duckdb");
+    assert!(!ann.preamble().contains("create sequence"));
+    assert!(ann.preamble().contains("set threads to 4;"));
+}
+
+#[test]
+fn test_deprecated_engine_directive_is_warned_of_not_refused() {
+    let with = crate::verifier::validate(&parse_file(r#"@Engine("sqlite"); T(x: 1);"#, None, &[]).unwrap());
+    assert!(with.errors.is_empty(), "{:?}", with.errors);
+    assert_eq!(with.warnings, vec![ENGINE_DIRECTIVE_DEPRECATION.to_string()]);
+
+    let without = crate::verifier::validate(&parse_file("T(x: 1);", None, &[]).unwrap());
+    assert!(without.warnings.is_empty(), "{:?}", without.warnings);
 }
 
 // ── ground ──
