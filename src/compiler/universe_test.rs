@@ -1708,7 +1708,7 @@ fn test_a_value_read_from_an_unbound_variable_fails_naming_it() {
 }
 
 #[test]
-fn mysql_lets_a_recursion_run_per_character_only_where_a_string_distance_is_called() {
+fn mysql_lifts_its_recursion_limit_only_where_a_query_recurses() {
     let sql = |body: &str| {
         let source = format!("P(a: \"x\", b: \"y\");\nQ(d:) :- P(a:, b:), d == {body};");
         let parsed = crate::parser::parse_file(&source, None, &[]).unwrap();
@@ -1718,6 +1718,9 @@ fn mysql_lets_a_recursion_run_per_character_only_where_a_string_distance_is_call
     assert!(sql("Levenshtein(a, b)").contains("cte_max_recursion_depth"));
     assert!(sql("JaroWinkler(a, b)").contains("cte_max_recursion_depth"));
     assert!(!sql("Length(a)").contains("cte_max_recursion_depth"));
+    // Over a cycle, a recursion runs to its depth, past MySQL's 1000 steps.
+    let cycle = "E(a: 1, b: 1);\n@Recursive(R, 5000);\nR(x: 1) distinct;\nR(x: b) distinct :- R(x: a), E(a:, b:);\n";
+    assert!(compiled("mysql", cycle, "R").contains("cte_max_recursion_depth"));
 }
 
 #[test]

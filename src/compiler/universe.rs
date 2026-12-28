@@ -660,7 +660,9 @@ impl SynalogProgram {
         for (_, rule) in &rules {
             crate::verifier::collect_named(rule, "call", &mut called);
         }
-        annotations.recursion_per_character = called.contains("Levenshtein") || called.contains("JaroWinkler");
+        annotations.deep_recursive_queries = called.contains("Levenshtein")
+            || called.contains("JaroWinkler")
+            || rules.iter().any(|(name, _)| crate::compiler::functors::recursive_cte_name(name).is_some());
         // Presto and Trino inline a CTE everywhere it is read: a predicate
         // read by several rules, each read by several more, is copied until
         // the query passes their limit of stages (100 on Presto, 150 on
