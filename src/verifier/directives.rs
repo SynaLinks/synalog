@@ -39,7 +39,7 @@ impl From<DirectiveError> for VerifyError {
 }
 
 /// The arguments of an annotation rule, in order.
-fn arguments(rule: &Json) -> Vec<&Json> {
+pub(super) fn arguments(rule: &Json) -> Vec<&Json> {
     let head = rule.as_object()["head"].as_object();
     head.get("record")
         .and_then(|r| r.as_object().get("field_value"))
@@ -95,9 +95,11 @@ fn flags_read(node: &Json, out: &mut std::collections::BTreeSet<String>) {
 /// True if `depth` is a number of steps (1 or more) or -1 (until nothing
 /// changes), as `@Recursive` takes.
 fn is_recursion_depth(depth: &Json) -> bool {
-    if limit_number(depth).is_some_and(|n| n >= 1) {
-        return true;
-    }
+    limit_number(depth).is_some_and(|n| n >= 1) || is_unbounded_depth(depth)
+}
+
+/// True if `depth` is -1: until nothing changes.
+pub(super) fn is_unbounded_depth(depth: &Json) -> bool {
     // -1 parses as the negation of 1.
     let text = source_text(depth);
     text.replace(char::is_whitespace, "") == "-1"

@@ -600,6 +600,12 @@ impl SynalogProgram {
         let po = parsed.as_object();
         let raw_rule_list: Vec<Json> = po["rule"].as_array().to_vec();
 
+        // A recursion that may never end is refused here too: a host that
+        // skips `check` would run it forever.
+        if let Some(e) = crate::verifier::check_termination(&raw_rule_list.iter().collect::<Vec<_>>()).into_iter().next() {
+            return Err(CompileError::verification(e.to_string()));
+        }
+
         // Step 1: Unfold recursion
         let temp_rules: Vec<(String, Json)> = raw_rule_list
             .iter()

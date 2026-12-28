@@ -5,7 +5,7 @@ E(a: 1, b: 3);
 E(a: 2, b: 3);
 E(a: 2, b: 4);
 E(a: 3, b: 4);
-@Recursive(Path, -1);
+@Recursive(Path, 10);
 Path(p: "1", last: 1) distinct;
 Path(p: p ++ "-" ++ ToString(b), last: b) distinct :- Path(p:, last: a), E(a:, b:);
 @OrderBy(Q, "p");

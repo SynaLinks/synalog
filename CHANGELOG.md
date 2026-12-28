@@ -11,6 +11,10 @@ carries it.
 
 ## Unreleased
 
+### Changed
+
+- `@Recursive(P, -1)`, until nothing changes, is refused for a recursion that may never end, by `check` and when a program is compiled or run: `N(x: y + 1) distinct :- N(x: y);` ran forever. Transitive closures, counters with a bound (`y < 9`) and the fewest steps (`Min= d + 1`) are accepted; others, a shortest path over weights included, need a depth (docs/language/recursion.md#safety). `check` also reports a recursion that is not `distinct`, which only the compiler refused.
+
 ## 3.1.0 - 2026-12-23
 
 ### Added

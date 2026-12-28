@@ -188,6 +188,10 @@ pub enum VerifyError {
     #[error("Recursive predicate '{predicate}' missing @Recursive annotation: add '@Recursive({predicate}, N);' before its rules, N the most steps the recursion takes")]
     UnboundedRecursion { predicate: String, rule: String },
 
+    /// `@Recursive(P, -1)` on a recursion that may never end.
+    #[error("'@Recursive({predicate}, -1)' may never end: {reason}, in: {rule}; give it a depth: '@Recursive({predicate}, N);', N the most steps the recursion takes")]
+    EndlessRecursion { predicate: String, reason: String, rule: String },
+
     /// Predicate called with wrong arity.
     #[error("Arity mismatch for '{predicate}': expected {expected} arguments, got {actual}")]
     ArityMismatch {
