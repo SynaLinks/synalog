@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH RECURSIVE t_2_E AS (SELECT * FROM (
   
     SELECT
@@ -12,14 +15,17 @@ WITH RECURSIVE t_2_E AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_R_RecursiveCte AS (SELECT * FROM (
   SELECT
-    1 AS x
+    1 AS x,
+    0 AS synalog_step
 ) AS UNUSED_TABLE_NAME
 UNION
 SELECT
-  E.b AS x
+  E.b AS x,
+  ((t_1_R_RecursiveCte.synalog_step) + (1)) AS synalog_step
 FROM
   t_0_R_RecursiveCte AS t_1_R_RecursiveCte, t_2_E AS E
 WHERE
+  (t_1_R_RecursiveCte.synalog_step < 5000) AND
   (E.a = t_1_R_RecursiveCte.x))
 SELECT
   R_RecursiveCte.x AS x

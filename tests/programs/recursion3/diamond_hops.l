@@ -6,7 +6,7 @@ E(a: 2, b: 4, w: 5);
 E(a: 3, b: 4, w: 1);
 E(a: 4, b: 5, w: 1);
 E(a: 2, b: 3, w: 1);
-@Recursive(D, -1);
+@Recursive(D, 5000);
 @OrderBy(D, "n");
 D(n: 1, d? Min= 0) distinct;
 D(n: b, d? Min= d + 1) distinct :- D(n: a, d:), E(a:, b:);

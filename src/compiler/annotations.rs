@@ -52,10 +52,11 @@ pub struct Annotations {
     /// twice): their tables are built in place, under their names, and stay
     /// in synalog_home after a run (`published_table`).
     pub own_grounds: HashSet<String>,
-    /// The program calls a function whose SQL recurses once per character,
-    /// or pair of characters, of its texts (`Levenshtein`, `JaroWinkler` on
-    /// MySQL): its session lets a recursion run as deep.
-    pub recursion_per_character: bool,
+    /// The program has recursive queries that end by themselves, past the
+    /// steps MySQL allows: a recursion's, at its declared depth, or those of
+    /// a function that recurses once per character, or pair of characters,
+    /// of its texts (`Levenshtein`, `JaroWinkler`). Its session lets them run.
+    pub deep_recursive_queries: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -374,7 +375,7 @@ impl Annotations {
             session_tables: false,
             run_tag: None,
             own_grounds: HashSet::new(),
-            recursion_per_character: false,
+            deep_recursive_queries: false,
         })
     }
 
@@ -607,7 +608,7 @@ impl Annotations {
                      SET SESSION group_concat_max_len = 1073741824;\n",
                 );
                 // MySQL stops a recursion at 1000 steps by default.
-                if self.recursion_per_character {
+                if self.deep_recursive_queries {
                     preamble.push_str("SET SESSION cte_max_recursion_depth = 4294967295;\n");
                 }
                 if !self.grounded_predicates().is_empty() {

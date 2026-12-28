@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH RECURSIVE t_2_Edge AS (SELECT * FROM (
   
     SELECT
@@ -17,14 +20,17 @@ WITH RECURSIVE t_2_Edge AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_Reach_RecursiveCte AS (SELECT * FROM (
   SELECT
-    1 AS x
+    1 AS x,
+    0 AS synalog_step
 ) AS UNUSED_TABLE_NAME
 UNION
 SELECT
-  Edge.b AS x
+  Edge.b AS x,
+  ((t_1_Reach_RecursiveCte.synalog_step) + (1)) AS synalog_step
 FROM
   t_0_Reach_RecursiveCte AS t_1_Reach_RecursiveCte, t_2_Edge AS Edge
 WHERE
+  (t_1_Reach_RecursiveCte.synalog_step < 5000) AND
   (Edge.a = t_1_Reach_RecursiveCte.x))
 SELECT
   Reach_RecursiveCte.x AS x

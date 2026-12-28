@@ -3,8 +3,8 @@
 # script cannot stop by itself.
 # Expect: compile-error Even more steps than a SQL script can hold
 # Expect: rows Even = [(0,), (2,), (4,)]
-@Recursive(Even, -1);
-@Recursive(Odd, -1);
+@Recursive(Even, 5000);
+@Recursive(Odd, 5000);
 @OrderBy(Even, "x");
 Even(x: 0) distinct;
 Even(x: y + 1) distinct :- Odd(x: y), y < 4;

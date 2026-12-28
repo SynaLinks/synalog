@@ -30,7 +30,6 @@ use crate::parser::{Json, JsonObject};
 use crate::compiler::{CompileResult, CompileError};
 use crate::compiler::annotations::{Annotations, Ground};
 use crate::compiler::dialects::{self, Dialect};
-use crate::compiler::functors;
 use crate::compiler::expr_translate::SubqueryTranslator;
 use crate::compiler::rule_translate::{self, NamesAllocator, RuleStructure};
 use crate::compiler::type_inference::{Type, TypesGraphBuilder, TypeInference};
@@ -661,7 +660,9 @@ impl SynalogProgram {
         for (_, rule) in &rules {
             crate::verifier::collect_named(rule, "call", &mut called);
         }
-        annotations.recursion_per_character = called.contains("Levenshtein") || called.contains("JaroWinkler");
+        annotations.deep_recursive_queries = called.contains("Levenshtein")
+            || called.contains("JaroWinkler")
+            || rules.iter().any(|(name, _)| crate::compiler::functors::recursive_cte_name(name).is_some());
         // Presto and Trino inline a CTE everywhere it is read: a predicate
         // read by several rules, each read by several more, is copied until
         // the query passes their limit of stages (100 on Presto, 150 on
@@ -1877,7 +1878,7 @@ impl SynalogProgram {
                         order.push(PlanStep::Loop {
                             body: iteration.predicates.iter().map(|p| exports[p].clone()).collect(),
                             repetitions: iteration.repetitions - 1,
-                            changed: self.iteration_changed_query(&iteration.predicates, iteration.repetitions)?,
+                            changed: self.iteration_changed_query(&iteration.predicates)?,
                         });
                     }
                 }
@@ -1936,16 +1937,7 @@ impl SynalogProgram {
     /// same when each row occurs as many times in both, so its rows are
     /// compared with their counts (a set comparison would stop a recursion
     /// whose rows repeat, as `P(x: 1); P(x:) :- P(x:);` does at every step).
-    ///
-    /// An unbounded recursion (`@Recursive(P, -1)`) that is not `distinct`
-    /// is refused: a cycle in its data adds copies of rows at every step, so
-    /// its multiset never stops changing, and the loop would not end.
-    fn iteration_changed_query(&self, predicates: &[String], repetitions: i64) -> CompileResult<String> {
-        // `-1` is a depth of `functors::UNBOUNDED_DEPTH` steps, two per
-        // repetition after a few precomputed ones (`recursion::repetitions`);
-        // a depth written out, however deep, is bounded.
-        let half = functors::UNBOUNDED_DEPTH / 2;
-        let unbounded = (half - 1_000..=half + 1).contains(&repetitions);
+    fn iteration_changed_query(&self, predicates: &[String]) -> CompileResult<String> {
         let dialect = dialects::get(self.annotations.engine())?;
         let except = dialect.except_distinct();
         let table = |p: &String| {
@@ -1958,17 +1950,6 @@ impl SynalogProgram {
         let mut counts = Vec::new();
         for (u, l) in upper.iter().zip(lower) {
             let rows = match self.multiset_columns(u) {
-                Some(_) if unbounded => {
-                    return Err(CompileError::new(
-                        format!(
-                            "@Recursive({0}, -1): {0} is not distinct, so it cannot recurse until nothing changes: \
-                             its rows are a multiset, which a cycle in the data grows at every step. \
-                             Make its rules distinct, or give it a depth.",
-                            u.rsplit_once("_ifr").map_or(u.as_str(), |(p, _)| p)
-                        ),
-                        u.rsplit_once("_ifr").map_or(u.as_str(), |(p, _)| p),
-                    ));
-                }
                 Some(columns) => {
                     let columns = columns.iter().map(|c| dialects::sql_column(c, dialect.as_ref())).collect::<Vec<_>>().join(", ");
                     format!("SELECT {columns}, COUNT(*) AS synalog_multiplicity FROM {{}} GROUP BY {columns}")

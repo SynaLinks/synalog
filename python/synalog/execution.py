@@ -6,8 +6,7 @@
 script cannot loop, so it writes a deep recursion out step by step, up to the
 depth `@Recursive` declares. `execute` runs the predicate's plan instead
 (`synalog.plan`): each recursion repeats until it converges, so it costs the
-steps its data needs whatever its declared depth, and `@Recursive(P, -1)`
-(until nothing changes) runs on every engine.
+steps its data needs whatever its declared depth.
 """
 
 from __future__ import annotations

@@ -47,7 +47,7 @@ pub use undefined::{TableReadError, UndefinedError, builtin_function_names, chec
 pub use orderby::{OrderByError, check_order_by};
 pub use front_matter::{DescriptionError, NameError, check_description, check_name};
 pub use functors::{FunctorError, check_functors};
-pub use directives::{DirectiveError, check_directives};
+pub use directives::{DirectiveError, check_directives, recursion_depth_error};
 pub use dependencies::dependencies;
 pub use assertions::{AssertionError, AssertionReport, AssertionStatus, check_assertions, assertion_check};
 

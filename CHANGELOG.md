@@ -11,6 +11,14 @@ carries it.
 
 ## Unreleased
 
+### Removed
+
+- `@Recursive(P, -1)`, until nothing changes: a recursion without a depth may never end (`N(x: y + 1) distinct :- N(x: y);` ran forever), so `check` refuses it, and so does compiling or running the program. Give a depth above any the data needs, `@Recursive(P, 1000)`: a run still stops as soon as a step changes nothing, except a recursive query (`WITH RECURSIVE`) over a cycle in the data, which goes on to its depth (docs/language/recursion.md#safety). Any other depth that is not a whole number of steps, 1 or more, is now refused when compiling too, not by `check` only.
+
+### Fixed
+
+- MySQL: a recursion deeper than 1000 steps over a cycle in the data runs to its depth. MySQL stopped it with an error ("Recursive query aborted after 1001 iterations"): a program with a recursive query now sets `cte_max_recursion_depth` to its maximum in its preamble, its declared depth ending the query.
+
 ## 3.1.0 - 2026-12-23
 
 ### Added

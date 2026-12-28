@@ -922,10 +922,9 @@ def run_plan(steps: list[dict], s: Session) -> Result:
 
     A loop runs its body again until its ``changed`` query returns 0 — the
     recursion has converged — or its repetitions are spent. When an engine
-    cannot answer that query (a column type it cannot compare), a loop of a
-    bounded depth runs every repetition instead: slower, the same rows; one
-    that recurses until nothing changes (``-1``) cannot, and raises the
-    engine's error.
+    cannot answer that query (a column type it cannot compare), a loop of
+    ``UNROLLED_REPETITIONS`` at most runs every repetition instead: slower,
+    the same rows; a longer one raises the engine's error.
 
     The steps read one state of the database (``Session.snapshot``): a
     source changed while the plan runs is read in one version only.

@@ -33,8 +33,8 @@
 //! step's rows, keeping how many times each occurs, and has converged when
 //! every count is unchanged. [`lemma_cycle_never_converges`]: when a row is
 //! derived from itself (a cycle in the data), its count grows at every step,
-//! so the loop never converges. This is why `@Recursive(P, -1)`, which runs
-//! until nothing changes, is refused for a recursion that is not distinct.
+//! so the loop never converges: only its depth ends it. This is one reason
+//! every `@Recursive` has a depth.
 
 use vstd::prelude::*;
 #[allow(unused_imports)]

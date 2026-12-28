@@ -8,7 +8,7 @@
 //! Matches Python's `compiler/functors.py`.
 
 // Remaining missing features from Python functors.py:
-//   - AddAutoStop(): adds automatic stop predicate for infinite recursion (depth == -1).
+//   - AddAutoStop(): upstream's stop for an infinite recursion (depth == -1), which synalog refuses.
 //   - InscribeOrbits(): writes satellite predicates from @Recursive into rule bodies.
 // Implemented: WalkWithTaboo, RemoveRulesProvenToBeNil, GetFlatIterativeRecursionFunctor, GetStop.
 
@@ -894,18 +894,10 @@ impl Functors {
                 c.iter().min().unwrap().clone()
             };
 
-            let mut depth = depth_map.get(&p)
+            let depth = depth_map.get(&p)
                 .and_then(|m| m.get("1"))
                 .and_then(|v| v.as_i64())
                 .unwrap_or(default_depth);
-
-            // Python: depth == -1 → 1000000000 (effectively infinite)
-            if depth == -1 {
-                depth = UNBOUNDED_DEPTH;
-                if let Some(m) = depth_map.get_mut(&p) {
-                    m.insert("1".to_string(), SerdeLikeValue::Int(depth));
-                }
-            }
 
             // Past 20 steps a recursion is iterated, a table per step.
             let use_iterative = default_iterative || depth > 20;
@@ -1146,9 +1138,8 @@ impl Functors {
     /// rows never repeat (a count of hops round a cycle). `P` is its rows
     /// without the number, distinct. Where the query keeps the types of its
     /// first rows (`widen`), they come (`_init`) with the steps applied to no
-    /// rows: a step can widen a column (an integer, then a decimal). An
-    /// unbounded recursion (`@Recursive(P, -1)`) numbers nothing and stops
-    /// when a step adds no new row. `universe.rs` writes the query.
+    /// rows: a step can widen a column (an integer, then a decimal).
+    /// `universe.rs` writes the query.
     fn unfold_recursive_predicate_cte(
         &self,
         p: &str,
@@ -1211,7 +1202,6 @@ impl Functors {
         }
 
         let cte = format!("{}_RecursiveCte", p);
-        let bounded = depth < UNBOUNDED_DEPTH;
         // The number of a step, as rules: what the first rows, a step's head
         // and its read of `P` add, and the bound.
         let template = parse_rules(&format!(
@@ -1239,24 +1229,18 @@ impl Functors {
         let mut generated = Vec::new();
         for mut rule in bases {
             head_mut(&mut rule).insert("predicate_name".into(), Json::Str(format!("{}_base", cte)));
-            if bounded {
-                values_mut(head_mut(&mut rule)).push(first.clone());
-            }
+            values_mut(head_mut(&mut rule)).push(first.clone());
             generated.push(rule);
         }
         let mut step_rules = Vec::new();
         for (i, (mut rule, at)) in steps.into_iter().enumerate() {
             head_mut(&mut rule).insert("predicate_name".into(), Json::Str(format!("{}_step{}", cte, i)));
-            if bounded {
-                values_mut(head_mut(&mut rule)).push(next.clone());
-            }
+            values_mut(head_mut(&mut rule)).push(next.clone());
             let body = conjuncts_mut(&mut rule);
             let call = body[at].as_object_mut().get_mut("predicate").unwrap().as_object_mut();
             call.insert("predicate_name".into(), Json::Str(cte.clone()));
-            if bounded {
-                values_mut(call).push(read.clone());
-                body.push(bound.clone());
-            }
+            values_mut(call).push(read.clone());
+            body.push(bound.clone());
             step_rules.push(rule);
         }
 
@@ -1265,9 +1249,7 @@ impl Functors {
         let mut args: Vec<String> = fields.iter().enumerate()
             .map(|(i, f)| if f.is_string() { format!("{}: v{}", f.as_str(), i) } else { format!("v{}", i) })
             .collect();
-        if bounded {
-            args.push(format!("{}: v_step", CTE_STEP_FIELD));
-        }
+        args.push(format!("{}: v_step", CTE_STEP_FIELD));
         let args = args.join(", ");
         let widening = if widen { 2 * fields.len() + 1 } else { 0 };
         let mut typed = vec![format!("{cte}_t0({args}) :- {cte}_base({args}), 1 == 0;")];
@@ -1318,10 +1300,6 @@ impl Functors {
                 .and_then(|m| m.get("1"))
                 .and_then(|v| v.as_i64())
                 .unwrap_or(default_depth);
-
-            if depth == 0 {
-                continue;
-            }
 
             let cover = my_cover.get(p).unwrap();
 
@@ -1532,10 +1510,6 @@ fn semi_naive_fields(cover: &HashSet<String>, visible: &BTreeSet<String>, rules:
     }
     fields
 }
-
-/// The depth of a recursion without bound (`@Recursive(P, -1)`): it stops
-/// when a step changes nothing.
-pub const UNBOUNDED_DEPTH: i64 = 1_000_000_000;
 
 /// Generate semi-naive recursion functor program text.
 ///
@@ -1767,6 +1741,10 @@ pub fn unfold_recursion(rules: &[Json], engine: &str) -> CompileResult<Vec<Json>
             if fvs.len() > 1 {
                 let second = &fvs[1].as_object()["value"];
                 if let Some(expr) = second.as_object().get("expression") {
+                    // Refused here too: a host may compile without `check`.
+                    if let Some(message) = crate::verifier::recursion_depth_error(&pred_name, expr) {
+                        return Err(CompileError::new(message, &pred_name));
+                    }
                     if let Some(lit) = expr.as_object().get("literal") {
                         if let Some(n) = lit.as_object().get("the_number") {
                             let depth = if n.is_int() {

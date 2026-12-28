@@ -201,7 +201,7 @@ for name, sql in sqls.items():
 
 ### `execute(source, predicate, engine=None, project=None, import_root=None, limit=None, offset=None, pattern=None, assertion=None, loads=()) -> tuple[list[str], list[tuple]]`
 
-Run a predicate on its database (the program's or project's engine and connection) and return `(columns, rows)`. Each recursion stops as soon as a step changes nothing, so it costs the steps its data needs, and `@Recursive(P, -1)` (until nothing changes) runs on every engine. `plan()` returns the same steps for a host that runs them itself.
+Run a predicate on its database (the program's or project's engine and connection) and return `(columns, rows)`. Each recursion stops as soon as a step changes nothing, so it costs the steps its data needs, whatever the depth `@Recursive` declares. `plan()` returns the same steps for a host that runs them itself.
 
 ```python
 columns, rows = synalog.execute(source, "TopCustomers", limit=20)
