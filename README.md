@@ -1,7 +1,7 @@
 <div align="center">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/SynaLinks/synalog/main/docs/assets/synalog-dark.svg">
-  <img height="200" alt="Synalog" src="https://raw.githubusercontent.com/SynaLinks/synalog/main/docs/assets/synalog-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/SynaLinks/synalinks/main/img/synalinks-dark.svg">
+  <img height="200" alt="Synalinks" src="https://raw.githubusercontent.com/SynaLinks/synalinks/main/img/synalinks-light.svg">
 </picture>
 </div>
 

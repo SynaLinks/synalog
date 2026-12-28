@@ -302,7 +302,7 @@
 
 /* The logo's dark version on the dark scheme (zensical.toml names the light one). */
 [data-md-color-scheme="slate"] .md-logo img {
-  content: url("../assets/synalog-dark.svg");
+  content: url("../assets/synalinks-dark.svg");
 }
 
 /* --------------------------------------------------------------------------
