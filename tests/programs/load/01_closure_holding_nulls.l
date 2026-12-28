@@ -13,7 +13,7 @@ Tag(node: n, tag: ToInt64(null)) :- n in Range(4096), n > 0, n % 2 == 1;
 # The tree is computed once into tables, as stored data would be.
 @Ground(Edge);
 @Ground(Tag);
-@Recursive(Ancestor, -1);
+@Recursive(Ancestor, 5000);
 Ancestor(node: c, ancestor: p, tag:) distinct :- Edge(child: c, parent: p), Tag(node: c, tag:);
 Ancestor(node: c, ancestor: a, tag:) distinct :-
   Edge(child: c, parent: m), Tag(node: c, tag:), Ancestor(node: m, ancestor: a);

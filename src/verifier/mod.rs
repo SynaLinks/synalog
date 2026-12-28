@@ -20,7 +20,6 @@ mod safety;
 mod stratification;
 mod arity;
 mod recursion;
-mod termination;
 mod reserved;
 mod sqlexpr;
 mod cast;
@@ -39,7 +38,6 @@ pub use safety::{SafetyError, check_rule_safety, check_safety};
 pub use stratification::{StratificationError, check_stratification};
 pub use arity::{ArityError, check_arity};
 pub use recursion::{RecursionError, check_recursion, check_unbounded_recursion};
-pub use termination::check_termination;
 pub use reserved::{ReservedError, check_reserved, reserved_predicate_names};
 pub use sqlexpr::{SqlExprError, check_sqlexpr};
 pub use cast::{CastError, check_cast};
@@ -49,7 +47,7 @@ pub use undefined::{TableReadError, UndefinedError, builtin_function_names, chec
 pub use orderby::{OrderByError, check_order_by};
 pub use front_matter::{DescriptionError, NameError, check_description, check_name};
 pub use functors::{FunctorError, check_functors};
-pub use directives::{DirectiveError, check_directives};
+pub use directives::{DirectiveError, check_directives, recursion_depth_error};
 pub use dependencies::dependencies;
 pub use assertions::{AssertionError, AssertionReport, AssertionStatus, check_assertions, assertion_check};
 
@@ -215,11 +213,6 @@ pub fn validate(parsed: &Json) -> CheckResult {
 
     // Check 5: Unbounded recursion (needs @Recursive annotations)
     for err in recursion::check_unbounded_recursion(&all_rules, &normal_rules) {
-        result.errors.push(CheckError::Recursion(err));
-    }
-
-    // ... and a recursion until nothing changes (depth -1) that may never end.
-    for err in termination::check_termination(&all_rules) {
         result.errors.push(CheckError::Recursion(err));
     }
 

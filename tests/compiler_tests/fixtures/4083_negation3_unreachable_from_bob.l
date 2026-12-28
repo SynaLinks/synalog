@@ -15,7 +15,7 @@ F(a: "dee", b: "cid");
 F(a: "eve", b: "ann");
 F(a: "fay", b: "fay");
 F(a: "ann", b: "cid");
-@Recursive(R, -1);
+@Recursive(R, 5000);
 R(v: b) distinct :- F(a: "bob", b:);
 R(v: c) distinct :- R(v: b), F(a: b, b: c);
 @OrderBy(Q, "v");

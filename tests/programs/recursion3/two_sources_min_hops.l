@@ -4,7 +4,7 @@ E(a: 1, b: 2);
 E(a: 2, b: 3);
 E(a: 4, b: 3);
 E(a: 4, b: 5);
-@Recursive(D, -1);
+@Recursive(D, 5000);
 @OrderBy(D, "n");
 D(n: 1, d? Min= 0) distinct;
 D(n: 4, d? Min= 0) distinct;

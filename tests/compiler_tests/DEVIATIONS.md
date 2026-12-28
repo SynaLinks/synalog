@@ -394,8 +394,8 @@ computes tables, which a user who may only read cannot create.
 below the depth and numbers its own one more, `UNION` keeps a row once, and `P`
 is the rows without the number, distinct. The rows are those of the steps
 written out, also when they never repeat (hops round a cycle), and the query
-ends when a step finds no new row. `@Recursive(P, -1)` numbers nothing: the
-query runs until nothing changes. The first rows come with the steps applied
+ends when a step finds no new row. Upstream's `@Recursive(P, -1)`, until
+nothing changes, is refused: every recursion has a depth. The first rows come with the steps applied
 to no rows, twice per column (as the semi-naive accumulated table): a step can
 widen a column (an integer, then a decimal), and DuckDB casts the query's rows
 to the types of its first rows (`2.25` became `2.3`). A step reads the query

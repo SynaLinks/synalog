@@ -7,7 +7,7 @@ Link(a: 4, b: 5, c: "red");
 Link(a: 2, b: 5, c: "blue");
 Link(a: 5, b: 6, c: "blue");
 Edge(a: 0, b: 0);
-@Recursive(Reach, -1);
+@Recursive(Reach, 5000);
 Reach(a:, b:) distinct :- Edge(a:, b:);
 Reach(a:, b: c) distinct :- Reach(a:, b:), Edge(a: b, b: c);
 Only(a:, b:) :- Link(a:, b:, c: "red");

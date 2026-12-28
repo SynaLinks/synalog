@@ -39,7 +39,7 @@ impl From<DirectiveError> for VerifyError {
 }
 
 /// The arguments of an annotation rule, in order.
-pub(super) fn arguments(rule: &Json) -> Vec<&Json> {
+fn arguments(rule: &Json) -> Vec<&Json> {
     let head = rule.as_object()["head"].as_object();
     head.get("record")
         .and_then(|r| r.as_object().get("field_value"))
@@ -92,25 +92,17 @@ fn flags_read(node: &Json, out: &mut std::collections::BTreeSet<String>) {
     }
 }
 
-/// True if `depth` is a number of steps (1 or more) or -1 (until nothing
-/// changes), as `@Recursive` takes.
-fn is_recursion_depth(depth: &Json) -> bool {
-    limit_number(depth).is_some_and(|n| n >= 1) || is_unbounded_depth(depth)
-}
-
-/// True if `depth` is -1: until nothing changes.
-pub(super) fn is_unbounded_depth(depth: &Json) -> bool {
-    // -1 parses as the negation of 1.
-    let text = source_text(depth);
-    text.replace(char::is_whitespace, "") == "-1"
-}
-
-/// The source text of an expression, as the parser kept it.
-fn source_text(expr: &Json) -> String {
-    expr.as_object()
-        .get("expression_heritage")
-        .map(|h| h.as_str().to_string())
-        .unwrap_or_default()
+/// Why `depth` is not one `@Recursive` takes, if it is not: a number of
+/// steps, 1 or more. No value asks for a recursion without a depth.
+pub fn recursion_depth_error(target: &str, depth: &Json) -> Option<String> {
+    if limit_number(depth).is_some_and(|n| n >= 1) {
+        return None;
+    }
+    Some(format!(
+        "@Recursive({}): the depth is a whole number of steps, 1 or more: the most the recursion \
+         takes, which stops earlier when a step changes nothing",
+        target
+    ))
 }
 
 /// Every directive of the program that cannot apply.
@@ -243,8 +235,8 @@ pub fn check_directives(rules: &[&Json]) -> Vec<DirectiveError> {
                 }
             }
             "@Recursive" => {
-                // The depth is optional; given, it is a number of steps, or -1:
-                // until nothing changes. Nothing else configures a recursion.
+                // The depth is optional; given, it is a number of steps.
+                // Nothing else configures a recursion.
                 if args.len() > 2 {
                     errors.push(DirectiveError {
                         message: format!(
@@ -252,16 +244,8 @@ pub fn check_directives(rules: &[&Json]) -> Vec<DirectiveError> {
                             target
                         ),
                     });
-                } else if let Some(depth) = args.get(1) {
-                    if !is_recursion_depth(depth) {
-                        errors.push(DirectiveError {
-                            message: format!(
-                                "@Recursive({}): the depth is a whole number of steps, 1 or more, \
-                                 or -1 to recurse until nothing changes",
-                                target
-                            ),
-                        });
-                    }
+                } else if let Some(message) = args.get(1).and_then(|depth| recursion_depth_error(&target, depth)) {
+                    errors.push(DirectiveError { message });
                 }
             }
             _ => {}
@@ -339,17 +323,17 @@ mod tests {
     }
 
     #[test]
-    fn recursion_until_convergence_is_accepted() {
-        let source = "@Recursive(R, -1);\nE(a: 1, b: 2);\nR(x:) distinct :- E(a: x);\nR(x: b) distinct :- R(x: a), E(a:, b:);\n";
-        assert!(directive_errors(source).is_empty(), "{:?}", directive_errors(source));
-    }
-
-    #[test]
-    fn recursion_depth_zero_is_refused() {
-        let source = "@Recursive(R, 0);\nE(a: 1, b: 2);\nR(x:) distinct :- E(a: x);\nR(x: b) distinct :- R(x: a), E(a:, b:);\n";
-        let errors = directive_errors(source);
-        assert_eq!(errors.len(), 1, "{:?}", errors);
-        assert!(errors[0].contains("or -1 to recurse until nothing changes"), "{}", errors[0]);
+    fn recursion_depth_is_one_step_or_more() {
+        for (depth, refused) in [("1", 0), ("5000", 0), ("0", 1), ("-1", 1), ("- 1", 1), ("-5", 1), ("1.5", 1)] {
+            let source = format!("@Recursive(R, {depth});\nE(a: 1, b: 2);\nR(x:) distinct :- E(a: x);\nR(x: b) distinct :- R(x: a), E(a:, b:);\n");
+            let errors = directive_errors(&source);
+            assert_eq!(errors.len(), refused, "{depth}: {errors:?}");
+            assert!(errors.iter().all(|e| e.contains("whole number of steps, 1 or more")), "{errors:?}");
+            // A host may compile without `check`.
+            let parsed = parse_file(&source, None, &[]).unwrap();
+            let program = crate::compiler::universe::SynalogProgram::new(&parsed, Default::default(), Default::default(), "sqlite");
+            assert_eq!(program.is_err(), refused == 1, "{depth}");
+        }
     }
 
     #[test]

@@ -2,7 +2,7 @@
 
 E(a: 1, b: 1);
 E(a: 1, b: 2);
-@Recursive(R, -1);
+@Recursive(R, 5000);
 @OrderBy(R, "x");
 R(x: 1) distinct;
 R(x: b) distinct :- R(x: a), E(a:, b:);

@@ -1,54 +1,69 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing PostgreSQL environment.
 set client_min_messages to warning;
 DO $$ BEGIN if not exists (select 1 from pg_namespace where nspname = 'synalog_home') then create schema synalog_home; end if; END $$;
 -- Empty synalog type: synalogrecord893574736;
-DO $$ BEGIN if not exists (select 'I(am) :- I(think)' from pg_type where typname = 'synalogrecord893574736') then create type synalogrecord893574736 as (nirvana numeric); end if; END $$;
+DO $$ BEGIN if not exists (select 'I(am) :- I(think)' from pg_type where typname = 'synalogrecord893574736' and typnamespace = (select oid from pg_namespace where nspname = 'synalog_home')) then create type synalog_home.synalogrecord893574736 as (nirvana numeric); end if; END $$;
 
 WITH RECURSIVE t_0_Test_RecursiveCte AS (SELECT * FROM (
   SELECT * FROM (
     
       SELECT
-        0 AS y
+        0 AS y,
+        0 AS synalog_step
      UNION ALL
     
       SELECT
-        ((x_13) + (1)) AS y
+        ((x_20) + (1)) AS y,
+        ((0) + (1)) AS synalog_step
       FROM
-        UNNEST(COALESCE((SELECT ARRAY_AGG(x) FROM GENERATE_SERIES(0, 10 - 1) as x), '{}')) as x_13
+        UNNEST(COALESCE((SELECT ARRAY_AGG(x) FROM GENERATE_SERIES(0, 10 - 1) as x), '{}')) as x_20
       WHERE
+        (0 < 5000) AND
         (1 = 0) AND
-        (x_13 = 0)
+        (x_20 = 0)
      UNION ALL
     
       SELECT
-        ((x_25) + (1)) AS y
+        ((x_36) + (1)) AS y,
+        ((((0) + (1))) + (1)) AS synalog_step
       FROM
-        UNNEST(COALESCE((SELECT ARRAY_AGG(x) FROM GENERATE_SERIES(0, 10 - 1) as x), '{}')) as x_25, UNNEST(COALESCE((SELECT ARRAY_AGG(x) FROM GENERATE_SERIES(0, 10 - 1) as x), '{}')) as x_29
+        UNNEST(COALESCE((SELECT ARRAY_AGG(x) FROM GENERATE_SERIES(0, 10 - 1) as x), '{}')) as x_36, UNNEST(COALESCE((SELECT ARRAY_AGG(x) FROM GENERATE_SERIES(0, 10 - 1) as x), '{}')) as x_42
       WHERE
+        (((0) + (1)) < 5000) AND
+        (0 < 5000) AND
         (1 = 0) AND
-        (x_25 = ((x_29) + (1))) AND
-        (x_29 = 0)
+        (x_36 = ((x_42) + (1))) AND
+        (x_42 = 0)
      UNION ALL
     
       SELECT
-        ((x_41) + (1)) AS y
+        ((x_58) + (1)) AS y,
+        ((((((0) + (1))) + (1))) + (1)) AS synalog_step
       FROM
-        UNNEST(COALESCE((SELECT ARRAY_AGG(x) FROM GENERATE_SERIES(0, 10 - 1) as x), '{}')) as x_41, UNNEST(COALESCE((SELECT ARRAY_AGG(x) FROM GENERATE_SERIES(0, 10 - 1) as x), '{}')) as x_47, UNNEST(COALESCE((SELECT ARRAY_AGG(x) FROM GENERATE_SERIES(0, 10 - 1) as x), '{}')) as x_51
+        UNNEST(COALESCE((SELECT ARRAY_AGG(x) FROM GENERATE_SERIES(0, 10 - 1) as x), '{}')) as x_58, UNNEST(COALESCE((SELECT ARRAY_AGG(x) FROM GENERATE_SERIES(0, 10 - 1) as x), '{}')) as x_65, UNNEST(COALESCE((SELECT ARRAY_AGG(x) FROM GENERATE_SERIES(0, 10 - 1) as x), '{}')) as x_71
       WHERE
+        (((((0) + (1))) + (1)) < 5000) AND
+        (((0) + (1)) < 5000) AND
+        (0 < 5000) AND
         (1 = 0) AND
-        (x_41 = ((x_47) + (1))) AND
-        (x_47 = ((x_51) + (1))) AND
-        (x_51 = 0)
+        (x_58 = ((x_65) + (1))) AND
+        (x_65 = ((x_71) + (1))) AND
+        (x_71 = 0)
     
   ) AS UNUSED_TABLE_NAME  
 ) AS UNUSED_TABLE_NAME
 UNION
 SELECT
-  ((x_57) + (1)) AS y
+  ((x_78) + (1)) AS y,
+  ((t_14_Test_RecursiveCte.synalog_step) + (1)) AS synalog_step
 FROM
-  t_0_Test_RecursiveCte AS t_14_Test_RecursiveCte, UNNEST(COALESCE((SELECT ARRAY_AGG(x) FROM GENERATE_SERIES(0, 10 - 1) as x), '{}')) as x_57
+  t_0_Test_RecursiveCte AS t_14_Test_RecursiveCte, UNNEST(COALESCE((SELECT ARRAY_AGG(x) FROM GENERATE_SERIES(0, 10 - 1) as x), '{}')) as x_78
 WHERE
-  (t_14_Test_RecursiveCte.y = x_57))
+  (t_14_Test_RecursiveCte.synalog_step < 5000) AND
+  (t_14_Test_RecursiveCte.y = x_78))
 SELECT
   Test_RecursiveCte.y AS y
 FROM

@@ -1517,7 +1517,7 @@ fn test_compile_writes_the_loop_out_and_refuses_one_too_long() {
     let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), LOOPING).unwrap();
     let sql = program.formatted_predicate_sql("Reach").unwrap();
     assert_eq!(sql.matches("INSERT INTO synalog_home.Reach_sn_full").count(), 30);
-    let deep = source.replace("@Recursive(Reach, 30)", "@Recursive(Reach, -1)");
+    let deep = source.replace("@Recursive(Reach, 30)", "@Recursive(Reach, 5000)");
     let parsed = crate::parser::parse_file(&deep, None, &[]).unwrap();
     let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), LOOPING).unwrap();
     let error = program.formatted_predicate_sql("Reach").unwrap_err();
@@ -1543,9 +1543,6 @@ fn test_a_linear_distinct_recursion_is_one_recursive_query() {
         assert!(sql.contains("WITH RECURSIVE"), "{engine}: {sql}");
         assert!(sql.contains(".synalog_step < 40)"), "{engine}: {sql}");
         assert!(!sql.contains("CREATE TABLE"), "{engine}: {sql}");
-        // Until it converges: no number, `UNION` ends it.
-        let sql = compiled(engine, &reach.replace("@Recursive(Reach, 40)", "@Recursive(Reach, -1)"), "Reach");
-        assert!(sql.contains("WITH RECURSIVE") && !sql.contains("synalog_step"), "{engine}: {sql}");
     }
     for engine in ["trino", "presto", "bigquery", "databricks"] {
         let sql = compiled(engine, &reach, "Reach");

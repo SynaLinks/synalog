@@ -28,12 +28,6 @@ pub enum RecursionError {
         predicate: String,
         rule: String,
     },
-    /// `@Recursive(P, -1)` on a recursion that may never end.
-    Endless {
-        predicate: String,
-        reason: String,
-        rule: String,
-    },
 }
 
 impl std::fmt::Display for RecursionError {
@@ -56,9 +50,6 @@ impl From<RecursionError> for VerifyError {
             RecursionError::UnboundedRecursion { predicate, rule } => {
                 VerifyError::UnboundedRecursion { predicate, rule }
             }
-            RecursionError::Endless { predicate, reason, rule } => {
-                VerifyError::EndlessRecursion { predicate, reason, rule }
-            }
         }
     }
 }
@@ -70,12 +61,12 @@ impl From<RecursionError> for crate::errors::SynalogError {
 }
 
 /// Get the predicate name from a rule's head.
-pub(super) fn head_predicate(rule: &Json) -> &str {
+fn head_predicate(rule: &Json) -> &str {
     rule.as_object()["head"].as_object()["predicate_name"].as_str()
 }
 
 /// Get rule text for error messages.
-pub(super) fn rule_text(rule: &Json) -> String {
+fn rule_text(rule: &Json) -> String {
     rule.as_object()
         .get("full_text")
         .map(|j| j.as_str().to_string())

@@ -12,7 +12,7 @@ E(a: 4, b: 1, w: 2);
 E(a: 4, b: 3, w: 3);
 E(a: 5, b: 2, w: 2);
 E(a: 5, b: 3, w: 5);
-@Recursive(T, -1);
+@Recursive(T, 5000);
 T(a:, b:) distinct :- E(a:, b:);
 T(a:, b: c) distinct :- T(a:, b:), E(a: b, b: c);
 @OrderBy(Q, "a");

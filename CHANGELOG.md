@@ -11,9 +11,9 @@ carries it.
 
 ## Unreleased
 
-### Changed
+### Removed
 
-- `@Recursive(P, -1)`, until nothing changes, is refused for a recursion that may never end, by `check` and when a program is compiled or run: `N(x: y + 1) distinct :- N(x: y);` ran forever. Transitive closures, counters with a bound (`y < 9`) and the fewest steps (`Min= d + 1`) are accepted; others, a shortest path over weights included, need a depth (docs/language/recursion.md#safety). `check` also reports a recursion that is not `distinct`, which only the compiler refused.
+- `@Recursive(P, -1)`, until nothing changes: a recursion without a depth may never end (`N(x: y + 1) distinct :- N(x: y);` ran forever), so `check` refuses it, and so does compiling or running the program. Give a depth above any the data needs, `@Recursive(P, 1000)`: a run still stops as soon as a step changes nothing, except a recursive query (`WITH RECURSIVE`) over a cycle in the data, which goes on to its depth (docs/language/recursion.md#safety). Any other depth that is not a whole number of steps, 1 or more, is now refused when compiling too, not by `check` only.
 
 ## 3.1.0 - 2026-12-23
 

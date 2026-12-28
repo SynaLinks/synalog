@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH RECURSIVE t_1_Child AS (SELECT * FROM (
   
     SELECT
@@ -22,7 +25,8 @@ WITH RECURSIVE t_1_Child AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_Below_RecursiveCte AS (SELECT * FROM (
   SELECT
-    Child.c AS n
+    Child.c AS n,
+    0 AS synalog_step
   FROM
     t_1_Child AS Child
   WHERE
@@ -30,10 +34,12 @@ t_0_Below_RecursiveCte AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME
 UNION
 SELECT
-  t_3_Child.c AS n
+  t_3_Child.c AS n,
+  ((t_2_Below_RecursiveCte.synalog_step) + (1)) AS synalog_step
 FROM
   t_0_Below_RecursiveCte AS t_2_Below_RecursiveCte, t_1_Child AS t_3_Child
 WHERE
+  (t_2_Below_RecursiveCte.synalog_step < 5000) AND
   (t_3_Child.p = t_2_Below_RecursiveCte.n))
 SELECT
   Below_RecursiveCte.n AS n

@@ -55,8 +55,8 @@ def test_a_recursion_stops_when_it_converges(counted):
     assert session.scripts == 2
 
 
-def test_until_convergence_runs_where_compile_cannot():
-    source = CHAIN.replace("DEPTH", "-1")
+def test_a_deep_recursion_runs_where_compile_cannot():
+    source = CHAIN.replace("DEPTH", "5000")
     assert synalog.execute(source, "Reach", engine="sqlite")[1] == [(y,) for y in range(11)]
     # One recursive query holds it on DuckDB, SQLite and PostgreSQL; a script
     # of tables cannot stop by itself.

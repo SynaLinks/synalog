@@ -13,7 +13,7 @@ This matters most for AI agents: it prevents producing programs that parse corre
 | **Safe aggregation** | Aggregated variables not bound outside the aggregate |
 | **Stratification** | Negative recursion cycles |
 | **Arity** | Predicates used with inconsistent argument counts, columns a predicate does not have (also inside a negation), a column named twice in a head |
-| **Recursion** | Missing base cases, trivial loops, unbounded recursion without `@Recursive`, `@Recursive(P, -1)` on a recursion that [may never end](language/recursion.md#safety) |
+| **Recursion** | Missing base cases, trivial loops, unbounded recursion without `@Recursive` |
 | **Reserved names** | Rules that redefine a built-in library predicate (`Num`, `Str`, `ArgMin`, `Today`, `Now`, ...), or a function named like a built-in one (`Upper(s) = ...`) |
 | **Unsafe `SqlExpr`** | User rules that reach for the raw-SQL escape hatch, or read a table whose name is not one (`` `(SELECT 1)` ``) |
 | **Unsafe `Cast` type** | A `Cast`/`TryCast` whose type name is not a plain type name (`TEXT`, `DECIMAL(38, 2)`, `ARRAY<INT64>`): the type is pasted into `CAST(… AS …)` unquoted, so anything else could inject SQL |

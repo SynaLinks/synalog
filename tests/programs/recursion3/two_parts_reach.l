@@ -6,6 +6,6 @@ E(a: 4, b: 5, w: 1);
 E(a: 5, b: 6, w: 1);
 E(a: 6, b: 4, w: 1);
 @OrderBy(R, "x");
-@Recursive(R, -1);
+@Recursive(R, 5000);
 R(x: 1) distinct;
 R(x: b) distinct :- R(x: a), E(a:, b:);
