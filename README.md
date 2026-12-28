@@ -1,4 +1,11 @@
 <div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/SynaLinks/synalinks/main/img/synalinks-dark.svg">
+  <img height="200" alt="Synalinks" src="https://raw.githubusercontent.com/SynaLinks/synalinks/main/img/synalinks-light.svg">
+</picture>
+</div>
+
+<div align="center">
 
 ![Beta](https://img.shields.io/badge/Release-Beta-blue.svg)
 [![PyPI](https://img.shields.io/pypi/v/synalog?logo=pypi&logoColor=white&cacheSeconds=86400)](https://pypi.org/project/synalog/)
@@ -13,9 +20,7 @@
 # Synalog
 ## Logic programming for AI agents: Datalog-family language compiling to optimized SQL
 
-Synalog is a logic programming language from the [Datalog](https://en.wikipedia.org/wiki/Datalog) family, a fork of [Logica](https://logica.dev/) with the entire engine (parser, compiler and verifier) **rewritten in Rust**. It compiles to optimized **SQL** and ships as a Python package built on [PyO3](https://pyo3.rs/): parsing is **~52x faster** and compilation **~51x faster** than the original Python implementation, so validating and compiling a program is effectively instant.
-
-Synalog was built for the AI agents era. The main idea is to give an agent a **dynamic semantic layer** over its data: a layer of named concepts and rules that the agent both reads from *and writes to* at inference time. Unlike a traditional BI semantic layer, which is modeled once by humans and frozen, Synalog's layer is authored on the fly: the agent extracts entities and relationships into **knowledge graphs**, derives meaning with composable **logical rules**, and reasons over time with **temporal reasoning**: accumulating all of it as structured, reusable memory.
+Synalog is a logic programming language from the [Datalog](https://en.wikipedia.org/wiki/Datalog) family, a fork of [Logica](https://logica.dev/) with the entire engine (parser, compiler and verifier) **rewritten in Rust** and hardened for AI agents. It compiles to optimized **SQL** and ships as a Python package built on [PyO3](https://pyo3.rs/): parsing is **~52x faster** and compilation **~51x faster** than the original Python implementation, so validating and compiling a program is effectively instant.
 
 New here, or deciding whether this belongs in your stack? [Why Synalog](https://synalinks.github.io/synalog/why/) makes the case in business terms, including the trade-offs and the cases where another tool wins.
 
@@ -23,10 +28,10 @@ New here, or deciding whether this belongs in your stack? [Why Synalog](https://
 
 A raw table is just rows; an agent has to re-interpret what they *mean* on every query. Synalog turns that meaning into a layer the agent owns:
 
-- **A shared vocabulary over raw tables**: instead of re-deriving "who is an active customer" or "what counts as revenue" in every query, the agent defines it once as a named concept and reuses it everywhere. The semantic layer is the agent's interface to the data.
+- **A shared vocabulary over raw tables**: instead of re-deriving "who is an active customer" or "what counts as revenue" in every query, the agent defines it once as a named concept and reuses it everywhere.
 - **Instant knowledge-graph construction from raw tables**: a handful of entity and relationship concepts turn existing relational tables into a traversable knowledge graph, with no ETL pipeline, no separate graph database, and no data movement. The graph is *virtual*: it compiles to SQL that runs directly on the source tables.
 - **Knowledge graphs the agent can traverse**: model entities and relationships as concepts, then follow connections (composition, inverse, symmetric, recursive chains) without writing fragile join logic. See [Knowledge graphs](https://synalinks.github.io/synalog/knowledge-graphs/).
-- **Recursion and transitive reasoning**: transitive closures and graph traversals (org charts, taxonomies, bills of materials, referral chains, shortest paths) that are impossible to write correctly in raw SQL come out as a base case plus a recursive case, with the verifier guaranteeing termination.
+- **Recursion and transitive reasoning**: transitive closures and graph traversals (org charts, taxonomies, bills of materials, referral chains, shortest paths) that are error-prone in raw SQL come out as a base case plus a recursive case, and the verifier rejects a recursion with no base case or no declared depth.
 - **Logical rules that compose**: rules build on other rules, so knowledge accumulates instead of being re-derived. Complex questions decompose into small named predicates the agent can inspect, reuse, and combine.
 - **Temporal reasoning**: time-aware rules and edges (validity windows, "active today", overlap, point-in-time joins) let the agent answer *when*, not just *what*. That kind of reasoning is notoriously error-prone to express directly in SQL.
 - **Dynamic, not static**: the layer evolves as the agent learns. New rules extend the vocabulary at runtime; the rule base itself becomes the agent's long-term memory over structured data.
@@ -62,6 +67,8 @@ rows = duckdb.sql(sql).fetchall()
 # [('Alice', 75000), ('Charlie', 80000)]
 ```
 
+`compile` returns plain SQL: run it with any database driver (`sqlite3`, `duckdb`, `psycopg`, `google-cloud-bigquery`, etc.).
+
 ## Installation
 
 ```bash
@@ -70,7 +77,7 @@ pip install synalog
 
 Or with [uv](https://docs.astral.sh/uv/): `uv add synalog` (or `uv pip install synalog`). The CLI also runs without installing via `uvx synalog`.
 
-Requires Python 3.10+. Wheels are published for Linux (x86_64, aarch64, armv7, s390x, ppc64le; glibc and musl), Windows (x64, x86, aarch64) and macOS (x86_64, aarch64).
+Requires Python 3.10+. Wheels are published for Linux (glibc: x86_64, x86, aarch64, armv7, s390x, ppc64le; musl: x86_64, x86, aarch64, armv7), Windows (x64, x86, aarch64) and macOS (x86_64, aarch64).
 
 ## Command-line interface
 
@@ -107,7 +114,7 @@ $ synalog program.l run EngineeringTeam
 
 ### Projects: `layer.toml`
 
-A folder with a `layer.toml` is a project. Its `[connection]` says which database its programs run on, as plain fields — commit it:
+A folder with a `layer.toml` is a project. Its `[connection]` says which database its programs run on, as plain fields. Commit it:
 
 ```toml
 [connection]
@@ -119,13 +126,23 @@ user = "analyst"
 schema = "public"
 ```
 
-Secrets never go in the file (synalog refuses it): each comes from the environment as `SYNALOG_<ENGINE>_<FIELD>` — `SYNALOG_PSQL_PASSWORD`, `SYNALOG_DATABRICKS_ACCESS_TOKEN`, or `GOOGLE_APPLICATION_CREDENTIALS` for BigQuery — usually from the project's `.env`, kept out of git. Inside the project (from the program's folder or the current directory, and their parents), `run`, `print` and `verify` use that engine and connection, imports resolve from the project's folder, and `synalog introspect` writes the project's `tables/`, one file per table of the database. The project's file is the only place a connection comes from; `--engine` chooses the dialect, and a remote engine runs only through the project's connection to it. `synalog connect <engine> key=value ...` writes it — the non-secret fields to `layer.toml`, the secret ones to `.env` — `synalog connect` shows it (secrets hidden), `synalog connect clear` removes it. The fields of every engine are in `synalog.project.ENGINES`.
+Secrets never go in the file (synalog refuses it). Each comes from the environment as `SYNALOG_<ENGINE>_<FIELD>` (`SYNALOG_PSQL_PASSWORD`, `SYNALOG_DATABRICKS_ACCESS_TOKEN`), or `GOOGLE_APPLICATION_CREDENTIALS` for BigQuery, usually from the project's `.env`, kept out of git.
+
+Inside the project (from the program's folder or the current directory, and their parents):
+
+- `run`, `print` and `verify` use its engine and connection, and imports resolve from its folder.
+- `synalog introspect` writes its `tables/`, one file per table of the database.
+- `synalog connect <engine> key=value ...` writes the connection: the non-secret fields to `layer.toml`, the secret ones to `.env`. `synalog connect` shows it (secrets hidden) and `synalog connect clear` removes it.
+
+The project's file is the only place a connection comes from: `--engine` chooses the dialect, and a remote engine runs only through the project's connection to it. The fields of every engine are in `synalog.project.ENGINES`.
+
+### Interactive session
 
 Running `synalog` with no arguments starts an interactive session, in the spirit of `python` (the options above, e.g. `--engine` or `--load`, apply to it too):
 
 ```
 $ synalog
-Synalog 0.1.0 on duckdb, type .help for help
+Synalog 3.1.0 on duckdb. Type .help for help.
 >>> Employee(name: "Alice", salary: 75000);
 >>> Employee(name: "Bob", salary: 65000);
 >>> Total(t? += salary) distinct :- Employee(salary:);
@@ -139,29 +156,6 @@ Synalog 0.1.0 on duckdb, type .help for help
 ```
 
 Type a rule ending in `;` to add it to the session program (it is validated first, and rejected with an error if invalid), or a predicate name to compile and run it. `.help` lists the session commands (`.show`, `.sql <Pred>`, `.engine <name>`, `.load <table> <path>`, `.clear`, `.exit`).
-
-## Quick start
-
-```python
-import synalog
-
-source = """
-Employee(name: "Alice", department: "Engineering", salary: 75000);
-Employee(name: "Bob", department: "Marketing", salary: 65000);
-Employee(name: "Charlie", department: "Engineering", salary: 80000);
-
-@OrderBy(EngineeringTeam, "name");
-EngineeringTeam(name:, salary:) :- Employee(name:, department: "Engineering", salary:);
-"""
-
-errors, warnings = synalog.check(source)
-assert errors == []
-
-sql = synalog.compile(source, "EngineeringTeam")
-print(sql)
-```
-
-You can then execute the SQL with any database driver (`sqlite3`, `duckdb`, `psycopg`, `google-cloud-bigquery`, etc.).
 
 ## Python API
 
@@ -183,7 +177,7 @@ sql = synalog.compile(source, "TopCustomers", limit=20, offset=40)
 
 ### `search(source, predicate, pattern, limit=None, offset=None, engine=None, import_root=None) -> str`
 
-Compile a predicate to SQL that keeps only rows where **some column matches the regular expression `pattern`** (the per-column conditions are OR-ed, each column cast to text). The regex is evaluated by the target engine's native operator (`~` on PostgreSQL, `REGEXP` on SQLite, `regexp_matches` on DuckDB, `REGEXP_LIKE` elsewhere). It is *not* a SQL `LIKE` pattern. `limit`/`offset` apply to the filtered rows.
+Compile a predicate to SQL that keeps only rows where **some column matches the regular expression `pattern`** (the per-column conditions are OR-ed, each column cast to text). The regex is evaluated by the target engine's native operator (`~` on PostgreSQL, `REGEXP` on SQLite, `regexp_matches` on DuckDB, `match` on ClickHouse, `REGEXP_LIKE` elsewhere). It is *not* a SQL `LIKE` pattern. `limit`/`offset` apply to the filtered rows.
 
 ```python
 sql = synalog.search(source, "Customers", "(?i)acme", limit=20)
@@ -209,7 +203,7 @@ columns, rows = synalog.execute(source, "TopCustomers", limit=20)
 
 ### `check(source, engine=None, import_root=None, assertions=True, project=None) -> tuple[list[str], list[str]]`
 
-Run structural validation. Returns the error messages and the warning messages, as two lists. The program is valid when there is no error; warnings do not make it invalid. Inside a project whose `layer.toml` has a `[connection]` — the current directory's, or the folder `project` names — it also runs the program's `@Assert` statements against the database and reports each violated one as an error; `assertions=False` keeps it offline.
+Run structural validation. Returns the error messages and the warning messages, as two lists. The program is valid when there is no error; warnings do not make it invalid. Inside a project whose `layer.toml` has a `[connection]` (the current directory's, or the folder `project` names), it also runs the program's `@Assert` statements against the database and reports each violated one as an error; `assertions=False` keeps it offline.
 
 ```python
 errors, warnings = synalog.check(source)
@@ -240,7 +234,7 @@ All of these functions accept an optional `engine` keyword, the SQL dialect to c
 
 ## Language overview
 
-A Synalog program is a **project**: a folder with a `layer.toml`, holding one predicate per file in `tables/`, `entities/`, `relationships/` and `rules/`, the layout of [semantic layers](https://github.com/SynaLinks/semantic-layers):
+A Synalog program is a single `.l` file or a **project**: a folder with a `layer.toml`, holding one predicate per file in `tables/`, `entities/`, `relationships/` and `rules/`:
 
 ```
 shop/
@@ -392,8 +386,10 @@ TopCustomers(customer_id:, total? += amount) distinct :- Orders(customer_id:, am
 |-----------|---------|
 | `@OrderBy(Pred, col1, ...)` | Sort order. Append `"DESC"` for descending |
 | `@Limit(Pred, n)` | Maximum number of rows |
-| `@Recursive(Pred, n)` | Allow recursion with iteration limit |
+| `@Key(Pred, col1, ...)` | Columns no two rows share the values of |
+| `@Recursive(Pred, n)` | Allow recursion, up to `n` steps |
 | `@Ground(Pred)` | Force materialization before dependents |
+| `@Assert(Pred, name: "statement")` | Property the predicate must satisfy, see [Assertions](#assertions) |
 
 ### Functors
 
@@ -581,7 +577,7 @@ Each engine has its own SQL dialect for string literals, array syntax, GROUP BY 
 
 ## Benchmark
 
-The Rust core is benchmarked against the original Python Logica implementation on every program of the compiler test suite (28,614 programs across 6 engines). Both run **in-process**: Synalog through the same PyO3 extension that `pip install synalog` ships, so the numbers measure exactly what a Python caller gets:
+The Rust core is benchmarked against the original Python Logica implementation on 28,614 programs from the compiler test suite, across 6 engines. Both run **in-process**: Synalog through the same PyO3 extension that `pip install synalog` ships, so the numbers measure exactly what a Python caller gets:
 
 | | Python Logica | Synalog (Rust) | Speedup |
 |---|---|---|---|
@@ -616,7 +612,7 @@ The algorithms behind the stratification and recursion checks, the compiler's un
 errors, warnings = synalog.check(bad_source)
 for e in errors:
     print(e)
-# Unbound variable 'y' in head of rule: Test(x:, y:) :- Numbers(x:)
+# [ Error ] Verification: Unbound variable 'y' in head of rule: Test(x:, y:) :- Numbers(x:); give it a value in the body: ...
 ```
 
 ## Differences with Datalog and Logica
@@ -651,43 +647,30 @@ maturin develop --release    # install into the active venv
 maturin build --release      # produce a wheel in target/wheels/
 ```
 
-Run the Rust test suite:
+Run the whole test suite, or one group of it (the end-to-end tests need Docker, the proofs need Verus, installed by `shell/install-verus.sh`):
 
 ```bash
-cargo test
+shell/test.sh           # everything
+shell/test.sh unit      # unit tests only
+shell/test.sh golden    # parser, compiler, search and verifier tests, and the Verus proofs
+shell/test.sh cli       # CLI tests
+shell/test.sh e2e       # end-to-end tests against live SQL engines
 ```
 
-Run specific test groups:
+See [Development](https://synalinks.github.io/synalog/development/) for the individual `cargo test` targets.
 
-```bash
-cargo test --lib                        # unit tests
-cargo test --test compiler_tests        # compiler golden tests (all engines)
-cargo test --test parser_tests          # parser golden tests (all engines)
-cargo test --test verifier_tests        # verifier tests (all engines)
-cargo test --test search_tests          # search feature tests (all engines)
-cargo test --test verus_proofs          # the Verus proofs of verified/ (shell/install-verus.sh installs Verus)
-```
+## Credits
 
-### Tests
-
-```shell
-cd synalog
-./shell/test.sh
-```
-
-# Credits
-
-Synalog is a fork of [**Logica**](https://logica.dev/), the logic programming language created by **Evgeny Skvortsov** and the Logica team at **Google LLC**. The parser, compiler, and type-inference engine were rewritten in Rust, but the language design, semantics, and a large part of the algorithms originate from their work. Synalog would not exist without it, heartfelt thanks to the Logica authors for their amazing work.
+Synalog is a fork of [**Logica**](https://logica.dev/), the logic programming language created by **Evgeny Skvortsov** and the Logica team at **Google LLC**. The parser, compiler, and type-inference engine were rewritten in Rust, but the language design, semantics, and a large part of the algorithms originate from their work. Synalog would not exist without it: heartfelt thanks to the Logica authors.
 
 - Logica: https://github.com/EvgSkv/logica
 - Logica documentation: https://logica.dev/
 
 Files derived from Logica carry an `// Original work: Copyright 2020 Google LLC` header and a note describing the modifications, as required by the Apache License 2.0.
 
-# License
+## License
 
-Synalog is licensed under the **Apache License, Version 2.0** see [`LICENSE`](https://github.com/synalinks/synalog/blob/main/LICENSE) and [`NOTICE`](https://github.com/synalinks/synalog/blob/main/NOTICE).
+Synalog is licensed under the **Apache License, Version 2.0**: see [`LICENSE`](https://github.com/synalinks/synalog/blob/main/LICENSE) and [`NOTICE`](https://github.com/synalinks/synalog/blob/main/NOTICE).
 
 - Original Logica work: Copyright 2020 Google LLC, licensed under Apache 2.0.
 - Modifications and new code: Copyright 2025-2026 Yoan Sallami (Synalinks Team), licensed under Apache 2.0.
-
