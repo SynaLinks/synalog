@@ -95,6 +95,9 @@ IN_A_RECORD = {
     "picked": BIG + "L(r? ArgMin= {id:} -> i) distinct :- B(i:, id:);\nQ(v: ToString(r.id)) :- L(r:);",
     "in an ordered list": BIG + "L(l? Array= i -> {id:}) distinct :- B(i:, id:);\nQ(v: ToString(Element(l, 0).id)) :- L(l:);",
     "in an ordered list, alone": BIG + "L(l? Array= i -> id) distinct :- B(i:, id:);\nQ(v: ToString(Element(l, 0))) :- L(l:);",
+    "in lists put together": BIG + "L(l? List= {id:}) distinct :- B(i:, id:), i == 1;\nM(l: ArrayConcat(l, l)) :- L(l:);\nQ(v: ToString(Element(l, 0).id)) :- M(l:);",
+    "any of them": BIG + "L(r? AnyValue= {id:}) distinct :- B(i:, id:), i == 1;\nQ(v: ToString(r.id)) :- L(r:);",
+    "unless null": BIG + "L(r: {id: Nullif(id, 5)}) :- B(i:, id:), i == 1;\nQ(v: ToString(r.id)) :- L(r:);",
     "in a record": "R(r: {a: {id: 9007199254740993}});\nQ(v: ToString(r.a.id)) :- R(r:);",
     "of two rules": "R(r: {id: 9007199254740993});\nR(r: {id: 5});\nQ(v: ToString(Max{r.id :- R(r:)}));",
     "of a recursion": "R(n: 0, r: {id: 9007199254740990}) distinct;\nR(n: n + 1, r: {id: r.id + 1}) distinct :- R(n:, r:), n < 3;\n"

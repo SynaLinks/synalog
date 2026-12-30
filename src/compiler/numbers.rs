@@ -212,11 +212,12 @@ pub fn numbers_of(expr: &Json, variables: &HashMap<String, Numbers>, columns: Co
             Some(Numbers::Of(Number::Float))
         }
         "Abs" | "Sign" | "Floor" | "Ceil" | "Ceiling" | "Trunc" | "Round" | "CumulativeMax" | "CumulativeMin" | "WindowMax" | "WindowMin" | "Min" | "Max" | "List" | "Set" | "Coalesce" | "Ifnull" | "Least"
-        | "Greatest" => of_arguments(),
+        | "Greatest" | "ArrayConcat" | "AnyValue" | "SomeValue" => of_arguments(),
         "ArgMax" | "ArgMin" | "ArgMaxK" | "ArgMinK" => part(0),
         "Array" => part(1),
-        // Of a list, a value tied to a combine's rows, or what an aggregate picks from.
-        "Element" | "ValueOfUnnested" | "MagicalEntangle" | "Sort" | "Unique" | "Mode" | "SynalogPicked" | "SynalogHeld" => numbers_of(arguments.first()?, variables, columns),
+        // Of its first argument: a list, a value tied to a combine's rows, or what
+        // an aggregate picks from.
+        "Element" | "ValueOfUnnested" | "MagicalEntangle" | "Sort" | "Unique" | "Mode" | "Nullif" | "SynalogPicked" | "SynalogHeld" => numbers_of(arguments.first()?, variables, columns),
         _ => None,
     }
 }
