@@ -99,7 +99,7 @@ WHERE
   (S.shop = 'lima'))
 SELECT * FROM (
 SELECT
-  JSON_VALUE(x_2.value, '$' RETURNING DOUBLE) AS id
+  JSON_VALUE(x_2.value, '$' RETURNING SIGNED ERROR ON ERROR) AS id
 FROM
   t_0_T AS T, LATERAL (SELECT synalog_u.value FROM (SELECT T.l AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_2
 ) AS UNUSED_TABLE_NAME ORDER BY id IS NULL, id;

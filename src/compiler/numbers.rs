@@ -176,7 +176,16 @@ pub fn numbers_of(expr: &Json, variables: &HashMap<String, Numbers>, columns: Co
     if let Some(subscript) = object.get("subscript").map(|s| s.as_object()) {
         let get = |e: &Json, key: &str| e.is_object().then(|| e.as_object().get(key).cloned()).flatten();
         let field = get(&get(&get(subscript.get("subscript")?, "literal")?, "the_symbol")?, "symbol")?;
-        return numbers_of(subscript.get("record")?, variables, columns)?.field(field.as_str()).cloned();
+        let record = subscript.get("record")?;
+        // Of a record written out, as a library's `a.arg` is, that field alone:
+        // with the others, records in records would be read over and over.
+        if let Some(written) = get(record, "record").or_else(|| get(&get(record, "literal")?, "the_record")) {
+            let fields = written.as_object()["field_value"].as_array();
+            let value = fields.iter().map(|f| f.as_object())
+                .find(|f| f["field"].is_string() && f["field"].as_str() == field.as_str())?;
+            return numbers_of(value["value"].as_object().get("expression")?, variables, columns);
+        }
+        return numbers_of(record, variables, columns)?.field(field.as_str()).cloned();
     }
     let (name, arguments) = call_of(expr)?;
     // Of `key -> value`.
@@ -206,8 +215,8 @@ pub fn numbers_of(expr: &Json, variables: &HashMap<String, Numbers>, columns: Co
         | "Greatest" => of_arguments(),
         "ArgMax" | "ArgMin" | "ArgMaxK" | "ArgMinK" => part(0),
         "Array" => part(1),
-        // Of a list, or of a value tied to a combine's rows.
-        "Element" | "ValueOfUnnested" | "MagicalEntangle" | "Sort" | "Unique" | "Mode" => numbers_of(arguments.first()?, variables, columns),
+        // Of a list, a value tied to a combine's rows, or what an aggregate picks from.
+        "Element" | "ValueOfUnnested" | "MagicalEntangle" | "Sort" | "Unique" | "Mode" | "SynalogPicked" | "SynalogHeld" => numbers_of(arguments.first()?, variables, columns),
         _ => None,
     }
 }

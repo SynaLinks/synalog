@@ -100,7 +100,7 @@ GROUP BY 1)
 SELECT * FROM (
 SELECT
   T.shop AS shop,
-  JSON_VALUE(x_4.value, '$' RETURNING DOUBLE) AS id
+  JSON_VALUE(x_4.value, '$' RETURNING SIGNED ERROR ON ERROR) AS id
 FROM
   t_0_T AS T, LATERAL (SELECT synalog_u.value FROM (SELECT T.l AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_4
 ) AS UNUSED_TABLE_NAME ORDER BY shop IS NULL, shop, id IS NULL, id;

@@ -2932,6 +2932,8 @@ impl Dialect for ClickHouseDialect {
         let mut m = HashMap::new();
         // A value as ArgMin and ArgMax order it (`comparable`).
         m.insert("SynalogOrderKey", "{0}");
+        // What an aggregate gives, which holds the values of `{0}` (`numbers_of`).
+        m.insert("SynalogHeld", "{1}");
         static SUM: std::sync::OnceLock<String> = std::sync::OnceLock::new();
         let sum: &'static str = SUM.get_or_init(|| clickhouse_checked("SUM({0})", "SUM(toFloat64({0}))"));
         m.insert("Agg+", sum);
@@ -3093,21 +3095,21 @@ impl Dialect for ClickHouseDialect {
 `=`(left:, right:) = right :- left == right;
 
 # A NaN is not ordered here: whether the value is one comes first.
-ArgMin(a) = SqlExpr("tupleElement(argMin(tuple({arg}), (isNull({value}), ifNull({score} <> {score}, 0), if(ifNull({score} <> {score}, 0), NULL, {score}), isNull({arg}), {key})), 1)", {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value)});
+ArgMin(a) = SynalogHeld(a.arg, SqlExpr("tupleElement(argMin(tuple({arg}), (isNull({value}), ifNull({score} <> {score}, 0), if(ifNull({score} <> {score}, 0), NULL, {score}), isNull({arg}), {key})), 1)", {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value)}));
 
-ArgMax(a) = SqlExpr("tupleElement(argMax(tuple({arg}), (isNotNull({value}), ifNull({score} <> {score}, 0), if(ifNull({score} <> {score}, 0), NULL, {score}), isNotNull({arg}), {key})), 1)", {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value)});
+ArgMax(a) = SynalogHeld(a.arg, SqlExpr("tupleElement(argMax(tuple({arg}), (isNotNull({value}), ifNull({score} <> {score}, 0), if(ifNull({score} <> {score}, 0), NULL, {score}), isNotNull({arg}), {key})), 1)", {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value)}));
 
-ArgMaxK(a, l) = SqlExpr(
+ArgMaxK(a, l) = SynalogHeld(a.arg, SqlExpr(
   "arraySlice(arrayMap(t -> t.4, arrayReverseSort(groupArray(tuple({score} <> {score}, if({score} <> {score}, defaultValueOfArgumentType({score}), {score}), {key}, {arg})))), 1, {lim})",
-  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value), lim: l});
+  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value), lim: l}));
 
-ArgMinK(a, l) = SqlExpr(
+ArgMinK(a, l) = SynalogHeld(a.arg, SqlExpr(
   "arraySlice(arrayMap(t -> t.4, arraySort(groupArray(tuple({score} <> {score}, if({score} <> {score}, defaultValueOfArgumentType({score}), {score}), {key}, {arg})))), 1, {lim})",
-  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value), lim: l});
+  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value), lim: l}));
 
-Array(a) = SqlExpr(
+Array(a) = SynalogHeld(a.value, SqlExpr(
   "arrayMap(t -> t.2, arraySort(t -> t.1, groupArray(tuple({key}, {value}))))",
-  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value)});
+  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value)}));
 "#
     }
 
@@ -3486,6 +3488,8 @@ impl Dialect for MySqlDialect {
         // Distinct, in order: the values' JSON texts joined.
         // What ArgMin and ArgMax pick, as a value of its type.
         m.insert("SynalogPicked", "{1}");
+        // What an aggregate gives, which holds the values of `{0}` (`numbers_of`).
+        m.insert("SynalogHeld", "{1}");
         m.insert("Set", "(CASE WHEN COUNT(*) = 0 THEN NULL ELSE (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(COALESCE(CAST(synalog_o.v AS CHAR), 'null') ORDER BY synalog_o.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM (SELECT synalog_e.v, ROW_NUMBER() OVER (ORDER BY synalog_e.v IS NULL, synalog_e.v) AS n FROM (SELECT JSON_ARRAYAGG({0}) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (v JSON PATH '$')) AS synalog_e GROUP BY synalog_e.v) AS synalog_o) END)");
         // Lists of no element concatenated are an empty one; no list, null.
         m.insert("Agg++", "(CASE WHEN COUNT({0}) > 0 THEN CAST(CONCAT('[', COALESCE(GROUP_CONCAT(NULLIF(SUBSTR(CAST({0} AS CHAR), 2, CHAR_LENGTH(CAST({0} AS CHAR)) - 2), '') SEPARATOR ','), ''), ']') AS JSON) END)");
@@ -3539,17 +3543,17 @@ ArgMax(a) = SynalogPicked(a.arg, SqlExpr(
   "JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY({arg}), '$[0]') ORDER BY {value_order}, {arg_order} SEPARATOR ','), ']') AS JSON), '$[0]')",
   {arg: a.arg, value: a.value, value_order: SynalogDescending(a.value), arg_order: SynalogDescending(a.arg)}));
 
-ArgMaxK(a, l) = SqlExpr(
+ArgMaxK(a, l) = SynalogHeld(a.arg, SqlExpr(
   "JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY({arg}), '$[0]') ORDER BY {value_order}, {arg_order} SEPARATOR ','), ']') AS JSON), CONCAT('$[0 to ', {lim} - 1, ']'))",
-  {arg: a.arg, value: a.value, value_order: SynalogDescending(a.value), arg_order: SynalogDescending(a.arg), lim: l});
+  {arg: a.arg, value: a.value, value_order: SynalogDescending(a.value), arg_order: SynalogDescending(a.arg), lim: l}));
 
-ArgMinK(a, l) = SqlExpr(
+ArgMinK(a, l) = SynalogHeld(a.arg, SqlExpr(
   "JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY({arg}), '$[0]') ORDER BY {value_order}, {arg_order} SEPARATOR ','), ']') AS JSON), CONCAT('$[0 to ', {lim} - 1, ']'))",
-  {arg: a.arg, value: a.value, value_order: SynalogAscending(a.value), arg_order: SynalogAscending(a.arg), lim: l});
+  {arg: a.arg, value: a.value, value_order: SynalogAscending(a.value), arg_order: SynalogAscending(a.arg), lim: l}));
 
-Array(a) = SqlExpr(
+Array(a) = SynalogHeld(a.value, SqlExpr(
   "CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY({value}), '$[0]') ORDER BY {arg_order} SEPARATOR ','), ']') AS JSON)",
-  {arg: a.arg, value: a.value, arg_order: SynalogAscending(a.arg)});
+  {arg: a.arg, value: a.value, arg_order: SynalogAscending(a.arg)}));
 "#
     }
 
