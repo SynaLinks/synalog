@@ -32,7 +32,7 @@ It belongs to the [Datalog](https://en.wikipedia.org/wiki/Datalog) family. It st
 
 `revenue.l` computes what each customer brought in, leaving out refunded orders. The tables come first, with their types, generated from the database. Each rule after them has `@Assert` lines saying what must be true of its result:
 
-```synalog
+```python synalog
 # The tables: `synalog discover` writes them from the database.
 Orders(id:, customer:, quantity:, price:, discount:) :-
   orders(id:, customer:, quantity:, price:, discount:),
@@ -108,7 +108,7 @@ Assertions are first-order statements in the notation of [Lean](https://lean-lan
 
 A rule says how to compute a predicate; an assertion says what the result must satisfy. `@Assert` takes the predicate, then one named property per argument, each a first-order statement written as a [Lean](https://lean-lang.org/) proposition. In a statement, predicates take their arguments by position, as in Lean: applied to all its columns, `Revenue c r` is a relation, true when that row exists; applied to all but the last, `Revenue c` is a function returning the last column.
 
-```synalog
+```python synalog
 Orders(order_id:, customer_id:, amount:, status:) :-
   orders(order_id:, customer_id:, amount:, status:),
   order_id ~ Int, customer_id ~ Int, amount ~ Int, status ~ Str;
@@ -165,7 +165,7 @@ $ synalog shop.l verify --load orders=orders.csv --load customers=customers.csv
 
 `verify` hands each assertion to Z3 before it looks at the data; there is nothing to write or to turn on. It can, for instance, tell whether a rule may replace another:
 
-```synalog
+```python synalog
 # The table: `Required` marks a column that is never null.
 Lines(id:, quantity:, price:, discount:) :-
   lines(id:, quantity:, price:, discount:),
@@ -216,7 +216,7 @@ The arithmetic is meant to be the same everywhere. Division keeps its fraction (
 
 A rule derives what follows from the facts. A constrained search *chooses*: which items to pack, who works when, which color each region gets. `couldbe` says what may be chosen, `cantbe` what no answer may do, `shouldbe` what makes an answer better. Here, the most valuable bag of 11 kg at most:
 
-```synalog
+```python synalog
 # The table: what could go in the bag. In a project, it is read from the database.
 Item(name: "tent",  weight: 5, value: 10);
 Item(name: "stove", weight: 3, value: 7);
@@ -491,7 +491,7 @@ Each file is named after its predicate and opens with front matter (`name`, the 
 
 `tables/orders.l`
 
-```synalog
+```python synalog
 ---
 name: Orders
 description: One row per order, with its customer, amount and status.
@@ -504,7 +504,7 @@ Orders(order_id:, customer_id:, amount:, status:) :-
 
 `entities/customer.l`
 
-```synalog
+```python synalog
 ---
 name: Customer
 description: Every customer who placed at least one order.
@@ -518,7 +518,7 @@ Customer(customer_id:) distinct :- Orders(customer_id:);
 
 `rules/customer_revenue.l`
 
-```synalog
+```python synalog
 ---
 name: CustomerRevenue
 description: Total amount ordered by each customer, all statuses included.
@@ -540,7 +540,7 @@ Imports resolve from the project's folder, so every file runs on its own: `synal
 
 A table is declared once, before anything uses it: a predicate naming the database table, its columns, and their types with `~`. [`synalog discover`](https://synalinks.github.io/synalog/cli/#discover) writes these declarations from the database, and `verify` compares them with it:
 
-```synalog
+```python synalog
 Payments(id:, amount:, method:) :-
   payments(id:, amount:, method:),
   id ~ Required(Int), amount ~ Decimal(12, 2), method ~ Str;
@@ -563,7 +563,7 @@ A column used where its type cannot go, such as `method + 1`, is an error before
 
 Synalog uses **named arguments only** (no positional arguments). The left side of `:` is the column name, the right side is the variable:
 
-```synalog
+```python synalog
 Orders(order_id:, amount:) :- orders(order_id:, amount:), order_id ~ Int, amount ~ Float;
 
 # column "amount" bound to variable "total"
@@ -579,7 +579,7 @@ SmallOrder(order_id:, amount:) :- Orders(order_id:, amount:), amount <= 100;
 
 Variables are defined with `==`. Arithmetic, string and comparison operators are supported:
 
-```synalog
+```python synalog
 Orders(order_id:, amount:) :- orders(order_id:, amount:), order_id ~ Int, amount ~ Float;
 
 @Assert(OrderWithTax, adds_tax: "∀ o a t, Orders o a → OrderWithTax o t → t ≥ a");
@@ -594,7 +594,7 @@ OrderWithTax(order_id:, total:) :-
 
 Aggregation uses the `distinct` keyword and special operators in the rule head:
 
-```synalog
+```python synalog
 Orders(order_id:, amount:) :- orders(order_id:, amount:), order_id ~ Int, amount ~ Float;
 Products(name:, price:) :- products(name:, price:), name ~ Str, price ~ Float;
 Sales(name:, revenue:) :- sales(name:, revenue:), name ~ Str, revenue ~ Float;
@@ -630,7 +630,7 @@ TopSeller(name? ArgMax= name -> revenue) distinct :- Sales(name:, revenue:);
 
 ### Logical operators
 
-```synalog
+```python synalog
 Users(user_id:, country:) :- users(user_id:, country:), user_id ~ Int, country ~ Str;
 Logins(user_id:, day:) :- logins(user_id:, day:), user_id ~ Int, day ~ Str;
 Referrals(user_id:, tier:) :- referrals(user_id:, tier:), user_id ~ Int, tier ~ Str;
@@ -650,7 +650,7 @@ Inactive(user_id:) :- Users(user_id:), ~Logins(user_id:);
 
 Multiple rule definitions for the same predicate combine results (union):
 
-```synalog
+```python synalog
 Orders(order_id:, user_id:, amount:) :-
   orders(order_id:, user_id:, amount:),
   order_id ~ Int, user_id ~ Int, amount ~ Float;
@@ -663,7 +663,7 @@ HighValue(user_id:) :- Referrals(user_id:, tier: "vip");
 
 ### Conditionals
 
-```synalog
+```python synalog
 Orders(order_id:, amount:) :- orders(order_id:, amount:), order_id ~ Int, amount ~ Float;
 
 @Assert(OrderSize, every_order: "∀ o a, Orders o a → ∃ s, OrderSize o s");
@@ -678,7 +678,7 @@ OrderSize(order_id:, size:) :-
 
 Directives control predicate behavior and **must be placed before** the rule definition:
 
-```synalog
+```python synalog
 Orders(customer_id:, amount:) :- orders(customer_id:, amount:), customer_id ~ Int, amount ~ Float;
 
 @Assert(TopCustomers, has_ordered: "∀ c t, TopCustomers c t → ∃ a, Orders c a");
@@ -705,7 +705,7 @@ TopCustomers(customer_id:, total? += amount) distinct :- Orders(customer_id:, am
 
 Functors let you reuse predicate logic by parameterizing input predicates:
 
-```synalog
+```python synalog
 Orders(user_id:, amount:) :- orders(user_id:, amount:), user_id ~ Int, amount ~ Float;
 Segment(segment_id:, user_id:) :- segments(segment_id:, user_id:), segment_id ~ Str, user_id ~ Int;
 
@@ -730,7 +730,7 @@ SMBRevenue := SegmentRevenue(Segment: SMBCustomers);
 
 Recursive predicates compute transitive closures, for example finding all managers above an employee:
 
-```synalog
+```python synalog
 Employees(employee_id:, manager_id:) :- employees(employee_id:, manager_id:), employee_id ~ Int, manager_id ~ Int;
 
 # Base case: direct manager
@@ -752,7 +752,7 @@ Useful for: referral chains, org charts, product taxonomies, bill of materials.
 
 Find shortest paths in weighted graphs by enumerating route costs recursively, then keeping the minimum per destination with a `Min=` aggregation:
 
-```synalog
+```python synalog
 ShippingRoutes(origin:, destination:, cost:) :-
   shipping_routes(origin:, destination:, cost:),
   origin ~ Str, destination ~ Str, cost ~ Float;
@@ -776,7 +776,7 @@ ShippingCost(destination:, total? Min= cost) distinct :- RouteCost(destination:,
 
 When working with timestamps or dates, always convert to string first:
 
-```synalog
+```python synalog
 Orders(order_id:, created_at:) :- orders(order_id:, created_at:), order_id ~ Int, created_at ~ Time;
 
 @Assert(MonthlyOrders, one_row: "∀ m n k, MonthlyOrders m n → MonthlyOrders m k → n = k");
@@ -794,7 +794,7 @@ RecentOrders(order_id:) :-
 
 `Today(date:)` (today's date as `"YYYY-MM-DD"`) and `Now(timestamp:)` (the current instant as the engine's native timestamp) are built-in concepts. They are inlined per dialect by the compiler, with no runtime table needed, so they work on every engine. `Now` is the most precise value; derive coarser parts (date, time, hour) from it through the `ToString` → `Substr` pipeline. Join against `Today` whenever a rule needs "today":
 
-```synalog
+```python synalog
 Orders(order_id:, created_at:) :- orders(order_id:, created_at:), order_id ~ Int, created_at ~ Time;
 
 @Assert(ThisMonthOrders, ordered: "∀ o d, ThisMonthOrders o d → Orders o d");
@@ -811,7 +811,7 @@ They are reserved names: you cannot redefine, extend, or update them.
 
 Entities and relationships become node and edge concepts, and rules traverse them. Edges join **through** the node concepts rather than the raw table, so a filter on a node applies to every edge built on it:
 
-```synalog
+```python synalog
 Employees(person_id:, name:, profile_url:, department_id:) :-
   employees(person_id:, name:, profile_url:, department_id:),
   person_id ~ Int, name ~ Str, profile_url ~ Str, department_id ~ Int;
@@ -834,7 +834,7 @@ WorksIn(person_id:, department_id:) distinct :-
 
 Relationships with a lifetime carry it as a half-open interval `[valid_from, valid_to)`, using `"9999-12-31"` as the open end so ISO strings compare correctly, and `Today` supplies the clock for point-in-time questions:
 
-```synalog
+```python synalog
 Employments(person_id:, company_id:, role:, valid_from:, valid_to:) :-
   employments(person_id:, company_id:, role:, valid_from:, valid_to:),
   person_id ~ Int, company_id ~ Int, role ~ Str, valid_from ~ Str, valid_to ~ Str;
@@ -879,7 +879,7 @@ They give the same result on every engine (SQLite, which has no list or date typ
 
 A running total takes the value, the group and the order; a window also takes how many earlier rows it covers:
 
-```synalog
+```python synalog
 Daily(customer:, day:, amount:) :-
   daily(customer:, day:, amount:),
   customer ~ Str, day ~ Int, amount ~ Int;
