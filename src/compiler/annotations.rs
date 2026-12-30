@@ -267,7 +267,7 @@ impl Annotations {
                             if limit_number(limit_val).is_none_or(|n| n < 0) {
                                 let full_text = ro.get("full_text").map(|ft| ft.as_str().to_string()).unwrap_or_default();
                                 return Err(CompileError::new(
-                                    format!("@Limit({}): the limit must be a whole number of rows, 0 or more", target),
+                                    format!("@Limit({}): the limit must be a whole number of rows, 0 or more: write '@Limit({}, 10)'", target, target),
                                     &full_text,
                                 ));
                             }
@@ -292,7 +292,7 @@ impl Annotations {
                         // A program writes no file.
                         if fvs.iter().any(|(k, _)| k == "copy_to_file") {
                             return Err(CompileError::new(
-                                "@Ground: copy_to_file is not supported: a program writes no file".to_string(),
+                                "@Ground: copy_to_file is not supported: a program writes no file; remove it, and save the result of the run instead".to_string(),
                                 "@Ground",
                             ));
                         }

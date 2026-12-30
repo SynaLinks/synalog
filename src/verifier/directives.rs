@@ -11,11 +11,12 @@ use std::collections::HashSet;
 
 use crate::assertion;
 use crate::compiler::annotations::{limit_number, order_by_item_error};
-use crate::errors::VerifyError;
+use crate::errors::{undefined_predicate_fix, VerifyError};
 use crate::parser::Json;
 
 use super::assertions::{made_predicate, predicate_name, string_literal};
 use super::reserved::reserved_predicate_names;
+use super::undefined::closest_match;
 
 /// Directives about a predicate, checked here.
 const DIRECTIVES: &[&str] = &["@OrderBy", "@Limit", "@Recursive", "@Ground", "@Key"];
@@ -144,7 +145,7 @@ pub fn check_directives(rules: &[&Json]) -> Vec<DirectiveError> {
         }
         if directive == "@Ground" && has_field(rule, "copy_to_file") {
             errors.push(DirectiveError {
-                message: "@Ground: copy_to_file is not supported: a program writes no file".to_string(),
+                message: "@Ground: copy_to_file is not supported: a program writes no file; remove it, and save the result of the run instead".to_string(),
             });
         }
         if !DIRECTIVES.contains(&directive) {
@@ -153,13 +154,19 @@ pub fn check_directives(rules: &[&Json]) -> Vec<DirectiveError> {
         let args = arguments(rule);
         let Some(target) = args.first().and_then(|a| predicate_name(a)) else {
             errors.push(DirectiveError {
-                message: format!("{} needs the predicate it is about as its first argument", directive),
+                message: format!("{} needs the predicate it is about as its first argument: write '{}(P, ...)'", directive, directive),
             });
             continue;
         };
         if !defined.contains(&target) && !reserved_predicate_names().contains(&target) {
             errors.push(DirectiveError {
-                message: format!("{}({}) is about '{}', which the program does not define", directive, target, target),
+                message: format!(
+                    "{}({}): undefined predicate '{}': {}",
+                    directive,
+                    target,
+                    target,
+                    undefined_predicate_fix(&target, closest_match(&target, &defined).map(String::as_str))
+                ),
             });
             continue;
         }
@@ -168,7 +175,7 @@ pub fn check_directives(rules: &[&Json]) -> Vec<DirectiveError> {
                 for arg in &args[1..] {
                     let Some(item) = predicate_name(arg).or_else(|| string_literal(arg)) else {
                         errors.push(DirectiveError {
-                            message: format!("@OrderBy({}): each argument is a column name, as a string", target),
+                            message: format!("@OrderBy({}): each argument is a column name, as a string: write '@OrderBy({}, \"column\")'", target, target),
                         });
                         continue;
                     };
@@ -182,7 +189,7 @@ pub fn check_directives(rules: &[&Json]) -> Vec<DirectiveError> {
                         if !is_direction && !columns.iter().any(|c| c == column) {
                             errors.push(DirectiveError {
                                 message: format!(
-                                    "@OrderBy({}): '{}' has no column '{}' (its columns: {})",
+                                    "@OrderBy({}): '{}' has no column '{}' (its columns: {}); use one of them, or add it to the head",
                                     target,
                                     target,
                                     column,
@@ -196,27 +203,27 @@ pub fn check_directives(rules: &[&Json]) -> Vec<DirectiveError> {
             "@Key" => {
                 if args.len() < 2 {
                     errors.push(DirectiveError {
-                        message: format!("@Key({}): name the columns of the key, as strings", target),
+                        message: format!("@Key({}): name the columns of the key, as strings: write '@Key({}, \"column\")'", target, target),
                     });
                 }
                 let mut seen = HashSet::new();
                 for arg in &args[1..] {
                     let Some(column) = predicate_name(arg).or_else(|| string_literal(arg)) else {
                         errors.push(DirectiveError {
-                            message: format!("@Key({}): each argument is a column name, as a string", target),
+                            message: format!("@Key({}): each argument is a column name, as a string: write '@Key({}, \"column\")'", target, target),
                         });
                         continue;
                     };
                     if !seen.insert(column.clone()) {
                         errors.push(DirectiveError {
-                            message: format!("@Key({}): '{}' is named twice", target, column),
+                            message: format!("@Key({}): '{}' is named twice: keep it once", target, column),
                         });
                     }
                     if let Some(columns) = schema.get(&target) {
                         if !columns.iter().any(|c| *c == column) {
                             errors.push(DirectiveError {
                                 message: format!(
-                                    "@Key({}): '{}' has no column '{}' (its columns: {})",
+                                    "@Key({}): '{}' has no column '{}' (its columns: {}); use one of them, or add it to the head",
                                     target,
                                     target,
                                     column,
@@ -230,7 +237,7 @@ pub fn check_directives(rules: &[&Json]) -> Vec<DirectiveError> {
             "@Limit" => {
                 if args.get(1).and_then(|a| limit_number(a)).is_none_or(|n| n < 0) {
                     errors.push(DirectiveError {
-                        message: format!("@Limit({}): the limit must be a whole number of rows, 0 or more", target),
+                        message: format!("@Limit({}): the limit must be a whole number of rows, 0 or more: write '@Limit({}, 10)'", target, target),
                     });
                 }
             }
@@ -240,8 +247,8 @@ pub fn check_directives(rules: &[&Json]) -> Vec<DirectiveError> {
                 if args.len() > 2 {
                     errors.push(DirectiveError {
                         message: format!(
-                            "@Recursive({}): takes the predicate and its depth only",
-                            target
+                            "@Recursive({}): takes the predicate and its depth only: write '@Recursive({}, 10)'",
+                            target, target
                         ),
                     });
                 } else if let Some(message) = args.get(1).and_then(|depth| recursion_depth_error(&target, depth)) {
@@ -280,7 +287,7 @@ mod tests {
         let errors = directive_errors(
             "@Recursive(R, 3, iterative: true);\nE(a: 1, b: 2);\nR(x:) distinct :- E(a: x);\nR(x: b) distinct :- R(x: a), E(a:, b:);\n",
         );
-        assert_eq!(errors, vec!["@Recursive(R): takes the predicate and its depth only".to_string()]);
+        assert_eq!(errors, vec!["@Recursive(R): takes the predicate and its depth only: write '@Recursive(R, 10)'".to_string()]);
     }
 
     #[test]
@@ -293,7 +300,7 @@ mod tests {
     #[test]
     fn files_are_refused() {
         let errors = directive_errors("@Ground(V, copy_to_file: \"/tmp/x.json\");\nV(x: 1);\n");
-        assert_eq!(errors, vec!["@Ground: copy_to_file is not supported: a program writes no file".to_string()]);
+        assert_eq!(errors, vec!["@Ground: copy_to_file is not supported: a program writes no file; remove it, and save the result of the run instead".to_string()]);
     }
 
     #[test]
@@ -313,13 +320,13 @@ mod tests {
     #[test]
     fn unknown_column_is_refused() {
         let errors = directive_errors("@OrderBy(V, \"nope\");\nV(x:) :- x in [1];\n");
-        assert_eq!(errors, vec!["@OrderBy(V): 'V' has no column 'nope' (its columns: x)".to_string()]);
+        assert_eq!(errors, vec!["@OrderBy(V): 'V' has no column 'nope' (its columns: x); use one of them, or add it to the head".to_string()]);
     }
 
     #[test]
     fn undefined_predicate_is_refused() {
         let errors = directive_errors("@Limit(Nope, 2);\nV(x:) :- x in [1];\n");
-        assert_eq!(errors, vec!["@Limit(Nope) is about 'Nope', which the program does not define".to_string()]);
+        assert_eq!(errors, vec!["@Limit(Nope): undefined predicate 'Nope': not defined and not a built-in; define it with a rule ('Nope(column: ...) :- ...;') or fix its name".to_string()]);
     }
 
     #[test]

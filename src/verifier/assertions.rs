@@ -16,27 +16,28 @@
 //! It is checked against a database: its counterexamples are a predicate like
 //! any other, compiled to SQL (see [`assertion_check`]).
 //!
-//! An assertion is meant to be written *before* the predicates it constrains, so a
-//! statement naming a predicate that does not exist yet is not an error: the
-//! assertion is [`AssertionStatus::Pending`].
+//! An assertion can be written *before* the predicates it constrains: it is
+//! [`AssertionStatus::Pending`], and an error until they are defined.
 //!
 //! ## What is checked
 //!
-//! Errors are reserved for assertions that can never become valid: a statement that
+//! An assertion that is not checked protects nothing, so each one is an error,
+//! never a warning: one naming a predicate that nothing defines or imports, one
+//! that cannot be checked on a database, a statement that
 //! does not parse or contradicts the program (wrong number of arguments, or
 //! terms of different types compared, often arguments in the wrong order), a
 //! name stated twice, and annotations that are not shaped as
-//! `(Predicate, name: "text", ...)`. A well-formed
-//! statement that cannot be checked on a database is a warning.
+//! `(Predicate, name: "text", ...)`.
 
 use std::collections::{HashMap, HashSet};
 
-use crate::errors::VerifyError;
+use crate::errors::{undefined_predicate_fix, VerifyError};
 use crate::parser::{parse_file, Json};
 use crate::assertion::{self, BinOp, Expr, Schema, TranslateError, Translation};
 use crate::compiler::type_inference::{Type, TypeInference, TypesGraphBuilder};
 
 use super::reserved::reserved_predicate_names;
+use super::undefined::closest_match;
 
 /// Where an assertion stands.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -112,7 +113,7 @@ impl std::fmt::Display for AssertionError {
                 write!(f, "Invalid assertion '{}.{}': {}", predicate, name, reason)
             }
             AssertionError::DuplicateAssertion { predicate, name } => {
-                write!(f, "Duplicate assertion '{}.{}': it is stated more than once", predicate, name)
+                write!(f, "Duplicate assertion '{}.{}': it is stated more than once; give each property its own name", predicate, name)
             }
         }
     }
@@ -195,22 +196,25 @@ pub fn check_assertions(rules: &[&Json]) -> (Vec<AssertionReport>, Vec<Assertion
                 None => Ok(translation),
             }
         });
-        let (status, detail) = match translated {
-            Ok(_) => (AssertionStatus::Unchecked, None),
+        let (status, detail, reasons) = match translated {
+            Ok(_) => (AssertionStatus::Unchecked, None, Vec::new()),
             Err(TranslateError::Missing(missing)) => (
                 AssertionStatus::Pending,
                 Some(format!("waiting for {}", missing.join(", "))),
+                missing.iter().map(|name| undefined_name(name, &defined)).collect(),
             ),
-            Err(TranslateError::Unsupported(reason)) => (AssertionStatus::Unsupported, Some(reason)),
-            Err(TranslateError::Invalid(reason)) => {
-                errors.push(AssertionError::Statement {
-                    predicate: assertion.predicate.clone(),
-                    name: assertion.name.clone(),
-                    reason,
-                });
-                (AssertionStatus::Unsupported, None)
+            Err(TranslateError::Unsupported(reason)) => {
+                (AssertionStatus::Unsupported, Some(reason.clone()), vec![reason])
             }
+            Err(TranslateError::Invalid(reason)) => (AssertionStatus::Unsupported, None, vec![reason]),
         };
+        for reason in reasons {
+            errors.push(AssertionError::Statement {
+                predicate: assertion.predicate.clone(),
+                name: assertion.name.clone(),
+                reason,
+            });
+        }
         let predicates = assertion::parse(&assertion.text).map(|s| assertion::predicates(&s)).unwrap_or_default();
         reports.push(AssertionReport {
             predicate: assertion.predicate,
@@ -289,7 +293,7 @@ fn type_error(
     sides.sort();
     Some(format!(
         "it compares a {} and a {}. Its variables stand for {}. \
-         Arguments follow the order of the columns: {}",
+         Arguments follow the order of the columns: {}; put them in that order, or compare values of one type",
         sides[0],
         sides[1],
         stands.join(", "),
@@ -414,6 +418,27 @@ pub fn assertion_check(rules: &[&Json], predicate: &str, name: &str) -> Result<T
     })
 }
 
+/// Why an assertion naming `name`, which nothing defines, is refused.
+fn undefined_name(name: &str, defined: &HashSet<String>) -> String {
+    // A statement is written in Lean's notation: a function called as in a
+    // rule reads as a predicate.
+    let notation = match name {
+        "Abs" => "|x|",
+        "Floor" => "⌊x⌋",
+        "Ceil" => "⌈x⌉",
+        "Sqrt" => "√x",
+        "Exp" => "Real.exp x",
+        "Log" => "Real.log x",
+        "Greatest" => "max a b",
+        "Least" => "min a b",
+        _ => {
+            let suggestion = closest_match(name, defined).map(String::as_str);
+            return format!("undefined predicate '{name}': {}", undefined_predicate_fix(name, suggestion));
+        }
+    };
+    format!("'{name}' is a function, not a predicate: write it '{notation}' in a statement")
+}
+
 /// True if `predicate` exists: defined by a rule, a built-in library predicate,
 /// or a raw database table (lowercase names are tables, see `undefined`).
 fn is_defined(predicate: &str, defined: &HashSet<String>) -> bool {
@@ -468,7 +493,7 @@ fn read_annotation(rule: &Json, annotation: &str, errors: &mut Vec<AssertionErro
                     let source = statement_source(value).unwrap_or_else(|| text.clone());
                     named.push((name, text, source));
                 }
-                None => return malformed(format!("'{}' must be a string", name)),
+                None => return malformed(format!("'{}' must be a string: write its statement in quotes; {}", name, expected)),
             }
         }
     }
@@ -551,9 +576,13 @@ mod tests {
     }
 
     #[test]
-    fn test_spec_before_predicate_is_pending() {
+    fn test_spec_before_predicate_is_pending_and_an_error() {
         let (reports, errors) = check(TRANSITIVE);
-        assert!(errors.is_empty(), "{errors:?}");
+        assert_eq!(
+            errors.iter().map(ToString::to_string).collect::<Vec<_>>(),
+            ["Invalid assertion 'Ancestor.transitive': undefined predicate 'Ancestor': not defined and not a built-in; \
+              define it with a rule ('Ancestor(column: ...) :- ...;') or fix its name"]
+        );
         assert_eq!(reports.len(), 1);
         assert_eq!(reports[0].predicate, "Ancestor");
         assert_eq!(reports[0].name, "transitive");
@@ -568,9 +597,19 @@ mod tests {
             "{RULE}\n{}",
             r#"@Assert(Ancestor, known: "∀ x y, Ancestor x y → Person x ∧ Person y");"#
         ));
-        assert!(errors.is_empty(), "{errors:?}");
+        assert_eq!(errors.len(), 1, "{errors:?}");
         assert_eq!(reports[0].status, AssertionStatus::Pending);
         assert_eq!(reports[0].detail.as_deref(), Some("waiting for Person"));
+    }
+
+    #[test]
+    fn test_a_function_name_is_refused_with_its_notation() {
+        let (_, errors) = check(&format!(
+            "{RULE}\n{}",
+            r#"@Assert(Ancestor, near: "∀ x y, Ancestor x y → Abs(x - y) < 9");"#
+        ));
+        assert_eq!(errors.len(), 1, "{errors:?}");
+        assert!(errors[0].to_string().ends_with("'Abs' is a function, not a predicate: write it '|x|' in a statement"), "{}", errors[0]);
     }
 
     #[test]
@@ -591,7 +630,11 @@ mod tests {
             @Assert(Ancestor, positive: "∀ x, x > 0");
             "#
         ));
-        assert!(errors.is_empty(), "{errors:?}");
+        assert_eq!(
+            errors.iter().map(ToString::to_string).collect::<Vec<_>>(),
+            ["Invalid assertion 'Ancestor.positive': variable 'x' is not bound by a \
+              predicate, so it has no values to check: apply a predicate to it ('P x')"]
+        );
         let got: Vec<(&str, AssertionStatus)> =
             reports.iter().map(|r| (r.name.as_str(), r.status)).collect();
         assert_eq!(
@@ -708,6 +751,7 @@ mod tests {
     fn test_duplicate_spec() {
         let (reports, errors) = check(
             r#"
+            Ancestor(x:, y:) :- parent(x:, y:);
             @Assert(Ancestor, irreflexive: "¬ Ancestor x x");
             @Assert(Ancestor, irreflexive: "∀ x, ¬ Ancestor x x");
         "#,

@@ -132,7 +132,7 @@ The proofs live in the `verified/` crate and run with the test suite (`cargo tes
 @Assert(Ancestor, transitive: "∀ x y z, Ancestor x y → Ancestor y z → Ancestor x z");
 ```
 
-The verifier rejects an assertion that does not parse, applies a predicate to the wrong number of arguments, or is stated twice, and warns about one that cannot be checked against a database. Inside a connected project, `check()` also runs the assertions and reports each violated one as an error. See [Assertions](assertions.md).
+The verifier rejects an assertion that does not parse, applies a predicate to the wrong number of arguments, is stated twice, or would never be checked: it names a predicate that nothing defines or imports, or a database cannot answer it. Inside a connected project, `check()` also runs the assertions and reports each violated one as an error. See [Assertions](assertions.md).
 
 ## Usage
 

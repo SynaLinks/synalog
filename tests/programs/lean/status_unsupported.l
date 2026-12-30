@@ -1,6 +1,6 @@
 # A variable bound by no predicate cannot be checked.
 # Expect: status Pay.free unsupported
-# Expect: warning cannot be checked
+# Expect: error Invalid assertion 'Pay.free': variable 'x' is not bound by a predicate
 Emp(name: "ann", dept: "eng", salary: 100);
 Emp(name: "bob", dept: "eng", salary: 80);
 Emp(name: "cid", dept: "ops", salary: 60);

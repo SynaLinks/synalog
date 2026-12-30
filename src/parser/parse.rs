@@ -338,14 +338,14 @@ pub fn parse_record_internals(
         for (idx, field_value) in field_values.iter().enumerate() {
             if had_restof {
                 return Err(ParsingException::new(
-                    "Field ..<rest_of> must go last.",
+                    "Field ..<rest_of> must go last: move it after the other fields.",
                     field_value.clone(),
                 ));
             }
             if field_value.starts_with("..") {
                 if is_record_literal {
                     return Err(ParsingException::new(
-                        "Field ..<rest_of> in record literals is not currently supported.",
+                        "Field ..<rest_of> in record literals is not currently supported: write each field, '{a: r.a, b: r.b}'.",
                         field_value.clone(),
                     ));
                 }
@@ -395,7 +395,7 @@ pub fn parse_record_internals(
                     // is a variable Spark substitutes before it parses.
                     if field.view().contains('$') {
                         return Err(ParsingException::new(
-                            "A field name may not hold '$'.",
+                            "A field name may not hold '$': rename it with letters, digits and '_'.",
                             field,
                         ));
                     }
@@ -929,7 +929,7 @@ fn nested_element(s: &SpanString, array: &Json, args: &Json) -> ParseResult<Json
         let field = &fvo["field"];
         if !field.is_int() || field.as_int() as usize != i {
             return Err(ParsingException::new(
-                "Array subscription must only have positional arguments.",
+                "Array subscription must only have positional arguments: write the index alone, 'xs[0]'.",
                 s.clone(),
             ));
         }
@@ -1149,6 +1149,36 @@ fn parse_propositional_implication(s: &SpanString) -> ParseResult<Option<Json>> 
     Ok(Some(propositional_implication(s, &parts[1], &cond, &cons)))
 }
 
+/// What to write instead of `text`, which does not parse: the fix of the usual
+/// causes, or the forms it can take (`otherwise`).
+fn parse_hint(text: &str, otherwise: &str) -> String {
+    // The usual causes, named: the error is all a writer of the rule gets.
+    let text = text.trim();
+    let words: Vec<&str> = text.split_whitespace().collect();
+    if text.contains(';') {
+        " ';' ends a statement: write a disjunction with '|' ((a == 1 | a == 2)), \
+         or a list with 'in' (a in [1, 2])."
+            .to_string()
+    } else if let Some(word) = words.iter().find(|w| ["and", "or", "not"].contains(w)) {
+        match *word {
+            "and" => " For 'and', write ',' between conditions, '&&' inside a value.",
+            "or" => " For 'or', write '|' between conditions, '||' inside a value.",
+            _ => " For 'not', write '~' before a predicate ('~P(x:)'), '!' inside a value.",
+        }
+        .to_string()
+    } else if text.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+        && text.bytes().any(|b| b.is_ascii_uppercase())
+    {
+        format!(
+            " A variable is lowercase: write '{}' for '{}' (a capital starts a predicate).",
+            text.to_ascii_lowercase(),
+            text
+        )
+    } else {
+        format!(" {}", otherwise)
+    }
+}
+
 pub fn parse_proposition(s: &SpanString) -> ParseResult<Json> {
     if let Some(c) = parse_disjunction(s)? {
         return Ok(json_obj!("disjunction" => c));
@@ -1206,8 +1236,12 @@ pub fn parse_proposition(s: &SpanString) -> ParseResult<Json> {
             )));
         }
     }
+    let hint = parse_hint(
+        s.view(),
+        "Write a predicate 'P(x:)', a comparison 'x > 1', or 'x in [1, 2]', joined by ',' (and) or '|' (or).",
+    );
     Err(ParsingException::new(
-        "Could not parse proposition.",
+        format!("Could not parse proposition.{}", hint),
         s.clone(),
     ))
 }
@@ -1255,27 +1289,10 @@ fn actually_parse_expression(s: &SpanString) -> ParseResult<Json> {
     if let Some(v) = parse_array_sub(s)? {
         return Ok(json_obj!("call" => v));
     }
-    // The usual causes, named: the error is all a writer of the rule gets.
-    let text = s.view().trim();
-    let words: Vec<&str> = text.split_whitespace().collect();
-    let hint = if text.contains(';') {
-        " ';' ends a statement: write a disjunction with '|' ((a == 1 | a == 2)), \
-         or a list with 'in' (a in [1, 2])."
-            .to_string()
-    } else if let Some(word) = words.iter().find(|w| ["and", "or", "not"].contains(w)) {
-        let symbol = match *word { "and" => "&&", "or" => "||", _ => "!" };
-        format!(" Write '{}' for '{}'.", symbol, word)
-    } else if text.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-        && text.bytes().any(|b| b.is_ascii_uppercase())
-    {
-        format!(
-            " A variable is lowercase: write '{}' for '{}' (a capital starts a predicate).",
-            text.to_ascii_lowercase(),
-            text
-        )
-    } else {
-        String::new()
-    };
+    let hint = parse_hint(
+        s.view(),
+        "Write a number, a \"text\", a variable, a list '[1, 2]', a record '{a: 1}', or a function or operator over them.",
+    );
     Err(ParsingException::new(
         format!("Could not parse expression of a value.{}", hint),
         s.clone(),
@@ -1326,7 +1343,7 @@ fn parse_head_call(s: &SpanString, distinct_from_outside: bool) -> ParseResult<(
         Some(c) => c,
         None => {
             return Err(ParsingException::new(
-                "Could not parse predicate call.",
+                "Could not parse predicate call: write 'Name(column: value)', the name starting with a capital.",
                 call_str,
             ));
         }
@@ -1470,7 +1487,7 @@ fn grab_denotation(
     let head_parts = split(head, denotation)?;
     if head_parts.len() > 2 {
         return Err(ParsingException::new(
-            "Too many denotations.",
+            format!("Too many denotations: write '{}' once, after the head.", denotation.trim()),
             head.clone(),
         ));
     }
@@ -1479,7 +1496,7 @@ fn grab_denotation(
             let arg = strip(&head_parts[1]);
             if !arg.is_empty() && arg.at(0) == b'(' {
                 return Err(ParsingException::new(
-                    "Can not parse denotations when extracting.",
+                    format!("Can not parse denotations when extracting: write what follows '{}' without parentheses.", denotation.trim()),
                     head.clone(),
                 ));
             }
@@ -1491,7 +1508,7 @@ fn grab_denotation(
     if head_parts.len() == 2 {
         if !strip_spaces(&head_parts[1]).is_empty() {
             return Err(ParsingException::new(
-                "Too many denotations or incorrect place.",
+                format!("Too many denotations or incorrect place: write '{}' once, right after the head's ')'.", denotation.trim()),
                 head.clone(),
             ));
         }
@@ -1510,7 +1527,7 @@ fn parse_function_rule_impl(s: &SpanString) -> ParseResult<Option<(Json, Json)>>
         Some(c) => c,
         None => {
             return Err(ParsingException::new(
-                "Left hand side of function definition must be a predicate call.",
+                "Left hand side of function definition must be a predicate call: write 'Name(x) --> value;'.",
                 parts[0].clone(),
             ));
         }
@@ -1845,7 +1862,7 @@ fn parse_file_internal(
         check_front_matter(&fm).map_err(|e| {
             let source = SpanString::new(content.to_string());
             let (start, end) = line_bounds(content, e.line);
-            ParsingException::new(format!("Invalid front matter YAML: {}.", e.message), source.slice(start, end))
+            ParsingException::new(format!("Invalid front matter YAML: {}. Write one 'key: value' per line, a value holding ':' in quotes.", e.message), source.slice(start, end))
         })?;
         named = front_matter_name(&fm);
         described = Some(front_matter_description(&fm));
@@ -1928,7 +1945,7 @@ fn parse_file_internal(
             let (start, end) = line_bounds(original, *line);
             return Err(ParsingException::new(
                 format!(
-                    "Front matter names '{}', which this file does not define ({}).",
+                    "Front matter names '{}', which this file does not define ({}): name a predicate the file defines, or add its rule.",
                     name,
                     if listed.is_empty() { "it defines nothing".to_string() } else { listed.join(", ") }
                 ),
@@ -1977,7 +1994,7 @@ fn parse_file_internal(
             idx -= 1;
             if idx <= 0 {
                 return Err(ParsingException::new(
-                    "Import paths equal modulo _ and /.",
+                    "Import paths equal modulo _ and /: rename one of the files.",
                     SpanString::new(p),
                 ));
             }
@@ -2095,7 +2112,7 @@ fn parse_file_internal(
             for p in &new_preds {
                 if defined.contains(p) && !p.is_empty() && !p.starts_with('@') {
                     return Err(ParsingException::new(
-                        "Predicate from file is overridden by importer.",
+                        format!("Predicate from file is overridden by importer: '{}' is defined in both; rename one of them.", p),
                         SpanString::new(p.clone()),
                     ));
                 }
@@ -2140,7 +2157,7 @@ fn parse_import(
         let chain = import_chain.join("->");
         return Err(ParsingException::new(
             format!(
-                "Circular imports are not allowed: {}->{}",
+                "Circular imports are not allowed: {}->{}; move what both files need into a third one, and import it from each.",
                 chain, file_import_str
             ),
             SpanString::new(file_import_str.to_string()),
@@ -2168,14 +2185,14 @@ fn parse_import(
     }
     let path = found.ok_or_else(|| {
         ParsingException::new(
-            format!("Imported file not found: {}", rel),
+            format!("Imported file not found: {}; fix the path of the import, or set the import root it is relative to.", rel),
             SpanString::new(format!("import {}.<PREDICATE>", file_import_str)),
         )
     })?;
 
     let content = std::fs::read_to_string(&path).map_err(|e| {
         ParsingException::new(
-            format!("Failed to read file: {}", e),
+            format!("Failed to read file: {}; check that it is readable UTF-8 text.", e),
             SpanString::new(path.display().to_string()),
         )
     })?;

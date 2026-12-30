@@ -774,7 +774,11 @@ impl<'a> ExprTranslator<'a> {
                             let expected = if is_window { 4 } else { 3 };
                             if fvs.len() != expected {
                                 return Err(CompileError::new(
-                                    format!("{} requires {} arguments, got {}", pred_name, expected, fvs.len()), ""));
+                                    format!(
+                                        "{} requires {} arguments, got {}: write '{}({})'",
+                                        pred_name, expected, fvs.len(), pred_name,
+                                        if is_window { "value, [partition], [order], rows" } else { "value, [partition], [order]" }
+                                    ), ""));
                             }
                             let get_expr = |idx: usize| -> CompileResult<&Json> {
                                 fvs.get(idx)
@@ -1112,8 +1116,11 @@ impl<'a> ExprTranslator<'a> {
                                 if num_args < min_arity || num_args > max_arity {
                                     return Err(CompileError::new(
                                         format!(
-                                            "Built-in function {} expects {}-{} arguments, got {}",
-                                            pred_name, min_arity, max_arity, num_args
+                                            "Built-in function {} expects {} arguments, got {}: {}",
+                                            pred_name,
+                                            if min_arity == max_arity { min_arity.to_string() } else { format!("{} to {}", min_arity, max_arity) },
+                                            num_args,
+                                            if num_args < min_arity { "add the missing ones" } else { "remove the extra ones" }
                                         ),
                                         "",
                                     ));
@@ -1131,7 +1138,7 @@ impl<'a> ExprTranslator<'a> {
                                 tasks.push(Task::Combine(CK::FunctionCall(pred_name.to_ascii_uppercase()), num_args));
                             } else {
                                 return Err(CompileError::new(
-                                    format!("Unknown function or predicate: {}", pred_name), ""));
+                                    format!("Unknown function or predicate: {}; define it with a rule, or fix its name", pred_name), ""));
                             }
                         } else if let Some(translator) = self.subquery_translator {
                             if let Ok(table) = translator.translate_table(pred_name, Some(&self.vocabulary)) {
@@ -1144,13 +1151,13 @@ impl<'a> ExprTranslator<'a> {
                                 tasks.push(Task::Combine(CK::FunctionCall(pred_name.to_ascii_uppercase()), num_args));
                             } else {
                                 return Err(CompileError::new(
-                                    format!("Unknown function or predicate: {}", pred_name), ""));
+                                    format!("Unknown function or predicate: {}; define it with a rule, or fix its name", pred_name), ""));
                             }
                         } else if pred_name.chars().next().map(|c| c.is_ascii_uppercase()).unwrap_or(false) {
                             tasks.push(Task::Combine(CK::FunctionCall(pred_name.to_ascii_uppercase()), num_args));
                         } else {
                             return Err(CompileError::new(
-                                format!("Unknown function or predicate: {}", pred_name), ""));
+                                format!("Unknown function or predicate: {}; define it with a rule, or fix its name", pred_name), ""));
                         }
 
                         // Push arg evaluations in reverse order (first arg evaluated first)
@@ -1470,7 +1477,7 @@ impl<'a> ExprTranslator<'a> {
                                 results.push(self.dialect.str_literal(value));
                             } else {
                                 return Err(CompileError::new(
-                                    format!("Undefined flag: {}", flag_name), ""));
+                                    format!("Undefined flag: {}; define it with @DefineFlag(\"{}\", value)", flag_name, flag_name), ""));
                             }
                         }
                         CK::FunctionCall(sql_name) => {
@@ -1503,7 +1510,7 @@ impl<'a> ExprTranslator<'a> {
                                 && fmt_sql.ends_with('\''))
                             {
                                 return Err(CompileError::new(
-                                    "Format on this engine requires a literal format string",
+                                    "Format on this engine requires a literal format string: write it in the call, 'Format(\"%s\", x)', or join the texts with '++'",
                                     "",
                                 ));
                             }
@@ -1514,7 +1521,7 @@ impl<'a> ExprTranslator<'a> {
                             if wanted != values.len() {
                                 return Err(CompileError::new(
                                     format!(
-                                        "Format expects {} argument(s) for its placeholders, got {}",
+                                        "Format expects {} argument(s) for its placeholders, got {}: give one value per placeholder",
                                         wanted,
                                         values.len()
                                     ),

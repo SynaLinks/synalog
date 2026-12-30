@@ -548,7 +548,7 @@ mod tests {
         let errors = check_usage_arity(&rules);
         assert_eq!(errors.len(), 1, "{:?}", errors);
         assert!(matches!(&errors[0], ArityError::UnknownColumn { column, .. } if column == "nope"));
-        assert!(errors[0].to_string().ends_with("; its columns are a, b"), "{}", errors[0]);
+        assert!(errors[0].to_string().ends_with("; its columns are a, b: use one of them, or add 'nope' to its head"), "{}", errors[0]);
     }
 
     #[test]

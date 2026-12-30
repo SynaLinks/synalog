@@ -521,7 +521,7 @@ impl Functors {
                                     .map(|ft| ft.as_str().to_string())
                                     .unwrap_or_default();
                                 return Err(CompileError::new(
-                                    "This annotation requires predicate symbol as the first positional argument.".to_string(),
+                                    "This annotation requires predicate symbol as the first positional argument: write the predicate it is about first, '@Limit(P, 10)'.".to_string(),
                                     &full_text));
                             }
                         }
@@ -550,9 +550,10 @@ impl Functors {
             bad_args.sort();
             return Err(CompileError::new(
                 format!(
-                    "Functor {} is applied to {}, which it does not depend on.",
+                    "Functor {} is applied to {}, which it does not depend on: replace a predicate {} reads, or fix the name.",
                     applicant,
-                    bad_args.join(", ")
+                    bad_args.join(", "),
+                    applicant
                 ),
                 name,
             ));
@@ -834,7 +835,8 @@ impl Functors {
                 return Err(CompileError::new(
                     format!("Predicate {} was proven to be empty. \
                         Most likely initial base condition of recursion is missing, or \
-                        flat recursion is not given enough steps.", p),
+                        flat recursion is not given enough steps: add a rule that does not read \
+                        the predicate, or raise the depth of @Recursive.", p),
                     p));
             }
         }
@@ -1340,7 +1342,8 @@ impl Functors {
                             return Err(CompileError::new(
                                 format!(
                                     "Recursive predicate '{}' uses stop signal '{}' that \
-                                     does not exist or is outside of the recursive component.",
+                                     does not exist or is outside of the recursive component: \
+                                     name a predicate of the recursion.",
                                     p, stop_pred
                                 ),
                                 p,

@@ -677,8 +677,8 @@ fn test_a_parse_error_says_what_to_write() {
         parse_file(&format!("S(a: 1);\n{source}"), None, &[]).unwrap_err().message
     };
     for (source, expected) in [
-        ("T(s:) :- S(a:), s == a, s > 1 and s < 3;", "Write '&&' for 'and'."),
-        ("T(s:) :- S(a:), s == a, s < 1 or s > 3;", "Write '||' for 'or'."),
+        ("T(s:) :- S(a:), s == a, s > 1 and s < 3;", "For 'and', write ','"),
+        ("T(s:) :- S(a:), s == a, s < 1 or s > 3;", "For 'or', write '|'"),
         ("T(t:) :- S(a:), (t == 1; t == 2);", "write a disjunction with '|'"),
         ("T(s:) :- S(a:), sA == a, s == sA;", "write 'sa' for 'sA'"),
         ("T(x:) :- S(a: x:);", "Argument 'a: x:' has more than one colon"),
@@ -694,7 +694,7 @@ fn test_a_parse_error_says_what_to_write() {
     }
     // A number's dot is no subscript: `3.6 and` is reported for its `and`.
     let decimal = message("T(s:) :- S(a:), s == a, s > 3.6 and s < 7.6;");
-    assert!(decimal.contains("Write '&&' for 'and'."), "{decimal}");
+    assert!(decimal.contains("For 'and', write ','"), "{decimal}");
 }
 
 #[test]

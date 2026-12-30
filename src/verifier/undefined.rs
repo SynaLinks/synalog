@@ -157,7 +157,7 @@ fn levenshtein(a: &str, b: &str) -> usize {
 
 /// Find the closest candidate to `name` within a length-scaled threshold.
 /// Longer names tolerate more typos; very short names require an exact-ish match.
-fn closest_match<'a>(name: &str, candidates: &'a HashSet<String>) -> Option<&'a String> {
+pub(super) fn closest_match<'a>(name: &str, candidates: &'a HashSet<String>) -> Option<&'a String> {
     let max_dist = (name.chars().count() / 3).max(1);
     let mut best: Option<(&String, usize)> = None;
     // An operator (`=`, `+`) is no name to propose.

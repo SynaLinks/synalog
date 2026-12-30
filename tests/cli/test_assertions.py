@@ -84,8 +84,10 @@ def test_report_names_the_predicates_of_the_statement():
     assert assertion["predicates"] == ["Root", "Parent", "Near"]
 
 
-def test_spec_before_its_predicate_is_not_an_error():
-    assert synalog.check(ASSERTION) == ([], [])
+def test_spec_before_its_predicate_is_an_error_until_it_is_defined():
+    errors, _ = synalog.check(ASSERTION)
+    assert len(errors) == 1 and "undefined predicate 'Near'" in errors[0]
+    assert synalog.check(ASSERTION + PARENT + NEAR) == ([], [])
 
 
 def test_counterexamples_of_a_wrong_rule():
@@ -132,7 +134,10 @@ def test_imported_predicates_go_by_their_written_name(tmp_path):
     # An error names it the same way.
     wrong = 'import lib.family.Parent;\n@Assert(Use, arity: "∀ x, Use x → Parent x");\nUse(x:) :- Parent(x:);\n'
     errors, _ = synalog.check(wrong, import_root=roots, assertions=False)
-    assert errors == ["[ Error ] Verification: Invalid assertion 'Use.arity': 'Parent' has 2 columns (x, y) but is applied to 1 argument"]
+    assert errors == [
+        "[ Error ] Verification: Invalid assertion 'Use.arity': 'Parent' has 2 columns (x, y) but is applied to 1 argument: "
+        "give it one argument per column, separated by spaces ('Parent x y')"
+    ]
 
 
 def test_a_written_name_already_taken_keeps_its_prefix(tmp_path):
@@ -166,18 +171,19 @@ def test_invalid_statement_is_a_check_error():
 
     errors, _ = synalog.check('@Assert(Near, t: "∀ x, ¬ Near x");\n' + PARENT + NEAR)
     assert errors == [
-        "[ Error ] Verification: Invalid assertion 'Near.t': 'Near' has 2 columns (x, y) but is applied to 1 argument"
+        "[ Error ] Verification: Invalid assertion 'Near.t': 'Near' has 2 columns (x, y) but is applied to 1 argument: "
+        "give it one argument per column, separated by spaces ('Near x y')"
     ]
 
 
-def test_uncheckable_statement_is_a_warning():
+def test_uncheckable_statement_is_an_error():
     source = '@Assert(Near, positive: "∀ x, x > 0");\n' + PARENT + NEAR
     assert synalog.check(source) == (
-        [],
         [
-            "Assertion 'Near.positive' cannot be checked: variable 'x' is not bound "
-            "by a predicate, so it has no values to check"
+            "[ Error ] Verification: Invalid assertion 'Near.positive': variable 'x' is "
+            "not bound by a predicate, so it has no values to check: apply a predicate to it ('P x')"
         ],
+        [],
     )
     with pytest.raises(ValueError, match="cannot be checked"):
         synalog.counterexamples(source, "Near", "positive")

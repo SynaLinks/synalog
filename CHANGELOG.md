@@ -15,6 +15,11 @@ carries it.
 
 - `@Recursive(P, -1)`, until nothing changes: a recursion without a depth may never end (`N(x: y + 1) distinct :- N(x: y);` ran forever), so `check` refuses it, and so does compiling or running the program. Give a depth above any the data needs, `@Recursive(P, 1000)`: a run still stops as soon as a step changes nothing, except a recursive query (`WITH RECURSIVE`) over a cycle in the data, which goes on to its depth (docs/language/recursion.md#safety). Any other depth that is not a whole number of steps, 1 or more, is now refused when compiling too, not by `check` only.
 
+### Changed
+
+- An assertion that would never be checked is an error, not a warning or silence, so that whoever wrote it, a person or an agent, has to fix it: one naming a predicate that nothing defines or imports (a misspelled name, a missing import), one written before its predicate (it stays `pending` until the predicate is defined, and the program is invalid until then), and one whose statement cannot be checked against a database (`∀ x, x > 0`). A function called as in a rule is refused with the notation statements use: `Abs(x)` is written `|x|`. Every error about an assertion now says how to fix it.
+- The other errors of the verifier that only stated the problem say how to fix it too: an unbound variable, an arity mismatch, an unknown column, a reserved name, a directive, a functor, a front matter name. So do the syntax and compile errors a program can cause: `Could not parse proposition` shows the forms a condition takes, and `and` between conditions is answered with `,` (it was `&&`, which holds inside a value only). One about a predicate that does not exist is worded as everywhere else, with the closest name: `@OrderBy(Zed): undefined predicate 'Zed': ...`.
+
 ### Fixed
 
 - MySQL: a recursion deeper than 1000 steps over a cycle in the data runs to its depth. MySQL stopped it with an error ("Recursive query aborted after 1001 iterations"): a program with a recursive query now sets `cte_max_recursion_depth` to its maximum in its preamble, its declared depth ending the query.

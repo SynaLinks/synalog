@@ -145,11 +145,11 @@ pub enum VerifyError {
     UnboundHeadVar { var: String, rule: String, hint: String },
 
     /// Variable compared in the body but never given a value.
-    #[error("Unbound variable '{var}': it is tested (compared, negated, matched) but never given a value in: {rule}")]
+    #[error("Unbound variable '{var}': it is tested (compared, negated, matched) but never given a value in: {rule}; give it one with a predicate ('P(column: {var})') or 'in'")]
     UnboundComparedVar { var: String, rule: String },
 
     /// Variable whose value a unification reads (`s == x + 1`), bound by nothing.
-    #[error("Unbound variable '{var}': its value is read but never given in: {rule}")]
+    #[error("Unbound variable '{var}': its value is read but never given in: {rule}; give it one with a predicate ('P(column: {var})') or 'in'")]
     UnboundReadVar { var: String, rule: String },
 
     /// Variable only appears in negated context.
@@ -189,7 +189,7 @@ pub enum VerifyError {
     UnboundedRecursion { predicate: String, rule: String },
 
     /// Predicate called with wrong arity.
-    #[error("Arity mismatch for '{predicate}': expected {expected} arguments, got {actual}")]
+    #[error("Arity mismatch for '{predicate}': expected {expected} arguments, got {actual}; use the same number everywhere '{predicate}' is defined or read")]
     ArityMismatch {
         predicate: String,
         expected: usize,
@@ -198,8 +198,8 @@ pub enum VerifyError {
 
     /// Named call references a column the definition does not provide.
     #[error("Unknown column '{column}' for predicate '{predicate}'; {}", match columns.is_empty() {
-        true => format!("'{}' has no named column", predicate),
-        false => format!("its columns are {}", columns.join(", ")),
+        true => format!("'{}' has no named column: name them in its head ('{}(column:)')", predicate, predicate),
+        false => format!("its columns are {}: use one of them, or add '{}' to its head", columns.join(", "), column),
     })]
     UnknownColumn { predicate: String, column: String, columns: Vec<String> },
 
@@ -208,7 +208,7 @@ pub enum VerifyError {
     DuplicateColumn { predicate: String, column: String },
 
     /// Predicate name collides with a built-in library predicate.
-    #[error("Reserved predicate name '{predicate}': it is a built-in {} and cannot be redefined", if *function { "function" } else { "library predicate" })]
+    #[error("Reserved predicate name '{predicate}': it is a built-in {} and cannot be redefined; give yours another name", if *function { "function" } else { "library predicate" })]
     ReservedPredicateName { predicate: String, function: bool },
 
     /// Raw-SQL `SqlExpr` escape hatch used in a user rule.
@@ -255,10 +255,7 @@ pub enum VerifyError {
     PositionalArguments { predicate: String },
 
     /// Reference to a predicate that is not defined and is not a built-in.
-    #[error("Undefined predicate '{predicate}': not defined and not a built-in; {}", match suggestion {
-        Some(s) => format!("did you mean '{}'?", s),
-        None => format!("define it with a rule ('{}(column: ...) :- ...;') or fix its name", predicate),
-    })]
+    #[error("Undefined predicate '{predicate}': {}", undefined_predicate_fix(predicate, suggestion.as_deref()))]
     UndefinedPredicate {
         predicate: String,
         suggestion: Option<String>,
@@ -292,7 +289,7 @@ pub enum VerifyError {
     },
 
     /// The same assertion name stated twice for a predicate.
-    #[error("Duplicate assertion '{predicate}.{name}': it is stated more than once")]
+    #[error("Duplicate assertion '{predicate}.{name}': it is stated more than once; give each property its own name")]
     DuplicateAssertion { predicate: String, name: String },
 }
 
@@ -418,6 +415,17 @@ pub fn undefined_function_message(function: &str, suggestion: Option<&str>, aggr
         None => format!(
             "Undefined function '{function}': not defined and not a built-in; \
              define it ('{function}(x) = ...;') or call a built-in function"
+        ),
+    }
+}
+
+/// What to do about a predicate that nothing defines, in a rule or an assertion.
+pub fn undefined_predicate_fix(predicate: &str, suggestion: Option<&str>) -> String {
+    match suggestion {
+        Some(s) => format!("not defined and not a built-in; did you mean '{s}'?"),
+        None => format!(
+            "not defined and not a built-in; \
+             define it with a rule ('{predicate}(column: ...) :- ...;') or fix its name"
         ),
     }
 }
