@@ -30,30 +30,37 @@ It belongs to the [Datalog](https://en.wikipedia.org/wiki/Datalog) family. It st
 
 ## At a glance
 
-`revenue.l` computes what each customer brought in, leaving out refunded orders. The `@Assert` lines say what must be true of the result:
+`revenue.l` computes what each customer brought in, leaving out refunded orders. The tables come first, with their types; each rule after them has `@Assert` lines saying what must be true of its result:
 
 ```synalog
-@Assert(Order,   valid:    "∀ i c q p d, Order i c q p d → q ≥ 1 ∧ 0 ≤ d ∧ d < p");
-@Assert(Net,     positive: "∀ i c n, Net i c n → n > 0",
-                 kept:     "∀ i c n, Net i c n → ¬ Refund i");
-@Assert(Revenue, positive: "∀ c t, Revenue c t → t > 0",
-                 one_row:  "∀ c t u, Revenue c t → Revenue c u → t = u");
+# The tables, with the types of their columns.
+Order(id:, customer:, quantity:, price:, discount:) :-
+  orders(id:, customer:, quantity:, price:, discount:),
+  id ~ Int, customer ~ Str, quantity ~ Int, price ~ Int, discount ~ Int;
+Refund(id:) :- refunds(id:), id ~ Int;
 
-Order(id:, customer:, quantity:, price:, discount:) :- orders(id:, customer:, quantity:, price:, discount:);
-Refund(id:) :- refunds(id:);
+@Assert(Order, valid: "∀ i c q p d, Order i c q p d → q ≥ 1 ∧ 0 ≤ d ∧ d < p");
 
-# Arithmetic and logic in one rule: what an order brings in, unless it was refunded.
+# What an order brings in, unless it was refunded: arithmetic and logic in one rule.
+@Assert(Net,
+  positive: "∀ i c n, Net i c n → n > 0",
+  kept:     "∀ i c n, Net i c n → ¬ Refund i");
 Net(id:, customer:, net:) :-
   Order(id:, customer:, quantity:, price:, discount:),
   ~Refund(id:),
   net == quantity * price - discount;
 
+# What each customer brings in.
+@Assert(Revenue,
+  positive: "∀ c t, Revenue c t → t > 0",
+  one_row:  "∀ c t u, Revenue c t → Revenue c u → t = u");
 @OrderBy(Revenue, "total DESC");
 Revenue(customer:, total? += net) distinct :- Net(customer:, net:);
 ```
 
 ```
 $ synalog revenue.l verify --load orders=orders.csv --load refunds=refunds.csv
+✓ 6 declared types match the database
 ✓ Order.valid holds
 ✓ Net.positive holds
   proved whatever the data, if Order.valid holds and orders.discount and orders.price and orders.quantity hold 64-bit integers and orders.id and refunds.id hold values of one type and collation
@@ -100,23 +107,30 @@ Assertions are first-order statements in the notation of [Lean](https://lean-lan
 A rule says how to compute a predicate; an assertion says what the result must satisfy. `@Assert` takes the predicate, then one named property per argument, each a first-order statement written as a [Lean](https://lean-lang.org/) proposition. In a statement, predicates take their arguments by position, as in Lean: applied to all its columns, `Revenue c r` is a relation, true when that row exists; applied to all but the last, `Revenue c` is a function returning the last column.
 
 ```synalog
-Order(order_id:, customer_id:, amount:, status:) :- orders(order_id:, customer_id:, amount:, status:);
-Customer(customer_id:, country:) :- customers(customer_id:, country:);
+Order(order_id:, customer_id:, amount:, status:) :-
+  orders(order_id:, customer_id:, amount:, status:),
+  order_id ~ Int, customer_id ~ Int, amount ~ Int, status ~ Str;
+Customer(customer_id:, country:) :-
+  customers(customer_id:, country:),
+  customer_id ~ Int, country ~ Str;
 
+# What was delivered to each customer.
 @Assert(Revenue,
-      one_row_per_customer: "∀ c r s, Revenue c r → Revenue c s → r = s",
-      known_customer:       "∀ c r, Revenue c r → ∃ k, Customer c k",
-      positive:             "∀ c, Revenue c > 0");
+  one_row_per_customer: "∀ c r s, Revenue c r → Revenue c s → r = s",
+  known_customer:       "∀ c r, Revenue c r → ∃ k, Customer c k",
+  positive:             "∀ c, Revenue c > 0");
 @OrderBy(Revenue, "customer_id");
 Revenue(customer_id:, revenue? += amount) distinct :-
   Order(customer_id:, amount:, status: "delivered");
 ```
 
-Synalog compiles each statement into a search for its counterexamples, runs it on the database like any predicate, and reports the rows that break it. Here the data holds an order from customer 12, who is not in `customers`:
+Synalog proves a statement when it can. Otherwise it searches the database for counterexamples, and reports the rows that break it. Here the data holds an order from customer 12, who is not in `customers`:
 
 ```
-$ synalog shop.l verify
+$ synalog shop.l verify --load orders=orders.csv --load customers=customers.csv
+✓ 6 declared types match the database
 ✓ Revenue.one_row_per_customer holds
+  proved whatever the data, if orders.amount holds 64-bit integers and orders.status holds text without a collation
 ✗ Revenue.known_customer is violated: ∀ c r, Revenue c r → ∃ k, Customer c k
   1 counterexample:
 +----+----+
@@ -150,26 +164,25 @@ $ synalog shop.l verify
 `verify` hands each assertion to Z3 before it looks at the data; there is nothing to write or to turn on. It can, for instance, tell whether a rule may replace another:
 
 ```synalog
-Row(id:, quantity:, price:, discount:) :- lines(id:, quantity:, price:, discount:);
-
+# The table: `Required` marks a column that is never null.
 Line(id:, quantity:, price:, discount:) :-
-  Row(id:, quantity:, price:, discount:),
-  id is not null, quantity is not null, price is not null, discount is not null;
+  lines(id:, quantity:, price:, discount:),
+  id ~ Required(Int), quantity ~ Required(Int), price ~ Required(Int), discount ~ Required(Int);
 
 # The rule in use, and the simpler one meant to replace it.
 Old(id:, total: quantity * price - quantity * discount) :- Line(id:, quantity:, price:, discount:);
-New(id:, total: quantity * (price - discount)) :- Line(id:, quantity:, price:, discount:);
-
 @Assert(New, same_as_old: "∀ i t, New i t ↔ Old i t");
+New(id:, total: quantity * (price - discount)) :- Line(id:, quantity:, price:, discount:);
 ```
 
 ```
 $ synalog same.l verify --load lines=lines.csv
+✓ 4 declared types match the database
 ✓ New.same_as_old holds
-  proved whatever the data, if lines.discount and lines.price and lines.quantity hold 64-bit integers
+  proved whatever the data, if lines.discount and lines.price and lines.quantity hold 64-bit integers and lines.discount is never null and lines.id is never null and lines.price is never null and lines.quantity is never null
 ```
 
-The two rules agree on every row there could be, not only on those of `lines.csv`. Without the `is not null` conditions there is no proof, and [`prove`](#python-api) says why: a null equals nothing, not even another null. From Python, it answers without any database:
+The two rules agree on every row there could be, not only on those of `lines.csv`. Without `Required` there is no proof, and [`prove`](#python-api) says why: a null equals nothing, not even another null. From Python, it answers without any database:
 
 ```python
 >>> synalog.prove(source, "New", "same_as_old")["proved"]
@@ -202,6 +215,7 @@ The arithmetic is meant to be the same everywhere. Division keeps its fraction (
 A rule derives what follows from the facts. A constrained search *chooses*: which items to pack, who works when, which color each region gets. `couldbe` says what may be chosen, `cantbe` what no answer may do, `shouldbe` what makes an answer better. Here, the most valuable bag of 11 kg at most:
 
 ```synalog
+# The table: what could go in the bag. In a project, it is read from the database.
 Item(name: "tent",  weight: 5, value: 10);
 Item(name: "stove", weight: 3, value: 7);
 Item(name: "rope",  weight: 4, value: 3);
@@ -220,11 +234,13 @@ Bags() = Clingo(["Item", "Pick", "Weight", "Value", "TooHeavy", "Best"], []);
 # Each answer is better than the one before: the last is the best.
 Last(id? Max= m.model_id) distinct :- m in Bags();
 
-@Assert(BagWeight, fits: "∀ w, BagWeight w → w ≤ 11");
 @OrderBy(Bag, "name");
 Bag(name:, weight:, value:) :-
   ExtractClingoCall(name, predicate: "Pick", model_id: id) == Bags(), Last(id:),
   Item(name:, weight:, value:);
+
+# What it weighs, checked.
+@Assert(BagWeight, fits: "∀ w, BagWeight w → w ≤ 11");
 BagWeight(total? += weight) distinct :- Bag(weight:);
 ```
 
@@ -479,7 +495,8 @@ description: One row per order, with its customer, amount and status.
 ---
 @OrderBy(Orders, "order_id");
 Orders(order_id:, customer_id:, amount:, status:) :-
-  orders(order_id:, customer_id:, amount:, status:);
+  orders(order_id:, customer_id:, amount:, status:),
+  order_id ~ Int, customer_id ~ Int, amount ~ Float, status ~ Str;
 ```
 
 `entities/customer.l`
@@ -510,7 +527,30 @@ CustomerRevenue(customer_id:, total? += amount) distinct :-
   Customer(customer_id:), Orders(customer_id:, amount:);
 ```
 
-Imports resolve from the project's folder, so every file runs on its own: `synalog rules/customer_revenue.l run CustomerRevenue`. The snippets below show the language itself, one rule at a time.
+Imports resolve from the project's folder, so every file runs on its own: `synalog rules/customer_revenue.l run CustomerRevenue`. The examples below show the language itself, each with the tables it reads.
+
+### Tables and types
+
+A table is declared once, before anything uses it: a predicate naming the database table, its columns, and their types with `~`. [`synalog discover`](https://synalinks.github.io/synalog/cli/#discover) writes these declarations from the database, and `verify` compares them with it:
+
+```synalog
+Payments(id:, amount:, method:) :-
+  payments(id:, amount:, method:),
+  id ~ Required(Int), amount ~ Decimal(12, 2), method ~ Str;
+```
+
+<div align="center">
+
+| Type | Values |
+|---|---|
+| `Int`, `Float`, `Decimal(12, 2)`, `Num` | whole numbers, approximate ones, exact ones, any of them |
+| `Str`, `Bool`, `Time` | text, booleans, dates and times |
+| `[Str]`, `{city: Str, zip: Int}` | lists and records |
+| `Required(Int)` | a type, and never null |
+
+</div>
+
+A column used where its type cannot go, such as `method + 1`, is an error before any data is read. The rules built on a table need no types: theirs are inferred.
 
 ### Named arguments
 
@@ -529,6 +569,8 @@ Orders(amount:)
 Variables are defined with `==`. Arithmetic, string and comparison operators are supported:
 
 ```synalog
+Orders(order_id:, amount:) :- orders(order_id:, amount:), order_id ~ Int, amount ~ Float;
+
 OrderWithTax(order_id:, total:) :-
   Orders(order_id:, amount:),
   total == amount * 1.10;
@@ -541,6 +583,10 @@ OrderWithTax(order_id:, total:) :-
 Aggregation uses the `distinct` keyword and special operators in the rule head:
 
 ```synalog
+Orders(order_id:, amount:) :- orders(order_id:, amount:), order_id ~ Int, amount ~ Float;
+Products(name:, price:) :- products(name:, price:), name ~ Str, price ~ Float;
+Sales(name:, revenue:) :- sales(name:, revenue:), name ~ Str, revenue ~ Float;
+
 # Sum
 Revenue(total? += amount) distinct :- Orders(amount:);
 
@@ -555,8 +601,8 @@ Priciest(max_price? Max= price) distinct :- Products(price:);
 AvgOrder(avg? Avg= amount) distinct :- Orders(amount:);
 
 # Collect into list / set
-AllNames(names? List= name) distinct :- Users(name:);
-UniqueNames(names? Set= name) distinct :- Users(name:);
+AllNames(names? List= name) distinct :- Products(name:);
+UniqueNames(names? Set= name) distinct :- Products(name:);
 
 # Value with max/min key
 TopSeller(name? ArgMax= name -> revenue) distinct :- Sales(name:, revenue:);
@@ -565,11 +611,15 @@ TopSeller(name? ArgMax= name -> revenue) distinct :- Sales(name:, revenue:);
 ### Logical operators
 
 ```synalog
+Users(user_id:, country:) :- users(user_id:, country:), user_id ~ Int, country ~ Str;
+Logins(user_id:, day:) :- logins(user_id:, day:), user_id ~ Int, day ~ Str;
+Referrals(user_id:, tier:) :- referrals(user_id:, tier:), user_id ~ Int, tier ~ Str;
+
 # Conjunction (AND), comma
-Result(x:, y:) :- TableA(x:), TableB(x:, y:);
+FrenchLogin(user_id:, day:) :- Users(user_id:, country: "FR"), Logins(user_id:, day:);
 
 # Disjunction (OR), pipe
-Combined(x:) distinct :- SourceA(x:) | SourceB(x:);
+Known(user_id:) distinct :- Logins(user_id:) | Referrals(user_id:);
 
 # Negation (NOT), tilde
 Inactive(user_id:) :- Users(user_id:), ~Logins(user_id:);
@@ -578,6 +628,11 @@ Inactive(user_id:) :- Users(user_id:), ~Logins(user_id:);
 Multiple rule definitions for the same predicate combine results (union):
 
 ```synalog
+Orders(order_id:, user_id:, amount:) :-
+  orders(order_id:, user_id:, amount:),
+  order_id ~ Int, user_id ~ Int, amount ~ Float;
+Referrals(user_id:, tier:) :- referrals(user_id:, tier:), user_id ~ Int, tier ~ Str;
+
 HighValue(user_id:) :- Orders(user_id:, amount:), amount > 10000;
 HighValue(user_id:) :- Referrals(user_id:, tier: "vip");
 ```
@@ -585,6 +640,8 @@ HighValue(user_id:) :- Referrals(user_id:, tier: "vip");
 ### Conditionals
 
 ```synalog
+Orders(order_id:, amount:) :- orders(order_id:, amount:), order_id ~ Int, amount ~ Float;
+
 OrderSize(order_id:, size:) :-
   Orders(order_id:, amount:),
   size == (if amount > 1000 then "large"
@@ -597,6 +654,8 @@ OrderSize(order_id:, size:) :-
 Directives control predicate behavior and **must be placed before** the rule definition:
 
 ```synalog
+Orders(customer_id:, amount:) :- orders(customer_id:, amount:), customer_id ~ Int, amount ~ Float;
+
 @OrderBy(TopCustomers, "total", "DESC");
 @Limit(TopCustomers, 10);
 TopCustomers(customer_id:, total? += amount) distinct :- Orders(customer_id:, amount:);
@@ -621,6 +680,12 @@ TopCustomers(customer_id:, total? += amount) distinct :- Orders(customer_id:, am
 Functors let you reuse predicate logic by parameterizing input predicates:
 
 ```synalog
+Orders(user_id:, amount:) :- orders(user_id:, amount:), user_id ~ Int, amount ~ Float;
+Segment(segment_id:, user_id:) :- segments(segment_id:, user_id:), segment_id ~ Str, user_id ~ Int;
+
+EnterpriseCustomers(segment_id:, user_id:) :- Segment(segment_id:, user_id:), segment_id == "enterprise";
+SMBCustomers(segment_id:, user_id:) :- Segment(segment_id:, user_id:), segment_id == "smb";
+
 # Define a reusable pattern
 @OrderBy(SegmentRevenue, "segment_id");
 SegmentRevenue(segment_id:, total? += amount) distinct :-
@@ -637,9 +702,10 @@ SMBRevenue := SegmentRevenue(Segment: SMBCustomers);
 Recursive predicates compute transitive closures, for example finding all managers above an employee:
 
 ```synalog
-@Recursive(AllManagers, 20);
+Employees(employee_id:, manager_id:) :- employees(employee_id:, manager_id:), employee_id ~ Int, manager_id ~ Int;
 
 # Base case: direct manager
+@Recursive(AllManagers, 20);
 AllManagers(employee_id:, manager_id:) :- Employees(employee_id:, manager_id:);
 
 # Recursive case: manager's managers
@@ -655,6 +721,10 @@ Useful for: referral chains, org charts, product taxonomies, bill of materials.
 Find shortest paths in weighted graphs by enumerating route costs recursively, then keeping the minimum per destination with a `Min=` aggregation:
 
 ```synalog
+ShippingRoutes(origin:, destination:, cost:) :-
+  shipping_routes(origin:, destination:, cost:),
+  origin ~ Str, destination ~ Str, cost ~ Float;
+
 # Enumerate route costs from the origin, hop by hop.
 @Recursive(RouteCost, 10);
 RouteCost(destination:, cost:) :-
@@ -674,6 +744,8 @@ ShippingCost(destination:, total? Min= cost) distinct :- RouteCost(destination:,
 When working with timestamps or dates, always convert to string first:
 
 ```synalog
+Orders(order_id:, created_at:) :- orders(order_id:, created_at:), order_id ~ Int, created_at ~ Time;
+
 @OrderBy(MonthlyOrders, "month");
 MonthlyOrders(month:, count? += 1) distinct :-
   Orders(created_at:),
@@ -688,6 +760,8 @@ RecentOrders(order_id:) :-
 `Today(date:)` (today's date as `"YYYY-MM-DD"`) and `Now(timestamp:)` (the current instant as the engine's native timestamp) are built-in concepts. They are inlined per dialect by the compiler, with no runtime table needed, so they work on every engine. `Now` is the most precise value; derive coarser parts (date, time, hour) from it through the `ToString` → `Substr` pipeline. Join against `Today` whenever a rule needs "today":
 
 ```synalog
+Orders(order_id:, created_at:) :- orders(order_id:, created_at:), order_id ~ Int, created_at ~ Time;
+
 @OrderBy(ThisMonthOrders, "order_id");
 ThisMonthOrders(order_id:, created_at:) :-
   Orders(order_id:, created_at:),
@@ -702,6 +776,14 @@ They are reserved names: you cannot redefine, extend, or update them.
 Entities and relationships become node and edge concepts, and rules traverse them. Edges join **through** the node concepts rather than the raw table, so a filter on a node applies to every edge built on it:
 
 ```synalog
+Employees(person_id:, name:, profile_url:, department_id:) :-
+  employees(person_id:, name:, profile_url:, department_id:),
+  person_id ~ Int, name ~ Str, profile_url ~ Str, department_id ~ Int;
+Departments(department_id:) :- departments(department_id:), department_id ~ Int;
+
+@OrderBy(Department, "department_id");
+Department(department_id:) distinct :- Departments(department_id:);
+
 @OrderBy(Person, "person_id");
 Person(person_id:, name:, profile_url:) distinct :- Employees(person_id:, name:, profile_url:);
 
@@ -715,6 +797,14 @@ WorksIn(person_id:, department_id:) distinct :-
 Relationships with a lifetime carry it as a half-open interval `[valid_from, valid_to)`, using `"9999-12-31"` as the open end so ISO strings compare correctly, and `Today` supplies the clock for point-in-time questions:
 
 ```synalog
+Employments(person_id:, company_id:, role:, valid_from:, valid_to:) :-
+  employments(person_id:, company_id:, role:, valid_from:, valid_to:),
+  person_id ~ Int, company_id ~ Int, role ~ Str, valid_from ~ Str, valid_to ~ Str;
+
+@OrderBy(EmployedAt, "person_id", "valid_from");
+EmployedAt(person_id:, company_id:, role:, valid_from:, valid_to:) distinct :-
+  Employments(person_id:, company_id:, role:, valid_from:, valid_to:);
+
 @OrderBy(CurrentEmployment, "person_id");
 CurrentEmployment(person_id:, company_id:, role:) distinct :-
   EmployedAt(person_id:, company_id:, role:, valid_from:, valid_to:),
@@ -750,6 +840,10 @@ They give the same result on every engine (SQLite, which has no list or date typ
 A running total takes the value, the group and the order; a window also takes how many earlier rows it covers:
 
 ```synalog
+Daily(customer:, day:, amount:) :-
+  daily(customer:, day:, amount:),
+  customer ~ Str, day ~ Int, amount ~ Int;
+
 @OrderBy(Running, "customer", "day");
 Running(customer:, day:, so_far: CumulativeSum(amount, customer, day), last_7: WindowSum(amount, customer, day, 6)) :-
   Daily(customer:, day:, amount:);
