@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_B AS (SELECT * FROM (
   
     SELECT
@@ -64,6 +67,6 @@ WITH t_0_B AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  AVG(CAST(ROW((B.pages > 300), B.pages) AS ROW(long boolean, pages double)).pages) AS a
+  AVG(CAST(ROW((B.pages > 300), B.pages) AS ROW(long boolean, pages bigint)).pages) AS a
 FROM
   t_0_B AS B;

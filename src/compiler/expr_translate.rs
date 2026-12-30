@@ -3,8 +3,8 @@
 // Original work: Copyright 2020 Google LLC, licensed under the Apache License, Version 2.0.
 // Modifications: Copyright 2025-2026 Yoan Sallami (Synalinks Team), licensed under the Apache License, Version 2.0.
 
-use super::numbers::{body_variables, combine_value, is_null, number_of, Number, Source, VariableTypes};
-use super::dialects::{clickhouse_checked, CastType, is_nested, OVERFLOW, ONE_ZERO};
+use super::numbers::{body_variables, combine_value, is_null, numbers_of, Number, Numbers, Source, VariableTypes};
+use super::dialects::{clickhouse_checked, fully_known, CastType, Field, is_nested, OVERFLOW, ONE_ZERO};
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, OnceLock};
 use crate::parser::Json;
@@ -425,7 +425,7 @@ pub trait SubqueryTranslator {
         false
     }
 
-    fn column_number(&self, _predicate: &str, _column: &str) -> Option<Number> {
+    fn column_numbers(&self, _predicate: &str, _column: &str) -> Option<Numbers> {
         None
     }
 
@@ -522,7 +522,7 @@ impl<'a> ExprTranslator<'a> {
             /// Format as array literal.
             ArrayLiteral(String),
             /// Format as record/struct literal with given (field name, type) pairs.
-            Record(Vec<(String, Type)>),
+            Record(Vec<(String, Type)>, Vec<Option<Numbers>>),
             /// Subscript access. sub_str=Some → pop 1; None → pop 2.
             Subscript { sub_str: Option<String>, record_is_table: bool },
             /// A value read out of a list or a record, as the type it has,
@@ -643,9 +643,9 @@ impl<'a> ExprTranslator<'a> {
                                 let elems = elements.as_array();
                                 let n = elems.len();
                                 tasks.push(Task::Combine(CK::ArrayLiteral(self.dialect.array_phrase().to_string()), n));
-                                let in_floats = self.beside_floats(&elems.iter().collect::<Vec<_>>());
+                                let in_floats = self.in_one_type(&elems.iter().collect::<Vec<_>>());
                                 for (e, in_floats) in elems.iter().zip(in_floats).rev() {
-                                    if let Some(template) = self.as_element(e).or(in_floats) {
+                                    if let Some(template) = self.as_element(e).map(str::to_string).or(in_floats) {
                                         tasks.push(Task::Combine(CK::Template(template.to_string()), 1));
                                     }
                                     tasks.push(Task::Eval(e));
@@ -677,7 +677,8 @@ impl<'a> ExprTranslator<'a> {
                             }
                             self.hinted_fields(expr, &mut fields);
                             let n = exprs.len();
-                            tasks.push(Task::Combine(CK::Record(fields), n));
+                            let numbers = exprs.iter().map(|e| self.numbers(e)).collect();
+                            tasks.push(Task::Combine(CK::Record(fields, numbers), n));
                             for e in exprs.into_iter().rev() {
                                 tasks.push(Task::Eval(e));
                             }
@@ -787,7 +788,7 @@ impl<'a> ExprTranslator<'a> {
                                 let note = if floats { "/* NaN */ " } else { "" };
                                 let template = format!("({}CASE WHEN {} THEN NULL{} ELSE {}({}) END)", note, any_null, nan, function, all);
                                 tasks.push(Task::Combine(CK::Template(template), n));
-                                let in_floats = self.beside_floats(&args);
+                                let in_floats = self.in_one_type(&args);
                                 for (arg, in_floats) in args.into_iter().zip(in_floats).rev() {
                                     if let Some(template) = in_floats {
                                         tasks.push(Task::Combine(CK::Template(template.to_string()), 1));
@@ -1329,7 +1330,7 @@ impl<'a> ExprTranslator<'a> {
                         }
                         let in_floats = match pred_name {
                             "Coalesce" | "Ifnull" | "Greatest" | "Least" | "ArrayConcat" => {
-                                self.beside_floats(&indexed.iter().map(|(_, e)| *e).collect::<Vec<_>>())
+                                self.in_one_type(&indexed.iter().map(|(_, e)| *e).collect::<Vec<_>>())
                             }
                             _ => vec![None; indexed.len()],
                         };
@@ -1356,7 +1357,8 @@ impl<'a> ExprTranslator<'a> {
                         }
                         self.hinted_fields(expr, &mut fields);
                         let n = exprs.len();
-                        tasks.push(Task::Combine(CK::Record(fields), n));
+                        let numbers = exprs.iter().map(|e| self.numbers(e)).collect();
+                        tasks.push(Task::Combine(CK::Record(fields, numbers), n));
                         for e in exprs.into_iter().rev() {
                             tasks.push(Task::Eval(e));
                         }
@@ -1466,7 +1468,7 @@ impl<'a> ExprTranslator<'a> {
                             (element || eo.contains_key("subscript")) && self.value_type(e) == Type::Any
                         };
                         let branches: Vec<&Json> = conditions.iter().map(|c| &c.as_object()["consequence"]).chain(io.get("otherwise")).collect();
-                        let in_floats = self.beside_floats(&branches);
+                        let in_floats = self.in_one_type(&branches);
                         if let Some(otherwise) = io.get("otherwise") {
                             if let Some(Some(template)) = in_floats.last() {
                                 tasks.push(Task::Combine(CK::Template(template.to_string()), 1));
@@ -1558,14 +1560,15 @@ impl<'a> ExprTranslator<'a> {
                         }
                         // Note: PostgreSQL ROW type casting is handled via type inference.
                         // JSON_OBJECT style output is dialect-specific (handled in Dialect trait).
-                        CK::Record(fields) => {
-                            let mut pairs: Vec<(&str, &str, &Type)> = fields.iter()
+                        CK::Record(fields, numbers) => {
+                            let mut pairs: Vec<Field> = fields.iter()
+                                .zip(&numbers)
                                 .zip(args.iter())
-                                .map(|((f, t), v)| (f.as_str(), v.as_str(), t))
+                                .map(|(((f, t), n), v)| (f.as_str(), v.as_str(), t, n.as_ref()))
                                 .collect();
                             // By name on every engine: records are equal, and
                             // in order, whatever order their fields are written in.
-                            pairs.sort_by_key(|(f, _, _)| *f);
+                            pairs.sort_by_key(|(f, ..)| *f);
                             if let Some(st) = self.subquery_translator {
                                 st.register_record_type(&Type::Record {
                                     fields: fields.iter().cloned().collect(),
@@ -2060,8 +2063,8 @@ impl<'a> ExprTranslator<'a> {
             .collect();
         let mut scoped = self.scoped(&names);
         for (variable, list) in &lists {
-            if let Some(number) = scoped.number(list) {
-                scoped.variable_types.numbers.insert(variable.clone(), number);
+            if let Some(numbers) = scoped.numbers(list) {
+                scoped.variable_types.numbers.insert(variable.clone(), numbers);
             }
             if let Type::List(element) = scoped.value_type(list) {
                 scoped.variable_types.insert(variable.clone(), *element);
@@ -2130,8 +2133,8 @@ impl<'a> ExprTranslator<'a> {
             } };
             let mut unnested = self.scoped(&variables);
             unnested.variable_types.insert(variables[0].0.clone(), scoped.value_type(&parts[0]));
-            if let Some(number) = scoped.number(&parts[0]) {
-                unnested.variable_types.numbers.insert(variables[0].0.clone(), number);
+            if let Some(numbers) = scoped.numbers(&parts[0]) {
+                unnested.variable_types.numbers.insert(variables[0].0.clone(), numbers);
             }
             let sql = unnested.convert_to_sql(&aggregation)?;
             if spark {
@@ -2566,9 +2569,14 @@ impl<'a> ExprTranslator<'a> {
     /// (`CAST(ROW(x) AS ROW(a double))`), and a number declared text comes
     /// back as text. `Any` when unknown.
     /// Which numbers `expr` holds, when it is known.
+    pub fn numbers(&self, expr: &Json) -> Option<Numbers> {
+        let columns = |predicate: &str, column: &str| self.subquery_translator.and_then(|t| t.column_numbers(predicate, column));
+        numbers_of(expr, &self.variable_types.numbers, &columns)
+    }
+
+    /// The number `expr` is, or that the elements of a list are.
     pub fn number(&self, expr: &Json) -> Option<Number> {
-        let columns = |predicate: &str, column: &str| self.subquery_translator.and_then(|t| t.column_number(predicate, column));
-        number_of(expr, &self.variable_types.numbers, &columns)
+        self.numbers(expr)?.number()
     }
 
     fn is_float_value(&self, expr: &Json) -> bool {
@@ -2591,10 +2599,29 @@ impl<'a> ExprTranslator<'a> {
         self.dialect.in_floats(&self.value_type(e))
     }
 
-    /// `in_floats` of each of the values one expression takes, if one is a float.
-    fn beside_floats(&self, values: &[&Json]) -> Vec<Option<&'static str>> {
+    /// The templates that write the values one expression takes in one type: in
+    /// floats if one is a float, records with the numbers they all hold.
+    fn in_one_type(&self, values: &[&Json]) -> Vec<Option<String>> {
         let floats = values.iter().any(|e| self.number(e).is_some_and(Number::in_float));
-        values.iter().map(|e| if floats { self.in_floats(e) } else { None }).collect()
+        let all = Numbers::of_all(values.iter().filter(|e| !is_null(e)).map(|e| self.numbers(e)));
+        values.iter().map(|e| match floats {
+            true => self.in_floats(e).map(str::to_string),
+            false => self.as_record_of(e, &self.value_type(e), all.as_ref()),
+        }).collect()
+    }
+
+    /// The template that writes `e`, records of type `ty`, as records of
+    /// `numbers`, when it holds others.
+    pub fn as_record_of(&self, e: &Json, ty: &Type, numbers: Option<&Numbers>) -> Option<String> {
+        fn holds_record(ty: &Type) -> bool {
+            matches!(ty, Type::Record { .. }) || matches!(ty, Type::List(inner) if holds_record(inner))
+        }
+        if !self.dialect.types_records() || is_null(e) || !holds_record(ty) || !fully_known(ty) {
+            return None;
+        }
+        let own = self.dialect.row_field_type(ty, self.numbers(e).as_ref());
+        let of_all = self.dialect.row_field_type(ty, numbers);
+        (own != of_all).then(|| format!("CAST({{0}} AS {of_all})"))
     }
 
     /// The template that writes `e`, an element of a list written out, as the

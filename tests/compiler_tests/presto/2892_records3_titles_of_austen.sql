@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_B AS (SELECT * FROM (
   
     SELECT
@@ -64,7 +67,7 @@ WITH t_2_B AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_L AS (SELECT
-  ARRAY_AGG(CAST(ROW(B.title, B.year) AS ROW(title varchar, year double))) AS l
+  ARRAY_AGG(CAST(ROW(B.title, B.year) AS ROW(title varchar, year bigint))) AS l
 FROM
   t_2_B AS B
 WHERE

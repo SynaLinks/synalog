@@ -12,12 +12,12 @@ WITH t_0_N AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      CAST(tuple(null, 1) AS Tuple(a Nullable(String), b Nullable(Float64))) AS r
+      CAST(tuple(null, 1) AS Tuple(a Nullable(String), b Nullable(Int64))) AS r
    UNION ALL
   
     SELECT
       2 AS k,
-      CAST(tuple('y', 2) AS Tuple(a Nullable(String), b Nullable(Float64))) AS r
+      CAST(tuple('y', 2) AS Tuple(a Nullable(String), b Nullable(Int64))) AS r
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

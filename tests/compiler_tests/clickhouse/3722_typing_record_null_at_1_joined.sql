@@ -26,7 +26,7 @@ t_3_V AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      CAST(tuple(1, 'p') AS Tuple(x Nullable(Float64), y Nullable(String))) AS v
+      CAST(tuple(1, 'p') AS Tuple(x Nullable(Int64), y Nullable(String))) AS v
    UNION ALL
   
     SELECT
@@ -36,7 +36,7 @@ t_3_V AS (SELECT * FROM (
   
     SELECT
       3 AS k,
-      CAST(tuple(2, 'q') AS Tuple(x Nullable(Float64), y Nullable(String))) AS v
+      CAST(tuple(2, 'q') AS Tuple(x Nullable(Int64), y Nullable(String))) AS v
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

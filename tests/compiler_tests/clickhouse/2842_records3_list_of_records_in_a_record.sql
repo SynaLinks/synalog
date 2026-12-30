@@ -11,11 +11,11 @@ SET transform_null_in = 1;
 WITH t_1_R AS (SELECT * FROM (
   
     SELECT
-      CAST(tuple('a', [CAST(tuple(1) AS Tuple(v Nullable(Float64))), CAST(tuple(2) AS Tuple(v Nullable(Float64)))]) AS Tuple(name Nullable(String), xs Array(Tuple(v Nullable(Float64))))) AS r
+      CAST(tuple('a', [CAST(tuple(1) AS Tuple(v Nullable(Int64))), CAST(tuple(2) AS Tuple(v Nullable(Int64)))]) AS Tuple(name Nullable(String), xs Array(Tuple(v Nullable(Int64))))) AS r
    UNION ALL
   
     SELECT
-      CAST(tuple('b', [CAST(tuple(5) AS Tuple(v Nullable(Float64)))]) AS Tuple(name Nullable(String), xs Array(Tuple(v Nullable(Float64))))) AS r
+      CAST(tuple('b', [CAST(tuple(5) AS Tuple(v Nullable(Int64)))]) AS Tuple(name Nullable(String), xs Array(Tuple(v Nullable(Int64))))) AS r
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

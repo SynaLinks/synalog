@@ -71,4 +71,4 @@ SELECT
 FROM
   t_0_Emp AS Emp
 WHERE
-  (JSON_VALUE(JSON_EXTRACT(JSON_OBJECT('base', Emp.salary, 'bonus', ((Emp.salary) - (1000))), '$."bonus"'), '$' RETURNING DOUBLE) > 9000);
+  (JSON_VALUE(JSON_EXTRACT(JSON_OBJECT('base', Emp.salary, 'bonus', ((Emp.salary) - (1000))), '$."bonus"'), '$' RETURNING SIGNED ERROR ON ERROR) > 9000);

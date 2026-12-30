@@ -9,4 +9,4 @@ SET SESSION group_concat_max_len = 1073741824;
 SET SESSION max_sort_length = 8388608;
 
 SELECT
-  ((JSON_VALUE(JSON_EXTRACT(JSON_OBJECT('m', 4), '$."m"'), '$' RETURNING DOUBLE)) * (2)) AS v;
+  ((JSON_VALUE(JSON_EXTRACT(JSON_OBJECT('m', 4), '$."m"'), '$' RETURNING SIGNED ERROR ON ERROR)) * (2)) AS v;

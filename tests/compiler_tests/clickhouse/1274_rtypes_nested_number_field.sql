@@ -9,7 +9,7 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  tupleElement(CAST(tuple(x_1) AS Tuple(n Nullable(Float64))), 'n') AS n
+  tupleElement(CAST(tuple(x_1) AS Tuple(n Nullable(Int64))), 'n') AS n
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN [10, 9] AS x_1 ORDER BY n;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Emp AS (SELECT * FROM (
   
     SELECT
@@ -58,6 +61,6 @@ WITH t_0_Emp AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Emp.name AS name,
-  ((CAST(ROW(Emp.salary, ((Emp.salary) - (1000))) AS ROW(base double, bonus double)).base) + (CAST(ROW(Emp.salary, ((Emp.salary) - (1000))) AS ROW(base double, bonus double)).bonus)) AS total
+  ((CAST(ROW(Emp.salary, ((Emp.salary) - (1000))) AS ROW(base bigint, bonus bigint)).base) + (CAST(ROW(Emp.salary, ((Emp.salary) - (1000))) AS ROW(base bigint, bonus bigint)).bonus)) AS total
 FROM
   t_0_Emp AS Emp ORDER BY name, total;

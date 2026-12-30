@@ -103,7 +103,7 @@ t_1_C_MultBodyAggAux_f3 AS (SELECT * FROM (
       t_2_Own.owner AS owner,
       t_2_Own.owned AS entity,
       1 AS hops,
-      t_2_Own.percent AS stake
+      toFloat64(t_2_Own.percent) AS stake
     FROM
       t_2_Own
   
@@ -112,7 +112,7 @@ t_0_C_sn_r1 AS (SELECT
   C_MultBodyAggAux_f3.owner AS owner,
   C_MultBodyAggAux_f3.entity AS entity,
   C_MultBodyAggAux_f3.hops AS hops,
-  C_MultBodyAggAux_f3.stake AS stake
+  if(C_MultBodyAggAux_f3.stake = 0, abs(C_MultBodyAggAux_f3.stake), C_MultBodyAggAux_f3.stake) AS stake
 FROM
   t_1_C_MultBodyAggAux_f3 AS C_MultBodyAggAux_f3
 GROUP BY 1, 2, 3, 4)
@@ -166,7 +166,7 @@ t_1_C_MultBodyAggAux_f4 AS (SELECT * FROM (
       t_2_Own.owner AS owner,
       t_2_Own.owned AS entity,
       1 AS hops,
-      t_2_Own.percent AS stake
+      toFloat64(t_2_Own.percent) AS stake
     FROM
       t_2_Own
   
@@ -175,7 +175,7 @@ t_0_C_sn_r2 AS (SELECT
   C_MultBodyAggAux_f4.owner AS owner,
   C_MultBodyAggAux_f4.entity AS entity,
   C_MultBodyAggAux_f4.hops AS hops,
-  C_MultBodyAggAux_f4.stake AS stake
+  if(C_MultBodyAggAux_f4.stake = 0, abs(C_MultBodyAggAux_f4.stake), C_MultBodyAggAux_f4.stake) AS stake
 FROM
   t_1_C_MultBodyAggAux_f4 AS C_MultBodyAggAux_f4
 GROUP BY 1, 2, 3, 4)
@@ -229,7 +229,7 @@ t_1_C_MultBodyAggAux_f5 AS (SELECT * FROM (
       t_2_Own.owner AS owner,
       t_2_Own.owned AS entity,
       1 AS hops,
-      t_2_Own.percent AS stake
+      toFloat64(t_2_Own.percent) AS stake
     FROM
       t_2_Own
   
@@ -238,7 +238,7 @@ t_0_C_sn_r3 AS (SELECT
   C_MultBodyAggAux_f5.owner AS owner,
   C_MultBodyAggAux_f5.entity AS entity,
   C_MultBodyAggAux_f5.hops AS hops,
-  C_MultBodyAggAux_f5.stake AS stake
+  if(C_MultBodyAggAux_f5.stake = 0, abs(C_MultBodyAggAux_f5.stake), C_MultBodyAggAux_f5.stake) AS stake
 FROM
   t_1_C_MultBodyAggAux_f5 AS C_MultBodyAggAux_f5
 GROUP BY 1, 2, 3, 4)
@@ -292,7 +292,7 @@ t_1_C_MultBodyAggAux_f6 AS (SELECT * FROM (
       t_2_Own.owner AS owner,
       t_2_Own.owned AS entity,
       1 AS hops,
-      t_2_Own.percent AS stake
+      toFloat64(t_2_Own.percent) AS stake
     FROM
       t_2_Own
   
@@ -301,7 +301,7 @@ t_0_C_sn_r4 AS (SELECT
   C_MultBodyAggAux_f6.owner AS owner,
   C_MultBodyAggAux_f6.entity AS entity,
   C_MultBodyAggAux_f6.hops AS hops,
-  C_MultBodyAggAux_f6.stake AS stake
+  if(C_MultBodyAggAux_f6.stake = 0, abs(C_MultBodyAggAux_f6.stake), C_MultBodyAggAux_f6.stake) AS stake
 FROM
   t_1_C_MultBodyAggAux_f6 AS C_MultBodyAggAux_f6
 GROUP BY 1, 2, 3, 4)
@@ -355,7 +355,7 @@ t_1_C_MultBodyAggAux_f7 AS (SELECT * FROM (
       t_2_Own.owner AS owner,
       t_2_Own.owned AS entity,
       1 AS hops,
-      t_2_Own.percent AS stake
+      toFloat64(t_2_Own.percent) AS stake
     FROM
       t_2_Own
   
@@ -364,7 +364,7 @@ t_0_C_sn_r5 AS (SELECT
   C_MultBodyAggAux_f7.owner AS owner,
   C_MultBodyAggAux_f7.entity AS entity,
   C_MultBodyAggAux_f7.hops AS hops,
-  C_MultBodyAggAux_f7.stake AS stake
+  if(C_MultBodyAggAux_f7.stake = 0, abs(C_MultBodyAggAux_f7.stake), C_MultBodyAggAux_f7.stake) AS stake
 FROM
   t_1_C_MultBodyAggAux_f7 AS C_MultBodyAggAux_f7
 GROUP BY 1, 2, 3, 4)
@@ -418,7 +418,7 @@ t_1_C_MultBodyAggAux_f8 AS (SELECT * FROM (
       t_2_Own.owner AS owner,
       t_2_Own.owned AS entity,
       1 AS hops,
-      t_2_Own.percent AS stake
+      toFloat64(t_2_Own.percent) AS stake
     FROM
       t_2_Own
   
@@ -427,7 +427,7 @@ t_0_C_sn_r6 AS (SELECT
   C_MultBodyAggAux_f8.owner AS owner,
   C_MultBodyAggAux_f8.entity AS entity,
   C_MultBodyAggAux_f8.hops AS hops,
-  C_MultBodyAggAux_f8.stake AS stake
+  if(C_MultBodyAggAux_f8.stake = 0, abs(C_MultBodyAggAux_f8.stake), C_MultBodyAggAux_f8.stake) AS stake
 FROM
   t_1_C_MultBodyAggAux_f8 AS C_MultBodyAggAux_f8
 GROUP BY 1, 2, 3, 4)
@@ -481,7 +481,7 @@ t_1_C_MultBodyAggAux_f9 AS (SELECT * FROM (
       t_2_Own.owner AS owner,
       t_2_Own.owned AS entity,
       1 AS hops,
-      t_2_Own.percent AS stake
+      toFloat64(t_2_Own.percent) AS stake
     FROM
       t_2_Own
   
@@ -490,7 +490,7 @@ t_0_C_sn_r7 AS (SELECT
   C_MultBodyAggAux_f9.owner AS owner,
   C_MultBodyAggAux_f9.entity AS entity,
   C_MultBodyAggAux_f9.hops AS hops,
-  C_MultBodyAggAux_f9.stake AS stake
+  if(C_MultBodyAggAux_f9.stake = 0, abs(C_MultBodyAggAux_f9.stake), C_MultBodyAggAux_f9.stake) AS stake
 FROM
   t_1_C_MultBodyAggAux_f9 AS C_MultBodyAggAux_f9
 GROUP BY 1, 2, 3, 4)
@@ -544,7 +544,7 @@ t_1_C_MultBodyAggAux_f10 AS (SELECT * FROM (
       t_2_Own.owner AS owner,
       t_2_Own.owned AS entity,
       1 AS hops,
-      t_2_Own.percent AS stake
+      toFloat64(t_2_Own.percent) AS stake
     FROM
       t_2_Own
   
@@ -553,7 +553,7 @@ t_0_C_sn_r8 AS (SELECT
   C_MultBodyAggAux_f10.owner AS owner,
   C_MultBodyAggAux_f10.entity AS entity,
   C_MultBodyAggAux_f10.hops AS hops,
-  C_MultBodyAggAux_f10.stake AS stake
+  if(C_MultBodyAggAux_f10.stake = 0, abs(C_MultBodyAggAux_f10.stake), C_MultBodyAggAux_f10.stake) AS stake
 FROM
   t_1_C_MultBodyAggAux_f10 AS C_MultBodyAggAux_f10
 GROUP BY 1, 2, 3, 4)
@@ -607,7 +607,7 @@ t_1_C_MultBodyAggAux_f11 AS (SELECT * FROM (
       t_2_Own.owner AS owner,
       t_2_Own.owned AS entity,
       1 AS hops,
-      t_2_Own.percent AS stake
+      toFloat64(t_2_Own.percent) AS stake
     FROM
       t_2_Own
   
@@ -616,7 +616,7 @@ t_0_C_sn_r9 AS (SELECT
   C_MultBodyAggAux_f11.owner AS owner,
   C_MultBodyAggAux_f11.entity AS entity,
   C_MultBodyAggAux_f11.hops AS hops,
-  C_MultBodyAggAux_f11.stake AS stake
+  if(C_MultBodyAggAux_f11.stake = 0, abs(C_MultBodyAggAux_f11.stake), C_MultBodyAggAux_f11.stake) AS stake
 FROM
   t_1_C_MultBodyAggAux_f11 AS C_MultBodyAggAux_f11
 GROUP BY 1, 2, 3, 4)
@@ -639,7 +639,7 @@ CREATE TABLE synalog_home.C_sn_full ENGINE = Memory AS SELECT * FROM (
       C_sn_delta.owner AS owner,
       C_sn_delta.entity AS entity,
       C_sn_delta.hops AS hops,
-      C_sn_delta.stake AS stake
+      toFloat64(C_sn_delta.stake) AS stake
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
    UNION ALL
@@ -766,7 +766,7 @@ t_1_C_MultBodyAggAux_f12 AS (SELECT * FROM (
       t_2_Own.owner AS owner,
       t_2_Own.owned AS entity,
       1 AS hops,
-      t_2_Own.percent AS stake
+      toFloat64(t_2_Own.percent) AS stake
     FROM
       t_2_Own
   
@@ -775,7 +775,7 @@ t_0_C_sn_step AS (SELECT
   C_MultBodyAggAux_f12.owner AS owner,
   C_MultBodyAggAux_f12.entity AS entity,
   C_MultBodyAggAux_f12.hops AS hops,
-  C_MultBodyAggAux_f12.stake AS stake
+  if(C_MultBodyAggAux_f12.stake = 0, abs(C_MultBodyAggAux_f12.stake), C_MultBodyAggAux_f12.stake) AS stake
 FROM
   t_1_C_MultBodyAggAux_f12 AS C_MultBodyAggAux_f12
 GROUP BY 1, 2, 3, 4)
@@ -783,7 +783,7 @@ SELECT
   C_sn_step.owner AS owner,
   C_sn_step.entity AS entity,
   C_sn_step.hops AS hops,
-  C_sn_step.stake AS stake
+  if(C_sn_step.stake = 0, abs(C_sn_step.stake), C_sn_step.stake) AS stake
 FROM
   t_0_C_sn_step AS C_sn_step
 WHERE
@@ -791,7 +791,7 @@ WHERE
     C_sn_full.owner AS synalog_k0,
     C_sn_full.entity AS synalog_k1,
     C_sn_full.hops AS synalog_k2,
-    C_sn_full.stake AS synalog_k3
+    if(C_sn_full.stake = 0, abs(C_sn_full.stake), C_sn_full.stake) AS synalog_k3
   FROM
     synalog_home.C_sn_full AS C_sn_full
   GROUP BY 1, 2, 3, 4) AS synalog_m))
@@ -837,7 +837,7 @@ t_1_C_MultBodyAggAux_f1 AS (SELECT * FROM (
       t_2_Own.owner AS owner,
       t_2_Own.owned AS entity,
       1 AS hops,
-      t_2_Own.percent AS stake
+      toFloat64(t_2_Own.percent) AS stake
     FROM
       t_2_Own
   
@@ -846,7 +846,7 @@ t_0_C_sn_back_step AS (SELECT
   C_MultBodyAggAux_f1.owner AS owner,
   C_MultBodyAggAux_f1.entity AS entity,
   C_MultBodyAggAux_f1.hops AS hops,
-  C_MultBodyAggAux_f1.stake AS stake
+  if(C_MultBodyAggAux_f1.stake = 0, abs(C_MultBodyAggAux_f1.stake), C_MultBodyAggAux_f1.stake) AS stake
 FROM
   t_1_C_MultBodyAggAux_f1 AS C_MultBodyAggAux_f1
 GROUP BY 1, 2, 3, 4)
@@ -854,7 +854,7 @@ SELECT
   C_sn_back_step.owner AS owner,
   C_sn_back_step.entity AS entity,
   C_sn_back_step.hops AS hops,
-  C_sn_back_step.stake AS stake
+  if(C_sn_back_step.stake = 0, abs(C_sn_back_step.stake), C_sn_back_step.stake) AS stake
 FROM
   t_0_C_sn_back_step AS C_sn_back_step
 WHERE
@@ -862,7 +862,7 @@ WHERE
     C_sn_full.owner AS synalog_k0,
     C_sn_full.entity AS synalog_k1,
     C_sn_full.hops AS synalog_k2,
-    C_sn_full.stake AS synalog_k3
+    if(C_sn_full.stake = 0, abs(C_sn_full.stake), C_sn_full.stake) AS synalog_k3
   FROM
     synalog_home.C_sn_full AS C_sn_full
   GROUP BY 1, 2, 3, 4) AS synalog_m))
@@ -908,7 +908,7 @@ t_1_C_MultBodyAggAux_f12 AS (SELECT * FROM (
       t_2_Own.owner AS owner,
       t_2_Own.owned AS entity,
       1 AS hops,
-      t_2_Own.percent AS stake
+      toFloat64(t_2_Own.percent) AS stake
     FROM
       t_2_Own
   
@@ -917,7 +917,7 @@ t_0_C_sn_step AS (SELECT
   C_MultBodyAggAux_f12.owner AS owner,
   C_MultBodyAggAux_f12.entity AS entity,
   C_MultBodyAggAux_f12.hops AS hops,
-  C_MultBodyAggAux_f12.stake AS stake
+  if(C_MultBodyAggAux_f12.stake = 0, abs(C_MultBodyAggAux_f12.stake), C_MultBodyAggAux_f12.stake) AS stake
 FROM
   t_1_C_MultBodyAggAux_f12 AS C_MultBodyAggAux_f12
 GROUP BY 1, 2, 3, 4)
@@ -925,7 +925,7 @@ SELECT
   C_sn_step.owner AS owner,
   C_sn_step.entity AS entity,
   C_sn_step.hops AS hops,
-  C_sn_step.stake AS stake
+  if(C_sn_step.stake = 0, abs(C_sn_step.stake), C_sn_step.stake) AS stake
 FROM
   t_0_C_sn_step AS C_sn_step
 WHERE
@@ -933,7 +933,7 @@ WHERE
     C_sn_full.owner AS synalog_k0,
     C_sn_full.entity AS synalog_k1,
     C_sn_full.hops AS synalog_k2,
-    C_sn_full.stake AS synalog_k3
+    if(C_sn_full.stake = 0, abs(C_sn_full.stake), C_sn_full.stake) AS synalog_k3
   FROM
     synalog_home.C_sn_full AS C_sn_full
   GROUP BY 1, 2, 3, 4) AS synalog_m))
@@ -979,7 +979,7 @@ t_1_C_MultBodyAggAux_f1 AS (SELECT * FROM (
       t_2_Own.owner AS owner,
       t_2_Own.owned AS entity,
       1 AS hops,
-      t_2_Own.percent AS stake
+      toFloat64(t_2_Own.percent) AS stake
     FROM
       t_2_Own
   
@@ -988,7 +988,7 @@ t_0_C_sn_back_step AS (SELECT
   C_MultBodyAggAux_f1.owner AS owner,
   C_MultBodyAggAux_f1.entity AS entity,
   C_MultBodyAggAux_f1.hops AS hops,
-  C_MultBodyAggAux_f1.stake AS stake
+  if(C_MultBodyAggAux_f1.stake = 0, abs(C_MultBodyAggAux_f1.stake), C_MultBodyAggAux_f1.stake) AS stake
 FROM
   t_1_C_MultBodyAggAux_f1 AS C_MultBodyAggAux_f1
 GROUP BY 1, 2, 3, 4)
@@ -996,7 +996,7 @@ SELECT
   C_sn_back_step.owner AS owner,
   C_sn_back_step.entity AS entity,
   C_sn_back_step.hops AS hops,
-  C_sn_back_step.stake AS stake
+  if(C_sn_back_step.stake = 0, abs(C_sn_back_step.stake), C_sn_back_step.stake) AS stake
 FROM
   t_0_C_sn_back_step AS C_sn_back_step
 WHERE
@@ -1004,7 +1004,7 @@ WHERE
     C_sn_full.owner AS synalog_k0,
     C_sn_full.entity AS synalog_k1,
     C_sn_full.hops AS synalog_k2,
-    C_sn_full.stake AS synalog_k3
+    if(C_sn_full.stake = 0, abs(C_sn_full.stake), C_sn_full.stake) AS synalog_k3
   FROM
     synalog_home.C_sn_full AS C_sn_full
   GROUP BY 1, 2, 3, 4) AS synalog_m))

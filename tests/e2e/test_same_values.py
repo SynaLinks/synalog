@@ -88,3 +88,30 @@ def test_a_key_computed_beside_one_a_condition_sets(engine, runner_for):
         for other in ("0", f"{key} * 0"):
             source = f"U(i: 1, x: 0);\nU(i: 2, x: 0);\nU(i: 3, x: 1);\nP(a: x) distinct :- U(x:);\nR(a:, b: {other}, n? += 1) distinct :- {rows}, {key} == 0;\nQ(v: ToString(a + b)) :- R(a:, b:);"
             assert one(runner_for, engine, source) == "0"
+
+
+BIG = "B(i: 1, id: 9007199254740993);\nB(i: 2, id: 5);\n"
+IN_A_RECORD = {
+    "picked": BIG + "L(r? ArgMin= {id:} -> i) distinct :- B(i:, id:);\nQ(v: ToString(r.id)) :- L(r:);",
+    "in an ordered list": BIG + "L(l? Array= i -> {id:}) distinct :- B(i:, id:);\nQ(v: ToString(Element(l, 0).id)) :- L(l:);",
+    "in a record": "R(r: {a: {id: 9007199254740993}});\nQ(v: ToString(r.a.id)) :- R(r:);",
+    "of two rules": "R(r: {id: 9007199254740993});\nR(r: {id: 5});\nQ(v: ToString(Max{r.id :- R(r:)}));",
+    "of a recursion": "R(n: 0, r: {id: 9007199254740990}) distinct;\nR(n: n + 1, r: {id: r.id + 1}) distinct :- R(n:, r:), n < 3;\n"
+    "@Recursive(R, 5);\nQ(v: ToString(r.id)) :- R(n: 3, r:);",
+}
+
+
+@on
+@pytest.mark.parametrize("where", IN_A_RECORD)
+def test_a_large_number_in_a_record_keeps_its_digits(engine, where, runner_for):
+    assert one(runner_for, engine, IN_A_RECORD[where]) == "9007199254740993"
+
+
+@on
+def test_records_of_whole_numbers_beside_records_of_fractions(engine, runner_for):
+    for source in (
+        "R(r: {id: 2});\nR(r: {id: 1.5});\nQ(v: \"ok\") :- Sum{r.id * 2 :- R(r:)} == 7;",
+        "R(l: [{id: 2}, {id: 1.5}]);\nQ(v: \"ok\") :- R(l:), Element(l, 0).id * 2 + Element(l, 1).id * 2 == 7;",
+        "B(i: 1);\nR(r: (if i == 1 then {id: 2} else {id: 1.5})) :- B(i:);\nQ(v: \"ok\") :- R(r:), r.id * 3.5 == 7;",
+    ):
+        assert one(runner_for, engine, source) == "ok"

@@ -74,6 +74,6 @@ WITH t_0_B AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  AVG(CAST(JSON_VALUE(JSON_EXTRACT(JSON_OBJECT('long', (B.pages > 300), 'pages', B.pages), '$."pages"'), '$' RETURNING DOUBLE) AS DOUBLE)) AS a
+  AVG(CAST(JSON_VALUE(JSON_EXTRACT(JSON_OBJECT('long', (B.pages > 300), 'pages', B.pages), '$."pages"'), '$' RETURNING SIGNED ERROR ON ERROR) AS DOUBLE)) AS a
 FROM
   t_0_B AS B;

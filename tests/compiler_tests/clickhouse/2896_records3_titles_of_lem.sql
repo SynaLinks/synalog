@@ -74,7 +74,7 @@ WITH t_2_B AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_L AS (SELECT
-  arrayMap(t -> t.1, groupArray(tuple(CAST(tuple(B.title, B.year) AS Tuple(title Nullable(String), year Nullable(Float64)))))) AS l
+  arrayMap(t -> t.1, groupArray(tuple(CAST(tuple(B.title, B.year) AS Tuple(title Nullable(String), year Nullable(Int64)))))) AS l
 FROM
   t_2_B AS B
 WHERE

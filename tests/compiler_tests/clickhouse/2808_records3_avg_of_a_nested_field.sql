@@ -74,6 +74,6 @@ WITH t_0_B AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  AVG(tupleElement(CAST(tuple((B.pages > 300), B.pages) AS Tuple(long Nullable(Bool), pages Nullable(Float64))), 'pages')) AS a
+  AVG(tupleElement(CAST(tuple((B.pages > 300), B.pages) AS Tuple(long Nullable(Bool), pages Nullable(Int64))), 'pages')) AS a
 FROM
   t_0_B AS B;

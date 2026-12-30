@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_B AS (SELECT * FROM (
   
     SELECT
@@ -68,4 +71,4 @@ SELECT
 FROM
   t_0_B AS B
 WHERE
-  CAST(ROW((B.pages > 300), B.pages) AS ROW(long boolean, pages double)).long ORDER BY id;
+  CAST(ROW((B.pages > 300), B.pages) AS ROW(long boolean, pages bigint)).long ORDER BY id;

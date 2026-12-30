@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  tupleElement(tupleElement(CAST(tuple(CAST(tuple(7) AS Tuple(c Nullable(Float64)))) AS Tuple(b Tuple(c Nullable(Float64)))), 'b'), 'c') AS v;
+  tupleElement(tupleElement(CAST(tuple(CAST(tuple(7) AS Tuple(c Nullable(Int64)))) AS Tuple(b Tuple(c Nullable(Int64)))), 'b'), 'c') AS v;

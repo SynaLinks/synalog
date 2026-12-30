@@ -5,7 +5,7 @@ WITH t_1_P AS (SELECT * FROM (
   
     SELECT
       1 AS id,
-      CAST(ROW(31, CAST(ROW('paris') AS ROW(city varchar)), 'ann', ARRAY['a', 'b']) AS ROW(age double, home ROW(city varchar), name varchar, tags array(varchar))) AS r
+      CAST(CAST(ROW(31, CAST(ROW('paris') AS ROW(city varchar)), 'ann', ARRAY['a', 'b']) AS ROW(age bigint, home ROW(city varchar), name varchar, tags array(varchar))) AS ROW(age double, home ROW(city varchar), name varchar, tags array(varchar))) AS r
    UNION ALL
   
     SELECT
@@ -15,17 +15,17 @@ WITH t_1_P AS (SELECT * FROM (
   
     SELECT
       3 AS id,
-      CAST(ROW(45, CAST(ROW('paris') AS ROW(city varchar)), 'cid', ARRAY['c']) AS ROW(age double, home ROW(city varchar), name varchar, tags array(varchar))) AS r
+      CAST(CAST(ROW(45, CAST(ROW('paris') AS ROW(city varchar)), 'cid', ARRAY['c']) AS ROW(age bigint, home ROW(city varchar), name varchar, tags array(varchar))) AS ROW(age double, home ROW(city varchar), name varchar, tags array(varchar))) AS r
    UNION ALL
   
     SELECT
       4 AS id,
-      CAST(ROW(22, CAST(ROW(null) AS ROW(city varchar)), 'dee', ARRAY['a']) AS ROW(age double, home ROW(city varchar), name varchar, tags array(varchar))) AS r
+      CAST(CAST(ROW(22, CAST(ROW(null) AS ROW(city varchar)), 'dee', ARRAY['a']) AS ROW(age bigint, home ROW(city varchar), name varchar, tags array(varchar))) AS ROW(age double, home ROW(city varchar), name varchar, tags array(varchar))) AS r
    UNION ALL
   
     SELECT
       5 AS id,
-      CAST(ROW(38, CAST(ROW('rome') AS ROW(city varchar)), 'eve', ARRAY['b', 'c', 'd']) AS ROW(age double, home ROW(city varchar), name varchar, tags array(varchar))) AS r
+      CAST(CAST(ROW(38, CAST(ROW('rome') AS ROW(city varchar)), 'eve', ARRAY['b', 'c', 'd']) AS ROW(age bigint, home ROW(city varchar), name varchar, tags array(varchar))) AS ROW(age double, home ROW(city varchar), name varchar, tags array(varchar))) AS r
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

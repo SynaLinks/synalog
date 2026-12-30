@@ -19,7 +19,7 @@ WITH t_4_N AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_A AS (SELECT
-  (ARRAY_AGG(CAST(ROW(t_2_N.n, t_2_N.s) AS ROW(n double, s varchar)) order by t_2_N.n desc, IF(CAST(ROW(t_2_N.n, t_2_N.s) AS ROW(n double, s varchar)) IS NULL, NULL, ROW(CAST(ROW(t_2_N.n, t_2_N.s) AS ROW(n double, s varchar)) IS NULL, ROW(CAST(ROW(t_2_N.n, t_2_N.s) AS ROW(n double, s varchar)).n IS NULL, COALESCE(CAST(ROW(t_2_N.n, t_2_N.s) AS ROW(n double, s varchar)).n <> CAST(ROW(t_2_N.n, t_2_N.s) AS ROW(n double, s varchar)).n, false), CASE WHEN CAST(ROW(t_2_N.n, t_2_N.s) AS ROW(n double, s varchar)).n = CAST(ROW(t_2_N.n, t_2_N.s) AS ROW(n double, s varchar)).n THEN CAST(ROW(t_2_N.n, t_2_N.s) AS ROW(n double, s varchar)).n ELSE 0 END), ROW(CAST(ROW(t_2_N.n, t_2_N.s) AS ROW(n double, s varchar)).s IS NULL, COALESCE(CAST(ROW(t_2_N.n, t_2_N.s) AS ROW(n double, s varchar)).s, '')))) desc))[1] AS best
+  (ARRAY_AGG(CAST(ROW(t_2_N.n, t_2_N.s) AS ROW(n bigint, s varchar)) order by t_2_N.n desc, IF(CAST(ROW(t_2_N.n, t_2_N.s) AS ROW(n bigint, s varchar)) IS NULL, NULL, ROW(CAST(ROW(t_2_N.n, t_2_N.s) AS ROW(n bigint, s varchar)) IS NULL, ROW(CAST(ROW(t_2_N.n, t_2_N.s) AS ROW(n bigint, s varchar)).n IS NULL, COALESCE(CAST(ROW(t_2_N.n, t_2_N.s) AS ROW(n bigint, s varchar)).n <> CAST(ROW(t_2_N.n, t_2_N.s) AS ROW(n bigint, s varchar)).n, false), CASE WHEN CAST(ROW(t_2_N.n, t_2_N.s) AS ROW(n bigint, s varchar)).n = CAST(ROW(t_2_N.n, t_2_N.s) AS ROW(n bigint, s varchar)).n THEN CAST(ROW(t_2_N.n, t_2_N.s) AS ROW(n bigint, s varchar)).n ELSE 0 END), ROW(CAST(ROW(t_2_N.n, t_2_N.s) AS ROW(n bigint, s varchar)).s IS NULL, COALESCE(CAST(ROW(t_2_N.n, t_2_N.s) AS ROW(n bigint, s varchar)).s, '')))) desc))[1] AS best
 FROM
   t_4_N AS t_2_N)
 SELECT

@@ -76,7 +76,7 @@ WITH t_0_B AS (SELECT * FROM (
 SELECT * FROM (
 SELECT
   B.author AS author,
-  SUM(JSON_VALUE(JSON_EXTRACT(JSON_OBJECT('long', (B.pages > 300), 'pages', B.pages), '$."pages"'), '$' RETURNING DOUBLE)) AS n
+  SUM(JSON_VALUE(JSON_EXTRACT(JSON_OBJECT('long', (B.pages > 300), 'pages', B.pages), '$."pages"'), '$' RETURNING SIGNED ERROR ON ERROR)) AS n
 FROM
   t_0_B AS B
 GROUP BY 1

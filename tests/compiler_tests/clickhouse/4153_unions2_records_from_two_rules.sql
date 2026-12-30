@@ -17,7 +17,7 @@ WITH t_1_R AS (SELECT * FROM (
   
     SELECT
       2 AS k,
-      CAST(tuple([7, 8], 'b') AS Tuple(l Array(Nullable(Float64)), n Nullable(String))) AS r
+      CAST(CAST(tuple([7, 8], 'b') AS Tuple(l Array(Nullable(Int64)), n Nullable(String))) AS Tuple(l Array(Nullable(Float64)), n Nullable(String))) AS r
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

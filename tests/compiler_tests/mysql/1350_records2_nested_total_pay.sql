@@ -69,7 +69,7 @@ WITH t_0_Emp AS (SELECT * FROM (
 SELECT * FROM (
 SELECT
   Emp.name AS name,
-  ((JSON_VALUE(JSON_EXTRACT(JSON_OBJECT('base', Emp.salary, 'bonus', ((Emp.salary) - (1000))), '$."base"'), '$' RETURNING DOUBLE)) + (JSON_VALUE(JSON_EXTRACT(JSON_OBJECT('base', Emp.salary, 'bonus', ((Emp.salary) - (1000))), '$."bonus"'), '$' RETURNING DOUBLE))) AS total
+  ((JSON_VALUE(JSON_EXTRACT(JSON_OBJECT('base', Emp.salary, 'bonus', ((Emp.salary) - (1000))), '$."base"'), '$' RETURNING SIGNED ERROR ON ERROR)) + (JSON_VALUE(JSON_EXTRACT(JSON_OBJECT('base', Emp.salary, 'bonus', ((Emp.salary) - (1000))), '$."bonus"'), '$' RETURNING SIGNED ERROR ON ERROR))) AS total
 FROM
   t_0_Emp AS Emp
 ) AS UNUSED_TABLE_NAME ORDER BY name IS NULL, name, total IS NULL, total;

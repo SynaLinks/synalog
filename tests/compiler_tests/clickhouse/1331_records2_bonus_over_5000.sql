@@ -71,4 +71,4 @@ SELECT
 FROM
   t_0_Emp AS Emp
 WHERE
-  (tupleElement(CAST(tuple(Emp.salary, ((((Emp.salary) - (1000)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Emp.salary) - (1000)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Emp.salary) - (1000)) * toInt8(1)) - ((toFloat64(Emp.salary)) - (toFloat64(1000)))) > 4.6e18, 0), 'integer overflow') /* overflow */)) AS Tuple(base Nullable(Float64), bonus Nullable(Float64))), 'bonus') > 5000) ORDER BY name;
+  (tupleElement(CAST(tuple(Emp.salary, ((((Emp.salary) - (1000)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Emp.salary) - (1000)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Emp.salary) - (1000)) * toInt8(1)) - ((toFloat64(Emp.salary)) - (toFloat64(1000)))) > 4.6e18, 0), 'integer overflow') /* overflow */)) AS Tuple(base Nullable(Int64), bonus Nullable(Int64))), 'bonus') > 5000) ORDER BY name;

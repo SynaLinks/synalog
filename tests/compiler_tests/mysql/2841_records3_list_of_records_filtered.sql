@@ -26,5 +26,5 @@ SELECT
 FROM
   t_0_T AS T, LATERAL (SELECT synalog_u.value FROM (SELECT T.l AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_1
 WHERE
-  (JSON_VALUE(JSON_EXTRACT(NULLIF(x_1.value, CAST('null' AS JSON)), '$."v"'), '$' RETURNING DOUBLE) > 1)
+  (JSON_VALUE(JSON_EXTRACT(NULLIF(x_1.value, CAST('null' AS JSON)), '$."v"'), '$' RETURNING SIGNED ERROR ON ERROR) > 1)
 ) AS UNUSED_TABLE_NAME ORDER BY n IS NULL, n;

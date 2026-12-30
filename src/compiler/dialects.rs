@@ -13,7 +13,7 @@
 // rule_translate::decorate_combine_rule(). The boolean flag on the Dialect trait
 // controls whether it's called from universe.rs during combine processing.
 
-use super::numbers::Number;
+use super::numbers::{Number, Numbers};
 use std::collections::HashMap;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
@@ -196,9 +196,13 @@ fn sorted_by_comparable(dialect: &dyn Dialect, function: &str, ty: &Type) -> Opt
     Some(if function == "Set" { format!("(CASE WHEN COUNT(*) = 0 THEN NULL ELSE {sorted} END)") } else { sorted })
 }
 
+/// A field of a record: its name, the SQL of its value, its type and, where
+/// it is known, which numbers it holds.
+pub type Field<'a> = (&'a str, &'a str, &'a Type, Option<&'a Numbers>);
+
 /// Whether every field of the records of a type is known, and every type in it:
 /// a stored record is known by the fields a program reads, and may hold others.
-fn fully_known(ty: &Type) -> bool {
+pub(crate) fn fully_known(ty: &Type) -> bool {
     match ty {
         Type::Any | Type::Atomic => false,
         Type::List(inner) => fully_known(inner),
@@ -773,11 +777,10 @@ pub trait Dialect {
         }
     }
 
-    /// Record/struct construction SQL. Each field is `(name, value_sql, type)`;
-    /// the type lets typed dialects (trino/presto `CAST(ROW … AS ROW(…))`, psql
+    /// Record/struct construction SQL. The type of a field lets typed dialects (trino/presto `CAST(ROW … AS ROW(…))`, psql
     /// composite types) declare field types. Dialects with self-describing
     /// struct literals ignore it.
-    fn record_literal(&self, fields: &[(&str, &str, &Type)]) -> String;
+    fn record_literal(&self, fields: &[Field]) -> String;
 
     /// SQL type name for an atomic (non-record) value, used when building typed
     /// record literals. The default suits ANSI-ish engines (trino/presto);
@@ -791,20 +794,25 @@ pub trait Dialect {
         }
     }
 
+    /// Whether a record is written with the SQL types of its fields, so that
+    /// records of whole numbers and of floats are two types.
+    fn types_records(&self) -> bool {
+        false
+    }
+
     /// Inline SQL type for a record field, recursing into nested records as
     /// `ROW(field type, …)` (trino/presto). Fields are emitted in canonical
     /// (sorted) order so the type matches the value emitted by `record_literal`.
-    fn row_field_type(&self, ty: &Type) -> String {
+    fn row_field_type(&self, ty: &Type, numbers: Option<&Numbers>) -> String {
         match ty {
-            Type::List(inner) if matches!(**inner, Type::Record { .. } | Type::List(_)) => {
-                format!("array({})", self.row_field_type(inner))
-            }
+            Type::Number if numbers == Some(&Numbers::Of(Number::Int)) => "bigint".to_string(),
+            Type::List(inner) => format!("array({})", self.row_field_type(inner, numbers)),
             Type::Record { fields, .. } => {
                 let mut items: Vec<(&String, &Type)> = fields.iter().collect();
                 items.sort_by(|a, b| a.0.cmp(b.0));
                 let parts: Vec<String> = items
                     .iter()
-                    .map(|(k, t)| format!("{} {}", self.record_field(k), self.row_field_type(t)))
+                    .map(|(k, t)| format!("{} {}", self.record_field(k), self.row_field_type(t, numbers.and_then(|n| n.field(k)))))
                     .collect();
                 format!("ROW({})", parts.join(", "))
             }
@@ -1048,9 +1056,9 @@ Array(a) = SqlExpr(
         format!("STRUCT(\"{}\" AS predicate_name)", name)
     }
 
-    fn record_literal(&self, fields: &[(&str, &str, &Type)]) -> String {
+    fn record_literal(&self, fields: &[Field]) -> String {
         let pairs: Vec<String> = fields.iter()
-            .map(|(k, v, _)| format!("{} AS {}", v, self.record_field(k))).collect();
+            .map(|(k, v, ..)| format!("{} AS {}", v, self.record_field(k))).collect();
         format!("STRUCT({})", pairs.join(", "))
     }
 
@@ -1353,9 +1361,9 @@ Char(code) = SqlExpr("CHAR({code})", {code:});
     fn array_phrase(&self) -> &'static str { "JSON_ARRAY(%s)" }
     fn group_by_spec_by(&self) -> GroupBySpec { GroupBySpec::Expr }
 
-    fn record_literal(&self, fields: &[(&str, &str, &Type)]) -> String {
+    fn record_literal(&self, fields: &[Field]) -> String {
         let pairs: Vec<String> = fields.iter()
-            .map(|(k, v, _)| format!("{}, {}", self.str_literal(k), v)).collect();
+            .map(|(k, v, ..)| format!("{}, {}", self.str_literal(k), v)).collect();
         format!("JSON_OBJECT({})", pairs.join(", "))
     }
 
@@ -1725,13 +1733,13 @@ Str(a) = a;
         Some(format!("CAST({} AS {}[])", array, t))
     }
 
-    fn record_literal(&self, fields: &[(&str, &str, &Type)]) -> String {
+    fn record_literal(&self, fields: &[Field]) -> String {
         // PostgreSQL exposes named record fields only through a declared
         // composite type (`(record).field`). The `CREATE TYPE` for this shape is
         // emitted in the preamble (see `record_type_definitions`); here we emit
         // `ROW(v1, …)::<type-name>`. Fields are sorted into the canonical order
         // the type declaration uses so values line up positionally.
-        let mut fs: Vec<(&str, &str, &Type)> = fields.to_vec();
+        let mut fs: Vec<Field> = fields.to_vec();
         fs.sort_by(|a, b| a.0.cmp(b.0));
         let vals: Vec<&str> = fs.iter().map(|t| t.1).collect();
         let ty = Type::Record {
@@ -1810,6 +1818,7 @@ fn trino_of_floats(function: &str) -> Option<&'static str> {
 }
 
 impl Dialect for TrinoDialect {
+    fn types_records(&self) -> bool { true }
     fn try_cast(&self, to: CastType, sql_type: &str) -> String {
         match to {
             CastType::Int(..) => format!("TRY_CAST(TRY_CAST(TRIM(CAST({{0}} AS VARCHAR)) AS DECIMAL(38,18)) AS {sql_type})"),
@@ -1996,17 +2005,17 @@ Array(a) = SqlExpr(
     fn group_by_spec_by(&self) -> GroupBySpec { GroupBySpec::Index }
     fn decorate_combine_rule(&self) -> bool { false }
 
-    fn record_literal(&self, fields: &[(&str, &str, &Type)]) -> String {
+    fn record_literal(&self, fields: &[Field]) -> String {
         // Named record fields require an explicit row type:
         // `CAST(ROW(v1, …) AS ROW(field type, …))`. Sort fields into a canonical
         // order so the value list and the type list line up at every nesting
         // level (nested records recurse through `row_field_type`, which sorts too).
-        let mut fs: Vec<(&str, &str, &Type)> = fields.to_vec();
+        let mut fs: Vec<Field> = fields.to_vec();
         fs.sort_by(|a, b| a.0.cmp(b.0));
         let vals: Vec<&str> = fs.iter().map(|t| t.1).collect();
         let types: Vec<String> = fs
             .iter()
-            .map(|t| format!("{} {}", self.record_field(t.0), self.row_field_type(t.2)))
+            .map(|t| format!("{} {}", self.record_field(t.0), self.row_field_type(t.2, t.3)))
             .collect();
         format!("CAST(ROW({}) AS ROW({}))", vals.join(", "), types.join(", "))
     }
@@ -2018,6 +2027,7 @@ Array(a) = SqlExpr(
 pub struct PrestoDialect;
 
 impl Dialect for PrestoDialect {
+    fn types_records(&self) -> bool { true }
     fn computes_keys_first(&self) -> bool { true }
     fn try_cast(&self, to: CastType, sql_type: &str) -> String {
         match to {
@@ -2203,17 +2213,17 @@ Array(a) = SqlExpr(
     fn group_by_spec_by(&self) -> GroupBySpec { GroupBySpec::Index }
     fn decorate_combine_rule(&self) -> bool { false }
 
-    fn record_literal(&self, fields: &[(&str, &str, &Type)]) -> String {
+    fn record_literal(&self, fields: &[Field]) -> String {
         // Named record fields require an explicit row type:
         // `CAST(ROW(v1, …) AS ROW(field type, …))`. Sort fields into a canonical
         // order so the value list and the type list line up at every nesting
         // level (nested records recurse through `row_field_type`, which sorts too).
-        let mut fs: Vec<(&str, &str, &Type)> = fields.to_vec();
+        let mut fs: Vec<Field> = fields.to_vec();
         fs.sort_by(|a, b| a.0.cmp(b.0));
         let vals: Vec<&str> = fs.iter().map(|t| t.1).collect();
         let types: Vec<String> = fs
             .iter()
-            .map(|t| format!("{} {}", self.record_field(t.0), self.row_field_type(t.2)))
+            .map(|t| format!("{} {}", self.record_field(t.0), self.row_field_type(t.2, t.3)))
             .collect();
         format!("CAST(ROW({}) AS ROW({}))", vals.join(", "), types.join(", "))
     }
@@ -2459,9 +2469,9 @@ Array(a) = SqlExpr(
     fn group_by_spec_by(&self) -> GroupBySpec { GroupBySpec::Index }
     fn decorate_combine_rule(&self) -> bool { false }
 
-    fn record_literal(&self, fields: &[(&str, &str, &Type)]) -> String {
+    fn record_literal(&self, fields: &[Field]) -> String {
         let pairs: Vec<String> = fields.iter()
-            .map(|(k, v, _)| format!("{} AS {}", v, self.record_field(k))).collect();
+            .map(|(k, v, ..)| format!("{} AS {}", v, self.record_field(k))).collect();
         format!("STRUCT({})", pairs.join(", "))
     }
 
@@ -2686,9 +2696,9 @@ ProverChoice(slot, options:) = options[i] :-
     fn group_by_spec_by(&self) -> GroupBySpec { GroupBySpec::Expr }
     fn is_postgresqlish(&self) -> bool { true }
 
-    fn record_literal(&self, fields: &[(&str, &str, &Type)]) -> String {
+    fn record_literal(&self, fields: &[Field]) -> String {
         let pairs: Vec<String> = fields.iter()
-            .map(|(k, v, _)| format!("{}: {}", self.record_field(k), v)).collect();
+            .map(|(k, v, ..)| format!("{}: {}", self.record_field(k), v)).collect();
         format!("{{{}}}", pairs.join(", "))
     }
 
@@ -2723,6 +2733,7 @@ pub(crate) fn clickhouse_checked(exact: &str, float: &str) -> String {
 }
 
 impl Dialect for ClickHouseDialect {
+    fn types_records(&self) -> bool { true }
     fn integer_literal(&self, text: &str) -> String {
         // Unsigned here: of 32 bits it still has a type with a signed one.
         match text.parse::<i64>() {
@@ -2906,7 +2917,7 @@ impl Dialect for ClickHouseDialect {
         if *element == Type::Any {
             return None;
         }
-        Some(format!("CAST([] AS Array({}))", self.row_field_type(element)))
+        Some(format!("CAST([] AS Array({}))", self.row_field_type(element, None)))
     }
     fn unnest_is_clause(&self) -> bool { true }
     fn except_distinct(&self) -> &'static str { "EXCEPT DISTINCT" }
@@ -3114,17 +3125,16 @@ Array(a) = SqlExpr(
         }
     }
 
-    fn row_field_type(&self, ty: &Type) -> String {
+    fn row_field_type(&self, ty: &Type, numbers: Option<&Numbers>) -> String {
         match ty {
-            Type::List(inner) if matches!(**inner, Type::Record { .. } | Type::List(_)) => {
-                format!("Array({})", self.row_field_type(inner))
-            }
+            Type::Number if numbers == Some(&Numbers::Of(Number::Int)) => "Nullable(Int64)".to_string(),
+            Type::List(inner) => format!("Array({})", self.row_field_type(inner, numbers)),
             Type::Record { fields, .. } => {
                 let mut items: Vec<(&String, &Type)> = fields.iter().collect();
                 items.sort_by(|a, b| a.0.cmp(b.0));
                 let parts: Vec<String> = items
                     .iter()
-                    .map(|(k, t)| format!("{} {}", self.record_field(k), self.row_field_type(t)))
+                    .map(|(k, t)| format!("{} {}", self.record_field(k), self.row_field_type(t, numbers.and_then(|n| n.field(k)))))
                     .collect();
                 format!("Tuple({})", parts.join(", "))
             }
@@ -3132,15 +3142,15 @@ Array(a) = SqlExpr(
         }
     }
 
-    fn record_literal(&self, fields: &[(&str, &str, &Type)]) -> String {
+    fn record_literal(&self, fields: &[Field]) -> String {
         // A named tuple: the values cast to a tuple type of the fields,
         // sorted, as `row_field_type` writes a nested record's.
-        let mut fs: Vec<(&str, &str, &Type)> = fields.to_vec();
+        let mut fs: Vec<Field> = fields.to_vec();
         fs.sort_by(|a, b| a.0.cmp(b.0));
         let vals: Vec<&str> = fs.iter().map(|t| t.1).collect();
         let types: Vec<String> = fs
             .iter()
-            .map(|t| format!("{} {}", self.record_field(t.0), self.row_field_type(t.2)))
+            .map(|t| format!("{} {}", self.record_field(t.0), self.row_field_type(t.2, t.3)))
             .collect();
         format!("CAST(tuple({}) AS Tuple({}))", vals.join(", "), types.join(", "))
     }
@@ -3562,7 +3572,7 @@ Array(a) = SqlExpr(
         }
     }
 
-    fn row_field_type(&self, ty: &Type) -> String {
+    fn row_field_type(&self, ty: &Type, _numbers: Option<&Numbers>) -> String {
         match ty {
             Type::List(_) | Type::Record { .. } => "JSON".to_string(),
             _ => self.scalar_sql_type(ty),
@@ -3574,9 +3584,9 @@ Array(a) = SqlExpr(
         if array.eq_ignore_ascii_case("null") { Some("CAST(NULL AS JSON)".to_string()) } else { None }
     }
 
-    fn record_literal(&self, fields: &[(&str, &str, &Type)]) -> String {
+    fn record_literal(&self, fields: &[Field]) -> String {
         let pairs: Vec<String> = fields.iter()
-            .map(|(k, v, _)| format!("{}, {}", self.str_literal(k), v)).collect();
+            .map(|(k, v, ..)| format!("{}, {}", self.str_literal(k), v)).collect();
         format!("JSON_OBJECT({})", pairs.join(", "))
     }
 }

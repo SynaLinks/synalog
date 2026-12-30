@@ -5,7 +5,7 @@
 //! not equal to itself on Trino and ClickHouse, where it is on the others,
 //! which take it for the greatest number. What is not known is `None`.
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::ops::{Deref, DerefMut};
 
 use super::expr_translate::{call_of, is_whole_number_literal};
@@ -24,17 +24,6 @@ pub enum Number {
 }
 
 impl Number {
-    /// That of a declared column, or of a list's elements.
-    pub fn declared(of: &DeclaredType) -> Option<Self> {
-        match of {
-            DeclaredType::Int => Some(Self::Int),
-            DeclaredType::Decimal(..) => Some(Self::Decimal),
-            DeclaredType::Float => Some(Self::Float),
-            DeclaredType::Required(of) | DeclaredType::List(of) => Self::declared(of),
-            _ => None,
-        }
-    }
-
     /// Of a value that is one of the two.
     fn with(self, other: Self) -> Self {
         match (self, other) {
@@ -49,10 +38,63 @@ impl Number {
     pub fn in_float(self) -> bool {
         matches!(self, Self::Finite | Self::Float)
     }
+}
+
+/// Which numbers a value holds, a list standing for its elements: a number's,
+/// or those of each field of a record.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Numbers {
+    Of(Number),
+    Fields(BTreeMap<String, Option<Numbers>>),
+}
+
+impl Numbers {
+    /// Those of a declared column.
+    pub fn declared(of: &DeclaredType) -> Option<Self> {
+        match of {
+            DeclaredType::Int => Some(Self::Of(Number::Int)),
+            DeclaredType::Decimal(..) => Some(Self::Of(Number::Decimal)),
+            DeclaredType::Float => Some(Self::Of(Number::Float)),
+            DeclaredType::Required(of) | DeclaredType::List(of) => Self::declared(of),
+            DeclaredType::Record(fields, _) => {
+                Some(Self::Fields(fields.iter().map(|(name, of)| (name.clone(), Self::declared(of))).collect()))
+            }
+            _ => None,
+        }
+    }
+
+    /// The number, of what is no record.
+    pub fn number(&self) -> Option<Number> {
+        match self {
+            Self::Of(number) => Some(*number),
+            Self::Fields(_) => None,
+        }
+    }
+
+    pub fn field(&self, name: &str) -> Option<&Self> {
+        match self {
+            Self::Of(_) => None,
+            Self::Fields(fields) => fields.get(name)?.as_ref(),
+        }
+    }
+
+    /// Of a value that is one of the two.
+    fn with(self, other: Self) -> Option<Self> {
+        match (self, other) {
+            (Self::Of(a), Self::Of(b)) => Some(Self::Of(a.with(b))),
+            (Self::Fields(a), Self::Fields(mut b)) => {
+                Some(Self::Fields(a.into_iter().map(|(name, a)| {
+                    let b = b.remove(&name).flatten();
+                    (name, a.zip(b).and_then(|(a, b)| a.with(b)))
+                }).collect()))
+            }
+            _ => None,
+        }
+    }
 
     /// Those of values that must all be known.
     pub fn of_all(numbers: impl IntoIterator<Item = Option<Self>>) -> Option<Self> {
-        numbers.into_iter().reduce(|a, b| Some(a?.with(b?))).flatten()
+        numbers.into_iter().reduce(|a, b| a?.with(b?)).flatten()
     }
 }
 
@@ -61,7 +103,7 @@ impl Number {
 #[derive(Debug, Clone, Default)]
 pub struct VariableTypes {
     types: HashMap<String, Type>,
-    pub numbers: HashMap<String, Number>,
+    pub numbers: HashMap<String, Numbers>,
 }
 
 impl Deref for VariableTypes {
@@ -78,35 +120,50 @@ impl DerefMut for VariableTypes {
 }
 
 /// Which numbers a predicate's column holds.
-pub type Columns<'a> = &'a dyn Fn(&str, &str) -> Option<Number>;
+pub type Columns<'a> = &'a dyn Fn(&str, &str) -> Option<Numbers>;
 
-/// Which numbers `expr` holds, a list standing for its elements.
-pub fn number_of(expr: &Json, variables: &HashMap<String, Number>, columns: Columns) -> Option<Number> {
+/// Which numbers `expr` holds.
+pub fn numbers_of(expr: &Json, variables: &HashMap<String, Numbers>, columns: Columns) -> Option<Numbers> {
+    let of_record = |record: &Json| {
+        Numbers::Fields(record.as_object()["field_value"].as_array().iter().map(|f| f.as_object())
+            .filter(|f| f["field"].is_string())
+            .map(|f| {
+                let value = f["value"].as_object().get("expression");
+                (f["field"].as_str().to_string(), value.and_then(|e| numbers_of(e, variables, columns)))
+            })
+            .collect())
+    };
     let object = expr.is_object().then(|| expr.as_object())?;
     if let Some(literal) = object.get("literal").map(|l| l.as_object()) {
         if literal.contains_key("the_number") {
-            return Some(if is_whole_number_literal(expr) { Number::Int } else { Number::Finite });
+            return Some(Numbers::Of(if is_whole_number_literal(expr) { Number::Int } else { Number::Finite }));
+        }
+        if let Some(record) = literal.get("the_record") {
+            return Some(of_record(record));
         }
         let elements = literal.get("the_list")?.as_object().get("element")?.as_array();
-        return Number::of_all(elements.iter().filter(|e| !is_null(e)).map(|e| number_of(e, variables, columns)));
+        return Numbers::of_all(elements.iter().filter(|e| !is_null(e)).map(|e| numbers_of(e, variables, columns)));
+    }
+    if let Some(record) = object.get("record") {
+        return Some(of_record(record));
     }
     if let Some(variable) = object.get("variable") {
-        return variables.get(&variable.as_object()["var_name"].as_var_name()).copied();
+        return variables.get(&variable.as_object()["var_name"].as_var_name()).cloned();
     }
     if let Some(implication) = object.get("implication").map(|i| i.as_object()) {
         let branches = implication["if_then"].as_array().iter().map(|b| &b.as_object()["consequence"]);
         let values = branches.chain(implication.get("otherwise")).filter(|e| !is_null(e));
-        return Number::of_all(values.map(|e| number_of(e, variables, columns)));
+        return Numbers::of_all(values.map(|e| numbers_of(e, variables, columns)));
     }
     if let Some(aggregation) = object.get("aggregation") {
-        return number_of(aggregation.as_object().get("expression")?, variables, columns);
+        return numbers_of(aggregation.as_object().get("expression")?, variables, columns);
     }
     if let Some(combine) = object.get("combine") {
         let mut variables = variables.clone();
         for (variable, source) in body_variables(combine) {
             let number = match source {
-                Source::Element(list) => number_of(list, &variables, columns),
-                Source::Value(value) => number_of(value, &variables, columns),
+                Source::Element(list) => numbers_of(list, &variables, columns),
+                Source::Value(value) => numbers_of(value, &variables, columns),
                 Source::Column(predicate, column) => columns(predicate, &column),
             };
             match number {
@@ -114,48 +171,43 @@ pub fn number_of(expr: &Json, variables: &HashMap<String, Number>, columns: Colu
                 None => variables.remove(&variable),
             };
         }
-        return number_of(combine_value(combine)?, &variables, columns);
+        return numbers_of(combine_value(combine)?, &variables, columns);
     }
-    // A field of a record written out, as a library's `a.arg` is.
-    if let Some(subscript) = object.get("subscript") {
+    if let Some(subscript) = object.get("subscript").map(|s| s.as_object()) {
         let get = |e: &Json, key: &str| e.is_object().then(|| e.as_object().get(key).cloned()).flatten();
-        let field = get(&get(&get(&get(subscript, "subscript")?, "literal")?, "the_symbol")?, "symbol")?;
-        let record = get(subscript, "record")?;
-        let fields = get(&get(&record, "record").or_else(|| get(&get(&record, "literal")?, "the_record"))?, "field_value")?;
-        let value = fields.as_array().iter().map(|f| f.as_object())
-            .find(|f| f["field"].is_string() && f["field"].as_str() == field.as_str())?;
-        return number_of(value["value"].as_object().get("expression")?, variables, columns);
+        let field = get(&get(&get(subscript.get("subscript")?, "literal")?, "the_symbol")?, "symbol")?;
+        return numbers_of(subscript.get("record")?, variables, columns)?.field(field.as_str()).cloned();
     }
     let (name, arguments) = call_of(expr)?;
     // Of `key -> value`.
     let part = |i: usize| match call_of(arguments.first()?)? {
-        ("->", parts) => number_of(parts.get(i)?, variables, columns),
+        ("->", parts) => numbers_of(parts.get(i)?, variables, columns),
         _ => None,
     };
-    let of_arguments = || Number::of_all(arguments.iter().filter(|e| !is_null(e)).map(|e| number_of(e, variables, columns)));
+    let of_arguments = || Numbers::of_all(arguments.iter().filter(|e| !is_null(e)).map(|e| numbers_of(e, variables, columns)));
     // What is computed of whole numbers alone, or of decimals, is as said; of
     // others, floats may pass the largest, and infinity less infinity is a NaN.
     let computed = |of_integers: Number, of_decimals: Number| {
-        of_arguments().map(|n| match n {
+        of_arguments()?.number().map(|n| Numbers::Of(match n {
             Number::Int => of_integers,
             Number::Decimal => of_decimals,
             _ => Number::Float,
-        })
+        }))
     };
     match name {
-        "ToInt64" | "Count" | "Size" | "Length" | "Range" => Some(Number::Int),
+        "ToInt64" | "Count" | "Size" | "Length" | "Range" => Some(Numbers::Of(Number::Int)),
         "/" => computed(Number::Finite, Number::Decimal),
         "Avg" => computed(Number::Finite, Number::Finite),
         "+" | "-" | "*" | "Agg+" | "Sum" => computed(Number::Int, Number::Decimal),
         "ToFloat64" | "Median" | "Quantile" | "Sqrt" | "Exp" | "Log" | "Sin" | "Cos" | "Tan" | "Asin" | "Acos" | "Atan" | "Atan2" => {
-            Some(Number::Float)
+            Some(Numbers::Of(Number::Float))
         }
         "Abs" | "Sign" | "Floor" | "Ceil" | "Ceiling" | "Trunc" | "Round" | "CumulativeMax" | "CumulativeMin" | "WindowMax" | "WindowMin" | "Min" | "Max" | "List" | "Set" | "Coalesce" | "Ifnull" | "Least"
         | "Greatest" => of_arguments(),
         "ArgMax" | "ArgMin" | "ArgMaxK" | "ArgMinK" => part(0),
         "Array" => part(1),
         // Of a list, or of a value tied to a combine's rows.
-        "Element" | "ValueOfUnnested" | "MagicalEntangle" | "Sort" | "Unique" | "Mode" => number_of(arguments.first()?, variables, columns),
+        "Element" | "ValueOfUnnested" | "MagicalEntangle" | "Sort" | "Unique" | "Mode" => numbers_of(arguments.first()?, variables, columns),
         _ => None,
     }
 }

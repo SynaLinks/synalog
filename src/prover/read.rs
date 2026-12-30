@@ -12,7 +12,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use super::Dialect;
-use crate::compiler::numbers::{number_of, Number};
+use crate::compiler::numbers::{numbers_of, Number, Numbers};
 use crate::compiler::universe::SynalogProgram;
 use crate::parser::{Json, JsonObject};
 
@@ -247,7 +247,7 @@ pub fn read(program: &SynalogProgram, predicates: &[&str]) -> Result<Program> {
 struct Scope {
     classes: HashMap<String, Class>,
     /// Which numbers they are, as the compiler knows it.
-    numbers: HashMap<String, Number>,
+    numbers: HashMap<String, Numbers>,
 }
 
 struct Reader<'a> {
@@ -297,7 +297,7 @@ impl Reader<'_> {
                     ));
                 }
                 scope.classes.insert(var.clone(), self.read.column_class(source, column));
-                if let Some(number) = program.column_number(source, column) {
+                if let Some(number) = program.column_numbers(source, column) {
                     scope.numbers.insert(var.clone(), number);
                 }
                 columns.push((column.clone(), var.clone()));
@@ -323,7 +323,7 @@ impl Reader<'_> {
                     .to_string());
             };
             let class = self.read.fresh(Kind::Any);
-            let whole = self.numbers_of(list, &scope) == Some(Number::Int);
+            let whole = self.numbers_of(list, &scope) == Some(Numbers::Of(Number::Int));
             let mut values = Vec::new();
             for item in items.as_array() {
                 // MySQL reads a list's numbers as floats, but whole ones alone.
@@ -398,8 +398,8 @@ impl Reader<'_> {
         ))
     }
 
-    fn numbers_of(&self, e: &Json, scope: &Scope) -> Option<Number> {
-        number_of(e, &scope.numbers, &|predicate, column| self.program.column_number(predicate, column))
+    fn numbers_of(&self, e: &Json, scope: &Scope) -> Option<Numbers> {
+        numbers_of(e, &scope.numbers, &|predicate, column| self.program.column_numbers(predicate, column))
     }
 
     fn term(&mut self, e: &Json, scope: &Scope) -> Result<(Term, Class)> {
@@ -551,7 +551,7 @@ impl Reader<'_> {
                 };
                 // As the compiler does (`compared_with_nan`).
                 let numbers = [left, right].map(|e| self.numbers_of(e, &scope));
-                let known = numbers.iter().all(Option::is_some) || numbers.contains(&Some(Number::Float));
+                let known = numbers.iter().all(Option::is_some) || numbers.contains(&Some(Numbers::Of(Number::Float)));
                 let (left, class) = self.side(left, scope)?;
                 let (right, right_class) = self.side(right, scope)?;
                 self.read.unify(class, right_class)?;

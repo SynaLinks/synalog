@@ -12,7 +12,7 @@ WITH t_1_R AS (SELECT * FROM (
   
     SELECT
       1 AS id,
-      CAST(tuple(2.0, [1, 2]) AS Tuple(m Nullable(Float64), xs Array(Nullable(Float64)))) AS r
+      CAST(CAST(tuple(2.0, [1, 2]) AS Tuple(m Nullable(Float64), xs Array(Nullable(Int64)))) AS Tuple(m Nullable(Float64), xs Array(Nullable(Float64)))) AS r
    UNION ALL
   
     SELECT
