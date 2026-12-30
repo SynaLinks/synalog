@@ -653,7 +653,7 @@ impl Parser {
         match self.expr(COMPARISON_POWER + 1)? {
             Expr::App(name, args) => Ok(Set::Predicate(name, args)),
             _ => Err(SyntaxError {
-                message: "what follows '∈' is a predicate ('x ∈ P', 'y ∈ P x') or a set of values ('x ∈ {a, b}')"
+                message: "what follows '∈' is a predicate or a set of values: write 'x ∈ P', 'y ∈ P x' or 'x ∈ {a, b}'"
                     .into(),
                 offset,
             }),

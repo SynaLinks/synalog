@@ -495,7 +495,7 @@ impl<'a> ExprTranslator<'a> {
                 Task::Eval(expr) => {
                     if !expr.is_object() {
                         return Err(CompileError::new(
-                            format!("Expected object expression, got: {}", expr.to_string_fmt(false)), ""));
+                            format!("Expected object expression, got: {}; this is a bug in synalog, please report it", expr.to_string_fmt(false)), ""));
                     }
                     let obj = expr.as_object();
 
@@ -600,7 +600,7 @@ impl<'a> ExprTranslator<'a> {
                             results.push(sym.as_object()["symbol"].as_str().to_string());
                             continue;
                         }
-                        return Err(CompileError::new("Unknown literal type", ""));
+                        return Err(CompileError::new("Unknown literal type: this is a bug in synalog, please report it", ""));
                     }
 
                     // ── Call ──
@@ -939,7 +939,7 @@ impl<'a> ExprTranslator<'a> {
                             // Validate: FlagValue argument must be a string literal.
                             if indexed.len() != 1 {
                                 return Err(CompileError::new(
-                                    "FlagValue requires exactly 1 argument", ""));
+                                    "FlagValue requires exactly 1 argument: write 'FlagValue(\"name\")'", ""));
                             }
                             let flag_arg = indexed[0].1;
                             let is_string_lit = flag_arg.as_object()
@@ -948,7 +948,7 @@ impl<'a> ExprTranslator<'a> {
                                 .is_some();
                             if !is_string_lit {
                                 return Err(CompileError::new(
-                                    "FlagValue argument must be a string literal", ""));
+                                    "FlagValue argument must be a string literal: write 'FlagValue(\"name\")'", ""));
                             }
                             tasks.push(Task::Combine(CK::FlagValue, num_args));
                         // Use IF(...) to match Python's output (required for golden tests)
@@ -1329,10 +1329,10 @@ impl<'a> ExprTranslator<'a> {
                         .filter(|k| *k != "expression_heritage" && *k != "type")
                         .collect();
                     if meaningful.is_empty() {
-                        return Err(CompileError::new("Empty expression", ""));
+                        return Err(CompileError::new("Empty expression: this is a bug in synalog, please report it", ""));
                     }
                     return Err(CompileError::new(
-                        format!("Unknown expression type: {:?}", meaningful), ""));
+                        format!("Unknown expression type: {:?}; this is a bug in synalog, please report it", meaningful), ""));
                 }
 
                 Task::Combine(kind, n) => {
@@ -1470,7 +1470,7 @@ impl<'a> ExprTranslator<'a> {
                         CK::FlagValue => {
                             if args.is_empty() {
                                 return Err(CompileError::new(
-                                    "FlagValue requires an argument", ""));
+                                    "FlagValue requires an argument: write 'FlagValue(\"name\")'", ""));
                             }
                             let flag_name = args[0].trim_matches('\'').trim_matches('"');
                             if let Some(value) = self.flag_values.get(flag_name) {
@@ -1572,7 +1572,7 @@ impl<'a> ExprTranslator<'a> {
             Ok(sql.clone())
         } else {
             Err(CompileError::new(
-                format!("Undefined variable: {} (vocab: {:?})", var_name, self.vocabulary.keys().collect::<Vec<_>>()), var_name))
+                format!("Undefined variable: {}; give it a value in the body, with a predicate ('P(column: {})') or 'in'", var_name, var_name), var_name))
         }
     }
 
@@ -1584,7 +1584,7 @@ impl<'a> ExprTranslator<'a> {
     /// aggregation operator and its operand.
     fn convert_combine(&self, combine: &Json) -> CompileResult<String> {
         let translator = self.subquery_translator.ok_or_else(|| {
-            CompileError::new("Combine expressions require a subquery translator", "")
+            CompileError::new("Combine expressions require a subquery translator: this is a bug in synalog, please report it", "")
         })?;
         if let Some(sql) = self.combine_of_lists(combine)? {
             return Ok(sql);
@@ -2241,7 +2241,7 @@ fn format_pieces(format: &str) -> Result<Vec<FormatPiece>, String> {
             Some(c @ ('s' | 'd' | 'f')) => c,
             other => {
                 return Err(format!(
-                    "Format on this engine supports %s, %d and %f placeholders (with a width, 0 or - padding and a precision), not %{}",
+                    "Format on this engine supports %s, %d and %f placeholders (with a width, 0 or - padding and a precision), not %{}: write one of them",
                     other.map(String::from).unwrap_or_default()
                 ))
             }

@@ -91,7 +91,11 @@ def read_source(file: str) -> str:
         with open(file, encoding="utf-8") as f:
             return f.read()
     except OSError as e:
-        fail(e)
+        if file in COMMANDS:
+            fail(f"{e}: the file comes before the command, 'synalog FILE {file} PREDICATE'")
+        fail(f"{e}: check the path, relative to the current directory")
+    except UnicodeDecodeError as e:
+        fail(f"{file} is not UTF-8 text ({e}): save it as UTF-8")
 
 
 def _dotenv_dirs(args: tuple[str, ...], inline: str | None) -> list[str]:
@@ -159,9 +163,9 @@ def _load_callback(ctx, param, value):
     for spec in value:
         table, sep, path = spec.partition("=")
         if not sep or not table or not path:
-            raise click.BadParameter(f"expected TABLE=PATH, got '{spec}'")
+            raise click.BadParameter(f"expected TABLE=PATH, got '{spec}' (e.g. orders=data/orders.csv)")
         if not os.path.isfile(path):
-            raise click.BadParameter(f"no such file: {path}")
+            raise click.BadParameter(f"no such file: {path} (check the path, relative to the current directory)")
         loads.append((table, path))
     return loads
 
@@ -191,7 +195,7 @@ def cmd_init(args: tuple[str, ...], project_file: Path | None) -> int:
     target = Path(args[0]) if args else Path.cwd()
     target.mkdir(parents=True, exist_ok=True)
     if (target / "layer.toml").exists():
-        fail(f"{target / 'layer.toml'} already exists")
+        fail(f"{target / 'layer.toml'} already exists: edit it, or give another folder ('synalog init PATH')")
     for folder in ("data", "tables", "entities", "relationships", "rules"):
         (target / folder).mkdir(parents=True, exist_ok=True)
         gitkeep = target / folder / ".gitkeep"
@@ -393,7 +397,7 @@ def cmd_introspect(args: tuple[str, ...], project_file: Path | None) -> int:
         fail("introspect reads the project's database, and there is none. " + _CONNECT_USAGE)
     if engine not in INTROSPECTABLE:
         fail(
-            f"'{engine}' cannot be introspected;"
+            f"'{engine}' cannot be introspected: write its tables/ by hand;"
             f" engines with a catalog: {', '.join(INTROSPECTABLE)}"
         )
     try:
@@ -538,16 +542,16 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern,
         source = inline
     if command not in COMMANDS:
         if inline is not None and (command == "-" or os.path.exists(command)):
-            raise click.UsageError("FILE and -c are mutually exclusive.")
+            raise click.UsageError("FILE and -c are mutually exclusive: give one of them.")
         raise click.UsageError(
             f"unknown command '{command}' (one of: {', '.join(COMMANDS)})"
         )
     if inline is not None and predicates and os.path.exists(predicates[0]):
-        raise click.UsageError("FILE and -c are mutually exclusive.")
+        raise click.UsageError("FILE and -c are mutually exclusive: give one of them.")
     if not predicates and command != "verify":
-        raise click.UsageError("Missing argument 'PREDICATES...'.")
+        raise click.UsageError("Missing argument 'PREDICATES...': name the predicates after the command.")
     if as_csv and command != "run":
-        raise click.UsageError("--csv applies to run only")
+        raise click.UsageError("--csv applies to run only: remove it, or use run")
 
     roots = import_roots(file, import_root)
 
@@ -605,9 +609,9 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern,
         if unknown:
             asserted = sorted({assertion["predicate"] for assertion in stated})
             where = (
-                f"the predicates with one are {', '.join(asserted)}"
+                f"the predicates with one are {', '.join(asserted)}; name one of them"
                 if asserted
-                else "the program states no @Assert"
+                else "the program states no @Assert; add one, or leave the predicates out"
             )
             raise ValueError(f"No assertion for {', '.join(sorted(unknown))}: {where}")
         shown = VERIFY_LIMIT if limit is None else limit
@@ -847,7 +851,7 @@ class Repl:
             if not table or not path:
                 print_error("usage: .load <table> <path>")
             elif not os.path.exists(path):
-                print_error(f"no such file: {path}")
+                print_error(f"no such file: {path} (check the path, relative to the current directory)")
             else:
                 # replace an earlier load of the same table
                 self.loads = [(t, p) for t, p in self.loads if t != table]

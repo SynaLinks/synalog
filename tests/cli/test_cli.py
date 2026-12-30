@@ -535,6 +535,7 @@ def test_missing_file():
     result = synalog("nonexistent.l", "run", "X")
     assert result.returncode == 1
     assert "No such file" in result.stderr
+    assert "the file comes before the command" in synalog("run", "p.l", "V").stderr
 
 
 def test_repl_session():

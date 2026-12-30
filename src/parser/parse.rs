@@ -2029,7 +2029,7 @@ fn parse_file_internal(
         let import_prefix = parsed_imports[file].as_object()["predicates_prefix"].as_str();
         if import_prefix.is_empty() {
             return Err(ParsingException::new(
-                "Empty import prefix",
+                "Empty import prefix: this is a bug in synalog, please report it",
                 SpanString::new(file.to_string()),
             ));
         }

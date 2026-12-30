@@ -578,7 +578,7 @@ pub fn get(engine: &str) -> Result<Box<dyn Dialect>, CompileError> {
         "mysql" => Ok(Box::new(MySqlDialect)),
         _ => Err(CompileError::new(
             format!(
-                "Unsupported engine '{}'. Supported engines: {}.",
+                "Unsupported engine '{}'. Supported engines: {}; pass one of them.",
                 engine,
                 SUPPORTED_ENGINES.join(", ")
             ),

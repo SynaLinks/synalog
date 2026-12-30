@@ -43,7 +43,7 @@ fn check_engine(engine: Option<&str>) -> PyResult<()> {
         None => Ok(()),
         Some(engine) if dialects::SUPPORTED_ENGINES.contains(&engine) => Ok(()),
         Some(engine) => Err(PyValueError::new_err(format!(
-            "Unsupported engine '{}'. Supported engines: {}.",
+            "Unsupported engine '{}'. Supported engines: {}; pass one of them.",
             engine,
             dialects::SUPPORTED_ENGINES.join(", ")
         ))),

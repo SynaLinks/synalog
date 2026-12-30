@@ -402,11 +402,11 @@ pub fn assertion_check(rules: &[&Json], predicate: &str, name: &str) -> Result<T
         }
     }
     let Some(entry) = found else {
-        return Err(format!("No assertion '{}.{}'", predicate, name));
+        return Err(format!("No assertion '{}.{}': state it with @Assert({}, {}: \"...\"), or fix its name", predicate, name, predicate, name));
     };
     translate_assertion(&entry, &defined, &assertion::schema(rules)).map_err(|e| match e {
         TranslateError::Missing(missing) => format!(
-            "Assertion '{}.{}' is pending: waiting for {}",
+            "Assertion '{}.{}' is pending: waiting for {}; define or import it, or fix the name in the statement",
             predicate,
             name,
             missing.join(", ")
@@ -726,7 +726,7 @@ mod tests {
         );
 
         let err = assertion_check(&rules, "Ancestor", "symmetric").unwrap_err();
-        assert_eq!(err, "No assertion 'Ancestor.symmetric'");
+        assert_eq!(err, "No assertion 'Ancestor.symmetric': state it with @Assert(Ancestor, symmetric: \"...\"), or fix its name");
     }
 
     #[test]
@@ -734,7 +734,7 @@ mod tests {
         let parsed = parse_file(TRANSITIVE, None, &[]).unwrap();
         let rules: Vec<&Json> = parsed.as_object()["rule"].as_array().iter().collect();
         let err = assertion_check(&rules, "Ancestor", "transitive").unwrap_err();
-        assert_eq!(err, "Assertion 'Ancestor.transitive' is pending: waiting for Ancestor");
+        assert_eq!(err, "Assertion 'Ancestor.transitive' is pending: waiting for Ancestor; define or import it, or fix the name in the statement");
     }
 
     #[test]
