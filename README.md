@@ -30,24 +30,26 @@ It belongs to the [Datalog](https://en.wikipedia.org/wiki/Datalog) family. It st
 
 ## At a glance
 
-`revenue.l` computes what each customer brought in, leaving out refunded orders. The tables come first, with their types; each rule after them has `@Assert` lines saying what must be true of its result:
+`revenue.l` computes what each customer brought in, leaving out refunded orders. The tables come first, with their types, generated from the database. Each rule after them has `@Assert` lines saying what must be true of its result:
 
 ```synalog
-# The tables, with the types of their columns.
-Order(id:, customer:, quantity:, price:, discount:) :-
+# The tables: `synalog discover` writes them from the database.
+Orders(id:, customer:, quantity:, price:, discount:) :-
   orders(id:, customer:, quantity:, price:, discount:),
   id ~ Int, customer ~ Str, quantity ~ Int, price ~ Int, discount ~ Int;
-Refund(id:) :- refunds(id:), id ~ Int;
+Refunds(id:) :- refunds(id:), id ~ Int;
 
+# An order, and what makes it a valid one.
 @Assert(Order, valid: "∀ i c q p d, Order i c q p d → q ≥ 1 ∧ 0 ≤ d ∧ d < p");
+Order(id:, customer:, quantity:, price:, discount:) :- Orders(id:, customer:, quantity:, price:, discount:);
 
 # What an order brings in, unless it was refunded: arithmetic and logic in one rule.
 @Assert(Net,
   positive: "∀ i c n, Net i c n → n > 0",
-  kept:     "∀ i c n, Net i c n → ¬ Refund i");
+  kept:     "∀ i c n, Net i c n → ¬ Refunds i");
 Net(id:, customer:, net:) :-
   Order(id:, customer:, quantity:, price:, discount:),
-  ~Refund(id:),
+  ~Refunds(id:),
   net == quantity * price - discount;
 
 # What each customer brings in.
@@ -107,21 +109,21 @@ Assertions are first-order statements in the notation of [Lean](https://lean-lan
 A rule says how to compute a predicate; an assertion says what the result must satisfy. `@Assert` takes the predicate, then one named property per argument, each a first-order statement written as a [Lean](https://lean-lang.org/) proposition. In a statement, predicates take their arguments by position, as in Lean: applied to all its columns, `Revenue c r` is a relation, true when that row exists; applied to all but the last, `Revenue c` is a function returning the last column.
 
 ```synalog
-Order(order_id:, customer_id:, amount:, status:) :-
+Orders(order_id:, customer_id:, amount:, status:) :-
   orders(order_id:, customer_id:, amount:, status:),
   order_id ~ Int, customer_id ~ Int, amount ~ Int, status ~ Str;
-Customer(customer_id:, country:) :-
+Customers(customer_id:, country:) :-
   customers(customer_id:, country:),
   customer_id ~ Int, country ~ Str;
 
 # What was delivered to each customer.
 @Assert(Revenue,
   one_row_per_customer: "∀ c r s, Revenue c r → Revenue c s → r = s",
-  known_customer:       "∀ c r, Revenue c r → ∃ k, Customer c k",
+  known_customer:       "∀ c r, Revenue c r → ∃ k, Customers c k",
   positive:             "∀ c, Revenue c > 0");
 @OrderBy(Revenue, "customer_id");
 Revenue(customer_id:, revenue? += amount) distinct :-
-  Order(customer_id:, amount:, status: "delivered");
+  Orders(customer_id:, amount:, status: "delivered");
 ```
 
 Synalog proves a statement when it can. Otherwise it searches the database for counterexamples, and reports the rows that break it. Here the data holds an order from customer 12, who is not in `customers`:
@@ -131,7 +133,7 @@ $ synalog shop.l verify --load orders=orders.csv --load customers=customers.csv
 ✓ 6 declared types match the database
 ✓ Revenue.one_row_per_customer holds
   proved whatever the data, if orders.amount holds 64-bit integers and orders.status holds text without a collation
-✗ Revenue.known_customer is violated: ∀ c r, Revenue c r → ∃ k, Customer c k
+✗ Revenue.known_customer is violated: ∀ c r, Revenue c r → ∃ k, Customers c k
   1 counterexample:
 +----+----+
 | c  | r  |
@@ -149,7 +151,7 @@ $ synalog shop.l verify --load orders=orders.csv --load customers=customers.csv
 | Property | Statement | Catches |
 |---|---|---|
 | A key | `∀ c r s, Revenue c r → Revenue c s → r = s` | a join that duplicates rows, a missing `distinct` |
-| A reference | `∀ c r, Revenue c r → ∃ k, Customer c k` | orphan rows, a filter applied on one side only |
+| A reference | `∀ c r, Revenue c r → ∃ k, Customers c k` | orphan rows, a filter applied on one side only |
 | A bound | `∀ c, 0 ≤ Share c ∧ Share c ≤ 1` | a wrong denominator, an integer division |
 | A total | `∑ c, Share c = 1` | rows lost or counted twice |
 | Transitivity | `∀ x y z, Ancestor x y → Ancestor y z → Ancestor x z` | a recursion that stops too early |
@@ -165,14 +167,14 @@ $ synalog shop.l verify --load orders=orders.csv --load customers=customers.csv
 
 ```synalog
 # The table: `Required` marks a column that is never null.
-Line(id:, quantity:, price:, discount:) :-
+Lines(id:, quantity:, price:, discount:) :-
   lines(id:, quantity:, price:, discount:),
   id ~ Required(Int), quantity ~ Required(Int), price ~ Required(Int), discount ~ Required(Int);
 
 # The rule in use, and the simpler one meant to replace it.
-Old(id:, total: quantity * price - quantity * discount) :- Line(id:, quantity:, price:, discount:);
+Old(id:, total: quantity * price - quantity * discount) :- Lines(id:, quantity:, price:, discount:);
 @Assert(New, same_as_old: "∀ i t, New i t ↔ Old i t");
-New(id:, total: quantity * (price - discount)) :- Line(id:, quantity:, price:, discount:);
+New(id:, total: quantity * (price - discount)) :- Lines(id:, quantity:, price:, discount:);
 ```
 
 ```
@@ -189,7 +191,7 @@ The two rules agree on every row there could be, not only on those of `lines.csv
 True
 ```
 
-An assertion about the source tables, such as `Order.valid` in the first example, cannot follow from the rules. It is checked on the data, and the proofs that rely on it name it.
+An assertion about the data itself, such as `Order.valid` in the first example, cannot follow from the rules. It is checked on the data, and the proofs that rely on it name it.
 
 ## Logic and arithmetic together
 
@@ -494,7 +496,6 @@ Each file is named after its predicate and opens with front matter (`name`, the 
 name: Orders
 description: One row per order, with its customer, amount and status.
 ---
-@Assert(Orders, one_row: "∀ o c a s d b u, Orders o c a s → Orders o d b u → c = d ∧ a = b ∧ s = u");
 @OrderBy(Orders, "order_id");
 Orders(order_id:, customer_id:, amount:, status:) :-
   orders(order_id:, customer_id:, amount:, status:),
@@ -540,7 +541,6 @@ Imports resolve from the project's folder, so every file runs on its own: `synal
 A table is declared once, before anything uses it: a predicate naming the database table, its columns, and their types with `~`. [`synalog discover`](https://synalinks.github.io/synalog/cli/#discover) writes these declarations from the database, and `verify` compares them with it:
 
 ```synalog
-@Assert(Payments, positive: "∀ i a m, Payments i a m → a > 0");
 Payments(id:, amount:, method:) :-
   payments(id:, amount:, method:),
   id ~ Required(Int), amount ~ Decimal(12, 2), method ~ Str;
@@ -557,7 +557,7 @@ Payments(id:, amount:, method:) :-
 
 </div>
 
-A column used where its type cannot go, such as `method + 1`, is an error before any data is read. The rules built on a table need no types: theirs are inferred.
+A column used where its type cannot go, such as `method + 1`, is an error before any data is read. The rules built on a table need no types: theirs are inferred. Assertions go on those rules, not on the tables, which are generated.
 
 ### Named arguments
 
