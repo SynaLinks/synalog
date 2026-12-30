@@ -276,7 +276,7 @@ Agents write Synalog; people ask the questions and can read the rules behind an 
 - **Clear errors**: each says what to write instead, before any query runs.
 - **Named columns only**: no positions to mix up.
 - **Reusable rules**: "revenue" is defined once, and later questions build on it.
-- **Safe**: no raw SQL, no endless recursion, no write to your tables.
+- **Safe**: no SQL injection ([proved](#formal-verification)), no raw SQL, no endless recursion, no write to your tables.
 - **Same answer on every engine**: and an error rather than a wrong number.
 - **Fast**: parsing is **~52x** and compiling **~51x** faster than Logica in Python ([Benchmark](#benchmark)).
 
