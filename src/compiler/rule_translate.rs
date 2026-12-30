@@ -337,7 +337,7 @@ impl RuleStructure {
                 if !user_violators.is_empty() {
                     return Err(CompileError::new(
                         format!(
-                            "Found no way to assign variables: {}",
+                            "Found no way to assign variables: {}; give each a value in the body, with a predicate ('P(column: x)') or 'in'",
                             user_violators.join(", ")
                         ),
                         &self.full_rule_text,
@@ -359,7 +359,7 @@ impl RuleStructure {
                             .collect();
                         return Err(CompileError::new(
                             format!(
-                                "While compiling predicate {} there was found no way to assign variables: {}",
+                                "While compiling predicate {} there was found no way to assign variables: {}; give each a value in the body, with a predicate ('P(column: x)') or 'in'",
                                 self.this_predicate_name,
                                 unassigned.join(", ")
                             ),
@@ -678,7 +678,7 @@ impl RuleStructure {
         // Empty select check (Python raises RuleCompileException)
         if self.select.is_empty() && !self.tables.is_empty() {
             return Err(CompileError::new(
-                "Rule produces no columns".to_string(),
+                "Rule produces no columns: name at least one in its head, 'P(column: value)'".to_string(),
                 &self.full_rule_text,
             ));
         }
@@ -1245,7 +1245,7 @@ pub fn extract_rule_structure_with_vocabulary(
     // Python: aggregated_vars && !distinct_denoted raises RuleCompileException
     if !aggregated_fields.is_empty() && !s.distinct_denoted {
         return Err(CompileError::new(
-            "Aggregating predicate must be distinct denoted.".to_string(),
+            "Aggregating predicate must be distinct denoted: write 'distinct' after its head, 'P(...) distinct :- ...'.".to_string(),
             &s.full_rule_text));
     }
 
@@ -1471,7 +1471,7 @@ fn extract_conjunct(conjunct: &Json, s: &mut RuleStructure) -> CompileResult<()>
         extract_inclusion(incl, s)?;
     } else if co.contains_key("disjunction") {
         return Err(CompileError::new(
-            "Disjunction is disallowed inside of aggregation and negation, please refactor.".to_string(),
+            "Disjunction is disallowed inside of aggregation and negation: write the alternatives as rules of a predicate of their own, and use it there.".to_string(),
             &s.full_rule_text));
     }
 

@@ -20,7 +20,7 @@ use crate::compiler::CompileError;
 /// Parse Synalog source text into rules, converting parse errors to CompileError.
 fn parse_rules(text: &str) -> CompileResult<Vec<Json>> {
     let parsed = crate::parser::parse_file(text, None, &[]).map_err(|e| {
-        CompileError::new(format!("Failed to parse generated program: {}", e.show_message()), "")
+        CompileError::new(format!("Failed to parse generated program: {}; this is a bug in synalog, please report it", e.show_message()), "")
     })?;
     Ok(parsed.as_object()["rule"].as_array().to_vec())
 }
@@ -422,7 +422,7 @@ impl Functors {
     ) -> CompileResult<(String, String, HashMap<String, String>)> {
         let io = instruction.as_object();
         let first = io.get("1").ok_or_else(|| {
-            CompileError::new(format!("Bad @Make instruction for {}", predicate), "")
+            CompileError::new(format!("Bad @Make instruction for {0}: write '{0} := Functor(Arg: Value);'", predicate), "")
         })?;
         let applicant = first.as_object()["predicate_name"].as_str().to_string();
 
@@ -521,7 +521,7 @@ impl Functors {
                                     .map(|ft| ft.as_str().to_string())
                                     .unwrap_or_default();
                                 return Err(CompileError::new(
-                                    "This annotation requires predicate symbol as the first positional argument.".to_string(),
+                                    "This annotation requires predicate symbol as the first positional argument: write the predicate it is about first, '@Limit(P, 10)'.".to_string(),
                                     &full_text));
                             }
                         }
@@ -550,9 +550,10 @@ impl Functors {
             bad_args.sort();
             return Err(CompileError::new(
                 format!(
-                    "Functor {} is applied to {}, which it does not depend on.",
+                    "Functor {} is applied to {}, which it does not depend on: replace a predicate {} reads, or fix the name.",
                     applicant,
-                    bad_args.join(", ")
+                    bad_args.join(", "),
+                    applicant
                 ),
                 name,
             ));
@@ -693,19 +694,10 @@ impl Functors {
                 needs_building.remove(name);
             }
             if !needs_building.is_empty() && !something_built {
-                // Debug: show why each remaining predicate is blocked
-                for (name, applicant, args_map) in &sorted {
-                    if !needs_building.contains(name) { continue; }
-                    let app_in_nb = needs_building.contains(applicant);
-                    let app_args = self.args_of(applicant);
-                    let app_inter: Vec<_> = app_args.intersection(&needs_building).cloned().collect();
-                    let av: HashSet<String> = args_map.values().cloned().collect();
-                    let av_inter: Vec<_> = av.intersection(&needs_building).cloned().collect();
-                    eprintln!("[STUCK] {} applicant={} app_in_nb={} app_args_inter={:?} av_inter={:?}",
-                        name, applicant, app_in_nb, app_inter, av_inter);
-                }
+                let mut stuck: Vec<_> = needs_building.iter().map(String::as_str).collect();
+                stuck.sort();
                 return Err(CompileError::new(
-                    format!("Could not resolve Make order for: {:?}", needs_building),
+                    format!("Could not resolve Make order for: {}; these functors are made from each other: make one of them from a rule instead", stuck.join(", ")),
                     "",
                 ));
             }
@@ -834,7 +826,8 @@ impl Functors {
                 return Err(CompileError::new(
                     format!("Predicate {} was proven to be empty. \
                         Most likely initial base condition of recursion is missing, or \
-                        flat recursion is not given enough steps.", p),
+                        flat recursion is not given enough steps: add a rule that does not read \
+                        the predicate, or raise the depth of @Recursive.", p),
                     p));
             }
         }
@@ -1340,7 +1333,8 @@ impl Functors {
                             return Err(CompileError::new(
                                 format!(
                                     "Recursive predicate '{}' uses stop signal '{}' that \
-                                     does not exist or is outside of the recursive component.",
+                                     does not exist or is outside of the recursive component: \
+                                     name a predicate of the recursion.",
                                     p, stop_pred
                                 ),
                                 p,

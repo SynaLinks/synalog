@@ -211,6 +211,68 @@ fn dialect_tables(dialect: &dyn Dialect) -> (Arc<HashMap<String, String>>, Arc<H
     }).clone()
 }
 
+/// The arguments of a built-in function, as the documentation names them; one
+/// ending in `?` can be left out, and `...` takes any number more. None for a
+/// function whose arguments are not checked.
+///
+/// A template ignores the arguments it has no place for: unchecked,
+/// `Range(3, 5)` would run as `Range(3)`.
+fn built_in_arguments(function: &str) -> Option<&'static [&'static str]> {
+    Some(match function {
+        "Abs" | "Acos" | "Acosh" | "Asin" | "Asinh" | "Atan" | "Atanh" | "Ceil" | "Ceiling" | "Cos" | "Cosh"
+        | "Exp" | "Floor" | "IsNull" | "Ln" | "Log" | "Log10" | "Sign" | "Sin" | "Sinh" | "Sqrt" | "Tan"
+        | "Tanh" | "ToFloat64" | "ToInt64" | "ToString" | "Trunc" => &["x"],
+        "Length" | "Lower" | "Reverse" | "Upper" => &["s"],
+        "Trim" | "Ltrim" | "Rtrim" => &["s", "characters?"],
+        "Size" | "Sort" | "Unique" => &["list"],
+        "Range" => &["n"],
+        "FlagValue" => &["name"],
+        "Round" => &["x", "digits?"],
+        "ArrayConcat" | "Div" | "JaroWinkler" | "Levenshtein" | "MagicalEntangle" => &["a", "b"],
+        "Atan2" => &["y", "x"],
+        "Ifnull" | "Mod" | "Nullif" | "Pow" => &["x", "y"],
+        "Cast" | "TryCast" => &["x", "type"],
+        "DateAddDay" => &["date", "days"],
+        "DateDiffDay" => &["later", "earlier"],
+        "Element" => &["list", "index"],
+        "Join" => &["list", "separator"],
+        "Split" => &["s", "separator"],
+        "Like" | "ILike" => &["s", "pattern"],
+        "StartsWith" | "EndsWith" | "Strpos" => &["s", "part"],
+        "RegexpContains" | "RegexpExtract" => &["s", "regexp"],
+        "Repeat" => &["s", "times"],
+        "Quantile" => &["x", "fraction"],
+        "If" => &["condition", "then", "else"],
+        "Lpad" | "Rpad" => &["s", "length", "padding"],
+        "RegexpReplace" => &["s", "regexp", "by"],
+        "Replace" => &["s", "part", "by"],
+        "Substr" => &["s", "start", "length"],
+        "CumulativeSum" | "CumulativeMax" | "CumulativeMin" => &["value", "[partition]", "[order]"],
+        "WindowSum" | "WindowMax" | "WindowMin" => &["value", "[partition]", "[order]", "rows"],
+        "Coalesce" | "Greatest" | "Least" => &["x", "..."],
+        "Format" => &["format", "..."],
+        _ => return None,
+    })
+}
+
+/// Why a built-in function cannot take `count` arguments, and what it takes.
+pub(crate) fn built_in_arity_error(function: &str, count: usize) -> Option<String> {
+    let arguments = built_in_arguments(function)?;
+    let named = arguments.iter().filter(|a| **a != "...").count();
+    let least = arguments.iter().filter(|a| **a != "..." && !a.ends_with('?')).count();
+    let any_more = named < arguments.len();
+    if count >= least && (any_more || count <= named) {
+        return None;
+    }
+    let takes = match (any_more, least == named) {
+        (true, _) => format!("{least} or more arguments"),
+        (false, true) => format!("{least} argument{}", if least == 1 { "" } else { "s" }),
+        (false, false) => format!("{least} to {named} arguments"),
+    };
+    let shown: Vec<&str> = arguments.iter().map(|a| a.trim_end_matches('?')).collect();
+    Some(format!("'{function}' takes {takes}, not {count}: write '{function}({})'", shown.join(", ")))
+}
+
 /// Built-in functions: Synalog name → SQL template.
 /// These override bulk functions for Synalog-specific semantics.
 // Note: SomeValue uses ANY_VALUE in Rust vs ARRAY_AGG(... IGNORE NULLS LIMIT 1)[OFFSET(0)] in Python.
@@ -495,7 +557,7 @@ impl<'a> ExprTranslator<'a> {
                 Task::Eval(expr) => {
                     if !expr.is_object() {
                         return Err(CompileError::new(
-                            format!("Expected object expression, got: {}", expr.to_string_fmt(false)), ""));
+                            format!("Expected object expression, got: {}; this is a bug in synalog, please report it", expr.to_string_fmt(false)), ""));
                     }
                     let obj = expr.as_object();
 
@@ -600,7 +662,7 @@ impl<'a> ExprTranslator<'a> {
                             results.push(sym.as_object()["symbol"].as_str().to_string());
                             continue;
                         }
-                        return Err(CompileError::new("Unknown literal type", ""));
+                        return Err(CompileError::new("Unknown literal type: this is a bug in synalog, please report it", ""));
                     }
 
                     // ── Call ──
@@ -774,7 +836,11 @@ impl<'a> ExprTranslator<'a> {
                             let expected = if is_window { 4 } else { 3 };
                             if fvs.len() != expected {
                                 return Err(CompileError::new(
-                                    format!("{} requires {} arguments, got {}", pred_name, expected, fvs.len()), ""));
+                                    format!(
+                                        "{} requires {} arguments, got {}: write '{}({})'",
+                                        pred_name, expected, fvs.len(), pred_name,
+                                        if is_window { "value, [partition], [order], rows" } else { "value, [partition], [order]" }
+                                    ), ""));
                             }
                             let get_expr = |idx: usize| -> CompileResult<&Json> {
                                 fvs.get(idx)
@@ -935,7 +1001,7 @@ impl<'a> ExprTranslator<'a> {
                             // Validate: FlagValue argument must be a string literal.
                             if indexed.len() != 1 {
                                 return Err(CompileError::new(
-                                    "FlagValue requires exactly 1 argument", ""));
+                                    "FlagValue requires exactly 1 argument: write 'FlagValue(\"name\")'", ""));
                             }
                             let flag_arg = indexed[0].1;
                             let is_string_lit = flag_arg.as_object()
@@ -944,7 +1010,7 @@ impl<'a> ExprTranslator<'a> {
                                 .is_some();
                             if !is_string_lit {
                                 return Err(CompileError::new(
-                                    "FlagValue argument must be a string literal", ""));
+                                    "FlagValue argument must be a string literal: write 'FlagValue(\"name\")'", ""));
                             }
                             tasks.push(Task::Combine(CK::FlagValue, num_args));
                         // Use IF(...) to match Python's output (required for golden tests)
@@ -1108,16 +1174,8 @@ impl<'a> ExprTranslator<'a> {
                             tasks.push(Task::Combine(CK::FormatConcat, num_args));
                         } else if let Some(tmpl) = self.built_in_functions.get(pred_name) {
                             // Validate arity range for built-in functions.
-                            if let Some((min_arity, max_arity)) = Self::built_in_function_arity_range(pred_name) {
-                                if num_args < min_arity || num_args > max_arity {
-                                    return Err(CompileError::new(
-                                        format!(
-                                            "Built-in function {} expects {}-{} arguments, got {}",
-                                            pred_name, min_arity, max_arity, num_args
-                                        ),
-                                        "",
-                                    ));
-                                }
+                            if let Some(reason) = built_in_arity_error(pred_name, num_args) {
+                                return Err(CompileError::new(reason, ""));
                             }
                             if pred_name == "Quantile" {
                                 quantile_fraction(indexed.get(1).map(|(_, e)| *e))?;
@@ -1131,7 +1189,7 @@ impl<'a> ExprTranslator<'a> {
                                 tasks.push(Task::Combine(CK::FunctionCall(pred_name.to_ascii_uppercase()), num_args));
                             } else {
                                 return Err(CompileError::new(
-                                    format!("Unknown function or predicate: {}", pred_name), ""));
+                                    format!("Unknown function or predicate: {}; define it with a rule, or fix its name", pred_name), ""));
                             }
                         } else if let Some(translator) = self.subquery_translator {
                             if let Ok(table) = translator.translate_table(pred_name, Some(&self.vocabulary)) {
@@ -1144,13 +1202,13 @@ impl<'a> ExprTranslator<'a> {
                                 tasks.push(Task::Combine(CK::FunctionCall(pred_name.to_ascii_uppercase()), num_args));
                             } else {
                                 return Err(CompileError::new(
-                                    format!("Unknown function or predicate: {}", pred_name), ""));
+                                    format!("Unknown function or predicate: {}; define it with a rule, or fix its name", pred_name), ""));
                             }
                         } else if pred_name.chars().next().map(|c| c.is_ascii_uppercase()).unwrap_or(false) {
                             tasks.push(Task::Combine(CK::FunctionCall(pred_name.to_ascii_uppercase()), num_args));
                         } else {
                             return Err(CompileError::new(
-                                format!("Unknown function or predicate: {}", pred_name), ""));
+                                format!("Unknown function or predicate: {}; define it with a rule, or fix its name", pred_name), ""));
                         }
 
                         // Push arg evaluations in reverse order (first arg evaluated first)
@@ -1322,10 +1380,10 @@ impl<'a> ExprTranslator<'a> {
                         .filter(|k| *k != "expression_heritage" && *k != "type")
                         .collect();
                     if meaningful.is_empty() {
-                        return Err(CompileError::new("Empty expression", ""));
+                        return Err(CompileError::new("Empty expression: this is a bug in synalog, please report it", ""));
                     }
                     return Err(CompileError::new(
-                        format!("Unknown expression type: {:?}", meaningful), ""));
+                        format!("Unknown expression type: {:?}; this is a bug in synalog, please report it", meaningful), ""));
                 }
 
                 Task::Combine(kind, n) => {
@@ -1463,14 +1521,14 @@ impl<'a> ExprTranslator<'a> {
                         CK::FlagValue => {
                             if args.is_empty() {
                                 return Err(CompileError::new(
-                                    "FlagValue requires an argument", ""));
+                                    "FlagValue requires an argument: write 'FlagValue(\"name\")'", ""));
                             }
                             let flag_name = args[0].trim_matches('\'').trim_matches('"');
                             if let Some(value) = self.flag_values.get(flag_name) {
                                 results.push(self.dialect.str_literal(value));
                             } else {
                                 return Err(CompileError::new(
-                                    format!("Undefined flag: {}", flag_name), ""));
+                                    format!("Undefined flag: {}; define it with @DefineFlag(\"{}\", value)", flag_name, flag_name), ""));
                             }
                         }
                         CK::FunctionCall(sql_name) => {
@@ -1503,7 +1561,7 @@ impl<'a> ExprTranslator<'a> {
                                 && fmt_sql.ends_with('\''))
                             {
                                 return Err(CompileError::new(
-                                    "Format on this engine requires a literal format string",
+                                    "Format on this engine requires a literal format string: write it in the call, 'Format(\"%s\", x)', or join the texts with '++'",
                                     "",
                                 ));
                             }
@@ -1514,7 +1572,7 @@ impl<'a> ExprTranslator<'a> {
                             if wanted != values.len() {
                                 return Err(CompileError::new(
                                     format!(
-                                        "Format expects {} argument(s) for its placeholders, got {}",
+                                        "Format expects {} argument(s) for its placeholders, got {}: give one value per placeholder",
                                         wanted,
                                         values.len()
                                     ),
@@ -1547,25 +1605,13 @@ impl<'a> ExprTranslator<'a> {
         Ok(results.pop().unwrap_or_default())
     }
 
-    /// Returns (min_arity, max_arity) for built-in functions.
-    /// Matches Python's BuiltInFunctionArityRange().
-    fn built_in_function_arity_range(f: &str) -> Option<(usize, usize)> {
-        match f {
-            "If" => Some((3, 3)),
-            "RegexpExtract" | "Like" | "Split" | "Element"
-            | "DateAddDay" | "DateDiffDay" | "Join" | "MagicalEntangle"
-            | "ArrayConcat" | "Quantile" | "Levenshtein" | "JaroWinkler" => Some((2, 2)),
-            _ => None, // Skip validation for functions with variable arity
-        }
-    }
-
     fn convert_variable(&self, var: &Json) -> CompileResult<String> {
         let var_name = var.as_object()["var_name"].as_str();
         if let Some(sql) = self.vocabulary.get(var_name) {
             Ok(sql.clone())
         } else {
             Err(CompileError::new(
-                format!("Undefined variable: {} (vocab: {:?})", var_name, self.vocabulary.keys().collect::<Vec<_>>()), var_name))
+                format!("Undefined variable: {}; give it a value in the body, with a predicate ('P(column: {})') or 'in'", var_name, var_name), var_name))
         }
     }
 
@@ -1577,7 +1623,7 @@ impl<'a> ExprTranslator<'a> {
     /// aggregation operator and its operand.
     fn convert_combine(&self, combine: &Json) -> CompileResult<String> {
         let translator = self.subquery_translator.ok_or_else(|| {
-            CompileError::new("Combine expressions require a subquery translator", "")
+            CompileError::new("Combine expressions require a subquery translator: this is a bug in synalog, please report it", "")
         })?;
         if let Some(sql) = self.combine_of_lists(combine)? {
             return Ok(sql);
@@ -2234,7 +2280,7 @@ fn format_pieces(format: &str) -> Result<Vec<FormatPiece>, String> {
             Some(c @ ('s' | 'd' | 'f')) => c,
             other => {
                 return Err(format!(
-                    "Format on this engine supports %s, %d and %f placeholders (with a width, 0 or - padding and a precision), not %{}",
+                    "Format on this engine supports %s, %d and %f placeholders (with a width, 0 or - padding and a precision), not %{}: write one of them",
                     other.map(String::from).unwrap_or_default()
                 ))
             }

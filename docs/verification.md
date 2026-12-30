@@ -12,7 +12,7 @@ This matters most for AI agents: it prevents producing programs that parse corre
 | **Safe negation** | Negated variables without a positive occurrence; a variable a negation binds and uses again (`~(A(id:, h:), h > 10)`) is the negation's own |
 | **Safe aggregation** | Aggregated variables not bound outside the aggregate |
 | **Stratification** | Negative recursion cycles |
-| **Arity** | Predicates used with inconsistent argument counts, columns a predicate does not have (also inside a negation), a column named twice in a head |
+| **Arity** | Predicates used with inconsistent argument counts, columns a predicate does not have (also inside a negation), a column named twice in a head, a built-in function given too few or too many arguments (`Range(3, 5)`) |
 | **Recursion** | Missing base cases, trivial loops, unbounded recursion without `@Recursive` |
 | **Reserved names** | Rules that redefine a built-in library predicate (`Num`, `Str`, `ArgMin`, `Today`, `Now`, ...), or a function named like a built-in one (`Upper(s) = ...`) |
 | **Unsafe `SqlExpr`** | User rules that reach for the raw-SQL escape hatch, or read a table whose name is not one (`` `(SELECT 1)` ``) |
@@ -23,7 +23,7 @@ This matters most for AI agents: it prevents producing programs that parse corre
 | **Directives** | `@OrderBy`, `@Limit`, `@Recursive` or `@Ground` about a predicate the program does not define; an `@OrderBy` item that is not a column of the predicate; an `@Limit` that is not a whole number of rows; an `@Recursive` depth below 1; `@Ground` with `copy_to_file`: a program writes no file; `FlagValue("name")` of a flag no `@DefineFlag` defines |
 | **Assertions** | An `@Assert` statement that does not parse or contradicts the program, an assertion stated twice |
 | **Tables** | A database table read anywhere but in its declaration, the rule whose body is that table alone (`Orders(id:) :- orders(id:);`): `~orders(id:)`, or a join or a filter on `orders(...)`, is refused; the rest of the program reads the predicate that declares it |
-| **Undefined function** | A call of a function neither defined in the program nor built in (`Substrr(s, 1, 2)`), with the closest name when one is near |
+| **Undefined function** | A call of a function neither defined in the program nor built in (`Substrr(s, 1, 2)`, or `upper(s)`: a lowercase name is a table, which a value does not read), with the closest name when one is near |
 | **Aggregates** | An aggregate called where nothing aggregates: as a value (`Q(t: Sum(x))`) or in a condition (`x == Max(x)`); `ArgMaxK` or `ArgMinK` without the number of items to keep, `Quantile` without its fraction |
 | **Disjunction inside** | A disjunction inside a negation `~(A \| B)` or a `combine`, which does not compile: its alternatives go in a predicate of their own |
 | **Contradictions** (warning) | A rule whose comparisons can never all hold (`a < b, a >= b`; `x > 10, x < 5`; `k == 1, k == 2`), so it gives no row |
@@ -132,7 +132,7 @@ The proofs live in the `verified/` crate and run with the test suite (`cargo tes
 @Assert(Ancestor, transitive: "∀ x y z, Ancestor x y → Ancestor y z → Ancestor x z");
 ```
 
-The verifier rejects an assertion that does not parse, applies a predicate to the wrong number of arguments, or is stated twice, and warns about one that cannot be checked against a database. Inside a connected project, `check()` also runs the assertions and reports each violated one as an error. See [Assertions](assertions.md).
+The verifier rejects an assertion that does not parse, applies a predicate to the wrong number of arguments, is stated twice, or would never be checked: it names a predicate that nothing defines or imports, or a database cannot answer it. Inside a connected project, `check()` also runs the assertions and reports each violated one as an error. See [Assertions](assertions.md).
 
 ## Usage
 

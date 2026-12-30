@@ -168,18 +168,18 @@ def test_verify_limits_the_counterexamples_shown(tmp_path):
     assert "at least 1 counterexample:" in result.stdout
 
 
-def test_verify_reports_uncheckable_and_pending_specs(tmp_path):
+def test_an_assertion_never_checked_stops_every_command(tmp_path):
     path = tmp_path / "assertion.l"
     path.write_text(
         ASSERT_PROGRAM
         + '@Assert(Near, positive: "forall x, x > 0");\n'
         + '@Assert(Far, symmetric: "forall x y, Far x y -> Far y x");\n'
     )
-    result = synalog(str(path), "verify", "Far")
-    assert result.returncode == 0
-    assert "Far.symmetric pending: waiting for Far" in result.stdout
-    # The uncheckable assertion is a verifier warning on every command.
-    assert "Assertion 'Near.positive' cannot be checked" in result.stderr
+    for command in ("verify", "print", "run"):
+        result = synalog(str(path), command, "Near")
+        assert result.returncode == 1
+        assert "Invalid assertion 'Near.positive': variable 'x' is not bound" in result.stderr
+        assert "Invalid assertion 'Far.symmetric': undefined predicate 'Far'" in result.stderr
 
 
 def test_run_refuses_a_violated_assertion(tmp_path):
@@ -535,6 +535,7 @@ def test_missing_file():
     result = synalog("nonexistent.l", "run", "X")
     assert result.returncode == 1
     assert "No such file" in result.stderr
+    assert "the file comes before the command" in synalog("run", "p.l", "V").stderr
 
 
 def test_repl_session():

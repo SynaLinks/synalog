@@ -2143,3 +2143,15 @@ fn test_mode_breaks_ties_by_the_least_value() {
         "list_sort(list_transform(map_entries(histogram(t_0.col0)), lambda synalog_e: {'n': -CAST(synalog_e.value AS BIGINT), 'v': synalog_e.key}))[1].v"
     );
 }
+
+/// Every argument count the documentation gives is taken, and the ones next to it refused.
+#[test]
+fn test_built_in_arity() {
+    let takes = |function: &str, count: usize| built_in_arity_error(function, count).is_none();
+    assert!(takes("Substr", 3) && !takes("Substr", 2) && !takes("Substr", 4));
+    assert!(takes("Round", 1) && takes("Round", 2) && !takes("Round", 0) && !takes("Round", 3));
+    assert!(takes("Greatest", 1) && takes("Greatest", 9) && !takes("Greatest", 0));
+    assert!(takes("Unknown", 7));
+    assert_eq!(built_in_arity_error("Round", 3).unwrap(), "'Round' takes 1 to 2 arguments, not 3: write 'Round(x, digits)'");
+    assert_eq!(built_in_arity_error("Format", 0).unwrap(), "'Format' takes 1 or more arguments, not 0: write 'Format(format, ...)'");
+}

@@ -1,5 +1,5 @@
 # Refused: directive undefined.
-# Expect: error which the program does not define
+# Expect: error undefined predicate
 E(a: 1, b: 2);
 E(a: 2, b: 3);
 N(n: 1, s: "x");

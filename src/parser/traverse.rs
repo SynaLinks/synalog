@@ -563,7 +563,7 @@ pub fn split_in_two(s: &SpanString, separator: &str) -> ParseResult<(SpanString,
     if parts.len() != 2 {
         return Err(ParsingException::new(
             format!(
-                "I expected string to be split by {} in two.",
+                "I expected string to be split by {} in two: write it once, with something on each side.",
                 separator
             ),
             s.clone(),
@@ -588,7 +588,7 @@ pub fn split_in_one_or_two(
         }
         _ => Err(ParsingException::new(
             format!(
-                "String should have been split by {} in 1 or 2 pieces.",
+                "String should have been split by {} in 1 or 2 pieces: write it at most once here.",
                 separator
             ),
             s.clone(),

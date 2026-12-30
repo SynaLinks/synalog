@@ -76,6 +76,7 @@ def _extension(path: str) -> str:
         raise ValueError(
             f"cannot load '{path}': supported formats are "
             + ", ".join(sorted(LOAD_EXTENSIONS))
+            + "; convert it to one of them"
         )
     return ext
 
@@ -103,7 +104,7 @@ def _file_records(path: str) -> Result:
             reader = csv.reader(f, delimiter="\t" if ext == ".tsv" else ",")
             header = next(reader, None)
             if not header:
-                raise ValueError(f"cannot load '{path}': no header row")
+                raise ValueError(f"cannot load '{path}': no header row; name the columns on its first line")
             width = len(header)
             rows = [
                 tuple(([_coerce_csv_value(v) for v in row] + [None] * width)[:width])
@@ -119,13 +120,13 @@ def _file_records(path: str) -> Result:
         if not isinstance(records, list) or not all(
             isinstance(r, dict) for r in records
         ):
-            raise ValueError(f"cannot load '{path}': expected an array of JSON objects")
+            raise ValueError(f"cannot load '{path}': expected an array of JSON objects: write [{{\"column\": value}}, ...]")
         columns: dict[str, None] = {}
         for record in records:
             for key in record:
                 columns.setdefault(key, None)
         if not columns:
-            raise ValueError(f"cannot load '{path}': no records")
+            raise ValueError(f"cannot load '{path}': no records; it needs at least one, whose keys are the columns")
         names = list(columns)
         return names, [tuple(_scalar(r.get(c)) for c in names) for r in records]
     raise RunnerUnavailable(
@@ -246,7 +247,7 @@ class Session:
 
 def _refused(name: str):
     def refuse(*_args):
-        raise sqlite3.ProgrammingError(f"{name} is not available")
+        raise sqlite3.ProgrammingError(f"{name} is not available: a program reads tables only, load the file as a table")
     return refuse
 
 
@@ -293,7 +294,7 @@ class _ArgMin:
 
     def step(self, item, score, limit):
         if limit is not None and limit <= 0:
-            raise ValueError(f"{type(self).__name__[1:]}'s limit must be positive")
+            raise ValueError(f"{type(self).__name__[1:]}'s limit must be positive: keep 1 value or more")
         self.limit = limit
         self.pairs.append((score, item))
 
@@ -898,7 +899,7 @@ def probe(engine: str, connection: Mapping) -> None:
         finally:
             client.close()
     else:
-        raise RunnerUnavailable(f"Engine '{engine}' has no local runner.")
+        raise RunnerUnavailable(f"Engine '{engine}' has no local runner: its connection cannot be tested from here")
 
 
 def run_sql(engine: str, sql: str, connection: Mapping | None = None, loads=()) -> Result:

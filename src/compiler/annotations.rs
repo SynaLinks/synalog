@@ -267,7 +267,7 @@ impl Annotations {
                             if limit_number(limit_val).is_none_or(|n| n < 0) {
                                 let full_text = ro.get("full_text").map(|ft| ft.as_str().to_string()).unwrap_or_default();
                                 return Err(CompileError::new(
-                                    format!("@Limit({}): the limit must be a whole number of rows, 0 or more", target),
+                                    format!("@Limit({}): the limit must be a whole number of rows, 0 or more: write '@Limit({}, 10)'", target, target),
                                     &full_text,
                                 ));
                             }
@@ -292,7 +292,7 @@ impl Annotations {
                         // A program writes no file.
                         if fvs.iter().any(|(k, _)| k == "copy_to_file") {
                             return Err(CompileError::new(
-                                "@Ground: copy_to_file is not supported: a program writes no file".to_string(),
+                                "@Ground: copy_to_file is not supported: a program writes no file; remove it, and save the result of the run instead".to_string(),
                                 "@Ground",
                             ));
                         }
@@ -878,21 +878,21 @@ impl Annotations {
                     .unwrap_or_default(),
                 None => {
                     return Err(CompileError::new(
-                        "Iteration must specify list of predicates.".to_string(), &iteration_name));
+                        "Iteration must specify list of predicates: write '@Iteration(Name, predicates: [P, Q], repetitions: 10)'.".to_string(), &iteration_name));
                 }
             };
             if predicates.is_empty() {
                 return Err(CompileError::new(
-                    "Iteration must specify list of predicates.".to_string(), &iteration_name));
+                    "Iteration must specify list of predicates: write '@Iteration(Name, predicates: [P, Q], repetitions: 10)'.".to_string(), &iteration_name));
             }
 
             let repetitions = match annot.get("repetitions") {
                 Some(rep) => limit_number(rep).ok_or_else(|| {
-                    CompileError::new("Iteration repetitions must be a number.".to_string(), &iteration_name)
+                    CompileError::new("Iteration repetitions must be a number: write '@Iteration(Name, predicates: [P, Q], repetitions: 10)'.".to_string(), &iteration_name)
                 })?,
                 None => {
                     return Err(CompileError::new(
-                        "Iteration must specify number of repetitions.".to_string(), &iteration_name));
+                        "Iteration must specify number of repetitions: write '@Iteration(Name, predicates: [P, Q], repetitions: 10)'.".to_string(), &iteration_name));
                 }
             };
 
@@ -941,9 +941,10 @@ pub fn unknown_directive(name: &str) -> Option<String> {
     }
     (!ANNOTATING_PREDICATES.contains(&name)).then(|| {
         format!(
-            "Only {} and {} special predicates are allowed.",
+            "Only {} and {} special predicates are allowed: '{}' is none of them; fix its name or remove it.",
             ANNOTATING_PREDICATES[..ANNOTATING_PREDICATES.len() - 1].join(", "),
-            ANNOTATING_PREDICATES[ANNOTATING_PREDICATES.len() - 1]
+            ANNOTATING_PREDICATES[ANNOTATING_PREDICATES.len() - 1],
+            name
         )
     })
 }

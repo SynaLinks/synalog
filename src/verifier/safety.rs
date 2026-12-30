@@ -218,8 +218,9 @@ fn read_into(rule: &Json, var: &str) -> String {
     let read = conjuncts.and_then(|cs| {
         cs.as_array().iter().find_map(|c| {
             let name = c.as_object().get("predicate")?.as_object().get("predicate_name")?;
-            // A negation is `IsNull(combine ...)`: it reads no row.
-            (name.as_str() != "IsNull").then(|| name.as_str().to_string())
+            // A negation is `IsNull(combine ...)`: it reads no row. Nor does an operator (`&&`).
+            let name = name.as_str();
+            (name != "IsNull" && name.starts_with(char::is_alphabetic)).then(|| name.to_string())
         })
     });
     let p = read.unwrap_or_else(|| "P".to_string());

@@ -1,8 +1,7 @@
 # The same assertion without the import: nothing defines Product here, so
-# the assertion waits for it, never checked, and the verifier says so.
-# Expect: valid
+# the assertion would never be checked, and the verifier refuses it.
 # Expect: status Restock.stocked pending
-# Expect: warning Assertion 'Restock.stocked' names Product, which nothing defines or imports
+# Expect: error Invalid assertion 'Restock.stocked': undefined predicate 'Product'
 # Expect: dependencies Restock = ['Product']
 @Assert(Restock, stocked: "∀ s, Restock s → ∃ n p, Product s n p");
 @OrderBy(Restock, "sku");

@@ -234,40 +234,8 @@ jobs:
           name: wheels-windows-${{ matrix.platform.target }}
           path: dist
 
-  macos:
-    runs-on: ${{ matrix.platform.runner }}
-    strategy:
-      matrix:
-        platform:
-          - runner: macos-15-intel
-            target: x86_64
-          - runner: macos-15
-            target: aarch64
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.10"
-      - name: Build wheels
-        uses: PyO3/maturin-action@v1
-        with:
-          target: ${{ matrix.platform.target }}
-          args: --release --out dist
-          sccache: ${{ !startsWith(github.ref, 'refs/tags/') }}
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.14t"
-      - name: Build free-threaded wheels
-        uses: PyO3/maturin-action@v1
-        with:
-          target: ${{ matrix.platform.target }}
-          args: --release --out dist -i python3.14t
-          sccache: ${{ !startsWith(github.ref, 'refs/tags/') }}
-      - name: Upload wheels
-        uses: actions/upload-artifact@v6
-        with:
-          name: wheels-macos-${{ matrix.platform.target }}
-          path: dist
+  # No macOS here: its runners are too scarce, and jobs that never got one
+  # failed the PRs. release.yml builds the macOS wheels.
 
   sdist:
     runs-on: ubuntu-latest
@@ -286,14 +254,13 @@ jobs:
 
   # The wheels are abi3-py310: one wheel per platform covers every CPython
   # >= 3.10. This job proves it by installing the built wheel and running the
-  # full CLI test suite on each Python version, on Linux and both macOS
-  # architectures. (The `test` job above runs the suite once, on 3.12, plus the
-  # Rust tests and the live-engine e2e tests; here we get per-version coverage
-  # of the installed wheel.)
+  # full CLI test suite on each Python version, on Linux. (The `test` job above
+  # runs the suite once, on 3.12, plus the Rust tests and the live-engine e2e
+  # tests; here we get per-version coverage of the installed wheel.)
   wheel-tests:
-    name: Wheel tests (py${{ matrix.python-version }}, ${{ matrix.platform.artifact }})
-    runs-on: ${{ matrix.platform.runner }}
-    needs: [linux, macos]
+    name: Wheel tests (py${{ matrix.python-version }})
+    runs-on: ubuntu-22.04
+    needs: linux
     # A job's timeout counts its queue time too: starved pools cancel a job
     # before its first step. 120 covers queue + run, far under the 6h limit;
     # the hang guard lives on the test step, which times execution only.
@@ -302,13 +269,6 @@ jobs:
       fail-fast: false
       matrix:
         python-version: ['3.10', '3.11', '3.12', '3.13', '3.14']
-        platform:
-          - runner: ubuntu-22.04
-            artifact: wheels-linux-x86_64
-          - runner: macos-15-intel
-            artifact: wheels-macos-x86_64
-          - runner: macos-15
-            artifact: wheels-macos-aarch64
     steps:
       - uses: actions/checkout@v6  # for tests/cli
       - uses: actions/setup-python@v6
@@ -316,7 +276,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - uses: actions/download-artifact@v7
         with:
-          name: ${{ matrix.platform.artifact }}
+          name: wheels-linux-x86_64
           path: wheels
       - name: Install wheel + test deps
         # The locally-built wheel is named by its path: with --find-links, pip

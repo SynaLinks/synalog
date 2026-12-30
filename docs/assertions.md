@@ -56,8 +56,8 @@ Carol is Alice's grandchild, Erin is Carol's, but Erin is Alice's great-grandchi
 
 - A predicate may have several `@Assert` annotations; a name may appear only once per predicate.
 - A statement that spans several lines goes in a triple-quoted string (`"""..."""`).
-- An assertion can be written before its predicate exists: it waits, as `pending`, until the predicate is defined. Write the contract first.
-- Once its predicate exists, an assertion naming a predicate that nothing defines or imports is a warning: a misspelled name, or a missing import, would leave it pending, never checked.
+- An assertion can be written before its predicate: write the contract first. It is `pending`, and `check` refuses the program, until the predicate is defined.
+- An assertion naming a predicate that nothing defines or imports is an error: a misspelled name, or a missing import, would leave it never checked. So is a Synalog function: `Abs(x)` is written `|x|` in a statement.
 - Assertions do not change the generated SQL.
 
 ## The statement language
@@ -201,13 +201,16 @@ Each assertion has a status, which `assertions()` reports:
 | `unchecked` | The statement can be checked against a database. |
 | `unsupported` | The statement is well-formed but cannot be checked against a database. |
 
-`check()` reports an `unsupported` assertion as a warning, `Assertion 'Order.free' cannot be checked: variable 'x' is not bound by a predicate, so it has no values to check`, and as errors only the assertions that can never become valid:
+An assertion that is not checked protects nothing, so `check()` reports `pending` and `unsupported` assertions as errors, like the invalid ones:
 
 | Error | Cause | Fix |
 |-------|-------|-----|
 | `Invalid assertion 'P.name': …` | The statement does not parse, or applies a predicate to the wrong number of arguments | Fix the statement; count the predicate's columns |
 | `Invalid assertion 'P.name': variable 'v' is quantified by '∀' but never used …` | A `∀`, `∃` or `∑` names a variable its formula never uses | Remove the variable, or use it where it was meant to appear |
 | `Invalid assertion 'P.name': 'v' appears only after '→' …` | A variable meant for every value (after `∀`, or undeclared) is named only in the conclusion, so nothing gives it values | Say "some value" with `∃ v,` right after `→`, or name it in a premise |
+| `Invalid assertion 'P.name': undefined predicate 'Q': …` | A misspelled name, a missing import, or a predicate not written yet | Define or import `Q`, or fix the name |
+| `Invalid assertion 'P.name': 'Abs' is a function, not a predicate: …` | A function called as in a rule | Use the notation of statements |
+| `Invalid assertion 'P.name': variable 'x' is not bound by a predicate …` | The statement is well-formed, but gives nothing to check on a database | Bind every variable with a predicate; wrap a raw table in one |
 | `Duplicate assertion 'P.name': …` | The same name is stated twice for a predicate | Give each property its own name |
 | `Malformed @Assert: …` | The annotation is not `@Assert(Predicate, name: "statement", ...)` | One named argument per property |
 | `Assertion 'P.name' is violated: …` | The data holds a counterexample | Fix the rule, or the assertion if it was wrong |

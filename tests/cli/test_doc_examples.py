@@ -26,7 +26,7 @@ EXCERPT = (
     "Undefined predicate",
     "Undefined function",
     "Missing @OrderBy",
-    "which the program does not define",
+    "undefined predicate",  # in a directive, a functor or an assertion
     "Imported file not found",
 )
 

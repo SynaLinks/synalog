@@ -177,12 +177,12 @@ pub fn translate(statement: &Expr, schema: &Schema, prefix: &str) -> Result<Tran
             body => body?,
         };
         if body.is_empty() {
-            return unsupported("the statement is false whatever the data");
+            return unsupported("the statement is false whatever the data: state something rows can satisfy");
         }
         rules.push(format!("{}({}) distinct :- {};", prefix, head.join(", "), body.join(", ")));
     }
     if rules.is_empty() {
-        return unsupported("the statement is true whatever the data");
+        return unsupported("the statement is true whatever the data, so it checks nothing: state something rows can break");
     }
     emitter.rules.extend(rules);
 
@@ -316,7 +316,10 @@ impl Resolver {
                 let bound = self.scope.iter().rev().find(|(n, _)| n == name).map(|(_, v)| v.clone());
                 if let Some(var) = bound {
                     if !args.is_empty() {
-                        return invalid(format!("'{}' is a variable and cannot be applied", name));
+                        return invalid(format!(
+                            "'{}' is a variable and cannot be applied: apply a predicate to it ('P {}')",
+                            name, name
+                        ));
                     }
                     return Ok(Expr::Var(var));
                 }
@@ -324,11 +327,13 @@ impl Resolver {
                     if let Some((func, arity)) = Func::named(name) {
                         if args.len() != arity {
                             return invalid(format!(
-                                "'{}' takes {} argument{}, not {}",
+                                "'{}' takes {} argument{}, not {}: write '{} {}'",
                                 name,
                                 arity,
                                 if arity == 1 { "" } else { "s" },
-                                args.len()
+                                args.len(),
+                                name,
+                                if arity == 1 { "a" } else { "a b" },
                             ));
                         }
                         let args = args.iter().map(|a| self.resolve(a)).collect::<Result<_>>()?;
@@ -542,7 +547,7 @@ fn dnf(formula: &Nnf) -> Result<Vec<Vec<Lit>>> {
                     }
                 }
                 if next.len() > MAX_ALTERNATIVES {
-                    return unsupported("the statement has too many alternatives");
+                    return unsupported("the statement has too many alternatives: split it into several assertions");
                 }
                 all = next;
             }
@@ -550,7 +555,7 @@ fn dnf(formula: &Nnf) -> Result<Vec<Vec<Lit>>> {
         }
     };
     if alternatives.len() > MAX_ALTERNATIVES {
-        return unsupported("the statement has too many alternatives");
+        return unsupported("the statement has too many alternatives: split it into several assertions");
     }
     Ok(alternatives)
 }
@@ -660,7 +665,9 @@ impl Emitter<'_> {
     fn conjunct(&mut self, lits: &[Lit], head_vars: &[String]) -> Result<Vec<String>> {
         self.conjunct_seeded(lits, head_vars, &Body::default())?.map_err(|var| {
             TranslateError::Unsupported(format!(
-                "variable '{}' is not bound by a predicate, so it has no values to check",
+                "variable '{}' is not bound by a predicate, so it has no values to check: \
+                 apply a predicate to it ('P {}')",
+                display(&var),
                 display(&var)
             ))
         })
@@ -702,7 +709,7 @@ impl Emitter<'_> {
                 }
                 Lit::Cmp { op, left, right } => {
                     if !op.is_comparison() {
-                        return invalid(format!("'{}' is a value, not a formula", show(left)));
+                        return invalid(format!("'{}' is a value, not a formula: compare it ('{} > 0')", show(left), show(left)));
                     }
                     let filter = self.comparison(*op, left, right, &mut body)?;
                     body.filters.push(filter);
@@ -740,7 +747,7 @@ impl Emitter<'_> {
                             }
                         };
                         if inner_body.is_empty() {
-                            return unsupported("a quantifier ranges over no predicate");
+                            return unsupported("a quantifier ranges over no predicate: bound its variable with one ('∃ x, P x ∧ …')");
                         }
                         self.rules.push(format!(
                             "{}({}) distinct :- {};",
@@ -778,13 +785,21 @@ impl Emitter<'_> {
         let columns = self.columns(pred).to_vec();
         if args.len() != columns.len() {
             return invalid(format!(
-                "'{}' has {} column{} ({}) but is applied to {} argument{}",
+                "'{}' has {} column{} ({}) but is applied to {} argument{}: \
+                 give it one argument per column, separated by spaces ('{} {}'){}",
                 pred,
                 columns.len(),
                 if columns.len() == 1 { "" } else { "s" },
                 columns.join(", "),
                 args.len(),
                 if args.len() == 1 { "" } else { "s" },
+                pred,
+                columns.join(" "),
+                if args.len() > columns.len() {
+                    "; the variable before '∈' is the last one ('y ∈ P x' is 'P x y')"
+                } else {
+                    ""
+                },
             ));
         }
         self.atom(pred, &columns, args, None, body)
@@ -822,7 +837,9 @@ impl Emitter<'_> {
             Expr::Num(n) => Ok(n.clone()),
             Expr::Str(s) => {
                 if s.contains('"') || s.contains('\n') {
-                    return unsupported("string literals cannot hold quotes or line breaks");
+                    return unsupported(
+                        "string literals cannot hold quotes or line breaks: read the text from a predicate instead",
+                    );
                 }
                 Ok(format!("\"{}\"", s))
             }
@@ -854,12 +871,13 @@ impl Emitter<'_> {
                 if args.len() + 1 != columns.len() {
                     return invalid(format!(
                         "'{}' is used as a value: it must be applied to {} argument{} \
-                         (its columns but the last: {}), not {}",
+                         (its columns but the last: {}), not {}: write '{}'",
                         pred,
                         columns.len().saturating_sub(1),
                         if columns.len() == 2 { "" } else { "s" },
                         columns.join(", "),
                         args.len(),
+                        [&[pred.clone()], &columns[..columns.len().saturating_sub(1)]].concat().join(" "),
                     ));
                 }
                 let value = self.fresh_var();
@@ -878,14 +896,15 @@ impl Emitter<'_> {
                     summand => self.term(summand, &mut inner)?,
                 };
                 if inner.atoms.is_empty() {
-                    return unsupported("a sum ranges over no predicate");
+                    return unsupported("a sum ranges over no predicate: bound its variable with one ('∑ x ∈ P, …')");
                 }
                 let groups: Vec<String> =
                     free_vars(summand).into_iter().filter(|v| !vars.contains(v)).collect();
                 for var in vars.iter().chain(groups.iter()) {
                     if !inner.bound.contains(var) {
                         return unsupported(format!(
-                            "variable '{}' of a sum is not bound by a predicate",
+                            "variable '{}' of a sum is not bound by a predicate: apply one to it inside the sum \
+                             ('∑ x ∈ P, …')",
                             display(var)
                         ));
                     }
@@ -906,8 +925,10 @@ impl Emitter<'_> {
                 body.bound.insert(total.clone());
                 Ok(total)
             }
-            Expr::Where(..) => invalid("a binder predicate bounds a sum only ('∑ x ∈ s, f x')"),
-            other => invalid(format!("'{}' is a formula, not a value", show(other))),
+            Expr::Where(..) => invalid("a binder predicate bounds a sum only: write '∑ x ∈ s, f x'"),
+            other => invalid(format!("'{}' is a formula, not a value: state it as a premise ('… → …'), or count its rows ('∑ x ∈ P, 1')",
+                show(other)
+            )),
         }
     }
 
@@ -965,10 +986,10 @@ impl Emitter<'_> {
                     body.atoms.push(filter);
                 }
                 Lit::Cmp { left, .. } => {
-                    return invalid(format!("'{}' is a value, not a formula", show(left)));
+                    return invalid(format!("'{}' is a value, not a formula: compare it ('{} > 0')", show(left), show(left)));
                 }
                 Lit::NotExists { .. } => {
-                    return unsupported("the condition bounding a sum cannot hold a quantifier");
+                    return unsupported("the condition bounding a sum cannot hold a quantifier: define a predicate with it, and sum over that");
                 }
             }
         }
@@ -1222,6 +1243,13 @@ mod tests {
             panic!("expected an invalid statement");
         };
         assert!(message.contains("'Ancestor' has 2 columns (x, y)"), "{message}");
+        assert!(!message.contains("before '∈'"), "{message}");
+
+        // The variable before `∈` is an argument its writer did not count.
+        let TranslateError::Invalid(message) = error("∑ z ∈ Ancestor x y, z = 0") else {
+            panic!("expected an invalid statement");
+        };
+        assert!(message.contains("3 arguments") && message.contains("before '∈' is the last one"), "{message}");
 
         let TranslateError::Invalid(message) = error("∀ h, Posterior h = 1") else {
             panic!("expected an invalid statement");

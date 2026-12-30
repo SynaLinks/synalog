@@ -342,7 +342,7 @@ fn tokenize(text: &str) -> Result<Vec<(Token, usize)>, SyntaxError> {
                     Some(&ch) => value.push(ch),
                     None => {
                         return Err(SyntaxError {
-                            message: "unclosed string".into(),
+                            message: "unclosed string: close it with '\"'".into(),
                             offset: start,
                         });
                     }
@@ -402,13 +402,16 @@ fn tokenize(text: &str) -> Result<Vec<(Token, usize)>, SyntaxError> {
             tokens.push((token, start));
         } else {
             return Err(SyntaxError {
-                message: format!("unexpected character '{}'", c),
+                message: format!("unexpected character '{}': remove it, or quote it if it belongs to a text", c),
                 offset: i,
             });
         }
     }
     Ok(tokens)
 }
+
+/// What a complete statement is followed by.
+const END: &str = "the end of the statement";
 
 struct Parser {
     tokens: Vec<(Token, usize)>,
@@ -435,8 +438,15 @@ impl Parser {
 
     fn unexpected<T>(&self, expected: &str) -> Result<T, SyntaxError> {
         match self.peek() {
-            Some(token) => self.error(format!("expected {}, found {}", expected, token.describe())),
-            None => self.error(format!("expected {}, found the end of the statement", expected)),
+            Some(token) if expected == END => self.error(format!(
+                "expected {}, found {}: remove what follows, or join it with '∧', '∨' or '→'",
+                expected,
+                token.describe()
+            )),
+            Some(token) => {
+                self.error(format!("expected {}, found {}: write {} there", expected, token.describe(), expected))
+            }
+            None => self.error(format!("expected {}, found the end of the statement: add {}", expected, expected)),
         }
     }
 
@@ -479,7 +489,7 @@ impl Parser {
             Some(Token::Forall | Token::Exists | Token::ExistsUnique | Token::NotExists | Token::Sum) => {
                 self.quantifier()
             }
-            Some(Token::Prod) => self.error("'∏' (a product) is not supported: Synalog has no product aggregate"),
+            Some(Token::Prod) => self.error("'∏' (a product) is not supported, Synalog has no product aggregate: for positive values, write 'Real.exp (∑ x, Real.log (P x))'"),
             Some(Token::Not) => {
                 self.pos += 1;
                 Ok(Expr::Not(Box::new(self.expr(NOT_POWER)?)))
@@ -613,7 +623,7 @@ impl Parser {
                 }
                 Some(Token::Comma) => {
                     if vars.is_empty() {
-                        return self.error(format!("'{}' binds no variable", symbol));
+                        return self.error(format!("'{}' binds no variable: name one after it ('{} x, …')", symbol, symbol));
                     }
                     self.pos += 1;
                     return Ok((vars, None));
@@ -643,7 +653,7 @@ impl Parser {
         match self.expr(COMPARISON_POWER + 1)? {
             Expr::App(name, args) => Ok(Set::Predicate(name, args)),
             _ => Err(SyntaxError {
-                message: "what follows '∈' is a predicate ('x ∈ P', 'y ∈ P x') or a set of values ('x ∈ {a, b}')"
+                message: "what follows '∈' is a predicate or a set of values: write 'x ∈ P', 'y ∈ P x' or 'x ∈ {a, b}'"
                     .into(),
                 offset,
             }),
@@ -660,7 +670,7 @@ impl Parser {
             }
             Set::Items(values) => {
                 let [item] = items.as_slice() else {
-                    return self.error("a tuple belongs to a predicate ('(x, y) ∈ R'), not to a set of values");
+                    return self.error("a tuple belongs to a predicate ('(x, y) ∈ R'), not to a set of values: compare each of its values on its own");
                 };
                 values
                     .into_iter()
@@ -864,7 +874,7 @@ pub fn parse(text: &str) -> Result<Expr, SyntaxError> {
     };
     let expr = parser.expr(0)?;
     if parser.peek().is_some() {
-        return parser.unexpected("the end of the statement");
+        return parser.unexpected(END);
     }
     Ok(expr)
 }

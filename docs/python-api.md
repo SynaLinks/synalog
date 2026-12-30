@@ -64,7 +64,7 @@ for name, sql in sqls.items():
 check(source, engine=None, import_root=None, assertions=True, project=None) -> tuple[list[str], list[str]]
 ```
 
-Run structural [verification](verification.md). Returns `(errors, warnings)`, two lists of messages. The program is valid when `errors` is empty. Warnings do not make it invalid: they report [assertions](assertions.md) that are well-formed but cannot be checked against a database.
+Run structural [verification](verification.md). Returns `(errors, warnings)`, two lists of messages. The program is valid when `errors` is empty. Warnings do not make it invalid.
 
 The verifier needs no database. When the program passes it and a database is known, `check` also runs the program's `@Assert` statements there: each violated assertion is an error quoting a few counterexamples. A database is known when the program is inside a [project](cli.md#projects-layertoml) whose `layer.toml` has a `[connection]`: the one found from `project`, a folder, or else from the current directory. Otherwise `check` stays offline.
 

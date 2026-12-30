@@ -1037,7 +1037,7 @@ impl SynalogProgram {
         if rules.is_empty() {
             return Err(CompileError::new(
                 format!(
-                    "No rules are defining '{}', but compilation was requested.",
+                    "No rules are defining '{}', but compilation was requested: name a predicate the program defines, or add its rule.",
                     name
                 ),
                 "",
@@ -1077,7 +1077,7 @@ impl SynalogProgram {
                 return Err(CompileError::new(
                     format!(
                         "For distinct denoted predicates multiple rules are not \
-                         currently supported. Consider taking union of bodies manually."
+                         currently supported: write one rule, its bodies joined by '|'."
                     ),
                     rule.as_object()
                         .get("full_text")
@@ -1123,7 +1123,7 @@ impl SynalogProgram {
 
         if rules_sql.is_empty() {
             return Err(CompileError::new(
-                format!("All disjuncts are nil for predicate '{}'.", name),
+                format!("All disjuncts are nil for predicate '{}': add a rule that gives it rows.", name),
                 "",
             ));
         }
@@ -1290,7 +1290,7 @@ impl SynalogProgram {
             if must_not_be_nil {
                 return Err(CompileError::new(
                     format!(
-                        "Single rule is nil for predicate '{}'. Recursion unfolding failed.",
+                        "Single rule is nil for predicate '{}'. Recursion unfolding failed: add a rule that does not read the predicate (its first rows), or raise the depth of @Recursive.",
                         s.this_predicate_name
                     ),
                     rule.as_object()
@@ -1486,7 +1486,7 @@ impl SynalogProgram {
                                 return Err(CompileError::new(
                                     format!(
                                         "Predicate '{}' does not have an argument '{}', \
-                                         but this rule tries to access it.",
+                                         but this rule tries to access it: use one of its columns, or add it to its head.",
                                         table_predicate_rsql, table_var
                                     ),
                                     &s.full_rule_text,
@@ -1900,7 +1900,7 @@ impl SynalogProgram {
             self.annotations
                 .ground(p)
                 .map(|g| g.table_name)
-                .ok_or_else(|| CompileError::new(format!("The iteration's table {} is not grounded.", p), p))
+                .ok_or_else(|| CompileError::new(format!("The iteration's table {0} is not grounded: add '@Ground({0});'.", p), p))
         };
         let (new, back) = (&iteration.predicates[0], &iteration.predicates[1]);
         let full = iteration.accumulate.as_ref().expect("a semi-naive iteration");
@@ -1944,7 +1944,7 @@ impl SynalogProgram {
             self.annotations
                 .ground(p)
                 .map(|g| g.table_name)
-                .ok_or_else(|| CompileError::new(format!("The iteration's table {} is not grounded.", p), p))
+                .ok_or_else(|| CompileError::new(format!("The iteration's table {0} is not grounded: add '@Ground({0});'.", p), p))
         };
         let (upper, lower) = predicates.split_at(predicates.len() / 2);
         let mut counts = Vec::new();
@@ -2076,7 +2076,7 @@ impl SynalogProgram {
         let columns = self.predicate_columns(name);
         if columns.is_empty() {
             return Err(CompileError::new(
-                format!("No columns found for predicate '{}'.", name),
+                format!("No columns found for predicate '{}': name them in its head, 'P(column: value)'.", name),
                 "",
             ));
         }

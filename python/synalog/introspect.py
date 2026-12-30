@@ -328,7 +328,7 @@ def catalog(engine: str, connection: Mapping | None = None, fetch=None) -> list[
     """
     if engine not in INTROSPECTABLE:
         raise RunnerUnavailable(
-            f"'{engine}' cannot be introspected; engines with a catalog: "
+            f"'{engine}' cannot be introspected: write its tables/ by hand; engines with a catalog: "
             + ", ".join(INTROSPECTABLE)
         )
     if fetch is None:

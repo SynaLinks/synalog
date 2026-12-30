@@ -10,10 +10,11 @@
 
 use std::collections::HashSet;
 
-use crate::errors::VerifyError;
+use crate::errors::{undefined_predicate_fix, VerifyError};
 use crate::parser::Json;
 
 use super::reserved::reserved_predicate_names;
+use super::undefined::closest_match;
 
 /// A functor the compiler cannot apply, with the compiler's message.
 #[derive(Debug, Clone)]
@@ -91,7 +92,12 @@ pub fn check_functors(rules: &[&Json]) -> Vec<FunctorError> {
             let is_predicate = name.chars().next().is_some_and(|c| c.is_ascii_uppercase());
             if is_predicate && !defined.contains(name) && !reserved_predicate_names().contains(name) {
                 errors.push(FunctorError {
-                    message: format!("Functor {} names '{}', which the program does not define.", result, name),
+                    message: format!(
+                        "Functor {}: undefined predicate '{}': {}",
+                        result,
+                        name,
+                        undefined_predicate_fix(name, closest_match(name, &defined).map(String::as_str))
+                    ),
                 });
             }
         }
@@ -145,7 +151,7 @@ mod tests {
     #[test]
     fn an_undefined_argument_fails() {
         let errors = functor_errors(&format!("{BASE}Fewer := Count(All: Nope);\n"));
-        assert_eq!(errors, vec!["Functor Fewer names 'Nope', which the program does not define.".to_string()]);
+        assert_eq!(errors, vec!["Functor Fewer: undefined predicate 'Nope': not defined and not a built-in; define it with a rule ('Nope(column: ...) :- ...;') or fix its name".to_string()]);
     }
 
     #[test]

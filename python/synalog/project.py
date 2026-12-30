@@ -163,12 +163,12 @@ def connection(path: str | os.PathLike) -> dict | None:
     try:
         data = tomllib.loads(path.read_text(encoding="utf-8"))
     except tomllib.TOMLDecodeError as exc:
-        raise ProjectError(f"{path}: {exc}") from None
+        raise ProjectError(f"{path}: {exc}: fix the TOML there (key = \"value\", one per line)") from None
     conn = data.get("connection")
     if conn is None:
         return None
     if not isinstance(conn, dict):
-        raise ProjectError(f"{path}: [connection] must be a table")
+        raise ProjectError(f"{path}: [connection] must be a table: write a '[connection]' line, its fields below it")
     engine = conn.get("engine")
     if engine not in ENGINES:
         raise ProjectError(f"{path}: engine must be one of {', '.join(ENGINES)}, not {engine!r}")
@@ -177,7 +177,7 @@ def connection(path: str | os.PathLike) -> dict | None:
         if key == "engine":
             continue
         if key not in fields:
-            raise ProjectError(f"{path}: {engine} has no field {key!r} (fields: {', '.join(fields)})")
+            raise ProjectError(f"{path}: {engine} has no field {key!r} (fields: {', '.join(fields)}): remove it or fix its name")
         if fields[key].secret:
             raise ProjectError(
                 f"{path}: {key} is a secret — remove it from the file and set"
@@ -185,7 +185,7 @@ def connection(path: str | os.PathLike) -> dict | None:
             )
     missing = [k for k, f in fields.items() if f.required and not f.secret and f.default is None and k not in conn]
     if missing:
-        raise ProjectError(f"{path}: the {engine} connection needs {', '.join(missing)}")
+        raise ProjectError(f"{path}: the {engine} connection needs {', '.join(missing)}: add it under [connection]")
     return conn
 
 
@@ -457,12 +457,12 @@ def check(engine: str, details: dict) -> dict:
     keys = {f.key for f in ENGINES[engine].fields}
     unknown = sorted(set(details) - keys)
     if unknown:
-        raise ProjectError(f"{engine} has no field {', '.join(unknown)} (fields: {', '.join(sorted(keys))})")
+        raise ProjectError(f"{engine} has no field {', '.join(unknown)} (fields: {', '.join(sorted(keys))}): remove it or fix its name")
     details = {k: v for k, v in details.items() if v not in (None, "")}
     # Checked before anything is written: a failed connect leaves the project as it was.
     missing = [f.key for f in ENGINES[engine].fields if f.required and not f.secret and f.default is None and f.key not in details]
     if missing:
-        raise ProjectError(f"the {engine} connection needs {', '.join(missing)}")
+        raise ProjectError(f"the {engine} connection needs {', '.join(missing)}: give it as key=value")
     return details
 
 
