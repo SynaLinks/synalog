@@ -4,12 +4,12 @@
 
 Each runner takes a SQL script (possibly multi-statement, as produced by
 ``synalog.compile``) and returns ``(columns, rows)`` for the last statement
-that produced a result set. Connections are in-memory and per-call, so the
-``loads`` argument — a list of ``(table, path)`` pairs for csv/tsv/json/
-jsonl/parquet files — is replayed on every connection before the script runs.
+that produced a result set.
 
-Local, in-memory engines (``sqlite``, ``duckdb``) build the connection from
-``loads``; remote engines (``psql``, ``trino``, ``presto``, ``databricks``,
+Local engines (``sqlite``, ``duckdb``) read the project's database, a file
+(``synalog load`` makes one), and never write to it; without one they run in
+memory, on the files of ``loads``, a list of ``(table, path)`` pairs for csv/
+tsv/json/jsonl/parquet files, loaded on every connection. Remote engines (``psql``, ``trino``, ``presto``, ``databricks``,
 ``bigquery``, ``clickhouse``, ``mysql``) connect over the network with the fields of the project's
 ``[connection]`` (``synalog.project.resolve``: ``layer.toml``, its secrets
 from the environment). Remote engines cannot ingest local ``loads`` files —
@@ -47,6 +47,7 @@ import re
 import sqlite3
 import time
 from collections.abc import Mapping
+from pathlib import Path
 
 Result = tuple[list[str], list[tuple]]
 
@@ -61,6 +62,12 @@ _DUCKDB_READERS = {
     ".ndjson": "read_json",
     ".parquet": "read_parquet",
 }
+
+#: Where a project's database says which file each table was loaded from.
+LOADS_TABLE = "_synalog_loads"
+
+#: The name a project's DuckDB file is attached under.
+DUCKDB_PROJECT = "synalog_project"
 
 
 class RunnerUnavailable(Exception):
@@ -94,7 +101,12 @@ def _coerce_csv_value(text: str):
 
 
 def _scalar(value):
-    return json.dumps(value) if isinstance(value, (dict, list)) else value
+    """A value as SQLite holds it: a decimal in a float, a time in a text."""
+    if isinstance(value, (dict, list)):
+        return json.dumps(value, default=_scalar)
+    if isinstance(value, decimal.Decimal):
+        return float(value)
+    return value if value is None or isinstance(value, (bool, int, float, str, bytes)) else str(value)
 
 
 def _file_records(path: str) -> Result:
@@ -130,9 +142,11 @@ def _file_records(path: str) -> Result:
             raise ValueError(f"cannot load '{path}': no records; it needs at least one, whose keys are the columns")
         names = list(columns)
         return names, [tuple(_scalar(r.get(c)) for c in names) for r in records]
-    raise RunnerUnavailable(
-        f"cannot load '{path}' with this engine; parquet needs the duckdb engine"
-    )
+    import duckdb  # the one reader of parquet here
+
+    with duckdb.connect() as conn:
+        cur = conn.execute("SELECT * FROM read_parquet(?)", [path])
+        return [col[0] for col in cur.description], [tuple(map(_scalar, row)) for row in cur.fetchall()]
 
 
 def _load_sqlite(conn: sqlite3.Connection, table: str, path: str) -> None:
@@ -503,11 +517,25 @@ def sqlite_semantics(conn: sqlite3.Connection) -> list:
     return why
 
 
+def _project_file(connection: Mapping, loads) -> str:
+    """The database file of a project on a local engine."""
+    path = connection["path"]
+    if loads:
+        raise ValueError(f"the project has its database, {path}: load the files into it, synalog load FILE ...")
+    if not os.path.isfile(path):
+        raise RunnerUnavailable(f"the project's database, {path}, does not exist: make it from its data files, synalog load FILE ...")
+    return path
+
+
 class SqliteSession(Session):
     engine = "sqlite"
 
-    def __init__(self, loads=()):
-        self.conn = sqlite3.connect(":memory:")
+    def __init__(self, loads=(), connection: Mapping | None = None):
+        if connection is None:
+            self.conn = sqlite3.connect(":memory:")
+        else:
+            uri = Path(_project_file(connection, loads)).absolute().as_uri()
+            self.conn = sqlite3.connect(f"{uri}?mode=ro", uri=True)
         try:
             from logica.common import sqlite3_logica
 
@@ -556,14 +584,18 @@ class SqliteSession(Session):
 class DuckDbSession(Session):
     engine = "duckdb"
 
-    def __init__(self, loads=()):
+    def __init__(self, loads=(), connection: Mapping | None = None):
         try:
             import duckdb
         except ImportError:
             raise RunnerUnavailable(
                 "The duckdb engine needs the 'duckdb' package: pip install duckdb"
             ) from None
+        path = _project_file(connection, loads) if connection is not None else None
+        # What a run computes is stored in memory, beside the project's file.
         self.conn = duckdb.connect(":memory:")
+        if path is not None:
+            self._attach(path)
         # Temporary: the session's own, never stored in the database.
         self.conn.execute("CREATE TEMP MACRO ARRAY_CONCAT_AGG(x) AS flatten(list(x))")
         for table, path in loads:
@@ -584,6 +616,20 @@ class DuckDbSession(Session):
             "lock_configuration = true",
         ):
             self.conn.execute(f"SET {setting}")
+
+    def _attach(self, path: str) -> None:
+        """Read the tables of the file at `path` by the names they have there."""
+        quoted = path.replace("'", "''")
+        self.conn.execute(f"ATTACH '{quoted}' AS {DUCKDB_PROJECT} (READ_ONLY)")
+        self.conn.execute(f"SET search_path = 'memory.main,{DUCKDB_PROJECT}.main'")
+        # A schema is looked up in the first database alone.
+        for schema, table in self.conn.execute(
+            "SELECT table_schema, table_name FROM information_schema.tables"
+            f" WHERE table_catalog = '{DUCKDB_PROJECT}' AND table_schema NOT IN ('main', 'synalog_home')"
+        ).fetchall():
+            self.conn.execute(f"CREATE SCHEMA IF NOT EXISTS {_quote(schema)}")
+            name = f"{_quote(schema)}.{_quote(table)}"
+            self.conn.execute(f"CREATE VIEW {name} AS SELECT * FROM {DUCKDB_PROJECT}.{name}")
 
     def run(self, script: str) -> Result:
         # duckdb executes multi-statement scripts and returns the last result
@@ -1004,12 +1050,12 @@ class BigQuerySession(Session):
 def session(engine: str, connection: Mapping | None = None, loads=()) -> Session:
     """Open a session on `engine`. `connection` is the project's
     (``synalog.project.resolve``), which a remote engine needs; `loads` is a
-    sequence of (table, path) pairs, each file loaded as a table (local
-    engines)."""
+    sequence of (table, path) pairs, each file loaded as a table in memory
+    (local engines without a connection)."""
     if engine == "sqlite":
-        return SqliteSession(loads)
+        return SqliteSession(loads, connection)
     if engine == "duckdb":
-        return DuckDbSession(loads)
+        return DuckDbSession(loads, connection)
     if engine == "psql":
         return PsqlSession(connection, loads)
     if engine == "trino":
@@ -1025,8 +1071,8 @@ def session(engine: str, connection: Mapping | None = None, loads=()) -> Session
     if engine == "mysql":
         return MySQLSession(connection, loads)
     raise RunnerUnavailable(
-        f"Engine '{engine}' has no local runner. Use the 'print' command to get"
-        " the SQL and run it with your own client."
+        f"Engine '{engine}' has no local runner. Compile the program with"
+        " synalog.compile and run the SQL with your own client."
     )
 
 
@@ -1037,7 +1083,10 @@ def probe(engine: str, connection: Mapping) -> None:
     nothing on the server. A missing driver raises ``RunnerUnavailable``;
     driver and server errors propagate to the caller, which renders them."""
     c = _require_connection(engine, connection)
-    if engine == "psql":
+    if engine in ("duckdb", "sqlite"):
+        with session(engine, c) as s:
+            s.run("SELECT 1")
+    elif engine == "psql":
         # A refused connection can otherwise hang for the TCP stack's timeout.
         conn = _psql_connect(c, connect_timeout=10)
         try:

@@ -195,12 +195,12 @@ def test_introspect_reads_the_files_loaded(engine, tmp_path, monkeypatch):
     (tmp_path / "layer.toml").write_text("")
     (tmp_path / "orders.csv").write_text(CSV)
     monkeypatch.chdir(tmp_path)
-    result = CliRunner().invoke(main, ["--engine", engine, "introspect", "--load", "orders=orders.csv"])
+    result = CliRunner().invoke(main, ["--engine", engine, "load", "orders.csv"])
     assert result.exit_code == 0, result.output
     text = (tmp_path / "tables" / "orders.l").read_text()
     at = "Time" if engine == "duckdb" else "Str"  # SQLite holds a date as text
     assert f"Orders(id:, amount:, name:, at:) :- orders(id:, amount:, name:, at:),\n  id ~ Int, amount ~ Float, name ~ Str, at ~ {at};" in text
-    verify = CliRunner().invoke(main, ["tables/orders.l", "--engine", engine, "verify", "--load", "orders=orders.csv"])
+    verify = CliRunner().invoke(main, ["tables/orders.l", "verify"])
     assert verify.output == "✓ 4 declared types match the database\n"
 
 

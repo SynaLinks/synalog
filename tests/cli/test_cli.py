@@ -385,7 +385,7 @@ def test_connect_takes_fields_not_a_connection_string(tmp_path):
 
 
 def test_connect_rejects_local_engine(tmp_path):
-    result = synalog("connect", "duckdb", cwd=tmp_path)
+    result = synalog("connect", "oracle", cwd=tmp_path)
     assert result.returncode == 1
     assert "takes no connection" in result.stderr
 
@@ -767,7 +767,7 @@ def test_init_layer_toml_defaults_to_duckdb_in_memory(tmp_path):
     result = synalog("init", cwd=tmp_path)
     assert result.returncode == 0, result.stderr
     text = (tmp_path / "layer.toml").read_text()
-    assert "runs in memory on DuckDB" in text and "--load" in text
+    assert "runs in memory on DuckDB" in text and "synalog load" in text
 
 
 def test_init_env_template_lists_every_secret(tmp_path):
@@ -1018,10 +1018,10 @@ def test_imports_resolve_from_the_project_folder(tmp_path):
         '@OrderBy(BigOrder, "order_id");\nBigOrder(order_id:) :- Orders(order_id:, amount:), amount > 100;\n'
     )
     (tmp_path / "orders.csv").write_text("order_id,amount\n1,50\n2,500\n")
+    assert synalog("load", "orders.csv", cwd=tmp_path).returncode == 0
     for cwd in (tmp_path, tmp_path / "rules"):
         result = synalog(
-            str(tmp_path / "rules" / "big_order.l"), "run", "BigOrder", "--csv",
-            "--load", f"orders={tmp_path / 'orders.csv'}", cwd=cwd,
+            str(tmp_path / "rules" / "big_order.l"), "run", "BigOrder", "--csv", cwd=cwd,
         )
         assert result.returncode == 0, result.stderr
         assert result.stdout.splitlines() == ["order_id", "2"]

@@ -21,7 +21,10 @@ project's git-ignored ``.env`` (which synalog loads), under
 ``SYNALOG_DATABRICKS_ACCESS_TOKEN`` — or, for BigQuery's service-account key,
 the standard ``GOOGLE_APPLICATION_CREDENTIALS`` (a path to the key file).
 
-``ENGINES`` is the one description of every remote engine's fields: the CLI
+A project whose data is in files has them in a database at its root instead,
+which ``synalog load`` makes: ``engine = "duckdb"``, ``path = "data.duckdb"``.
+
+``ENGINES`` is the one description of every engine's fields: the CLI
 reads it, and applications (a connection form) can render it.
 """
 
@@ -49,7 +52,7 @@ class ProjectError(ValueError):
 @dataclass(frozen=True)
 class Field:
     key: str
-    type: str = "text"  # text, number, select, password, file
+    type: str = "text"  # text, number, select, password, file, path (from the project's folder)
     required: bool = False
     default: str | int | None = None
     secret: bool = False
@@ -72,9 +75,11 @@ class Engine:
 
 _HTTP = Field("scheme", "select", default="http", options=("http", "https"))
 
-#: Every remote engine: its connection details, in display order. Defaults
+#: Every engine: its connection details, in display order. Defaults
 #: are real defaults — a missing port *is* 5432.
 ENGINES: dict[str, Engine] = {
+    "duckdb": Engine("DuckDB, a file", (Field("path", "path", required=True, default="data.duckdb"),)),
+    "sqlite": Engine("SQLite, a file", (Field("path", "path", required=True, default="data.sqlite"),)),
     "psql": Engine("PostgreSQL", (
         Field("host", required=True),
         Field("port", "number", required=True, default=5432),
@@ -189,9 +194,10 @@ def connection(path: str | os.PathLike) -> dict | None:
     return conn
 
 
-def details(conn: dict, env: Mapping[str, str] | None = None) -> dict:
-    """A connection's fields with defaults filled in and secrets read from
-    ``env`` (the process environment by default). Raises when a required
+def details(conn: dict, env: Mapping[str, str] | None = None, folder: str | os.PathLike = ".") -> dict:
+    """A connection's fields with defaults filled in, its paths from the
+    project's ``folder`` and secrets read from ``env`` (the process
+    environment by default). Raises when a required
     secret is unset."""
     engine = conn["engine"]
     env = os.environ if env is None else env
@@ -203,6 +209,8 @@ def details(conn: dict, env: Mapping[str, str] | None = None) -> dict:
                 raise ProjectError(f"The {engine} connection needs {secret_env(engine, f.key)} (set it in the project's .env)")
         else:
             value = conn.get(f.key, f.default)
+            if f.type == "path" and value:
+                value = str(Path(folder).absolute() / value)
         if value not in (None, ""):
             out[f.key] = value
     return out
@@ -230,7 +238,7 @@ def resolve(*starts: str | os.PathLike) -> dict | None:
         dotenv = dict(parse_dotenv((path.parent / ".env").read_text(encoding="utf-8")))
     except OSError:
         dotenv = {}
-    return {"engine": conn["engine"], **details(conn, {**dotenv, **os.environ})}
+    return {"engine": conn["engine"], **details(conn, {**dotenv, **os.environ}, path.parent)}
 
 
 # -- writing -------------------------------------------------------------------
@@ -307,9 +315,9 @@ def template(name: str) -> str:
     lines = [
         "# A logic layer: a folder of .l files with this layer.toml at its root.",
         "#",
-        "# Without a [connection] table the project runs in memory on DuckDB — the",
-        "# default — loading files as tables with --load. To put it on a database,",
-        "# uncomment one of the blocks below and fill it in, or let",
+        "# Without a [connection] table the project runs in memory on DuckDB, with no",
+        "# tables. `synalog load data/*.csv` makes it a database of data files; to put",
+        "# it on yours, uncomment one of the blocks below and fill it in, or let",
         "# `synalog connect <engine> key=value ...` write and test it for you.",
         "#",
         "# Secrets never go in this file (synalog refuses them): each comes from",
@@ -373,7 +381,7 @@ logic instead of throwaway queries.
 
 ```
 {name}/
-├── data/            local files; a CSV or parquet loads as a table with --load
+├── data/            data files; synalog load makes them tables of the database
 ├── tables/          one file per database table (synalog introspect writes them)
 ├── entities/        entities extracted from tables (Customer)
 ├── relationships/   relationships joining entities (WorksIn)
@@ -399,6 +407,8 @@ logic instead of throwaway queries.
 
 - `synalog <file> run <Predicate>` — execute and print the rows.
 - `synalog <file> verify` — check the `@Assert` statements.
+- `synalog load data/orders.csv ...` — load data files (csv, tsv, json, jsonl,
+  parquet) as tables of the project's own database, when it has no server.
 - `synalog connect <engine> key=value ...` — connect the project's database
   (the connection is tested before anything is written).
 - `synalog connect test` — test the connection as written.
@@ -437,12 +447,12 @@ def _write_env(folder: Path, values: dict[str, str]) -> None:
     os.chmod(path, 0o600)
 
 
-def ensure_gitignore(folder: str | os.PathLike) -> None:
-    """List the secret files in the folder's ``.gitignore``, keeping its other lines."""
+def ensure_gitignore(folder: str | os.PathLike, names: tuple[str, ...] = SECRET_FILES) -> None:
+    """List ``names``, by default the secret files, in the folder's ``.gitignore``, keeping its other lines."""
     folder = Path(folder)
     path = folder / ".gitignore"
     lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
-    missing = [name for name in SECRET_FILES if name not in lines]
+    missing = [name for name in names if name not in lines]
     if missing:
         path.write_text("".join(f"{line}\n" for line in [*lines, *missing]), encoding="utf-8")
 

@@ -16,8 +16,7 @@ Predicate names are qualified by schema so tables of the same name in different
 schemas never clash. The rule declares the types of the columns
 (``id ~ Required(Int)``), but for those Synalog has no type for.
 
-DuckDB and SQLite run on files loaded in memory (``--load``): the tables are
-then those files.
+DuckDB and SQLite read a project's own file, which ``synalog load`` makes.
 
 The catalog comes from ``information_schema.columns`` for PostgreSQL, Trino and
 Presto. BigQuery exposes it per-region as ``INFORMATION_SCHEMA.COLUMNS``, and
@@ -34,7 +33,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import NamedTuple
 
-from .runners import RunnerUnavailable, run_sql
+from .runners import DUCKDB_PROJECT, LOADS_TABLE, RunnerUnavailable, _require_connection, run_sql
 
 # Engines whose catalog `information_schema.columns` covers directly, mapped to
 # the predicate that excludes that engine's system schemas. Trino/Presto and
@@ -70,7 +69,7 @@ _TYPE = {
 }
 
 # Engines this command can introspect (everything `synalog connect` supports).
-INTROSPECTABLE = (*_INFO_SCHEMA_WHERE, "bigquery", "clickhouse")
+INTROSPECTABLE = (*_INFO_SCHEMA_WHERE, "bigquery", "clickhouse", "duckdb", "sqlite")
 
 
 def _info_schema_sql(where: str, type_: str = "data_type") -> str:
@@ -167,10 +166,14 @@ def _databricks_rows(fetch) -> list[tuple]:
 
 
 def _duckdb_rows(fetch) -> list[tuple]:
-    # The tables loaded are the program's by their names alone.
+    # The tables of `main` are the program's by their names alone. A project's
+    # file is attached, else the tables are in memory.
     return fetch(
-        "SELECT '', table_name, column_name, data_type, true FROM information_schema.columns\n"
-        "WHERE table_schema = 'main' ORDER BY table_name, ordinal_position"
+        "SELECT CASE WHEN table_schema = 'main' THEN '' ELSE table_schema END, table_name, column_name, data_type, is_nullable\n"
+        "FROM information_schema.columns WHERE table_catalog = coalesce(\n"
+        f"  (SELECT database_name FROM duckdb_databases() WHERE database_name = '{DUCKDB_PROJECT}'), current_database())\n"
+        f"AND table_name <> '{LOADS_TABLE}' AND {_NOT_SYNALOG}\n"
+        "ORDER BY table_schema, table_name, ordinal_position"
     )
 
 
@@ -178,7 +181,8 @@ def _sqlite_rows(fetch) -> list[tuple]:
     # SQLite types values: a column's type is those of its values.
     rows = []
     for table, column in fetch(
-        "SELECT m.name, c.name FROM sqlite_master m, pragma_table_info(m.name) c WHERE m.type = 'table' ORDER BY m.name, c.cid"
+        "SELECT m.name, c.name FROM sqlite_master m, pragma_table_info(m.name) c"
+        f" WHERE m.type = 'table' AND m.name NOT IN ('{LOADS_TABLE}', 'sqlite_sequence') ORDER BY m.name, c.cid"
     ):
         quoted = ['"' + name.replace('"', '""') + '"' for name in (column, table)]
         types = fetch("SELECT DISTINCT typeof({0}) FROM {1} WHERE {0} IS NOT NULL".format(*quoted))
@@ -501,15 +505,15 @@ def catalog(engine: str, connection: Mapping | None = None, fetch=None) -> list[
     ``connection`` is the project's (``synalog.project.resolve``). ``fetch``
     is an optional ``sql -> rows`` executor; when omitted, queries run through
     :func:`synalog.runners.run_sql` on the connection. Tests inject one to
-    drive introspection against a runner of their choice, and the local
-    engines, which have no connection, need the one of their session.
+    drive introspection against a runner of their choice.
     """
     if engine not in INTROSPECTABLE and fetch is None:
         raise RunnerUnavailable(
-            f"'{engine}' cannot be introspected without a file to load (--load TABLE=FILE); engines with a catalog: "
+            f"'{engine}' cannot be introspected; engines with a catalog: "
             + ", ".join(INTROSPECTABLE)
         )
     if fetch is None:
+        _require_connection(engine, connection)
 
         def fetch(sql: str):
             return run_sql(engine, sql, connection)[1]

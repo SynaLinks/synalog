@@ -161,12 +161,14 @@ def test_databricks_falls_back_to_show_without_information_schema():
 
 def test_introspect_rejects_unknown_engine():
     with pytest.raises(introspect.RunnerUnavailable, match="cannot be introspected"):
-        introspect.introspect("sqlite")
+        introspect.introspect("oracle")
 
 
 def test_introspect_requires_the_project_connection():
     with pytest.raises(introspect.RunnerUnavailable, match="needs the project's connection"):
         introspect.introspect("psql")
+    with pytest.raises(introspect.RunnerUnavailable, match="needs the project's connection"):
+        introspect.introspect("sqlite")
 
 
 def test_introspectable_matches_connectable_engines():

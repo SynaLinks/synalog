@@ -109,7 +109,7 @@ $ synalog program.l run EngineeringTeam
 - `--search REGEX` (with `run`) keeps only rows where some column matches the regular expression `REGEX`, e.g. `synalog program.l run Customers --search "(?i)acme"`.
 - `run` executes on `duckdb` (the default), `sqlite` (stdlib) or `psql` (in a [project](#projects-layertoml) connected to it) out of the box: synalog depends on duckdb and on psycopg with its bundled libpq, on macOS and Linux alike. For other engines, install their driver (`pip install 'synalog[trino]'`, ...) or compile in Python with `synalog.compile` and run the SQL with your own client.
 - `import path.to.file.Pred;` statements resolve `path/to/file.l` against the program file's directory, then the current directory; pass `--import-root DIR` (repeatable) to search elsewhere.
-- `--load TABLE=PATH` (repeatable) loads a csv/tsv/json/jsonl/parquet file as a table before running, e.g. `synalog senior.l run Senior --load employees=employees.csv`.
+- `synalog load data/*.csv` loads the data files of a [project](#projects-layertoml) (csv, tsv, json, jsonl, parquet) once, as tables of its own database, `data.duckdb`. Outside a project, `--load TABLE=PATH` (repeatable) loads a file in memory before running, e.g. `synalog senior.l run Senior --load employees=employees.csv`.
 
 ### Projects: `layer.toml`
 
