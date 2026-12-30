@@ -5,10 +5,7 @@ from __future__ import annotations
 import pytest
 from click.testing import CliRunner
 
-from synalog import _synalog
 from synalog.cli import main
-
-pytestmark = pytest.mark.skipif(not _synalog.HAS_PROVER, reason="built without the prover")
 
 PROGRAM = """T(id:, x:) :- t(id:, x:), id ~ {id}, x ~ {x};
 P(id:) :- T(id:, x:);

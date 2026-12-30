@@ -491,7 +491,7 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, import_roo
     verify runs every @Assert of the program (or of the given predicates) against
     the database and prints the counterexamples of those that do not hold
     (--limit of them, 5 by default); it exits 1 if any assertion is violated.
-    Built with the prover, it also says which hold on every database, by the
+    It also says which hold on every database, by the
     rules alone or given other assertions, and does not run those on the data.
 
     Add --search REGEX to run to keep only rows where some
@@ -650,7 +650,7 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, import_roo
                 detail = f": {assertion['detail']}" if assertion["detail"] else ""
                 out.print(f"- {label} {assertion['status']}{detail}", style="yellow", markup=False, highlight=False)
                 continue
-            found = proof_from_axioms(label, eng, open_session) if _synalog.HAS_PROVER else {"proved": False}
+            found = proof_from_axioms(label, eng, open_session)
             proved, where, broken, text = found["proved"], "", [], False
             if proved:
                 refuted, text = refuted_types(found, open_session)

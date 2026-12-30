@@ -192,7 +192,7 @@ Counterexamples are searched in the database, which bounds what a statement can 
 
 ## Proving assertions
 
-Built with the prover, `synalog program.l verify` also looks for a proof of each assertion: that no database, whatever its rows, holds a counterexample. The rules are written as a formula over tables of unknown rows, and [Z3](https://github.com/Z3Prover/z3) searches it for a counterexample. The statements are the same. An assertion that is proved is not run on the data, so its cost does not grow with the tables.
+`synalog program.l verify` also looks for a proof of each assertion: that no database, whatever its rows, holds a counterexample. The rules are written as a formula over tables of unknown rows, and [Z3](https://github.com/Z3Prover/z3) searches it for a counterexample. The statements are the same. An assertion that is proved is not run on the data, so its cost does not grow with the tables.
 
 Some assertions no rule guarantees: that every amount is positive is a fact about the table, and only the data can confirm it. They are the *axioms* of the program. Others follow from them:
 
@@ -218,8 +218,6 @@ Nothing marks an axiom: any assertion may be one for those about more predicates
 - An assertion that is not proved may still be true: it is run on the data. [`prove()`](python-api.md#prove), in Python, says why there is no proof, and searches as long as asked.
 
 Proofs change nothing of the exit code. `synalog program.l run` and `check()` do not look for them: they run every assertion on the data. From Python, use [`prove()`](python-api.md#prove).
-
-Z3 is not part of the published packages: build Synalog [with the prover](development.md#building-with-the-prover).
 
 A proof is about the queries Synalog writes, so it follows SQL where SQL departs from logic:
 

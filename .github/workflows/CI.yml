@@ -57,6 +57,7 @@ jobs:
     # write the same tables. Trino, Presto and Spark pay a query's fixed cost
     # on every statement, so their tests are split in three jobs each
     # (SYNALOG_E2E_SHARD), each with its own server.
+    needs: linux
     runs-on: ubuntu-22.04
     strategy:
       fail-fast: false
@@ -79,16 +80,18 @@ jobs:
     name: e2e (${{ matrix.engine }} ${{ matrix.shard }})
     steps:
       - uses: actions/checkout@v6
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Install Python test dependencies
         run: |
           pip install pytest pytest-timeout duckdb "psycopg[binary]" trino presto-python-client pyhive thrift logica clickhouse-connect pymysql
-      - name: Build and install synalog wheel
-        run: pip install .
+      - uses: actions/download-artifact@v7
+        with:
+          name: wheels-linux-x86_64
+          path: wheels
+      - name: Install the wheel built from this commit
+        run: pip install wheels/synalog-*-abi3-*.whl
       - name: Start the engine's server
         if: matrix.service != ''
         run: docker compose -f tests/e2e/docker-compose.yml up -d --wait ${{ matrix.service }}
@@ -134,20 +137,33 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.10"
+      # Z3 is C++20 with <format>, which no compiler of the manylinux2014 images
+      # has: --zig compiles and links it with zig, on the runner.
       - name: Build wheels
+        if: matrix.platform.target != 's390x'
         uses: PyO3/maturin-action@v1
         with:
           target: ${{ matrix.platform.target }}
-          args: --release --out dist
+          args: --release --out dist --zig
           sccache: ${{ !startsWith(github.ref, 'refs/tags/') }}
-          manylinux: auto
+          manylinux: "2014"
       - name: Build free-threaded wheels
+        if: matrix.platform.target != 's390x'
         uses: PyO3/maturin-action@v1
         with:
           target: ${{ matrix.platform.target }}
-          args: --release --out dist -i python3.14t
+          args: --release --out dist -i python3.14t --zig
           sccache: ${{ !startsWith(github.ref, 'refs/tags/') }}
-          manylinux: auto
+          manylinux: "2014"
+      - name: Build the s390x wheels
+        # maturin-action ignores --zig for s390x, which zig does compile for.
+        if: matrix.platform.target == 's390x'
+        run: |
+          rustup target add s390x-unknown-linux-gnu
+          pip install 'maturin[zig]>=1.7,<2.0'
+          build="maturin build --release --zig --target s390x-unknown-linux-gnu --compatibility manylinux2014 --out dist"
+          $build
+          $build -i python3.14t
       - name: Upload wheels
         uses: actions/upload-artifact@v6
         with:
@@ -172,18 +188,20 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.10"
+      # Z3 is C++20 with <format>, which no compiler of the manylinux2014 images
+      # has: --zig compiles and links it with zig, on the runner.
       - name: Build wheels
         uses: PyO3/maturin-action@v1
         with:
           target: ${{ matrix.platform.target }}
-          args: --release --out dist
+          args: --release --out dist --zig
           sccache: ${{ !startsWith(github.ref, 'refs/tags/') }}
           manylinux: musllinux_1_2
       - name: Build free-threaded wheels
         uses: PyO3/maturin-action@v1
         with:
           target: ${{ matrix.platform.target }}
-          args: --release --out dist -i python3.14t
+          args: --release --out dist -i python3.14t --zig
           sccache: ${{ !startsWith(github.ref, 'refs/tags/') }}
           manylinux: musllinux_1_2
       - name: Upload wheels
@@ -243,6 +261,8 @@ jobs:
             target: x86_64
           - runner: macos-15
             target: aarch64
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "13.3"  # Z3 uses <format>, which older systems lack
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6

@@ -162,7 +162,7 @@ Large(id:, amount:) :- Order(id:, amount:), amount > 100;
 
 `given` lists the assertions the proof takes as axioms (`Order.positive`): it says nothing of a database where one is violated. `assuming` lists what it takes for granted of the tables' columns, and `types` the same for a program to check: what they hold (`integer`, `number`, `text`, `boolean`, or `value` when only compared), then their tables and names. When `proved` is false, `detail` says why and what to do about it; the assertion may still hold, and `counterexamples` checks it on the data.
 
-Raises `ValueError` as `counterexamples` does, and when Synalog was built without the prover, as the published packages are.
+Raises `ValueError` as `counterexamples` does.
 
 ## `execute`
 

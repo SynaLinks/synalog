@@ -10,14 +10,14 @@ maturin develop --release    # install into the active venv
 maturin build --release      # produce a wheel in target/wheels/
 ```
 
-### Building with the prover
+### Z3
 
-[Proofs of assertions](assertions.md#proving-assertions) need Z3, which the `prover` feature builds from source and links in. It is off by default: it takes minutes to build, needs CMake, Python and a C++20 compiler, and makes the package much larger.
+[Proofs of assertions](assertions.md#proving-assertions) need Z3, which is built from source and linked into the package. The first build takes minutes, and needs CMake 3.26 or later, Python and a C++20 compiler with `<format>` (GCC 13, Clang 17, Xcode 15 or Visual Studio 2022). On macOS, set `MACOSX_DEPLOYMENT_TARGET=13.3` or later: `<format>` needs it.
 
 ```bash
-MACOSX_DEPLOYMENT_TARGET=13.3 maturin build --release --features prover   # the variable is for macOS only
-cargo test --no-default-features --features prover --lib prover
-python -m pytest tests/cli/test_proofs.py                                 # skipped without the prover
+MACOSX_DEPLOYMENT_TARGET=13.3 maturin build --release                     # the variable is for macOS only
+cargo test --lib prover
+python -m pytest tests/cli/test_proofs.py
 SYNALOG_PROOF_PROGRAMS=5000 python -m pytest tests/cli/test_proofs.py -k ever_violated
 ```
 

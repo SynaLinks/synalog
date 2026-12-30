@@ -30,18 +30,6 @@ ENGINES = {"duckdb": DuckDbSession, "sqlite": SqliteSession}
 PROVED_ON = [*ENGINES, "psql", "mysql", "clickhouse", "trino", "presto", "databricks"]
 
 
-def built_with_prover() -> bool:
-    try:
-        synalog.prove('P(x: 1);\n@Assert(P, one: "∀ x, P x → x = 1");', "P", "one")
-    except ValueError as e:
-        assert "without its prover" in str(e)
-        return False
-    return True
-
-
-pytestmark = pytest.mark.skipif(not built_with_prover(), reason="synalog built without its prover")
-
-
 def prove(rules: str, statement: str, engine: str = "duckdb", predicate: str = "P") -> dict:
     return synalog.prove(f"{rules}\n@Assert({predicate}, s: '{statement}');", predicate, "s", engine=engine)
 
