@@ -10,7 +10,7 @@ SET SESSION max_sort_length = 8388608;
 
 SELECT * FROM (
 SELECT
-  JSON_VALUE(x_1.value, '$' RETURNING DOUBLE) AS x
+  JSON_VALUE(x_1.value, '$' RETURNING SIGNED ERROR ON ERROR) AS x
 FROM
   LATERAL (SELECT synalog_u.value FROM (SELECT JSON_MERGE_PRESERVE(JSON_ARRAY(1, 2), JSON_ARRAY(3)) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_1
 ) AS UNUSED_TABLE_NAME ORDER BY x IS NULL, x;
