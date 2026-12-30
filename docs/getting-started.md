@@ -129,10 +129,11 @@ An entity extracts the devices, and a rule counts the failures of each, importin
 --8<-- "docs/examples/smoke/rules/failures_by_device.l"
 ```
 
-From the project's folder, the CLI loads the CSV as the `smoke_tests` table and runs the rule:
+From the project's folder, load the CSV once, as the `smoke_tests` table of the project's own database, and run the rule:
 
 ```console
-$ synalog rules/failures_by_device.l run FailuresByDevice --load smoke_tests=data/smoke_tests.csv
+$ synalog load data/smoke_tests.csv
+$ synalog rules/failures_by_device.l run FailuresByDevice
 ```
 
 From Python, load it into DuckDB and give the project's folder as the import root:

@@ -66,7 +66,7 @@ $ synalog program.l run EngineeringTeam
 | `--csv` | With `run`: print results as CSV instead of a rendered table. |
 | `--search REGEX` | With `run`: keep only rows where some column matches the regular expression `REGEX` (engine-native regex, not a SQL `LIKE` pattern). Applies to the filtered rows before pagination. |
 | `--import-root DIR` | Directory where `import` statements look up `.l` files (repeatable). |
-| `--load TABLE=PATH` | Load a csv/tsv/json/jsonl/parquet file as a table before running (repeatable). |
+| `--load TABLE=PATH` | Load a csv/tsv/json/jsonl/parquet file as a table before running (repeatable), outside a project. In a project, use [`synalog load`](#load). |
 
 Passing `-` as the file reads the program from stdin, and `-c` takes the program text directly, and both compose with the other options:
 
@@ -88,7 +88,7 @@ With `-c` there is no `FILE` argument: the positionals are the command and its p
 
 The [`Today` and `Now`](language/temporal.md) built-in concepts need no runner support, since the compiler inlines them per dialect, so they work on every engine.
 
-Since connections are in-memory and per-run, `--load` is how you bring data in: each `TABLE=PATH` pair is loaded before the script runs, and the program refers to it by the table name. duckdb reads csv/tsv/json/jsonl/parquet natively; the sqlite runner parses csv/tsv/json/jsonl in Python (no parquet); the psql runner cannot load files.
+A project's data files are loaded once, into a database of its own, with [`synalog load`](#load). A program outside a project runs in memory: `--load TABLE=PATH` loads a file before it runs, each time, and the program refers to it by the table name. Both work on duckdb and sqlite.
 
 ```console
 $ synalog totals.l run Total --load sales=sales.csv
@@ -114,7 +114,8 @@ In the [`shop` project](language/index.md), `rules/top_customers.l` builds on `r
 ```
 
 ```console
-$ synalog rules/top_customers.l run TopCustomers --load orders=data/orders.csv
+$ synalog load data/orders.csv
+$ synalog rules/top_customers.l run TopCustomers
 +-------------+-------+
 | customer_id | total |
 +-------------+-------+
@@ -179,7 +180,7 @@ user = "analyst"
 schema = "public"
 ```
 
-Secrets never go in the file (synalog refuses it): each comes from the environment as `SYNALOG_<ENGINE>_<FIELD>` — `SYNALOG_PSQL_PASSWORD`, `SYNALOG_DATABRICKS_ACCESS_TOKEN`, or `GOOGLE_APPLICATION_CREDENTIALS` for BigQuery — usually from the project's `.env`, kept out of git. Anywhere in the project, `run`, `verify` and `introspect` use that engine and connection, and [imports](#imports) resolve from the project's folder. The project's file is the only place a connection comes from: `--engine` chooses the dialect, and a remote engine runs only through the project's connection to it. The fields of every engine are in `synalog.project.ENGINES`.
+Secrets never go in the file (synalog refuses it): each comes from the environment as `SYNALOG_<ENGINE>_<FIELD>` — `SYNALOG_PSQL_PASSWORD`, `SYNALOG_DATABRICKS_ACCESS_TOKEN`, or `GOOGLE_APPLICATION_CREDENTIALS` for BigQuery — usually from the project's `.env`, kept out of git. Anywhere in the project, `run`, `verify` and `discover` use that engine and connection, and [imports](#imports) resolve from the project's folder. The project's file is the only place a connection comes from: `--engine` chooses the dialect, and a remote engine runs only through the project's connection to it. The fields of every engine are in `synalog.project.ENGINES`.
 
 ### Init
 
@@ -205,7 +206,7 @@ sales/
 └── CLAUDE.md -> AGENTS.md
 ```
 
-Each folder gets a `.gitkeep`; `synalog.toml` names the project after its folder and documents every engine's connection, commented out (without one the project runs in memory on DuckDB, the default); `.env.template` lists the engines' secrets, to copy to `.env` and fill in; `.gitignore` keeps `.env` out of git. `AGENTS.md` explains the layer — layout, conventions, commands — to any coding agent; `CLAUDE.md` links to it. An existing `synalog.toml` is kept and refuses the command: nothing is overwritten.
+Each folder gets a `.gitkeep`; `synalog.toml` names the project after its folder and documents every engine's connection, commented out (without one the project runs in memory on DuckDB, the default, with no tables); `.env.template` lists the engines' secrets, to copy to `.env` and fill in; `.gitignore` keeps `.env` out of git. `AGENTS.md` explains the layer — layout, conventions, commands — to any coding agent; `CLAUDE.md` links to it. An existing `synalog.toml` is kept and refuses the command: nothing is overwritten.
 
 ### Connect
 
@@ -224,12 +225,35 @@ Connection to psql (db.example.com) works
 
 `synalog connect <engine> key=value ...` writes it — the non-secret fields to `synalog.toml`, the secret ones to `.env` — `synalog connect` shows it (secrets hidden), `synalog connect clear` removes it. It runs in the project's folder — the nearest `synalog.toml`'s, else the current directory — keeps the file's other tables, adds `.env` to `.gitignore`, and writes nothing when a required field is missing. The connection is tested before it is written (a database that does not answer writes nothing), and `synalog connect test` re-tests it any time.
 
-### Introspect
+### Load
 
-`synalog introspect` reads the database's schema and writes the project's `tables/`: one file per table, `tables/<Schema><Table>.l`, mapping the table to a predicate ordered by its first column, with a description made from the table's name (`public.order_items` → "Order items.") until someone writes a better one.
+`synalog load` makes data files tables of the project's own database, when it has no server:
 
 ```console
-$ synalog introspect
+$ synalog load data/orders.csv data/customers.parquet
+Loaded orders (120 rows)
+Loaded customers (30 rows)
+into /path/to/sales/data.duckdb
+Wrote tables/orders.l
+Wrote tables/customers.l
+```
+
+It reads csv, tsv, json, jsonl, ndjson and parquet, and `data/*.csv` loads them all. The database is a file at the project's root, `data.duckdb`, or `data.sqlite` with `--engine sqlite`. The first load creates it, connects the project to it in `synalog.toml` and keeps it out of git. From then on `run`, `verify` and the Python API read it like any other database, and never write to it.
+
+- **Names.** A table has the name of its file. One that cannot name a table (`Orders 2024.csv`, `order.csv`), or that two files share, is an error: name the table yourself, `synalog load orders_2024='data/Orders 2024.csv'`.
+- **Loading again** replaces the table of that file. A command that reads the database warns when a file was modified since it was loaded. It does not load it by itself.
+- **All or none.** When one file cannot be loaded, the database stays as it was.
+- **`tables/`.** Each new table gets its file there, with the [types](language/index.md#tables) of its columns. A file that exists is kept as it is: run `synalog discover` when the columns change.
+- **After a clone**, the database is missing, since git does not have it: load the files again.
+
+To use a DuckDB or SQLite database you already have, connect it: `synalog connect duckdb path=mine.duckdb`. The path is from the project's folder. Files can be loaded into it too, but never over a table that did not come from one.
+
+### Discover
+
+`synalog discover` reads the database's schema and writes the project's `tables/`: one file per table, `tables/<Schema><Table>.l`, mapping the table to a predicate ordered by its first column, with a description made from the table's name (`public.order_items` → "Order items.") until someone writes a better one.
+
+```console
+$ synalog discover
 Wrote 2 table file(s) to /path/to/sales/tables
 ```
 
@@ -243,14 +267,8 @@ PublicOrders(order_id:, customer_id:, amount:, status:) :- public.orders(order_i
   order_id ~ Required(Int), customer_id ~ Int, amount ~ Decimal(12, 2), status ~ Str;
 ```
 
-Run it again when the schema changes: the declarations are regenerated, and a file's front matter (its description, keywords, ...) is kept as written. A table the database no longer has keeps its file, since entities and relationships may import it, and is listed. It needs a project connected to its database: PostgreSQL, Trino, Presto, Databricks, BigQuery, ClickHouse or MySQL.
+Run it again when the schema changes: the declarations are regenerated, and a file's front matter (its description, keywords, ...) is kept as written. A table the database no longer has keeps its file, since entities and relationships may import it, and is listed. It needs a project connected to its database: PostgreSQL, Trino, Presto, Databricks, BigQuery, ClickHouse, MySQL, or a DuckDB or SQLite file.
 
 The [types](language/index.md#tables) are those of the database's columns. A column is `Required` when the database refuses nulls in it. One whose type Synalog has none for (a record, a JSON, an enumeration, a MySQL `tinyint(1)`) is left without.
 
-DuckDB and SQLite run on files, not on a database: give the files, in any project.
-
-```console
-$ synalog introspect --load orders=orders.csv
-```
-
-DuckDB reads a type for each column of the file; SQLite types values, not columns, so there it is that of the values.
+SQLite types values, not columns: there, a column's type is that of its values.

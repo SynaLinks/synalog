@@ -15,7 +15,8 @@ it is invalid.
 program text inline (like ``python -c``), replacing FILE. ``--engine``
 is the SQL dialect the program runs on (default: the one a deprecated
 ``@Engine`` names, else the project's, else duckdb). ``--load table=path`` loads a
-csv/tsv/json/jsonl/parquet file as a table before running. ``import
+csv/tsv/json/jsonl/parquet file as a table before running, outside a project;
+``synalog load`` loads the files of a project once, into its database. ``import
 path.to.file.Pred;`` statements resolve ``path/to/file.l`` against the
 program file's directory, then the current directory (override with
 ``--import-root``).
@@ -26,6 +27,7 @@ from __future__ import annotations
 import contextlib
 import csv
 import os
+import shlex
 import sys
 from pathlib import Path
 
@@ -35,7 +37,7 @@ from rich.console import Console
 from rich.table import Table
 from rich.text import Text
 
-from . import __version__, _synalog, column_types, project, runners
+from . import __version__, _synalog, column_types, loading, project, runners
 from ._synalog import (
     SUPPORTED_ENGINES,
     check,
@@ -251,7 +253,7 @@ def _engine_fields() -> str:
     return "\n".join(lines)
 
 
-def _candidate(engine: str, fields: dict) -> tuple[dict, dict[str, str]]:
+def _candidate(engine: str, fields: dict, folder: Path) -> tuple[dict, dict[str, str]]:
     """The connection the given fields describe, resolved as it would be once
     written — defaults filled, secrets taken from the fields first, then the
     environment — and the fields' secrets named by variable: some drivers
@@ -261,7 +263,7 @@ def _candidate(engine: str, fields: dict) -> tuple[dict, dict[str, str]]:
         for f in project.ENGINES[engine].fields
         if f.secret and fields.get(f.key) not in (None, "")
     }
-    resolved = project.details({"engine": engine, **fields}, env={**os.environ, **overlay})
+    resolved = project.details({"engine": engine, **fields}, env={**os.environ, **overlay}, folder=folder)
     return {"engine": engine, **resolved}, overlay
 
 
@@ -324,7 +326,7 @@ def cmd_connect(args: tuple[str, ...], project_file: Path | None) -> int:
         fail(f"'{engine}' takes no connection; engines that do: {', '.join(project.ENGINES)}\n" + _engine_fields())
     try:
         fields = project.check(engine, fields)
-        candidate, overlay = _candidate(engine, fields)
+        candidate, overlay = _candidate(engine, fields, folder)
     except project.ProjectError as e:
         fail(f"{e}\n" + _engine_fields())
     try:
@@ -356,55 +358,104 @@ def _connect_test(project_file: Path | None) -> int:
         fail(e)
     except Exception as e:  # noqa: BLE001 - a driver or server error: report it, no traceback
         fail(f"{type(e).__name__}: {e}")
-    where = conn.get("host") or conn.get("server_hostname") or conn.get("project")
+    where = conn.get("host") or conn.get("server_hostname") or conn.get("project") or conn["path"]
     click.echo(f"Connection to {conn['engine']} ({where}) works")
     return 0
 
 
-_CONNECT_USAGE = "Connect the project with: synalog connect <engine> key=value ..."
+_CONNECT_USAGE = "Load its data files with: synalog load FILE ...; or connect the project with: synalog connect <engine> key=value ..."
 
 
 # ---------------------------------------------------------------------------
-# Schema introspection (introspect)
+# Data files (load)
 # ---------------------------------------------------------------------------
 
 
-def cmd_introspect(args: tuple[str, ...], project_file: Path | None, engine: str | None, loads) -> int:
+def cmd_load(args: tuple[str, ...], project_file: Path | None, engine: str | None) -> int:
+    """Load data files as tables of the project's own database.
+
+    \b
+    synalog load data/orders.csv         the table `orders`
+    synalog load data/*.csv              a table for each file
+    synalog load sales=data/2024.csv     the table `sales`
+
+    csv, tsv, json, jsonl, ndjson and parquet. The database is a file at the
+    project's root, data.duckdb (data.sqlite with --engine sqlite), created by
+    the first load, connected in synalog.toml and kept out of git. Loading a file
+    again replaces its table. A table without a file in tables/ gets one, its
+    columns' types declared.
+    """
+    from .discover import catalog, file_name, tables, write_tables
+
+    if not args:
+        raise click.UsageError("usage: synalog load [TABLE=]FILE ...")
+    if project_file is None:
+        fail("load makes the database of a project, and there is none here: create it with 'synalog init'")
+    folder = project_file.parent
+    try:
+        connected = _project_engine(project_file)
+        if connected not in (None, "duckdb", "sqlite"):
+            fail(f"the project is connected to {connected}: load the files there with its own tools")
+        if connected and engine and engine != connected:
+            fail(f"the project's database is a {connected} one: leave --engine out")
+        engine = connected or engine or DEFAULT_ENGINE
+        if engine not in ("duckdb", "sqlite"):
+            fail(f"files are loaded into a duckdb or a sqlite database, not {engine}: give --engine duckdb, or leave it out")
+        connection = project.resolve(folder) or {"engine": engine, **project.details({"engine": engine}, folder=folder)}
+        rows = loading.load(Path(connection["path"]), engine, loading.sources(args))
+        if connected is None:
+            name = Path(connection["path"]).name
+            project.write(folder, engine, {"path": name})
+            project.ensure_gitignore(folder, (f"{name}*",))
+        found, skipped = tables([row for row in catalog(engine, connection) if not row[0] and row[1] in rows])
+        missing = [table for table in found if not (folder / "tables" / f"{file_name(table.name)}.l").exists()]
+        write_tables(folder / "tables", missing)
+    except (ValueError, RunnerUnavailable, OSError) as e:
+        fail(e)
+    except Exception as e:  # noqa: BLE001 - a driver error: report it, no traceback
+        fail(f"{type(e).__name__}: {e}")
+    for table, count in rows.items():
+        click.echo(f"Loaded {table} ({count} row{'' if count == 1 else 's'})")
+    click.echo(f"into {connection['path']}")
+    for table in found:
+        click.echo(f"{'Wrote' if table in missing else 'Kept'} tables/{file_name(table.name)}.l")
+    for note in skipped:
+        click.echo(note)
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# Schema discovery (discover)
+# ---------------------------------------------------------------------------
+
+
+def cmd_discover(args: tuple[str, ...], project_file: Path | None, engine: str | None) -> int:
     """Write the project's table files from its database's schema.
 
     \b
-    synalog introspect                   introspect the project's connection (synalog.toml)
-    synalog introspect --load T=FILE     introspect files, on a local engine
+    synalog discover                     read the database of the project (synalog.toml)
 
     Each table becomes a file of the project's tables/ folder (a file that
     exists keeps its front matter).
     """
-    from .introspect import INTROSPECTABLE, catalog, tables, write_tables
+    from .discover import catalog, tables, write_tables
 
     if args:
-        raise click.UsageError("usage: synalog introspect (in a project: its synalog.toml names the database)")
+        raise click.UsageError("usage: synalog discover (in a project: its synalog.toml names the database)")
     try:
-        engine = engine or _project_engine(project_file) or (DEFAULT_ENGINE if loads else None)
+        engine = engine or _project_engine(project_file)
     except ValueError as e:
         fail(e)
     if engine is None:
         fail(
-            "introspect reads the project's database, and there is none: give the files to read"
-            " (synalog introspect --load TABLE=FILE), or connect it. " + _CONNECT_USAGE
+            "discover reads the project's database, and there is none. " + _CONNECT_USAGE
         )
     if project_file is None:
-        fail("introspect writes the tables/ of a project, and there is none here: create it with 'synalog init'")
-    if engine not in INTROSPECTABLE and not loads:
-        fail(
-            f"'{engine}' cannot be introspected without a file to load (--load TABLE=FILE);"
-            f" engines with a catalog: {', '.join(INTROSPECTABLE)}"
-        )
+        fail("discover writes the tables/ of a project, and there is none here: create it with 'synalog init'")
+    if (connected := _project_engine(project_file)) != engine:
+        fail(f"the project is not connected to {engine}, but to {connected or 'nothing'}: leave --engine out, or connect it. " + _CONNECT_USAGE)
     try:
-        if loads:
-            with session(engine, project_connection(engine, project_file), loads) as s:
-                rows = catalog(engine, fetch=lambda sql: s.run(sql)[1])
-        else:
-            rows = catalog(engine, project_connection(engine, project_file))
+        rows = catalog(engine, project_connection(engine, project_file))
         found, skipped = tables(rows)
         folder = project_file.parent / "tables"
         result = write_tables(folder, found)
@@ -415,7 +466,7 @@ def cmd_introspect(args: tuple[str, ...], project_file: Path | None, engine: str
     click.echo(f"Wrote {len(result['written'])} table file(s) to {folder}")
     for note in skipped:
         click.echo(note)
-    if result["gone"] and not loads:
+    if result["gone"]:
         click.echo(
             "Not in the database any more (kept, other files may import them): "
             + ", ".join(result["gone"])
@@ -474,7 +525,7 @@ def cmd_introspect(args: tuple[str, ...], project_file: Path | None, engine: str
     metavar="TABLE=PATH",
     callback=_load_callback,
     help="Load a csv/tsv/json/jsonl/parquet file as TABLE before running"
-    " (repeatable).",
+    " (repeatable), outside a project: in one, use synalog load.",
 )
 def main(args, inline, engine, limit, offset, as_csv, search_pattern, import_root, loads):
     """Synalog: logic programming compiling to SQL.
@@ -486,7 +537,8 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, import_roo
       synalog program.l verify [Predicate ...] check the @Assert statements
       synalog init [PATH]                     scaffold a layer project
       synalog connect ENGINE KEY=VALUE ...    connect the project to its database
-      synalog introspect [ENGINE]             write a project's tables/ from its database
+      synalog load [TABLE=]FILE ...           load data files into the project's database
+      synalog discover                        write a project's tables/ from its database
 
     run and verify validate the whole program first, aborting with the
     verifier's errors if it is invalid. run also checks the @Assert statements
@@ -527,7 +579,14 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, import_roo
     if args and args[0] == "connect" and inline is None:
         sys.exit(cmd_connect(args[1:], project_file))
     if args and args[0] == "introspect" and inline is None:
-        sys.exit(cmd_introspect(args[1:], project_file, engine, loads))
+        raise click.UsageError("'synalog introspect' is now 'synalog discover': run that")
+    if args and args[0] == "discover" and inline is None:
+        sys.exit(cmd_discover(args[1:], project_file, engine))
+    if args and args[0] == "load" and inline is None:
+        sys.exit(cmd_load(args[1:], project_file, engine))
+    if loads and project_file is not None:
+        files = " ".join(f"{table}={shlex.quote(path)}" for table, path in loads)
+        fail(f"a project loads its files once, into its database: synalog load {files}, then the same command without --load")
     try:
         default_engine = _project_engine(project_file)
     except ValueError as e:
@@ -560,6 +619,13 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, import_roo
         raise click.UsageError("--csv applies to run only: remove it, or use run")
 
     roots = import_roots(file, import_root)
+
+    def warn_of_changes(open_session) -> None:
+        """Warn of the data files modified since the project loaded them."""
+        connection = project_connection(open_session.engine, project_file)
+        if connection and "path" in connection:
+            for message in loading.changed(Path(connection["path"]), open_session):
+                print_warning(message)
 
     def validate_or_fail(eng: str) -> None:
         """Run the verifier over the whole program; abort on any error."""
@@ -705,12 +771,14 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, import_roo
         if command == "verify":
             validate_or_fail(resolved)
             with session(resolved, project_connection(resolved, project_file), loads) as s:
+                warn_of_changes(s)
                 ok = verify(resolved, s)
             if not ok:
                 sys.exit(1)
         else:  # run
             validate_or_fail(resolved)
             with session(resolved, project_connection(resolved, project_file), loads) as s:
+                warn_of_changes(s)
                 # run has a database: a violated assertion refuses the program.
                 violated = violated_assertions(source, resolved, roots, open_session=s)
                 if violated:

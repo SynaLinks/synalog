@@ -385,7 +385,7 @@ def test_connect_takes_fields_not_a_connection_string(tmp_path):
 
 
 def test_connect_rejects_local_engine(tmp_path):
-    result = synalog("connect", "duckdb", cwd=tmp_path)
+    result = synalog("connect", "oracle", cwd=tmp_path)
     assert result.returncode == 1
     assert "takes no connection" in result.stderr
 
@@ -490,25 +490,31 @@ def test_unknown_command(program_file):
     assert "unknown command 'explode'" in result.stderr
 
 
-def test_introspect_needs_a_project_connection(tmp_path):
-    result = synalog("introspect", cwd=tmp_path)
+def test_discover_needs_a_project_connection(tmp_path):
+    result = synalog("discover", cwd=tmp_path)
     assert result.returncode == 1
     assert "there is none" in result.stderr and "synalog connect" in result.stderr
 
 
-def test_introspect_takes_no_argument(tmp_path):
-    result = synalog("introspect", "psql", cwd=tmp_path)
+def test_introspect_answers_with_its_new_name(tmp_path):
+    result = synalog("introspect", cwd=tmp_path)
+    assert result.returncode == 2
+    assert "is now 'synalog discover'" in result.stderr
+
+
+def test_discover_takes_no_argument(tmp_path):
+    result = synalog("discover", "psql", cwd=tmp_path)
     assert result.returncode == 2  # click usage error
-    assert "usage: synalog introspect" in result.stderr
+    assert "usage: synalog discover" in result.stderr
 
 
-def test_introspect_uses_the_project_connection(tmp_path):
+def test_discover_uses_the_project_connection(tmp_path):
     # To a server that is not there: it fails at the driver. (Written
     # directly: `synalog connect` would refuse the unreachable server.)
     from synalog import project
 
     project.write(tmp_path, "psql", {"host": "127.0.0.1", "port": 1, "database": "none", "user": "nobody"})
-    result = synalog("introspect", cwd=tmp_path)
+    result = synalog("discover", cwd=tmp_path)
     assert result.returncode == 1
     assert "there is none" not in result.stderr
     assert "Traceback" not in result.stderr
@@ -767,7 +773,7 @@ def test_init_synalog_toml_defaults_to_duckdb_in_memory(tmp_path):
     result = synalog("init", cwd=tmp_path)
     assert result.returncode == 0, result.stderr
     text = (tmp_path / "synalog.toml").read_text()
-    assert "runs in memory on DuckDB" in text and "--load" in text
+    assert "runs in memory on DuckDB" in text and "synalog load" in text
 
 
 def test_init_env_template_lists_every_secret(tmp_path):
@@ -961,9 +967,9 @@ def test_explicit_engine_beats_the_project(tmp_path):
     assert "hi" in result.stdout
 
 
-def test_introspect_defaults_to_the_project(tmp_path):
+def test_discover_defaults_to_the_project(tmp_path):
     _project(tmp_path, '[connection]\nengine = "trino"\nhost = "127.0.0.1"\nport = 1\ncatalog = "memory"\nuser = "nobody"\n')
-    result = synalog("introspect", cwd=tmp_path)
+    result = synalog("discover", cwd=tmp_path)
     assert result.returncode == 1  # past usage and resolution: the bogus server
     assert "usage" not in result.stderr.lower()
     assert "needs a connection string" not in result.stderr
@@ -1035,10 +1041,10 @@ def test_imports_resolve_from_the_project_folder(tmp_path):
         '@OrderBy(BigOrder, "order_id");\nBigOrder(order_id:) :- Orders(order_id:, amount:), amount > 100;\n'
     )
     (tmp_path / "orders.csv").write_text("order_id,amount\n1,50\n2,500\n")
+    assert synalog("load", "orders.csv", cwd=tmp_path).returncode == 0
     for cwd in (tmp_path, tmp_path / "rules"):
         result = synalog(
-            str(tmp_path / "rules" / "big_order.l"), "run", "BigOrder", "--csv",
-            "--load", f"orders={tmp_path / 'orders.csv'}", cwd=cwd,
+            str(tmp_path / "rules" / "big_order.l"), "run", "BigOrder", "--csv", cwd=cwd,
         )
         assert result.returncode == 0, result.stderr
         assert result.stdout.splitlines() == ["order_id", "2"]

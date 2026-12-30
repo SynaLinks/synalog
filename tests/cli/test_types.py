@@ -13,7 +13,7 @@ from click.testing import CliRunner
 import synalog
 from synalog.cli import main
 from synalog.column_types import _fits, compare
-from synalog.introspect import declared_type, predicates
+from synalog.discover import declared_type, predicates
 
 ORDERS = "Orders(id:, amount:, name:, at:) :- shop.orders(id:, amount:, name:, at:){types};\n"
 TYPES = ", id ~ Required(Int), amount ~ Decimal(12, 2), name ~ Str, at ~ Time"
@@ -176,7 +176,7 @@ def test_which_types_fit(declared, actual, fits):
     assert _fits(declared, actual) is fits
 
 
-def test_introspect_declares_the_types():
+def test_discover_declares_the_types():
     rows = [
         ("shop", "orders", "id", "bigint", False), ("shop", "orders", "Total", "numeric(12,2)", True),
         ("shop", "orders", "extra", "jsonb", True), ("shop", "notes", "body", "xml", True),
@@ -191,16 +191,16 @@ def test_introspect_declares_the_types():
 
 
 @pytest.mark.parametrize("engine", ["duckdb", "sqlite"])
-def test_introspect_reads_the_files_loaded(engine, tmp_path, monkeypatch):
+def test_discover_reads_the_files_loaded(engine, tmp_path, monkeypatch):
     (tmp_path / "synalog.toml").write_text("")
     (tmp_path / "orders.csv").write_text(CSV)
     monkeypatch.chdir(tmp_path)
-    result = CliRunner().invoke(main, ["--engine", engine, "introspect", "--load", "orders=orders.csv"])
+    result = CliRunner().invoke(main, ["--engine", engine, "load", "orders.csv"])
     assert result.exit_code == 0, result.output
     text = (tmp_path / "tables" / "orders.l").read_text()
     at = "Time" if engine == "duckdb" else "Str"  # SQLite holds a date as text
     assert f"Orders(id:, amount:, name:, at:) :- orders(id:, amount:, name:, at:),\n  id ~ Int, amount ~ Float, name ~ Str, at ~ {at};" in text
-    verify = CliRunner().invoke(main, ["tables/orders.l", "--engine", engine, "verify", "--load", "orders=orders.csv"])
+    verify = CliRunner().invoke(main, ["tables/orders.l", "verify"])
     assert verify.output == "✓ 4 declared types match the database\n"
 
 

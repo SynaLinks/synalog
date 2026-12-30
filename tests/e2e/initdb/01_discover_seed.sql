@@ -1,4 +1,4 @@
--- Seed data for exercising `synalog introspect` against a live PostgreSQL.
+-- Seed data for exercising `synalog discover` against a live PostgreSQL.
 --
 -- Two user schemas with overlapping table names, so the generated predicates
 -- demonstrate schema-qualified naming (ShopCustomers vs AnalyticsCustomers)

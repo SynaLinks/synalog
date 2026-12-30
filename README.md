@@ -109,7 +109,7 @@ $ synalog program.l run EngineeringTeam
 - `--search REGEX` (with `run`) keeps only rows where some column matches the regular expression `REGEX`, e.g. `synalog program.l run Customers --search "(?i)acme"`.
 - `run` executes on `duckdb` (the default), `sqlite` (stdlib) or `psql` (in a [project](#projects-synalogtoml) connected to it) out of the box: synalog depends on duckdb and on psycopg with its bundled libpq, on macOS and Linux alike. For other engines, install their driver (`pip install 'synalog[trino]'`, ...) or compile in Python with `synalog.compile` and run the SQL with your own client.
 - `import path.to.file.Pred;` statements resolve `path/to/file.l` against the program file's directory, then the current directory; pass `--import-root DIR` (repeatable) to search elsewhere.
-- `--load TABLE=PATH` (repeatable) loads a csv/tsv/json/jsonl/parquet file as a table before running, e.g. `synalog senior.l run Senior --load employees=employees.csv`.
+- `synalog load data/*.csv` loads the data files of a [project](#projects-synalogtoml) (csv, tsv, json, jsonl, parquet) once, as tables of its own database, `data.duckdb`. Outside a project, `--load TABLE=PATH` (repeatable) loads a file in memory before running, e.g. `synalog senior.l run Senior --load employees=employees.csv`.
 
 ### Projects: `synalog.toml`
 
@@ -130,7 +130,7 @@ Secrets never go in the file (synalog refuses it). Each comes from the environme
 Inside the project (from the program's folder or the current directory, and their parents):
 
 - `run` and `verify` use its engine and connection, and imports resolve from its folder.
-- `synalog introspect` writes its `tables/`, one file per table of the database.
+- `synalog discover` writes its `tables/`, one file per table of the database.
 - `synalog connect <engine> key=value ...` writes the connection: the non-secret fields to `synalog.toml`, the secret ones to `.env`. `synalog connect` shows it (secrets hidden) and `synalog connect clear` removes it.
 
 The project's file is the only place a connection comes from: `--engine` chooses the dialect, and a remote engine runs only through the project's connection to it. The fields of every engine are in `synalog.project.ENGINES`.

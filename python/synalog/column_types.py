@@ -3,7 +3,7 @@
 """The types of a database's columns as Synalog declares them, and whether a
 program's declarations (`amount ~ Decimal(12, 2)`) are those of the database.
 
-`synalog introspect` writes the first; `synalog verify` checks the second.
+`synalog discover` writes the first; `synalog verify` checks the second.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ import re
 from collections.abc import Mapping
 
 from . import _synalog
-from .introspect import catalog, declared_type, split_fields
+from .discover import catalog, declared_type, split_fields
 from .runners import Session
 
 _DECIMAL = re.compile(r"Decimal\((\d+), (\d+)\)")

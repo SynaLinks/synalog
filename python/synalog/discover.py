@@ -1,8 +1,8 @@
 # License Apache 2.0: (c) 2025-2026 Yoan Sallami (Synalinks Team)
 
-"""Introspect a database schema into the table files of a project.
+"""Discover a database schema into the table files of a project.
 
-`synalog introspect` connects to the project's connection (its
+`synalog discover` connects to the project's connection (its
 ``synalog.toml``), reads the table/column catalog across all user (non-system)
 schemas, and writes one file per table into the project's `tables/` folder,
 the rest of the project building on them.
@@ -16,8 +16,7 @@ Predicate names are qualified by schema so tables of the same name in different
 schemas never clash. The rule declares the types of the columns
 (``id ~ Required(Int)``), but for those Synalog has no type for.
 
-DuckDB and SQLite run on files loaded in memory (``--load``): the tables are
-then those files.
+DuckDB and SQLite read a project's own file, which ``synalog load`` makes.
 
 The catalog comes from ``information_schema.columns`` for PostgreSQL, Trino and
 Presto. BigQuery exposes it per-region as ``INFORMATION_SCHEMA.COLUMNS``, and
@@ -34,7 +33,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import NamedTuple
 
-from .runners import RunnerUnavailable, run_sql
+from .runners import DUCKDB_PROJECT, LOADS_TABLE, RunnerUnavailable, _require_connection, run_sql
 
 # Engines whose catalog `information_schema.columns` covers directly, mapped to
 # the predicate that excludes that engine's system schemas. Trino/Presto and
@@ -69,8 +68,8 @@ _TYPE = {
     "mysql": "column_type",
 }
 
-# Engines this command can introspect (everything `synalog connect` supports).
-INTROSPECTABLE = (*_INFO_SCHEMA_WHERE, "bigquery", "clickhouse")
+# Engines this command can discover (everything `synalog connect` supports).
+DISCOVERABLE = (*_INFO_SCHEMA_WHERE, "bigquery", "clickhouse", "duckdb", "sqlite")
 
 
 def _info_schema_sql(where: str, type_: str = "data_type") -> str:
@@ -105,7 +104,7 @@ _CLICKHOUSE_SQL = (
 )
 
 
-def _introspect_sql(engine: str, connection: Mapping | None) -> str:
+def _discover_sql(engine: str, connection: Mapping | None) -> str:
     if engine == "clickhouse":
         return _CLICKHOUSE_SQL
     if engine == "bigquery":
@@ -117,7 +116,7 @@ def _introspect_sql(engine: str, connection: Mapping | None) -> str:
 # Reading the catalog
 # ---------------------------------------------------------------------------
 
-# Schemas that `SHOW SCHEMAS` lists but hold no user tables to introspect.
+# Schemas that `SHOW SCHEMAS` lists but hold no user tables to discover.
 _SHOW_SYSTEM_SCHEMAS = {"information_schema", *_SYNALOG_SCHEMAS}
 
 
@@ -161,16 +160,20 @@ def _databricks_rows(fetch) -> list[tuple]:
     # Unity Catalog has information_schema (one fast query); older catalogs and
     # plain Spark do not, so fall back to SHOW/DESCRIBE on any failure.
     try:
-        return list(fetch(_introspect_sql("databricks", None)))
+        return list(fetch(_discover_sql("databricks", None)))
     except Exception:
         return _databricks_show_rows(fetch)
 
 
 def _duckdb_rows(fetch) -> list[tuple]:
-    # The tables loaded are the program's by their names alone.
+    # The tables of `main` are the program's by their names alone. A project's
+    # file is attached, else the tables are in memory.
     return fetch(
-        "SELECT '', table_name, column_name, data_type, true FROM information_schema.columns\n"
-        "WHERE table_schema = 'main' ORDER BY table_name, ordinal_position"
+        "SELECT CASE WHEN table_schema = 'main' THEN '' ELSE table_schema END, table_name, column_name, data_type, is_nullable\n"
+        "FROM information_schema.columns WHERE table_catalog = coalesce(\n"
+        f"  (SELECT database_name FROM duckdb_databases() WHERE database_name = '{DUCKDB_PROJECT}'), current_database())\n"
+        f"AND table_name <> '{LOADS_TABLE}' AND {_NOT_SYNALOG}\n"
+        "ORDER BY table_schema, table_name, ordinal_position"
     )
 
 
@@ -178,7 +181,8 @@ def _sqlite_rows(fetch) -> list[tuple]:
     # SQLite types values: a column's type is those of its values.
     rows = []
     for table, column in fetch(
-        "SELECT m.name, c.name FROM sqlite_master m, pragma_table_info(m.name) c WHERE m.type = 'table' ORDER BY m.name, c.cid"
+        "SELECT m.name, c.name FROM sqlite_master m, pragma_table_info(m.name) c"
+        f" WHERE m.type = 'table' AND m.name NOT IN ('{LOADS_TABLE}', 'sqlite_sequence') ORDER BY m.name, c.cid"
     ):
         quoted = ['"' + name.replace('"', '""') + '"' for name in (column, table)]
         types = fetch("SELECT DISTINCT typeof({0}) FROM {1} WHERE {0} IS NOT NULL".format(*quoted))
@@ -187,7 +191,7 @@ def _sqlite_rows(fetch) -> list[tuple]:
 
 
 def _psql_rows(fetch) -> list[tuple]:
-    rows = fetch(_introspect_sql("psql", None))
+    rows = fetch(_discover_sql("psql", None))
     fields: dict[str, list[tuple[str, str]]] = {}
     for record, name, type_ in fetch(
         f"SELECT format_type(t.oid, NULL), attname, {_PSQL_TYPE}\n"
@@ -209,7 +213,7 @@ def _psql_rows(fetch) -> list[tuple]:
 
 def _catalog_rows(engine: str, fetch, connection: Mapping | None) -> list[tuple]:
     read = {"databricks": _databricks_rows, "duckdb": _duckdb_rows, "sqlite": _sqlite_rows, "psql": _psql_rows}.get(engine)
-    rows = read(fetch) if read else fetch(_introspect_sql(engine, connection))
+    rows = read(fetch) if read else fetch(_discover_sql(engine, connection))
     # Whether a column takes nulls is YES or NO, or 1 or 0 (ClickHouse).
     return [(*row[:4], str(row[4]).upper() in ("YES", "TRUE", "1")) for row in rows]
 
@@ -376,7 +380,7 @@ def tables(rows: list[tuple]) -> tuple[list[Table], list[str]]:
     column's type and whether it takes nulls when known, and a note for each
     column or table that cannot be represented.
 
-    Rows are assumed grouped by table in column order, as the introspection
+    Rows are assumed grouped by table in column order, as the discovery
     queries return them. Predicate names are ``Schema`` + ``Table`` in PascalCase,
     de-duplicated with a numeric suffix on the rare collision.
     """
@@ -431,7 +435,7 @@ def predicates(engine: str, rows: list[tuple]) -> str:
     their tables, each after a ``##`` description and its ``@OrderBy``."""
     found, skipped = tables(rows)
     lines = [
-        f"# Tables — generated by `synalog introspect {engine}`"
+        f"# Tables — generated by `synalog discover {engine}`"
         f" ({len(found)} tables).",
     ]
     for table in found:
@@ -489,7 +493,7 @@ def write_tables(folder: str | Path, found: list[Table]) -> dict[str, list[str]]
     return {"written": [table.name for table in found], "gone": gone}
 
 
-def introspect(engine: str, connection: Mapping | None = None, fetch=None) -> str:
+def discover(engine: str, connection: Mapping | None = None, fetch=None) -> str:
     """Connect, read the catalog, and return the declarations of its tables."""
     return predicates(engine, catalog(engine, connection, fetch))
 
@@ -501,15 +505,15 @@ def catalog(engine: str, connection: Mapping | None = None, fetch=None) -> list[
     ``connection`` is the project's (``synalog.project.resolve``). ``fetch``
     is an optional ``sql -> rows`` executor; when omitted, queries run through
     :func:`synalog.runners.run_sql` on the connection. Tests inject one to
-    drive introspection against a runner of their choice, and the local
-    engines, which have no connection, need the one of their session.
+    drive discovery against a runner of their choice.
     """
-    if engine not in INTROSPECTABLE and fetch is None:
+    if engine not in DISCOVERABLE and fetch is None:
         raise RunnerUnavailable(
-            f"'{engine}' cannot be introspected without a file to load (--load TABLE=FILE); engines with a catalog: "
-            + ", ".join(INTROSPECTABLE)
+            f"'{engine}' cannot be discovered; engines with a catalog: "
+            + ", ".join(DISCOVERABLE)
         )
     if fetch is None:
+        _require_connection(engine, connection)
 
         def fetch(sql: str):
             return run_sql(engine, sql, connection)[1]
