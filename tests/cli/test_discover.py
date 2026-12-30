@@ -1,19 +1,19 @@
-"""Unit tests for synalog.introspect: catalog SQL and predicate formatting.
+"""Unit tests for synalog.discover: catalog SQL and predicate formatting.
 
 The pure formatting and SQL-building logic is exercised here without a database
 driver or a live server. The generated predicates are round-tripped through the
 real compiler to prove they are valid, usable Synalog.
 
-Run with: python -m pytest tests/cli/test_introspect.py
+Run with: python -m pytest tests/cli/test_discover.py
 """
 
 from __future__ import annotations
 
 import pytest
 
-from synalog import introspect
+from synalog import discover
 from synalog._synalog import check
-from synalog.introspect import INTROSPECTABLE, _introspect_sql, predicates
+from synalog.discover import DISCOVERABLE, _discover_sql, predicates
 
 
 def test_predicates_basic_shape():
@@ -53,7 +53,7 @@ def test_each_table_is_described_and_ordered():
     ],
 )
 def test_table_description_comes_from_the_name(table, description):
-    assert introspect.table_description(table) == description
+    assert discover.table_description(table) == description
 
 
 def test_predicates_are_valid_synalog():
@@ -106,16 +106,16 @@ def test_predicate_name_collision_is_suffixed():
 
 @pytest.mark.parametrize("engine", ["psql", "trino", "presto", "databricks", "mysql"])
 def test_info_schema_sql_shape(engine):
-    sql = _introspect_sql(engine, None)
+    sql = _discover_sql(engine, None)
     assert "information_schema.columns" in sql
     assert "table_schema, table_name, column_name" in sql
     assert "ORDER BY table_schema, table_name, ordinal_position" in sql
 
 
 def test_bigquery_sql_uses_the_connection_location():
-    default = _introspect_sql("bigquery", None)
+    default = _discover_sql("bigquery", None)
     assert "`region-us`.INFORMATION_SCHEMA.COLUMNS" in default
-    eu = _introspect_sql("bigquery", {"engine": "bigquery", "project": "my-proj", "location": "EU"})
+    eu = _discover_sql("bigquery", {"engine": "bigquery", "project": "my-proj", "location": "EU"})
     assert "`region-eu`.INFORMATION_SCHEMA.COLUMNS" in eu
 
 
@@ -127,9 +127,9 @@ def test_databricks_prefers_information_schema_when_available():
         seen.append(sql)
         return [("public", "t", "a", "bigint", "NO"), ("public", "t", "b", "map<string,int>", "YES")]
 
-    text = introspect.introspect("databricks", fetch=fetch)
+    text = discover.discover("databricks", fetch=fetch)
     assert "PublicT(a:, b:) :- public.t(a:, b:),\n  a ~ Required(Int);" in text
-    assert seen == [_introspect_sql("databricks", None)]  # exactly one query
+    assert seen == [_discover_sql("databricks", None)]  # exactly one query
 
 
 def test_databricks_falls_back_to_show_without_information_schema():
@@ -152,37 +152,37 @@ def test_databricks_falls_back_to_show_without_information_schema():
             ]
         return [("id", "int", None), ("amount", "double", None)]  # orders
 
-    text = introspect.introspect("databricks", fetch=fetch)
+    text = discover.discover("databricks", fetch=fetch)
     assert "ShopCustomers(id:, full_name:) :- shop.customers(id:, full_name:),\n  id ~ Int, full_name ~ Str;" in text
     assert "ShopOrders(id:, amount:) :- shop.orders(id:, amount:),\n  id ~ Int, amount ~ Float;" in text
     assert "information_schema" not in text  # system schema excluded
     assert check(text, engine="databricks")[0] == []
 
 
-def test_introspect_rejects_unknown_engine():
-    with pytest.raises(introspect.RunnerUnavailable, match="cannot be introspected"):
-        introspect.introspect("oracle")
+def test_discover_rejects_unknown_engine():
+    with pytest.raises(discover.RunnerUnavailable, match="cannot be discovered"):
+        discover.discover("oracle")
 
 
-def test_introspect_requires_the_project_connection():
-    with pytest.raises(introspect.RunnerUnavailable, match="needs the project's connection"):
-        introspect.introspect("psql")
-    with pytest.raises(introspect.RunnerUnavailable, match="needs the project's connection"):
-        introspect.introspect("sqlite")
+def test_discover_requires_the_project_connection():
+    with pytest.raises(discover.RunnerUnavailable, match="needs the project's connection"):
+        discover.discover("psql")
+    with pytest.raises(discover.RunnerUnavailable, match="needs the project's connection"):
+        discover.discover("sqlite")
 
 
-def test_introspectable_matches_connectable_engines():
-    # introspect should cover exactly the engines `synalog connect` accepts.
+def test_discoverable_matches_connectable_engines():
+    # discover should cover exactly the engines `synalog connect` accepts.
     from synalog.project import ENGINES
 
-    assert set(INTROSPECTABLE) == set(ENGINES)
+    assert set(DISCOVERABLE) == set(ENGINES)
 
 
 def test_write_tables_writes_one_checked_file_per_table(tmp_path):
     import synalog
 
-    found, _ = introspect.tables([("public", "orders", "order_id"), ("public", "orders", "amount")])
-    result = introspect.write_tables(tmp_path / "tables", found)
+    found, _ = discover.tables([("public", "orders", "order_id"), ("public", "orders", "amount")])
+    result = discover.write_tables(tmp_path / "tables", found)
     assert result == {"written": ["PublicOrders"], "gone": []}
     source = (tmp_path / "tables" / "public_orders.l").read_text()
     assert source.startswith("---\nname: PublicOrders\ndescription: Orders.\n---\n")
@@ -197,8 +197,8 @@ def test_write_tables_keeps_the_front_matter_written_by_hand(tmp_path):
         '@OrderBy(PublicOrders, "order_id");\nPublicOrders(order_id:) :- public.orders(order_id:);\n'
     )
     (folder / "public_legacy.l").write_text("---\nname: PublicLegacy\ndescription: Old.\n---\n")
-    found, _ = introspect.tables([("public", "orders", "order_id"), ("public", "orders", "amount")])
-    result = introspect.write_tables(folder, found)
+    found, _ = discover.tables([("public", "orders", "order_id"), ("public", "orders", "amount")])
+    result = discover.write_tables(folder, found)
     source = (folder / "public_orders.l").read_text()
     assert "description: Every order, net of refunds.\nkeywords: [sale]\n" in source
     assert "PublicOrders(order_id:, amount:) :- public.orders(order_id:, amount:);" in source
@@ -207,13 +207,13 @@ def test_write_tables_keeps_the_front_matter_written_by_hand(tmp_path):
 
 
 def test_write_tables_renames_a_file_named_before_snake_case(tmp_path):
-    assert introspect.file_name("PublicOrderItems") == "public_order_items"
-    assert introspect.file_name("SKUCount") == "sku_count"
+    assert discover.file_name("PublicOrderItems") == "public_order_items"
+    assert discover.file_name("SKUCount") == "sku_count"
     folder = tmp_path / "tables"
     folder.mkdir()
     (folder / "PublicOrders.l").write_text("---\nname: PublicOrders\ndescription: Every order.\n---\n")
-    found, _ = introspect.tables([("public", "orders", "order_id")])
-    assert introspect.write_tables(folder, found)["gone"] == []
+    found, _ = discover.tables([("public", "orders", "order_id")])
+    assert discover.write_tables(folder, found)["gone"] == []
     assert [p.name for p in folder.glob("*.l")] == ["public_orders.l"]
     assert "description: Every order." in (folder / "public_orders.l").read_text()
 
@@ -221,7 +221,7 @@ def test_write_tables_renames_a_file_named_before_snake_case(tmp_path):
 def test_a_description_that_plain_yaml_would_misread_is_quoted(tmp_path):
     import synalog
 
-    table = introspect.Table("A", "Orders: all of them.", '@OrderBy(A, "x");', "A(x:) :- t(x:);")
-    introspect.write_tables(tmp_path, [table])
+    table = discover.Table("A", "Orders: all of them.", '@OrderBy(A, "x");', "A(x:) :- t(x:);")
+    discover.write_tables(tmp_path, [table])
     source = (tmp_path / "a.l").read_text()
     assert synalog.check(source, assertions=False) == ([], [])

@@ -382,7 +382,7 @@ def cmd_load(args: tuple[str, ...], project_file: Path | None, engine: str | Non
     again replaces its table. A table without a file in tables/ gets one, its
     columns' types declared.
     """
-    from .introspect import catalog, file_name, tables, write_tables
+    from .discover import catalog, file_name, tables, write_tables
 
     if not args:
         raise click.UsageError("usage: synalog load [TABLE=]FILE ...")
@@ -422,33 +422,33 @@ def cmd_load(args: tuple[str, ...], project_file: Path | None, engine: str | Non
 
 
 # ---------------------------------------------------------------------------
-# Schema introspection (introspect)
+# Schema discovery (discover)
 # ---------------------------------------------------------------------------
 
 
-def cmd_introspect(args: tuple[str, ...], project_file: Path | None, engine: str | None) -> int:
+def cmd_discover(args: tuple[str, ...], project_file: Path | None, engine: str | None) -> int:
     """Write the project's table files from its database's schema.
 
     \b
-    synalog introspect                   introspect the project's connection (layer.toml)
+    synalog discover                     read the database of the project (layer.toml)
 
     Each table becomes a file of the project's tables/ folder (a file that
     exists keeps its front matter).
     """
-    from .introspect import catalog, tables, write_tables
+    from .discover import catalog, tables, write_tables
 
     if args:
-        raise click.UsageError("usage: synalog introspect (in a project: its layer.toml names the database)")
+        raise click.UsageError("usage: synalog discover (in a project: its layer.toml names the database)")
     try:
         engine = engine or _project_engine(project_file)
     except ValueError as e:
         fail(e)
     if engine is None:
         fail(
-            "introspect reads the project's database, and there is none. " + _CONNECT_USAGE
+            "discover reads the project's database, and there is none. " + _CONNECT_USAGE
         )
     if project_file is None:
-        fail("introspect writes the tables/ of a project, and there is none here: create it with 'synalog init'")
+        fail("discover writes the tables/ of a project, and there is none here: create it with 'synalog init'")
     if (connected := _project_engine(project_file)) != engine:
         fail(f"the project is not connected to {engine}, but to {connected or 'nothing'}: leave --engine out, or connect it. " + _CONNECT_USAGE)
     try:
@@ -549,7 +549,7 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, proving, c
       synalog init [PATH]                     scaffold a layer project
       synalog connect ENGINE KEY=VALUE ...    connect the project to its database
       synalog load [TABLE=]FILE ...           load data files into the project's database
-      synalog introspect                      write a project's tables/ from its database
+      synalog discover                        write a project's tables/ from its database
 
     run and verify validate the whole program first, aborting with the
     verifier's errors if it is invalid. run also checks the @Assert statements
@@ -588,7 +588,9 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, proving, c
     if args and args[0] == "connect" and inline is None:
         sys.exit(cmd_connect(args[1:], project_file))
     if args and args[0] == "introspect" and inline is None:
-        sys.exit(cmd_introspect(args[1:], project_file, engine))
+        raise click.UsageError("'synalog introspect' is now 'synalog discover': run that")
+    if args and args[0] == "discover" and inline is None:
+        sys.exit(cmd_discover(args[1:], project_file, engine))
     if args and args[0] == "load" and inline is None:
         sys.exit(cmd_load(args[1:], project_file, engine))
     if loads and project_file is not None:

@@ -54,7 +54,7 @@ A table file maps one database table, referenced by its database name (lowercase
 --8<-- "docs/examples/shop/tables/orders.l"
 ```
 
-Table files are generated from the database's schema: [`synalog introspect`](../cli.md#introspect) writes one per table, ordered by its first column, with a description made from its name until someone writes a better one, and keeps the front matter written by hand when it runs again.
+Table files are generated from the database's schema: [`synalog discover`](../cli.md#discover) writes one per table, ordered by its first column, with a description made from its name until someone writes a better one, and keeps the front matter written by hand when it runs again.
 
 A table's rule may declare the types of its columns with `~`:
 
@@ -73,7 +73,7 @@ A type is no condition: it filters no row. The query stays the same, except on P
 | `[Str]`, `{city: Str, zip: Int}` | lists and records |
 | `Required(Int)` | a type, and never null |
 
-Numbers of different types are compared and computed together. `Num`, `Str`, `Bool`, and lists and records of them, may also be declared of any variable of a rule, as in Logica, where nothing else tells the type: `l ~ [{x: Num}], l == []`. `{x: Num, ...}` is a record that has other fields than `x`. The others belong to a table's columns. [`synalog introspect`](../cli.md#introspect) writes the types of the database's columns, and [`synalog verify`](../cli.md) compares those declared with them.
+Numbers of different types are compared and computed together. `Num`, `Str`, `Bool`, and lists and records of them, may also be declared of any variable of a rule, as in Logica, where nothing else tells the type: `l ~ [{x: Num}], l == []`. `{x: Num, ...}` is a record that has other fields than `x`. The others belong to a table's columns. [`synalog discover`](../cli.md#discover) writes the types of the database's columns, and [`synalog verify`](../cli.md) compares those declared with them.
 
 ### Entities and relationships
 

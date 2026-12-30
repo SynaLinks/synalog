@@ -126,7 +126,7 @@ def test_a_database_the_project_already_had(shop):
     assert call("connect", "duckdb", "path=mine.duckdb").exit_code == 0
     refused = call("load", "data/orders.csv")
     assert refused.exit_code == 1 and "that no file was loaded into" in refused.output
-    assert call("introspect").exit_code == 0
+    assert call("discover").exit_code == 0
     assert "id ~ Required(Int)" in (shop / "tables" / "sales_items.l").read_text()
     assert rows("SalesItems", (shop / "tables" / "sales_items.l").read_text()) == [(4,)]
 

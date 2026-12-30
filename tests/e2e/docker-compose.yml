@@ -28,7 +28,7 @@ services:
       - "${SYNALOG_E2E_PSQL_PORT:-5433}:5432"
     volumes:
       # Seeds the `shop` and `analytics` schemas at first init so
-      # `synalog introspect psql` has a real catalog to read.
+      # `synalog discover psql` has a real catalog to read.
       - ./initdb:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U synalog -d synalog"]

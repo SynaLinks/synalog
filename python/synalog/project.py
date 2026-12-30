@@ -382,7 +382,7 @@ logic instead of throwaway queries.
 ```
 {name}/
 ├── data/            data files; synalog load makes them tables of the database
-├── tables/          one file per database table (synalog introspect writes them)
+├── tables/          one file per database table (synalog discover writes them)
 ├── entities/        entities extracted from tables (Customer)
 ├── relationships/   relationships joining entities (WorksIn)
 ├── rules/           insights derived from entities and relationships
@@ -412,7 +412,7 @@ logic instead of throwaway queries.
 - `synalog connect <engine> key=value ...` — connect the project's database
   (the connection is tested before anything is written).
 - `synalog connect test` — test the connection as written.
-- `synalog introspect` — write `tables/` from the database's schema.
+- `synalog discover` — write `tables/` from the database's schema.
 """
 
 

@@ -130,7 +130,7 @@ Secrets never go in the file (synalog refuses it). Each comes from the environme
 Inside the project (from the program's folder or the current directory, and their parents):
 
 - `run` and `verify` use its engine and connection, and imports resolve from its folder.
-- `synalog introspect` writes its `tables/`, one file per table of the database.
+- `synalog discover` writes its `tables/`, one file per table of the database.
 - `synalog connect <engine> key=value ...` writes the connection: the non-secret fields to `layer.toml`, the secret ones to `.env`. `synalog connect` shows it (secrets hidden) and `synalog connect clear` removes it.
 
 The project's file is the only place a connection comes from: `--engine` chooses the dialect, and a remote engine runs only through the project's connection to it. The fields of every engine are in `synalog.project.ENGINES`.

@@ -1,7 +1,7 @@
-"""Live end-to-end tests for `synalog introspect` against real servers.
+"""Live end-to-end tests for `synalog discover` against real servers.
 
 These connect to the engines from docker-compose.yml here and check that
-introspection reads a real catalog and emits valid, compilable Synalog.
+discovery reads a real catalog and emits valid, compilable Synalog.
 
 Engine availability follows the same rule as the rest of the e2e suite: a
 test is skipped when its server is unreachable, unless the engine is listed in
@@ -20,7 +20,7 @@ import pytest
 import synalog
 from synalog import project
 from synalog.column_types import compare
-from synalog.introspect import introspect
+from synalog.discover import discover
 
 from runners import APP_USER
 
@@ -46,9 +46,9 @@ def _trino_like(engine: str, folder) -> dict:
 
 
 @pytest.mark.engine("psql")
-def test_introspect_psql_reads_seeded_schemas(runner_for, tmp_path):
+def test_discover_psql_reads_seeded_schemas(runner_for, tmp_path):
     runner_for("psql")  # skip/fail per availability, like the golden e2e tests
-    text = introspect("psql", _psql(tmp_path))
+    text = discover("psql", _psql(tmp_path))
 
     # Schema-qualified predicate names, columns preserved in order.
     assert (
@@ -68,9 +68,9 @@ def test_introspect_psql_reads_seeded_schemas(runner_for, tmp_path):
 
 
 @pytest.mark.parametrize("engine", ["trino", "presto"])
-def test_introspect_trino_presto_reads_tpch(engine, runner_for, tmp_path):
+def test_discover_trino_presto_reads_tpch(engine, runner_for, tmp_path):
     runner_for(engine)
-    text = introspect(engine, _trino_like(engine, tmp_path))
+    text = discover(engine, _trino_like(engine, tmp_path))
 
     # tpch ships the same 8 tables in each scale-factor schema (sf1, tiny, ...).
     assert "customer(custkey:, name:, address:, nationkey:" in text
@@ -79,11 +79,11 @@ def test_introspect_trino_presto_reads_tpch(engine, runner_for, tmp_path):
 
 
 @pytest.mark.engine("databricks")
-def test_introspect_databricks_via_spark_show_fallback(runner_for):
-    # Open-source Spark has no information_schema, so this exercises introspect's
+def test_discover_databricks_via_spark_show_fallback(runner_for):
+    # Open-source Spark has no information_schema, so this exercises discover's
     # SHOW SCHEMAS / SHOW TABLES / DESCRIBE TABLE fallback against a live server.
     runner = runner_for("databricks")
-    schema = "synalog_introspect_test"
+    schema = "synalog_discover_test"
     # The customer's data, the administrator's.
     runner.setup(
         f"DROP SCHEMA IF EXISTS {schema} CASCADE",
@@ -93,25 +93,25 @@ def test_introspect_databricks_via_spark_show_fallback(runner_for):
     )
     try:
 
-        # Drive introspection through the Spark runner (the production path would
+        # Drive discovery through the Spark runner (the production path would
         # connect to real Databricks via databricks-sql-connector).
-        text = introspect("databricks", fetch=runner.run)
+        text = discover("databricks", fetch=runner.run)
 
         assert (
-            "SynalogIntrospectTestCustomers(id:, full_name:)"
+            "SynalogDiscoverTestCustomers(id:, full_name:)"
             f" :- {schema}.customers(id:, full_name:),\n  id ~ Int, full_name ~ Str;" in text
         )
         assert (
-            "SynalogIntrospectTestOrders(id:, amount:)"
+            "SynalogDiscoverTestOrders(id:, amount:)"
             f" :- {schema}.orders(id:, amount:),\n  id ~ Int, amount ~ Float;" in text
         )
-        # Everything introspected compiles as databricks-dialect Synalog.
+        # Everything discovered compiles as databricks-dialect Synalog.
         assert synalog.check(text, engine="databricks")[0] == []
     finally:
         runner.setup(f"DROP SCHEMA IF EXISTS {schema} CASCADE")
 
 
-#: A table of each server: its columns, and the types introspection declares.
+#: A table of each server: its columns, and the types discovery declares.
 TYPED = {
     "psql": ("public", "id bigint NOT NULL, price numeric(12,2), total numeric, score double precision,"
              " name varchar(20), ok boolean, at timestamp with time zone, tags text[], doc jsonb",
@@ -145,7 +145,7 @@ def test_the_types_of_columns_are_those_of_the_server(engine, runner_for):
     runner.setup(f"DROP TABLE IF EXISTS {table}", f"CREATE TABLE {table} ({columns}){options}")
     session = runner.session()
     try:
-        text = introspect(engine, fetch=lambda sql: session.run(sql)[1])
+        text = discover(engine, fetch=lambda sql: session.run(sql)[1])
         [declaration] = [part + ";" for part in text.split(";") if f":- {table}(" in part]
         assert declaration.endswith(f",\n  {types};")
         assert synalog.check(declaration, engine=engine)[0] == []
@@ -177,7 +177,7 @@ def test_a_column_whose_name_needs_quoting(engine, runner_for):
     )
     session = runner.session()
     try:
-        text = introspect(engine, fetch=lambda sql: session.run(sql)[1])
+        text = discover(engine, fetch=lambda sql: session.run(sql)[1])
         [declaration] = [part + ";" for part in text.split(";") if f":- {table}(" in part]
         assert f"(order_id:, a_b:) :- {table}(`order id`: order_id, `a-b`: a_b)" in declaration
         assert compare(declaration, engine, session) == (2, [], [])
@@ -200,7 +200,7 @@ def test_the_record_types_of_postgresql(runner_for):
     )
     session = runner.session()
     try:
-        text = introspect("psql", fetch=lambda sql: session.run(sql)[1])
+        text = discover("psql", fetch=lambda sql: session.run(sql)[1])
         [declaration] = [part + ";" for part in text.split(";") if ":- public.record_columns(" in part]
         place = "{lat: Float, tags: [Str]}"
         address = f"{{zip: Str, at: {place}, ...}}"

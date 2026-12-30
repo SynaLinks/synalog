@@ -490,25 +490,31 @@ def test_unknown_command(program_file):
     assert "unknown command 'explode'" in result.stderr
 
 
-def test_introspect_needs_a_project_connection(tmp_path):
-    result = synalog("introspect", cwd=tmp_path)
+def test_discover_needs_a_project_connection(tmp_path):
+    result = synalog("discover", cwd=tmp_path)
     assert result.returncode == 1
     assert "there is none" in result.stderr and "synalog connect" in result.stderr
 
 
-def test_introspect_takes_no_argument(tmp_path):
-    result = synalog("introspect", "psql", cwd=tmp_path)
+def test_introspect_answers_with_its_new_name(tmp_path):
+    result = synalog("introspect", cwd=tmp_path)
+    assert result.returncode == 2
+    assert "is now 'synalog discover'" in result.stderr
+
+
+def test_discover_takes_no_argument(tmp_path):
+    result = synalog("discover", "psql", cwd=tmp_path)
     assert result.returncode == 2  # click usage error
-    assert "usage: synalog introspect" in result.stderr
+    assert "usage: synalog discover" in result.stderr
 
 
-def test_introspect_uses_the_project_connection(tmp_path):
+def test_discover_uses_the_project_connection(tmp_path):
     # To a server that is not there: it fails at the driver. (Written
     # directly: `synalog connect` would refuse the unreachable server.)
     from synalog import project
 
     project.write(tmp_path, "psql", {"host": "127.0.0.1", "port": 1, "database": "none", "user": "nobody"})
-    result = synalog("introspect", cwd=tmp_path)
+    result = synalog("discover", cwd=tmp_path)
     assert result.returncode == 1
     assert "there is none" not in result.stderr
     assert "Traceback" not in result.stderr
@@ -944,9 +950,9 @@ def test_explicit_engine_beats_the_project(tmp_path):
     assert "hi" in result.stdout
 
 
-def test_introspect_defaults_to_the_project(tmp_path):
+def test_discover_defaults_to_the_project(tmp_path):
     _project(tmp_path, '[connection]\nengine = "trino"\nhost = "127.0.0.1"\nport = 1\ncatalog = "memory"\nuser = "nobody"\n')
-    result = synalog("introspect", cwd=tmp_path)
+    result = synalog("discover", cwd=tmp_path)
     assert result.returncode == 1  # past usage and resolution: the bogus server
     assert "usage" not in result.stderr.lower()
     assert "needs a connection string" not in result.stderr

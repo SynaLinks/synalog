@@ -182,7 +182,7 @@ user = "analyst"
 schema = "public"
 ```
 
-Secrets never go in the file (synalog refuses it): each comes from the environment as `SYNALOG_<ENGINE>_<FIELD>` — `SYNALOG_PSQL_PASSWORD`, `SYNALOG_DATABRICKS_ACCESS_TOKEN`, or `GOOGLE_APPLICATION_CREDENTIALS` for BigQuery — usually from the project's `.env`, kept out of git. Anywhere in the project, `run`, `verify` and `introspect` use that engine and connection, and [imports](#imports) resolve from the project's folder. The project's file is the only place a connection comes from: `--engine` chooses the dialect, and a remote engine runs only through the project's connection to it. The fields of every engine are in `synalog.project.ENGINES`.
+Secrets never go in the file (synalog refuses it): each comes from the environment as `SYNALOG_<ENGINE>_<FIELD>` — `SYNALOG_PSQL_PASSWORD`, `SYNALOG_DATABRICKS_ACCESS_TOKEN`, or `GOOGLE_APPLICATION_CREDENTIALS` for BigQuery — usually from the project's `.env`, kept out of git. Anywhere in the project, `run`, `verify` and `discover` use that engine and connection, and [imports](#imports) resolve from the project's folder. The project's file is the only place a connection comes from: `--engine` chooses the dialect, and a remote engine runs only through the project's connection to it. The fields of every engine are in `synalog.project.ENGINES`.
 
 ### Init
 
@@ -244,17 +244,17 @@ It reads csv, tsv, json, jsonl, ndjson and parquet, and `data/*.csv` loads them 
 - **Names.** A table has the name of its file. One that cannot name a table (`Orders 2024.csv`, `order.csv`), or that two files share, is an error: name the table yourself, `synalog load orders_2024='data/Orders 2024.csv'`.
 - **Loading again** replaces the table of that file. A command that reads the database warns when a file was modified since it was loaded. It does not load it by itself.
 - **All or none.** When one file cannot be loaded, the database stays as it was.
-- **`tables/`.** Each new table gets its file there, with the [types](language/index.md#tables) of its columns. A file that exists is kept as it is: run `synalog introspect` when the columns change.
+- **`tables/`.** Each new table gets its file there, with the [types](language/index.md#tables) of its columns. A file that exists is kept as it is: run `synalog discover` when the columns change.
 - **After a clone**, the database is missing, since git does not have it: load the files again.
 
 To use a DuckDB or SQLite database you already have, connect it: `synalog connect duckdb path=mine.duckdb`. The path is from the project's folder. Files can be loaded into it too, but never over a table that did not come from one.
 
-### Introspect
+### Discover
 
-`synalog introspect` reads the database's schema and writes the project's `tables/`: one file per table, `tables/<Schema><Table>.l`, mapping the table to a predicate ordered by its first column, with a description made from the table's name (`public.order_items` → "Order items.") until someone writes a better one.
+`synalog discover` reads the database's schema and writes the project's `tables/`: one file per table, `tables/<Schema><Table>.l`, mapping the table to a predicate ordered by its first column, with a description made from the table's name (`public.order_items` → "Order items.") until someone writes a better one.
 
 ```console
-$ synalog introspect
+$ synalog discover
 Wrote 2 table file(s) to /path/to/sales/tables
 ```
 
