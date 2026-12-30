@@ -22,6 +22,7 @@ carries it.
 ### Removed
 
 - `synalog print` and the interactive session (`synalog` alone, which shows the help now): `synalog.compile` in Python gives the SQL.
+- The WebAssembly build (the crate's `wasm` feature) and the in-browser playground of the documentation, its only user.
 - `@Recursive(P, -1)`, until nothing changes: a recursion without a depth may never end (`N(x: y + 1) distinct :- N(x: y);` ran forever), so `check` refuses it, and so does compiling or running the program. Give a depth above any the data needs, `@Recursive(P, 1000)`: a run still stops as soon as a step changes nothing, except a recursive query (`WITH RECURSIVE`) over a cycle in the data, which goes on to its depth (docs/language/recursion.md#safety). Any other depth that is not a whole number of steps, 1 or more, is now refused when compiling too, not by `check` only.
 
 ### Changed
