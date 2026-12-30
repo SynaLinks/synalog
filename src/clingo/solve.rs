@@ -5,7 +5,7 @@
 use std::ffi::{c_char, c_void, CStr, CString};
 use std::ptr;
 
-use clingo_sys::*;
+use clingox_sys::*;
 
 use super::render::PREFIX;
 use super::{Fact, Limits};
@@ -28,7 +28,7 @@ pub fn solve(program: &str, limits: &Limits) -> Result<Vec<Vec<Fact>>, String> {
         s.checked(clingo_control_add(s.control, base.as_ptr(), ptr::null(), 0, program.as_ptr()))?;
         let part = clingo_part_t { name: base.as_ptr(), params: ptr::null(), size: 0 };
         s.checked(clingo_control_ground(s.control, &part, 1, None, ptr::null_mut()))?;
-        let mode = clingo_solve_mode_e_clingo_solve_mode_async | clingo_solve_mode_e_clingo_solve_mode_yield;
+        let mode = clingo_solve_mode_async | clingo_solve_mode_yield;
         let started = std::time::Instant::now();
         let solving = clingo_control_solve(s.control, mode, ptr::null(), 0, None, ptr::null_mut(), &mut s.handle);
         s.checked(solving)?;
@@ -73,7 +73,7 @@ struct Solver {
 }
 
 unsafe extern "C" fn note(code: clingo_warning_t, message: *const c_char, data: *mut c_void) {
-    if code == clingo_warning_e_clingo_warning_runtime_error as clingo_warning_t {
+    if code == clingo_warning_runtime_error as clingo_warning_t {
         // SAFETY: `data` is the `said` of the solver calling, which nothing else uses meanwhile.
         unsafe { (*data.cast::<Vec<String>>()).push(text(message)) };
     }
@@ -99,7 +99,7 @@ impl Solver {
     /// `model` is the handle's current one.
     unsafe fn facts(&self, model: *const clingo_model_t) -> Result<Vec<Fact>, String> {
         unsafe {
-            let atoms = clingo_show_type_e_clingo_show_type_atoms;
+            let atoms = clingo_show_type_atoms;
             let mut size = 0;
             self.checked(clingo_model_symbols_size(model, atoms, &mut size))?;
             let mut symbols = vec![0; size];
@@ -125,7 +125,7 @@ impl Solver {
     /// As [`Self::fact`].
     unsafe fn value(&self, symbol: clingo_symbol_t) -> Result<String, String> {
         unsafe {
-            if clingo_symbol_type(symbol) == clingo_symbol_type_e_clingo_symbol_type_string as clingo_symbol_type_t {
+            if clingo_symbol_type(symbol) == clingo_symbol_type_string as clingo_symbol_type_t {
                 let mut s = ptr::null();
                 self.checked(clingo_symbol_string(symbol, &mut s))?;
                 return Ok(text(s));

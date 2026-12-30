@@ -1,3 +1,0 @@
-# Clingo 5.6 (clingo-sys) names a CMake version that CMake 4 no longer accepts.
-[env]
-CMAKE_POLICY_VERSION_MINIMUM = "3.5"
