@@ -148,7 +148,7 @@ Raises `ValueError` if a listed assertion does not exist, or if it is pending or
 prove(source, predicate, name, engine=None, import_root=None, seconds=10.0, types=None) -> dict
 ```
 
-Whether the assertion `name` of `predicate` [holds on every database](assertions.md#proving-assertions), by its rules alone or given other assertions of the program. No database is read. `engine` is any but `bigquery`, and Z3 searches for `seconds` at most.
+Whether the assertion `name` of `predicate` [holds whatever the data](assertions.md#proving-assertions), by its rules alone or given other assertions of the program. No database is read. `engine` is any but `bigquery`, and Z3 searches for `seconds` at most.
 
 ```python
 synalog.prove('''

@@ -71,9 +71,9 @@ $ synalog program.l run EngineeringTeam
 Passing `-` as the file reads the program from stdin, and `-c` takes the program text directly, and both compose with the other options:
 
 ```bash
-echo 'Greeting("hi");' | synalog - run Greeting
-synalog -c 'Greeting("hi");' run Greeting
-synalog -c 'Digit(d) :- d in [1, 2, 3];' run Digit --limit 2 --offset 1
+echo 'Greeting(text: "hi");' | synalog - run Greeting
+synalog -c 'Greeting(text: "hi");' run Greeting
+synalog -c 'Digit(d:) :- d in [1, 2, 3];' run Digit --limit 2 --offset 1
 ```
 
 With `-c` there is no `FILE` argument: the positionals are the command and its predicates.

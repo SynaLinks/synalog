@@ -208,7 +208,7 @@ Revenue(customer:, total? += amount) distinct :- Order(customer:, amount:);
 $ synalog shop.l verify --load orders=orders.csv
 ✓ Order.positive holds
 ✓ Revenue.positive holds
-  proved for every database where Order.positive holds and orders.amount holds 64-bit integers
+  proved whatever the data, if Order.positive holds and orders.amount holds 64-bit integers
 ```
 
 Nothing marks an axiom: any assertion may be one for those about more predicates than it. `Order.positive` is about `Order`, `Revenue.positive` about `Revenue` and `Order`. Two assertions about the same predicates never prove each other. A proof names only the axioms it needs, down to those that are not proved themselves.

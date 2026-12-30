@@ -493,7 +493,7 @@ fn counterexamples_all(
     })
 }
 
-/// Whether an assertion holds on every database, by its rules alone.
+/// Whether an assertion holds whatever the data, by its rules alone.
 ///
 /// Returns a dict: `proved`; `given`, the assertions the proof takes as axioms
 /// (`"Order.positive"`), of those about fewer predicates, for the data to

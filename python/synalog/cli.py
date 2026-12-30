@@ -547,7 +547,7 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, import_roo
     verify runs every @Assert of the program (or of the given predicates) against
     the database and prints the counterexamples of those that do not hold
     (--limit of them, 5 by default); it exits 1 if any assertion is violated.
-    It also says which hold on every database, by the
+    It also says which hold whatever the data, by the
     rules alone or given other assertions, and does not run those on the data.
 
     Add --search REGEX to run to keep only rows where some
@@ -741,7 +741,7 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, import_roo
             if not rows:
                 out.print(f"✓ {label} holds", style="green", markup=False, highlight=False)
                 if proved:
-                    said = f"proved for every database{f' where {where}' if where else ''}"
+                    said = f"proved whatever the data{f', if {where}' if where else ''}"
                     out.print(f"  {said}", markup=False, highlight=False, soft_wrap=True)
                 continue
             ok = False

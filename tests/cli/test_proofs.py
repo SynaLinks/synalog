@@ -217,9 +217,9 @@ def test_verify_proves_from_what_the_data_confirms(tmp_path):
         "✓ Order.positive holds",
         "✓ Order.small holds",
         "✓ Revenue.positive holds",
-        "proved for every database where Order.positive holds and orders.amount holds 64-bit integers",
+        "proved whatever the data, if Order.positive holds and orders.amount holds 64-bit integers",
         "✓ Small.positive holds",
-        "proved for every database where Order.positive holds and orders.amount holds 64-bit integers",
+        "proved whatever the data, if Order.positive holds and orders.amount holds 64-bit integers",
     ]
 
 
@@ -289,7 +289,7 @@ def test_verify_says_what_is_proved():
     result = CliRunner().invoke(main, ["-c", source, "verify"])
     assert result.exit_code == 0, result.output
     assert [line.strip() for line in result.output.splitlines()] == [
-        "✓ P.positive holds", "proved for every database", "✓ U.small holds", "proved for every database", "✓ Q.two holds",
+        "✓ P.positive holds", "proved whatever the data", "✓ U.small holds", "proved whatever the data", "✓ Q.two holds",
     ]  # fmt: skip
 
 

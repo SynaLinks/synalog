@@ -1,6 +1,6 @@
 // License Apache 2.0: (c) 2025-2026 Yoan Sallami (Synalinks Team)
 
-//! Proofs of assertions, for every database, with Z3.
+//! Proofs of assertions, whatever the data, with Z3.
 //!
 //! An assertion holds on a database when the predicate of its counterexamples
 //! ([`crate::assertion::translate`]) is empty there. It is proved when that

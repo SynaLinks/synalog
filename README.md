@@ -18,56 +18,131 @@
 </div>
 
 # Synalog
-## Logic programming for AI agents: Datalog-family language compiling to optimized SQL
+## Formally verified logic and arithmetic over your data, with no extra infrastructure
 
-Synalog is a logic programming language from the [Datalog](https://en.wikipedia.org/wiki/Datalog) family, a fork of [Logica](https://logica.dev/) with the entire engine (parser, compiler and verifier) **rewritten in Rust** and hardened for AI agents. It compiles to optimized **SQL** and ships as a Python package built on [PyO3](https://pyo3.rs/): parsing is **~52x faster** and compilation **~51x faster** than the original Python implementation, so validating and compiling a program is effectively instant.
+Synalog is a logic programming language that compiles to **SQL**. You, or an AI agent, write short rules that mix logic and arithmetic, and state what their results must satisfy. Synalog checks the program before any query runs, **proves** the statements it can, whatever the data, and searches your tables for counterexamples to the others. It is one Python package, and it runs on the database you already have.
 
-New here, or deciding whether this belongs in your stack? [Why Synalog](https://synalinks.github.io/synalog/why/) makes the case in business terms, including the trade-offs and the cases where another tool wins.
+- **[Formal verification](#formal-verification)**: a theorem prover, not only tests, stands behind the results.
+- **[Logic and arithmetic together](#logic-and-arithmetic-together)**: joins, negation and recursion in the same rule as sums, ratios and bounds.
+- **[No additional infrastructure](#no-additional-infrastructure)**: `pip install synalog`. No server, no graph database, no solver to set up, no data to move.
 
-## What the agent gains
-
-A raw table is just rows; an agent has to re-interpret what they *mean* on every query. Synalog turns that meaning into a layer the agent owns:
-
-- **A shared vocabulary over raw tables**: instead of re-deriving "who is an active customer" or "what counts as revenue" in every query, the agent defines it once as a named concept and reuses it everywhere.
-- **Instant knowledge-graph construction from raw tables**: a handful of entity and relationship concepts turn existing relational tables into a traversable knowledge graph, with no ETL pipeline, no separate graph database, and no data movement. The graph is *virtual*: it compiles to SQL that runs directly on the source tables.
-- **Knowledge graphs the agent can traverse**: model entities and relationships as concepts, then follow connections (composition, inverse, symmetric, recursive chains) without writing fragile join logic. See [Knowledge graphs](https://synalinks.github.io/synalog/knowledge-graphs/).
-- **Recursion and transitive reasoning**: transitive closures and graph traversals (org charts, taxonomies, bills of materials, referral chains, shortest paths) that are error-prone in raw SQL come out as a base case plus a recursive case, and the verifier rejects a recursion with no base case or no declared depth.
-- **Logical rules that compose**: rules build on other rules, so knowledge accumulates instead of being re-derived. Complex questions decompose into small named predicates the agent can inspect, reuse, and combine.
-- **Temporal reasoning**: time-aware rules and edges (validity windows, "active today", overlap, point-in-time joins) let the agent answer *when*, not just *what*. That kind of reasoning is notoriously error-prone to express directly in SQL.
-- **Dynamic, not static**: the layer evolves as the agent learns. New rules extend the vocabulary at runtime; the rule base itself becomes the agent's long-term memory over structured data.
-- **Auditable reasoning**: every derived fact traces back through named rules, giving full lineage from answer to source tables.
-- **Compile-time verification**: a formal verifier catches structural errors before any SQL touches a database, so a self-authored rule that parses but is unsound is rejected up front. See [Verification](https://synalinks.github.io/synalog/verification/).
-- **Assertions in Lean, checked against the data**: state what a predicate must satisfy (a key, a reference, a bound, a total, transitivity) as a first-order statement written as a [Lean](https://lean-lang.org/) proposition, such as `∀ c r s, Revenue c r → Revenue c s → r = s`. Synalog compiles the search for counterexamples to SQL and runs it on the database: `run` refuses a program whose assertions are violated, and `verify` prints the rows that break them. The rule and its assertion state the same intent in two different notations, so a mistake made in one is unlikely to be repeated in the other. That makes assertions the contract an agent states first and writes its rules against. See [Assertions](#assertions).
-- **A fast Rust engine**: check and compile sit inside the agent's inner loop (every generated rule is validated, every query compiled, often several times per step). The Rust core makes that loop cost milliseconds instead of seconds. See [Benchmark](https://synalinks.github.io/synalog/benchmark/).
-
-Because SQL engines are better optimized than logic programming engines, Synalog compiles into *optimized SQL* that runs on **SQLite**, **DuckDB**, **BigQuery**, **PostgreSQL**, **Presto**, **Trino**, **Databricks**, **ClickHouse** and **MySQL**: efficiently scaling to *petabytes of data*. See [Supported engines](https://synalinks.github.io/synalog/engines/).
-
-Full documentation: **<https://synalinks.github.io/synalog/>**
+It belongs to the [Datalog](https://en.wikipedia.org/wiki/Datalog) family. It started as a fork of [Logica](https://logica.dev/), and is more than a rewrite in Rust: the language itself was [adapted for AI agents](#made-for-ai-agents), made safe to run on code nobody has reviewed yet, and made to give the same answer on every engine. Full documentation: **<https://synalinks.github.io/synalog/>**. Deciding whether it belongs in your stack? Read [Why Synalog](https://synalinks.github.io/synalog/why/).
 
 ## At a glance
 
-```python
-import duckdb
-import synalog
+`revenue.l` computes what each customer brought in, leaving out refunded orders. The `@Assert` lines say what must be true of the result:
 
-source = """
-Employee(name: "Alice", department: "Engineering", salary: 75000);
-Employee(name: "Bob", department: "Marketing", salary: 65000);
-Employee(name: "Charlie", department: "Engineering", salary: 80000);
+```synalog
+@Assert(Order,   valid:    "∀ i c q p d, Order i c q p d → q ≥ 1 ∧ 0 ≤ d ∧ d < p");
+@Assert(Net,     positive: "∀ i c n, Net i c n → n > 0",
+                 kept:     "∀ i c n, Net i c n → ¬ Refund i");
+@Assert(Revenue, positive: "∀ c t, Revenue c t → t > 0",
+                 one_row:  "∀ c t u, Revenue c t → Revenue c u → t = u");
 
-@OrderBy(EngineeringTeam, "name");
-EngineeringTeam(name:, salary:) :- Employee(name:, department: "Engineering", salary:);
-"""
+Order(id:, customer:, quantity:, price:, discount:) :- orders(id:, customer:, quantity:, price:, discount:);
+Refund(id:) :- refunds(id:);
 
-errors, warnings = synalog.check(source)
-assert errors == []
+# Arithmetic and logic in one rule: what an order brings in, unless it was refunded.
+Net(id:, customer:, net:) :-
+  Order(id:, customer:, quantity:, price:, discount:),
+  ~Refund(id:),
+  net == quantity * price - discount;
 
-sql = synalog.compile(source, "EngineeringTeam")
-rows = duckdb.sql(sql).fetchall()
-# [('Alice', 75000), ('Charlie', 80000)]
+@OrderBy(Revenue, "total DESC");
+Revenue(customer:, total? += net) distinct :- Net(customer:, net:);
 ```
 
-`compile` returns plain SQL: run it with any database driver (`sqlite3`, `duckdb`, `psycopg`, `google-cloud-bigquery`, etc.).
+```
+$ synalog revenue.l verify --load orders=orders.csv --load refunds=refunds.csv
+✓ Order.valid holds
+✓ Net.positive holds
+  proved whatever the data, if Order.valid holds and orders.discount and orders.price and orders.quantity hold 64-bit integers and orders.id and refunds.id hold values of one type and collation
+...
+```
+
+`Order.valid` is a fact about the data: only the data can confirm it. The rest follows from the rules. As long as order lines are valid, no order nets zero or less and no customer's revenue does either, whatever rows arrive tomorrow. Synalog proved it through a multiplication, a negation and a sum, and says exactly what the proof takes for granted.
+
+Now a mistake, `net == price - discount * quantity`. The proof is gone, and the data shows why:
+
+```
+✗ Net.positive is violated: ∀ i c n, Net i c n → n > 0
+  1 counterexample:
++---+-------+-----+
+| i | c     | n   |
++---+-------+-----+
+| 3 | "bob" | -55 |
++---+-------+-----+
+1 row
+```
+
+`synalog revenue.l run Revenue` refuses to answer until it is fixed, instead of returning a plausible wrong total.
+
+## Formal verification
+
+Three things are verified, each at its own time:
+
+| What | When | How |
+|---|---|---|
+| **The program** is well formed: every variable has a value, negation and aggregation are safe, recursions have a base case and a depth, names, columns and types exist and agree | before any SQL is generated | the [verifier](https://synalinks.github.io/synalog/verification/), which reports every error at once and says how to fix each |
+| **The results** satisfy what you state with [`@Assert`](#assertions): a key, a reference, a bound, a total, transitivity | on `verify`, without reading the rows when there is a proof | the [Z3](https://github.com/Z3Prover/z3) theorem prover, else a search of the data for counterexamples |
+| **Synalog itself**: the algorithms behind the recursion and negation checks, execution order, pagination and the quoting of text into SQL | in Synalog's own test suite | proofs checked by [Verus](https://github.com/verus-lang/verus) |
+
+Assertions are first-order statements in the notation of [Lean](https://lean-lang.org/), a different language from the rules, so a mistake made in one is unlikely to be repeated in the other.
+
+**What a proof covers.** Joins, negation, conditions, `+`, `-` and `*` of integers, sums, counts, minimums and maximums. Recursion, division, and calculations on decimals or floats are not proved: assertions about them are checked on the data, where holding means that no counterexample is *there*. `verify` always says which of the two you got. Proofs work on every engine but BigQuery. No proof can tell whether "revenue" means what your finance team means: that part stays yours to review.
+
+## Logic and arithmetic together
+
+SQL makes logic hard to write, and classical logic languages are weak at arithmetic. Synalog has both in one rule, and later rules build on earlier ones:
+
+| To express | Write |
+|---|---|
+| Joins, alternatives, negation | `Orders(id:, amount:), ~Refund(id:)`, and a pipe between alternatives |
+| Arithmetic and conditions | `net == quantity * price - discount`, `if amount > 1000 then "large" else "small"` |
+| Totals, averages, top-k, shares | `total? += net`, `average? Avg= net`, `best? ArgMax= name -> net` |
+| [Chains over many hops](#recursion): hierarchies, shortest paths, bills of materials | `@Recursive(Reports, 20)`, with costs or quantities computed along the way |
+| [Time](#temporal-data): periods, "active today", as it was in March | `valid_from <= date, date < valid_to` |
+| [The best choice under constraints](https://synalinks.github.io/synalog/language/constrained-search/): schedules, assignments, budgets | `couldbe`, `cantbe` and `shouldbe` rules, given to a built-in solver |
+
+The arithmetic is meant to be the same everywhere. Division keeps its fraction (`7 / 2` is `3.5`), an integer too large for the database is an error rather than a wrong number, and rounding, nulls and text conversions follow one rule on all engines, tested on each but BigQuery.
+
+## No additional infrastructure
+
+```bash
+pip install synalog
+```
+
+- **Everything is in the package**: the compiler, the verifier, the Z3 prover, the Clingo solver, and DuckDB to run on. There is no service to deploy and no account to create.
+- **It runs where your data is.** Rules compile to SQL for DuckDB, SQLite, PostgreSQL, BigQuery, Trino, Presto, Databricks, ClickHouse and MySQL. Rows are not copied to another system, and scale is that of your engine. (Only a constrained search reads rows out: those you give to its solver, on your machine.)
+- **Files are enough to start**: `synalog load data/*.csv` turns csv, json or parquet files into a local database.
+- **A knowledge graph without a graph database**: entities and relationships are rules over your existing tables, always as fresh as they are. See [Knowledge graphs](https://synalinks.github.io/synalog/knowledge-graphs/).
+- **Your tables are never modified.** When a query needs intermediate tables, for some recursions or on request (`@Ground`), they are temporary, or in a schema of Synalog's own, `synalog_home`.
+
+DuckDB, SQLite and PostgreSQL work out of the box. The others need only their Python driver, such as `pip install 'synalog[trino]'`.
+
+## Made for AI agents
+
+An agent writing SQL directly fails silently: a wrong total looks like a right one. Synalog kept Logica's core and changed the language around that problem.
+
+**Adapted to how agents work**
+- **Columns are always named**: `Orders(amount:)`, never the third argument. Logica allows both; positions are where agents slip.
+- **Errors are instructions**: each says what is wrong and what to write instead, so the agent corrects itself before a query runs.
+- **The contract comes first**: the agent states what must hold with `@Assert`, then writes rules until it does.
+- **Knowledge accumulates**: "active customer" or "revenue" is defined once, as a named and described rule that later questions reuse, and every answer traces back to the source tables.
+- **Results fit a context window**: every predicate can be read page by page, in a stable order.
+
+**Safe on code nobody reviewed**
+- **No raw SQL**: the escape hatch is refused, by the verifier and by the compiler. Text and type names cannot break out of the query; the quoting is proved correct.
+- **No endless recursion**: each one declares a depth, and stops earlier when nothing changes.
+- **No write to your tables**: a query writes only to Synalog's own schema.
+- **Data stays data**: values from the database appear in reports quoted and escaped, never as text an agent could take for an instruction. Secrets are refused in project files.
+
+**Robust across engines**
+- **One meaning everywhere**: nulls, NaN, ties, rounding, text conversions and the order of lists follow one rule, where engines each have their own. The same programs run on eight live engines in the test suite, and their results are compared.
+- **An error, not a wrong number**: an integer that overflows, or a text that is not a number, stops the query on every engine.
+- **Types are checked**: declared or read from the database, a column used as the wrong type is refused before any data is read.
+
+Checking and compiling take milliseconds, so all this fits in an agent's inner loop: parsing is **~52x** and compiling **~51x** faster than Logica in Python ([Benchmark](#benchmark)).
 
 ## Installation
 
@@ -86,7 +161,7 @@ Installing the package also installs a `synalog` command (also available as `pyt
 ```bash
 synalog program.l run Predicate        # execute and print a table
 synalog program.l run Predicate --csv  # execute and print CSV
-synalog program.l verify               # check the @Assert statements against the data
+synalog program.l verify               # prove the @Assert statements, or check them on the data
 ```
 
 `run` and `verify` validate the whole program first and exit 1 with the verifier's errors if it is invalid, so verification always happens before any SQL is produced or executed. `run` also checks the program's [assertions](#assertions) against the database, and exits 1 with a few counterexamples if one is violated.
@@ -136,6 +211,29 @@ Inside the project (from the program's folder or the current directory, and thei
 The project's file is the only place a connection comes from: `--engine` chooses the dialect, and a remote engine runs only through the project's connection to it. The fields of every engine are in `synalog.project.ENGINES`.
 
 ## Python API
+
+```python
+import duckdb
+import synalog
+
+source = """
+Employee(name: "Alice", department: "Engineering", salary: 75000);
+Employee(name: "Bob", department: "Marketing", salary: 65000);
+Employee(name: "Charlie", department: "Engineering", salary: 80000);
+
+@OrderBy(EngineeringTeam, "name");
+EngineeringTeam(name:, salary:) :- Employee(name:, department: "Engineering", salary:);
+"""
+
+errors, warnings = synalog.check(source)
+assert errors == []
+
+sql = synalog.compile(source, "EngineeringTeam")
+rows = duckdb.sql(sql).fetchall()
+# [('Alice', 75000), ('Charlie', 80000)]
+```
+
+`compile` returns plain SQL: run it with any database driver (`sqlite3`, `duckdb`, `psycopg`, `google-cloud-bigquery`, etc.).
 
 ### `parse(source, file_name=None, engine=None, import_root=None) -> str`
 
@@ -208,6 +306,14 @@ sql = synalog.counterexamples(source, "Revenue", "known_customer", limit=5)
 rows = duckdb.sql(sql).fetchall()   # [] when the assertion holds
 ```
 
+### `prove(source, predicate, name, engine=None, import_root=None, seconds=10.0, types=None) -> dict`
+
+Whether an assertion holds whatever the data, by the rules alone or given other assertions. It reads no database. `proved` is the answer, `given` and `assuming` what it relies on, and `detail` why there is no proof.
+
+```python
+synalog.prove(source, "Revenue", "positive")["proved"]
+```
+
 All of these functions accept an optional `engine` keyword, the SQL dialect to compile for (one of `sqlite`, `duckdb`, `bigquery`, `psql`, `presto`, `trino`, `databricks`, `clickhouse`, `mysql`; default `duckdb`) and an optional `import_root` keyword listing directories where `import` statements look up `.l` files (default: the current directory). They raise `ValueError` on syntax or compilation errors.
 
 ## Language overview
@@ -216,7 +322,7 @@ A Synalog program is a single `.l` file or a **project**: a folder with a `synal
 
 ```
 shop/
-├── data/orders.csv               # local data files, loaded with --load
+├── data/orders.csv               # local data files, loaded with synalog load
 ├── tables/orders.l               # the data: one file per database table
 ├── entities/customer.l           # entities extracted from tables
 ├── entities/order_status.l
@@ -368,6 +474,7 @@ TopCustomers(customer_id:, total? += amount) distinct :- Orders(customer_id:, am
 | `@Key(Pred, col1, ...)` | Columns no two rows share the values of |
 | `@Recursive(Pred, n)` | Allow recursion, up to `n` steps |
 | `@Ground(Pred)` | Force materialization before dependents |
+| `@ConstrainedSearch(Pred, models_limit: n)` | Bound a [constrained search](https://synalinks.github.io/synalog/language/constrained-search/) |
 | `@Assert(Pred, name: "statement")` | Property the predicate must satisfy, see [Assertions](#assertions) |
 
 ### Functors
@@ -522,7 +629,7 @@ $ synalog shop.l verify
 | Transitivity | `∀ x y z, Ancestor x y → Ancestor y z → Ancestor x z` | a recursion that stops too early |
 | A period | `∀ p t f u, MemberOf p t f u → f < u` | an interval closed before it opens |
 
-An assertion is a check on the data it runs on, not a proof for all data: one that holds has no counterexample *there*. Run assertions on representative data. The statement language, what can be checked and the statuses are in [Assertions](https://synalinks.github.io/synalog/assertions/).
+`verify` first looks for a proof, that no data can break it, and says `proved whatever the data, if ...` when it finds one. An assertion that only `holds` was checked on the data: it has no counterexample *there*, so run it on representative data. The statement language, what can be proved and the statuses are in [Assertions](https://synalinks.github.io/synalog/assertions/).
 
 ### Built-in functions
 
@@ -614,7 +721,7 @@ Synalog embeds a formal verifier that catches structural errors before any SQL i
 
 ### Assertions, new in Synalog
 
-Neither Datalog nor Logica has them. `@Assert` states, as a Lean proposition, what a predicate must satisfy, and Synalog checks it against the data by searching for counterexamples. The verifier catches a rule that is malformed; an assertion catches a rule that is well-formed but computes the wrong thing. See [Assertions](#assertions).
+Neither Datalog nor Logica has them. `@Assert` states, as a Lean proposition, what a predicate must satisfy, and Synalog proves it from the rules, or searches the data for counterexamples. The verifier catches a rule that is malformed; an assertion catches a rule that is well-formed but computes the wrong thing. See [Assertions](#assertions).
 
 ## Building from source
 
@@ -640,7 +747,7 @@ See [Development](https://synalinks.github.io/synalog/development/) for the indi
 
 ## Credits
 
-Synalog is a fork of [**Logica**](https://logica.dev/), the logic programming language created by **Evgeny Skvortsov** and the Logica team at **Google LLC**. The parser, compiler, and type-inference engine were rewritten in Rust, but the language design, semantics, and a large part of the algorithms originate from their work. Synalog would not exist without it: heartfelt thanks to the Logica authors.
+Synalog is a fork of [**Logica**](https://logica.dev/), the logic programming language created by **Evgeny Skvortsov** and the Logica team at **Google LLC**. The parser, compiler, and type-inference engine were rewritten in Rust and the language was adapted for AI agents, but its core design, its syntax, and a large part of the algorithms originate from their work. Synalog would not exist without it: heartfelt thanks to the Logica authors.
 
 - Logica: https://github.com/EvgSkv/logica
 - Logica documentation: https://logica.dev/
