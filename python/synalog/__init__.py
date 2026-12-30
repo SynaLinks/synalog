@@ -20,6 +20,7 @@ from ._synalog import (
 from .checking import check
 from .compiling import compile, compile_all, compile_many, counterexamples, counterexamples_all, search
 from .execution import execute
+from .verifying import verify
 
 try:
     __version__ = version("synalog")
@@ -46,5 +47,6 @@ __all__ = [
     "reserved_predicates",
     "search",
     "statement_text",
+    "verify",
     "__version__",
 ]

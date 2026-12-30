@@ -20,7 +20,7 @@ import pytest
 from click.testing import CliRunner
 
 import synalog
-from synalog import cli
+from synalog import verifying
 from synalog.checking import refuted_types
 from synalog.cli import main
 from synalog.runners import DuckDbSession, SqliteSession
@@ -231,9 +231,9 @@ def test_a_violation_says_which_axiom_to_fix(tmp_path):
 def scanned(monkeypatch) -> list[str]:
     """The assertions run on the data from now on, by the limits of their plans."""
     ran = []
-    plan = cli.plan
+    plan = verifying.plan
     monkeypatch.setattr(
-        cli, "plan", lambda *args, **kw: (kw["limit"] and ran.append(f"{args[1]}.{kw['assertion']}"), plan(*args, **kw))[1]
+        verifying, "plan", lambda *args, **kw: (kw["limit"] and ran.append(f"{args[1]}.{kw['assertion']}"), plan(*args, **kw))[1]
     )
     return ran
 

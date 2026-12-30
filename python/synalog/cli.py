@@ -37,28 +37,20 @@ from rich.console import Console
 from rich.table import Table
 from rich.text import Text
 
-from . import __version__, _synalog, column_types, loading, project, runners
+from . import __version__, column_types, loading, project, runners, verifying
 from ._synalog import (
     SUPPORTED_ENGINES,
     check,
     plan,
-    prove,
-    assertions,
     declared_engine,
     statement_text,
 )
-from .checking import project_engine as _project_engine, refuted_types, shown_value, violated_assertions
+from .checking import project_engine as _project_engine, shown_value, violated_assertions
 from .runners import RunnerUnavailable, run_plan, session
 
 DEFAULT_ENGINE = "duckdb"
 
 COMMANDS = ("run", "verify")
-
-#: Counterexamples shown per violated assertion by `verify`, unless --limit is given.
-VERIFY_LIMIT = 5
-
-#: Seconds `verify` searches for the proof of an assertion.
-PROOF_SECONDS = 2.0
 
 out = Console()
 err = Console(stderr=True)
@@ -645,58 +637,24 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, import_roo
             held[eng] = column_types.types_held(source, eng, open_session, roots)
         return held[eng]
 
-    def run_pred(predicate: str, eng: str, open_session, assertion: str | None = None, rows_limit=None):
-        """Run a predicate's plan (or an assertion's counterexamples) in the
-        session: each recursion stops as soon as it converges."""
+    def run_pred(predicate: str, eng: str, open_session):
+        """Run a predicate's plan in the session: each recursion stops as soon
+        as it converges."""
         steps = plan(
             source,
             predicate,
-            limit=limit if rows_limit is None else rows_limit,
-            offset=offset if assertion is None else None,
+            limit=limit,
+            offset=offset,
             engine=eng,
             import_root=roots,
-            pattern=search_pattern if assertion is None else None,
-            assertion=assertion,
+            pattern=search_pattern,
             types=types_in(eng, open_session),
         )
         return run_plan(steps, open_session)
 
-    proofs: dict[str, dict] = {}
-
-    def proof_from_axioms(label: str, eng: str, open_session) -> dict:
-        """The proof of an assertion, each assertion it takes that is proved
-        in turn replaced by what that proof takes: what is left, only the data
-        confirms."""
-        if label not in proofs:
-            predicate, _, name = label.rpartition(".")
-            found = prove(source, predicate, name, engine=eng, import_root=roots, seconds=PROOF_SECONDS, types=types_in(eng, open_session))
-            given, assumed = set(), set(zip(found["assuming"], ((kind, tuple(columns)) for kind, columns in found["types"])))
-            for axiom in found["given"]:
-                below = proof_from_axioms(axiom, eng, open_session)
-                given |= set(below["given"]) if below["proved"] else {axiom}
-                assumed |= set(zip(below["assuming"], below["types"]))
-            assumed = sorted(assumed)
-            proofs[label] = found | {
-                "given": sorted(given),
-                "assuming": [said for said, _ in assumed],
-                "types": [types for _, types in assumed],
-            }
-        return proofs[label]
-
     def verify(eng: str, open_session) -> bool:
         """Run the assertions against the database; False if any is violated."""
-        stated = assertions(source, engine=eng, import_root=roots)
-        selected = [assertion for assertion in stated if not predicates or assertion["predicate"] in predicates]
-        unknown = set(predicates) - {assertion["predicate"] for assertion in selected}
-        if unknown:
-            asserted = sorted({assertion["predicate"] for assertion in stated})
-            where = (
-                f"the predicates with one are {', '.join(asserted)}; name one of them"
-                if asserted
-                else "the program states no @Assert; add one, or leave the predicates out"
-            )
-            raise ValueError(f"No assertion for {', '.join(sorted(unknown))}: {where}")
-        shown = VERIFY_LIMIT if limit is None else limit
+        selected = verifying.stated(source, eng, roots, predicates)
         connection = project_connection(eng, project_file)
         matching, wrong, unknown = column_types.compare(source, eng, open_session, connection, roots, predicates)
         ok = not wrong
@@ -707,61 +665,31 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, import_roo
         if matching:
             types = "type matches" if matching == 1 else "types match"
             out.print(f"✓ {matching} declared {types} the database", style="green", markup=False, highlight=False)
-        ran: dict[str, tuple] = {}
-
-        def counterexamples(label: str) -> tuple:
-            """Those of an assertion, run once: it may be an axiom of others."""
-            if label not in ran:
-                predicate, _, name = label.rpartition(".")
-                # One row past the limit tells whether there are more.
-                ran[label] = run_pred(predicate, eng, open_session, assertion=name, rows_limit=shown + 1)
-            return ran[label]
-
-        for assertion in selected:
-            label = f"{assertion['predicate']}.{assertion['name']}"
-            if assertion["status"] != "unchecked":
-                detail = f": {assertion['detail']}" if assertion["detail"] else ""
-                out.print(f"- {label} {assertion['status']}{detail}", style="yellow", markup=False, highlight=False)
-                continue
-            found = proof_from_axioms(label, eng, open_session)
-            proved, where, broken, text = found["proved"], "", [], False
-            if proved:
-                refuted, text = refuted_types(found, open_session)
-                # The SQL and the proof take the declared types for true.
-                proved = not (refuted or wrong or unknown)
-            if proved:
-                where = " and ".join([*(f"{axiom} holds" for axiom in found["given"]), *found["assuming"]])
-                broken = [axiom for axiom in found["given"] if counterexamples(axiom)[1]]
-            if proved and not broken and not text:
-                # No row is read, but a table or a column that is missing is an error.
-                run_pred(assertion["predicate"], eng, open_session, assertion=assertion["name"], rows_limit=0)
-                rows = []
+        shown = verifying.LIMIT if limit is None else limit
+        for found in verifying.results(source, eng, open_session, selected, not (wrong or unknown), roots, shown):
+            label, status, detail = f"{found['predicate']}.{found['name']}", found["status"], found["detail"]
+            if status in ("proved", "holds"):
+                out.print(f"✓ {label} {status}", style="green", markup=False, highlight=False)
+            elif status == "violated":
+                ok = False
+                rows, more = found["rows"], "at least " if found["more"] else ""
+                out.print(
+                    f"✗ {label} is violated: {statement_text(found['statement'])}\n"
+                    f"  {more}{len(rows)} counterexample{'' if len(rows) == 1 else 's'}:",
+                    style="red",
+                    markup=False,
+                    highlight=False,
+                )
+                # Values from the database read as values, never as report text.
+                out.print(render_table(found["columns"], [tuple(shown_value(v) for v in row) for row in rows]))
+                if detail:
+                    out.print(f"  {detail}", markup=False, highlight=False, soft_wrap=True)
+            elif status == "error":
+                ok = False
+                print_error(f"✗ {label} could not be run: {detail}")
             else:
-                columns, rows = counterexamples(label)
-            if not rows:
-                # Of a text whose collation nobody looked at, only the data tells.
-                said = "proved" if proved and not text else "holds"
-                out.print(f"✓ {label} {said}", style="green", markup=False, highlight=False)
-                continue
-            ok = False
-            more = "at least " if len(rows) > shown else ""
-            count = min(len(rows), shown)
-            out.print(
-                f"✗ {label} is violated: {statement_text(assertion['statement'])}\n"
-                f"  {more}{count} counterexample{'' if count == 1 else 's'}:",
-                style="red",
-                markup=False,
-                highlight=False,
-            )
-            # Values from the database read as values, never as report text.
-            out.print(render_table(columns, [tuple(shown_value(v) for v in row) for row in rows[:shown]]))
-            if broken:
-                said = f"it follows from {' and '.join(found['given'])}: fix {' and '.join(broken)} first"
-                out.print(f"  {said}", markup=False, highlight=False, soft_wrap=True)
-            elif proved:
-                cause = "a column of text has a collation, or the proof is wrong" if text else "the proof is wrong"
-                said = f"yet it was proved{f' where {where}' if where else ''}: {cause}; report a wrong proof as a bug of Synalog"
-                out.print(f"  {said}", style="red", markup=False, highlight=False, soft_wrap=True)
+                said = f": {detail}" if detail else ""
+                out.print(f"- {label} {status}{said}", style="yellow", markup=False, highlight=False)
         return ok
 
     try:

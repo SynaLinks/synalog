@@ -164,6 +164,50 @@ Large(id:, amount:) :- Order(id:, amount:), amount > 100;
 
 Raises `ValueError` as `counterexamples` does.
 
+## `verify`
+
+```python
+verify(source, predicates=(), engine=None, project=None, import_root=None, limit=5, seconds=2.0, loads=(), open_session=None) -> dict
+```
+
+Verify the assertions of a program, or of `predicates`, on its database, as [`synalog program.l verify`](cli.md) does: each is [proved](assertions.md#proving-assertions) from the rules, or else its counterexamples are looked for in the data. It does what [`prove`](#prove) leaves to its caller: it compares the types a proof takes for granted with the database's, and runs the assertions the proof relies on.
+
+```python
+found = synalog.verify(source)
+found["types"]       # {'matching': 6, 'wrong': [], 'unknown': []}
+for a in found["assertions"]:
+    print(a["predicate"], a["name"], a["status"], a["detail"])
+```
+
+Each assertion has what [`assertions`](#assertions) gives of it, and:
+
+| `status` | Meaning | With it |
+|----------|---------|---------|
+| `proved` | The rules guarantee it, whatever rows come. | `given`: the assertions the proof relies on, which the data confirmed (`["Order.valid"]`) |
+| `holds` | The data has no counterexample. | `detail`: why there is no proof, and what to do about it |
+| `violated` | The data has counterexamples. | `columns` and `rows`, `limit` of them at most; `more`, whether there are others; `detail`, the assertion to fix first when it follows from one that is violated |
+| `error` | It could not be run. | `detail`: why. The other assertions still have their results |
+| `pending`, `unsupported` | See [Status](assertions.md#status). | `detail` |
+
+A result that is kept stays true for as long as: the data does not change, when it `holds`; the rules and the types of the columns do not change, and the assertions in `given` hold, when it is `proved`.
+
+The database is found as [`execute`](#execute) finds it. A program that has its own connection gives it as `open_session`, a `synalog.runners.Session` whose `engine` is the dialect and whose `execute(statement)` returns `(columns, rows)`, or `None` for a statement without rows. It is left open.
+
+```python
+from synalog.runners import Session
+
+class Mine(Session):
+    engine = "duckdb"
+
+    def execute(self, statement):
+        found = connection.execute(statement)
+        return [c[0] for c in found.description], found.fetchall()
+
+synalog.verify(source, open_session=Mine())
+```
+
+Z3 searches for `seconds` at most for each assertion, and other Python threads run meanwhile. Raises `ValueError` on an invalid program, and the driver's errors when there is no connection.
+
 ## `execute`
 
 ```python

@@ -73,3 +73,27 @@ def test_a_proof_takes_the_types_of_the_server(engine, runner_for):
     finally:
         session.close()
         runner.setup(f"DROP TABLE IF EXISTS {table}")
+
+
+@pytest.mark.parametrize("engine", [pytest.param(engine, marks=pytest.mark.engine(engine)) for engine in ENGINES])
+def test_verify_on_an_open_session(engine, runner_for):
+    runner = runner_for(engine)
+    table = "synalog.verified" if engine in ("clickhouse", "mysql") else "verified"
+    integer, options = ("Int64", " ENGINE = MergeTree ORDER BY tuple()") if engine == "clickhouse" else ("BIGINT", "")
+    runner.setup(f"DROP TABLE IF EXISTS {table}", f"CREATE TABLE {table} (n {integer}){options}", f"INSERT INTO {table} VALUES (1), (7)")
+    session = runner.session()
+    session.engine = engine
+    source = f"""T(n:) :- {table}(n:);
+@Assert(P, positive: "∀ x, P x → x > 0");
+P(n:) :- T(n:);
+@Assert(Q, positive: "∀ x, Q x → x > 0", large: "∀ x, Q x → x > 5");
+Q(n:) :- P(n:), n < 10;
+"""
+    try:
+        found = synalog.verify(source, open_session=session)
+    finally:
+        session.close()
+        runner.setup(f"DROP TABLE IF EXISTS {table}")
+    by_name = {f"{a['predicate']}.{a['name']}": a for a in found["assertions"]}
+    assert {label: a["status"] for label, a in by_name.items()} == {"P.positive": "holds", "Q.positive": "proved", "Q.large": "violated"}, by_name
+    assert by_name["Q.positive"]["given"] == ["P.positive"] and [int(x) for (x,) in by_name["Q.large"]["rows"]] == [1]

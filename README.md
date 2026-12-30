@@ -183,14 +183,9 @@ $ synalog same.l verify --load lines=lines.csv
 ✓ New.same_as_old proved
 ```
 
-The two rules agree on every row there could be, not only on those of `lines.csv`. Without `Required` there is no proof, and [`prove`](#python-api) says why: a null equals nothing, not even another null. From Python, it answers without any database:
+The two rules agree on every row there could be, not only on those of `lines.csv`. Without `Required` there is no proof, and the assertion only `holds`: a null equals nothing, not even another null.
 
-```python
->>> synalog.prove(source, "New", "same_as_old")["proved"]
-True
-```
-
-An assertion about the data itself, such as `Order.valid` in the first example, cannot follow from the rules. It is checked on the data: `verify` says `holds` instead of `proved`. `prove` lists the assertions a proof relies on, in `given`.
+An assertion about the data itself, such as `Order.valid` in the first example, cannot follow from the rules. It is checked on the data: `verify` says `holds` instead of `proved`.
 
 ## Logic and arithmetic together
 
@@ -459,12 +454,13 @@ sql = synalog.counterexamples(source, "Revenue", "known_customer", limit=5)
 rows = duckdb.sql(sql).fetchall()   # [] when the assertion holds
 ```
 
-### `prove(source, predicate, name, engine=None, import_root=None, seconds=10.0, types=None) -> dict`
+### `verify(source, predicates=(), engine=None, project=None, import_root=None, limit=5, seconds=2.0, loads=(), open_session=None) -> dict`
 
-Whether an assertion holds whatever the data, by the rules alone or given other assertions. It reads no database. `proved` is the answer, `given` and `assuming` what it relies on, and `detail` why there is no proof.
+What `synalog program.l verify` does, for a program: each assertion is `proved`, or else checked on the database, and `holds` or is `violated`.
 
 ```python
-synalog.prove(source, "Revenue", "positive")["proved"]
+for a in synalog.verify(source)["assertions"]:
+    print(f"{a['predicate']}.{a['name']}", a["status"], a["rows"])
 ```
 
 All of these functions accept an optional `engine` keyword, the SQL dialect to compile for (one of `sqlite`, `duckdb`, `bigquery`, `psql`, `presto`, `trino`, `databricks`, `clickhouse`, `mysql`; default `duckdb`) and an optional `import_root` keyword listing directories where `import` statements look up `.l` files (default: the current directory). They raise `ValueError` on syntax or compilation errors.

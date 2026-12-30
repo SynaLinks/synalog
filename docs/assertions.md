@@ -216,7 +216,7 @@ Nothing marks an axiom: any assertion may be one for those about more predicates
 - A proof also takes for granted the types of the columns that the rules compute with or compare. `verify` looks at the types the tables hold, and gives no proof where they are others. It does not look at collations: an assertion whose proof compares texts is still run on the data, and said to `hold`, not to be proved.
 - An assertion that is not proved may still be true: it is run on the data. [`prove()`](python-api.md#prove), in Python, says why there is no proof, and searches as long as asked.
 
-Proofs change nothing of the exit code. `synalog program.l run` and `check()` do not look for them: they run every assertion on the data. From Python, use [`prove()`](python-api.md#prove).
+Proofs change nothing of the exit code. `synalog program.l run` and `check()` do not look for them: they run every assertion on the data. From Python, [`verify()`](python-api.md#verify) does what the command does, and [`prove()`](python-api.md#prove) looks for one proof without a database.
 
 A proof is about the queries Synalog writes, so it follows SQL where SQL departs from logic:
 
