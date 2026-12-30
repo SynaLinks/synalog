@@ -13,4 +13,4 @@ SELECT
   tupleElement(tupleElement(x_1, 'p'), 'v') AS v
 FROM
   (SELECT 'singleton' as s) as unused_singleton
-  ARRAY JOIN [CAST(tuple(CAST(tuple('x', 1) AS Tuple(n Nullable(String), v Nullable(Float64)))) AS Tuple(p Tuple(n Nullable(String), v Nullable(Float64)))), CAST(tuple(CAST(tuple('y', 2) AS Tuple(n Nullable(String), v Nullable(Float64)))) AS Tuple(p Tuple(n Nullable(String), v Nullable(Float64))))] AS x_1 ORDER BY n;
+  ARRAY JOIN [CAST(tuple(CAST(tuple('x', 1) AS Tuple(n Nullable(String), v Nullable(Int64)))) AS Tuple(p Tuple(n Nullable(String), v Nullable(Int64)))), CAST(tuple(CAST(tuple('y', 2) AS Tuple(n Nullable(String), v Nullable(Int64)))) AS Tuple(p Tuple(n Nullable(String), v Nullable(Int64))))] AS x_1 ORDER BY n;

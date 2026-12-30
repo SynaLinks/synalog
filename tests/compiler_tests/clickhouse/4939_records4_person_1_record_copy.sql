@@ -12,7 +12,7 @@ WITH t_1_P AS (SELECT * FROM (
   
     SELECT
       1 AS id,
-      CAST(tuple(31, CAST(tuple('paris') AS Tuple(city Nullable(String))), 'ann', ['a', 'b']) AS Tuple(age Nullable(Float64), home Tuple(city Nullable(String)), name Nullable(String), tags Array(Nullable(String)))) AS r
+      CAST(CAST(tuple(31, CAST(tuple('paris') AS Tuple(city Nullable(String))), 'ann', ['a', 'b']) AS Tuple(age Nullable(Int64), home Tuple(city Nullable(String)), name Nullable(String), tags Array(Nullable(String)))) AS Tuple(age Nullable(Float64), home Tuple(city Nullable(String)), name Nullable(String), tags Array(Nullable(String)))) AS r
    UNION ALL
   
     SELECT
@@ -22,17 +22,17 @@ WITH t_1_P AS (SELECT * FROM (
   
     SELECT
       3 AS id,
-      CAST(tuple(45, CAST(tuple('paris') AS Tuple(city Nullable(String))), 'cid', ['c']) AS Tuple(age Nullable(Float64), home Tuple(city Nullable(String)), name Nullable(String), tags Array(Nullable(String)))) AS r
+      CAST(CAST(tuple(45, CAST(tuple('paris') AS Tuple(city Nullable(String))), 'cid', ['c']) AS Tuple(age Nullable(Int64), home Tuple(city Nullable(String)), name Nullable(String), tags Array(Nullable(String)))) AS Tuple(age Nullable(Float64), home Tuple(city Nullable(String)), name Nullable(String), tags Array(Nullable(String)))) AS r
    UNION ALL
   
     SELECT
       4 AS id,
-      CAST(tuple(22, CAST(tuple(null) AS Tuple(city Nullable(String))), 'dee', ['a']) AS Tuple(age Nullable(Float64), home Tuple(city Nullable(String)), name Nullable(String), tags Array(Nullable(String)))) AS r
+      CAST(CAST(tuple(22, CAST(tuple(null) AS Tuple(city Nullable(String))), 'dee', ['a']) AS Tuple(age Nullable(Int64), home Tuple(city Nullable(String)), name Nullable(String), tags Array(Nullable(String)))) AS Tuple(age Nullable(Float64), home Tuple(city Nullable(String)), name Nullable(String), tags Array(Nullable(String)))) AS r
    UNION ALL
   
     SELECT
       5 AS id,
-      CAST(tuple(38, CAST(tuple('rome') AS Tuple(city Nullable(String))), 'eve', ['b', 'c', 'd']) AS Tuple(age Nullable(Float64), home Tuple(city Nullable(String)), name Nullable(String), tags Array(Nullable(String)))) AS r
+      CAST(CAST(tuple(38, CAST(tuple('rome') AS Tuple(city Nullable(String))), 'eve', ['b', 'c', 'd']) AS Tuple(age Nullable(Int64), home Tuple(city Nullable(String)), name Nullable(String), tags Array(Nullable(String)))) AS Tuple(age Nullable(Float64), home Tuple(city Nullable(String)), name Nullable(String), tags Array(Nullable(String)))) AS r
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

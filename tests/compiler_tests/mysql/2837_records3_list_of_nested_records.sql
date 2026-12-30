@@ -11,7 +11,7 @@ SET SESSION max_sort_length = 8388608;
 SELECT * FROM (
 SELECT
   (JSON_UNQUOTE(NULLIF(JSON_EXTRACT(NULLIF(JSON_EXTRACT(NULLIF(x_1.value, CAST('null' AS JSON)), '$."a"'), CAST('null' AS JSON)), '$."n"'), CAST('null' AS JSON))) COLLATE utf8mb4_0900_bin) AS n,
-  JSON_VALUE(JSON_EXTRACT(NULLIF(JSON_EXTRACT(NULLIF(x_1.value, CAST('null' AS JSON)), '$."a"'), CAST('null' AS JSON)), '$."v"'), '$' RETURNING DOUBLE) AS v
+  JSON_VALUE(JSON_EXTRACT(NULLIF(JSON_EXTRACT(NULLIF(x_1.value, CAST('null' AS JSON)), '$."a"'), CAST('null' AS JSON)), '$."v"'), '$' RETURNING SIGNED ERROR ON ERROR) AS v
 FROM
   LATERAL (SELECT synalog_u.value FROM (SELECT JSON_ARRAY(JSON_OBJECT('a', JSON_OBJECT('n', 'p', 'v', 1)), JSON_OBJECT('a', JSON_OBJECT('n', 'q', 'v', 2))) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_1
 ) AS UNUSED_TABLE_NAME ORDER BY n IS NULL, n;

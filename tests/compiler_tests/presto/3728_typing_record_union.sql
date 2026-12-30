@@ -1,8 +1,11 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_R AS (SELECT * FROM (
   
     SELECT
       1 AS id,
-      CAST(ROW(2.0E0, ARRAY[1, 2]) AS ROW(m double, xs array(double))) AS r
+      CAST(CAST(ROW(2.0E0, ARRAY[1, 2]) AS ROW(m double, xs array(bigint))) AS ROW(m double, xs array(double))) AS r
    UNION ALL
   
     SELECT

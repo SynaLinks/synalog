@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  ((((tupleElement(CAST(tuple(4) AS Tuple(m Nullable(Float64))), 'm')) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((tupleElement(CAST(tuple(4) AS Tuple(m Nullable(Float64))), 'm')) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((tupleElement(CAST(tuple(4) AS Tuple(m Nullable(Float64))), 'm')) * (2)) * toInt8(1)) - ((toFloat64(tupleElement(CAST(tuple(4) AS Tuple(m Nullable(Float64))), 'm'))) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS v;
+  ((((tupleElement(CAST(tuple(4) AS Tuple(m Nullable(Int64))), 'm')) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((tupleElement(CAST(tuple(4) AS Tuple(m Nullable(Int64))), 'm')) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((tupleElement(CAST(tuple(4) AS Tuple(m Nullable(Int64))), 'm')) * (2)) * toInt8(1)) - ((toFloat64(tupleElement(CAST(tuple(4) AS Tuple(m Nullable(Int64))), 'm'))) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS v;

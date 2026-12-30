@@ -17,7 +17,7 @@ WITH t_0_A AS (SELECT * FROM (
   
     SELECT
       2 AS k,
-      CAST(tuple(3) AS Tuple(v Nullable(Float64))) AS r
+      CAST(CAST(tuple(3) AS Tuple(v Nullable(Int64))) AS Tuple(v Nullable(Float64))) AS r
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_B AS (SELECT * FROM (

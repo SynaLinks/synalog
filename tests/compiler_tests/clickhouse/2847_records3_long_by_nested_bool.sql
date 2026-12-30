@@ -78,4 +78,4 @@ SELECT
 FROM
   t_0_B AS B
 WHERE
-  tupleElement(CAST(tuple((B.pages > 300), B.pages) AS Tuple(long Nullable(Bool), pages Nullable(Float64))), 'long') ORDER BY id;
+  tupleElement(CAST(tuple((B.pages > 300), B.pages) AS Tuple(long Nullable(Bool), pages Nullable(Int64))), 'long') ORDER BY id;

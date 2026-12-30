@@ -23,7 +23,7 @@ WITH t_1_T AS (SELECT * FROM (
 SELECT * FROM (
 SELECT
   t_0_T.k AS k,
-  SUM(JSON_VALUE(JSON_EXTRACT(NULLIF(x_3.value, CAST('null' AS JSON)), '$."v"'), '$' RETURNING DOUBLE)) AS t
+  SUM(JSON_VALUE(JSON_EXTRACT(NULLIF(x_3.value, CAST('null' AS JSON)), '$."v"'), '$' RETURNING SIGNED ERROR ON ERROR)) AS t
 FROM
   t_1_T AS t_0_T, LATERAL (SELECT synalog_u.value FROM (SELECT t_0_T.l AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_3
 GROUP BY 1

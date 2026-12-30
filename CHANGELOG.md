@@ -62,6 +62,7 @@ carries it.
 - ClickHouse: a negation tied to a computed value (`~T(i: i + 1, x:)`) was never true.
 - Databricks: `Floor`, `Ceil` and `Trunc` of a NaN gave 0, and of a float past 64 bits the largest integer; `ArgMin=`, `ArgMinK` and `Array=` took a null score for the least, where the other engines put it last.
 - `ToString` of a NaN or an infinity is `NaN`, `Infinity` or `-Infinity`, and `Sign` of a NaN a NaN, on every engine that has them.
+- A whole number in a record keeps all its digits on ClickHouse, MySQL, Presto and Trino, where it is known to be one: past 2^53 it was rounded.
 - MySQL: a whole number read out of a list keeps all its digits, where it is known to be one (a declared `[Int]`, a list written out): past 2^53 it was rounded.
 - An integer past 64 bits is an error on every engine, or exact in a larger type, never a wrong number. ClickHouse wrapped around (the sum of two positive integers could be negative) and SQLite went on with floats: the SQL of a calculation, and of a sum on ClickHouse, now checks for it. Such a query takes longer: about twice as long for one that only computes, 5% for a sum. On Databricks a connection sets `ANSI_MODE`, the default but for older accounts.
 - Databricks: an element past the end of a list is null, as on the other engines, not an error under `ANSI_MODE`. It needs Spark 3.3 or later.

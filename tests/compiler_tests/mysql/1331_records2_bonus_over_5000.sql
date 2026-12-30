@@ -72,5 +72,5 @@ SELECT
 FROM
   t_0_Emp AS Emp
 WHERE
-  (JSON_VALUE(JSON_EXTRACT(JSON_OBJECT('base', Emp.salary, 'bonus', ((Emp.salary) - (1000))), '$."bonus"'), '$' RETURNING DOUBLE) > 5000)
+  (JSON_VALUE(JSON_EXTRACT(JSON_OBJECT('base', Emp.salary, 'bonus', ((Emp.salary) - (1000))), '$."bonus"'), '$' RETURNING SIGNED ERROR ON ERROR) > 5000)
 ) AS UNUSED_TABLE_NAME ORDER BY name IS NULL, name;

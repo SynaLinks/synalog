@@ -22,7 +22,7 @@
 //   - Annotation validation: CheckAnnotatedObjects() — verify annotations target existing predicates.
 // Implemented: PerformIterationClosure, SelectAsRecord, iterations initialization, type_inference module.
 
-use super::numbers::{is_null, number_of, Number, VariableTypes};
+use super::numbers::{is_null, numbers_of, Numbers, VariableTypes};
 use std::collections::{HashMap, HashSet};
 use std::cell::RefCell;
 use indexmap::IndexMap;
@@ -575,7 +575,7 @@ pub struct SynalogProgram {
     pub predicate_types: HashMap<String, HashMap<String, Type>>,
     /// Which numbers the columns hold: those declared of the tables, then
     /// those of the predicates that were asked for (`column_number`).
-    column_numbers: RefCell<HashMap<(String, String), Option<Number>>>,
+    column_numbers: RefCell<HashMap<(String, String), Option<Numbers>>>,
     /// The tables' columns declared `Required`, without a null.
     pub required_columns: HashSet<(String, String)>,
     /// Required type definitions from type inference.
@@ -628,7 +628,7 @@ impl SynalogProgram {
             .collect();
         let column_numbers = declared
             .into_iter()
-            .map(|declared| ((declared.table, declared.column), Number::declared(&declared.of)))
+            .map(|declared| ((declared.table, declared.column), Numbers::declared(&declared.of)))
             .collect();
 
         let unfolded_rules =
@@ -805,7 +805,7 @@ impl SynalogProgram {
         for (table, columns) in types {
             for (column, of) in columns {
                 let known = numbers.entry((table.clone(), column.clone())).or_default();
-                *known = known.or(Number::declared(of));
+                *known = known.take().or_else(|| Numbers::declared(of));
             }
         }
         Ok(())
@@ -813,42 +813,43 @@ impl SynalogProgram {
 
     /// Which numbers a column holds: declared of a table, or of what every
     /// rule of a predicate gives.
-    pub fn column_number(&self, predicate: &str, column: &str) -> Option<Number> {
+    pub fn column_numbers(&self, predicate: &str, column: &str) -> Option<Numbers> {
         let key = (predicate.to_string(), column.to_string());
         if let Some(number) = self.column_numbers.borrow().get(&key) {
-            return *number;
+            return number.clone();
         }
         // Not known of itself, while its rules are read.
         self.column_numbers.borrow_mut().insert(key.clone(), None);
         // The names given while only looking are free again.
         let names = self.allocator.borrow().clone();
-        let numbers: Vec<Option<Number>> = self
+        let numbers: Vec<Option<Numbers>> = self
             .get_predicate_rules(predicate)
             .iter()
             .filter_map(|rule| {
                 let Ok(s) = self.rule_structure(rule, None, None, false) else { return Some(None) };
                 let value = s.select.get(column)?;
-                if is_null(value) {
+                // A recursion starts from `nil`, which has no row.
+                if is_null(value) || s.tables.values().any(|table| table == "nil") {
                     return None;
                 }
-                let mut variables: HashMap<String, Number> = HashMap::new();
+                let mut variables: HashMap<String, Numbers> = HashMap::new();
                 for (variable, (alias, field)) in &s.inv_vars_map {
-                    if let Some(number) = s.tables.get(alias).and_then(|p| self.column_number(p, field)) {
-                        variables.insert(variable.clone(), number);
+                    if let Some(numbers) = s.tables.get(alias).and_then(|p| self.column_numbers(p, field)) {
+                        variables.insert(variable.clone(), numbers);
                     }
                 }
                 for (element, list) in &s.unnestings {
-                    if let Some(number) = number_of(list, &variables, &|p, c| self.column_number(p, c)) {
-                        variables.insert(element.clone(), number);
+                    if let Some(numbers) = numbers_of(list, &variables, &|p, c| self.column_numbers(p, c)) {
+                        variables.insert(element.clone(), numbers);
                     }
                 }
-                Some(number_of(value, &variables, &|p, c| self.column_number(p, c)))
+                Some(numbers_of(value, &variables, &|p, c| self.column_numbers(p, c)))
             })
             .collect();
         *self.allocator.borrow_mut() = names;
-        let number = Number::of_all(numbers);
-        self.column_numbers.borrow_mut().insert(key, number);
-        number
+        let numbers = Numbers::of_all(numbers);
+        self.column_numbers.borrow_mut().insert(key, numbers.clone());
+        numbers
     }
 
     /// Check that all rules of a predicate are consistently distinct-denoted (or not).
@@ -2761,8 +2762,8 @@ impl<'a> SubqueryTranslator for UniverseSubqueryTranslator<'a> {
         !self.program.defined_predicates.contains(predicate)
     }
 
-    fn column_number(&self, predicate: &str, column: &str) -> Option<Number> {
-        self.program.column_number(predicate, column)
+    fn column_numbers(&self, predicate: &str, column: &str) -> Option<Numbers> {
+        self.program.column_numbers(predicate, column)
     }
 
     fn unsigned(&self, table: &str, column: &str) -> Option<(&str, bool)> {

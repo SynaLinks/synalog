@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_3_V AS (SELECT * FROM (
   
     SELECT
@@ -11,7 +14,7 @@ WITH t_3_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_L AS (SELECT
-  ARRAY_AGG(CAST(ROW(t_2_V.n, t_2_V.v) AS ROW(n varchar, v double))) AS l
+  ARRAY_AGG(CAST(ROW(t_2_V.n, t_2_V.v) AS ROW(n varchar, v bigint))) AS l
 FROM
   t_3_V AS t_2_V)
 SELECT

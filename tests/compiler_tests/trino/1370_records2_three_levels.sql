@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Emp AS (SELECT * FROM (
   
     SELECT
@@ -58,8 +61,8 @@ WITH t_0_Emp AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Emp.name AS name,
-  CAST(ROW(CAST(ROW(Emp.salary) AS ROW(c double))) AS ROW(b ROW(c double))).b.c AS c
+  CAST(ROW(CAST(ROW(Emp.salary) AS ROW(c bigint))) AS ROW(b ROW(c bigint))).b.c AS c
 FROM
   t_0_Emp AS Emp
 WHERE
-  (CAST(ROW(CAST(ROW(Emp.salary) AS ROW(c double))) AS ROW(b ROW(c double))).b.c > 6000) ORDER BY name, c;
+  (CAST(ROW(CAST(ROW(Emp.salary) AS ROW(c bigint))) AS ROW(b ROW(c bigint))).b.c > 6000) ORDER BY name, c;

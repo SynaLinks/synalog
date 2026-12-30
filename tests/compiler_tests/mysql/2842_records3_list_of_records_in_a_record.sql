@@ -21,7 +21,7 @@ WITH t_1_R AS (SELECT * FROM (
 SELECT * FROM (
 SELECT
   (JSON_UNQUOTE(NULLIF(JSON_EXTRACT(t_0_R.r, '$."name"'), CAST('null' AS JSON))) COLLATE utf8mb4_0900_bin) AS name,
-  JSON_VALUE(JSON_EXTRACT(NULLIF(x_1.value, CAST('null' AS JSON)), '$."v"'), '$' RETURNING DOUBLE) AS v
+  JSON_VALUE(JSON_EXTRACT(NULLIF(x_1.value, CAST('null' AS JSON)), '$."v"'), '$' RETURNING SIGNED ERROR ON ERROR) AS v
 FROM
   t_1_R AS t_0_R, LATERAL (SELECT synalog_u.value FROM (SELECT NULLIF(JSON_EXTRACT(t_0_R.r, '$."xs"'), CAST('null' AS JSON)) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_1
 ) AS UNUSED_TABLE_NAME ORDER BY name IS NULL, name, v IS NULL, v;

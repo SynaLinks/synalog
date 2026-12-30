@@ -6,10 +6,10 @@
 use super::numbers::VariableTypes;
 use std::collections::{HashMap, HashSet};
 use indexmap::IndexMap;
-use crate::compiler::numbers::Number;
+use crate::compiler::numbers::{Number, Numbers};
 use crate::parser::{Json, JsonObject};
 use crate::compiler::{CompileResult, CompileError};
-use crate::compiler::dialects::{is_sql_keyword, sql_column, Dialect, GroupBySpec};
+use crate::compiler::dialects::{fully_known, is_sql_keyword, sql_column, Dialect, GroupBySpec};
 use crate::compiler::expr_translate::{ExprTranslator, SubqueryTranslator};
 use crate::compiler::type_inference::Type;
 
@@ -729,9 +729,9 @@ impl RuleStructure {
             if let Some(t) = self.tables.get(alias).and_then(|p| subquery_translator.column_type(p, field)) {
                 ql.variable_types.insert(var.clone(), t);
             }
-            let number = self.tables.get(alias).and_then(|p| subquery_translator.column_number(p, field));
-            if let Some(number) = number {
-                ql.variable_types.numbers.insert(var.clone(), number);
+            let numbers = self.tables.get(alias).and_then(|p| subquery_translator.column_numbers(p, field));
+            if let Some(numbers) = numbers {
+                ql.variable_types.numbers.insert(var.clone(), numbers);
             }
         }
         for (element, list) in &self.unnestings {
@@ -740,8 +740,8 @@ impl RuleStructure {
                     ql.variable_types.insert(element.clone(), *inner);
                 }
             }
-            if let Some(number) = ql.number(list) {
-                ql.variable_types.numbers.insert(element.clone(), number);
+            if let Some(numbers) = ql.numbers(list) {
+                ql.variable_types.numbers.insert(element.clone(), numbers);
             }
         }
 
@@ -765,10 +765,14 @@ impl RuleStructure {
                     sql_expr = format!("CAST(null AS {})", t);
                 }
             }
-            if subquery_translator.column_number(&self.this_predicate_name, field_name).is_some_and(Number::in_float) {
+            let numbers = subquery_translator.column_numbers(&self.this_predicate_name, field_name);
+            let own_type = ql.value_type(expression);
+            if numbers.as_ref().and_then(Numbers::number).is_some_and(Number::in_float) {
                 if let Some(template) = ql.in_floats(expression) {
                     sql_expr = template.replace("{0}", &sql_expr);
                 }
+            } else if let Some(template) = ql.as_record_of(expression, if fully_known(&column_type) { &column_type } else { &own_type }, numbers.as_ref()) {
+                sql_expr = template.replace("{0}", &sql_expr);
             }
             if is_key {
                 sql_expr = ql.one_zero("GROUP BY", expression, &sql_expr);

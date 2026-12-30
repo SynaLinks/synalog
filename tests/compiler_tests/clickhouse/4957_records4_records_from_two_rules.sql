@@ -12,7 +12,7 @@ WITH t_1_R AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      CAST(tuple('x', [1]) AS Tuple(a Nullable(String), l Array(Nullable(Float64)))) AS r
+      CAST(CAST(tuple('x', [1]) AS Tuple(a Nullable(String), l Array(Nullable(Int64)))) AS Tuple(a Nullable(String), l Array(Nullable(Float64)))) AS r
    UNION ALL
   
     SELECT

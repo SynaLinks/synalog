@@ -27,7 +27,7 @@ WITH t_2_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_1_C AS (SELECT
   V.g AS g,
-  arrayMap(t -> t.1, groupArray(tuple(CAST(tuple(V.n) AS Tuple(n Nullable(Float64)))))) AS l
+  arrayMap(t -> t.1, groupArray(tuple(CAST(tuple(V.n) AS Tuple(n Nullable(Int64)))))) AS l
 FROM
   t_2_V AS V
 GROUP BY 1)

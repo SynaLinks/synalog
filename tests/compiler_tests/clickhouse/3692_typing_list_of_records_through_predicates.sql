@@ -21,7 +21,7 @@ WITH t_3_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_L AS (SELECT
-  arrayMap(t -> t.1, groupArray(tuple(CAST(tuple(t_2_V.n, t_2_V.v) AS Tuple(n Nullable(String), v Nullable(Float64)))))) AS l
+  arrayMap(t -> t.1, groupArray(tuple(CAST(tuple(t_2_V.n, t_2_V.v) AS Tuple(n Nullable(String), v Nullable(Int64)))))) AS l
 FROM
   t_3_V AS t_2_V)
 SELECT

@@ -11,11 +11,11 @@ SET transform_null_in = 1;
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
-      CAST(tuple(1, 'a') AS Tuple(k Nullable(Float64), s Nullable(String))) AS r
+      CAST(tuple(1, 'a') AS Tuple(k Nullable(Int64), s Nullable(String))) AS r
    UNION ALL
   
     SELECT
-      CAST(tuple(2, 'b') AS Tuple(k Nullable(Float64), s Nullable(String))) AS r
+      CAST(tuple(2, 'b') AS Tuple(k Nullable(Int64), s Nullable(String))) AS r
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

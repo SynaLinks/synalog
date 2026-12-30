@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_V AS (SELECT * FROM (
   
     SELECT
@@ -7,12 +10,12 @@ WITH t_1_V AS (SELECT * FROM (
   
     SELECT
       2 AS k,
-      CAST(ROW(1, 'p') AS ROW(x double, y varchar)) AS v
+      CAST(ROW(1, 'p') AS ROW(x bigint, y varchar)) AS v
    UNION ALL
   
     SELECT
       3 AS k,
-      CAST(ROW(2, 'q') AS ROW(x double, y varchar)) AS v
+      CAST(ROW(2, 'q') AS ROW(x bigint, y varchar)) AS v
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

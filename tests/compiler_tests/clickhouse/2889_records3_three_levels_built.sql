@@ -75,6 +75,6 @@ WITH t_1_B AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   B.id AS id,
-  tupleElement(tupleElement(CAST(tuple(CAST(tuple(B.pages) AS Tuple(c Nullable(Float64)))) AS Tuple(b Tuple(c Nullable(Float64)))), 'b'), 'c') AS v
+  tupleElement(tupleElement(CAST(tuple(CAST(tuple(B.pages) AS Tuple(c Nullable(Int64)))) AS Tuple(b Tuple(c Nullable(Int64)))), 'b'), 'c') AS v
 FROM
   t_1_B AS B ORDER BY id, v;

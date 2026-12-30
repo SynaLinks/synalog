@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_B AS (SELECT * FROM (
   
     SELECT
@@ -65,6 +68,6 @@ WITH t_1_B AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   B.id AS id,
-  CAST(ROW(CAST(ROW(B.pages) AS ROW(c double))) AS ROW(b ROW(c double))).b.c AS v
+  CAST(ROW(CAST(ROW(B.pages) AS ROW(c bigint))) AS ROW(b ROW(c bigint))).b.c AS v
 FROM
   t_1_B AS B ORDER BY id, v;
