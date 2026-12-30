@@ -26,7 +26,7 @@ Synalog is a logic programming language **for AI agents, not humans**, that comp
 - **[Logic and arithmetic together](#logic-and-arithmetic-together)**: joins, negation and recursion in the same rule as sums, ratios and bounds, and a [solver](#constrained-search-with-clingo) for the best choice under constraints.
 - **[No additional infrastructure](#no-additional-infrastructure)**: `pip install synalog`. No server, no graph database, no solver to set up, no data to move.
 
-Synalog is a [Datalog](https://en.wikipedia.org/wiki/Datalog), forked from [Logica](https://logica.dev/) and [redesigned for agents](#made-for-ai-agents).
+Synalog is a [Datalog](https://en.wikipedia.org/wiki/Datalog)-like language, forked from [Logica](https://logica.dev/) and [redesigned for agents](#made-for-ai-agents).
 
 [Documentation](https://synalinks.github.io/synalog/) · [Why Synalog](https://synalinks.github.io/synalog/why/)
 
