@@ -27,7 +27,7 @@ from runners import APP_USER
 
 def _connect(folder, engine: str, fields: dict) -> dict:
     """The engine's connection, the only way synalog has one: a project's
-    layer.toml (its secrets in .env), resolved back."""
+    synalog.toml (its secrets in .env), resolved back."""
     project.write(folder, engine, fields)
     return project.resolve(folder)
 

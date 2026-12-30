@@ -13,6 +13,7 @@ carries it.
 
 ### Added
 
+- `synalog init` makes a `utils/` folder, for the functions that the other files share.
 - Declared types: `Orders(id:, amount:) :- orders(id:, amount:), id ~ Required(Int), amount ~ Decimal(12, 2);` says what a table's columns hold (`Num`, `Int`, `Float`, `Decimal(p, s)`, `Str`, `Bool`, `Time`, lists, records), and a column used as another type is refused when compiling. They are optional and filter no row. `x ~ Num`, inherited from Logica, was parsed but had no effect, and `check` refused it as a table named `~` (docs/language/index.md#tables).
 - `synalog introspect` declares the types of the columns it reads, from the database's schema, and reads files on DuckDB and SQLite: `synalog introspect --load orders=orders.csv`. Introspecting a project again adds the types to its tables, so a rule that uses a column as another type is then refused.
 - `synalog verify` compares the declared types with the database's, and fails on one that does not match, or on a `Required` column with nulls (docs/cli.md).
@@ -25,6 +26,7 @@ carries it.
 
 ### Changed
 
+- **Breaking:** the project file is `synalog.toml`, no longer `layer.toml`. A `layer.toml` is an error that says to rename it: ignored, its project would run without its database.
 - `compile`, `compile_many`, `compile_all`, `search`, `counterexamples` and `counterexamples_all` ask the project's database for the types of the columns the program reads, as `execute` does, so they give the SQL it runs. They compiled without them, for duckdb unless told otherwise: the engine is now the project's by default. A database that cannot be reached is an error; `types={}` compiles without it.
 - An assertion that would never be checked is an error, not a warning or silence, so that whoever wrote it, a person or an agent, has to fix it: one naming a predicate that nothing defines or imports (a misspelled name, a missing import), one written before its predicate (it stays `pending` until the predicate is defined, and the program is invalid until then), and one whose statement cannot be checked against a database (`∀ x, x > 0`). A function called as in a rule is refused with the notation statements use: `Abs(x)` is written `|x|`. Every error about an assertion now says how to fix it.
 - The other errors of the verifier that only stated the problem say how to fix it too: an unbound variable, an arity mismatch, an unknown column, a reserved name, a directive, a functor, a front matter name. So do the errors of the command line, the project file and the files to load (`synalog run p.l V` is answered with the order to write), and the syntax and compile errors a program can cause: `Could not parse proposition` shows the forms a condition takes, and `and` between conditions is answered with `,` (it was `&&`, which holds inside a value only). One about a predicate that does not exist is worded as everywhere else, with the closest name: `@OrderBy(Zed): undefined predicate 'Zed': ...`.

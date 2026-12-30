@@ -333,7 +333,7 @@ def test_unknown_engine_has_no_runner(tmp_path):
 
 
 def test_connect_writes_the_project_file(tmp_path, monkeypatch, capsys):
-    # The connection lives in layer.toml, its secret in .env: never elsewhere.
+    # The connection lives in synalog.toml, its secret in .env: never elsewhere.
     # Writing tests the connection first: in-process so the probe is mocked
     # (a subprocess cannot be), and what it is given is what a run would open.
     from unittest import mock
@@ -357,7 +357,7 @@ def test_connect_writes_the_project_file(tmp_path, monkeypatch, capsys):
     assert candidate["engine"] == "trino"
     assert candidate["host"] == "host" and candidate["password"] == "secret"
 
-    toml = tomllib.loads((tmp_path / "layer.toml").read_text())["connection"]
+    toml = tomllib.loads((tmp_path / "synalog.toml").read_text())["connection"]
     assert toml["engine"] == "trino" and toml["host"] == "host" and "password" not in toml
     assert 'SYNALOG_TRINO_PASSWORD="secret"' in (tmp_path / ".env").read_text()
 
@@ -375,7 +375,7 @@ def test_connect_with_missing_fields_writes_nothing(tmp_path):
     result = synalog("connect", "psql", "host=h", cwd=tmp_path)
     assert result.returncode == 1
     assert "needs database, user" in result.stderr
-    assert not (tmp_path / "layer.toml").exists()
+    assert not (tmp_path / "synalog.toml").exists()
 
 
 def test_connect_takes_fields_not_a_connection_string(tmp_path):
@@ -399,7 +399,7 @@ def test_connect_refuses_an_unreachable_database(tmp_path):
     assert result.returncode == 1
     assert "OperationalError" in result.stderr
     assert "Traceback" not in result.stderr
-    assert not (tmp_path / "layer.toml").exists()
+    assert not (tmp_path / "synalog.toml").exists()
     assert not (tmp_path / ".env").exists()
 
 
@@ -410,7 +410,7 @@ def test_connect_test_without_a_connection(tmp_path):
 
 
 def test_connect_test_reports_the_driver_error(tmp_path):
-    (tmp_path / "layer.toml").write_text(
+    (tmp_path / "synalog.toml").write_text(
         '[connection]\nengine = "psql"\nhost = "127.0.0.1"\nport = 1\n'
         'database = "x"\nuser = "nobody"\n'
     )
@@ -434,14 +434,14 @@ def test_connect_test_works(tmp_path, monkeypatch, capsys):
     project.write(tmp_path, "psql", {"host": "db.example.com", "database": "d", "user": "u"})
     monkeypatch.chdir(tmp_path)
     with mock.patch("synalog.runners.probe") as probe:
-        assert cli.cmd_connect(("test",), tmp_path / "layer.toml") == 0
+        assert cli.cmd_connect(("test",), tmp_path / "synalog.toml") == 0
     assert "Connection to psql (db.example.com) works" in capsys.readouterr().out
     engine, candidate = probe.call_args.args
     assert engine == "psql" and candidate["host"] == "db.example.com"
 
 
 def test_connect_test_names_a_missing_secret(tmp_path):
-    (tmp_path / "layer.toml").write_text(
+    (tmp_path / "synalog.toml").write_text(
         '[connection]\nengine = "databricks"\nserver_hostname = "h"\nhttp_path = "/p"\n'
     )
     result = synalog("connect", "test", cwd=tmp_path)
@@ -667,9 +667,9 @@ def test_search_to_csv(customers_file):
 def test_init_scaffolds_the_project(tmp_path):
     result = synalog("init", cwd=tmp_path)
     assert result.returncode == 0, result.stderr
-    for folder in ("data", "tables", "entities", "relationships", "rules"):
+    for folder in ("data", "tables", "entities", "relationships", "rules", "utils"):
         assert (tmp_path / folder / ".gitkeep").is_file()
-    toml = tomllib.loads((tmp_path / "layer.toml").read_text())
+    toml = tomllib.loads((tmp_path / "synalog.toml").read_text())
     assert toml["project"] == {"name": tmp_path.name, "description": ""}
     assert (tmp_path / ".env.template").is_file()
     assert ".env" in (tmp_path / ".gitignore").read_text().splitlines()
@@ -681,9 +681,9 @@ def test_init_scaffolds_a_relative_path(tmp_path):
     result = synalog("init", "some/path", cwd=tmp_path)
     assert result.returncode == 0, result.stderr
     target = tmp_path / "some" / "path"
-    for folder in ("data", "tables", "entities", "relationships", "rules"):
+    for folder in ("data", "tables", "entities", "relationships", "rules", "utils"):
         assert (target / folder / ".gitkeep").is_file()
-    toml = tomllib.loads((target / "layer.toml").read_text())
+    toml = tomllib.loads((target / "synalog.toml").read_text())
     assert toml["project"] == {"name": "path", "description": ""}
     assert (target / ".env.template").is_file()
     assert ".env" in (target / ".gitignore").read_text().splitlines()
@@ -706,11 +706,11 @@ def test_init_keeps_an_existing_agents_md(tmp_path):
 
 
 def test_init_refuses_to_overwrite_an_existing_project(tmp_path):
-    (tmp_path / "layer.toml").write_text("# sentinel: keep me\n")
+    (tmp_path / "synalog.toml").write_text("# sentinel: keep me\n")
     result = synalog("init", cwd=tmp_path)
     assert result.returncode == 1
     assert "already exists" in result.stderr
-    assert (tmp_path / "layer.toml").read_text() == "# sentinel: keep me\n"
+    assert (tmp_path / "synalog.toml").read_text() == "# sentinel: keep me\n"
     assert not (tmp_path / ".env.template").exists()
     assert not (tmp_path / ".gitignore").exists()
     assert not (tmp_path / "AGENTS.md").exists()
@@ -723,22 +723,22 @@ def test_init_takes_at_most_one_path(tmp_path):
     assert "usage: synalog init [PATH]" in result.stderr
 
 
-def test_init_layer_toml_has_only_the_project_table(tmp_path):
+def test_init_synalog_toml_has_only_the_project_table(tmp_path):
     result = synalog("init", cwd=tmp_path)
     assert result.returncode == 0, result.stderr
-    text = (tmp_path / "layer.toml").read_text()
+    text = (tmp_path / "synalog.toml").read_text()
     data = tomllib.loads(text)
     # A local engine (duckdb) takes no [connection]: the default is its absence.
     assert set(data) == {"project"}
     assert not any(line.startswith("[connection]") for line in text.splitlines())
 
 
-def test_init_layer_toml_documents_every_engine(tmp_path):
+def test_init_synalog_toml_documents_every_engine(tmp_path):
     from synalog import project
 
     result = synalog("init", cwd=tmp_path)
     assert result.returncode == 0, result.stderr
-    text = (tmp_path / "layer.toml").read_text()
+    text = (tmp_path / "synalog.toml").read_text()
     for key, spec in project.ENGINES.items():
         assert f'# engine = "{key}"' in text
         for f in spec.fields:
@@ -746,12 +746,12 @@ def test_init_layer_toml_documents_every_engine(tmp_path):
                 assert f"# {f.key} = " in text
 
 
-def test_init_layer_toml_assigns_no_secret(tmp_path):
+def test_init_synalog_toml_assigns_no_secret(tmp_path):
     from synalog import project
 
     result = synalog("init", cwd=tmp_path)
     assert result.returncode == 0, result.stderr
-    text = (tmp_path / "layer.toml").read_text()
+    text = (tmp_path / "synalog.toml").read_text()
     uncommented = [
         line for line in text.splitlines() if line.strip() and not line.startswith("#")
     ]
@@ -763,10 +763,10 @@ def test_init_layer_toml_assigns_no_secret(tmp_path):
                 assert not any(f.key in line for line in uncommented)
 
 
-def test_init_layer_toml_defaults_to_duckdb_in_memory(tmp_path):
+def test_init_synalog_toml_defaults_to_duckdb_in_memory(tmp_path):
     result = synalog("init", cwd=tmp_path)
     assert result.returncode == 0, result.stderr
-    text = (tmp_path / "layer.toml").read_text()
+    text = (tmp_path / "synalog.toml").read_text()
     assert "runs in memory on DuckDB" in text and "--load" in text
 
 
@@ -784,13 +784,30 @@ def test_init_env_template_lists_every_secret(tmp_path):
     assert all(not line.strip() or line.startswith("#") for line in text.splitlines())
 
 
+def test_the_former_project_file_is_an_error(tmp_path, monkeypatch):
+    """Ignored, its project would run on DuckDB instead of its database."""
+    from synalog import project
+
+    (tmp_path / "layer.toml").write_text('[connection]\nengine = "trino"\nhost = "h"\ncatalog = "c"\nuser = "u"\n')
+    (tmp_path / "p.l").write_text("P(x: 1);")
+    monkeypatch.chdir(tmp_path)
+    for args in (["p.l", "run", "P"], ["p.l", "verify"], ["connect"], ["init"]):
+        result = synalog(*args, cwd=tmp_path)
+        assert result.returncode == 1 and "layer.toml: the project file is now named synalog.toml: rename it" in " ".join(
+            (result.stdout + result.stderr).split()), (result.stdout + result.stderr)
+    with pytest.raises(project.ProjectError, match="rename it"):
+        project.resolve(tmp_path)
+    (tmp_path / "layer.toml").rename(tmp_path / "synalog.toml")
+    assert "trino" in synalog("connect", cwd=tmp_path).stdout
+
+
 def test_init_agents_md_explains_the_layer(tmp_path):
     result = synalog("init", cwd=tmp_path)
     assert result.returncode == 0, result.stderr
     text = (tmp_path / "AGENTS.md").read_text()
     assert text.startswith(f"# {tmp_path.name}\n")
     assert "logic layer" in text and "compiles to SQL" in text
-    for folder in ("data/", "tables/", "entities/", "relationships/", "rules/"):
+    for folder in ("data/", "tables/", "entities/", "relationships/", "rules/", "utils/"):
         assert folder in text
     for section in ("## Layout", "## Conventions", "## Commands"):
         assert section in text
@@ -825,19 +842,19 @@ def test_init_is_deterministic(tmp_path):
     second.mkdir(parents=True)
     assert synalog("init", cwd=first).returncode == 0
     assert synalog("init", cwd=second).returncode == 0
-    names = ("layer.toml", ".env.template", ".gitignore", "AGENTS.md", "CLAUDE.md")
+    names = ("synalog.toml", ".env.template", ".gitignore", "AGENTS.md", "CLAUDE.md")
     for name in names:
         assert (first / name).read_bytes() == (second / name).read_bytes()
 
 
 # ---------------------------------------------------------------------------
-# layer.toml: the project's connection
+# synalog.toml: the project's connection
 # ---------------------------------------------------------------------------
 
 
 def _project(tmp_path, toml: str, env: str = ""):
-    """A project folder: layer.toml, an optional .env, a rule in rules/."""
-    (tmp_path / "layer.toml").write_text(toml)
+    """A project folder: synalog.toml, an optional .env, a rule in rules/."""
+    (tmp_path / "synalog.toml").write_text(toml)
     if env:
         (tmp_path / ".env").write_text(env)
     (tmp_path / "rules").mkdir()
@@ -859,7 +876,7 @@ def test_project_file_round_trip():
 def test_project_file_refuses_secrets_and_unknown_fields(tmp_path):
     from synalog import project
 
-    path = tmp_path / "layer.toml"
+    path = tmp_path / "synalog.toml"
     path.write_text('[connection]\nengine = "psql"\nhost = "h"\ndatabase = "d"\nuser = "u"\npassword = "x"\n')
     with pytest.raises(project.ProjectError, match="SYNALOG_PSQL_PASSWORD"):
         project.connection(path)
@@ -876,7 +893,7 @@ def test_project_file_refuses_secrets_and_unknown_fields(tmp_path):
 def test_project_resolve_reads_secrets_from_the_environment(tmp_path, monkeypatch):
     from synalog import project
 
-    (tmp_path / "layer.toml").write_text(project.dumps("psql", {"host": "h", "database": "d", "user": "u"}))
+    (tmp_path / "synalog.toml").write_text(project.dumps("psql", {"host": "h", "database": "d", "user": "u"}))
     (tmp_path / "rules").mkdir()
     monkeypatch.setenv("SYNALOG_PSQL_PASSWORD", 'p"w@:/')
     conn = project.resolve(tmp_path / "rules")  # found from a subfolder
@@ -884,7 +901,7 @@ def test_project_resolve_reads_secrets_from_the_environment(tmp_path, monkeypatc
         "engine": "psql", "host": "h", "port": 5432, "database": "d", "user": "u",
         "password": 'p"w@:/', "sslmode": "prefer", "schema": "public",
     }
-    (tmp_path / "layer.toml").write_text("# no connection: a local project\n")
+    (tmp_path / "synalog.toml").write_text("# no connection: a local project\n")
     assert project.resolve(tmp_path) is None
 
 
@@ -955,10 +972,10 @@ def test_introspect_defaults_to_the_project(tmp_path):
 def test_project_write_keeps_other_tables_and_lines(tmp_path):
     from synalog import config, project
 
-    (tmp_path / "layer.toml").write_text('[project]\nname = "sales"\n\n[connection]\nengine = "trino"\nhost = "old"\n')
+    (tmp_path / "synalog.toml").write_text('[project]\nname = "sales"\n\n[connection]\nengine = "trino"\nhost = "old"\n')
     (tmp_path / ".env").write_text('OTHER=1\nSYNALOG_PSQL_PASSWORD="old"\n')
     project.write(tmp_path, "psql", {"host": "h", "database": "d", "user": "u", "password": 'p"w'})
-    data = tomllib.loads((tmp_path / "layer.toml").read_text())
+    data = tomllib.loads((tmp_path / "synalog.toml").read_text())
     assert data["project"] == {"name": "sales"}
     assert data["connection"]["engine"] == "psql" and "password" not in data["connection"]
     assert (tmp_path / ".env").read_text() == 'OTHER=1\nSYNALOG_PSQL_PASSWORD="p"w"\n'
@@ -979,7 +996,7 @@ def test_project_write_bigquery_key_and_clear(tmp_path):
     assert json.loads(key.read_text()) == {"type": "service_account"}
     assert f'GOOGLE_APPLICATION_CREDENTIALS="{key.resolve()}"' in (tmp_path / ".env").read_text()
     project.clear(tmp_path)
-    assert "connection" not in tomllib.loads((tmp_path / "layer.toml").read_text())
+    assert "connection" not in tomllib.loads((tmp_path / "synalog.toml").read_text())
     assert not key.exists() and not (tmp_path / ".env").exists()
 
 
@@ -987,7 +1004,7 @@ def test_run_reports_a_driver_error_without_traceback(tmp_path):
     # A server that refuses the connection is reported as one error line.
     program = tmp_path / "p.l"
     program.write_text("V(x:) :- x in [1, 2];\n")
-    (tmp_path / "layer.toml").write_text('[connection]\nengine = "psql"\nhost = "127.0.0.1"\nport = 1\ndatabase = "x"\nuser = "nobody"\n')
+    (tmp_path / "synalog.toml").write_text('[connection]\nengine = "psql"\nhost = "127.0.0.1"\nport = 1\ndatabase = "x"\nuser = "nobody"\n')
     result = synalog(str(program), "run", "V", cwd=tmp_path)
     assert result.returncode == 1
     assert "OperationalError" in result.stderr + result.stdout
@@ -1006,7 +1023,7 @@ def test_run_reports_a_missing_table_without_traceback(tmp_path):
 def test_imports_resolve_from_the_project_folder(tmp_path):
     # In a project, `import tables.orders.Orders;` reads the project's
     # tables/orders.l from any of its files, wherever the CLI runs from.
-    (tmp_path / "layer.toml").write_text('[project]\nname = "shop"\ndescription = "Orders."\n')
+    (tmp_path / "synalog.toml").write_text('[project]\nname = "shop"\ndescription = "Orders."\n')
     (tmp_path / "tables").mkdir()
     (tmp_path / "rules").mkdir()
     (tmp_path / "tables" / "orders.l").write_text(

@@ -192,7 +192,7 @@ def test_introspect_declares_the_types():
 
 @pytest.mark.parametrize("engine", ["duckdb", "sqlite"])
 def test_introspect_reads_the_files_loaded(engine, tmp_path, monkeypatch):
-    (tmp_path / "layer.toml").write_text("")
+    (tmp_path / "synalog.toml").write_text("")
     (tmp_path / "orders.csv").write_text(CSV)
     monkeypatch.chdir(tmp_path)
     result = CliRunner().invoke(main, ["--engine", engine, "introspect", "--load", "orders=orders.csv"])

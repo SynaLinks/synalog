@@ -4,7 +4,7 @@
 
 The SQL of some operations depends on the types of the columns they read
 (`~` on a NaN, an unsigned integer, a number in a text). Inside a project, a
-folder with a ``layer.toml`` that has a ``[connection]``, the database is
+folder with a ``synalog.toml`` that has a ``[connection]``, the database is
 known, so its tables are described first, as `execute` does: both give the
 same SQL. No data is read, and a program that reads no table connects to
 nothing.
@@ -49,7 +49,7 @@ def compile(
 
     `limit`/`offset` paginate the result; `limit` is combined with the
     program's `@Limit` as min(limit, @Limit). The database is the
-    ``[connection]`` of the ``layer.toml`` found from `project`, a folder
+    ``[connection]`` of the ``synalog.toml`` found from `project`, a folder
     (default: the current directory), when it is to the engine the program
     runs on: `engine`, else the project's, else duckdb. Raises ValueError on
     an invalid program, and the driver's errors.

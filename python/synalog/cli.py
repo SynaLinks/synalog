@@ -113,7 +113,7 @@ def import_roots(file: str | None, flag_roots: tuple[str, ...]) -> list[str]:
     """Directories where `import` statements look up .l files.
 
     Explicit --import-root flags win. Otherwise the project's folder comes
-    first — the one holding the `layer.toml` of the program's folder or of
+    first — the one holding the `synalog.toml` of the program's folder or of
     the current directory — so `import tables.orders.Orders;` reads the
     project's `tables/orders.l` from any of its files; then the program file's
     directory and the current directory.
@@ -165,32 +165,36 @@ def _load_callback(ctx, param, value):
 
 
 def cmd_init(args: tuple[str, ...], project_file: Path | None) -> int:
-    """Scaffold a layer project: its folders, layer.toml and .env.template.
+    """Scaffold a layer project: its folders, synalog.toml and .env.template.
 
     \b
     synalog init [PATH]   create a layer project here (or at PATH)
 
-    The project is five folders — data/, tables/, entities/, relationships/,
-    rules/ — a layer.toml naming it after its folder, a .env.template
+    The project is six folders — data/, tables/, entities/, relationships/,
+    rules/, utils/ — a synalog.toml naming it after its folder, a .env.template
     listing every engine's secrets to copy to .env, a .gitignore keeping
     .env out of git, and an AGENTS.md explaining the layer to coding agents
-    (CLAUDE.md links to it). The layer.toml documents every engine's
+    (CLAUDE.md links to it). The synalog.toml documents every engine's
     connection, commented out — without one the project runs in memory on
-    DuckDB, the default. An existing layer.toml is kept and refuses the
+    DuckDB, the default. An existing synalog.toml is kept and refuses the
     command: nothing is overwritten.
     """
     if len(args) > 1:
         raise click.UsageError("usage: synalog init [PATH]")
     target = Path(args[0]) if args else Path.cwd()
     target.mkdir(parents=True, exist_ok=True)
-    if (target / "layer.toml").exists():
-        fail(f"{target / 'layer.toml'} already exists: edit it, or give another folder ('synalog init PATH')")
-    for folder in ("data", "tables", "entities", "relationships", "rules"):
+    try:
+        existing = project.of_folder(target)
+    except project.ProjectError as e:
+        fail(e)
+    if existing is not None:
+        fail(f"{existing} already exists: edit it, or give another folder ('synalog init PATH')")
+    for folder in ("data", "tables", "entities", "relationships", "rules", "utils"):
         (target / folder).mkdir(parents=True, exist_ok=True)
         gitkeep = target / folder / ".gitkeep"
         if not gitkeep.exists():
             gitkeep.touch()
-    (target / "layer.toml").write_text(project.template(target.name), encoding="utf-8")
+    (target / "synalog.toml").write_text(project.template(target.name), encoding="utf-8")
     env_template = target / ".env.template"
     if not env_template.exists():
         env_template.write_text(project.env_template(), encoding="utf-8")
@@ -211,8 +215,8 @@ def cmd_init(args: tuple[str, ...], project_file: Path | None) -> int:
         except (OSError, NotImplementedError):  # no symlink privilege
             claude_md.write_text("@AGENTS.md\n", encoding="utf-8")
     click.echo(
-        f"Initialized {target} (data, tables, entities, relationships, rules"
-        " + layer.toml, .env.template, .gitignore, AGENTS.md, CLAUDE.md)"
+        f"Initialized {target} (data, tables, entities, relationships, rules, utils"
+        " + synalog.toml, .env.template, .gitignore, AGENTS.md, CLAUDE.md)"
     )
     return 0
 
@@ -241,7 +245,7 @@ def _connection_fields(pairs: tuple[str, ...]) -> dict:
 
 
 def _engine_fields() -> str:
-    lines = ["Engines and their fields (* secret: written to .env, never to layer.toml):"]
+    lines = ["Engines and their fields (* secret: written to .env, never to synalog.toml):"]
     for name, spec in project.ENGINES.items():
         lines.append(f"  {name:<11} " + ", ".join(f.key + ("*" if f.secret else "") for f in spec.fields))
     return "\n".join(lines)
@@ -277,17 +281,17 @@ def _env_overlaid(values: dict[str, str]):
 
 
 def cmd_connect(args: tuple[str, ...], project_file: Path | None) -> int:
-    """Give the project its database, in its layer.toml.
+    """Give the project its database, in its synalog.toml.
 
     \b
     synalog connect                            show the project's connection (secrets hidden)
-    synalog connect <engine> key=value ...     connect the project: layer.toml, secrets in .env
+    synalog connect <engine> key=value ...     connect the project: synalog.toml, secrets in .env
     synalog connect test                       test the project's connection
     synalog connect clear                      remove the connection (back to in-memory engines)
 
-    The project is the folder of the nearest layer.toml, else the current
+    The project is the folder of the nearest synalog.toml, else the current
     directory. Secret fields (a password, a token) go to its .env, kept out
-    of git; the others to layer.toml, meant to be committed. The connection
+    of git; the others to synalog.toml, meant to be committed. The connection
     is tested before it is written: a database that does not answer writes
     nothing.
     """
@@ -369,7 +373,7 @@ def cmd_introspect(args: tuple[str, ...], project_file: Path | None, engine: str
     """Write the project's table files from its database's schema.
 
     \b
-    synalog introspect                   introspect the project's connection (layer.toml)
+    synalog introspect                   introspect the project's connection (synalog.toml)
     synalog introspect --load T=FILE     introspect files, on a local engine
 
     Each table becomes a file of the project's tables/ folder (a file that
@@ -378,7 +382,7 @@ def cmd_introspect(args: tuple[str, ...], project_file: Path | None, engine: str
     from .introspect import INTROSPECTABLE, catalog, tables, write_tables
 
     if args:
-        raise click.UsageError("usage: synalog introspect (in a project: its layer.toml names the database)")
+        raise click.UsageError("usage: synalog introspect (in a project: its synalog.toml names the database)")
     try:
         engine = engine or _project_engine(project_file) or (DEFAULT_ENGINE if loads else None)
     except ValueError as e:
@@ -501,7 +505,7 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, import_roo
     '-' as FILE reads the program from stdin; -c PROGRAM passes the program
     text inline instead of FILE.
 
-    A project is a folder with a 'layer.toml' (found from the program file's
+    A project is a folder with a 'synalog.toml' (found from the program file's
     directory, then the current directory, and their parents): its
     [connection] gives the engine and the connection details, its secrets come
     from the environment (SYNALOG_<ENGINE>_<FIELD>). A '.env' file in the
@@ -511,7 +515,10 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, import_roo
     from . import config
 
     dirs = _dotenv_dirs(args, inline)
-    project_file = project.find(*dirs)
+    try:
+        project_file = project.find(*dirs)
+    except project.ProjectError as e:
+        fail(e)
     if project_file is not None:
         dirs.insert(1 if len(dirs) > 1 else 0, str(project_file.parent))
     config.load_dotenv(*dirs)

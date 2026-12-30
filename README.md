@@ -107,13 +107,13 @@ $ synalog program.l run EngineeringTeam
 - `--limit` / `--offset` paginate the result.
 - `--csv` (with `run`) prints results as CSV instead of the rendered table.
 - `--search REGEX` (with `run`) keeps only rows where some column matches the regular expression `REGEX`, e.g. `synalog program.l run Customers --search "(?i)acme"`.
-- `run` executes on `duckdb` (the default), `sqlite` (stdlib) or `psql` (in a [project](#projects-layertoml) connected to it) out of the box: synalog depends on duckdb and on psycopg with its bundled libpq, on macOS and Linux alike. For other engines, install their driver (`pip install 'synalog[trino]'`, ...) or compile in Python with `synalog.compile` and run the SQL with your own client.
+- `run` executes on `duckdb` (the default), `sqlite` (stdlib) or `psql` (in a [project](#projects-synalogtoml) connected to it) out of the box: synalog depends on duckdb and on psycopg with its bundled libpq, on macOS and Linux alike. For other engines, install their driver (`pip install 'synalog[trino]'`, ...) or compile in Python with `synalog.compile` and run the SQL with your own client.
 - `import path.to.file.Pred;` statements resolve `path/to/file.l` against the program file's directory, then the current directory; pass `--import-root DIR` (repeatable) to search elsewhere.
 - `--load TABLE=PATH` (repeatable) loads a csv/tsv/json/jsonl/parquet file as a table before running, e.g. `synalog senior.l run Senior --load employees=employees.csv`.
 
-### Projects: `layer.toml`
+### Projects: `synalog.toml`
 
-A folder with a `layer.toml` is a project. Its `[connection]` says which database its programs run on, as plain fields. Commit it:
+A folder with a `synalog.toml` is a project. Its `[connection]` says which database its programs run on, as plain fields. Commit it:
 
 ```toml
 [connection]
@@ -131,7 +131,7 @@ Inside the project (from the program's folder or the current directory, and thei
 
 - `run` and `verify` use its engine and connection, and imports resolve from its folder.
 - `synalog introspect` writes its `tables/`, one file per table of the database.
-- `synalog connect <engine> key=value ...` writes the connection: the non-secret fields to `layer.toml`, the secret ones to `.env`. `synalog connect` shows it (secrets hidden) and `synalog connect clear` removes it.
+- `synalog connect <engine> key=value ...` writes the connection: the non-secret fields to `synalog.toml`, the secret ones to `.env`. `synalog connect` shows it (secrets hidden) and `synalog connect clear` removes it.
 
 The project's file is the only place a connection comes from: `--engine` chooses the dialect, and a remote engine runs only through the project's connection to it. The fields of every engine are in `synalog.project.ENGINES`.
 
@@ -181,7 +181,7 @@ columns, rows = synalog.execute(source, "TopCustomers", limit=20)
 
 ### `check(source, engine=None, import_root=None, assertions=True, project=None) -> tuple[list[str], list[str]]`
 
-Run structural validation. Returns the error messages and the warning messages, as two lists. The program is valid when there is no error; warnings do not make it invalid. Inside a project whose `layer.toml` has a `[connection]` (the current directory's, or the folder `project` names), it also runs the program's `@Assert` statements against the database and reports each violated one as an error; `assertions=False` keeps it offline.
+Run structural validation. Returns the error messages and the warning messages, as two lists. The program is valid when there is no error; warnings do not make it invalid. Inside a project whose `synalog.toml` has a `[connection]` (the current directory's, or the folder `project` names), it also runs the program's `@Assert` statements against the database and reports each violated one as an error; `assertions=False` keeps it offline.
 
 ```python
 errors, warnings = synalog.check(source)
@@ -212,7 +212,7 @@ All of these functions accept an optional `engine` keyword, the SQL dialect to c
 
 ## Language overview
 
-A Synalog program is a single `.l` file or a **project**: a folder with a `layer.toml`, holding one predicate per file in `tables/`, `entities/`, `relationships/` and `rules/`:
+A Synalog program is a single `.l` file or a **project**: a folder with a `synalog.toml`, holding one predicate per file in `tables/`, `entities/`, `relationships/`, `rules/` and `utils/`:
 
 ```
 shop/
@@ -223,7 +223,8 @@ shop/
 ├── relationships/                # relationships join entities
 ├── rules/customer_revenue.l      # insights derived from entities and relationships
 ├── rules/top_customers.l
-└── layer.toml                    # the project's name, description and database
+├── utils/                        # functions the other files share
+└── synalog.toml                  # the project's name, description and database
 ```
 
 Each file is named after its predicate and opens with front matter (`name`, the predicate; `description`, what its rows are), then imports what it builds on by folder, file and predicate, then orders its predicate with `@OrderBy`. A database table is referenced by its lowercase database name in `tables/`, and everything else builds on the PascalCase predicate that maps it:
