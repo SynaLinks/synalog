@@ -22,8 +22,8 @@
 
 Synalog is a logic programming language that compiles to **SQL**. You, or an AI agent, write short rules that mix logic and arithmetic, and state what their results must satisfy. Synalog checks the program before any query runs, **proves** the statements it can, whatever the data, and searches your tables for counterexamples to the others. It is one Python package, and it runs on the database you already have.
 
-- **[Formal verification](#formal-verification)**: a theorem prover, not only tests, stands behind the results.
-- **[Logic and arithmetic together](#logic-and-arithmetic-together)**: joins, negation and recursion in the same rule as sums, ratios and bounds.
+- **[Formal verification](#formal-verification)**: state what must hold with [assertions](#assertions), and [Z3](#proofs-with-z3) proves it.
+- **[Logic and arithmetic together](#logic-and-arithmetic-together)**: joins, negation and recursion in the same rule as sums, ratios and bounds, and a [solver](#constrained-search-with-clingo) for the best choice under constraints.
 - **[No additional infrastructure](#no-additional-infrastructure)**: `pip install synalog`. No server, no graph database, no solver to set up, no data to move.
 
 It belongs to the [Datalog](https://en.wikipedia.org/wiki/Datalog) family. It started as a fork of [Logica](https://logica.dev/), and is more than a rewrite in Rust: the language itself was [adapted for AI agents](#made-for-ai-agents), made safe to run on code nobody has reviewed yet, and made to give the same answer on every engine. Full documentation: **<https://synalinks.github.io/synalog/>**. Deciding whether it belongs in your stack? Read [Why Synalog](https://synalinks.github.io/synalog/why/).
@@ -81,19 +81,108 @@ Now a mistake, `net == price - discount * quantity`. The proof is gone, and the 
 
 Three things are verified, each at its own time:
 
+<div align="center">
+
 | What | When | How |
 |---|---|---|
 | **The program** is well formed: every variable has a value, negation and aggregation are safe, recursions have a base case and a depth, names, columns and types exist and agree | before any SQL is generated | the [verifier](https://synalinks.github.io/synalog/verification/), which reports every error at once and says how to fix each |
 | **The results** satisfy what you state with [`@Assert`](#assertions): a key, a reference, a bound, a total, transitivity | on `verify`, without reading the rows when there is a proof | the [Z3](https://github.com/Z3Prover/z3) theorem prover, else a search of the data for counterexamples |
 | **Synalog itself**: the algorithms behind the recursion and negation checks, execution order, pagination and the quoting of text into SQL | in Synalog's own test suite | proofs checked by [Verus](https://github.com/verus-lang/verus) |
 
+</div>
+
 Assertions are first-order statements in the notation of [Lean](https://lean-lang.org/), a different language from the rules, so a mistake made in one is unlikely to be repeated in the other.
 
 **What a proof covers.** Joins, negation, conditions, `+`, `-` and `*` of integers, sums, counts, minimums and maximums. Recursion, division, and calculations on decimals or floats are not proved: assertions about them are checked on the data, where holding means that no counterexample is *there*. `verify` always says which of the two you got. Proofs work on every engine but BigQuery. No proof can tell whether "revenue" means what your finance team means: that part stays yours to review.
 
+### Assertions
+
+A rule says how to compute a predicate; an assertion says what the result must satisfy. `@Assert` takes the predicate, then one named property per argument, each a first-order statement written as a [Lean](https://lean-lang.org/) proposition. In a statement, predicates take their arguments by position, as in Lean: applied to all its columns, `Revenue c r` is a relation, true when that row exists; applied to all but the last, `Revenue c` is a function returning the last column.
+
+```synalog
+Order(order_id:, customer_id:, amount:, status:) :- orders(order_id:, customer_id:, amount:, status:);
+Customer(customer_id:, country:) :- customers(customer_id:, country:);
+
+@Assert(Revenue,
+      one_row_per_customer: "∀ c r s, Revenue c r → Revenue c s → r = s",
+      known_customer:       "∀ c r, Revenue c r → ∃ k, Customer c k",
+      positive:             "∀ c, Revenue c > 0");
+@OrderBy(Revenue, "customer_id");
+Revenue(customer_id:, revenue? += amount) distinct :-
+  Order(customer_id:, amount:, status: "delivered");
+```
+
+Synalog compiles each statement into a search for its counterexamples, runs it on the database like any predicate, and reports the rows that break it. Here the data holds an order from customer 12, who is not in `customers`:
+
+```
+$ synalog shop.l verify
+✓ Revenue.one_row_per_customer holds
+✗ Revenue.known_customer is violated: ∀ c r, Revenue c r → ∃ k, Customer c k
+  1 counterexample:
++----+----+
+| c  | r  |
++----+----+
+| 12 | 20 |
++----+----+
+1 row
+✓ Revenue.positive holds
+```
+
+`run` refuses the program until the rule or the assertion is fixed. Every symbol has an ASCII spelling (`forall`, `exists`, `->`, `/\`, `\/`, `not`, `<=`, `!=`), and `∑ x, t` (`sum x, t`) states totals, such as `∑ c, Share c = 1`.
+
+<div align="center">
+
+| Property | Statement | Catches |
+|---|---|---|
+| A key | `∀ c r s, Revenue c r → Revenue c s → r = s` | a join that duplicates rows, a missing `distinct` |
+| A reference | `∀ c r, Revenue c r → ∃ k, Customer c k` | orphan rows, a filter applied on one side only |
+| A bound | `∀ c, 0 ≤ Share c ∧ Share c ≤ 1` | a wrong denominator, an integer division |
+| A total | `∑ c, Share c = 1` | rows lost or counted twice |
+| Transitivity | `∀ x y z, Ancestor x y → Ancestor y z → Ancestor x z` | a recursion that stops too early |
+| A period | `∀ p t f u, MemberOf p t f u → f < u` | an interval closed before it opens |
+
+</div>
+
+`verify` first looks for a proof, that no data can break it, and says `proved whatever the data, if ...` when it finds one. An assertion that only `holds` was checked on the data: it has no counterexample *there*, so run it on representative data. The statement language, what can be proved and the statuses are in [Assertions](https://synalinks.github.io/synalog/assertions/).
+
+### Proofs with Z3
+
+`verify` hands each assertion to Z3 before it looks at the data; there is nothing to write or to turn on. It can, for instance, tell whether a rule may replace another:
+
+```synalog
+Row(id:, quantity:, price:, discount:) :- lines(id:, quantity:, price:, discount:);
+
+Line(id:, quantity:, price:, discount:) :-
+  Row(id:, quantity:, price:, discount:),
+  id is not null, quantity is not null, price is not null, discount is not null;
+
+# The rule in use, and the simpler one meant to replace it.
+Old(id:, total: quantity * price - quantity * discount) :- Line(id:, quantity:, price:, discount:);
+New(id:, total: quantity * (price - discount)) :- Line(id:, quantity:, price:, discount:);
+
+@Assert(New, same_as_old: "∀ i t, New i t ↔ Old i t");
+```
+
+```
+$ synalog same.l verify --load lines=lines.csv
+✓ New.same_as_old holds
+  proved whatever the data, if lines.discount and lines.price and lines.quantity hold 64-bit integers
+```
+
+The two rules agree on every row there could be, not only on those of `lines.csv`. Without the `is not null` conditions there is no proof, and [`prove`](#python-api) says why: a null equals nothing, not even another null. From Python, it answers without any database:
+
+```python
+>>> synalog.prove(source, "New", "same_as_old")["proved"]
+True
+```
+
+An assertion about the source tables, such as `Order.valid` in the first example, cannot follow from the rules. It is checked on the data, and the proofs that rely on it name it.
+
 ## Logic and arithmetic together
 
 SQL makes logic hard to write, and classical logic languages are weak at arithmetic. Synalog has both in one rule, and later rules build on earlier ones:
+
+<div align="center">
 
 | To express | Write |
 |---|---|
@@ -104,7 +193,53 @@ SQL makes logic hard to write, and classical logic languages are weak at arithme
 | [Time](#temporal-data): periods, "active today", as it was in March | `valid_from <= date, date < valid_to` |
 | [The best choice under constraints](https://synalinks.github.io/synalog/language/constrained-search/): schedules, assignments, budgets | `couldbe`, `cantbe` and `shouldbe` rules, given to a built-in solver |
 
+</div>
+
 The arithmetic is meant to be the same everywhere. Division keeps its fraction (`7 / 2` is `3.5`), an integer too large for the database is an error rather than a wrong number, and rounding, nulls and text conversions follow one rule on all engines, tested on each but BigQuery.
+
+### Constrained search with Clingo
+
+A rule derives what follows from the facts. A constrained search *chooses*: which items to pack, who works when, which color each region gets. `couldbe` says what may be chosen, `cantbe` what no answer may do, `shouldbe` what makes an answer better. Here, the most valuable bag of 11 kg at most:
+
+```synalog
+Item(name: "tent",  weight: 5, value: 10);
+Item(name: "stove", weight: 3, value: 7);
+Item(name: "rope",  weight: 4, value: 3);
+Item(name: "food",  weight: 6, value: 9);
+
+# The problem: any item may be picked, 11 kg at most, the most value.
+Pick(name:) couldbe :- Item(name:);
+Weight(total:) :- total == ISum{ name -> w :- Pick(name:), Item(name:, weight: w) };
+Value(total:) :- total == ISum{ name -> v :- Pick(name:), Item(name:, value: v) };
+TooHeavy() cantbe :- Weight(total:), total > 11;
+Best() = Max{ v :- Value(total: v) } shouldbe;
+
+@ConstrainedSearch(Bags, models_limit: 100);
+Bags() = Clingo(["Item", "Pick", "Weight", "Value", "TooHeavy", "Best"], []);
+
+# Each answer is better than the one before: the last is the best.
+Last(id? Max= m.model_id) distinct :- m in Bags();
+
+@Assert(BagWeight, fits: "∀ w, BagWeight w → w ≤ 11");
+@OrderBy(Bag, "name");
+Bag(name:, weight:, value:) :-
+  ExtractClingoCall(name, predicate: "Pick", model_id: id) == Bags(), Last(id:),
+  Item(name:, weight:, value:);
+BagWeight(total? += weight) distinct :- Bag(weight:);
+```
+
+```
+$ synalog bag.l run Bag
++------+--------+-------+
+| name | weight | value |
++------+--------+-------+
+| food | 6      | 9     |
+| tent | 5      | 10    |
++------+--------+-------+
+2 rows
+```
+
+The solver runs inside Synalog, on your machine, and other rules and assertions use its answer like any table. See [Constrained search](https://synalinks.github.io/synalog/language/constrained-search/) for its limits: it works on whole numbers, and the number of answers has to be bounded.
 
 ## No additional infrastructure
 
@@ -467,6 +602,8 @@ Directives control predicate behavior and **must be placed before** the rule def
 TopCustomers(customer_id:, total? += amount) distinct :- Orders(customer_id:, amount:);
 ```
 
+<div align="center">
+
 | Directive | Purpose |
 |-----------|---------|
 | `@OrderBy(Pred, col1, ...)` | Sort order. Append `"DESC"` for descending |
@@ -476,6 +613,8 @@ TopCustomers(customer_id:, total? += amount) distinct :- Orders(customer_id:, am
 | `@Ground(Pred)` | Force materialization before dependents |
 | `@ConstrainedSearch(Pred, models_limit: n)` | Bound a [constrained search](https://synalinks.github.io/synalog/language/constrained-search/) |
 | `@Assert(Pred, name: "statement")` | Property the predicate must satisfy, see [Assertions](#assertions) |
+
+</div>
 
 ### Functors
 
@@ -585,67 +724,40 @@ CurrentEmployment(person_id:, company_id:, role:) distinct :-
 
 Node and edge patterns, temporal modeling, point-in-time queries and time-respecting traversals are covered in [Knowledge graphs](https://synalinks.github.io/synalog/knowledge-graphs/).
 
-### Assertions
-
-A rule says how to compute a predicate; an assertion says what the result must satisfy. `@Assert` takes the predicate, then one named property per argument, each a first-order statement written as a [Lean](https://lean-lang.org/) proposition. In a statement, predicates take their arguments by position, as in Lean: applied to all its columns, `Revenue c r` is a relation, true when that row exists; applied to all but the last, `Revenue c` is a function returning the last column.
-
-```synalog
-Order(order_id:, customer_id:, amount:, status:) :- orders(order_id:, customer_id:, amount:, status:);
-Customer(customer_id:, country:) :- customers(customer_id:, country:);
-
-@Assert(Revenue,
-      one_row_per_customer: "∀ c r s, Revenue c r → Revenue c s → r = s",
-      known_customer:       "∀ c r, Revenue c r → ∃ k, Customer c k",
-      positive:             "∀ c, Revenue c > 0");
-@OrderBy(Revenue, "customer_id");
-Revenue(customer_id:, revenue? += amount) distinct :-
-  Order(customer_id:, amount:, status: "delivered");
-```
-
-Synalog compiles each statement into a search for its counterexamples, runs it on the database like any predicate, and reports the rows that break it. Here the data holds an order from customer 12, who is not in `customers`:
-
-```
-$ synalog shop.l verify
-✓ Revenue.one_row_per_customer holds
-✗ Revenue.known_customer is violated: ∀ c r, Revenue c r → ∃ k, Customer c k
-  1 counterexample:
-+----+----+
-| c  | r  |
-+----+----+
-| 12 | 20 |
-+----+----+
-1 row
-✓ Revenue.positive holds
-```
-
-`run` refuses the program until the rule or the assertion is fixed. Every symbol has an ASCII spelling (`forall`, `exists`, `->`, `/\`, `\/`, `not`, `<=`, `!=`), and `∑ x, t` (`sum x, t`) states totals, such as `∑ c, Share c = 1`.
-
-| Property | Statement | Catches |
-|---|---|---|
-| A key | `∀ c r s, Revenue c r → Revenue c s → r = s` | a join that duplicates rows, a missing `distinct` |
-| A reference | `∀ c r, Revenue c r → ∃ k, Customer c k` | orphan rows, a filter applied on one side only |
-| A bound | `∀ c, 0 ≤ Share c ∧ Share c ≤ 1` | a wrong denominator, an integer division |
-| A total | `∑ c, Share c = 1` | rows lost or counted twice |
-| Transitivity | `∀ x y z, Ancestor x y → Ancestor y z → Ancestor x z` | a recursion that stops too early |
-| A period | `∀ p t f u, MemberOf p t f u → f < u` | an interval closed before it opens |
-
-`verify` first looks for a proof, that no data can break it, and says `proved whatever the data, if ...` when it finds one. An assertion that only `holds` was checked on the data: it has no counterexample *there*, so run it on representative data. The statement language, what can be proved and the statuses are in [Assertions](https://synalinks.github.io/synalog/assertions/).
-
 ### Built-in functions
 
-**String:** `Substr`, `Length`, `Upper`, `Lower`, `Split`, `Join`, `Like`, `Format`
+They give the same result on every engine (SQLite, which has no list or date type, returns those as text). Details are in [Built-in functions](https://synalinks.github.io/synalog/language/functions/).
 
-**Array:** `Size`, `Element`, `ArrayConcat`, `Range`
+<div align="center">
 
-**Math:** `Abs`, `Floor`, `Ceil`, `Round`, `Sqrt`, `Log`, `Exp`, `Sin`, `Cos`
+| Kind | Functions |
+|---|---|
+| **Text** | `++`, `Length`, `Upper`, `Lower`, `Trim`, `Ltrim`, `Rtrim`, `Substr` (from 1), `Strpos`, `StartsWith`, `EndsWith`, `Replace`, `Repeat`, `Reverse`, `Lpad`, `Rpad`, `Split`, `Join`, `Format` |
+| **Text search** | `Like`, `ILike`, `RegexpContains`, `RegexpExtract`, `RegexpReplace` |
+| **Text similarity** | `Levenshtein`, `JaroWinkler` |
+| **Arithmetic** | `+`, `-`, `*`, `/`, `%`, `^`, `Abs`, `Sign`, `Floor`, `Ceil` (`Ceiling`), `Round`, `Trunc`, `Div`, `Mod`, `Pow`, `Sqrt`, `Exp`, `Ln` (`Log`), `Log10`, `Greatest`, `Least` |
+| **Trigonometry** | `Sin`, `Cos`, `Tan`, `Asin`, `Acos`, `Atan`, `Atan2`, `Sinh`, `Cosh`, `Tanh`, `Asinh`, `Acosh`, `Atanh` |
+| **Lists** | `Size`, `Element` (from 0), `ArrayConcat`, `Range`, `Sort`, `Unique`, `in` |
+| **Dates** | `Date`, `DateAddDay`, `DateDiffDay`, and the predicates `Today(date:)` and `Now(timestamp:)` (see [Temporal data](#temporal-data)) |
+| **Conversion** | `ToInt64`, `ToFloat64`, `ToString`, `Cast`, `TryCast` |
+| **Nulls and conditions** | `IsNull`, `Coalesce`, `Ifnull`, `Nullif`, `If`, `Constraint` |
+| **Running totals** | `CumulativeSum`, `CumulativeMin`, `CumulativeMax`, `WindowSum`, `WindowMin`, `WindowMax` |
+| **Aggregation** | `+=`, `Sum`, `Min`, `Max`, `Avg`, `Count` (distinct values), `ExactCount`, `Countif`, `Median`, `Mode`, `Quantile`, `VarPop`, `VarSamp`, `StddevPop`, `StddevSamp`, `LogicalAnd`, `LogicalOr`, `AnyValue`, `List`, `Set`, `Array`, `StringAgg`, `ArgMin`, `ArgMax`, `ArgMinK`, `ArgMaxK` |
+| **Constrained search** | `Clingo`, `ClingoFact`, `ExtractClingoCall`, `RenderClingoModel`, `ISum` |
 
-**Type casting:** `ToInt64`, `ToFloat64`, `ToString`
+</div>
 
-**Other:** `Coalesce`, `IsNull`
+A running total takes the value, the group and the order; a window also takes how many earlier rows it covers:
 
-**Built-in concepts:** `Today(date:)` is today's date as `"YYYY-MM-DD"`; `Now(timestamp:)` is the current instant as a native timestamp (see Temporal data above).
+```synalog
+@OrderBy(Running, "customer", "day");
+Running(customer:, day:, so_far: CumulativeSum(amount, customer, day), last_7: WindowSum(amount, customer, day, 6)) :-
+  Daily(customer:, day:, amount:);
+```
 
 ## Supported engines
+
+<div align="center">
 
 | Engine | `engine` value | Notes |
 |--------|----------------|-------|
@@ -659,17 +771,23 @@ $ synalog shop.l verify
 | ClickHouse | `clickhouse` | 26.3 or later; a list is never null |
 | MySQL | `mysql` | 8.4 or later; lists and records are JSON |
 
+</div>
+
 Each engine has its own SQL dialect for string literals, array syntax, GROUP BY style, record construction, regex matching, and standard library functions.
 
 ## Benchmark
 
 The Rust core is benchmarked against the original Python Logica implementation on 28,614 programs from the compiler test suite, across 6 engines. Both run **in-process**: Synalog through the same PyO3 extension that `pip install synalog` ships, so the numbers measure exactly what a Python caller gets:
 
+<div align="center">
+
 | | Python Logica | Synalog (Rust) | Speedup |
 |---|---|---|---|
 | Parse | 230.5 s | 4.1 s | **52x** |
 | Compile | 1117.7 s | 25.7 s | **51x** |
 | Verify | n/a | 12.1 s | Rust-only |
+
+</div>
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/synalinks/synalog/main/docs/benchmark/speedup_by_engine.png" alt="Synalog vs Python Logica: speedup by SQL engine" width="820">
@@ -681,6 +799,8 @@ Speedup is the geometric mean of per-program speedups (every program weighted eq
 
 Unlike Logica, which lets the database raise errors at execution time, Synalog embeds a **formal verifier** that catches issues at compile time.
 
+<div align="center">
+
 | Check | What it detects |
 |-------|-----------------|
 | **Safety** | Head variables not bound in the body |
@@ -691,6 +811,8 @@ Unlike Logica, which lets the database raise errors at execution time, Synalog e
 | **Recursion** | Missing base cases, trivial loops, unbounded recursion without `@Recursive` |
 | **Reserved names** | Rules that redefine a built-in library predicate (`Num`, `Str`, `ArgMin`, `Today`, `Now`, ...) |
 | **Unsafe `SqlExpr`** | User rules that reach for the raw-SQL escape hatch |
+
+</div>
 
 The algorithms behind the stratification and recursion checks, the compiler's unfolding of mutual recursion, the order a compiled program's tables run in, the contradiction warning, pagination, the quoting of text into SQL and the `Cast` type-name check are proved correct with [Verus](https://github.com/verus-lang/verus). See [Verification](https://synalinks.github.io/synalog/verification/).
 

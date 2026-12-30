@@ -57,6 +57,26 @@ Every function here runs on every engine, with the same result.
 
 `Round(x)` rounds a half away from zero (`Round(2.5)` is 3, `Round(-2.5)` is -3). `Round(x, digits)` rounds the number as its text shows it, at 15 significant digits, half away from zero, as a spreadsheet does: `Round(1.005, 2)` is 1.01 and `Round(2.675, 2)` is 2.68 on every engine, though the doubles nearest 1.005 and 2.675 are just below them; a negative number of digits rounds to tens, hundreds, ... (`Round(1234, -2)` is 1200).
 
+## Running totals
+
+| Function | Description |
+|----------|-------------|
+| `CumulativeSum(x, group, order)` | The sum of `x` over the rows of the group up to this one, in the order given |
+| `CumulativeMin(x, group, order)` / `CumulativeMax(x, group, order)` | The least / greatest so far |
+| `WindowSum(x, group, order, n)` | The sum of `x` over this row and the `n` rows before it |
+| `WindowMin(x, group, order, n)` / `WindowMax(x, group, order, n)` | The least / greatest of them |
+
+```synalog
+Daily(customer: "ada", day: 1, amount: 5);
+Daily(customer: "ada", day: 2, amount: 7);
+
+@OrderBy(Running, "customer", "day");
+Running(customer:, day:, so_far: CumulativeSum(amount, customer, day), last_7: WindowSum(amount, customer, day, 6)) :-
+  Daily(customer:, day:, amount:);
+```
+
+A window counts rows, not days: a day without a row is not counted.
+
 ## Type casting
 
 Integer literals are 32-bit on DuckDB, PostgreSQL, Trino, Presto and Databricks, where arithmetic past 2^31 on them fails (or, on Spark without ANSI mode, wraps around): make such arithmetic 64-bit with `ToInt64`, as in `ToInt64(1024) * 1024 * 1024 * 1024`.
@@ -74,6 +94,7 @@ Integer literals are 32-bit on DuckDB, PostgreSQL, Trino, Presto and Databricks,
 | `IsNull(x)` | Null test as an expression |
 | `Coalesce(x, y, ...)` | First non-null argument |
 | `Ifnull(x, y)` | `x`, or `y` when `x` is null |
+| `Nullif(x, y)` | `x`, or null when `x` equals `y` |
 | `If(c, a, b)` | `a` when `c` holds, else `b` |
 | `Trunc(x)` | `x` without its fraction (toward zero) |
 | `Div(a, b)` | The whole quotient of `a` by `b` (toward zero) |
