@@ -1,6 +1,6 @@
 # Synalog
 
-**Logic programming for AI agents.**
+**Modern logic programming for AI agents: Formally verified Datalog-family language compiling to optimized SQL.**
 
 Synalog is a logic programming language from the [Datalog](https://en.wikipedia.org/wiki/Datalog) family and a fork of [Logica](https://logica.dev/). It compiles to optimized **SQL** and is exposed as a Python package with a fast Rust core built on [PyO3](https://pyo3.rs/).
 

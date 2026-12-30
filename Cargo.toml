@@ -2,7 +2,7 @@
 name = "synalog"
 version.workspace = true
 edition = "2024"
-description = "Logic programming for AI agents: Datalog-family language compiling to optimized SQL"
+description = "Modern logic programming for AI agents: Formally verified Datalog-family language compiling to optimized SQL"
 license = "Apache-2.0"
 repository = "https://github.com/synalinks/synalog"
 readme = "README.md"

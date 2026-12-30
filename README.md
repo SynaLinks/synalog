@@ -18,7 +18,7 @@
 </div>
 
 # Synalog
-## Formally verified logic and arithmetic over your data, with no extra infrastructure
+## Modern logic programming for AI agents: Formally verified Datalog-family language compiling to optimized SQL
 
 Synalog is a logic programming language that compiles to **SQL**. You, or an AI agent, write short rules that mix logic and arithmetic, and state what their results must satisfy. Synalog checks the program before any query runs, **proves** the statements it can, whatever the data, and searches your tables for counterexamples to the others. It is one Python package, and it runs on the database you already have.
 
