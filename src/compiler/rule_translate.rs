@@ -767,11 +767,12 @@ impl RuleStructure {
             }
             let numbers = subquery_translator.column_numbers(&self.this_predicate_name, field_name);
             let own_type = ql.value_type(expression);
+            let ty = if fully_known(&column_type) { &column_type } else { &own_type };
             if numbers.as_ref().and_then(Numbers::number).is_some_and(Number::in_float) {
-                if let Some(template) = ql.in_floats(expression) {
+                if let Some(template) = ql.in_floats(expression, ty) {
                     sql_expr = template.replace("{0}", &sql_expr);
                 }
-            } else if let Some(template) = ql.as_record_of(expression, if fully_known(&column_type) { &column_type } else { &own_type }, numbers.as_ref()) {
+            } else if let Some(template) = ql.as_record_of(expression, ty, numbers.as_ref()) {
                 sql_expr = template.replace("{0}", &sql_expr);
             }
             if is_key {

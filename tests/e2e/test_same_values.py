@@ -114,7 +114,8 @@ def test_records_of_whole_numbers_beside_records_of_fractions(engine, runner_for
         "R(r: {id: 2});\nR(r: {id: 1.5});\nQ(v: \"ok\") :- Sum{r.id * 2 :- R(r:)} == 7;",
         "B(i: 1, id: 2);\nL(r? ArgMin= {id:} -> i) distinct :- B(i:, id:);\nR(r:) :- L(r:);\nR(r: {id: 1.5});\nQ(v: \"ok\") :- Sum{r.id * 2 :- R(r:)} == 7;",
         "B(i: 1, id: 2);\nL(l? Array= i -> {id:}) distinct :- B(i:, id:);\nR(l:) :- L(l:);\nR(l: [{id: 1.5}]);\nQ(v: \"ok\") :- Sum{r.id * 2 :- R(l:), r in l} == 7;",
-        "B(i: 1, id: 2);\nL(l? Array= i -> id) distinct :- B(i:, id:);\nR(l:) :- L(l:);\nR(l: [1.5]);\nQ(v: \"ok\") :- Sum{x * 2 :- R(l:), x in l} == 7;",
+        # Larger than what ClickHouse puts beside a fraction by itself.
+        "B(i: 1, id: 5000000000);\nL(l? Array= i -> id) distinct :- B(i:, id:);\nR(l:) :- L(l:);\nR(l: [1.5]);\nQ(v: \"ok\") :- Sum{x * 2 :- R(l:), x in l} == 10000000003;",
         "R(l: [{id: 2}, {id: 1.5}]);\nQ(v: \"ok\") :- R(l:), Element(l, 0).id * 2 + Element(l, 1).id * 2 == 7;",
         "B(i: 1);\nR(r: (if i == 1 then {id: 2} else {id: 1.5})) :- B(i:);\nQ(v: \"ok\") :- R(r:), r.id * 3.5 == 7;",
     ):

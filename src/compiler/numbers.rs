@@ -188,10 +188,10 @@ pub fn numbers_of(expr: &Json, variables: &HashMap<String, Numbers>, columns: Co
         return numbers_of(record, variables, columns)?.field(field.as_str()).cloned();
     }
     let (name, arguments) = call_of(expr)?;
-    // Of `key -> value`.
-    let part = |i: usize| match call_of(arguments.first()?)? {
-        ("->", parts) => numbers_of(parts.get(i)?, variables, columns),
-        _ => None,
+    // Of `key -> value`, or of the record the library makes of it.
+    let part = |i: usize| match call_of(arguments.first()?) {
+        Some(("->", parts)) => numbers_of(parts.get(i)?, variables, columns),
+        _ => numbers_of(arguments.first()?, variables, columns)?.field(["arg", "value"][i]).cloned(),
     };
     let of_arguments = || Numbers::of_all(arguments.iter().filter(|e| !is_null(e)).map(|e| numbers_of(e, variables, columns)));
     // What is computed of whole numbers alone, or of decimals, is as said; of
