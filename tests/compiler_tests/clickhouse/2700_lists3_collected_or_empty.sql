@@ -56,7 +56,7 @@ t_1_L AS (SELECT * FROM (
     FROM
       t_3_G AS t_2_G
     WHERE
-      NOT (t_2_G.g IS NOT NULL AND CAST(t_2_G.g AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+      NOT (t_2_G.g IS NOT NULL AND if(toTypeName(t_2_G.g) LIKE '%Float%' AND CAST(t_2_G.g AS Nullable(String)) = '-0', '0', CAST(t_2_G.g AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
         t_4_C.g AS synalog_k0
       FROM
         synalog_home.C AS t_4_C
@@ -65,6 +65,6 @@ t_1_L AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_L.g AS g,
-  length(t_0_L.l) AS n
+  toInt64(length(t_0_L.l)) AS n
 FROM
   t_1_L AS t_0_L ORDER BY g;

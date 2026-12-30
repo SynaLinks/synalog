@@ -99,7 +99,7 @@ FROM
 GROUP BY 1)
 SELECT
   t_0_L."order" AS "order",
-  SUM(1) AS n
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_1_L AS t_0_L
   ARRAY JOIN t_0_L.l AS x_3

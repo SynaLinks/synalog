@@ -414,12 +414,12 @@ fn test_bigquery_built_in_functions() {
     // ESCAPE clause (a backslash escapes already), Div, RegexpContains, and
     // Median, Quantile, Mode, the day arithmetic and the string distances, which every
     // engine writes its own way, and SynalogOrderKey, the key ArgMin/ArgMax order
-    // tied items by.
+    // tied items by; Set gives its values in order.
     let d = get("bigquery").unwrap();
     let f = d.built_in_functions();
     let mut keys = f.keys().collect::<Vec<_>>();
     keys.sort();
-    assert_eq!(keys, vec![&"DateAddDay", &"DateDiffDay", &"Div", &"ILike", &"JaroWinkler", &"Levenshtein", &"Like", &"Median", &"Mode", &"Quantile", &"RegexpContains", &"SynalogOrderKey"]);
+    assert_eq!(keys, vec![&"DateAddDay", &"DateDiffDay", &"Div", &"ILike", &"JaroWinkler", &"Levenshtein", &"Like", &"Median", &"Mode", &"Quantile", &"RegexpContains", &"Set", &"SynalogOrderKey"]);
     assert!(!f["Like"].contains("ESCAPE"));
     assert!(!f["ILike"].contains("ESCAPE"));
 }
@@ -522,7 +522,7 @@ fn test_databricks_built_in_functions() {
     // Spark/Databricks-specific overrides of the BigQuery defaults.
     assert_eq!(f.get("Range"), Some(&"FILTER(SEQUENCE(0, CAST({0} AS BIGINT)), x -> x < {0})"));
     assert_eq!(f.get("Size"), Some(&"ARRAY_SIZE(%s)"));
-    assert_eq!(f.get("Element"), Some(&"(CASE WHEN {1} < 0 THEN NULL ELSE ELEMENT_AT({0}, CAST({1} AS INT) + 1) END)"));
+    assert_eq!(f.get("Element"), Some(&"(CASE WHEN {1} < 0 THEN NULL ELSE TRY_ELEMENT_AT({0}, CAST({1} AS INT) + 1) END)"));
     assert_eq!(f.get("Format"), Some(&"FORMAT_STRING(%s)"));
     assert_eq!(f.get("ArrayConcat"), Some(&"CONCAT({0}, {1})"));
     // `Length` (string length) is intentionally NOT overridden — it inherits

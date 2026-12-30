@@ -9,11 +9,11 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 WITH t_1_L AS (SELECT
-  arraySort(groupUniqArray(x_3)) AS l
+  arraySort(arrayMap(t -> t.1, groupUniqArray(tuple(x_3)))) AS l
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN [1, 1, 2] AS x_3)
 SELECT
-  length(t_0_L.l) AS n
+  toInt64(length(t_0_L.l)) AS n
 FROM
   t_1_L AS t_0_L;

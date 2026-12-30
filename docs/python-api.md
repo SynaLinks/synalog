@@ -1,6 +1,6 @@
 # Python API
 
-The `synalog` package exposes ten functions that take a program (`parse`, `compile`, `search`, `compile_all`, `check`, `assertions`, `counterexamples`, `counterexamples_all`, `plan`, `execute`) two that take nothing and return the names Synalog has already reserved (`reserved_predicates`, `builtin_functions`), and two that render text a report does not control (`quote_value`, `statement_text`). The program functions all accept an optional `engine` keyword, the SQL dialect to compile for (one of `sqlite`, `duckdb`, `bigquery`, `psql`, `presto`, `trino`, `databricks`; default `duckdb`) and an optional `import_root` keyword listing directories where `import` statements look up `.l` files (default: the current directory). They raise `ValueError` on syntax or compilation errors.
+The `synalog` package exposes eleven functions that take a program (`parse`, `compile`, `search`, `compile_all`, `check`, `assertions`, `counterexamples`, `counterexamples_all`, `prove`, `plan`, `execute`) two that take nothing and return the names Synalog has already reserved (`reserved_predicates`, `builtin_functions`), and two that render text a report does not control (`quote_value`, `statement_text`). The program functions all accept an optional `engine` keyword, the SQL dialect to compile for (one of `sqlite`, `duckdb`, `bigquery`, `psql`, `presto`, `trino`, `databricks`; default `duckdb`) and an optional `import_root` keyword listing directories where `import` statements look up `.l` files (default: the current directory). They raise `ValueError` on syntax or compilation errors.
 
 ## `parse`
 
@@ -19,7 +19,7 @@ ast = synalog.parse(source)
 ## `compile`
 
 ```python
-compile(source, predicate, limit=None, offset=None, engine=None, import_root=None) -> str
+compile(source, predicate, limit=None, offset=None, engine=None, import_root=None, types=None, project=None) -> str
 ```
 
 Compile a single predicate to SQL.
@@ -28,6 +28,8 @@ Compile a single predicate to SQL.
 sql = synalog.compile(source, "TopCustomers", limit=20, offset=40)
 ```
 
+Some SQL depends on the types of the columns it reads, such as an unsigned integer or a number stored as text. Inside a [project](cli.md) with a `[connection]`, `compile` asks the database for the types of the tables the program reads, as [`execute`](#execute) does, so both give the same SQL. It reads no data, and a program that reads no table connects to nothing. The project is the `layer.toml` found from `project`, a folder (default: the current directory). A database that cannot be reached is an error; `types={}` compiles without it, and `types={"orders": {"amount": "Float"}}` gives the types yourself. `search`, `compile_all`, `counterexamples` and `counterexamples_all` do the same.
+
 `limit` is combined with the [`@Limit` directive](language/directives.md#limit): the effective limit is `min(limit, @Limit)`. Use `limit`/`offset` for pagination, and make sure every predicate has an [`@OrderBy`](language/directives.md#orderby) so page boundaries are deterministic.
 
 The SQL is one script, for clients that run SQL themselves. On DuckDB, SQLite, PostgreSQL and MySQL a linear recursion is one recursive query, which stops by itself at any depth ([how recursion runs](language/recursion.md#how-recursion-runs)). A script cannot loop, so another deep recursion is written out step by step, up to the depth `@Recursive` declares, and one too deep to write out (thousands of steps) raises `ValueError`. [`execute`](#execute) runs it instead, stopping when it converges.
@@ -35,7 +37,7 @@ The SQL is one script, for clients that run SQL themselves. On DuckDB, SQLite, P
 ## `search`
 
 ```python
-search(source, predicate, pattern, limit=None, offset=None, engine=None, import_root=None) -> str
+search(source, predicate, pattern, limit=None, offset=None, engine=None, import_root=None, types=None, project=None) -> str
 ```
 
 Compile a predicate to SQL that keeps only rows where **some column matches the regular expression `pattern`**. Each column is cast to text and matched with the OR of the per-column conditions, using the target engine's native regex operator (`~` on PostgreSQL, `REGEXP` on SQLite, `regexp_matches` on DuckDB, `REGEXP_LIKE` elsewhere). This is a real regular expression, not a SQL `LIKE` pattern. `limit`/`offset` apply to the filtered rows.
@@ -47,7 +49,7 @@ sql = synalog.search(source, "Customers", "(?i)acme", limit=20)
 ## `compile_all`
 
 ```python
-compile_all(source, engine=None, import_root=None) -> dict[str, str]
+compile_all(source, engine=None, import_root=None, types=None, project=None) -> dict[str, str]
 ```
 
 Compile every defined predicate in the program. Returns a mapping `predicate_name -> sql`.
@@ -113,7 +115,7 @@ Vip(id:) :- Customer(id:), id > 100;
 ## `counterexamples`
 
 ```python
-counterexamples(source, predicate, name, limit=None, offset=None, engine=None, import_root=None) -> str
+counterexamples(source, predicate, name, limit=None, offset=None, engine=None, import_root=None, types=None, project=None) -> str
 ```
 
 Compile the search for the counterexamples of an assertion to SQL. The assertion `name` of `predicate` holds on a database when the query returns no row there; each row is a counterexample, with one column per variable of the statement's leading `∀` (a `∀` nested in a consequent adds none). `limit` and `offset` paginate as in `compile`.
@@ -128,7 +130,7 @@ Raises `ValueError` if there is no such assertion, or if it is pending or unsupp
 ## `counterexamples_all`
 
 ```python
-counterexamples_all(source, assertions=None, limit=None, offset=None, engine=None, import_root=None) -> dict[tuple[str, str], str]
+counterexamples_all(source, assertions=None, limit=None, offset=None, engine=None, import_root=None, types=None, project=None) -> dict[tuple[str, str], str]
 ```
 
 `counterexamples` for several assertions at once: `{(predicate, name): sql}`. The program is parsed and compiled once for them all instead of once per assertion, which is most of the time a check takes on a large program. `assertions` lists the `(predicate, name)` pairs to compile; by default, every assertion `assertions` reports `"unchecked"`.
@@ -139,6 +141,28 @@ for (predicate, name), sql in synalog.counterexamples_all(source, limit=5).items
 ```
 
 Raises `ValueError` if a listed assertion does not exist, or if it is pending or unsupported.
+
+## `prove`
+
+```python
+prove(source, predicate, name, engine=None, import_root=None, seconds=10.0, types=None) -> dict
+```
+
+Whether the assertion `name` of `predicate` [holds on every database](assertions.md#proving-assertions), by its rules alone or given other assertions of the program. No database is read. `engine` is any but `bigquery`, and Z3 searches for `seconds` at most.
+
+```python
+synalog.prove('''
+Order(id:, amount:) :- orders(id:, amount:);
+Large(id:, amount:) :- Order(id:, amount:), amount > 100;
+@Assert(Large, positive: "∀ i a, Large i a → a > 0");
+''', "Large", "positive")
+# {'proved': True, 'given': [], 'assuming': ['orders.amount holds numbers'],
+#  'types': [('number', [('orders', 'amount')])], 'detail': None}
+```
+
+`given` lists the assertions the proof takes as axioms (`Order.positive`): it says nothing of a database where one is violated. `assuming` lists what it takes for granted of the tables' columns, and `types` the same for a program to check: what they hold (`integer`, `number`, `text`, `boolean`, or `value` when only compared), then their tables and names. When `proved` is false, `detail` says why and what to do about it; the assertion may still hold, and `counterexamples` checks it on the data.
+
+Raises `ValueError` as `counterexamples` does, and when Synalog was built without the prover, as the published packages are.
 
 ## `execute`
 
@@ -161,7 +185,7 @@ columns, rows = synalog.execute(source, "TopCustomers", limit=20)
 ## `plan`
 
 ```python
-plan(source, predicate, limit=None, offset=None, engine=None, import_root=None, pattern=None, assertion=None) -> list[dict]
+plan(source, predicate, limit=None, offset=None, engine=None, import_root=None, pattern=None, assertion=None, types=None) -> list[dict]
 ```
 
 The steps that compute a predicate, for a host that runs them itself. Each step is a dict:
@@ -173,6 +197,8 @@ The steps that compute a predicate, for a host that runs them itself. Each step 
 | `{"kind": "loop", "body": [...], "repetitions": n, "changed": ...}` | a recursion: run `changed`, a query returning one number; while it is not 0, run the `body` statements, `n` times at most |
 
 All the steps run in one connection: the loops write tables the later steps read. They are the plan's own, so plans running at once never share them: on PostgreSQL the connection's temporary tables (`pg_temp`; run the steps in one transaction for them to read one snapshot), elsewhere tables whose names end with a tag unique to the plan (`synalog_home.Q_r…`, `synalog_home.synalog_home.Q_r…` on Trino and Presto). A host drops those tables when the plan ends; a table of the program's own [`@Ground`](language/directives.md#ground), named after its predicate with no tag, stays. `synalog.runners.run_plan(steps, session)` runs a plan in a [`synalog.runners.session`](cli.md#executing-locally).
+
+`types` are those the database has of its tables' columns, as a program [declares](language/index.md) them: `{"orders": {"amount": "Float"}}`. On ClickHouse, Trino, Presto, Databricks and MySQL the SQL that compares or counts floats takes a NaN or a -0.0 into account, and needs to know which columns they are; on PostgreSQL, a column of several dimensions (`int[][]`) is a list of lists, `[[Int]]`. A declared type wins. `synalog.column_types.types_held(source, engine, session)` reads them, as `execute` and the command line do.
 
 ## `writes_outside_home`
 

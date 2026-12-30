@@ -12,12 +12,12 @@ WITH t_1_X AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      7 AS x
+      toFloat64(7) AS x
    UNION ALL
   
     SELECT
       2 AS k,
-      -7 AS x
+      toFloat64(-7) AS x
    UNION ALL
   
     SELECT
@@ -32,7 +32,7 @@ WITH t_1_X AS (SELECT * FROM (
   
     SELECT
       5 AS k,
-      0 AS x
+      toFloat64(0) AS x
    UNION ALL
   
     SELECT

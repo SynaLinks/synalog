@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Follows AS (SELECT * FROM VALUES
   ("ann", "bob"),
   ("bob", "ann"),
@@ -16,4 +19,5 @@ SELECT
 FROM
   t_0_Follows AS Follows
 WHERE
-  (Follows.b = "ann");
+  (Follows.b = "ann")
+HAVING COUNT(*) >= 0;

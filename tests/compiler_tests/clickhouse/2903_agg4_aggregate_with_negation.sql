@@ -99,11 +99,11 @@ WHERE
   (t_2_S.shop = 'lima')
 GROUP BY 1)
 SELECT
-  SUM(S.qty) AS u
+  (((SUM(S.qty)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(S.qty)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(S.qty)) * toInt8(1)) - (SUM(toFloat64(S.qty)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS u
 FROM
   t_0_S AS S
 WHERE
-  NOT (S.product IS NOT NULL AND CAST(S.product AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (S.product IS NOT NULL AND if(toTypeName(S.product) LIKE '%Float%' AND CAST(S.product AS Nullable(String)) = '-0', '0', CAST(S.product AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     InLima.product AS synalog_k0
   FROM
     t_1_InLima AS InLima

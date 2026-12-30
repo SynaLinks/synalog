@@ -9,5 +9,5 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  ((2) * (2)) AS a,
-  ((3) * (3)) AS b;
+  4 AS a,
+  9 AS b;

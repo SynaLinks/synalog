@@ -99,6 +99,6 @@ FROM
 GROUP BY 1)
 SELECT
   t_0_L."order" AS "order",
-  length(t_0_L.l) AS n
+  toInt64(length(t_0_L.l)) AS n
 FROM
   t_1_L AS t_0_L ORDER BY "order", n;

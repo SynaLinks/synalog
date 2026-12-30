@@ -132,7 +132,7 @@ t_7_Price AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_5_Spend AS (SELECT
   t_6_Order.who AS who,
-  SUM(((t_6_Order.n) * (Price.p))) AS total
+  (((SUM(((((t_6_Order.n) * (Price.p)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_6_Order.n) * (Price.p)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_6_Order.n) * (Price.p)) * toInt8(1)) - ((toFloat64(t_6_Order.n)) * (toFloat64(Price.p)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(((((t_6_Order.n) * (Price.p)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_6_Order.n) * (Price.p)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_6_Order.n) * (Price.p)) * toInt8(1)) - ((toFloat64(t_6_Order.n)) * (toFloat64(Price.p)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(((((t_6_Order.n) * (Price.p)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_6_Order.n) * (Price.p)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_6_Order.n) * (Price.p)) * toInt8(1)) - ((toFloat64(t_6_Order.n)) * (toFloat64(Price.p)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) - (SUM(toFloat64(((((t_6_Order.n) * (Price.p)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_6_Order.n) * (Price.p)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_6_Order.n) * (Price.p)) * toInt8(1)) - ((toFloat64(t_6_Order.n)) * (toFloat64(Price.p)))) > 4.6e18, 0), 'integer overflow') /* overflow */))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS total
 FROM
   t_3_Order AS t_6_Order, t_7_Price AS Price
 WHERE
@@ -144,7 +144,7 @@ SELECT
 FROM
   t_0_Trouble AS Trouble
 WHERE
-  NOT (Trouble.who IS NOT NULL AND CAST(Trouble.who AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (Trouble.who IS NOT NULL AND if(toTypeName(Trouble.who) LIKE '%Float%' AND CAST(Trouble.who AS Nullable(String)) = '-0', '0', CAST(Trouble.who AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     Spend.who AS synalog_k0
   FROM
     t_5_Spend AS Spend

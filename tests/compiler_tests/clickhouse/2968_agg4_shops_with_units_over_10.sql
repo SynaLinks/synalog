@@ -93,7 +93,7 @@ WITH t_2_S AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_1_U AS (SELECT
   S.shop AS shop,
-  SUM(S.qty) AS u
+  (((SUM(S.qty)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(S.qty)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(S.qty)) * toInt8(1)) - (SUM(toFloat64(S.qty)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS u
 FROM
   t_2_S AS S
 GROUP BY 1)

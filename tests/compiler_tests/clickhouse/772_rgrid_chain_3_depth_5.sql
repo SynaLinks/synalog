@@ -42,7 +42,7 @@ CREATE TABLE synalog_home.R_sn_t1 ENGINE = Memory AS WITH t_1_R_MultBodyAggAux_f
    UNION ALL
   
     SELECT
-      ((x_9) + (1)) AS x
+      ((((x_9) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_9) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_9) + (1)) * toInt8(1)) - ((toFloat64(x_9)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS x
     FROM
       synalog_home.R_sn_t0 AS R_sn_t0
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(3, 0)))) AS x_9
@@ -72,7 +72,7 @@ CREATE TABLE synalog_home.R_sn_t2 ENGINE = Memory AS WITH t_1_R_MultBodyAggAux_f
    UNION ALL
   
     SELECT
-      ((x_9) + (1)) AS x
+      ((((x_9) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_9) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_9) + (1)) * toInt8(1)) - ((toFloat64(x_9)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS x
     FROM
       synalog_home.R_sn_t1 AS R_sn_t1
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(3, 0)))) AS x_9
@@ -102,7 +102,7 @@ CREATE TABLE synalog_home.R_sn_t3 ENGINE = Memory AS WITH t_1_R_MultBodyAggAux_f
    UNION ALL
   
     SELECT
-      ((x_9) + (1)) AS x
+      ((((x_9) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_9) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_9) + (1)) * toInt8(1)) - ((toFloat64(x_9)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS x
     FROM
       synalog_home.R_sn_t2 AS R_sn_t2
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(3, 0)))) AS x_9
@@ -162,7 +162,7 @@ CREATE TABLE synalog_home.R_sn_new ENGINE = Memory AS WITH t_1_R_MultBodyAggAux_
    UNION ALL
   
     SELECT
-      ((x_10) + (1)) AS x
+      ((((x_10) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_10) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_10) + (1)) * toInt8(1)) - ((toFloat64(x_10)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS x
     FROM
       synalog_home.R_sn_delta AS R_sn_delta
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(3, 0)))) AS x_10
@@ -180,7 +180,7 @@ SELECT
 FROM
   t_0_R_sn_step AS R_sn_step
 WHERE
-  NOT (CAST(R_sn_step.x AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(R_sn_step.x) LIKE '%Float%' AND CAST(R_sn_step.x AS Nullable(String)) = '-0', '0', CAST(R_sn_step.x AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     R_sn_full.x AS synalog_k0
   FROM
     synalog_home.R_sn_full AS R_sn_full
@@ -197,7 +197,7 @@ CREATE TABLE synalog_home.R_sn_delta ENGINE = Memory AS WITH t_1_R_MultBodyAggAu
    UNION ALL
   
     SELECT
-      ((x_10) + (1)) AS x
+      ((((x_10) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_10) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_10) + (1)) * toInt8(1)) - ((toFloat64(x_10)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS x
     FROM
       synalog_home.R_sn_new AS R_sn_new
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(3, 0)))) AS x_10
@@ -215,7 +215,7 @@ SELECT
 FROM
   t_0_R_sn_back_step AS R_sn_back_step
 WHERE
-  NOT (CAST(R_sn_back_step.x AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(R_sn_back_step.x) LIKE '%Float%' AND CAST(R_sn_back_step.x AS Nullable(String)) = '-0', '0', CAST(R_sn_back_step.x AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     R_sn_full.x AS synalog_k0
   FROM
     synalog_home.R_sn_full AS R_sn_full
@@ -232,7 +232,7 @@ CREATE TABLE synalog_home.R_sn_new ENGINE = Memory AS WITH t_1_R_MultBodyAggAux_
    UNION ALL
   
     SELECT
-      ((x_10) + (1)) AS x
+      ((((x_10) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_10) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_10) + (1)) * toInt8(1)) - ((toFloat64(x_10)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS x
     FROM
       synalog_home.R_sn_delta AS R_sn_delta
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(3, 0)))) AS x_10
@@ -250,7 +250,7 @@ SELECT
 FROM
   t_0_R_sn_step AS R_sn_step
 WHERE
-  NOT (CAST(R_sn_step.x AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(R_sn_step.x) LIKE '%Float%' AND CAST(R_sn_step.x AS Nullable(String)) = '-0', '0', CAST(R_sn_step.x AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     R_sn_full.x AS synalog_k0
   FROM
     synalog_home.R_sn_full AS R_sn_full
@@ -267,7 +267,7 @@ CREATE TABLE synalog_home.R_sn_delta ENGINE = Memory AS WITH t_1_R_MultBodyAggAu
    UNION ALL
   
     SELECT
-      ((x_10) + (1)) AS x
+      ((((x_10) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_10) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_10) + (1)) * toInt8(1)) - ((toFloat64(x_10)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS x
     FROM
       synalog_home.R_sn_new AS R_sn_new
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(3, 0)))) AS x_10
@@ -285,7 +285,7 @@ SELECT
 FROM
   t_0_R_sn_back_step AS R_sn_back_step
 WHERE
-  NOT (CAST(R_sn_back_step.x AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(R_sn_back_step.x) LIKE '%Float%' AND CAST(R_sn_back_step.x AS Nullable(String)) = '-0', '0', CAST(R_sn_back_step.x AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     R_sn_full.x AS synalog_k0
   FROM
     synalog_home.R_sn_full AS R_sn_full
@@ -302,7 +302,7 @@ CREATE TABLE synalog_home.R_sn_new ENGINE = Memory AS WITH t_1_R_MultBodyAggAux_
    UNION ALL
   
     SELECT
-      ((x_10) + (1)) AS x
+      ((((x_10) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_10) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_10) + (1)) * toInt8(1)) - ((toFloat64(x_10)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS x
     FROM
       synalog_home.R_sn_delta AS R_sn_delta
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(3, 0)))) AS x_10
@@ -320,7 +320,7 @@ SELECT
 FROM
   t_0_R_sn_step AS R_sn_step
 WHERE
-  NOT (CAST(R_sn_step.x AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(R_sn_step.x) LIKE '%Float%' AND CAST(R_sn_step.x AS Nullable(String)) = '-0', '0', CAST(R_sn_step.x AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     R_sn_full.x AS synalog_k0
   FROM
     synalog_home.R_sn_full AS R_sn_full

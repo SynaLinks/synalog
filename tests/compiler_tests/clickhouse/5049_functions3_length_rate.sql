@@ -65,7 +65,7 @@ t_2_Rate AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_V.k AS k,
-  ((Rate.r) * (lengthUTF8(t_0_V.s))) AS v
+  ((((Rate.r) * (toInt64(lengthUTF8(t_0_V.s)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Rate.r) * (toInt64(lengthUTF8(t_0_V.s)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Rate.r) * (toInt64(lengthUTF8(t_0_V.s)))) * toInt8(1)) - ((toFloat64(Rate.r)) * (toFloat64(toInt64(lengthUTF8(t_0_V.s)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS v
 FROM
   t_1_V AS t_0_V, t_2_Rate AS Rate
 WHERE

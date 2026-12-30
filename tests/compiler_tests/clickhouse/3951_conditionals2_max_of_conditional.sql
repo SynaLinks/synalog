@@ -47,6 +47,6 @@ WITH t_0_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  MAX(CASE WHEN (V.x > 0) THEN ((V.x) * (2)) ELSE ((V.x) - (1)) END) AS m
+  MAX(CASE WHEN (V.x > 0) THEN ((((V.x) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((V.x) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((V.x) * (2)) * toInt8(1)) - ((toFloat64(V.x)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) ELSE ((((V.x) - (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((V.x) - (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((V.x) - (1)) * toInt8(1)) - ((toFloat64(V.x)) - (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END) AS m
 FROM
   t_0_V AS V;

@@ -14,4 +14,4 @@ SELECT
 FROM
   (SELECT 'singleton' as s) as unused_singleton
 WHERE
-  (2 = ((1) + (1)));
+  (2 = 2);

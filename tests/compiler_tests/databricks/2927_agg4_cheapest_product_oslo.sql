@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_S AS (SELECT * FROM VALUES
   (1, "oslo", "2026-01-03", "tea", 2, 3.5E0),
   (2, "oslo", "2026-01-17", "cake", null, 4.0E0),
@@ -10,8 +13,9 @@ WITH t_1_S AS (SELECT * FROM VALUES
   (9, "lima", "2026-02-14", "cake", 2, 5.0E0)
 AS UNUSED_TABLE_NAME(id, shop, day, product, qty, price))
 SELECT
-  SORT_ARRAY(COLLECT_LIST(STRUCT(S.price AS value, S.product AS arg)))[0].arg AS p
+  GET(SORT_ARRAY(COLLECT_LIST(STRUCT(S.price IS NULL AS missing, S.price AS value, S.product IS NULL AS none, S.product AS key, S.product AS arg))), 0).arg AS p
 FROM
   t_1_S AS S
 WHERE
-  (S.shop = "oslo");
+  (S.shop = "oslo")
+HAVING COUNT(*) >= 0;

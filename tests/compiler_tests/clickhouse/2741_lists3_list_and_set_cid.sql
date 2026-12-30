@@ -93,13 +93,13 @@ WITH t_1_I AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_A AS (SELECT
   arrayMap(t -> t.1, groupArray(tuple(I.item))) AS "all",
-  arraySort(groupUniqArray(I.item)) AS distinct_items
+  arraySort(arrayMap(t -> t.1, groupUniqArray(tuple(I.item)))) AS distinct_items
 FROM
   t_1_I AS I
 WHERE
   (I.customer = 'cid'))
 SELECT
-  length(A."all") AS n,
-  length(A.distinct_items) AS d
+  toInt64(length(A."all")) AS n,
+  toInt64(length(A.distinct_items)) AS d
 FROM
   t_0_A AS A;

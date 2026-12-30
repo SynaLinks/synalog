@@ -91,7 +91,7 @@ WITH t_0_Sale AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(Sale.qty) AS n
+  (((SUM(Sale.qty)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Sale.qty)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Sale.qty)) * toInt8(1)) - (SUM(toFloat64(Sale.qty)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_0_Sale AS Sale
 WHERE

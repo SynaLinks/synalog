@@ -23,3 +23,6 @@ __pycache__/
 /docs/playground/vendor/.npmrc
 # Local agent session state
 task_tracker.json
+
+# Written by debug builds of Z3 (--features prover)
+.z3-trace

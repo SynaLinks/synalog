@@ -88,11 +88,11 @@ t_2_F AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(1) AS n
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_1_U AS t_0_U
 WHERE
-  NOT (t_0_U.u IS NOT NULL AND CAST(t_0_U.u AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (t_0_U.u IS NOT NULL AND if(toTypeName(t_0_U.u) LIKE '%Float%' AND CAST(t_0_U.u AS Nullable(String)) = '-0', '0', CAST(t_0_U.u AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     F.a AS synalog_k0
   FROM
     t_2_F AS F

@@ -48,6 +48,6 @@ WITH t_3_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_V.k AS k,
-  ((t_0_V.x) + (((t_0_V.x) * (t_0_V.x)))) AS v
+  arrayElement(arrayMap((synalog_o1) -> ((((t_0_V.x) + (synalog_o1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_0_V.x) + (synalog_o1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_0_V.x) + (synalog_o1)) * toInt8(1)) - ((toFloat64(t_0_V.x)) + (toFloat64(synalog_o1)))) > 4.6e18, 0), 'integer overflow') /* overflow */), [((((t_0_V.x) * (t_0_V.x)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_0_V.x) * (t_0_V.x)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_0_V.x) * (t_0_V.x)) * toInt8(1)) - ((toFloat64(t_0_V.x)) * (toFloat64(t_0_V.x)))) > 4.6e18, 0), 'integer overflow') /* overflow */)]), 1) AS v
 FROM
   t_3_V AS t_0_V ORDER BY k;

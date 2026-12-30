@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.P_sn_delta;
 CREATE TABLE synalog_home.P_sn_delta AS WITH t_2_E AS (SELECT * FROM VALUES
   ("a", "b"),
@@ -507,7 +510,7 @@ INSERT INTO synalog_home.P_sn_full SELECT * FROM synalog_home.P_sn_new;
 
 WITH t_1_L AS (SELECT
   P_sn_full.s AS s,
-  (CASE WHEN COUNT(*) = 0 THEN NULL ELSE ARRAY_DISTINCT(TRANSFORM(COLLECT_LIST(STRUCT(P_sn_full.t AS v)), s -> s.v)) END) AS l
+  (CASE WHEN COUNT(*) = 0 THEN NULL ELSE ARRAY_SORT(ARRAY_DISTINCT(TRANSFORM(COLLECT_LIST(STRUCT(P_sn_full.t AS v)), s -> s.v))) END) AS l
 FROM
   synalog_home.P_sn_full AS P_sn_full
 GROUP BY 1)

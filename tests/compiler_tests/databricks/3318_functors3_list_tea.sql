@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_Sale AS (SELECT * FROM VALUES
   (1, "north", "tea", 120),
   (2, "north", "cake", 40),
@@ -13,11 +16,13 @@ t_1_R AS (SELECT
 FROM
   t_2_Sale AS Sale
 WHERE
-  (Sale.product = "tea")),
+  (Sale.product = "tea")
+HAVING COUNT(*) >= 0),
 t_3_T AS (SELECT
   SUM(x_10) AS t
 FROM
-  t_1_R AS t_4_R, LATERAL (SELECT explode(t_4_R.l) AS x_10) AS pushkin)
+  t_1_R AS t_4_R, LATERAL (SELECT explode(t_4_R.l) AS x_10) AS pushkin
+HAVING COUNT(*) >= 0)
 SELECT
   ARRAY_SIZE(R.l) AS n,
   t_0_T.t AS t

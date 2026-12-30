@@ -101,7 +101,7 @@ t_0_U AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   U.src AS src,
-  SUM(U.x) AS s
+  (((SUM(U.x)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(U.x)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(U.x)) * toInt8(1)) - (SUM(toFloat64(U.x)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS s
 FROM
   t_0_U AS U
 GROUP BY 1 ORDER BY src;

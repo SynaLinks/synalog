@@ -103,8 +103,8 @@ GROUP BY 1;
 -- Interacting with table synalog_home.A
 
 SELECT
-  length(arrayConcat(A.l, t_0_A.l)) AS n,
-  (has(arrayConcat(A.l, t_0_A.l), 'cap')) AS has_cap
+  toInt64(length(arrayConcat(A.l, t_0_A.l))) AS n,
+  (if(isNull('cap'), null, has(arrayConcat(A.l, t_0_A.l), 'cap'))) AS has_cap
 FROM
   synalog_home.A AS A, synalog_home.A AS t_0_A
 WHERE

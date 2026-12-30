@@ -10,7 +10,7 @@ SET transform_null_in = 1;
 
 SELECT
   x_3 AS x,
-  CASE WHEN (x_3 > 0) THEN 1.5 ELSE 2 END AS y
+  CASE WHEN (x_3 > 0) THEN 1.5 ELSE toFloat64(2) END AS y
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN [-1, 1] AS x_3 ORDER BY x;

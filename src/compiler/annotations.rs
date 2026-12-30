@@ -7,6 +7,8 @@ use std::collections::{HashMap, HashSet};
 use crate::parser::Json;
 use crate::compiler::CompileResult;
 use crate::compiler::CompileError;
+use crate::compiler::dialects::is_nested;
+use crate::compiler::type_inference::Type;
 use crate::compiler::universe::IterationDef;
 use crate::compiler::home_schema;
 
@@ -599,13 +601,15 @@ impl Annotations {
                 // derived table, which MySQL does by reprinting its literals
                 // with backslash escapes (a quote, `'a''b'`, then ends the
                 // literal); a list joined into text
-                // (`Set`, `Sort`, `ArgMin`) is longer than 1 KiB.
+                // (`Set`, `Sort`, `ArgMin`) is longer than 1 KiB, and so
+                // are the texts it is sorted by.
                 preamble.push_str(
                     "-- Initializing MySQL environment.\n\
                      SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';\n\
                      SET SESSION optimizer_switch = 'derived_condition_pushdown=off';\n\
                      SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;\n\
-                     SET SESSION group_concat_max_len = 1073741824;\n",
+                     SET SESSION group_concat_max_len = 1073741824;\n\
+                     SET SESSION max_sort_length = 8388608;\n",
                 );
                 // MySQL stops a recursion at 1000 steps by default.
                 if self.deep_recursive_queries {
@@ -722,6 +726,11 @@ impl Annotations {
     /// Generate ORDER BY SQL clause for a predicate.
     /// Handles DESC syntax: @OrderBy(Pred, "col1", "DESC") → ORDER BY col1 DESC
     pub fn order_by_clause(&self, pred_name: &str) -> String {
+        self.order_by_clause_of(pred_name, &|_| None)
+    }
+
+    /// `order_by_clause` of columns whose types `column_type` gives.
+    pub fn order_by_clause_of(&self, pred_name: &str, column_type: &dyn Fn(&str) -> Option<Type>) -> String {
         match self.order_by(pred_name) {
             Some(order_by) if !order_by.is_empty() => {
                 let mut parts = Vec::new();
@@ -759,6 +768,20 @@ impl Annotations {
                 for i in 0..len {
                     if order_by[i].eq_ignore_ascii_case("DESC") {
                         continue; // DESC is handled when processing the previous item
+                    }
+                    // A list or a record, by what it holds.
+                    let mut words = order_by[i].split_whitespace().map(str::to_ascii_lowercase);
+                    let name = order_by[i].split_whitespace().next().unwrap_or_default();
+                    if let (Some(d), Some(ty)) = (&dialect, column_type(name).filter(is_nested)) {
+                        let descending = words.any(|w| w == "desc") || order_by.get(i + 1).is_some_and(|w| w.eq_ignore_ascii_case("DESC"));
+                        let nulls_first = order_by[i].to_ascii_lowercase().ends_with("nulls first");
+                        let direction = |down: bool| if down { "DESC" } else { "ASC" };
+                        let sql = crate::compiler::dialects::sql_column(name, d.as_ref());
+                        parts.push(format!(
+                            "{} {}, {} {}",
+                            d.is_missing().replace("{0}", &sql), direction(nulls_first), d.comparable(&ty, &sql), direction(descending)
+                        ));
+                        continue;
                     }
                     if i + 1 < len && order_by[i + 1].eq_ignore_ascii_case("DESC") {
                         parts.push(nulls_last(format!("{} DESC", column(&order_by[i]))));

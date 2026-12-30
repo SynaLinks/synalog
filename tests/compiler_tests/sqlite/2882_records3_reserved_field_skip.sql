@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_V AS (SELECT * FROM (
   
     SELECT
@@ -10,6 +13,6 @@ WITH t_2_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_1_V.k AS k,
-  ((t_1_V.k) * (3)) AS v
+  (CASE WHEN TYPEOF((t_1_V.k) * (3)) = 'real' AND TYPEOF(t_1_V.k) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_1_V.k) * (3) END) AS v
 FROM
   t_2_V AS t_1_V ORDER BY k NULLS LAST;

@@ -39,7 +39,7 @@ SELECT
   tupleElement(P.r, 'name') AS n,
   tupleElement(tupleElement(P.r, 'home'), 'city') AS c,
   tupleElement(P.r, 'age') AS a,
-  length(tupleElement(P.r, 'tags')) AS t
+  toInt64(length(tupleElement(P.r, 'tags'))) AS t
 FROM
   t_0_P AS P
 WHERE

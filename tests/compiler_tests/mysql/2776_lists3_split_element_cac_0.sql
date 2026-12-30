@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 
 SELECT
   (JSON_UNQUOTE(NULLIF((CASE WHEN 0 < 0 THEN NULL ELSE JSON_EXTRACT(CAST(CONCAT('[', REPLACE(JSON_QUOTE(',a,'), SUBSTR(JSON_QUOTE(','), 2, CHAR_LENGTH(JSON_QUOTE(',')) - 2), '","'), ']') AS JSON), CONCAT('$[', 0, ']')) END), CAST('null' AS JSON))) COLLATE utf8mb4_0900_bin) AS e;

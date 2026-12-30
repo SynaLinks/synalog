@@ -93,13 +93,13 @@ WITH t_1_S AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_P AS (SELECT
   S.shop AS shop,
-  COUNT(DISTINCT S.product) AS n
+  toInt64(COUNT(DISTINCT S.product)) AS n
 FROM
   t_1_S AS S
 GROUP BY 1)
 SELECT
   P.n AS n,
-  SUM(1) AS shops
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS shops
 FROM
   t_0_P AS P
 GROUP BY 1;

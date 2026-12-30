@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Reading AS (SELECT * FROM (
   
     SELECT
@@ -62,8 +65,8 @@ WITH t_1_Reading AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Reading.day AS day,
-  ((Reading.value) + (t_0_Reading.value)) AS total
+  (CASE WHEN TYPEOF((Reading.value) + (t_0_Reading.value)) = 'real' AND TYPEOF(Reading.value) = 'integer' AND TYPEOF(t_0_Reading.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Reading.value) + (t_0_Reading.value) END) AS total
 FROM
   t_1_Reading AS Reading, t_1_Reading AS t_0_Reading
 WHERE
-  (t_0_Reading.day = ((Reading.day) - (1))) ORDER BY day, total;
+  (t_0_Reading.day = (CASE WHEN TYPEOF((Reading.day) - (1)) = 'real' AND TYPEOF(Reading.day) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Reading.day) - (1) END)) ORDER BY day NULLS LAST, total NULLS LAST;

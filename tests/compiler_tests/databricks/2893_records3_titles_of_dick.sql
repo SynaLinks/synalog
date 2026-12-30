@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_B AS (SELECT * FROM VALUES
   (1, "Dune", "herbert", 1965, 412, true),
   (2, "Emma", "austen", 1815, 474, false),
@@ -12,7 +15,8 @@ t_1_L AS (SELECT
 FROM
   t_2_B AS B
 WHERE
-  (B.author = "dick"))
+  (B.author = "dick")
+HAVING COUNT(*) >= 0)
 SELECT
   x_1.title AS title
 FROM

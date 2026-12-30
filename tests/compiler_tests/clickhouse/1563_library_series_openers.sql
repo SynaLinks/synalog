@@ -40,7 +40,7 @@ SELECT
 FROM
   t_0_Sequel AS Sequel
 WHERE
-  NOT (Sequel.book IS NOT NULL AND CAST(Sequel.book AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (Sequel.book IS NOT NULL AND if(toTypeName(Sequel.book) LIKE '%Float%' AND CAST(Sequel.book AS Nullable(String)) = '-0', '0', CAST(Sequel.book AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     IsSequel.book AS synalog_k0
   FROM
     t_1_IsSequel AS IsSequel

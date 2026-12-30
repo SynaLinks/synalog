@@ -67,11 +67,11 @@ WITH t_0_Sale AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(Sale.amount) AS t
+  (((SUM(Sale.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Sale.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Sale.amount)) * toInt8(1)) - (SUM(toFloat64(Sale.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_0_Sale AS Sale
 WHERE
-  NOT (Sale.id IS NOT NULL AND CAST(Sale.id AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (Sale.id IS NOT NULL AND if(toTypeName(Sale.id) LIKE '%Float%' AND CAST(Sale.id AS Nullable(String)) = '-0', '0', CAST(Sale.id AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     t_1_Sale.id AS synalog_k0
   FROM
     t_0_Sale AS t_1_Sale

@@ -48,6 +48,6 @@ WITH t_2_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_V.k AS k,
-  CASE WHEN (((((((((((t_0_V.x) + (1))) + (1))) - (2))) + (t_0_V.x))) - (5)) > 0) THEN 1 WHEN (((((((((((t_0_V.x) + (1))) + (1))) - (2))) + (t_0_V.x))) - (5)) < 0) THEN -1 ELSE 0 END AS v
+  CASE WHEN (((((((((t_0_V.x) + (1)) + (1)) - (2)) + (t_0_V.x)) - (5)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((((((t_0_V.x) + (1)) + (1)) - (2)) + (t_0_V.x)) - (5)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((((((t_0_V.x) + (1)) + (1)) - (2)) + (t_0_V.x)) - (5)) * toInt8(1)) - ((((((toFloat64(t_0_V.x)) + (toFloat64(1))) + (toFloat64(1))) - (toFloat64(2))) + (toFloat64(t_0_V.x))) - (toFloat64(5)))) > 4.6e18, 0), 'integer overflow') /* overflow */) > 0) THEN 1 WHEN (((((((((t_0_V.x) + (1)) + (1)) - (2)) + (t_0_V.x)) - (5)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((((((t_0_V.x) + (1)) + (1)) - (2)) + (t_0_V.x)) - (5)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((((((t_0_V.x) + (1)) + (1)) - (2)) + (t_0_V.x)) - (5)) * toInt8(1)) - ((((((toFloat64(t_0_V.x)) + (toFloat64(1))) + (toFloat64(1))) - (toFloat64(2))) + (toFloat64(t_0_V.x))) - (toFloat64(5)))) > 4.6e18, 0), 'integer overflow') /* overflow */) < 0) THEN -1 ELSE 0 END AS v
 FROM
   t_2_V AS t_0_V ORDER BY k;

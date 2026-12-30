@@ -31,7 +31,7 @@ WITH t_3_L AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  arrayMap(t -> t.2, arraySort(t -> t.1, groupArray(tuple(- x_4, x_4)))) AS s
+  arrayMap(t -> t.2, arraySort(t -> t.1, groupArray(tuple((((- (x_4)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((- (x_4)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((- (x_4)) * toInt8(1)) - (- (toFloat64(x_4)))) > 4.6e18, 0), 'integer overflow') /* overflow */), x_4)))) AS s
 FROM
   t_3_L AS t_0_L
   ARRAY JOIN t_0_L.l AS x_4

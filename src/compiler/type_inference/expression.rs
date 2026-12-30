@@ -41,6 +41,11 @@ pub enum Expression {
     BooleanLiteral,
     /// Null literal
     NullLiteral,
+    /// The type a program declares of the other side (`x ~ Num`)
+    Declared {
+        text: String,
+        expr_type: Type,
+    },
     /// List literal with elements
     ListLiteral {
         elements: Vec<Expression>,
@@ -117,6 +122,7 @@ impl Expression {
             Expression::NumberLiteral => &Type::Number,
             Expression::BooleanLiteral => &Type::Bool,
             Expression::NullLiteral => &Type::Any,
+            Expression::Declared { expr_type, .. } => expr_type,
             Expression::ListLiteral { expr_type, .. } => expr_type,
             Expression::RecordLiteral { expr_type, .. } => expr_type,
         }
@@ -128,7 +134,7 @@ impl Expression {
             Expression::PredicateAddressing { expr_type, .. } => *expr_type = new_type,
             Expression::SubscriptAddressing { expr_type, .. } => *expr_type = new_type,
             Expression::Variable { expr_type, .. } => *expr_type = new_type,
-            Expression::StringLiteral | Expression::NumberLiteral | Expression::BooleanLiteral => {
+            Expression::StringLiteral | Expression::NumberLiteral | Expression::BooleanLiteral | Expression::Declared { .. } => {
                 // Literals have fixed types
             }
             Expression::NullLiteral => {
@@ -191,6 +197,7 @@ impl Expression {
             Expression::NumberLiteral => "a number".to_string(),
             Expression::BooleanLiteral => "a boolean".to_string(),
             Expression::NullLiteral => "null".to_string(),
+            Expression::Declared { text, .. } => format!("its declared type '{}'", text),
             Expression::ListLiteral { .. } => "a list".to_string(),
             Expression::RecordLiteral { .. } => "a record".to_string(),
         }
@@ -221,6 +228,7 @@ impl fmt::Display for Expression {
             Expression::NumberLiteral => write!(f, "NumberLiteral"),
             Expression::BooleanLiteral => write!(f, "BooleanLiteral"),
             Expression::NullLiteral => write!(f, "NullLiteral"),
+            Expression::Declared { text, .. } => write!(f, "Declared({})", text),
             Expression::ListLiteral { elements, .. } => {
                 let elems: Vec<String> = elements.iter().map(|e| e.to_string()).collect();
                 write!(f, "ListLiteral[{}]", elems.join(", "))
@@ -275,6 +283,7 @@ impl PartialEq for Expression {
             (Expression::NumberLiteral, Expression::NumberLiteral) => true,
             (Expression::BooleanLiteral, Expression::BooleanLiteral) => true,
             (Expression::NullLiteral, Expression::NullLiteral) => true,
+            (Expression::Declared { text: t1, .. }, Expression::Declared { text: t2, .. }) => t1 == t2,
             (
                 Expression::ListLiteral { elements: e1, .. },
                 Expression::ListLiteral { elements: e2, .. },

@@ -11,10 +11,10 @@ SET transform_null_in = 1;
 SELECT * FROM (
   
     SELECT
-      ((1) * (2)) AS z
+      2 AS z
    UNION ALL
   
     SELECT
-      ((5) * (2)) AS z
+      10 AS z
   
 ) AS UNUSED_TABLE_NAME  ORDER BY z ;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Event AS (SELECT * FROM (
   
     SELECT
@@ -71,7 +74,7 @@ WITH t_0_Event AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  CAST(SUBSTR(Event."at", 1, 4) AS BIGINT) AS year
+  CAST(CAST(TRIM(SUBSTR(Event."at", 1, 4)) AS DECIMAL(38,18)) AS BIGINT) AS year
 FROM
   t_0_Event AS Event
 GROUP BY 1 ORDER BY year;

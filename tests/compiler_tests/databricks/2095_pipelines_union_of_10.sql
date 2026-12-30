@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_W_MultBodyAggAux AS (SELECT * FROM (
   
     SELECT
@@ -68,4 +71,5 @@ GROUP BY 1)
 SELECT
   SUM(1) AS n
 FROM
-  t_0_W AS W;
+  t_0_W AS W
+HAVING COUNT(*) >= 0;

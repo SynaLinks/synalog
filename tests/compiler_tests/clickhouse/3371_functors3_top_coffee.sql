@@ -67,7 +67,7 @@ WITH t_1_Sale AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argMaxIf(Sale.id, (Sale.amount, Sale.id), Sale.amount IS NOT NULL) AS best
+  tupleElement(argMax(tuple(Sale.id), (isNotNull(Sale.amount), ifNull(Sale.amount <> Sale.amount, 0), if(ifNull(Sale.amount <> Sale.amount, 0), NULL, Sale.amount), isNotNull(Sale.id), Sale.id)), 1) AS best
 FROM
   t_1_Sale AS Sale
 WHERE

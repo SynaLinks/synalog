@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_I AS (SELECT * FROM (
   
     SELECT
@@ -89,7 +92,7 @@ FROM
 GROUP BY I.customer)
 SELECT
   JSON_ARRAY_LENGTH(ARRAY_CONCAT(A.l, t_0_A.l)) AS n,
-  (IN_LIST('cap', ARRAY_CONCAT(A.l, t_0_A.l))) AS has_cap
+  (IIF('cap' IS NULL, null, IN_LIST('cap', ARRAY_CONCAT(A.l, t_0_A.l)))) AS has_cap
 FROM
   t_1_A AS A, t_1_A AS t_0_A
 WHERE

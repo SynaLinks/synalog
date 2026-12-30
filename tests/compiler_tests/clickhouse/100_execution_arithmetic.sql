@@ -9,6 +9,6 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  ((2) + (((3) * (4)))) AS a,
-  ((((2) + (3))) * (4)) AS b,
+  14 AS a,
+  20 AS b,
   ((7) % NULLIF(3, 0)) AS c;

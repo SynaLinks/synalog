@@ -54,11 +54,11 @@ WITH t_0_O AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   (SELECT
-  SUM(O.amt) AS synalog_value
+  (((SUM(O.amt)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(O.amt)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(O.amt)) * toInt8(1)) - (SUM(toFloat64(O.amt)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS synalog_value
 FROM
   t_0_O AS O
 WHERE
-  NOT (O.c IS NOT NULL AND CAST(O.c AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (O.c IS NOT NULL AND if(toTypeName(O.c) LIKE '%Float%' AND CAST(O.c AS Nullable(String)) = '-0', '0', CAST(O.c AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     'ann' AS synalog_k0
   FROM
     (SELECT 'singleton' as s) as unused_singleton

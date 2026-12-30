@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Stock AS (SELECT * FROM (
   
     SELECT
@@ -115,7 +118,7 @@ t_3_Price AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(((((Reorder.level) - (Total.n))) * (Price.cents))) AS c
+  SUM((CASE WHEN TYPEOF(((Reorder.level) - (Total.n)) * (Price.cents)) = 'real' AND TYPEOF(Reorder.level) = 'integer' AND TYPEOF(Total.n) = 'integer' AND TYPEOF(Price.cents) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE ((Reorder.level) - (Total.n)) * (Price.cents) END)) AS c
 FROM
   t_0_Total AS Total, t_2_Reorder AS Reorder, t_3_Price AS Price
 WHERE

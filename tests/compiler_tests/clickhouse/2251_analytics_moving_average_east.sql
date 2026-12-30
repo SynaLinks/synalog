@@ -101,7 +101,7 @@ FROM
   t_1_S AS S, t_1_S AS t_0_S
 WHERE
   (t_0_S.d <= S.d) AND
-  (t_0_S.d >= ((S.d) - (2))) AND
+  (t_0_S.d >= ((((S.d) - (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S.d) - (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S.d) - (2)) * toInt8(1)) - ((toFloat64(S.d)) - (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */)) AND
   (S.r = 'east') AND
   (t_0_S.r = 'east')
 GROUP BY 1 ORDER BY d, a;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_Emp AS (SELECT * FROM (
   
     SELECT
@@ -63,4 +66,4 @@ FROM
   t_2_Emp AS Emp, t_2_Emp AS t_1_Emp
 WHERE
   (Emp.name < t_1_Emp.name) AND
-  (JSON_OBJECT('dept', t_1_Emp.dept, 'city', t_1_Emp.city) = JSON_OBJECT('dept', Emp.dept, 'city', Emp.city));
+  (JSON_OBJECT('city', t_1_Emp.city, 'dept', t_1_Emp.dept) = JSON_OBJECT('city', Emp.city, 'dept', Emp.dept));

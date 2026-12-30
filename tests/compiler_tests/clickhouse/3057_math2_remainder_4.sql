@@ -12,12 +12,12 @@ WITH t_1_V AS (SELECT * FROM (
   
     SELECT
       1 AS id,
-      7 AS x
+      toFloat64(7) AS x
    UNION ALL
   
     SELECT
       2 AS id,
-      -7 AS x
+      toFloat64(-7) AS x
    UNION ALL
   
     SELECT
@@ -32,12 +32,12 @@ WITH t_1_V AS (SELECT * FROM (
   
     SELECT
       5 AS id,
-      0 AS x
+      toFloat64(0) AS x
    UNION ALL
   
     SELECT
       6 AS id,
-      3 AS x
+      toFloat64(3) AS x
    UNION ALL
   
     SELECT
@@ -47,7 +47,7 @@ WITH t_1_V AS (SELECT * FROM (
   
     SELECT
       8 AS id,
-      1000000 AS x
+      toFloat64(1000000) AS x
    UNION ALL
   
     SELECT
@@ -66,4 +66,4 @@ SELECT
 FROM
   t_1_V AS t_0_V
 WHERE
-  (FLOOR(t_0_V.x) = t_0_V.x) ORDER BY id;
+  (if(FLOOR(t_0_V.x) = 0, abs(FLOOR(t_0_V.x)), FLOOR(t_0_V.x)) = if(t_0_V.x = 0, abs(t_0_V.x), t_0_V.x)) ORDER BY id;

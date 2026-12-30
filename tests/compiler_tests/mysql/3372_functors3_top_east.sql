@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 
 WITH t_1_Sale AS (SELECT * FROM (
   
@@ -66,7 +67,7 @@ WITH t_1_Sale AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(Sale.id), '$[0]') ORDER BY Sale.amount DESC, Sale.id DESC SEPARATOR ','), ']') AS JSON), '$[0]') AS best
+  JSON_VALUE(JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(Sale.id), '$[0]') ORDER BY COALESCE(Sale.amount) DESC, COALESCE(Sale.id) DESC SEPARATOR ','), ']') AS JSON), '$[0]'), '$' RETURNING SIGNED ERROR ON ERROR) AS best
 FROM
   t_1_Sale AS Sale
 WHERE

@@ -147,7 +147,7 @@ SELECT
 FROM
   t_0_Node AS Node
 WHERE
-  NOT (Node.n IS NOT NULL AND CAST(Node.n AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (Node.n IS NOT NULL AND if(toTypeName(Node.n) LIKE '%Float%' AND CAST(Node.n AS Nullable(String)) = '-0', '0', CAST(Node.n AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     Linked.n AS synalog_k0
   FROM
     t_1_Linked AS Linked

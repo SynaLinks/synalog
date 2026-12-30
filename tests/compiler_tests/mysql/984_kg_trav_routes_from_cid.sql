@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 SET SESSION cte_max_recursion_depth = 4294967295;
 
 WITH RECURSIVE t_10_Employees AS (SELECT * FROM (
@@ -253,11 +254,11 @@ t_1_PathTo_RecursiveCte AS (SELECT * FROM (
         t_164_Manages.manager_id AS source,
         t_136_Manages.employee_id AS target,
         (CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT(t_167_Person.name, ' > ')), t_168_Person.name)), ' > ')), t_163_Person.name)), ' > ')), t_161_Person.name)), ' > ')), t_157_Person.name)), ' > ')), t_153_Person.name)), ' > ')), t_149_Person.name)), ' > ')), t_145_Person.name)), ' > ')), t_141_Person.name)) AS path,
-        ((JSON_VALUE(x_717.value, '$' RETURNING DOUBLE)) + (1)) AS synalog_step
+        ((JSON_VALUE(x_717.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS synalog_step
       FROM
         t_6_Manages AS t_164_Manages, t_9_Person AS t_167_Person, t_9_Person AS t_168_Person, t_6_Manages AS t_159_Manages, t_9_Person AS t_163_Person, t_6_Manages AS t_155_Manages, t_9_Person AS t_161_Person, t_6_Manages AS t_151_Manages, t_9_Person AS t_157_Person, t_6_Manages AS t_147_Manages, t_9_Person AS t_153_Person, t_6_Manages AS t_143_Manages, t_9_Person AS t_149_Person, t_6_Manages AS t_139_Manages, t_9_Person AS t_145_Person, t_6_Manages AS t_136_Manages, t_9_Person AS t_141_Person, LATERAL (SELECT synalog_u.value FROM (SELECT JSON_ARRAY(((((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1))) + (1))) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_717
       WHERE
-        (JSON_VALUE(x_717.value, '$' RETURNING DOUBLE) < 4) AND
+        (JSON_VALUE(x_717.value, '$' RETURNING SIGNED ERROR ON ERROR) < 4) AND
         (((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1)) < 4) AND
         (((((((((0) + (1))) + (1))) + (1))) + (1)) < 4) AND
         (((((((0) + (1))) + (1))) + (1)) < 4) AND

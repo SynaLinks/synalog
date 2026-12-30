@@ -26,11 +26,11 @@ WITH t_2_Score AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_BestPlayer AS (SELECT
-  argMaxIf(Score.player, (Score.points, Score.player), Score.points IS NOT NULL) AS synalog_value
+  tupleElement(argMax(tuple(Score.player), (isNotNull(Score.points), ifNull(Score.points <> Score.points, 0), if(ifNull(Score.points <> Score.points, 0), NULL, Score.points), isNotNull(Score.player), Score.player)), 1) AS synalog_value
 FROM
   t_2_Score AS Score),
 t_3_WorstPlayer AS (SELECT
-  argMinIf(t_4_Score.player, (t_4_Score.points, t_4_Score.player), t_4_Score.points IS NOT NULL) AS synalog_value
+  tupleElement(argMin(tuple(t_4_Score.player), (isNull(t_4_Score.points), ifNull(t_4_Score.points <> t_4_Score.points, 0), if(ifNull(t_4_Score.points <> t_4_Score.points, 0), NULL, t_4_Score.points), isNull(t_4_Score.player), t_4_Score.player)), 1) AS synalog_value
 FROM
   t_2_Score AS t_4_Score)
 SELECT

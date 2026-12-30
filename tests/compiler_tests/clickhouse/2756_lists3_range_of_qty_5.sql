@@ -105,14 +105,14 @@ WHERE
 
 WITH t_2_T AS (SELECT
   t_3_R.pos AS pos,
-  SUM(x_9) AS t
+  (((SUM(x_9)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(x_9)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(x_9)) * toInt8(1)) - (SUM(toFloat64(x_9)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   synalog_home.R AS t_3_R
   ARRAY JOIN t_3_R.r AS x_9
 GROUP BY 1)
 SELECT
   t_0_R.pos AS pos,
-  length(t_0_R.r) AS n,
+  toInt64(length(t_0_R.r)) AS n,
   t_1_T.t AS t
 FROM
   synalog_home.R AS t_0_R, t_2_T AS t_1_T

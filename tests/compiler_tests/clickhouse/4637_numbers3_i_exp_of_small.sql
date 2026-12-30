@@ -56,4 +56,4 @@ SELECT
 FROM
   t_1_X AS t_0_X
 WHERE
-  (ABS(t_0_X.x) < 10) ORDER BY k;
+  ((((abs(t_0_X.x)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((abs(t_0_X.x)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((abs(t_0_X.x)) * toInt8(1)) - (abs(toFloat64(t_0_X.x)))) > 4.6e18, 0), 'integer overflow') /* overflow */) < 10) ORDER BY k;

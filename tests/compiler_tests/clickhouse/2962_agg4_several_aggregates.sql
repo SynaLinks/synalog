@@ -93,8 +93,8 @@ WITH t_0_S AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   S.shop AS shop,
-  SUM(1) AS n,
-  SUM(S.qty) AS u,
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n,
+  (((SUM(S.qty)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(S.qty)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(S.qty)) * toInt8(1)) - (SUM(toFloat64(S.qty)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS u,
   MIN(S.price) AS lo,
   MAX(S.price) AS hi,
   AVG(S.price) AS avg

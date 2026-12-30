@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_N AS (SELECT * FROM (
   
     SELECT
@@ -17,8 +20,8 @@ WITH t_1_N AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_N.n AS n,
-  ((t_0_N.n) * (2)) AS d
+  (CASE WHEN TYPEOF((t_0_N.n) * (2)) = 'real' AND TYPEOF(t_0_N.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_0_N.n) * (2) END) AS d
 FROM
   t_1_N AS t_0_N
 WHERE
-  (((t_0_N.n) * (2)) > 2) ORDER BY n NULLS LAST;
+  ((CASE WHEN TYPEOF((t_0_N.n) * (2)) = 'real' AND TYPEOF(t_0_N.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_0_N.n) * (2) END) > 2) ORDER BY n NULLS LAST;

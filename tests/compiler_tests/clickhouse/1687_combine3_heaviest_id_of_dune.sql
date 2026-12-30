@@ -93,7 +93,7 @@ WITH t_1_Ship AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   (SELECT
-  argMaxIf(Ship.id, (Ship.kg, Ship.id), Ship.kg IS NOT NULL) AS synalog_value
+  tupleElement(argMax(tuple(Ship.id), (isNotNull(Ship.kg), ifNull(Ship.kg <> Ship.kg, 0), if(ifNull(Ship.kg <> Ship.kg, 0), NULL, Ship.kg), isNotNull(Ship.id), Ship.id)), 1) AS synalog_value
 FROM
   t_1_Ship AS Ship
 WHERE

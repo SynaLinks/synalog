@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Event AS (SELECT * FROM (
   
     SELECT
@@ -75,5 +78,5 @@ SELECT
 FROM
   t_0_Event AS Event
 WHERE
-  (CAST(SUBSTR(Event."at", 1, 4) AS INTEGER) = 2026) AND
-  (CAST(SUBSTR(Event."at", 6, 2) AS INTEGER) = 1) ORDER BY id NULLS LAST;
+  (SYNALOG_INT64(SUBSTR(Event."at", 1, 4)) = 2026) AND
+  (SYNALOG_INT64(SUBSTR(Event."at", 6, 2)) = 1) ORDER BY id NULLS LAST;

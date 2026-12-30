@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 ATTACH DATABASE ':memory:' AS synalog_home;
 
 DROP TABLE IF EXISTS synalog_home.Path_ifr0;
@@ -5,7 +8,7 @@ CREATE TABLE synalog_home.Path_ifr0 AS WITH t_0_Path_MultBodyAggAux_f1 AS (SELEC
   
     SELECT
       x_15.value AS a,
-      ((x_15.value) + (1)) AS b
+      (CASE WHEN TYPEOF((x_15.value) + (1)) = 'real' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) + (1) END) AS b
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 9) select n from t) where n < 9)) as x_15
   
@@ -33,7 +36,7 @@ CREATE TABLE synalog_home.Path_ifr1 AS WITH t_0_Path_MultBodyAggAux_f2 AS (SELEC
   
     SELECT
       x_15.value AS a,
-      ((x_15.value) + (1)) AS b
+      (CASE WHEN TYPEOF((x_15.value) + (1)) = 'real' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) + (1) END) AS b
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 9) select n from t) where n < 9)) as x_15
   
@@ -61,7 +64,7 @@ CREATE TABLE synalog_home.Path_ifr2 AS WITH t_0_Path_MultBodyAggAux_f3 AS (SELEC
   
     SELECT
       x_15.value AS a,
-      ((x_15.value) + (1)) AS b
+      (CASE WHEN TYPEOF((x_15.value) + (1)) = 'real' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) + (1) END) AS b
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 9) select n from t) where n < 9)) as x_15
   
@@ -89,7 +92,7 @@ CREATE TABLE synalog_home.Path_ifr3 AS WITH t_0_Path_MultBodyAggAux_f4 AS (SELEC
   
     SELECT
       x_15.value AS a,
-      ((x_15.value) + (1)) AS b
+      (CASE WHEN TYPEOF((x_15.value) + (1)) = 'real' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) + (1) END) AS b
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 9) select n from t) where n < 9)) as x_15
   
@@ -117,7 +120,7 @@ CREATE TABLE synalog_home.Path_ifr2 AS WITH t_0_Path_MultBodyAggAux_f5 AS (SELEC
   
     SELECT
       x_15.value AS a,
-      ((x_15.value) + (1)) AS b
+      (CASE WHEN TYPEOF((x_15.value) + (1)) = 'real' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) + (1) END) AS b
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 9) select n from t) where n < 9)) as x_15
   
@@ -145,7 +148,7 @@ CREATE TABLE synalog_home.Path_ifr3 AS WITH t_0_Path_MultBodyAggAux_f4 AS (SELEC
   
     SELECT
       x_15.value AS a,
-      ((x_15.value) + (1)) AS b
+      (CASE WHEN TYPEOF((x_15.value) + (1)) = 'real' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) + (1) END) AS b
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 9) select n from t) where n < 9)) as x_15
   
@@ -171,7 +174,7 @@ CREATE TABLE synalog_home.Path_ifr2 AS WITH t_0_Path_MultBodyAggAux_f5 AS (SELEC
   
     SELECT
       x_15.value AS a,
-      ((x_15.value) + (1)) AS b
+      (CASE WHEN TYPEOF((x_15.value) + (1)) = 'real' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) + (1) END) AS b
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 9) select n from t) where n < 9)) as x_15
   
@@ -197,7 +200,7 @@ CREATE TABLE synalog_home.Path_ifr3 AS WITH t_0_Path_MultBodyAggAux_f4 AS (SELEC
   
     SELECT
       x_15.value AS a,
-      ((x_15.value) + (1)) AS b
+      (CASE WHEN TYPEOF((x_15.value) + (1)) = 'real' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) + (1) END) AS b
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 9) select n from t) where n < 9)) as x_15
   
@@ -223,7 +226,7 @@ CREATE TABLE synalog_home.Path_ifr2 AS WITH t_0_Path_MultBodyAggAux_f5 AS (SELEC
   
     SELECT
       x_15.value AS a,
-      ((x_15.value) + (1)) AS b
+      (CASE WHEN TYPEOF((x_15.value) + (1)) = 'real' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) + (1) END) AS b
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 9) select n from t) where n < 9)) as x_15
   
@@ -249,7 +252,7 @@ CREATE TABLE synalog_home.Path_ifr3 AS WITH t_0_Path_MultBodyAggAux_f4 AS (SELEC
   
     SELECT
       x_15.value AS a,
-      ((x_15.value) + (1)) AS b
+      (CASE WHEN TYPEOF((x_15.value) + (1)) = 'real' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) + (1) END) AS b
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 9) select n from t) where n < 9)) as x_15
   
@@ -275,7 +278,7 @@ CREATE TABLE synalog_home.Path_ifr2 AS WITH t_0_Path_MultBodyAggAux_f5 AS (SELEC
   
     SELECT
       x_15.value AS a,
-      ((x_15.value) + (1)) AS b
+      (CASE WHEN TYPEOF((x_15.value) + (1)) = 'real' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) + (1) END) AS b
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 9) select n from t) where n < 9)) as x_15
   
@@ -301,7 +304,7 @@ CREATE TABLE synalog_home.Path_ifr3 AS WITH t_0_Path_MultBodyAggAux_f4 AS (SELEC
   
     SELECT
       x_15.value AS a,
-      ((x_15.value) + (1)) AS b
+      (CASE WHEN TYPEOF((x_15.value) + (1)) = 'real' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) + (1) END) AS b
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 9) select n from t) where n < 9)) as x_15
   
@@ -327,7 +330,7 @@ CREATE TABLE synalog_home.Path_ifr2 AS WITH t_0_Path_MultBodyAggAux_f5 AS (SELEC
   
     SELECT
       x_15.value AS a,
-      ((x_15.value) + (1)) AS b
+      (CASE WHEN TYPEOF((x_15.value) + (1)) = 'real' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) + (1) END) AS b
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 9) select n from t) where n < 9)) as x_15
   
@@ -353,7 +356,7 @@ CREATE TABLE synalog_home.Path_ifr3 AS WITH t_0_Path_MultBodyAggAux_f4 AS (SELEC
   
     SELECT
       x_15.value AS a,
-      ((x_15.value) + (1)) AS b
+      (CASE WHEN TYPEOF((x_15.value) + (1)) = 'real' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) + (1) END) AS b
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 9) select n from t) where n < 9)) as x_15
   
@@ -379,7 +382,7 @@ CREATE TABLE synalog_home.Path_ifr2 AS WITH t_0_Path_MultBodyAggAux_f5 AS (SELEC
   
     SELECT
       x_15.value AS a,
-      ((x_15.value) + (1)) AS b
+      (CASE WHEN TYPEOF((x_15.value) + (1)) = 'real' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) + (1) END) AS b
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 9) select n from t) where n < 9)) as x_15
   
@@ -405,7 +408,7 @@ CREATE TABLE synalog_home.Path_ifr3 AS WITH t_0_Path_MultBodyAggAux_f4 AS (SELEC
   
     SELECT
       x_15.value AS a,
-      ((x_15.value) + (1)) AS b
+      (CASE WHEN TYPEOF((x_15.value) + (1)) = 'real' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) + (1) END) AS b
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 9) select n from t) where n < 9)) as x_15
   
@@ -431,7 +434,7 @@ CREATE TABLE synalog_home.Path_ifr2 AS WITH t_0_Path_MultBodyAggAux_f5 AS (SELEC
   
     SELECT
       x_15.value AS a,
-      ((x_15.value) + (1)) AS b
+      (CASE WHEN TYPEOF((x_15.value) + (1)) = 'real' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) + (1) END) AS b
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 9) select n from t) where n < 9)) as x_15
   
@@ -457,7 +460,7 @@ CREATE TABLE synalog_home.Path_ifr3 AS WITH t_0_Path_MultBodyAggAux_f4 AS (SELEC
   
     SELECT
       x_15.value AS a,
-      ((x_15.value) + (1)) AS b
+      (CASE WHEN TYPEOF((x_15.value) + (1)) = 'real' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) + (1) END) AS b
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 9) select n from t) where n < 9)) as x_15
   
@@ -483,7 +486,7 @@ CREATE TABLE synalog_home.Path_ifr2 AS WITH t_0_Path_MultBodyAggAux_f5 AS (SELEC
   
     SELECT
       x_15.value AS a,
-      ((x_15.value) + (1)) AS b
+      (CASE WHEN TYPEOF((x_15.value) + (1)) = 'real' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) + (1) END) AS b
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 9) select n from t) where n < 9)) as x_15
   
@@ -509,7 +512,7 @@ CREATE TABLE synalog_home.Path_ifr3 AS WITH t_0_Path_MultBodyAggAux_f4 AS (SELEC
   
     SELECT
       x_15.value AS a,
-      ((x_15.value) + (1)) AS b
+      (CASE WHEN TYPEOF((x_15.value) + (1)) = 'real' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) + (1) END) AS b
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 9) select n from t) where n < 9)) as x_15
   
@@ -535,7 +538,7 @@ CREATE TABLE synalog_home.Path_ifr2 AS WITH t_0_Path_MultBodyAggAux_f5 AS (SELEC
   
     SELECT
       x_15.value AS a,
-      ((x_15.value) + (1)) AS b
+      (CASE WHEN TYPEOF((x_15.value) + (1)) = 'real' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) + (1) END) AS b
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 9) select n from t) where n < 9)) as x_15
   
@@ -561,7 +564,7 @@ CREATE TABLE synalog_home.Path_ifr3 AS WITH t_0_Path_MultBodyAggAux_f4 AS (SELEC
   
     SELECT
       x_15.value AS a,
-      ((x_15.value) + (1)) AS b
+      (CASE WHEN TYPEOF((x_15.value) + (1)) = 'real' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) + (1) END) AS b
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 9) select n from t) where n < 9)) as x_15
   
@@ -587,7 +590,7 @@ CREATE TABLE synalog_home.Path_ifr2 AS WITH t_0_Path_MultBodyAggAux_f5 AS (SELEC
   
     SELECT
       x_15.value AS a,
-      ((x_15.value) + (1)) AS b
+      (CASE WHEN TYPEOF((x_15.value) + (1)) = 'real' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) + (1) END) AS b
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 9) select n from t) where n < 9)) as x_15
   
@@ -613,7 +616,7 @@ CREATE TABLE synalog_home.Path_ifr3 AS WITH t_0_Path_MultBodyAggAux_f4 AS (SELEC
   
     SELECT
       x_15.value AS a,
-      ((x_15.value) + (1)) AS b
+      (CASE WHEN TYPEOF((x_15.value) + (1)) = 'real' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) + (1) END) AS b
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 9) select n from t) where n < 9)) as x_15
   
@@ -639,7 +642,7 @@ CREATE TABLE synalog_home.Path_ifr2 AS WITH t_0_Path_MultBodyAggAux_f5 AS (SELEC
   
     SELECT
       x_15.value AS a,
-      ((x_15.value) + (1)) AS b
+      (CASE WHEN TYPEOF((x_15.value) + (1)) = 'real' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) + (1) END) AS b
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 9) select n from t) where n < 9)) as x_15
   
@@ -665,7 +668,7 @@ CREATE TABLE synalog_home.Path AS WITH t_0_Path_MultBodyAggAux_f6 AS (SELECT * F
   
     SELECT
       x_15.value AS a,
-      ((x_15.value) + (1)) AS b
+      (CASE WHEN TYPEOF((x_15.value) + (1)) = 'real' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) + (1) END) AS b
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 9) select n from t) where n < 9)) as x_15
   

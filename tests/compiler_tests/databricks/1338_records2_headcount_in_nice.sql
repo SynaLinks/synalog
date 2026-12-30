@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Emp AS (SELECT * FROM VALUES
   ("ann", "eng", 7000, "paris"),
   ("bob", "eng", 5200, "lyon"),
@@ -13,4 +16,5 @@ SELECT
 FROM
   t_0_Emp AS Emp
 WHERE
-  (STRUCT(Emp.city AS city, Emp.dept AS dept).city = "nice");
+  (STRUCT(Emp.city AS city, Emp.dept AS dept).city = "nice")
+HAVING COUNT(*) >= 0;

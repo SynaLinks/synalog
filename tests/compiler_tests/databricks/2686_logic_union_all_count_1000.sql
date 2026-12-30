@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Person AS (SELECT * FROM VALUES
   (1, "Ann", "red", 34, true),
   (2, "Bob", "red", null, false),
@@ -46,4 +49,5 @@ t_0_U AS (SELECT * FROM (
 SELECT
   SUM(1) AS n
 FROM
-  t_0_U AS U;
+  t_0_U AS U
+HAVING COUNT(*) >= 0;

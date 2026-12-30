@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Stock AS (SELECT * FROM (
   
     SELECT
@@ -82,7 +85,7 @@ t_1_Price AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(((Stock.qty) * (Price.cents))) AS c
+  SUM((CASE WHEN TYPEOF((Stock.qty) * (Price.cents)) = 'real' AND TYPEOF(Stock.qty) = 'integer' AND TYPEOF(Price.cents) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Stock.qty) * (Price.cents) END)) AS c
 FROM
   t_0_Stock AS Stock, t_1_Price AS Price
 WHERE

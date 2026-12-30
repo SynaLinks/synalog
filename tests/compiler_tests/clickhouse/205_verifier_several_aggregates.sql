@@ -10,8 +10,8 @@ SET transform_null_in = 1;
 
 SELECT
   x_5 AS c,
-  SUM(x_6) AS total,
-  SUM(1) AS n,
+  (((SUM(x_6)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(x_6)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(x_6)) * toInt8(1)) - (SUM(toFloat64(x_6)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS total,
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n,
   MAX(x_6) AS top,
   MIN(x_6) AS low
 FROM

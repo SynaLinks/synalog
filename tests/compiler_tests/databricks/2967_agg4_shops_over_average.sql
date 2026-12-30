@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_3_S AS (SELECT * FROM VALUES
   (1, "oslo", "2026-01-03", "tea", 2, 3.5E0),
   (2, "oslo", "2026-01-17", "cake", null, 4.0E0),
@@ -18,7 +21,8 @@ GROUP BY 1),
 t_4_A AS (SELECT
   AVG(t_5_U.u) AS a
 FROM
-  t_2_U AS t_5_U)
+  t_2_U AS t_5_U
+HAVING COUNT(*) >= 0)
 SELECT
   t_0_U.shop AS shop
 FROM

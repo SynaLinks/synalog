@@ -26,7 +26,7 @@ WITH t_2_N AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(t_1_N.n) AS t
+  (((SUM(t_1_N.n)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(t_1_N.n)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(t_1_N.n)) * toInt8(1)) - (SUM(toFloat64(t_1_N.n)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_2_N AS t_1_N
 WHERE

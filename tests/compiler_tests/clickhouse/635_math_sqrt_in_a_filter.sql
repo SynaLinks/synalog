@@ -14,4 +14,4 @@ FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN [4, 16] AS x_3
 WHERE
-  (SQRT(x_3) > 3);
+  ((SQRT(x_3) > 3 OR /* NaN */ (SQRT(x_3) <> SQRT(x_3) AND 3 = 3)));

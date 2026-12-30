@@ -13,7 +13,7 @@ SELECT
 FROM
   providers
 WHERE
-  NOT (providers.npi IS NOT NULL AND providers.scheme IS NOT NULL AND (CAST(providers.npi AS Nullable(String)), CAST(providers.scheme AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT (providers.npi IS NOT NULL AND providers.scheme IS NOT NULL AND (if(toTypeName(providers.npi) LIKE '%Float%' AND CAST(providers.npi AS Nullable(String)) = '-0', '0', CAST(providers.npi AS Nullable(String))), if(toTypeName(providers.scheme) LIKE '%Float%' AND CAST(providers.scheme AS Nullable(String)) = '-0', '0', CAST(providers.scheme AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     ground_truth.npi AS synalog_k0,
     ground_truth.scheme AS synalog_k1
   FROM

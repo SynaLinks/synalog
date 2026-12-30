@@ -5,6 +5,8 @@ pub mod parser;
 pub mod compiler;
 pub mod verifier;
 pub mod assertion;
+#[cfg(feature = "prover")]
+pub mod prover;
 
 #[cfg(feature = "python")]
 mod python;

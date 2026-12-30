@@ -106,7 +106,7 @@ WHERE
 GROUP BY 1)
 SELECT
   Prev.d AS d,
-  ((S.v) - (t_0_S.v)) AS delta
+  ((((S.v) - (t_0_S.v)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S.v) - (t_0_S.v)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S.v) - (t_0_S.v)) * toInt8(1)) - ((toFloat64(S.v)) - (toFloat64(t_0_S.v)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS delta
 FROM
   t_1_Prev AS Prev, t_4_S AS S, t_4_S AS t_0_S
 WHERE

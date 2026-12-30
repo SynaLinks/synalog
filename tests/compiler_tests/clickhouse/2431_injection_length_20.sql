@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  lengthUTF8('{x}; DROP') AS n;
+  toInt64(lengthUTF8('{x}; DROP')) AS n;

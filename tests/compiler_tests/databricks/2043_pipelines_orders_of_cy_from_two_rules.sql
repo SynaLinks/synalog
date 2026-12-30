@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_4_Order AS (SELECT * FROM VALUES
   (1, "ann", "tea", 3, "paid"),
   (2, "bob", "cake", 1, "paid"),
@@ -41,4 +44,5 @@ SELECT
 FROM
   t_1_Any AS t_0_Any
 WHERE
-  (t_0_Any.who = "cy");
+  (t_0_Any.who = "cy")
+HAVING COUNT(*) >= 0;

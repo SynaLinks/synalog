@@ -91,7 +91,7 @@ t_1_C_MultBodyAggAux_f3 AS (SELECT * FROM (
     SELECT
       C_sn_t0.owner AS owner,
       Own.owned AS entity,
-      ((C_sn_t0.hops) + (1)) AS hops,
+      ((((C_sn_t0.hops) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_t0.hops) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_t0.hops) + (1)) * toInt8(1)) - ((toFloat64(C_sn_t0.hops)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS hops,
       ((C_sn_t0.stake) * ((Own.percent / NULLIF(100, 0)))) AS stake
     FROM
       synalog_home.C_sn_t0 AS C_sn_t0, t_2_Own AS Own
@@ -154,7 +154,7 @@ t_1_C_MultBodyAggAux_f4 AS (SELECT * FROM (
     SELECT
       C_sn_t1.owner AS owner,
       Own.owned AS entity,
-      ((C_sn_t1.hops) + (1)) AS hops,
+      ((((C_sn_t1.hops) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_t1.hops) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_t1.hops) + (1)) * toInt8(1)) - ((toFloat64(C_sn_t1.hops)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS hops,
       ((C_sn_t1.stake) * ((Own.percent / NULLIF(100, 0)))) AS stake
     FROM
       synalog_home.C_sn_t1 AS C_sn_t1, t_2_Own AS Own
@@ -217,7 +217,7 @@ t_1_C_MultBodyAggAux_f5 AS (SELECT * FROM (
     SELECT
       C_sn_t2.owner AS owner,
       Own.owned AS entity,
-      ((C_sn_t2.hops) + (1)) AS hops,
+      ((((C_sn_t2.hops) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_t2.hops) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_t2.hops) + (1)) * toInt8(1)) - ((toFloat64(C_sn_t2.hops)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS hops,
       ((C_sn_t2.stake) * ((Own.percent / NULLIF(100, 0)))) AS stake
     FROM
       synalog_home.C_sn_t2 AS C_sn_t2, t_2_Own AS Own
@@ -280,7 +280,7 @@ t_1_C_MultBodyAggAux_f6 AS (SELECT * FROM (
     SELECT
       C_sn_t3.owner AS owner,
       Own.owned AS entity,
-      ((C_sn_t3.hops) + (1)) AS hops,
+      ((((C_sn_t3.hops) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_t3.hops) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_t3.hops) + (1)) * toInt8(1)) - ((toFloat64(C_sn_t3.hops)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS hops,
       ((C_sn_t3.stake) * ((Own.percent / NULLIF(100, 0)))) AS stake
     FROM
       synalog_home.C_sn_t3 AS C_sn_t3, t_2_Own AS Own
@@ -343,7 +343,7 @@ t_1_C_MultBodyAggAux_f7 AS (SELECT * FROM (
     SELECT
       C_sn_t4.owner AS owner,
       Own.owned AS entity,
-      ((C_sn_t4.hops) + (1)) AS hops,
+      ((((C_sn_t4.hops) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_t4.hops) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_t4.hops) + (1)) * toInt8(1)) - ((toFloat64(C_sn_t4.hops)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS hops,
       ((C_sn_t4.stake) * ((Own.percent / NULLIF(100, 0)))) AS stake
     FROM
       synalog_home.C_sn_t4 AS C_sn_t4, t_2_Own AS Own
@@ -406,7 +406,7 @@ t_1_C_MultBodyAggAux_f8 AS (SELECT * FROM (
     SELECT
       C_sn_t5.owner AS owner,
       Own.owned AS entity,
-      ((C_sn_t5.hops) + (1)) AS hops,
+      ((((C_sn_t5.hops) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_t5.hops) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_t5.hops) + (1)) * toInt8(1)) - ((toFloat64(C_sn_t5.hops)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS hops,
       ((C_sn_t5.stake) * ((Own.percent / NULLIF(100, 0)))) AS stake
     FROM
       synalog_home.C_sn_t5 AS C_sn_t5, t_2_Own AS Own
@@ -469,7 +469,7 @@ t_1_C_MultBodyAggAux_f9 AS (SELECT * FROM (
     SELECT
       C_sn_t6.owner AS owner,
       Own.owned AS entity,
-      ((C_sn_t6.hops) + (1)) AS hops,
+      ((((C_sn_t6.hops) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_t6.hops) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_t6.hops) + (1)) * toInt8(1)) - ((toFloat64(C_sn_t6.hops)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS hops,
       ((C_sn_t6.stake) * ((Own.percent / NULLIF(100, 0)))) AS stake
     FROM
       synalog_home.C_sn_t6 AS C_sn_t6, t_2_Own AS Own
@@ -532,7 +532,7 @@ t_1_C_MultBodyAggAux_f10 AS (SELECT * FROM (
     SELECT
       C_sn_t7.owner AS owner,
       Own.owned AS entity,
-      ((C_sn_t7.hops) + (1)) AS hops,
+      ((((C_sn_t7.hops) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_t7.hops) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_t7.hops) + (1)) * toInt8(1)) - ((toFloat64(C_sn_t7.hops)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS hops,
       ((C_sn_t7.stake) * ((Own.percent / NULLIF(100, 0)))) AS stake
     FROM
       synalog_home.C_sn_t7 AS C_sn_t7, t_2_Own AS Own
@@ -595,7 +595,7 @@ t_1_C_MultBodyAggAux_f11 AS (SELECT * FROM (
     SELECT
       C_sn_t8.owner AS owner,
       Own.owned AS entity,
-      ((C_sn_t8.hops) + (1)) AS hops,
+      ((((C_sn_t8.hops) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_t8.hops) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_t8.hops) + (1)) * toInt8(1)) - ((toFloat64(C_sn_t8.hops)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS hops,
       ((C_sn_t8.stake) * ((Own.percent / NULLIF(100, 0)))) AS stake
     FROM
       synalog_home.C_sn_t8 AS C_sn_t8, t_2_Own AS Own
@@ -754,7 +754,7 @@ t_1_C_MultBodyAggAux_f12 AS (SELECT * FROM (
     SELECT
       C_sn_delta.owner AS owner,
       Own.owned AS entity,
-      ((C_sn_delta.hops) + (1)) AS hops,
+      ((((C_sn_delta.hops) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.hops) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.hops) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.hops)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS hops,
       ((C_sn_delta.stake) * ((Own.percent / NULLIF(100, 0)))) AS stake
     FROM
       synalog_home.C_sn_delta AS C_sn_delta, t_2_Own AS Own
@@ -787,7 +787,7 @@ SELECT
 FROM
   t_0_C_sn_step AS C_sn_step
 WHERE
-  NOT ((CAST(C_sn_step.owner AS Nullable(String)), CAST(C_sn_step.entity AS Nullable(String)), CAST(C_sn_step.hops AS Nullable(String)), CAST(C_sn_step.stake AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)), CAST(synalog_k3 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(C_sn_step.owner) LIKE '%Float%' AND CAST(C_sn_step.owner AS Nullable(String)) = '-0', '0', CAST(C_sn_step.owner AS Nullable(String))), if(toTypeName(C_sn_step.entity) LIKE '%Float%' AND CAST(C_sn_step.entity AS Nullable(String)) = '-0', '0', CAST(C_sn_step.entity AS Nullable(String))), if(toTypeName(C_sn_step.hops) LIKE '%Float%' AND CAST(C_sn_step.hops AS Nullable(String)) = '-0', '0', CAST(C_sn_step.hops AS Nullable(String))), if(toTypeName(C_sn_step.stake) LIKE '%Float%' AND CAST(C_sn_step.stake AS Nullable(String)) = '-0', '0', CAST(C_sn_step.stake AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))), if(toTypeName(synalog_k3) LIKE '%Float%' AND CAST(synalog_k3 AS Nullable(String)) = '-0', '0', CAST(synalog_k3 AS Nullable(String))) FROM (SELECT
     C_sn_full.owner AS synalog_k0,
     C_sn_full.entity AS synalog_k1,
     C_sn_full.hops AS synalog_k2,
@@ -825,7 +825,7 @@ t_1_C_MultBodyAggAux_f1 AS (SELECT * FROM (
     SELECT
       C_sn_new.owner AS owner,
       Own.owned AS entity,
-      ((C_sn_new.hops) + (1)) AS hops,
+      ((((C_sn_new.hops) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.hops) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.hops) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.hops)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS hops,
       ((C_sn_new.stake) * ((Own.percent / NULLIF(100, 0)))) AS stake
     FROM
       synalog_home.C_sn_new AS C_sn_new, t_2_Own AS Own
@@ -858,7 +858,7 @@ SELECT
 FROM
   t_0_C_sn_back_step AS C_sn_back_step
 WHERE
-  NOT ((CAST(C_sn_back_step.owner AS Nullable(String)), CAST(C_sn_back_step.entity AS Nullable(String)), CAST(C_sn_back_step.hops AS Nullable(String)), CAST(C_sn_back_step.stake AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)), CAST(synalog_k3 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(C_sn_back_step.owner) LIKE '%Float%' AND CAST(C_sn_back_step.owner AS Nullable(String)) = '-0', '0', CAST(C_sn_back_step.owner AS Nullable(String))), if(toTypeName(C_sn_back_step.entity) LIKE '%Float%' AND CAST(C_sn_back_step.entity AS Nullable(String)) = '-0', '0', CAST(C_sn_back_step.entity AS Nullable(String))), if(toTypeName(C_sn_back_step.hops) LIKE '%Float%' AND CAST(C_sn_back_step.hops AS Nullable(String)) = '-0', '0', CAST(C_sn_back_step.hops AS Nullable(String))), if(toTypeName(C_sn_back_step.stake) LIKE '%Float%' AND CAST(C_sn_back_step.stake AS Nullable(String)) = '-0', '0', CAST(C_sn_back_step.stake AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))), if(toTypeName(synalog_k3) LIKE '%Float%' AND CAST(synalog_k3 AS Nullable(String)) = '-0', '0', CAST(synalog_k3 AS Nullable(String))) FROM (SELECT
     C_sn_full.owner AS synalog_k0,
     C_sn_full.entity AS synalog_k1,
     C_sn_full.hops AS synalog_k2,
@@ -896,7 +896,7 @@ t_1_C_MultBodyAggAux_f12 AS (SELECT * FROM (
     SELECT
       C_sn_delta.owner AS owner,
       Own.owned AS entity,
-      ((C_sn_delta.hops) + (1)) AS hops,
+      ((((C_sn_delta.hops) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.hops) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.hops) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.hops)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS hops,
       ((C_sn_delta.stake) * ((Own.percent / NULLIF(100, 0)))) AS stake
     FROM
       synalog_home.C_sn_delta AS C_sn_delta, t_2_Own AS Own
@@ -929,7 +929,7 @@ SELECT
 FROM
   t_0_C_sn_step AS C_sn_step
 WHERE
-  NOT ((CAST(C_sn_step.owner AS Nullable(String)), CAST(C_sn_step.entity AS Nullable(String)), CAST(C_sn_step.hops AS Nullable(String)), CAST(C_sn_step.stake AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)), CAST(synalog_k3 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(C_sn_step.owner) LIKE '%Float%' AND CAST(C_sn_step.owner AS Nullable(String)) = '-0', '0', CAST(C_sn_step.owner AS Nullable(String))), if(toTypeName(C_sn_step.entity) LIKE '%Float%' AND CAST(C_sn_step.entity AS Nullable(String)) = '-0', '0', CAST(C_sn_step.entity AS Nullable(String))), if(toTypeName(C_sn_step.hops) LIKE '%Float%' AND CAST(C_sn_step.hops AS Nullable(String)) = '-0', '0', CAST(C_sn_step.hops AS Nullable(String))), if(toTypeName(C_sn_step.stake) LIKE '%Float%' AND CAST(C_sn_step.stake AS Nullable(String)) = '-0', '0', CAST(C_sn_step.stake AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))), if(toTypeName(synalog_k3) LIKE '%Float%' AND CAST(synalog_k3 AS Nullable(String)) = '-0', '0', CAST(synalog_k3 AS Nullable(String))) FROM (SELECT
     C_sn_full.owner AS synalog_k0,
     C_sn_full.entity AS synalog_k1,
     C_sn_full.hops AS synalog_k2,
@@ -967,7 +967,7 @@ t_1_C_MultBodyAggAux_f1 AS (SELECT * FROM (
     SELECT
       C_sn_new.owner AS owner,
       Own.owned AS entity,
-      ((C_sn_new.hops) + (1)) AS hops,
+      ((((C_sn_new.hops) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.hops) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.hops) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.hops)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS hops,
       ((C_sn_new.stake) * ((Own.percent / NULLIF(100, 0)))) AS stake
     FROM
       synalog_home.C_sn_new AS C_sn_new, t_2_Own AS Own
@@ -1000,7 +1000,7 @@ SELECT
 FROM
   t_0_C_sn_back_step AS C_sn_back_step
 WHERE
-  NOT ((CAST(C_sn_back_step.owner AS Nullable(String)), CAST(C_sn_back_step.entity AS Nullable(String)), CAST(C_sn_back_step.hops AS Nullable(String)), CAST(C_sn_back_step.stake AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)), CAST(synalog_k3 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(C_sn_back_step.owner) LIKE '%Float%' AND CAST(C_sn_back_step.owner AS Nullable(String)) = '-0', '0', CAST(C_sn_back_step.owner AS Nullable(String))), if(toTypeName(C_sn_back_step.entity) LIKE '%Float%' AND CAST(C_sn_back_step.entity AS Nullable(String)) = '-0', '0', CAST(C_sn_back_step.entity AS Nullable(String))), if(toTypeName(C_sn_back_step.hops) LIKE '%Float%' AND CAST(C_sn_back_step.hops AS Nullable(String)) = '-0', '0', CAST(C_sn_back_step.hops AS Nullable(String))), if(toTypeName(C_sn_back_step.stake) LIKE '%Float%' AND CAST(C_sn_back_step.stake AS Nullable(String)) = '-0', '0', CAST(C_sn_back_step.stake AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))), if(toTypeName(synalog_k3) LIKE '%Float%' AND CAST(synalog_k3 AS Nullable(String)) = '-0', '0', CAST(synalog_k3 AS Nullable(String))) FROM (SELECT
     C_sn_full.owner AS synalog_k0,
     C_sn_full.entity AS synalog_k1,
     C_sn_full.hops AS synalog_k2,

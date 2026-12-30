@@ -1,2 +1,5 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
-  - (POW(2, 2)) AS v;
+  (CASE WHEN TYPEOF(- ((POW(2, 2)))) = 'real' AND TYPEOF((POW(2, 2))) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE - ((POW(2, 2))) END) AS v;

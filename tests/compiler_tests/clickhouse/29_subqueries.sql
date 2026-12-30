@@ -32,11 +32,11 @@ WITH t_0_Sales AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_AvgSale AS (SELECT
-  SUM(t_2_Sales.amount) AS synalog_value
+  (((SUM(t_2_Sales.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(t_2_Sales.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(t_2_Sales.amount)) * toInt8(1)) - (SUM(toFloat64(t_2_Sales.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS synalog_value
 FROM
   t_0_Sales AS t_2_Sales),
 t_3_CountSales AS (SELECT
-  SUM(1) AS synalog_value
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS synalog_value
 FROM
   t_0_Sales AS t_4_Sales)
 SELECT

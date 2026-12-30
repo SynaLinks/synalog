@@ -45,8 +45,9 @@ fn verus_proofs_hold() {
             .output()
             .expect("cargo runs")
     };
-    // Cargo would skip a crate it built already, and Verus with it.
-    cargo(&["clean", "-p", "synalog-verified"], &[]);
+    // Cargo would skip a crate it built already, and Verus with it: `cargo
+    // clean -p` leaves what `focus` built.
+    let _ = std::fs::remove_dir_all(concat!(env!("CARGO_MANIFEST_DIR"), "/target/verus"));
     // `focus` verifies this crate only, not the pre-verified vstd dependency
     // (re-verifying vstd is slow). One z3 thread keeps peak memory low.
     let output = cargo(&["verus", "focus"], &["--", "--num-threads", "1"]);

@@ -25,7 +25,7 @@ WITH t_0_Line AS (SELECT * FROM (
 SELECT
   Line."order" AS "order",
   Line."group" AS "group",
-  SUM(Line."select") AS total
+  (((SUM(Line."select")) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Line."select")) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Line."select")) * toInt8(1)) - (SUM(toFloat64(Line."select")))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS total
 FROM
   t_0_Line AS Line
 GROUP BY 1, 2 ORDER BY "order" DESC;

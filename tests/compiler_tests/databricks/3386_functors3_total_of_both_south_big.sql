@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_Sale AS (SELECT * FROM VALUES
   (1, "north", "tea", 120),
   (2, "north", "cake", 40),
@@ -16,4 +19,5 @@ WHERE
   (t_1_Sale.amount > 100) AND
   (t_1_Sale.id = Sale.id) AND
   (t_0_Sale.region = "south") AND
-  (Sale.id = t_0_Sale.id);
+  (Sale.id = t_0_Sale.id)
+HAVING COUNT(*) >= 0;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_V AS (SELECT * FROM (
   
     SELECT
@@ -52,6 +55,6 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   V.id AS id,
-  ((((((CAST(SUBSTR(V.d, 1, 4) AS INTEGER)) - (4) * CAST((CAST(SUBSTR(V.d, 1, 4) AS INTEGER)) / NULLIF(4, 0) AS INTEGER))) = 0) AND ((((CAST(SUBSTR(V.d, 1, 4) AS INTEGER)) - (100) * CAST((CAST(SUBSTR(V.d, 1, 4) AS INTEGER)) / NULLIF(100, 0) AS INTEGER))) != 0)) OR ((((CAST(SUBSTR(V.d, 1, 4) AS INTEGER)) - (400) * CAST((CAST(SUBSTR(V.d, 1, 4) AS INTEGER)) / NULLIF(400, 0) AS INTEGER))) = 0)) AS leap
+  ((((((SYNALOG_INT64(SUBSTR(V.d, 1, 4))) - (4) * CAST((SYNALOG_INT64(SUBSTR(V.d, 1, 4))) / NULLIF(4, 0) AS INTEGER))) = 0) AND ((((SYNALOG_INT64(SUBSTR(V.d, 1, 4))) - (100) * CAST((SYNALOG_INT64(SUBSTR(V.d, 1, 4))) / NULLIF(100, 0) AS INTEGER))) != 0)) OR ((((SYNALOG_INT64(SUBSTR(V.d, 1, 4))) - (400) * CAST((SYNALOG_INT64(SUBSTR(V.d, 1, 4))) / NULLIF(400, 0) AS INTEGER))) = 0)) AS leap
 FROM
   t_1_V AS V ORDER BY id NULLS LAST;

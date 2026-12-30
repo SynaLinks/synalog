@@ -115,10 +115,10 @@ SELECT
   x_3 AS d
 FROM
   t_0_B AS B
-  ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(((B.hi) + (1)), 0)))) AS x_3
+  ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(((((B.hi) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((B.hi) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((B.hi) + (1)) * toInt8(1)) - ((toFloat64(B.hi)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */), 0)))) AS x_3
 WHERE
   (x_3 > B.lo) AND
-  NOT (x_3 IS NOT NULL AND CAST(x_3 AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (x_3 IS NOT NULL AND if(toTypeName(x_3) LIKE '%Float%' AND CAST(x_3 AS Nullable(String)) = '-0', '0', CAST(x_3 AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     t_2_D.d AS synalog_k0
   FROM
     synalog_home.D AS t_2_D

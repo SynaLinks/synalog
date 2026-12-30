@@ -138,7 +138,7 @@ SELECT
   V.d AS d,
   V.v AS v,
   COALESCE((SELECT
-  SUM(1) AS synalog_value
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS synalog_value
 FROM
   t_0_Before AS Before
 WHERE
@@ -150,7 +150,7 @@ FROM
 
 DROP TABLE IF EXISTS synalog_home.N;
 CREATE TABLE synalog_home.N ENGINE = Memory AS SELECT
-  SUM(1) AS n
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.V AS V;
 
@@ -163,7 +163,7 @@ WITH t_0_Mid AS (SELECT * FROM (
     FROM
       synalog_home.Pos AS t_1_Pos, synalog_home.N AS t_2_N
     WHERE
-      (((((2) * (t_1_Pos.pos))) + (1)) = t_2_N.n)
+      ((((((2) * (t_1_Pos.pos)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((2) * (t_1_Pos.pos)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((2) * (t_1_Pos.pos)) + (1)) * toInt8(1)) - (((toFloat64(2)) * (toFloat64(t_1_Pos.pos))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) = t_2_N.n)
    UNION ALL
   
     SELECT
@@ -171,7 +171,7 @@ WITH t_0_Mid AS (SELECT * FROM (
     FROM
       synalog_home.Pos AS t_3_Pos, synalog_home.N AS t_4_N
     WHERE
-      (((2) * (t_3_Pos.pos)) = t_4_N.n)
+      (((((2) * (t_3_Pos.pos)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((2) * (t_3_Pos.pos)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((2) * (t_3_Pos.pos)) * toInt8(1)) - ((toFloat64(2)) * (toFloat64(t_3_Pos.pos)))) > 4.6e18, 0), 'integer overflow') /* overflow */) = t_4_N.n)
    UNION ALL
   
     SELECT
@@ -179,7 +179,7 @@ WITH t_0_Mid AS (SELECT * FROM (
     FROM
       synalog_home.Pos AS t_5_Pos, synalog_home.N AS t_6_N
     WHERE
-      (((((2) * (t_5_Pos.pos))) + (2)) = t_6_N.n)
+      ((((((2) * (t_5_Pos.pos)) + (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((2) * (t_5_Pos.pos)) + (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((2) * (t_5_Pos.pos)) + (2)) * toInt8(1)) - (((toFloat64(2)) * (toFloat64(t_5_Pos.pos))) + (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) = t_6_N.n)
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

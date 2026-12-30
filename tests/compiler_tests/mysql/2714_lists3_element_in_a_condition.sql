@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 
 WITH t_4_I AS (SELECT * FROM (
   
@@ -92,7 +93,7 @@ WITH t_4_I AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_1_L AS (SELECT
   I."order" AS "order",
-  CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(I.item), '$[0]') ORDER BY I.pos IS NULL ASC, I.pos ASC SEPARATOR ','), ']') AS JSON) AS l
+  CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(I.item), '$[0]') ORDER BY COALESCE(I.pos) IS NULL ASC, COALESCE(I.pos) ASC SEPARATOR ','), ']') AS JSON) AS l
 FROM
   t_4_I AS I
 GROUP BY 1)
@@ -102,5 +103,5 @@ SELECT
 FROM
   t_1_L AS t_0_L
 WHERE
-  ((CASE WHEN 0 < 0 THEN NULL ELSE JSON_EXTRACT(t_0_L.l, CONCAT('$[', 0, ']')) END) = 'pen')
+  ((JSON_UNQUOTE(NULLIF((CASE WHEN 0 < 0 THEN NULL ELSE JSON_EXTRACT(t_0_L.l, CONCAT('$[', 0, ']')) END), CAST('null' AS JSON))) COLLATE utf8mb4_0900_bin) = 'pen')
 ) AS UNUSED_TABLE_NAME ORDER BY "order" IS NULL, "order";

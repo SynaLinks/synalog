@@ -526,7 +526,7 @@ SELECT
 FROM
   t_0_Up_sn_step AS Up_sn_step
 WHERE
-  NOT (CAST(Up_sn_step.id AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(Up_sn_step.id) LIKE '%Float%' AND CAST(Up_sn_step.id AS Nullable(String)) = '-0', '0', CAST(Up_sn_step.id AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     Up_sn_full.id AS synalog_k0
   FROM
     synalog_home.Up_sn_full AS Up_sn_full
@@ -630,7 +630,7 @@ SELECT
 FROM
   t_0_Up_sn_back_step AS Up_sn_back_step
 WHERE
-  NOT (CAST(Up_sn_back_step.id AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(Up_sn_back_step.id) LIKE '%Float%' AND CAST(Up_sn_back_step.id AS Nullable(String)) = '-0', '0', CAST(Up_sn_back_step.id AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     Up_sn_full.id AS synalog_k0
   FROM
     synalog_home.Up_sn_full AS Up_sn_full
@@ -734,7 +734,7 @@ SELECT
 FROM
   t_0_Up_sn_step AS Up_sn_step
 WHERE
-  NOT (CAST(Up_sn_step.id AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(Up_sn_step.id) LIKE '%Float%' AND CAST(Up_sn_step.id AS Nullable(String)) = '-0', '0', CAST(Up_sn_step.id AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     Up_sn_full.id AS synalog_k0
   FROM
     synalog_home.Up_sn_full AS Up_sn_full
@@ -838,7 +838,7 @@ SELECT
 FROM
   t_0_Up_sn_back_step AS Up_sn_back_step
 WHERE
-  NOT (CAST(Up_sn_back_step.id AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(Up_sn_back_step.id) LIKE '%Float%' AND CAST(Up_sn_back_step.id AS Nullable(String)) = '-0', '0', CAST(Up_sn_back_step.id AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     Up_sn_full.id AS synalog_k0
   FROM
     synalog_home.Up_sn_full AS Up_sn_full
@@ -942,7 +942,7 @@ SELECT
 FROM
   t_0_Up_sn_step AS Up_sn_step
 WHERE
-  NOT (CAST(Up_sn_step.id AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(Up_sn_step.id) LIKE '%Float%' AND CAST(Up_sn_step.id AS Nullable(String)) = '-0', '0', CAST(Up_sn_step.id AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     Up_sn_full.id AS synalog_k0
   FROM
     synalog_home.Up_sn_full AS Up_sn_full
@@ -1046,7 +1046,7 @@ SELECT
 FROM
   t_0_Up_sn_back_step AS Up_sn_back_step
 WHERE
-  NOT (CAST(Up_sn_back_step.id AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(Up_sn_back_step.id) LIKE '%Float%' AND CAST(Up_sn_back_step.id AS Nullable(String)) = '-0', '0', CAST(Up_sn_back_step.id AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     Up_sn_full.id AS synalog_k0
   FROM
     synalog_home.Up_sn_full AS Up_sn_full
@@ -1150,7 +1150,7 @@ SELECT
 FROM
   t_0_Up_sn_step AS Up_sn_step
 WHERE
-  NOT (CAST(Up_sn_step.id AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(Up_sn_step.id) LIKE '%Float%' AND CAST(Up_sn_step.id AS Nullable(String)) = '-0', '0', CAST(Up_sn_step.id AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     Up_sn_full.id AS synalog_k0
   FROM
     synalog_home.Up_sn_full AS Up_sn_full
@@ -1254,7 +1254,7 @@ SELECT
 FROM
   t_0_Up_sn_back_step AS Up_sn_back_step
 WHERE
-  NOT (CAST(Up_sn_back_step.id AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(Up_sn_back_step.id) LIKE '%Float%' AND CAST(Up_sn_back_step.id AS Nullable(String)) = '-0', '0', CAST(Up_sn_back_step.id AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     Up_sn_full.id AS synalog_k0
   FROM
     synalog_home.Up_sn_full AS Up_sn_full
@@ -1358,7 +1358,7 @@ SELECT
 FROM
   t_0_Up_sn_step AS Up_sn_step
 WHERE
-  NOT (CAST(Up_sn_step.id AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(Up_sn_step.id) LIKE '%Float%' AND CAST(Up_sn_step.id AS Nullable(String)) = '-0', '0', CAST(Up_sn_step.id AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     Up_sn_full.id AS synalog_k0
   FROM
     synalog_home.Up_sn_full AS Up_sn_full
@@ -1462,7 +1462,7 @@ SELECT
 FROM
   t_0_Up_sn_back_step AS Up_sn_back_step
 WHERE
-  NOT (CAST(Up_sn_back_step.id AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(Up_sn_back_step.id) LIKE '%Float%' AND CAST(Up_sn_back_step.id AS Nullable(String)) = '-0', '0', CAST(Up_sn_back_step.id AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     Up_sn_full.id AS synalog_k0
   FROM
     synalog_home.Up_sn_full AS Up_sn_full

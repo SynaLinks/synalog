@@ -52,7 +52,7 @@ WITH t_1_X AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   CASE WHEN (t_0_X.x > 0) THEN 1 WHEN (t_0_X.x < 0) THEN -1 ELSE 0 END AS s,
-  SUM(t_0_X.x) AS t
+  (((SUM(t_0_X.x)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(t_0_X.x)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(t_0_X.x)) * toInt8(1)) - (SUM(toFloat64(t_0_X.x)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_1_X AS t_0_X
 GROUP BY 1 ORDER BY s;

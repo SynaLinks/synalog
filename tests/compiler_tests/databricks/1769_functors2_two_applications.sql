@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_3_Ship AS (SELECT * FROM VALUES
   (1, "acme", "paris", "lyon", 12, "dhl"),
   (2, "acme", "lyon", "nice", 5, "ups"),
@@ -14,13 +17,15 @@ t_2_H AS (SELECT
 FROM
   t_3_Ship AS Ship
 WHERE
-  (Ship.kg > 10)),
+  (Ship.kg > 10)
+HAVING COUNT(*) >= 0),
 t_4_L AS (SELECT
   SUM(t_5_Ship.kg) AS t
 FROM
   t_3_Ship AS t_5_Ship
 WHERE
-  (t_5_Ship.kg <= 10))
+  (t_5_Ship.kg <= 10)
+HAVING COUNT(*) >= 0)
 SELECT
   t_0_H.t AS h,
   t_1_L.t AS l

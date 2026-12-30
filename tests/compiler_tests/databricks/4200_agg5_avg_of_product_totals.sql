@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_S AS (SELECT * FROM VALUES
   (1, "north", "ax", 3, 10.0E0),
   (2, "north", "ax", null, 10.0E0),
@@ -21,4 +24,5 @@ GROUP BY 1)
 SELECT
   AVG(t_0_T.t) AS m
 FROM
-  t_1_T AS t_0_T;
+  t_1_T AS t_0_T
+HAVING COUNT(*) >= 0;

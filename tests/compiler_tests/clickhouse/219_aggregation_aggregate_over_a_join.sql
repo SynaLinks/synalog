@@ -39,7 +39,7 @@ t_1_O AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   P.name AS name,
-  SUM(O.amount) AS total
+  (((SUM(O.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(O.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(O.amount)) * toInt8(1)) - (SUM(toFloat64(O.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS total
 FROM
   t_0_P AS P, t_1_O AS O
 WHERE

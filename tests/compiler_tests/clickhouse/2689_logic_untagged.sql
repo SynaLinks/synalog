@@ -118,7 +118,7 @@ t_7_A AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_6_Hours AS (SELECT
   A.id AS id,
-  SUM(A.hours) AS h
+  (((SUM(A.hours)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(A.hours)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(A.hours)) * toInt8(1)) - (SUM(toFloat64(A.hours)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS h
 FROM
   t_7_A AS A
 GROUP BY 1),
@@ -156,7 +156,7 @@ SELECT
 FROM
   t_0_Person AS Person
 WHERE
-  NOT (Person.id IS NOT NULL AND CAST(Person.id AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (Person.id IS NOT NULL AND if(toTypeName(Person.id) LIKE '%Float%' AND CAST(Person.id AS Nullable(String)) = '-0', '0', CAST(Person.id AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     t_1_Tag.id AS synalog_k0
   FROM
     t_2_Tag AS t_1_Tag

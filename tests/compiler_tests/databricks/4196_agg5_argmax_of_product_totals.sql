@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_3_S AS (SELECT * FROM VALUES
   (1, "north", "ax", 3, 10.0E0),
   (2, "north", "ax", null, 10.0E0),
@@ -19,6 +22,7 @@ FROM
   t_3_S AS S
 GROUP BY 1)
 SELECT
-  SORT_ARRAY(COLLECT_LIST(STRUCT(t_0_T.t AS value, t_0_T.p AS arg)), false)[0].arg AS b
+  GET(SORT_ARRAY(COLLECT_LIST(STRUCT(t_0_T.t IS NOT NULL AS known, t_0_T.t AS value, t_0_T.p IS NOT NULL AS some, t_0_T.p AS key, t_0_T.p AS arg)), false), 0).arg AS b
 FROM
-  t_2_T AS t_0_T;
+  t_2_T AS t_0_T
+HAVING COUNT(*) >= 0;

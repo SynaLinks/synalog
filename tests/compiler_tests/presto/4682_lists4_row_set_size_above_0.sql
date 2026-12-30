@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_L AS (SELECT * FROM (
   
     SELECT
@@ -27,6 +30,6 @@ WITH t_1_L AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_L.k AS k,
-  CARDINALITY(ELEMENT_AT(TRANSFORM(ARRAY[TRANSFORM(FILTER(COALESCE(t_0_L.l, ARRAY[]), synalog_u0 -> (synalog_u0 > 0)), synalog_u0 -> synalog_u0)], synalog_a -> IF(CARDINALITY(synalog_a) = 0, NULL, ARRAY_DISTINCT(synalog_a))), 1)) AS v
+  CARDINALITY(ELEMENT_AT(TRANSFORM(ARRAY[TRANSFORM(FILTER(COALESCE(t_0_L.l, ARRAY[]), synalog_u0 -> (synalog_u0 > 0)), synalog_u0 -> synalog_u0)], synalog_a -> IF(CARDINALITY(synalog_a) = 0, NULL, ARRAY_SORT(ARRAY_DISTINCT(synalog_a)))), 1)) AS v
 FROM
   t_1_L AS t_0_L ORDER BY k;

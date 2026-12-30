@@ -21,6 +21,6 @@ WITH t_0_Line AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(((Line.qty) * (Line.price))) AS t
+  (((SUM(((((Line.qty) * (Line.price)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Line.qty) * (Line.price)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Line.qty) * (Line.price)) * toInt8(1)) - ((toFloat64(Line.qty)) * (toFloat64(Line.price)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(((((Line.qty) * (Line.price)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Line.qty) * (Line.price)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Line.qty) * (Line.price)) * toInt8(1)) - ((toFloat64(Line.qty)) * (toFloat64(Line.price)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(((((Line.qty) * (Line.price)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Line.qty) * (Line.price)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Line.qty) * (Line.price)) * toInt8(1)) - ((toFloat64(Line.qty)) * (toFloat64(Line.price)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) - (SUM(toFloat64(((((Line.qty) * (Line.price)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Line.qty) * (Line.price)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Line.qty) * (Line.price)) * toInt8(1)) - ((toFloat64(Line.qty)) * (toFloat64(Line.price)))) > 4.6e18, 0), 'integer overflow') /* overflow */))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_0_Line AS Line;

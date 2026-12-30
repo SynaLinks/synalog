@@ -27,6 +27,6 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_V.k AS k,
-  length(t_0_V.v) AS r
+  toInt64(length(t_0_V.v)) AS r
 FROM
   t_1_V AS t_0_V ORDER BY k;

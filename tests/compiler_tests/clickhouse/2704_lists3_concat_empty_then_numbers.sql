@@ -9,5 +9,5 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  length([2, 3]) AS n,
+  toInt64(length([2, 3])) AS n,
   (CASE WHEN 1 < 0 OR 1 >= length([2, 3]) THEN NULL ELSE arrayElement([2, 3], toInt64(1) + 1) END) AS last;

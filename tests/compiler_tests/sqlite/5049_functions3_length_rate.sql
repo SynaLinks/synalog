@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_V AS (SELECT * FROM (
   
     SELECT
@@ -55,7 +58,7 @@ t_2_Rate AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_V.k AS k,
-  ((Rate.r) * (LENGTH(t_0_V.s))) AS v
+  (CASE WHEN TYPEOF((Rate.r) * (LENGTH(t_0_V.s))) = 'real' AND TYPEOF(Rate.r) = 'integer' AND TYPEOF(LENGTH(t_0_V.s)) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Rate.r) * (LENGTH(t_0_V.s)) END) AS v
 FROM
   t_1_V AS t_0_V, t_2_Rate AS Rate
 WHERE

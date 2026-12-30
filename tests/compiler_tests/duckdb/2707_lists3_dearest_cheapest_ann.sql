@@ -1,7 +1,10 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
 create sequence if not exists synalog_home.eternal_logical_sequence;
 
 WITH t_2_I AS (SELECT * FROM (
@@ -88,8 +91,8 @@ WITH t_2_I AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argmax(I.item, (I.price, I.item)) FILTER (WHERE I.price IS NOT NULL) AS dear,
-  argmin(I.item, (I.price, I.item)) FILTER (WHERE I.price IS NOT NULL) AS cheap
+  argmax(struct_pack(item := I.item), (I.price IS NOT NULL, I.price, I.item IS NOT NULL, I.item)).item AS dear,
+  argmin(struct_pack(item := I.item), (I.price IS NULL, I.price, I.item IS NULL, I.item)).item AS cheap
 FROM
   t_2_I AS I
 WHERE

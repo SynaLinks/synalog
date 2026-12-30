@@ -71,9 +71,9 @@ WITH t_2_Reading AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(1) AS n
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_2_Reading AS Reading, t_2_Reading AS t_1_Reading
 WHERE
-  (((Reading.value) - (t_1_Reading.value)) < 0) AND
-  (t_1_Reading.day = ((Reading.day) - (1)));
+  (((((Reading.value) - (t_1_Reading.value)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Reading.value) - (t_1_Reading.value)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Reading.value) - (t_1_Reading.value)) * toInt8(1)) - ((toFloat64(Reading.value)) - (toFloat64(t_1_Reading.value)))) > 4.6e18, 0), 'integer overflow') /* overflow */) < 0) AND
+  (t_1_Reading.day = ((((Reading.day) - (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Reading.day) - (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Reading.day) - (1)) * toInt8(1)) - ((toFloat64(Reading.day)) - (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */));

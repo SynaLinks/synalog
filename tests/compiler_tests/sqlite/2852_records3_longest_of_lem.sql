@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_B AS (SELECT * FROM (
   
     SELECT
@@ -64,7 +67,7 @@ WITH t_2_B AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_L AS (SELECT
-  (CASE WHEN 0 < 0 THEN NULL ELSE JSON_EXTRACT(ArgMax(JSON_OBJECT('title', B.title, 'pages', B.pages), B.pages, 1), '$[' || 0 || ']') END) AS best
+  (CASE WHEN 0 < 0 THEN NULL ELSE JSON_EXTRACT(ArgMax(CAST(JSON_OBJECT('pages', B.pages, 'title', B.title) AS BLOB), B.pages, 1), '$[' || 0 || ']') END) AS best
 FROM
   t_2_B AS B
 WHERE

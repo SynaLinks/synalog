@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_C AS (SELECT * FROM (
   
     SELECT
@@ -44,6 +47,6 @@ WITH t_0_C AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   C.id AS id,
-  CAST((CASE WHEN ((((C.id) * (7))) < 0) <> ((-4) < 0) THEN CEIL(CAST(((C.id) * (7)) AS REAL) / NULLIF(-4, 0)) ELSE FLOOR(CAST(((C.id) * (7)) AS REAL) / NULLIF(-4, 0)) END) AS INTEGER) AS q
+  CAST((CASE WHEN (((CASE WHEN TYPEOF((C.id) * (7)) = 'real' AND TYPEOF(C.id) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C.id) * (7) END)) < 0) <> ((-4) < 0) THEN CEIL(CAST((CASE WHEN TYPEOF((C.id) * (7)) = 'real' AND TYPEOF(C.id) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C.id) * (7) END) AS REAL) / NULLIF(-4, 0)) ELSE FLOOR(CAST((CASE WHEN TYPEOF((C.id) * (7)) = 'real' AND TYPEOF(C.id) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C.id) * (7) END) AS REAL) / NULLIF(-4, 0)) END) AS INTEGER) AS q
 FROM
   t_0_C AS C ORDER BY id NULLS LAST, q NULLS LAST;

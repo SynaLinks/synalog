@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.synalog_home.A;
 CREATE TABLE synalog_home.synalog_home.A AS WITH t_0_I AS (SELECT * FROM (
   
@@ -93,7 +96,7 @@ GROUP BY 1;
 
 SELECT
   CARDINALITY(A.l || t_0_A.l) AS n,
-  (CONTAINS(A.l || t_0_A.l, 'cap')) AS has_cap
+  (CONTAINS(FILTER(A.l || t_0_A.l, x -> x IS NOT NULL), 'cap')) AS has_cap
 FROM
   synalog_home.synalog_home.A AS A, synalog_home.synalog_home.A AS t_0_A
 WHERE

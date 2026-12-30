@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_N AS (SELECT * FROM (
   
     SELECT
@@ -20,5 +23,5 @@ SELECT
 FROM
   t_1_N AS t_0_N
 WHERE
-  (((t_0_N.n) + (1)) > 3) AND
+  ((CASE WHEN TYPEOF((t_0_N.n) + (1)) = 'real' AND TYPEOF(t_0_N.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_0_N.n) + (1) END) > 3) AND
   (t_0_N.n < 3);

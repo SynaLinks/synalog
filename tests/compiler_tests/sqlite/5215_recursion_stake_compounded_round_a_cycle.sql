@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH RECURSIVE t_1_Own AS (SELECT * FROM (
   
     SELECT
@@ -32,9 +35,9 @@ UNION
 SELECT
   t_2_C_RecursiveCte.owner AS owner,
   t_3_Own.owned AS entity,
-  ((t_2_C_RecursiveCte.hops) + (1)) AS hops,
+  (CASE WHEN TYPEOF((t_2_C_RecursiveCte.hops) + (1)) = 'real' AND TYPEOF(t_2_C_RecursiveCte.hops) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_2_C_RecursiveCte.hops) + (1) END) AS hops,
   ((t_2_C_RecursiveCte.stake) * ((CAST(t_3_Own.percent AS REAL) / NULLIF(100, 0)))) AS stake,
-  ((t_2_C_RecursiveCte.synalog_step) + (1)) AS synalog_step
+  (CASE WHEN TYPEOF((t_2_C_RecursiveCte.synalog_step) + (1)) = 'real' AND TYPEOF(t_2_C_RecursiveCte.synalog_step) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_2_C_RecursiveCte.synalog_step) + (1) END) AS synalog_step
 FROM
   t_0_C_RecursiveCte AS t_2_C_RecursiveCte, t_1_Own AS t_3_Own
 WHERE

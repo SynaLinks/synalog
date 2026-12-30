@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Sale AS (SELECT * FROM (
   
     SELECT
@@ -89,7 +92,7 @@ WHERE
 GROUP BY t_2_Sale.region)
 SELECT
   Sale.region AS region,
-  SUM(((Sale.qty) * (Sale.price))) AS revenue
+  SUM((CASE WHEN TYPEOF((Sale.qty) * (Sale.price)) = 'real' AND TYPEOF(Sale.qty) = 'integer' AND TYPEOF(Sale.price) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Sale.qty) * (Sale.price) END)) AS revenue
 FROM
   t_0_Sale AS Sale
 WHERE

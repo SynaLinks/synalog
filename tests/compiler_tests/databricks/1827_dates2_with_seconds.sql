@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Event AS (SELECT * FROM VALUES
   (1, "2025-12-30 23:15:00", "login", "ana"),
   (2, "2026-01-02 08:05:30", "buy", "ana"),
@@ -15,4 +18,4 @@ SELECT
 FROM
   t_0_Event AS Event
 WHERE
-  (CAST(ROUND(SUBSTR(Event.`at`, 18, 2)) AS BIGINT) > 0) ORDER BY id NULLS LAST;
+  (CAST(ROUND(CAST(SUBSTR(Event.`at`, 18, 2) AS DECIMAL(38,18))) AS BIGINT) > 0) ORDER BY id NULLS LAST;

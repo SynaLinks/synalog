@@ -9,7 +9,7 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  CAST(substringUTF8(x_2, 9, 2) AS Nullable(Int64)) AS day
+  arrayElement(arrayMap(synalog_v -> arrayElement(arrayMap(synalog_n -> accurateCast(sign(synalog_n) * floor(abs(synalog_n) + toDecimal256('0.5', 18)), 'Nullable(Int64)') + throwIf(isNotNull(synalog_v) AND isNull(synalog_n), 'this text is not a number'), [toDecimal256OrNull(trim(synalog_v), 18)]), 1), [substringUTF8(x_2, 9, 2)]), 1) AS day
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN ['2024-01-31', '2024-02-01'] AS x_2 ORDER BY day;

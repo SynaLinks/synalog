@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.G;
 CREATE TABLE synalog_home.G AS WITH t_0_N AS (SELECT * FROM VALUES
   (1, "x"),
@@ -16,4 +19,5 @@ WHERE
 SELECT
   SUM(1) AS c
 FROM
-  synalog_home.G AS G;
+  synalog_home.G AS G
+HAVING COUNT(*) >= 0;

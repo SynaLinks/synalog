@@ -9,7 +9,7 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  ((2) * (x_2)) AS y
+  ((((2) * (x_2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((2) * (x_2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((2) * (x_2)) * toInt8(1)) - ((toFloat64(2)) * (toFloat64(x_2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN [1, 2] AS x_2 ORDER BY y desc;

@@ -22,7 +22,7 @@ WITH t_1_T AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_T.k AS k,
-  SUM(tupleElement(x_3, 'v')) AS t
+  (((SUM(tupleElement(x_3, 'v'))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(tupleElement(x_3, 'v'))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(tupleElement(x_3, 'v'))) * toInt8(1)) - (SUM(toFloat64(tupleElement(x_3, 'v'))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_1_T AS t_0_T
   ARRAY JOIN t_0_T.l AS x_3

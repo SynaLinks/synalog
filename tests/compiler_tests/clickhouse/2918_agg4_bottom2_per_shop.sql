@@ -93,7 +93,7 @@ WITH t_2_S AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_T AS (SELECT
   S.shop AS shop,
-  arraySlice(arrayMap(t -> t.2, arraySort(groupArray(tuple(S.price, S.id)))), 1, 2) AS l
+  arraySlice(arrayMap(t -> t.4, arraySort(groupArray(tuple(S.price <> S.price, if(S.price <> S.price, defaultValueOfArgumentType(S.price), S.price), S.id, S.id)))), 1, 2) AS l
 FROM
   t_2_S AS S
 GROUP BY 1)

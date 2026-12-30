@@ -38,6 +38,6 @@ WITH t_1_P AS (SELECT * FROM (
 SELECT
   P.id AS id,
   upperUTF8(tupleElement(P.r, 'name')) AS u,
-  length(tupleElement(P.r, 'tags')) AS n
+  toInt64(length(tupleElement(P.r, 'tags'))) AS n
 FROM
   t_1_P AS P ORDER BY id;

@@ -58,7 +58,7 @@ t_0_D_MultBodyAggAux_f2 AS (SELECT * FROM (
   
     SELECT
       E.b AS n,
-      ((D_ifr0.d) + (1)) AS d
+      ((((D_ifr0.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((D_ifr0.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((D_ifr0.d) + (1)) * toInt8(1)) - ((toFloat64(D_ifr0.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.D_ifr0 AS D_ifr0, t_1_E AS E
     WHERE
@@ -106,7 +106,7 @@ t_0_D_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
       E.b AS n,
-      ((D_ifr1.d) + (1)) AS d
+      ((((D_ifr1.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((D_ifr1.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((D_ifr1.d) + (1)) * toInt8(1)) - ((toFloat64(D_ifr1.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.D_ifr1 AS D_ifr1, t_1_E AS E
     WHERE
@@ -154,7 +154,7 @@ t_0_D_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
       E.b AS n,
-      ((D_ifr2.d) + (1)) AS d
+      ((((D_ifr2.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((D_ifr2.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((D_ifr2.d) + (1)) * toInt8(1)) - ((toFloat64(D_ifr2.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.D_ifr2 AS D_ifr2, t_1_E AS E
     WHERE
@@ -202,7 +202,7 @@ t_0_D_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
       E.b AS n,
-      ((D_ifr1.d) + (1)) AS d
+      ((((D_ifr1.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((D_ifr1.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((D_ifr1.d) + (1)) * toInt8(1)) - ((toFloat64(D_ifr1.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.D_ifr1 AS D_ifr1, t_1_E AS E
     WHERE
@@ -248,7 +248,7 @@ t_0_D_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
       E.b AS n,
-      ((D_ifr2.d) + (1)) AS d
+      ((((D_ifr2.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((D_ifr2.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((D_ifr2.d) + (1)) * toInt8(1)) - ((toFloat64(D_ifr2.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.D_ifr2 AS D_ifr2, t_1_E AS E
     WHERE
@@ -294,7 +294,7 @@ t_0_D_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
       E.b AS n,
-      ((D_ifr1.d) + (1)) AS d
+      ((((D_ifr1.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((D_ifr1.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((D_ifr1.d) + (1)) * toInt8(1)) - ((toFloat64(D_ifr1.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.D_ifr1 AS D_ifr1, t_1_E AS E
     WHERE
@@ -340,7 +340,7 @@ t_0_D_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
       E.b AS n,
-      ((D_ifr2.d) + (1)) AS d
+      ((((D_ifr2.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((D_ifr2.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((D_ifr2.d) + (1)) * toInt8(1)) - ((toFloat64(D_ifr2.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.D_ifr2 AS D_ifr2, t_1_E AS E
     WHERE
@@ -385,7 +385,7 @@ t_0_D_MultBodyAggAux_f5 AS (SELECT * FROM (
   
     SELECT
       E.b AS n,
-      ((D_ifr3.d) + (1)) AS d
+      ((((D_ifr3.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((D_ifr3.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((D_ifr3.d) + (1)) * toInt8(1)) - ((toFloat64(D_ifr3.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.D_ifr1 AS D_ifr3, t_1_E AS E
     WHERE

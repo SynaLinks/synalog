@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 
 WITH t_0_B AS (SELECT * FROM (
   
@@ -26,4 +27,4 @@ FROM
   t_0_B AS B, LATERAL (SELECT synalog_u.value FROM (SELECT JSON_ARRAY(1, 2) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_6
 WHERE
   (B.id > 1) AND
-  (JSON_VALUE(x_6.value, '$' RETURNING DOUBLE) = B.id);
+  (JSON_VALUE(x_6.value, '$' RETURNING SIGNED ERROR ON ERROR) = B.id);

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_3_S AS (SELECT * FROM VALUES
   (1, "oslo", "2026-01-03", "tea", 2, 3.5E0),
   (2, "oslo", "2026-01-17", "cake", null, 4.0E0),
@@ -10,10 +13,11 @@ WITH t_3_S AS (SELECT * FROM VALUES
   (9, "lima", "2026-02-14", "cake", 2, 5.0E0)
 AS UNUSED_TABLE_NAME(id, shop, day, product, qty, price)),
 t_0_T AS (SELECT
-  (CASE WHEN COUNT(*) = 0 THEN NULL ELSE TRANSFORM(ARRAY_SORT(COLLECT_LIST(STRUCT(S.price AS arg, S.id AS value))), s -> s.value) END) AS l
+  (CASE WHEN COUNT(*) = 0 THEN NULL ELSE TRANSFORM(ARRAY_SORT(COLLECT_LIST(STRUCT(S.price IS NULL AS missing, S.price AS arg, S.id AS value))), s -> s.value) END) AS l
 FROM
-  t_3_S AS S)
+  t_3_S AS S
+HAVING COUNT(*) >= 0)
 SELECT
-  (CASE WHEN x_2 < 0 THEN NULL ELSE ELEMENT_AT(T.l, CAST(x_2 AS INT) + 1) END) AS id
+  (CASE WHEN x_2 < 0 THEN NULL ELSE TRY_ELEMENT_AT(T.l, CAST(x_2 AS INT) + 1) END) AS id
 FROM
   t_0_T AS T, LATERAL (SELECT explode(FILTER(SEQUENCE(0, CAST(1 AS BIGINT)), x -> x < 1)) AS x_2) AS pushkin;

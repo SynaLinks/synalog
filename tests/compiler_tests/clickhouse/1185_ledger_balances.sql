@@ -78,7 +78,7 @@ WITH t_0_Entry AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Entry.account AS account,
-  SUM(Entry.amount) AS balance
+  (((SUM(Entry.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Entry.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Entry.amount)) * toInt8(1)) - (SUM(toFloat64(Entry.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS balance
 FROM
   t_0_Entry AS Entry
 GROUP BY 1 ORDER BY account, balance;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM VALUES
   (1, "2024-01-01"),
   (2, "2024-02-28"),
@@ -11,7 +14,7 @@ WITH t_0_V AS (SELECT * FROM VALUES
   (10, "2004-08-09")
 AS UNUSED_TABLE_NAME(id, d))
 SELECT
-  CAST(ROUND(SUBSTR(V.d, 1, 4)) AS BIGINT) AS y,
+  CAST(ROUND(CAST(SUBSTR(V.d, 1, 4) AS DECIMAL(38,18))) AS BIGINT) AS y,
   SUM(1) AS n
 FROM
   t_0_V AS V

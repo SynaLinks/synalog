@@ -42,7 +42,7 @@ SELECT
 FROM
   t_1_N AS t_0_N
 WHERE
-  NOT (t_0_N.n IS NOT NULL AND CAST(t_0_N.n AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (t_0_N.n IS NOT NULL AND if(toTypeName(t_0_N.n) LIKE '%Float%' AND CAST(t_0_N.n AS Nullable(String)) = '-0', '0', CAST(t_0_N.n AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     E.a AS synalog_k0
   FROM
     t_2_E AS E

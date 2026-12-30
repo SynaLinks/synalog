@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.Below_sn_delta;
 CREATE TABLE synalog_home.Below_sn_delta AS WITH t_5_Employees AS (SELECT * FROM VALUES
   (1, "ann", "eng", 10, "active", "https://x/ann"),
@@ -856,7 +859,8 @@ WITH t_0_Count AS (SELECT
 FROM
   synalog_home.Below_sn_full AS Below_sn_full
 WHERE
-  (4 = Below_sn_full.manager_id))
+  (4 = Below_sn_full.manager_id)
+HAVING COUNT(*) >= 0)
 SELECT
   COALESCE(Count.n, 0) AS n
 FROM

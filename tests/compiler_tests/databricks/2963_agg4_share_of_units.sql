@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_3_S AS (SELECT * FROM VALUES
   (1, "oslo", "2026-01-03", "tea", 2, 3.5E0),
   (2, "oslo", "2026-01-17", "cake", null, 4.0E0),
@@ -18,7 +21,8 @@ GROUP BY 1),
 t_4_T AS (SELECT
   SUM(t_5_S.qty) AS t
 FROM
-  t_3_S AS t_5_S)
+  t_3_S AS t_5_S
+HAVING COUNT(*) >= 0)
 SELECT
   t_0_U.shop AS shop,
   ((t_0_U.u) / NULLIF(t_1_T.t, 0)) AS share

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.Reach_sn_delta;
 CREATE TABLE synalog_home.Reach_sn_delta AS WITH t_0_Reach_MultBodyAggAux_f2 AS (SELECT * FROM (
   
@@ -878,11 +881,13 @@ INSERT INTO synalog_home.Reach_sn_full SELECT * FROM synalog_home.Reach_sn_new;
 WITH t_0_Far AS (SELECT
   MAX(Reach_sn_full.y) AS m
 FROM
-  synalog_home.Reach_sn_full AS Reach_sn_full),
+  synalog_home.Reach_sn_full AS Reach_sn_full
+HAVING COUNT(*) >= 0),
 t_1_Count AS (SELECT
   SUM(1) AS n
 FROM
-  synalog_home.Reach_sn_full AS t_3_Reach_sn_full)
+  synalog_home.Reach_sn_full AS t_3_Reach_sn_full
+HAVING COUNT(*) >= 0)
 SELECT
   Far.m AS m,
   Count.n AS n

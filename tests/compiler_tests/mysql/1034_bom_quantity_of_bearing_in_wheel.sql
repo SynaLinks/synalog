@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 SET SESSION cte_max_recursion_depth = 4294967295;
 
 WITH RECURSIVE t_2_Uses AS (SELECT * FROM (
@@ -196,11 +197,11 @@ t_1_Need_RecursiveCte AS (SELECT * FROM (
         t_57_Uses.component AS component,
         (CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT(t_71_Uses.component, '/')), t_69_Uses.component)), '/')), t_67_Uses.component)), '/')), t_65_Uses.component)), '/')), t_63_Uses.component)), '/')), t_61_Uses.component)), '/')), t_59_Uses.component)), '/')), t_57_Uses.component)) AS path_id,
         ((((((((((((((t_71_Uses.qty) * (t_69_Uses.qty))) * (t_67_Uses.qty))) * (t_65_Uses.qty))) * (t_63_Uses.qty))) * (t_61_Uses.qty))) * (t_59_Uses.qty))) * (t_57_Uses.qty)) AS n,
-        ((JSON_VALUE(x_553.value, '$' RETURNING DOUBLE)) + (1)) AS synalog_step
+        ((JSON_VALUE(x_553.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS synalog_step
       FROM
         t_2_Uses AS t_71_Uses, t_2_Uses AS t_69_Uses, t_2_Uses AS t_67_Uses, t_2_Uses AS t_65_Uses, t_2_Uses AS t_63_Uses, t_2_Uses AS t_61_Uses, t_2_Uses AS t_59_Uses, t_2_Uses AS t_57_Uses, LATERAL (SELECT synalog_u.value FROM (SELECT JSON_ARRAY(((((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1))) + (1))) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_553
       WHERE
-        (JSON_VALUE(x_553.value, '$' RETURNING DOUBLE) < 6) AND
+        (JSON_VALUE(x_553.value, '$' RETURNING SIGNED ERROR ON ERROR) < 6) AND
         (((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1)) < 6) AND
         (((((((((0) + (1))) + (1))) + (1))) + (1)) < 6) AND
         (((((((0) + (1))) + (1))) + (1)) < 6) AND
@@ -222,12 +223,12 @@ t_1_Need_RecursiveCte AS (SELECT * FROM (
         t_73_Uses.component AS component,
         (CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT(t_89_Uses.component, '/')), t_87_Uses.component)), '/')), t_85_Uses.component)), '/')), t_83_Uses.component)), '/')), t_81_Uses.component)), '/')), t_79_Uses.component)), '/')), t_77_Uses.component)), '/')), t_75_Uses.component)), '/')), t_73_Uses.component)) AS path_id,
         ((((((((((((((((t_89_Uses.qty) * (t_87_Uses.qty))) * (t_85_Uses.qty))) * (t_83_Uses.qty))) * (t_81_Uses.qty))) * (t_79_Uses.qty))) * (t_77_Uses.qty))) * (t_75_Uses.qty))) * (t_73_Uses.qty)) AS n,
-        ((((JSON_VALUE(x_677.value, '$' RETURNING DOUBLE)) + (1))) + (1)) AS synalog_step
+        ((((JSON_VALUE(x_677.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1))) + (1)) AS synalog_step
       FROM
         t_2_Uses AS t_89_Uses, t_2_Uses AS t_87_Uses, t_2_Uses AS t_85_Uses, t_2_Uses AS t_83_Uses, t_2_Uses AS t_81_Uses, t_2_Uses AS t_79_Uses, t_2_Uses AS t_77_Uses, t_2_Uses AS t_75_Uses, t_2_Uses AS t_73_Uses, LATERAL (SELECT synalog_u.value FROM (SELECT JSON_ARRAY(((((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1))) + (1))) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_677
       WHERE
-        (((JSON_VALUE(x_677.value, '$' RETURNING DOUBLE)) + (1)) < 6) AND
-        (JSON_VALUE(x_677.value, '$' RETURNING DOUBLE) < 6) AND
+        (((JSON_VALUE(x_677.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) < 6) AND
+        (JSON_VALUE(x_677.value, '$' RETURNING SIGNED ERROR ON ERROR) < 6) AND
         (((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1)) < 6) AND
         (((((((((0) + (1))) + (1))) + (1))) + (1)) < 6) AND
         (((((((0) + (1))) + (1))) + (1)) < 6) AND
@@ -250,13 +251,13 @@ t_1_Need_RecursiveCte AS (SELECT * FROM (
         t_91_Uses.component AS component,
         (CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT((CONCAT(t_109_Uses.component, '/')), t_107_Uses.component)), '/')), t_105_Uses.component)), '/')), t_103_Uses.component)), '/')), t_101_Uses.component)), '/')), t_99_Uses.component)), '/')), t_97_Uses.component)), '/')), t_95_Uses.component)), '/')), t_93_Uses.component)), '/')), t_91_Uses.component)) AS path_id,
         ((((((((((((((((((t_109_Uses.qty) * (t_107_Uses.qty))) * (t_105_Uses.qty))) * (t_103_Uses.qty))) * (t_101_Uses.qty))) * (t_99_Uses.qty))) * (t_97_Uses.qty))) * (t_95_Uses.qty))) * (t_93_Uses.qty))) * (t_91_Uses.qty)) AS n,
-        ((((((JSON_VALUE(x_813.value, '$' RETURNING DOUBLE)) + (1))) + (1))) + (1)) AS synalog_step
+        ((((((JSON_VALUE(x_813.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1))) + (1))) + (1)) AS synalog_step
       FROM
         t_2_Uses AS t_109_Uses, t_2_Uses AS t_107_Uses, t_2_Uses AS t_105_Uses, t_2_Uses AS t_103_Uses, t_2_Uses AS t_101_Uses, t_2_Uses AS t_99_Uses, t_2_Uses AS t_97_Uses, t_2_Uses AS t_95_Uses, t_2_Uses AS t_93_Uses, t_2_Uses AS t_91_Uses, LATERAL (SELECT synalog_u.value FROM (SELECT JSON_ARRAY(((((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1))) + (1))) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_813
       WHERE
-        (((((JSON_VALUE(x_813.value, '$' RETURNING DOUBLE)) + (1))) + (1)) < 6) AND
-        (((JSON_VALUE(x_813.value, '$' RETURNING DOUBLE)) + (1)) < 6) AND
-        (JSON_VALUE(x_813.value, '$' RETURNING DOUBLE) < 6) AND
+        (((((JSON_VALUE(x_813.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1))) + (1)) < 6) AND
+        (((JSON_VALUE(x_813.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) < 6) AND
+        (JSON_VALUE(x_813.value, '$' RETURNING SIGNED ERROR ON ERROR) < 6) AND
         (((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1)) < 6) AND
         (((((((((0) + (1))) + (1))) + (1))) + (1)) < 6) AND
         (((((((0) + (1))) + (1))) + (1)) < 6) AND

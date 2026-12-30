@@ -32,6 +32,6 @@ WITH t_1_L AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_L.k AS k,
-  length(t_0_L.l) AS n
+  toInt64(length(t_0_L.l)) AS n
 FROM
   t_1_L AS t_0_L ORDER BY k;

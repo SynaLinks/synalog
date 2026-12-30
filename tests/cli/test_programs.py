@@ -231,7 +231,10 @@ def test_there_are_programs():
 
 
 # What the compiler writes itself, never in a program.
-COMPILER_INTERNALS = {"Aggr", "Container", "MagicalEntangle", "SynalogOrderKey", "ValueOfUnnested"}
+COMPILER_INTERNALS = {
+    "Aggr", "Container", "MagicalEntangle", "SynalogAscending", "SynalogDescending", "SynalogItem", "SynalogOrderKey",
+    "SynalogPicked", "ValueOfUnnested",
+}  # fmt: skip
 #: Built-ins a program runs by an operator, which the parser names so.
 OPERATORS = {"Agg+": "+=", "Agg++": "++="}
 

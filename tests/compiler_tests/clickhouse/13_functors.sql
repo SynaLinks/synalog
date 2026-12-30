@@ -27,7 +27,7 @@ WITH t_1_Events1 AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_Total1 AS (SELECT
   Events1.category AS category,
-  SUM(Events1.count) AS total
+  (((SUM(Events1.count)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Events1.count)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Events1.count)) * toInt8(1)) - (SUM(toFloat64(Events1.count)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS total
 FROM
   t_1_Events1 AS Events1
 GROUP BY 1),
@@ -50,7 +50,7 @@ t_1_Events2 AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_Total2 AS (SELECT
   Events2.category AS category,
-  SUM(Events2.count) AS total
+  (((SUM(Events2.count)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Events2.count)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Events2.count)) * toInt8(1)) - (SUM(toFloat64(Events2.count)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS total
 FROM
   t_1_Events2 AS Events2
 GROUP BY 1)

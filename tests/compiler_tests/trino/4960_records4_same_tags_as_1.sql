@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_P AS (SELECT * FROM (
   
     SELECT
@@ -32,4 +35,4 @@ FROM
 WHERE
   (t_0_P.id != 1) AND
   (P.id = 1) AND
-  (t_0_P.r.tags = P.r.tags) ORDER BY id;
+  (IF(t_0_P.r.tags IS NULL, NULL, ROW(t_0_P.r.tags IS NULL, TRANSFORM(COALESCE(t_0_P.r.tags, ARRAY[]), synalog_l0 -> ROW(synalog_l0 IS NULL, COALESCE(synalog_l0, ''))))) = IF(P.r.tags IS NULL, NULL, ROW(P.r.tags IS NULL, TRANSFORM(COALESCE(P.r.tags, ARRAY[]), synalog_l0 -> ROW(synalog_l0 IS NULL, COALESCE(synalog_l0, '')))))) ORDER BY id;

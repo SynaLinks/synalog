@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_W AS (SELECT * FROM VALUES
   (1, "Hello"),
   (2, " a "),
@@ -11,4 +14,5 @@ AS UNUSED_TABLE_NAME(k, s))
 SELECT
   SUM(LENGTH(W.s)) AS t
 FROM
-  t_0_W AS W;
+  t_0_W AS W
+HAVING COUNT(*) >= 0;

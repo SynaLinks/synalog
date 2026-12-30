@@ -92,8 +92,8 @@ WITH t_2_I AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argMaxIf(I.item, (I.price, I.item), I.price IS NOT NULL) AS dear,
-  argMinIf(I.item, (I.price, I.item), I.price IS NOT NULL) AS cheap
+  tupleElement(argMax(tuple(I.item), (isNotNull(I.price), ifNull(I.price <> I.price, 0), if(ifNull(I.price <> I.price, 0), NULL, I.price), isNotNull(I.item), I.item)), 1) AS dear,
+  tupleElement(argMin(tuple(I.item), (isNull(I.price), ifNull(I.price <> I.price, 0), if(ifNull(I.price <> I.price, 0), NULL, I.price), isNull(I.item), I.item)), 1) AS cheap
 FROM
   t_2_I AS I
 WHERE

@@ -73,7 +73,7 @@ t_3_C AS (SELECT * FROM (
 SELECT
   t_0_C.c AS c,
   (SELECT
-  argMaxIf(O.id, (O.amt, O.id), O.amt IS NOT NULL) AS synalog_value
+  tupleElement(argMax(tuple(O.id), (isNotNull(O.amt), ifNull(O.amt <> O.amt, 0), if(ifNull(O.amt <> O.amt, 0), NULL, O.amt), isNotNull(O.id), O.id)), 1) AS synalog_value
 FROM
   t_2_O AS O
 WHERE

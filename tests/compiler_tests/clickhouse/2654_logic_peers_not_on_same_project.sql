@@ -123,7 +123,7 @@ FROM
   t_1_Person AS Person, t_1_Person AS t_0_Person
 WHERE
   (Person.id < t_0_Person.id) AND
-  NOT (Person.id IS NOT NULL AND t_0_Person.id IS NOT NULL AND (CAST(Person.id AS Nullable(String)), CAST(t_0_Person.id AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT (Person.id IS NOT NULL AND t_0_Person.id IS NOT NULL AND (if(toTypeName(Person.id) LIKE '%Float%' AND CAST(Person.id AS Nullable(String)) = '-0', '0', CAST(Person.id AS Nullable(String))), if(toTypeName(t_0_Person.id) LIKE '%Float%' AND CAST(t_0_Person.id AS Nullable(String)) = '-0', '0', CAST(t_0_Person.id AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     t_2_A.id AS synalog_k0,
     t_3_A.id AS synalog_k1
   FROM

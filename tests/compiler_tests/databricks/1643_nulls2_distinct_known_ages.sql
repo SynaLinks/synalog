@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_Person AS (SELECT * FROM VALUES
   (1, "ann", 30),
   (2, "bob", null),
@@ -20,4 +23,5 @@ GROUP BY 1)
 SELECT
   SUM(1) AS n
 FROM
-  t_1_Age AS t_0_Age;
+  t_1_Age AS t_0_Age
+HAVING COUNT(*) >= 0;

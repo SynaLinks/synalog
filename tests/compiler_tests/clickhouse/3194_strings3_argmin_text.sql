@@ -26,6 +26,6 @@ WITH t_1_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argMinIf(V.id, (V.w, V.id), V.w IS NOT NULL) AS id
+  tupleElement(argMin(tuple(V.id), (isNull(V.w), ifNull(V.w <> V.w, 0), if(ifNull(V.w <> V.w, 0), NULL, V.w), isNull(V.id), V.id)), 1) AS id
 FROM
   t_1_V AS V;

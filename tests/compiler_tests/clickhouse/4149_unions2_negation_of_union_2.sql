@@ -98,7 +98,7 @@ SELECT
 FROM
   t_1_All AS t_0_All
 WHERE
-  NOT (t_0_All.x IS NOT NULL AND CAST(t_0_All.x AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (t_0_All.x IS NOT NULL AND if(toTypeName(t_0_All.x) LIKE '%Float%' AND CAST(t_0_All.x AS Nullable(String)) = '-0', '0', CAST(t_0_All.x AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     Pick.x AS synalog_k0
   FROM
     t_5_Pick AS Pick

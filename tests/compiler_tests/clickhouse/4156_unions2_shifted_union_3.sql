@@ -59,7 +59,7 @@ t_3_B AS (SELECT * FROM (
 t_1_U_MultBodyAggAux AS (SELECT * FROM (
   
     SELECT
-      ((A.x) + (3)) AS x
+      ((((A.x) + (3)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((A.x) + (3)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((A.x) + (3)) * toInt8(1)) - ((toFloat64(A.x)) + (toFloat64(3)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS x
     FROM
       t_2_A AS A
    UNION ALL
@@ -76,6 +76,6 @@ FROM
   t_1_U_MultBodyAggAux AS U_MultBodyAggAux
 GROUP BY 1)
 SELECT
-  SUM(1) AS n
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_0_U AS U;

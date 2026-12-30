@@ -81,4 +81,4 @@ FROM
   t_1_E AS E, t_1_E AS t_0_E
 WHERE
   (E.id != t_0_E.id) AND
-  (substringUTF8(E.n, ((lengthUTF8(E.n)) - (0)), 1) = substringUTF8(t_0_E.n, ((lengthUTF8(t_0_E.n)) - (0)), 1)) ORDER BY a, b;
+  (substringUTF8(E.n, ((((toInt64(lengthUTF8(E.n))) - (0)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((toInt64(lengthUTF8(E.n))) - (0)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((toInt64(lengthUTF8(E.n))) - (0)) * toInt8(1)) - ((toFloat64(toInt64(lengthUTF8(E.n)))) - (toFloat64(0)))) > 4.6e18, 0), 'integer overflow') /* overflow */), 1) = substringUTF8(t_0_E.n, ((((toInt64(lengthUTF8(t_0_E.n))) - (0)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((toInt64(lengthUTF8(t_0_E.n))) - (0)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((toInt64(lengthUTF8(t_0_E.n))) - (0)) * toInt8(1)) - ((toFloat64(toInt64(lengthUTF8(t_0_E.n)))) - (toFloat64(0)))) > 4.6e18, 0), 'integer overflow') /* overflow */), 1)) ORDER BY a, b;

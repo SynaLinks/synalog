@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_C AS (SELECT * FROM (
   
     SELECT
@@ -44,7 +47,7 @@ WITH t_0_C AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   REGEXP_EXTRACT(C.code, '^[A-Z]+') AS pre,
-  CAST(REGEXP_EXTRACT(C.code, '[0-9]+$') AS BIGINT) AS n
+  CAST(CAST(TRIM(REGEXP_EXTRACT(C.code, '[0-9]+$')) AS DECIMAL(38,18)) AS BIGINT) AS n
 FROM
   t_0_C AS C
 WHERE

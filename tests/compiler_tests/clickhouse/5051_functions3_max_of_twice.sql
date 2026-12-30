@@ -47,6 +47,6 @@ WITH t_1_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  MAX(((((((((V.x) + (1))) + (1))) - (2))) + (V.x))) AS m
+  MAX((((((((V.x) + (1)) + (1)) - (2)) + (V.x)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((((V.x) + (1)) + (1)) - (2)) + (V.x)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((((V.x) + (1)) + (1)) - (2)) + (V.x)) * toInt8(1)) - (((((toFloat64(V.x)) + (toFloat64(1))) + (toFloat64(1))) - (toFloat64(2))) + (toFloat64(V.x)))) > 4.6e18, 0), 'integer overflow') /* overflow */)) AS m
 FROM
   t_1_V AS V;

@@ -74,7 +74,7 @@ WITH t_2_B AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_L AS (SELECT
-  argMaxIf(CAST(tuple(B.pages, B.title) AS Tuple(pages Nullable(Float64), title Nullable(String))), (B.pages, CAST(tuple(B.pages, B.title) AS Tuple(pages Nullable(Float64), title Nullable(String)))), B.pages IS NOT NULL) AS best
+  tupleElement(argMax(tuple(CAST(tuple(B.pages, B.title) AS Tuple(pages Nullable(Float64), title Nullable(String)))), (isNotNull(B.pages), ifNull(B.pages <> B.pages, 0), if(ifNull(B.pages <> B.pages, 0), NULL, B.pages), isNotNull(CAST(tuple(B.pages, B.title) AS Tuple(pages Nullable(Float64), title Nullable(String)))), tuple(CAST(tuple(B.pages, B.title) AS Tuple(pages Nullable(Float64), title Nullable(String))) IS NULL, tuple(tupleElement(CAST(tuple(B.pages, B.title) AS Tuple(pages Nullable(Float64), title Nullable(String))), 'pages') IS NULL, ifNull(tupleElement(CAST(tuple(B.pages, B.title) AS Tuple(pages Nullable(Float64), title Nullable(String))), 'pages') <> tupleElement(CAST(tuple(B.pages, B.title) AS Tuple(pages Nullable(Float64), title Nullable(String))), 'pages'), 0), ifNull(if(tupleElement(CAST(tuple(B.pages, B.title) AS Tuple(pages Nullable(Float64), title Nullable(String))), 'pages') <> tupleElement(CAST(tuple(B.pages, B.title) AS Tuple(pages Nullable(Float64), title Nullable(String))), 'pages'), NULL, tupleElement(CAST(tuple(B.pages, B.title) AS Tuple(pages Nullable(Float64), title Nullable(String))), 'pages')), 0)), tuple(tupleElement(CAST(tuple(B.pages, B.title) AS Tuple(pages Nullable(Float64), title Nullable(String))), 'title') IS NULL, COALESCE(tupleElement(CAST(tuple(B.pages, B.title) AS Tuple(pages Nullable(Float64), title Nullable(String))), 'title'), ''))))), 1) AS best
 FROM
   t_2_B AS B
 WHERE

@@ -26,6 +26,6 @@ WITH t_1_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(CASE WHEN (t_0_V.v IS null) THEN 1 ELSE 0 END) AS n
+  (((SUM(CASE WHEN (t_0_V.v IS null) THEN 1 ELSE 0 END)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(CASE WHEN (t_0_V.v IS null) THEN 1 ELSE 0 END)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(CASE WHEN (t_0_V.v IS null) THEN 1 ELSE 0 END)) * toInt8(1)) - (SUM(toFloat64(CASE WHEN (t_0_V.v IS null) THEN 1 ELSE 0 END)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_1_V AS t_0_V;

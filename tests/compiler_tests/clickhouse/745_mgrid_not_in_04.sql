@@ -14,4 +14,4 @@ FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN [1] AS x_3
 WHERE
-  NOT (has([1, 1], x_3)) ORDER BY x;
+  NOT (if(isNull(x_3), null, has([1, 1], x_3))) ORDER BY x;

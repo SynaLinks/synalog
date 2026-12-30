@@ -23,6 +23,6 @@ WITH t_1_R AS (SELECT * FROM (
 SELECT
   t_0_R.k AS k,
   tupleElement(t_0_R.r, 'n') AS n,
-  length(tupleElement(t_0_R.r, 'l')) AS c
+  toInt64(length(tupleElement(t_0_R.r, 'l'))) AS c
 FROM
   t_1_R AS t_0_R ORDER BY k;

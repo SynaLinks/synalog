@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  ((CAST('1.5' AS Nullable(Float64))) * (2)) AS x;
+  ((arrayElement(arrayMap(synalog_v -> arrayElement(arrayMap(synalog_n -> synalog_n + throwIf(isNotNull(synalog_v) AND isNull(synalog_n), 'this text is not a number'), [toFloat64OrNull(trim(synalog_v))]), 1), ['1.5']), 1)) * (2)) AS x;

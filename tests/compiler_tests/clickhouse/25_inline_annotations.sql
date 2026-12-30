@@ -9,7 +9,7 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 WITH t_0_P1 AS (SELECT
-  ((((x_2) * (17))) % NULLIF(39, 0)) AS col0
+  ((((((x_2) * (17)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_2) * (17)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_2) * (17)) * toInt8(1)) - ((toFloat64(x_2)) * (toFloat64(17)))) > 4.6e18, 0), 'integer overflow') /* overflow */)) % NULLIF(39, 0)) AS col0
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(10, 0)))) AS x_2),

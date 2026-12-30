@@ -64,7 +64,7 @@ t_1_Rate AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(Rate.r) AS t
+  (((SUM(Rate.r)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Rate.r)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Rate.r)) * toInt8(1)) - (SUM(toFloat64(Rate.r)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_0_V AS V, t_1_Rate AS Rate
 WHERE

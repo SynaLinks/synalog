@@ -36,7 +36,7 @@ WITH t_0_P AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  COUNT(DISTINCT x_1) AS n
+  toInt64(COUNT(DISTINCT x_1)) AS n
 FROM
   t_0_P AS P
   ARRAY JOIN tupleElement(P.r, 'tags') AS x_1

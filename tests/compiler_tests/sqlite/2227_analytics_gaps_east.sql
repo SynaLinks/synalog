@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_3_S AS (SELECT * FROM (
   
     SELECT
@@ -99,7 +102,7 @@ FROM
 SELECT
   x_3.value AS d
 FROM
-  t_0_B AS B, JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < ((B.hi) + (1))) select n from t) where n < ((B.hi) + (1)))) as x_3
+  t_0_B AS B, JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < (CASE WHEN TYPEOF((B.hi) + (1)) = 'real' AND TYPEOF(B.hi) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (B.hi) + (1) END)) select n from t) where n < (CASE WHEN TYPEOF((B.hi) + (1)) = 'real' AND TYPEOF(B.hi) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (B.hi) + (1) END))) as x_3
 WHERE
   (x_3.value > B.lo) AND
   ((SELECT

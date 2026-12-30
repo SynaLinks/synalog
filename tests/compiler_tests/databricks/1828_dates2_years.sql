@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Event AS (SELECT * FROM VALUES
   (1, "2025-12-30 23:15:00", "login", "ana"),
   (2, "2026-01-02 08:05:30", "buy", "ana"),
@@ -11,7 +14,7 @@ WITH t_0_Event AS (SELECT * FROM VALUES
   (10, "2026-04-01 10:10:10", "buy", "ben")
 AS UNUSED_TABLE_NAME(id, `at`, kind, `user`))
 SELECT
-  CAST(ROUND(SUBSTR(Event.`at`, 1, 4)) AS BIGINT) AS year
+  CAST(ROUND(CAST(SUBSTR(Event.`at`, 1, 4) AS DECIMAL(38,18))) AS BIGINT) AS year
 FROM
   t_0_Event AS Event
 GROUP BY 1 ORDER BY year NULLS LAST;

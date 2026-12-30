@@ -109,7 +109,7 @@ WITH t_0_S AS (SELECT * FROM (
 SELECT
   S.r AS r,
   S.p AS p,
-  COUNT(DISTINCT S.q) AS v
+  toInt64(COUNT(DISTINCT S.q)) AS v
 FROM
   t_0_S AS S
 GROUP BY 1, 2 ORDER BY r, p;

@@ -29,8 +29,8 @@ WITH t_1_Numbers AS (SELECT * FROM (
 t_0_Computed AS (SELECT
   Numbers.x AS x,
   SQRT(Numbers.x) AS sqrt_x,
-  ABS(- ((1) * (Numbers.x))) AS abs_neg,
-  ((Numbers.x) * (2)) AS doubled
+  (((abs((((- ((1) * (Numbers.x))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((- ((1) * (Numbers.x))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((- ((1) * (Numbers.x))) * toInt8(1)) - (- ((toFloat64(1)) * (toFloat64(Numbers.x))))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((abs((((- ((1) * (Numbers.x))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((- ((1) * (Numbers.x))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((- ((1) * (Numbers.x))) * toInt8(1)) - (- ((toFloat64(1)) * (toFloat64(Numbers.x))))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((abs((((- ((1) * (Numbers.x))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((- ((1) * (Numbers.x))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((- ((1) * (Numbers.x))) * toInt8(1)) - (- ((toFloat64(1)) * (toFloat64(Numbers.x))))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) - (abs(toFloat64((((- ((1) * (Numbers.x))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((- ((1) * (Numbers.x))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((- ((1) * (Numbers.x))) * toInt8(1)) - (- ((toFloat64(1)) * (toFloat64(Numbers.x))))) > 4.6e18, 0), 'integer overflow') /* overflow */))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS abs_neg,
+  ((((Numbers.x) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Numbers.x) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Numbers.x) * (2)) * toInt8(1)) - ((toFloat64(Numbers.x)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS doubled
 FROM
   t_1_Numbers AS Numbers)
 SELECT

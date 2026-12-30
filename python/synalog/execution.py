@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import os
 
+from .column_types import types_held
 from . import _synalog
 from .checking import resolve_connection
 from .runners import Result, run_plan, session
@@ -42,15 +43,17 @@ def execute(
     errors.
     """
     resolved, connection = resolve_connection(source, engine, project, import_root)
-    steps = _synalog.plan(
-        source,
-        predicate,
-        limit=limit,
-        offset=offset,
-        engine=resolved,
-        import_root=import_root,
-        pattern=pattern,
-        assertion=assertion,
-    )
+    asked = {
+        "limit": limit,
+        "offset": offset,
+        "engine": resolved,
+        "import_root": import_root,
+        "pattern": pattern,
+        "assertion": assertion,
+    }
+    # An invalid program connects to nothing.
+    steps = _synalog.plan(source, predicate, **asked)
     with session(resolved, connection, loads) as s:
+        if types := types_held(source, resolved, s, import_root):
+            steps = _synalog.plan(source, predicate, types=types, **asked)
         return run_plan(steps, s)

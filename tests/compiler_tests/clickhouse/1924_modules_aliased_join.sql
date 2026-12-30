@@ -64,7 +64,7 @@ t_2_Shop_Stock AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Shop_Product.name AS name,
-  ((t_0_Shop_Product.price) * (Shop_Stock.qty)) AS value
+  ((((t_0_Shop_Product.price) * (Shop_Stock.qty)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_0_Shop_Product.price) * (Shop_Stock.qty)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_0_Shop_Product.price) * (Shop_Stock.qty)) * toInt8(1)) - ((toFloat64(t_0_Shop_Product.price)) * (toFloat64(Shop_Stock.qty)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS value
 FROM
   t_1_Shop_Product AS Shop_Product, t_1_Shop_Product AS t_0_Shop_Product, t_2_Shop_Stock AS Shop_Stock
 WHERE

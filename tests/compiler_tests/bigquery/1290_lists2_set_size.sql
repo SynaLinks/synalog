@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_3_L AS (SELECT * FROM (
   
     SELECT
@@ -21,7 +24,7 @@ WITH t_3_L AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_All AS (SELECT
-  ARRAY_AGG(DISTINCT x_2) AS xs
+  ARRAY_AGG(DISTINCT x_2 ORDER BY x_2) AS xs
 FROM
   t_3_L AS t_2_L, UNNEST(t_2_L.l) as x_2)
 SELECT

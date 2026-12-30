@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_B AS (SELECT * FROM (
   
     SELECT
@@ -64,7 +67,7 @@ WITH t_2_B AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_L AS (SELECT
-  (ARRAY_AGG(CAST(ROW(B.pages, B.title) AS ROW(pages double, title varchar)) order by B.pages desc, CAST(ROW(B.pages, B.title) AS ROW(pages double, title varchar)) desc))[1] AS best
+  (ARRAY_AGG(CAST(ROW(B.pages, B.title) AS ROW(pages double, title varchar)) order by B.pages desc, IF(CAST(ROW(B.pages, B.title) AS ROW(pages double, title varchar)) IS NULL, NULL, ROW(CAST(ROW(B.pages, B.title) AS ROW(pages double, title varchar)) IS NULL, ROW(CAST(ROW(B.pages, B.title) AS ROW(pages double, title varchar)).pages IS NULL, COALESCE(CAST(ROW(B.pages, B.title) AS ROW(pages double, title varchar)).pages <> CAST(ROW(B.pages, B.title) AS ROW(pages double, title varchar)).pages, false), CASE WHEN CAST(ROW(B.pages, B.title) AS ROW(pages double, title varchar)).pages = CAST(ROW(B.pages, B.title) AS ROW(pages double, title varchar)).pages THEN CAST(ROW(B.pages, B.title) AS ROW(pages double, title varchar)).pages ELSE 0 END), ROW(CAST(ROW(B.pages, B.title) AS ROW(pages double, title varchar)).title IS NULL, COALESCE(CAST(ROW(B.pages, B.title) AS ROW(pages double, title varchar)).title, '')))) desc))[1] AS best
 FROM
   t_2_B AS B
 WHERE

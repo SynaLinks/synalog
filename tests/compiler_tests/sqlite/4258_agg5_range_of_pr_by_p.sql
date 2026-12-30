@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_S AS (SELECT * FROM (
   
     SELECT
@@ -110,8 +113,8 @@ FROM
 GROUP BY t_3_S.p)
 SELECT
   Hi.k AS k,
-  ((Hi.v) - (Lo.v)) AS v
+  (CASE WHEN TYPEOF((Hi.v) - (Lo.v)) = 'real' AND TYPEOF(Hi.v) = 'integer' AND TYPEOF(Lo.v) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Hi.v) - (Lo.v) END) AS v
 FROM
   t_0_Hi AS Hi, t_2_Lo AS Lo
 WHERE
-  (Lo.k = Hi.k) ORDER BY k;
+  (Lo.k = Hi.k) ORDER BY k NULLS LAST;

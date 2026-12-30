@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.Count_fr0;
 CREATE TABLE synalog_home.Count_fr0 AS WITH t_0_Count_MultBodyAggAux_f1 AS (SELECT * FROM (
   
@@ -8,7 +11,8 @@ CREATE TABLE synalog_home.Count_fr0 AS WITH t_0_Count_MultBodyAggAux_f1 AS (SELE
 SELECT
   MAX(Count_MultBodyAggAux_f1.n) AS n
 FROM
-  t_0_Count_MultBodyAggAux_f1 AS Count_MultBodyAggAux_f1;
+  t_0_Count_MultBodyAggAux_f1 AS Count_MultBodyAggAux_f1
+HAVING COUNT(*) >= 0;
 
 -- Interacting with table synalog_home.Count_fr0
 
@@ -30,7 +34,8 @@ CREATE TABLE synalog_home.Count_fr1 AS WITH t_0_Count_MultBodyAggAux_f2 AS (SELE
 SELECT
   MAX(Count_MultBodyAggAux_f2.n) AS n
 FROM
-  t_0_Count_MultBodyAggAux_f2 AS Count_MultBodyAggAux_f2;
+  t_0_Count_MultBodyAggAux_f2 AS Count_MultBodyAggAux_f2
+HAVING COUNT(*) >= 0;
 
 -- Interacting with table synalog_home.Count_fr1
 
@@ -52,7 +57,8 @@ CREATE TABLE synalog_home.Count_fr2 AS WITH t_0_Count_MultBodyAggAux_f3 AS (SELE
 SELECT
   MAX(Count_MultBodyAggAux_f3.n) AS n
 FROM
-  t_0_Count_MultBodyAggAux_f3 AS Count_MultBodyAggAux_f3;
+  t_0_Count_MultBodyAggAux_f3 AS Count_MultBodyAggAux_f3
+HAVING COUNT(*) >= 0;
 
 -- Interacting with table synalog_home.Count_fr2
 
@@ -73,4 +79,5 @@ WITH t_0_Count_MultBodyAggAux_f4 AS (SELECT * FROM (
 SELECT
   MAX(Count_MultBodyAggAux_f4.n) AS n
 FROM
-  t_0_Count_MultBodyAggAux_f4 AS Count_MultBodyAggAux_f4;
+  t_0_Count_MultBodyAggAux_f4 AS Count_MultBodyAggAux_f4
+HAVING COUNT(*) >= 0;

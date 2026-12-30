@@ -32,6 +32,6 @@ WITH t_1_L AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_L.k AS k,
-  (CASE WHEN ((length(t_0_L.l)) - (1)) < 0 OR ((length(t_0_L.l)) - (1)) >= length(t_0_L.l) THEN NULL ELSE arrayElement(t_0_L.l, toInt64(((length(t_0_L.l)) - (1))) + 1) END) AS v
+  (CASE WHEN ((((toInt64(length(t_0_L.l))) - (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((toInt64(length(t_0_L.l))) - (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((toInt64(length(t_0_L.l))) - (1)) * toInt8(1)) - ((toFloat64(toInt64(length(t_0_L.l)))) - (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) < 0 OR ((((toInt64(length(t_0_L.l))) - (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((toInt64(length(t_0_L.l))) - (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((toInt64(length(t_0_L.l))) - (1)) * toInt8(1)) - ((toFloat64(toInt64(length(t_0_L.l)))) - (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) >= length(t_0_L.l) THEN NULL ELSE arrayElement(t_0_L.l, toInt64(((((toInt64(length(t_0_L.l))) - (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((toInt64(length(t_0_L.l))) - (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((toInt64(length(t_0_L.l))) - (1)) * toInt8(1)) - ((toFloat64(toInt64(length(t_0_L.l)))) - (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */)) + 1) END) AS v
 FROM
   t_1_L AS t_0_L ORDER BY k;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
@@ -29,4 +32,4 @@ SELECT
 FROM
   t_0_V AS V
 WHERE
-  ((CAST(V.x AS DOUBLE) / NULLIF(V.z, 0)) > 1);
+  (((CAST(V.x AS DOUBLE) / NULLIF(V.z, 0)) > 1 OR /* NaN */ ((CAST(V.x AS DOUBLE) / NULLIF(V.z, 0)) <> (CAST(V.x AS DOUBLE) / NULLIF(V.z, 0)) AND 1 = 1)));

@@ -93,14 +93,14 @@ FROM
   t_1_U AS t_0_U
 WHERE
   (t_0_U.u != 'gus') AND
-  NOT (t_0_U.u IS NOT NULL AND CAST(t_0_U.u AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (t_0_U.u IS NOT NULL AND if(toTypeName(t_0_U.u) LIKE '%Float%' AND CAST(t_0_U.u AS Nullable(String)) = '-0', '0', CAST(t_0_U.u AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     F.b AS synalog_k0
   FROM
     t_2_F AS F
   WHERE
     (F.a = 'gus')
   GROUP BY 1) AS synalog_m)) AND
-  NOT (t_0_U.u IS NOT NULL AND CAST(t_0_U.u AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (t_0_U.u IS NOT NULL AND if(toTypeName(t_0_U.u) LIKE '%Float%' AND CAST(t_0_U.u AS Nullable(String)) = '-0', '0', CAST(t_0_U.u AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     t_3_F.a AS synalog_k0
   FROM
     t_2_F AS t_3_F

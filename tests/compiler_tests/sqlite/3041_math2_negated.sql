@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_V AS (SELECT * FROM (
   
     SELECT
@@ -52,6 +55,6 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_V.id AS id,
-  - t_0_V.x AS v
+  (CASE WHEN TYPEOF(- (t_0_V.x)) = 'real' AND TYPEOF(t_0_V.x) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE - (t_0_V.x) END) AS v
 FROM
   t_1_V AS t_0_V ORDER BY id NULLS LAST;

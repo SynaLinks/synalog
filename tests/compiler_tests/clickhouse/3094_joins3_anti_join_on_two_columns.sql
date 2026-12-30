@@ -27,7 +27,7 @@ SELECT
 FROM
   t_0_A AS A
 WHERE
-  NOT (A.x IS NOT NULL AND A.y IS NOT NULL AND (CAST(A.x AS Nullable(String)), CAST(A.y AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT (A.x IS NOT NULL AND A.y IS NOT NULL AND (if(toTypeName(A.x) LIKE '%Float%' AND CAST(A.x AS Nullable(String)) = '-0', '0', CAST(A.x AS Nullable(String))), if(toTypeName(A.y) LIKE '%Float%' AND CAST(A.y AS Nullable(String)) = '-0', '0', CAST(A.y AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     1 AS synalog_k0,
     2 AS synalog_k1
   FROM

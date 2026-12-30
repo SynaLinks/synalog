@@ -38,7 +38,7 @@ DROP TABLE IF EXISTS synalog_home.R_sn_t1;
 CREATE TABLE synalog_home.R_sn_t1 ENGINE = Memory AS WITH t_1_R_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
-      ((R_sn_t0.x) * (2)) AS x
+      ((((R_sn_t0.x) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((R_sn_t0.x) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((R_sn_t0.x) * (2)) * toInt8(1)) - ((toFloat64(R_sn_t0.x)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS x
     FROM
       synalog_home.R_sn_t0 AS R_sn_t0
     WHERE
@@ -67,7 +67,7 @@ DROP TABLE IF EXISTS synalog_home.R_sn_t2;
 CREATE TABLE synalog_home.R_sn_t2 ENGINE = Memory AS WITH t_1_R_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
-      ((R_sn_t1.x) * (2)) AS x
+      ((((R_sn_t1.x) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((R_sn_t1.x) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((R_sn_t1.x) * (2)) * toInt8(1)) - ((toFloat64(R_sn_t1.x)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS x
     FROM
       synalog_home.R_sn_t1 AS R_sn_t1
     WHERE
@@ -96,7 +96,7 @@ DROP TABLE IF EXISTS synalog_home.R_sn_t3;
 CREATE TABLE synalog_home.R_sn_t3 ENGINE = Memory AS WITH t_1_R_MultBodyAggAux_f5 AS (SELECT * FROM (
   
     SELECT
-      ((R_sn_t2.x) * (2)) AS x
+      ((((R_sn_t2.x) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((R_sn_t2.x) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((R_sn_t2.x) * (2)) * toInt8(1)) - ((toFloat64(R_sn_t2.x)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS x
     FROM
       synalog_home.R_sn_t2 AS R_sn_t2
     WHERE
@@ -155,7 +155,7 @@ DROP TABLE IF EXISTS synalog_home.R_sn_new;
 CREATE TABLE synalog_home.R_sn_new ENGINE = Memory AS WITH t_1_R_MultBodyAggAux_f6 AS (SELECT * FROM (
   
     SELECT
-      ((R_sn_delta.x) * (2)) AS x
+      ((((R_sn_delta.x) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((R_sn_delta.x) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((R_sn_delta.x) * (2)) * toInt8(1)) - ((toFloat64(R_sn_delta.x)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS x
     FROM
       synalog_home.R_sn_delta AS R_sn_delta
     WHERE
@@ -176,7 +176,7 @@ SELECT
 FROM
   t_0_R_sn_step AS R_sn_step
 WHERE
-  NOT (CAST(R_sn_step.x AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(R_sn_step.x) LIKE '%Float%' AND CAST(R_sn_step.x AS Nullable(String)) = '-0', '0', CAST(R_sn_step.x AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     R_sn_full.x AS synalog_k0
   FROM
     synalog_home.R_sn_full AS R_sn_full
@@ -189,7 +189,7 @@ DROP TABLE IF EXISTS synalog_home.R_sn_delta;
 CREATE TABLE synalog_home.R_sn_delta ENGINE = Memory AS WITH t_1_R_MultBodyAggAux_f1 AS (SELECT * FROM (
   
     SELECT
-      ((R_sn_new.x) * (2)) AS x
+      ((((R_sn_new.x) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((R_sn_new.x) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((R_sn_new.x) * (2)) * toInt8(1)) - ((toFloat64(R_sn_new.x)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS x
     FROM
       synalog_home.R_sn_new AS R_sn_new
     WHERE
@@ -210,7 +210,7 @@ SELECT
 FROM
   t_0_R_sn_back_step AS R_sn_back_step
 WHERE
-  NOT (CAST(R_sn_back_step.x AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(R_sn_back_step.x) LIKE '%Float%' AND CAST(R_sn_back_step.x AS Nullable(String)) = '-0', '0', CAST(R_sn_back_step.x AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     R_sn_full.x AS synalog_k0
   FROM
     synalog_home.R_sn_full AS R_sn_full
@@ -223,7 +223,7 @@ DROP TABLE IF EXISTS synalog_home.R_sn_new;
 CREATE TABLE synalog_home.R_sn_new ENGINE = Memory AS WITH t_1_R_MultBodyAggAux_f6 AS (SELECT * FROM (
   
     SELECT
-      ((R_sn_delta.x) * (2)) AS x
+      ((((R_sn_delta.x) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((R_sn_delta.x) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((R_sn_delta.x) * (2)) * toInt8(1)) - ((toFloat64(R_sn_delta.x)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS x
     FROM
       synalog_home.R_sn_delta AS R_sn_delta
     WHERE
@@ -244,7 +244,7 @@ SELECT
 FROM
   t_0_R_sn_step AS R_sn_step
 WHERE
-  NOT (CAST(R_sn_step.x AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(R_sn_step.x) LIKE '%Float%' AND CAST(R_sn_step.x AS Nullable(String)) = '-0', '0', CAST(R_sn_step.x AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     R_sn_full.x AS synalog_k0
   FROM
     synalog_home.R_sn_full AS R_sn_full
@@ -257,7 +257,7 @@ DROP TABLE IF EXISTS synalog_home.R_sn_delta;
 CREATE TABLE synalog_home.R_sn_delta ENGINE = Memory AS WITH t_1_R_MultBodyAggAux_f1 AS (SELECT * FROM (
   
     SELECT
-      ((R_sn_new.x) * (2)) AS x
+      ((((R_sn_new.x) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((R_sn_new.x) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((R_sn_new.x) * (2)) * toInt8(1)) - ((toFloat64(R_sn_new.x)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS x
     FROM
       synalog_home.R_sn_new AS R_sn_new
     WHERE
@@ -278,7 +278,7 @@ SELECT
 FROM
   t_0_R_sn_back_step AS R_sn_back_step
 WHERE
-  NOT (CAST(R_sn_back_step.x AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(R_sn_back_step.x) LIKE '%Float%' AND CAST(R_sn_back_step.x AS Nullable(String)) = '-0', '0', CAST(R_sn_back_step.x AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     R_sn_full.x AS synalog_k0
   FROM
     synalog_home.R_sn_full AS R_sn_full
@@ -291,7 +291,7 @@ DROP TABLE IF EXISTS synalog_home.R_sn_new;
 CREATE TABLE synalog_home.R_sn_new ENGINE = Memory AS WITH t_1_R_MultBodyAggAux_f6 AS (SELECT * FROM (
   
     SELECT
-      ((R_sn_delta.x) * (2)) AS x
+      ((((R_sn_delta.x) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((R_sn_delta.x) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((R_sn_delta.x) * (2)) * toInt8(1)) - ((toFloat64(R_sn_delta.x)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS x
     FROM
       synalog_home.R_sn_delta AS R_sn_delta
     WHERE
@@ -312,7 +312,7 @@ SELECT
 FROM
   t_0_R_sn_step AS R_sn_step
 WHERE
-  NOT (CAST(R_sn_step.x AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(R_sn_step.x) LIKE '%Float%' AND CAST(R_sn_step.x AS Nullable(String)) = '-0', '0', CAST(R_sn_step.x AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     R_sn_full.x AS synalog_k0
   FROM
     synalog_home.R_sn_full AS R_sn_full
@@ -325,7 +325,7 @@ DROP TABLE IF EXISTS synalog_home.R_sn_delta;
 CREATE TABLE synalog_home.R_sn_delta ENGINE = Memory AS WITH t_1_R_MultBodyAggAux_f1 AS (SELECT * FROM (
   
     SELECT
-      ((R_sn_new.x) * (2)) AS x
+      ((((R_sn_new.x) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((R_sn_new.x) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((R_sn_new.x) * (2)) * toInt8(1)) - ((toFloat64(R_sn_new.x)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS x
     FROM
       synalog_home.R_sn_new AS R_sn_new
     WHERE
@@ -346,7 +346,7 @@ SELECT
 FROM
   t_0_R_sn_back_step AS R_sn_back_step
 WHERE
-  NOT (CAST(R_sn_back_step.x AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(R_sn_back_step.x) LIKE '%Float%' AND CAST(R_sn_back_step.x AS Nullable(String)) = '-0', '0', CAST(R_sn_back_step.x AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     R_sn_full.x AS synalog_k0
   FROM
     synalog_home.R_sn_full AS R_sn_full
@@ -359,7 +359,7 @@ DROP TABLE IF EXISTS synalog_home.R_sn_new;
 CREATE TABLE synalog_home.R_sn_new ENGINE = Memory AS WITH t_1_R_MultBodyAggAux_f6 AS (SELECT * FROM (
   
     SELECT
-      ((R_sn_delta.x) * (2)) AS x
+      ((((R_sn_delta.x) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((R_sn_delta.x) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((R_sn_delta.x) * (2)) * toInt8(1)) - ((toFloat64(R_sn_delta.x)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS x
     FROM
       synalog_home.R_sn_delta AS R_sn_delta
     WHERE
@@ -380,7 +380,7 @@ SELECT
 FROM
   t_0_R_sn_step AS R_sn_step
 WHERE
-  NOT (CAST(R_sn_step.x AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(R_sn_step.x) LIKE '%Float%' AND CAST(R_sn_step.x AS Nullable(String)) = '-0', '0', CAST(R_sn_step.x AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     R_sn_full.x AS synalog_k0
   FROM
     synalog_home.R_sn_full AS R_sn_full
@@ -393,7 +393,7 @@ DROP TABLE IF EXISTS synalog_home.R_sn_delta;
 CREATE TABLE synalog_home.R_sn_delta ENGINE = Memory AS WITH t_1_R_MultBodyAggAux_f1 AS (SELECT * FROM (
   
     SELECT
-      ((R_sn_new.x) * (2)) AS x
+      ((((R_sn_new.x) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((R_sn_new.x) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((R_sn_new.x) * (2)) * toInt8(1)) - ((toFloat64(R_sn_new.x)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS x
     FROM
       synalog_home.R_sn_new AS R_sn_new
     WHERE
@@ -414,7 +414,7 @@ SELECT
 FROM
   t_0_R_sn_back_step AS R_sn_back_step
 WHERE
-  NOT (CAST(R_sn_back_step.x AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(R_sn_back_step.x) LIKE '%Float%' AND CAST(R_sn_back_step.x AS Nullable(String)) = '-0', '0', CAST(R_sn_back_step.x AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     R_sn_full.x AS synalog_k0
   FROM
     synalog_home.R_sn_full AS R_sn_full
@@ -427,7 +427,7 @@ DROP TABLE IF EXISTS synalog_home.R_sn_new;
 CREATE TABLE synalog_home.R_sn_new ENGINE = Memory AS WITH t_1_R_MultBodyAggAux_f6 AS (SELECT * FROM (
   
     SELECT
-      ((R_sn_delta.x) * (2)) AS x
+      ((((R_sn_delta.x) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((R_sn_delta.x) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((R_sn_delta.x) * (2)) * toInt8(1)) - ((toFloat64(R_sn_delta.x)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS x
     FROM
       synalog_home.R_sn_delta AS R_sn_delta
     WHERE
@@ -448,7 +448,7 @@ SELECT
 FROM
   t_0_R_sn_step AS R_sn_step
 WHERE
-  NOT (CAST(R_sn_step.x AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(R_sn_step.x) LIKE '%Float%' AND CAST(R_sn_step.x AS Nullable(String)) = '-0', '0', CAST(R_sn_step.x AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     R_sn_full.x AS synalog_k0
   FROM
     synalog_home.R_sn_full AS R_sn_full
@@ -461,7 +461,7 @@ DROP TABLE IF EXISTS synalog_home.R_sn_delta;
 CREATE TABLE synalog_home.R_sn_delta ENGINE = Memory AS WITH t_1_R_MultBodyAggAux_f1 AS (SELECT * FROM (
   
     SELECT
-      ((R_sn_new.x) * (2)) AS x
+      ((((R_sn_new.x) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((R_sn_new.x) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((R_sn_new.x) * (2)) * toInt8(1)) - ((toFloat64(R_sn_new.x)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS x
     FROM
       synalog_home.R_sn_new AS R_sn_new
     WHERE
@@ -482,7 +482,7 @@ SELECT
 FROM
   t_0_R_sn_back_step AS R_sn_back_step
 WHERE
-  NOT (CAST(R_sn_back_step.x AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(R_sn_back_step.x) LIKE '%Float%' AND CAST(R_sn_back_step.x AS Nullable(String)) = '-0', '0', CAST(R_sn_back_step.x AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     R_sn_full.x AS synalog_k0
   FROM
     synalog_home.R_sn_full AS R_sn_full

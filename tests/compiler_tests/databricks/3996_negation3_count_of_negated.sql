@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_U AS (SELECT * FROM VALUES
   ("ann", 31),
   ("bob", 25),
@@ -27,4 +30,5 @@ WHERE
   FROM
     t_2_F AS F
   WHERE
-    (F.a = t_0_U.u)) IS NULL);
+    (F.a = t_0_U.u)) IS NULL)
+HAVING COUNT(*) >= 0;

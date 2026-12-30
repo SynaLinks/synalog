@@ -10,7 +10,7 @@ SET transform_null_in = 1;
 
 SELECT
   x_3 AS w,
-  lengthUTF8(x_3) AS n
+  toInt64(lengthUTF8(x_3)) AS n
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN ['Apple', 'kiwi', 'Banana'] AS x_3 ORDER BY w;

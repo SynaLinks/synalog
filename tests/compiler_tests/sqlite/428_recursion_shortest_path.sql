@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_17_Dist_MultBodyAggAux_recursive_head_f1 AS (SELECT * FROM (
   
     SELECT
@@ -42,7 +45,7 @@ t_14_Dist_MultBodyAggAux_recursive_head_f2 AS (SELECT * FROM (
   
     SELECT
       t_15_E.b AS n,
-      ((Dist_r0.d) + (1)) AS d
+      (CASE WHEN TYPEOF((Dist_r0.d) + (1)) = 'real' AND TYPEOF(Dist_r0.d) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Dist_r0.d) + (1) END) AS d
     FROM
       t_16_Dist_r0 AS Dist_r0, t_19_E AS t_15_E
     WHERE
@@ -64,7 +67,7 @@ t_11_Dist_MultBodyAggAux_recursive_head_f3 AS (SELECT * FROM (
   
     SELECT
       t_12_E.b AS n,
-      ((Dist_r1.d) + (1)) AS d
+      (CASE WHEN TYPEOF((Dist_r1.d) + (1)) = 'real' AND TYPEOF(Dist_r1.d) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Dist_r1.d) + (1) END) AS d
     FROM
       t_13_Dist_r1 AS Dist_r1, t_19_E AS t_12_E
     WHERE
@@ -86,7 +89,7 @@ t_8_Dist_MultBodyAggAux_recursive_head_f4 AS (SELECT * FROM (
   
     SELECT
       t_9_E.b AS n,
-      ((Dist_r2.d) + (1)) AS d
+      (CASE WHEN TYPEOF((Dist_r2.d) + (1)) = 'real' AND TYPEOF(Dist_r2.d) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Dist_r2.d) + (1) END) AS d
     FROM
       t_10_Dist_r2 AS Dist_r2, t_19_E AS t_9_E
     WHERE
@@ -108,7 +111,7 @@ t_5_Dist_MultBodyAggAux_recursive_head_f5 AS (SELECT * FROM (
   
     SELECT
       t_6_E.b AS n,
-      ((Dist_r3.d) + (1)) AS d
+      (CASE WHEN TYPEOF((Dist_r3.d) + (1)) = 'real' AND TYPEOF(Dist_r3.d) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Dist_r3.d) + (1) END) AS d
     FROM
       t_7_Dist_r3 AS Dist_r3, t_19_E AS t_6_E
     WHERE
@@ -130,7 +133,7 @@ t_2_Dist_MultBodyAggAux_recursive_head_f6 AS (SELECT * FROM (
   
     SELECT
       t_3_E.b AS n,
-      ((Dist_r4.d) + (1)) AS d
+      (CASE WHEN TYPEOF((Dist_r4.d) + (1)) = 'real' AND TYPEOF(Dist_r4.d) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Dist_r4.d) + (1) END) AS d
     FROM
       t_4_Dist_r4 AS Dist_r4, t_19_E AS t_3_E
     WHERE
@@ -152,7 +155,7 @@ t_0_Dist_MultBodyAggAux_recursive_head_f7 AS (SELECT * FROM (
   
     SELECT
       E.b AS n,
-      ((Dist_r5.d) + (1)) AS d
+      (CASE WHEN TYPEOF((Dist_r5.d) + (1)) = 'real' AND TYPEOF(Dist_r5.d) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Dist_r5.d) + (1) END) AS d
     FROM
       t_1_Dist_r5 AS Dist_r5, t_19_E AS E
     WHERE
@@ -164,4 +167,4 @@ SELECT
   MIN(Dist_MultBodyAggAux_recursive_head_f7.d) AS d
 FROM
   t_0_Dist_MultBodyAggAux_recursive_head_f7 AS Dist_MultBodyAggAux_recursive_head_f7
-GROUP BY Dist_MultBodyAggAux_recursive_head_f7.n ORDER BY n;
+GROUP BY Dist_MultBodyAggAux_recursive_head_f7.n ORDER BY n NULLS LAST;

@@ -35,6 +35,6 @@ t_1_J AS (SELECT
 FROM
   t_2_V AS V)
 SELECT
-  lengthUTF8(t_0_J.j) AS n
+  toInt64(lengthUTF8(t_0_J.j)) AS n
 FROM
   t_1_J AS t_0_J;

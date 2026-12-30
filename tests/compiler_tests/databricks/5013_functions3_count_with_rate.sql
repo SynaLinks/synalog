@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM VALUES
   (1, 3, "ab"),
   (2, -4, "hello"),
@@ -17,4 +20,5 @@ FROM
   t_0_V AS V, t_1_Rate AS Rate
 WHERE
   (Rate.r > 0) AND
-  (V.s = Rate.s);
+  (V.s = Rate.s)
+HAVING COUNT(*) >= 0;

@@ -93,11 +93,11 @@ WITH t_3_S AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_2_U AS (SELECT
   S.shop AS shop,
-  SUM(S.qty) AS u
+  (((SUM(S.qty)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(S.qty)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(S.qty)) * toInt8(1)) - (SUM(toFloat64(S.qty)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS u
 FROM
   t_3_S AS S
 GROUP BY 1)
 SELECT
-  argMaxIf(t_0_U.shop, (t_0_U.u, t_0_U.shop), t_0_U.u IS NOT NULL) AS best
+  tupleElement(argMax(tuple(t_0_U.shop), (isNotNull(t_0_U.u), ifNull(t_0_U.u <> t_0_U.u, 0), if(ifNull(t_0_U.u <> t_0_U.u, 0), NULL, t_0_U.u), isNotNull(t_0_U.shop), t_0_U.shop)), 1) AS best
 FROM
   t_2_U AS t_0_U;

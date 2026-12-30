@@ -94,7 +94,7 @@ t_0_Q_MultBodyAggAux AS (SELECT * FROM (
     FROM
       t_2_U AS t_1_U
     WHERE
-      NOT (t_1_U.u IS NOT NULL AND CAST(t_1_U.u AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+      NOT (t_1_U.u IS NOT NULL AND if(toTypeName(t_1_U.u) LIKE '%Float%' AND CAST(t_1_U.u AS Nullable(String)) = '-0', '0', CAST(t_1_U.u AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
         F.b AS synalog_k0
       FROM
         t_3_F AS F

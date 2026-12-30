@@ -31,11 +31,11 @@ WITH t_0_N AS (SELECT * FROM (
    UNION ALL
   
     SELECT
-      1099511627776 AS x
+      toInt64(1099511627776) AS x
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   N.x AS x,
-  ABS(N.x) AS a
+  (((abs(N.x)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((abs(N.x)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((abs(N.x)) * toInt8(1)) - (abs(toFloat64(N.x)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS a
 FROM
   t_0_N AS N ORDER BY x, a;

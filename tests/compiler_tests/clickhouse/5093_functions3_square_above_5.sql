@@ -51,4 +51,4 @@ SELECT
 FROM
   t_0_V AS V
 WHERE
-  (((V.x) * (V.x)) > 5) ORDER BY k;
+  (((((V.x) * (V.x)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((V.x) * (V.x)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((V.x) * (V.x)) * toInt8(1)) - ((toFloat64(V.x)) * (toFloat64(V.x)))) > 4.6e18, 0), 'integer overflow') /* overflow */) > 5) ORDER BY k;

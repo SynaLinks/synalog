@@ -85,5 +85,5 @@ SELECT
 FROM
   t_0_Event AS Event
 WHERE
-  (CAST(substringUTF8(Event."at", 1, 4) AS Nullable(Int64)) = 2026) AND
-  (CAST(substringUTF8(Event."at", 6, 2) AS Nullable(Int64)) = 1) ORDER BY id;
+  (arrayElement(arrayMap(synalog_v -> arrayElement(arrayMap(synalog_n -> accurateCast(sign(synalog_n) * floor(abs(synalog_n) + toDecimal256('0.5', 18)), 'Nullable(Int64)') + throwIf(isNotNull(synalog_v) AND isNull(synalog_n), 'this text is not a number'), [toDecimal256OrNull(trim(synalog_v), 18)]), 1), [substringUTF8(Event."at", 1, 4)]), 1) = 2026) AND
+  (arrayElement(arrayMap(synalog_v -> arrayElement(arrayMap(synalog_n -> accurateCast(sign(synalog_n) * floor(abs(synalog_n) + toDecimal256('0.5', 18)), 'Nullable(Int64)') + throwIf(isNotNull(synalog_v) AND isNull(synalog_n), 'this text is not a number'), [toDecimal256OrNull(trim(synalog_v), 18)]), 1), [substringUTF8(Event."at", 6, 2)]), 1) = 1) ORDER BY id;

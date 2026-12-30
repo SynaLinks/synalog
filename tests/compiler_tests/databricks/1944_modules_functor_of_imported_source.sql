@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Shop_Product AS (SELECT * FROM VALUES
   ("a1", "pen", 2),
   ("a2", "pad", 5),
@@ -16,4 +19,5 @@ SELECT
 FROM
   t_0_Shop_Product AS Shop_Product, t_1_Shop_Stock AS Shop_Stock
 WHERE
-  (Shop_Stock.sku = Shop_Product.sku);
+  (Shop_Stock.sku = Shop_Product.sku)
+HAVING COUNT(*) >= 0;

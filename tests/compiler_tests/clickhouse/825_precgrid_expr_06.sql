@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  ((((7) % NULLIF(4, 0))) * (2)) AS v;
+  ((((((7) % NULLIF(4, 0))) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((((7) % NULLIF(4, 0))) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((((7) % NULLIF(4, 0))) * (2)) * toInt8(1)) - ((toFloat64(((7) % NULLIF(4, 0)))) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS v;

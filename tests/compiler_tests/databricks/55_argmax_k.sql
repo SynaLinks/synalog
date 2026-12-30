@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_3_Score AS (SELECT * FROM VALUES
   ("A", "p1", 10),
   ("A", "p2", 30),
@@ -7,8 +10,8 @@ WITH t_3_Score AS (SELECT * FROM VALUES
 AS UNUSED_TABLE_NAME(team, player, points)),
 t_0_TeamLeaders AS (SELECT
   Score.team AS team,
-  (CASE WHEN COUNT(*) = 0 THEN NULL ELSE TRANSFORM(SLICE(SORT_ARRAY(COLLECT_LIST(STRUCT(Score.points AS value, Score.player AS arg)), false), 1, 2), s -> s.arg) END) AS top2,
-  (CASE WHEN COUNT(*) = 0 THEN NULL ELSE TRANSFORM(SLICE(SORT_ARRAY(COLLECT_LIST(STRUCT(Score.points AS value, Score.player AS arg))), 1, 1), s -> s.arg) END) AS bottom1
+  (CASE WHEN COUNT(*) = 0 THEN NULL ELSE TRANSFORM(SLICE(SORT_ARRAY(COLLECT_LIST(STRUCT(Score.points IS NOT NULL AS known, Score.points AS value, Score.player IS NOT NULL AS some, Score.player AS key, Score.player AS arg)), false), 1, 2), s -> s.arg) END) AS top2,
+  (CASE WHEN COUNT(*) = 0 THEN NULL ELSE TRANSFORM(SLICE(SORT_ARRAY(COLLECT_LIST(STRUCT(Score.points IS NULL AS missing, Score.points AS value, Score.player IS NULL AS none, Score.player AS key, Score.player AS arg))), 1, 1), s -> s.arg) END) AS bottom1
 FROM
   t_3_Score AS Score
 GROUP BY 1)

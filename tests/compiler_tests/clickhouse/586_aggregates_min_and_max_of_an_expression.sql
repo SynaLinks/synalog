@@ -10,7 +10,7 @@ SET transform_null_in = 1;
 
 SELECT
   MIN(x_2) AS lo,
-  MAX(- ((x_2) * (-1))) AS hi
+  MAX((((- ((x_2) * (-1))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((- ((x_2) * (-1))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((- ((x_2) * (-1))) * toInt8(1)) - (- ((toFloat64(x_2)) * (toFloat64(-1))))) > 4.6e18, 0), 'integer overflow') /* overflow */)) AS hi
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN [-3, 1, 3] AS x_2;

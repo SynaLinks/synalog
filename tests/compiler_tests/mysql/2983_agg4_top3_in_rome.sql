@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 
 WITH t_2_S AS (SELECT * FROM (
   
@@ -91,14 +92,14 @@ WITH t_2_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_T AS (SELECT
-  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(S.id), '$[0]') ORDER BY S.price DESC, S.id DESC SEPARATOR ','), ']') AS JSON), CONCAT('$[0 to ', 3 - 1, ']')) AS l
+  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(S.id), '$[0]') ORDER BY COALESCE(S.price) DESC, COALESCE(S.id) DESC SEPARATOR ','), ']') AS JSON), CONCAT('$[0 to ', 3 - 1, ']')) AS l
 FROM
   t_2_S AS S
 WHERE
   (S.shop = 'rome'))
 SELECT * FROM (
 SELECT
-  x_2.value AS id
+  JSON_VALUE(x_2.value, '$' RETURNING DOUBLE) AS id
 FROM
   t_0_T AS T, LATERAL (SELECT synalog_u.value FROM (SELECT T.l AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_2
 ) AS UNUSED_TABLE_NAME ORDER BY id IS NULL, id;

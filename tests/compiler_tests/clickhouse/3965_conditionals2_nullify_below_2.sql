@@ -47,6 +47,6 @@ WITH t_0_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(CASE WHEN (CASE WHEN (V.x < 2) THEN null ELSE V.x END IS null) THEN 0 ELSE 1 END) AS n
+  (((SUM(CASE WHEN (CASE WHEN (V.x < 2) THEN null ELSE V.x END IS null) THEN 0 ELSE 1 END)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(CASE WHEN (CASE WHEN (V.x < 2) THEN null ELSE V.x END IS null) THEN 0 ELSE 1 END)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(CASE WHEN (CASE WHEN (V.x < 2) THEN null ELSE V.x END IS null) THEN 0 ELSE 1 END)) * toInt8(1)) - (SUM(toFloat64(CASE WHEN (CASE WHEN (V.x < 2) THEN null ELSE V.x END IS null) THEN 0 ELSE 1 END)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_0_V AS V;

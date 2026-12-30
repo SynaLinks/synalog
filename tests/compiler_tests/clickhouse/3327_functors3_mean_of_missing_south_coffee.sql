@@ -71,7 +71,7 @@ SELECT
 FROM
   t_1_Sale AS t_0_Sale, t_1_Sale AS Sale
 WHERE
-  NOT (Sale.id IS NOT NULL AND CAST(Sale.id AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (Sale.id IS NOT NULL AND if(toTypeName(Sale.id) LIKE '%Float%' AND CAST(Sale.id AS Nullable(String)) = '-0', '0', CAST(Sale.id AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     t_2_Sale.id AS synalog_k0
   FROM
     t_1_Sale AS t_2_Sale

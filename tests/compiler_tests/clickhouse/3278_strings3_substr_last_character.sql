@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  substringUTF8('hello', lengthUTF8('hello'), 1) AS s;
+  substringUTF8('hello', toInt64(lengthUTF8('hello')), 1) AS s;

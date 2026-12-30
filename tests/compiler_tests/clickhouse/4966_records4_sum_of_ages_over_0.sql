@@ -36,7 +36,7 @@ WITH t_0_P AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(tupleElement(P.r, 'age')) AS t
+  (((SUM(tupleElement(P.r, 'age'))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(tupleElement(P.r, 'age'))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(tupleElement(P.r, 'age'))) * toInt8(1)) - (SUM(toFloat64(tupleElement(P.r, 'age'))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_0_P AS P
 WHERE

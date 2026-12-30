@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Event AS (SELECT * FROM VALUES
   (1, "2025-12-30 23:15:00", "login", "ana"),
   (2, "2026-01-02 08:05:30", "buy", "ana"),
@@ -17,7 +20,7 @@ t_0_Q_MultBodyAggAux AS (SELECT * FROM (
     FROM
       t_1_Event AS Event
     WHERE
-      (CAST(ROUND(SUBSTR(Event.`at`, 12, 2)) AS BIGINT) >= 23)
+      (CAST(ROUND(CAST(SUBSTR(Event.`at`, 12, 2) AS DECIMAL(38,18))) AS BIGINT) >= 23)
    UNION ALL
   
     SELECT
@@ -25,7 +28,7 @@ t_0_Q_MultBodyAggAux AS (SELECT * FROM (
     FROM
       t_1_Event AS t_2_Event
     WHERE
-      (CAST(ROUND(SUBSTR(t_2_Event.`at`, 12, 2)) AS BIGINT) < 1)
+      (CAST(ROUND(CAST(SUBSTR(t_2_Event.`at`, 12, 2) AS DECIMAL(38,18))) AS BIGINT) < 1)
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

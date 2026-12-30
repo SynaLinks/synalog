@@ -67,7 +67,7 @@ t_0_U AS (SELECT * FROM (
   
     SELECT
       B.x AS x,
-      ((B.x) * (2)) AS v
+      toFloat64(((((B.x) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((B.x) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((B.x) * (2)) * toInt8(1)) - ((toFloat64(B.x)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */)) AS v
     FROM
       t_2_B AS B
   

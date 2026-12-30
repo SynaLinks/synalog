@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Sale AS (SELECT * FROM (
   
     SELECT
@@ -81,7 +84,7 @@ WITH t_1_Sale AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_2_A AS (SELECT
-  AVG(((t_3_Sale.qty) * (t_3_Sale.price))) AS a
+  AVG((CASE WHEN TYPEOF((t_3_Sale.qty) * (t_3_Sale.price)) = 'real' AND TYPEOF(t_3_Sale.qty) = 'integer' AND TYPEOF(t_3_Sale.price) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_3_Sale.qty) * (t_3_Sale.price) END)) AS a
 FROM
   t_1_Sale AS t_3_Sale)
 SELECT
@@ -89,4 +92,4 @@ SELECT
 FROM
   t_1_Sale AS Sale, t_2_A AS t_0_A
 WHERE
-  (((Sale.qty) * (Sale.price)) > t_0_A.a) ORDER BY id NULLS LAST;
+  ((CASE WHEN TYPEOF((Sale.qty) * (Sale.price)) = 'real' AND TYPEOF(Sale.qty) = 'integer' AND TYPEOF(Sale.price) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Sale.qty) * (Sale.price) END) > t_0_A.a) ORDER BY id NULLS LAST;

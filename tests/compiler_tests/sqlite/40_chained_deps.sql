@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_RawData AS (SELECT * FROM (
   
     SELECT
@@ -26,7 +29,7 @@ WITH t_1_RawData AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_Aggregated AS (SELECT
-  SUM(((RawData.col1) * (2))) AS total,
+  SUM((CASE WHEN TYPEOF((RawData.col1) * (2)) = 'real' AND TYPEOF(RawData.col1) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (RawData.col1) * (2) END)) AS total,
   SUM(1) AS count
 FROM
   t_1_RawData AS RawData

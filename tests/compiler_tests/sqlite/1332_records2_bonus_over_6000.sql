@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Emp AS (SELECT * FROM (
   
     SELECT
@@ -61,4 +64,4 @@ SELECT
 FROM
   t_0_Emp AS Emp
 WHERE
-  (JSON_EXTRACT(JSON_OBJECT('base', Emp.salary, 'bonus', ((Emp.salary) - (1000))), "$.bonus") > 6000);
+  (JSON_EXTRACT(JSON_OBJECT('base', Emp.salary, 'bonus', (CASE WHEN TYPEOF((Emp.salary) - (1000)) = 'real' AND TYPEOF(Emp.salary) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Emp.salary) - (1000) END)), "$.bonus") > 6000);

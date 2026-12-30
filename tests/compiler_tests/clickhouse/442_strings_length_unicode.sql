@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  lengthUTF8('café') AS v;
+  toInt64(lengthUTF8('café')) AS v;

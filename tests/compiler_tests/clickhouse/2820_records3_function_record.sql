@@ -10,5 +10,5 @@ SET transform_null_in = 1;
 
 SELECT
   3 AS x,
-  ((3) * (3)) AS sq,
-  ((((3) * (3))) * (3)) AS "cube";
+  9 AS sq,
+  27 AS "cube";

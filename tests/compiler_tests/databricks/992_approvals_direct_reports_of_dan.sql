@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_ApproverOf AS (SELECT * FROM VALUES
   ("eva", "dan"),
   ("dan", "cal"),
@@ -9,4 +12,5 @@ SELECT
 FROM
   t_0_ApproverOf AS ApproverOf
 WHERE
-  (ApproverOf.approver = "dan");
+  (ApproverOf.approver = "dan")
+HAVING COUNT(*) >= 0;

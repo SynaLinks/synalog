@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_4_C_MultBodyAggAux_recursive_head_f1 AS (SELECT * FROM (
   
     SELECT
@@ -11,7 +14,7 @@ FROM
 t_2_C_MultBodyAggAux_recursive_head_f2 AS (SELECT * FROM (
   
     SELECT
-      ((C_r0.n) + (1)) AS n
+      (CASE WHEN TYPEOF((C_r0.n) + (1)) = 'real' AND TYPEOF(C_r0.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C_r0.n) + (1) END) AS n
     FROM
       t_3_C_r0 AS C_r0
     WHERE
@@ -29,7 +32,7 @@ FROM
 t_0_C_MultBodyAggAux_recursive_head_f3 AS (SELECT * FROM (
   
     SELECT
-      ((C_r1.n) + (1)) AS n
+      (CASE WHEN TYPEOF((C_r1.n) + (1)) = 'real' AND TYPEOF(C_r1.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C_r1.n) + (1) END) AS n
     FROM
       t_1_C_r1 AS C_r1
     WHERE

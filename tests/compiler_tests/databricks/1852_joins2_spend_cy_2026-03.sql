@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Event AS (SELECT * FROM VALUES
   (1, "2025-12-30 23:15:00", "login", "ana"),
   (2, "2026-01-02 08:05:30", "buy", "ana"),
@@ -27,4 +30,5 @@ WHERE
   (Event.`user` = "cy") AND
   (Price.`user` = "cy") AND
   (Price.month = SUBSTR(Event.`at`, 1, 7)) AND
-  ("2026-03" = SUBSTR(Event.`at`, 1, 7));
+  ("2026-03" = SUBSTR(Event.`at`, 1, 7))
+HAVING COUNT(*) >= 0;

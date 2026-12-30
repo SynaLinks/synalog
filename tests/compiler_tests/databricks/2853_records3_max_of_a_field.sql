@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_B AS (SELECT * FROM VALUES
   (1, "Dune", "herbert", 1965, 412, true),
   (2, "Emma", "austen", 1815, 474, false),
@@ -10,4 +13,5 @@ AS UNUSED_TABLE_NAME(id, title, author, year, pages, sf))
 SELECT
   MAX(B.year) AS y
 FROM
-  t_0_B AS B;
+  t_0_B AS B
+HAVING COUNT(*) >= 0;

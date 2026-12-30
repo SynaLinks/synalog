@@ -9,7 +9,7 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  ((2) * (-3)) AS a,
-  ((2) - (-3)) AS b,
-  ((10) - (- ((2) * (3)))) AS c,
-  - ((((1) - (2))) * (-3)) AS d;
+  -6 AS a,
+  5 AS b,
+  16 AS c,
+  -3 AS d;

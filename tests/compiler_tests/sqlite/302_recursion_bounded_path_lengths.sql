@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH RECURSIVE t_2_Edge AS (SELECT * FROM (
   
     SELECT
@@ -33,8 +36,8 @@ UNION
 SELECT
   t_3_Path_RecursiveCte.a AS a,
   t_4_Edge.b AS b,
-  ((t_3_Path_RecursiveCte.n) + (1)) AS n,
-  ((t_3_Path_RecursiveCte.synalog_step) + (1)) AS synalog_step
+  (CASE WHEN TYPEOF((t_3_Path_RecursiveCte.n) + (1)) = 'real' AND TYPEOF(t_3_Path_RecursiveCte.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_3_Path_RecursiveCte.n) + (1) END) AS n,
+  (CASE WHEN TYPEOF((t_3_Path_RecursiveCte.synalog_step) + (1)) = 'real' AND TYPEOF(t_3_Path_RecursiveCte.synalog_step) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_3_Path_RecursiveCte.synalog_step) + (1) END) AS synalog_step
 FROM
   t_1_Path_RecursiveCte AS t_3_Path_RecursiveCte, t_2_Edge AS t_4_Edge
 WHERE

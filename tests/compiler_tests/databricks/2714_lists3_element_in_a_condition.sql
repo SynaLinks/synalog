@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_4_I AS (SELECT * FROM VALUES
   (1, "ann", "pen", 2.5E0, 3, 1),
   (1, "ann", "ink", 7.0E0, 1, 2),
@@ -11,7 +14,7 @@ WITH t_4_I AS (SELECT * FROM VALUES
 AS UNUSED_TABLE_NAME(`order`, customer, item, price, qty, pos)),
 t_1_L AS (SELECT
   I.`order` AS `order`,
-  (CASE WHEN COUNT(*) = 0 THEN NULL ELSE TRANSFORM(ARRAY_SORT(COLLECT_LIST(STRUCT(I.pos AS arg, I.item AS value))), s -> s.value) END) AS l
+  (CASE WHEN COUNT(*) = 0 THEN NULL ELSE TRANSFORM(ARRAY_SORT(COLLECT_LIST(STRUCT(I.pos IS NULL AS missing, I.pos AS arg, I.item AS value))), s -> s.value) END) AS l
 FROM
   t_4_I AS I
 GROUP BY 1)
@@ -20,4 +23,4 @@ SELECT
 FROM
   t_1_L AS t_0_L
 WHERE
-  ((CASE WHEN 0 < 0 THEN NULL ELSE ELEMENT_AT(t_0_L.l, CAST(0 AS INT) + 1) END) = "pen") ORDER BY `order` NULLS LAST;
+  ((CASE WHEN 0 < 0 THEN NULL ELSE TRY_ELEMENT_AT(t_0_L.l, CAST(0 AS INT) + 1) END) = "pen") ORDER BY `order` NULLS LAST;

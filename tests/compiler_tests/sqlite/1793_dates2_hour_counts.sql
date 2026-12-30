@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Event AS (SELECT * FROM (
   
     SELECT
@@ -71,8 +74,8 @@ WITH t_0_Event AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  CAST(SUBSTR(Event."at", 12, 2) AS INTEGER) AS hour,
+  SYNALOG_INT64(SUBSTR(Event."at", 12, 2)) AS hour,
   SUM(1) AS n
 FROM
   t_0_Event AS Event
-GROUP BY CAST(SUBSTR(Event."at", 12, 2) AS INTEGER) ORDER BY hour NULLS LAST, n NULLS LAST;
+GROUP BY SYNALOG_INT64(SUBSTR(Event."at", 12, 2)) ORDER BY hour NULLS LAST, n NULLS LAST;

@@ -13,10 +13,15 @@ table to a PascalCase predicate,
 column (usually its key) so its rows come back in the same order on every run,
 and described from the table's name until someone writes a better description.
 Predicate names are qualified by schema so tables of the same name in different
-schemas never clash.
+schemas never clash. The rule declares the types of the columns
+(``id ~ Required(Int)``), but for those Synalog has no type for.
+
+DuckDB and SQLite run on files loaded in memory (``--load``): the tables are
+then those files.
 
 The catalog comes from ``information_schema.columns`` for PostgreSQL, Trino and
-Presto. BigQuery exposes it per-region as ``INFORMATION_SCHEMA.COLUMNS``.
+Presto. BigQuery exposes it per-region as ``INFORMATION_SCHEMA.COLUMNS``, and
+ClickHouse in ``system.columns``.
 Databricks tries ``information_schema.columns`` first (Unity Catalog) and falls
 back to ``SHOW SCHEMAS`` / ``SHOW TABLES`` / ``DESCRIBE TABLE`` for catalogs
 without an information schema (legacy ``hive_metastore``, plain Spark).
@@ -46,17 +51,31 @@ _INFO_SCHEMA_WHERE = {
     "trino": f"table_schema <> 'information_schema' AND {_NOT_SYNALOG}",
     "presto": f"table_schema <> 'information_schema' AND {_NOT_SYNALOG}",
     "databricks": f"table_schema <> 'information_schema' AND {_NOT_SYNALOG}",
-    "clickhouse": f"table_schema NOT IN ('system', 'information_schema', 'INFORMATION_SCHEMA') AND {_NOT_SYNALOG}",
     "mysql": f"table_schema NOT IN ('information_schema', 'mysql', 'performance_schema', 'sys') AND {_NOT_SYNALOG}",
 }
 
+# `integer[]` of an array of any dimension: a `[]` more for each other one.
+_PSQL_TYPE = "format_type(atttypid, atttypmod) || repeat('[]', attndims - 1)"
+
+# The full type of a column, where it is not `data_type`. PostgreSQL keeps the
+# digits of a numeric and the element of an array apart.
+_TYPE = {
+    "psql": "CASE WHEN data_type IN ('ARRAY', 'USER-DEFINED')"
+    " THEN (SELECT " + _PSQL_TYPE + " FROM pg_attribute"
+    " WHERE attrelid = to_regclass(format('%I.%I', table_schema, table_name)) AND attname = column_name)"
+    " WHEN data_type = 'numeric' AND numeric_precision IS NOT NULL"
+    " THEN 'numeric(' || numeric_precision || ',' || numeric_scale || ')' ELSE data_type END",
+    "databricks": "full_data_type",
+    "mysql": "column_type",
+}
+
 # Engines this command can introspect (everything `synalog connect` supports).
-INTROSPECTABLE = (*_INFO_SCHEMA_WHERE, "bigquery")
+INTROSPECTABLE = (*_INFO_SCHEMA_WHERE, "bigquery", "clickhouse")
 
 
-def _info_schema_sql(where: str) -> str:
+def _info_schema_sql(where: str, type_: str = "data_type") -> str:
     return (
-        "SELECT table_schema, table_name, column_name\n"
+        f"SELECT table_schema, table_name, column_name, {type_}, is_nullable\n"
         "FROM information_schema.columns\n"
         f"WHERE {where}\n"
         "ORDER BY table_schema, table_name, ordinal_position"
@@ -68,17 +87,30 @@ def _bigquery_sql(connection: Mapping | None) -> str:
     # connection's location (default: the multi-region US).
     location = (connection or {}).get("location") or "us"
     return (
-        "SELECT table_schema, table_name, column_name\n"
+        "SELECT table_schema, table_name, column_name, data_type, is_nullable\n"
         f"FROM `region-{location.lower()}`.INFORMATION_SCHEMA.COLUMNS\n"
         f"WHERE {_NOT_SYNALOG}\n"
         "ORDER BY table_schema, table_name, ordinal_position"
     )
 
 
+# ClickHouse's own catalog: a user sees the tables they may read there, where
+# its information_schema needs a grant. A column takes nulls by its type.
+_CLICKHOUSE_SQL = (
+    "SELECT database, table, name, type, match(type, '^(LowCardinality\\\\()?Nullable\\\\(')\n"
+    "FROM system.columns\n"
+    "WHERE database NOT IN ('system', 'information_schema', 'INFORMATION_SCHEMA', "
+    f"{', '.join(repr(s) for s in _SYNALOG_SCHEMAS)})\n"
+    "ORDER BY database, table, position"
+)
+
+
 def _introspect_sql(engine: str, connection: Mapping | None) -> str:
+    if engine == "clickhouse":
+        return _CLICKHOUSE_SQL
     if engine == "bigquery":
         return _bigquery_sql(connection)
-    return _info_schema_sql(_INFO_SCHEMA_WHERE[engine])
+    return _info_schema_sql(_INFO_SCHEMA_WHERE[engine], _TYPE.get(engine, "data_type"))
 
 
 # ---------------------------------------------------------------------------
@@ -89,8 +121,8 @@ def _introspect_sql(engine: str, connection: Mapping | None) -> str:
 _SHOW_SYSTEM_SCHEMAS = {"information_schema", *_SYNALOG_SCHEMAS}
 
 
-def _describe_columns(fetch, schema: str, table: str) -> list[str]:
-    """Column names of one table via ``DESCRIBE TABLE`` (Spark / Databricks).
+def _describe_columns(fetch, schema: str, table: str) -> list[tuple]:
+    """Column names and types of one table via ``DESCRIBE TABLE`` (Spark / Databricks).
 
     DESCRIBE returns ``(col_name, data_type, comment)`` and then, for
     partitioned tables, a ``# Partition Information`` section that repeats the
@@ -102,12 +134,12 @@ def _describe_columns(fetch, schema: str, table: str) -> list[str]:
         name = (row[0] or "").strip()
         if not name or name.startswith("#"):
             break
-        columns.append(name)
+        columns.append((name, row[1]))
     return columns
 
 
 def _databricks_show_rows(fetch) -> list[tuple]:
-    """Catalog as ``(schema, table, column)`` rows via SHOW/DESCRIBE.
+    """Catalog as ``(schema, table, column, type, nullable)`` rows via SHOW/DESCRIBE.
 
     The portable path for Databricks catalogs without an information schema and
     for the open-source Spark stand-in. ``SHOW SCHEMAS`` yields the schema in its
@@ -120,8 +152,8 @@ def _databricks_show_rows(fetch) -> list[tuple]:
             continue
         for table_row in fetch(f"SHOW TABLES IN `{schema}`"):
             table = table_row[1]
-            for column in _describe_columns(fetch, schema, table):
-                rows.append((schema, table, column))
+            for column, type_ in _describe_columns(fetch, schema, table):
+                rows.append((schema, table, column, type_, True))
     return rows
 
 
@@ -129,15 +161,143 @@ def _databricks_rows(fetch) -> list[tuple]:
     # Unity Catalog has information_schema (one fast query); older catalogs and
     # plain Spark do not, so fall back to SHOW/DESCRIBE on any failure.
     try:
-        return list(fetch(_info_schema_sql(_INFO_SCHEMA_WHERE["databricks"])))
+        return list(fetch(_introspect_sql("databricks", None)))
     except Exception:
         return _databricks_show_rows(fetch)
 
 
+def _duckdb_rows(fetch) -> list[tuple]:
+    # The tables loaded are the program's by their names alone.
+    return fetch(
+        "SELECT '', table_name, column_name, data_type, true FROM information_schema.columns\n"
+        "WHERE table_schema = 'main' ORDER BY table_name, ordinal_position"
+    )
+
+
+def _sqlite_rows(fetch) -> list[tuple]:
+    # SQLite types values: a column's type is those of its values.
+    rows = []
+    for table, column in fetch(
+        "SELECT m.name, c.name FROM sqlite_master m, pragma_table_info(m.name) c WHERE m.type = 'table' ORDER BY m.name, c.cid"
+    ):
+        quoted = ['"' + name.replace('"', '""') + '"' for name in (column, table)]
+        types = fetch("SELECT DISTINCT typeof({0}) FROM {1} WHERE {0} IS NOT NULL".format(*quoted))
+        rows.append(("", table, column, " and ".join(sorted(type_ for (type_,) in types)), True))
+    return rows
+
+
+def _psql_rows(fetch) -> list[tuple]:
+    rows = fetch(_introspect_sql("psql", None))
+    fields: dict[str, list[tuple[str, str]]] = {}
+    for record, name, type_ in fetch(
+        f"SELECT format_type(t.oid, NULL), attname, {_PSQL_TYPE}\n"
+        "FROM pg_type t JOIN pg_class c ON c.oid = typrelid JOIN pg_attribute ON attrelid = typrelid\n"
+        "WHERE relkind = 'c' AND attnum > 0 AND NOT attisdropped ORDER BY t.oid, attnum"
+    ):
+        fields.setdefault(record, []).append((name, type_))
+
+    def written(type_: str) -> str:
+        """A type with the fields of the records in it; none holds itself."""
+        base = type_.rstrip("[]")
+        if base not in fields:
+            return type_
+        inside = ", ".join(f'"{name}" {written(of)}' for name, of in fields[base])
+        return f"row({inside}){type_[len(base) :]}"
+
+    return [(*row[:3], written(row[3]), *row[4:]) for row in rows]
+
+
 def _catalog_rows(engine: str, fetch, connection: Mapping | None) -> list[tuple]:
-    if engine == "databricks":
-        return _databricks_rows(fetch)
-    return list(fetch(_introspect_sql(engine, connection)))
+    read = {"databricks": _databricks_rows, "duckdb": _duckdb_rows, "sqlite": _sqlite_rows, "psql": _psql_rows}.get(engine)
+    rows = read(fetch) if read else fetch(_introspect_sql(engine, connection))
+    # Whether a column takes nulls is YES or NO, or 1 or 0 (ClickHouse).
+    return [(*row[:4], str(row[4]).upper() in ("YES", "TRUE", "1")) for row in rows]
+
+
+# ---------------------------------------------------------------------------
+# The types of columns
+# ---------------------------------------------------------------------------
+
+_INTEGERS = (
+    "tinyint smallint mediumint int integer bigint byteint int2 int4 int8 int16 int32 int64"
+    " utinyint usmallint uinteger ubigint uint8 uint16 uint32 uint64 byte short long"
+).split()
+#: Numbers no other type holds: whole, and beyond 64 bits.
+_LARGER = "hugeint uhugeint int128 int256 uint128 uint256".split()
+_FLOATS = "float double real float4 float8 float16 float32 float64 bfloat16".split()
+_DECIMALS = "decimal numeric bignumeric bigdecimal".split()
+_TEXTS = "text varchar char character string bpchar fixedstring nvarchar nchar tinytext mediumtext longtext".split()
+_TIMES = "date date32 datetime datetime64 time timetz".split()
+_ELEMENT = re.compile(r"array\s*\((.*)\)|array\s*<(.*)>|(.*)\[\]|_(\w+)")
+_RECORD = re.compile(r"(?:struct|row|tuple)\s*(?:\((.*)\)|<(.*)>)")
+#: A field of a record: `a BIGINT`, `a:bigint`, `"a" bigint`, `` `a` Int64 ``.
+_RECORD_FIELD = re.compile(r"""(["`]?)([a-z_]\w*)\1(?:\s*:\s*|\s+)(.+)""")
+
+
+def split_fields(text: str) -> list[str]:
+    """`text` at its commas, but for those within brackets or quotes."""
+    parts, depth, quote = [""], 0, ""
+    for c in text:
+        if c == "," and not depth and not quote:
+            parts.append("")
+            continue
+        parts[-1] += c
+        if quote:
+            quote = "" if c == quote else quote
+        elif c in "\"'`":
+            quote = c
+        else:
+            depth += (c in "([<{") - (c in ")]>}")
+    return [part.strip() for part in parts]
+
+
+def declared_type(stored: str) -> str | None:
+    """The type Synalog declares of a column the database says is ``stored``
+    (``DECIMAL(12,2)``, ``character varying``, ``Nullable(Int64)``); None
+    without one (a JSON, an enumeration, a MySQL ``tinyint(1)``, which is a
+    number or a boolean). A record whose field has no such type, or a name that
+    is not one here, has others: ``{a: Int, ...}``."""
+    # The names of fields too: a program writes them so. ClickHouse describes a
+    # record on several lines.
+    name = " ".join((stored or "").lower().split())
+    while wrapped := re.fullmatch(r"(?:nullable|lowcardinality)\((.*)\)", name):
+        name = wrapped[1]
+    if array := _ELEMENT.fullmatch(name):
+        element = declared_type(next(filter(None, array.groups()), ""))
+        return f"[{element}]" if element else None
+    if record := _RECORD.fullmatch(name):
+        types, others = {}, []
+        for text in split_fields(record[1] or record[2] or ""):
+            field = _RECORD_FIELD.fullmatch(text)
+            type_ = field and declared_type(field[3])
+            if type_ and field[2] not in types:
+                types[field[2]] = type_
+            else:
+                others = ["..."]
+        return f"{{{', '.join([f'{field}: {type_}' for field, type_ in types.items()] + others)}}}"
+    if len(held := set(name.split(" and "))) > 1 and held <= {"integer", "real", "text", "blob"}:  # SQLite's values
+        return "Float" if held == {"integer", "real"} else None
+    word = re.match(r"\w*", name)[0]
+    if name == "tinyint(1)":
+        return None
+    if word in _LARGER:
+        return "Num"
+    if word in _INTEGERS:
+        return "Int"
+    if word in _FLOATS:
+        return "Float"
+    if word in _DECIMALS:
+        size = re.search(r"\((\d+)(?:\s*,\s*(-?\d+))?\)", name)
+        if size and 0 <= int(size[2] or 0) <= int(size[1]):
+            return f"Decimal({int(size[1])}, {int(size[2] or 0)})"
+        return "Num"
+    if word in _TEXTS:
+        return "Str"
+    if word in ("bool", "boolean"):
+        return "Bool"
+    if word in _TIMES or word.startswith("timestamp"):
+        return "Time"
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -178,20 +338,28 @@ def _safe_var(column: str) -> str:
     return var
 
 
-def _field(column: str) -> str | None:
-    """Render one column as a named-argument field, or None if it cannot be.
-
-    A plain lowercase column uses the shorthand ``col:`` form. A column that is a
-    valid identifier but not lowercase (e.g. ``UserId``) maps to a safe variable,
-    ``UserId: user_id`` — the parser rejects capitalized shorthand fields. Columns
-    with characters that need SQL quoting have no faithful representation here and
-    are skipped (the caller emits a comment).
-    """
-    if _PLAIN.fullmatch(column):
-        return f"{column}:"
-    if _IDENT.fullmatch(column):
-        return f"{column}: {_safe_var(column)}"
-    return None
+def _fields(columns: list[str]) -> dict[str, tuple[str, str]]:
+    """Each column a program can name, with its field in the predicate and in
+    the table, both on one variable: ``id:`` for both; ``UserId: userid`` for
+    both, a capital being no shorthand; ``order_id:`` and
+    ``` `Order ID`: order_id ```, a name only backticks hold."""
+    found: dict[str, tuple[str, str]] = {}
+    used = {column for column in columns if _PLAIN.fullmatch(column)}
+    for column in columns:
+        if _PLAIN.fullmatch(column):
+            found[column] = (f"{column}:", f"{column}:")
+        elif column.strip() and not re.search("[`\"\\n]", column):
+            base = variable = _safe_var(column)
+            n = 1
+            while variable in used:  # one variable for two columns would join them
+                n += 1
+                variable = f"{base}_{n}"
+            used.add(variable)
+            if _IDENT.fullmatch(column):
+                found[column] = (f"{column}: {variable}",) * 2
+            else:
+                found[column] = (f"{variable}:", f"`{column}`: {variable}")
+    return found
 
 
 class Table(NamedTuple):
@@ -204,28 +372,30 @@ class Table(NamedTuple):
 
 
 def tables(rows: list[tuple]) -> tuple[list[Table], list[str]]:
-    """The tables of catalog rows ``(schema, table, column)``, and a note for
-    each column or table that cannot be represented.
+    """The tables of catalog rows ``(schema, table, column)``, followed by the
+    column's type and whether it takes nulls when known, and a note for each
+    column or table that cannot be represented.
 
     Rows are assumed grouped by table in column order, as the introspection
     queries return them. Predicate names are ``Schema`` + ``Table`` in PascalCase,
     de-duplicated with a numeric suffix on the rare collision.
     """
     columns_of: dict[tuple[str, str], list[str]] = {}
-    for schema, table, column in rows:
+    types: dict[tuple[str, str], dict[str, str]] = {}
+    for schema, table, column, *stored in rows:
         columns_of.setdefault((str(schema), str(table)), []).append(str(column))
+        if stored and (type_ := declared_type(stored[0])):
+            types.setdefault((str(schema), str(table)), {})[str(column)] = type_ if stored[1] else f"Required({type_})"
 
     used: dict[str, int] = {}
     found: list[Table] = []
     skipped: list[str] = []
     for (schema, table), columns in columns_of.items():
-        fields, dropped = [], []
-        for column in columns:
-            field = _field(column)
-            (fields if field else dropped).append(field or column)
+        fields = _fields(columns)
+        dropped = [column for column in columns if column not in fields]
         if dropped:
             skipped.append(
-                f"# {schema}.{table}: skipped column(s) needing quoting: "
+                f"# {schema}.{table}: skipped column(s) no program can name: "
                 + ", ".join(dropped)
             )
         if not fields:
@@ -237,14 +407,20 @@ def tables(rows: list[tuple]) -> tuple[list[Table], list[str]]:
             name = f"{name}{used[name]}"
         else:
             used[name] = 1
-        joined = ", ".join(fields)
-        first = fields[0].split(":")[0]
+        head, body = (", ".join(side) for side in zip(*fields.values()))
+        source = f"{schema}.{table}" if schema else table
+        typed = [
+            f"{variable.partition(':')[2].strip() or column} ~ {types[schema, table][column]}"
+            for column, (_, variable) in fields.items()
+            if column in types.get((schema, table), ())
+        ]
+        first = head.split(":")[0]
         found.append(
             Table(
                 name=name,
                 description=table_description(table),
                 order_by=f'@OrderBy({name}, "{first}");',
-                declaration=f"{name}({joined}) :- {schema}.{table}({joined});",
+                declaration=f"{name}({head}) :- {source}({body})" + (f",\n  {', '.join(typed)};" if typed else ";"),
             )
         )
     return found, skipped
@@ -319,16 +495,18 @@ def introspect(engine: str, connection: Mapping | None = None, fetch=None) -> st
 
 
 def catalog(engine: str, connection: Mapping | None = None, fetch=None) -> list[tuple]:
-    """Connect and read the catalog rows ``(schema, table, column)``.
+    """Connect and read the catalog rows ``(schema, table, column, type,
+    nullable)``.
 
     ``connection`` is the project's (``synalog.project.resolve``). ``fetch``
     is an optional ``sql -> rows`` executor; when omitted, queries run through
     :func:`synalog.runners.run_sql` on the connection. Tests inject one to
-    drive introspection against a runner of their choice.
+    drive introspection against a runner of their choice, and the local
+    engines, which have no connection, need the one of their session.
     """
-    if engine not in INTROSPECTABLE:
+    if engine not in INTROSPECTABLE and fetch is None:
         raise RunnerUnavailable(
-            f"'{engine}' cannot be introspected: write its tables/ by hand; engines with a catalog: "
+            f"'{engine}' cannot be introspected without a file to load (--load TABLE=FILE); engines with a catalog: "
             + ", ".join(INTROSPECTABLE)
         )
     if fetch is None:

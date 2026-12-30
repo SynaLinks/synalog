@@ -40,7 +40,7 @@ t_3_Segments_Order AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_EnterpriseRevenue AS (SELECT
-  SUM(Segments_Order.amount) AS revenue
+  (((SUM(Segments_Order.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Segments_Order.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Segments_Order.amount)) * toInt8(1)) - (SUM(toFloat64(Segments_Order.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS revenue
 FROM
   t_1_Enterprise AS Enterprise, t_3_Segments_Order AS Segments_Order
 WHERE

@@ -101,7 +101,7 @@ t_2_D AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(E.pay) AS t
+  (((SUM(E.pay)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(E.pay)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(E.pay)) * toInt8(1)) - (SUM(toFloat64(E.pay)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_1_E AS E, t_2_D AS t_0_D
 WHERE

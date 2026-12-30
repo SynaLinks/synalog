@@ -12,12 +12,12 @@ WITH t_0_V AS (SELECT * FROM (
   
     SELECT
       1 AS id,
-      7 AS x
+      toFloat64(7) AS x
    UNION ALL
   
     SELECT
       2 AS id,
-      -7 AS x
+      toFloat64(-7) AS x
    UNION ALL
   
     SELECT
@@ -32,12 +32,12 @@ WITH t_0_V AS (SELECT * FROM (
   
     SELECT
       5 AS id,
-      0 AS x
+      toFloat64(0) AS x
    UNION ALL
   
     SELECT
       6 AS id,
-      3 AS x
+      toFloat64(3) AS x
    UNION ALL
   
     SELECT
@@ -47,7 +47,7 @@ WITH t_0_V AS (SELECT * FROM (
   
     SELECT
       8 AS id,
-      1000000 AS x
+      toFloat64(1000000) AS x
    UNION ALL
   
     SELECT

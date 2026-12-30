@@ -56,6 +56,25 @@ A table file maps one database table, referenced by its database name (lowercase
 
 Table files are generated from the database's schema: [`synalog introspect`](../cli.md#introspect) writes one per table, ordered by its first column, with a description made from its name until someone writes a better one, and keeps the front matter written by hand when it runs again.
 
+A table's rule may declare the types of its columns with `~`:
+
+```synalog
+Payments(id:, amount:, method:) :- payments(id:, amount:, method:),
+  id ~ Required(Int), amount ~ Decimal(12, 2), method ~ Str;
+```
+
+A type is no condition: it filters no row. The query stays the same, except on PostgreSQL, where an aggregate computed as a value (`(combine Max= x :- ...)`) is cast to the type now known, as it is when inferred: `numeric` for any number, which keeps 15 digits of a `Float`, on ClickHouse, Trino and Presto, where the comparisons of a `Float` add the case of a NaN, and on MySQL, where a list of `Int` keeps all their digits. A column is then refused where its type cannot go, when the program is compiled, before any data is read: `method + 1` is an error. Types are optional, and the predicates built on the table need none: theirs are inferred.
+
+| Type | Values |
+|------|--------|
+| `Num` | any number |
+| `Int`, `Float`, `Decimal(12, 2)` | whole numbers, approximate ones, exact ones (12 digits, 2 of them after the point) |
+| `Str`, `Bool`, `Time` | text, booleans, dates and times |
+| `[Str]`, `{city: Str, zip: Int}` | lists and records |
+| `Required(Int)` | a type, and never null |
+
+Numbers of different types are compared and computed together. `Num`, `Str`, `Bool`, and lists and records of them, may also be declared of any variable of a rule, as in Logica, where nothing else tells the type: `l ~ [{x: Num}], l == []`. `{x: Num, ...}` is a record that has other fields than `x`. The others belong to a table's columns. [`synalog introspect`](../cli.md#introspect) writes the types of the database's columns, and [`synalog verify`](../cli.md) compares those declared with them.
+
 ### Entities and relationships
 
 Entities and relationships extract what the data is about from tables, each kind in its folder:

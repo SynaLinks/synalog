@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  lengthUTF8('x'' OR ''1''=''1') AS n;
+  toInt64(lengthUTF8('x'' OR ''1''=''1')) AS n;

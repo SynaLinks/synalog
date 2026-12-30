@@ -386,7 +386,7 @@ SELECT
 FROM
   t_0_Chain_sn_step AS Chain_sn_step
 WHERE
-  NOT ((CAST(Chain_sn_step.employee_id AS Nullable(String)), CAST(Chain_sn_step.manager_id AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Chain_sn_step.employee_id) LIKE '%Float%' AND CAST(Chain_sn_step.employee_id AS Nullable(String)) = '-0', '0', CAST(Chain_sn_step.employee_id AS Nullable(String))), if(toTypeName(Chain_sn_step.manager_id) LIKE '%Float%' AND CAST(Chain_sn_step.manager_id AS Nullable(String)) = '-0', '0', CAST(Chain_sn_step.manager_id AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Chain_sn_full.employee_id AS synalog_k0,
     Chain_sn_full.manager_id AS synalog_k1
   FROM
@@ -427,7 +427,7 @@ SELECT
 FROM
   t_0_Chain_sn_back_step AS Chain_sn_back_step
 WHERE
-  NOT ((CAST(Chain_sn_back_step.employee_id AS Nullable(String)), CAST(Chain_sn_back_step.manager_id AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Chain_sn_back_step.employee_id) LIKE '%Float%' AND CAST(Chain_sn_back_step.employee_id AS Nullable(String)) = '-0', '0', CAST(Chain_sn_back_step.employee_id AS Nullable(String))), if(toTypeName(Chain_sn_back_step.manager_id) LIKE '%Float%' AND CAST(Chain_sn_back_step.manager_id AS Nullable(String)) = '-0', '0', CAST(Chain_sn_back_step.manager_id AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Chain_sn_full.employee_id AS synalog_k0,
     Chain_sn_full.manager_id AS synalog_k1
   FROM
@@ -468,7 +468,7 @@ SELECT
 FROM
   t_0_Chain_sn_step AS Chain_sn_step
 WHERE
-  NOT ((CAST(Chain_sn_step.employee_id AS Nullable(String)), CAST(Chain_sn_step.manager_id AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Chain_sn_step.employee_id) LIKE '%Float%' AND CAST(Chain_sn_step.employee_id AS Nullable(String)) = '-0', '0', CAST(Chain_sn_step.employee_id AS Nullable(String))), if(toTypeName(Chain_sn_step.manager_id) LIKE '%Float%' AND CAST(Chain_sn_step.manager_id AS Nullable(String)) = '-0', '0', CAST(Chain_sn_step.manager_id AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Chain_sn_full.employee_id AS synalog_k0,
     Chain_sn_full.manager_id AS synalog_k1
   FROM
@@ -509,7 +509,7 @@ SELECT
 FROM
   t_0_Chain_sn_back_step AS Chain_sn_back_step
 WHERE
-  NOT ((CAST(Chain_sn_back_step.employee_id AS Nullable(String)), CAST(Chain_sn_back_step.manager_id AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Chain_sn_back_step.employee_id) LIKE '%Float%' AND CAST(Chain_sn_back_step.employee_id AS Nullable(String)) = '-0', '0', CAST(Chain_sn_back_step.employee_id AS Nullable(String))), if(toTypeName(Chain_sn_back_step.manager_id) LIKE '%Float%' AND CAST(Chain_sn_back_step.manager_id AS Nullable(String)) = '-0', '0', CAST(Chain_sn_back_step.manager_id AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Chain_sn_full.employee_id AS synalog_k0,
     Chain_sn_full.manager_id AS synalog_k1
   FROM
@@ -550,7 +550,7 @@ SELECT
 FROM
   t_0_Chain_sn_step AS Chain_sn_step
 WHERE
-  NOT ((CAST(Chain_sn_step.employee_id AS Nullable(String)), CAST(Chain_sn_step.manager_id AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Chain_sn_step.employee_id) LIKE '%Float%' AND CAST(Chain_sn_step.employee_id AS Nullable(String)) = '-0', '0', CAST(Chain_sn_step.employee_id AS Nullable(String))), if(toTypeName(Chain_sn_step.manager_id) LIKE '%Float%' AND CAST(Chain_sn_step.manager_id AS Nullable(String)) = '-0', '0', CAST(Chain_sn_step.manager_id AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Chain_sn_full.employee_id AS synalog_k0,
     Chain_sn_full.manager_id AS synalog_k1
   FROM
@@ -591,7 +591,7 @@ SELECT
 FROM
   t_0_Chain_sn_back_step AS Chain_sn_back_step
 WHERE
-  NOT ((CAST(Chain_sn_back_step.employee_id AS Nullable(String)), CAST(Chain_sn_back_step.manager_id AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Chain_sn_back_step.employee_id) LIKE '%Float%' AND CAST(Chain_sn_back_step.employee_id AS Nullable(String)) = '-0', '0', CAST(Chain_sn_back_step.employee_id AS Nullable(String))), if(toTypeName(Chain_sn_back_step.manager_id) LIKE '%Float%' AND CAST(Chain_sn_back_step.manager_id AS Nullable(String)) = '-0', '0', CAST(Chain_sn_back_step.manager_id AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Chain_sn_full.employee_id AS synalog_k0,
     Chain_sn_full.manager_id AS synalog_k1
   FROM

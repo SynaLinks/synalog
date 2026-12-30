@@ -92,7 +92,7 @@ WITH t_1_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argMaxIf(S.id, (S.price, S.id), S.price IS NOT NULL) AS id
+  tupleElement(argMax(tuple(S.id), (isNotNull(S.price), ifNull(S.price <> S.price, 0), if(ifNull(S.price <> S.price, 0), NULL, S.price), isNotNull(S.id), S.id)), 1) AS id
 FROM
   t_1_S AS S
 WHERE

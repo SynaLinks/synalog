@@ -381,25 +381,18 @@ class PrestoRunner(TrinoRunner):
         )
 
     def decode(self, rows, description) -> list[tuple]:
-        import json
         from decimal import Decimal
 
-        json_cols = [
-            i
-            for i, col in enumerate(description)
-            if col[1] and col[1].startswith(("array", "map"))
-        ]
+        from synalog.runners import decode_presto
+
         decimal_cols = [
             i
             for i, col in enumerate(description)
             if col[1] and col[1].startswith("decimal")
         ]
         decoded = []
-        for row in rows:
+        for row in decode_presto(description, rows):
             row = list(row)
-            for i in json_cols:
-                if isinstance(row[i], str):
-                    row[i] = json.loads(row[i])
             for i in decimal_cols:
                 if isinstance(row[i], str):
                     row[i] = Decimal(row[i])
@@ -441,6 +434,8 @@ class SparkRunner(Runner):
         sock.setTimeout(540_000)
         conn = hive.Connection(thrift_transport=TTransport.TBufferedTransport(sock), username="e2e")
         cur = conn.cursor()
+        # As on Databricks SQL, where it is the default: an overflow is an error.
+        cur.execute("SET spark.sql.ansi.enabled = true")
         # No access control on Spark: the data is created in the same session.
         for script in setup:
             cur.execute(script)

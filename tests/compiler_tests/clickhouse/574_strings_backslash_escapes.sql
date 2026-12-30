@@ -9,5 +9,5 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  lengthUTF8('	') AS a,
-  lengthUTF8('a\\b') AS b;
+  toInt64(lengthUTF8('	')) AS a,
+  toInt64(lengthUTF8('a\\b')) AS b;

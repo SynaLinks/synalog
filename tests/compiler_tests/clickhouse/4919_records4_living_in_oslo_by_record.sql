@@ -40,4 +40,4 @@ SELECT
 FROM
   t_0_P AS P
 WHERE
-  (tupleElement(P.r, 'home') = CAST(tuple('oslo') AS Tuple(city Nullable(String)))) ORDER BY n;
+  (tuple(tupleElement(P.r, 'home') IS NULL, tuple(tupleElement(tupleElement(P.r, 'home'), 'city') IS NULL, COALESCE(tupleElement(tupleElement(P.r, 'home'), 'city'), ''))) = tuple(CAST(tuple('oslo') AS Tuple(city Nullable(String))) IS NULL, tuple(tupleElement(CAST(tuple('oslo') AS Tuple(city Nullable(String))), 'city') IS NULL, COALESCE(tupleElement(CAST(tuple('oslo') AS Tuple(city Nullable(String))), 'city'), '')))) ORDER BY n;

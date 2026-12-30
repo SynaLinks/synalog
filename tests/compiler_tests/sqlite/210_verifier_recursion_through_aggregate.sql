@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_6_Count_MultBodyAggAux_recursive_head_f1 AS (SELECT * FROM (
   
     SELECT
@@ -11,7 +14,7 @@ FROM
 t_4_Count_MultBodyAggAux_recursive_head_f2 AS (SELECT * FROM (
   
     SELECT
-      ((Count_r0.n) + (1)) AS n
+      (CASE WHEN TYPEOF((Count_r0.n) + (1)) = 'real' AND TYPEOF(Count_r0.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Count_r0.n) + (1) END) AS n
     FROM
       t_5_Count_r0 AS Count_r0
     WHERE
@@ -29,7 +32,7 @@ FROM
 t_2_Count_MultBodyAggAux_recursive_head_f3 AS (SELECT * FROM (
   
     SELECT
-      ((Count_r1.n) + (1)) AS n
+      (CASE WHEN TYPEOF((Count_r1.n) + (1)) = 'real' AND TYPEOF(Count_r1.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Count_r1.n) + (1) END) AS n
     FROM
       t_3_Count_r1 AS Count_r1
     WHERE
@@ -47,7 +50,7 @@ FROM
 t_0_Count_MultBodyAggAux_recursive_head_f4 AS (SELECT * FROM (
   
     SELECT
-      ((Count_r2.n) + (1)) AS n
+      (CASE WHEN TYPEOF((Count_r2.n) + (1)) = 'real' AND TYPEOF(Count_r2.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Count_r2.n) + (1) END) AS n
     FROM
       t_1_Count_r2 AS Count_r2
     WHERE

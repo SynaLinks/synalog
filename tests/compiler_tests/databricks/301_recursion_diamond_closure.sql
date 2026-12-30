@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.Reach_sn_delta;
 CREATE TABLE synalog_home.Reach_sn_delta AS WITH t_1_Edge AS (SELECT * FROM VALUES
   ("s", "l"),
@@ -770,4 +773,5 @@ INSERT INTO synalog_home.Reach_sn_full SELECT * FROM synalog_home.Reach_sn_delta
 SELECT
   SUM(1) AS n
 FROM
-  synalog_home.Reach_sn_full AS Reach_sn_full;
+  synalog_home.Reach_sn_full AS Reach_sn_full
+HAVING COUNT(*) >= 0;

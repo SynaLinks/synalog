@@ -99,6 +99,6 @@ FROM
 GROUP BY 1)
 SELECT
   t_0_L."order" AS "order",
-  (CASE WHEN ((length(t_0_L.l)) - (1)) < 0 OR ((length(t_0_L.l)) - (1)) >= length(t_0_L.l) THEN NULL ELSE arrayElement(t_0_L.l, toInt64(((length(t_0_L.l)) - (1))) + 1) END) AS e
+  (CASE WHEN ((((toInt64(length(t_0_L.l))) - (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((toInt64(length(t_0_L.l))) - (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((toInt64(length(t_0_L.l))) - (1)) * toInt8(1)) - ((toFloat64(toInt64(length(t_0_L.l)))) - (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) < 0 OR ((((toInt64(length(t_0_L.l))) - (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((toInt64(length(t_0_L.l))) - (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((toInt64(length(t_0_L.l))) - (1)) * toInt8(1)) - ((toFloat64(toInt64(length(t_0_L.l)))) - (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) >= length(t_0_L.l) THEN NULL ELSE arrayElement(t_0_L.l, toInt64(((((toInt64(length(t_0_L.l))) - (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((toInt64(length(t_0_L.l))) - (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((toInt64(length(t_0_L.l))) - (1)) * toInt8(1)) - ((toFloat64(toInt64(length(t_0_L.l)))) - (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */)) + 1) END) AS e
 FROM
   t_1_L AS t_0_L ORDER BY "order", e;

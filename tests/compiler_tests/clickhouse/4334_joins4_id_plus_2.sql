@@ -80,4 +80,4 @@ SELECT
 FROM
   t_1_E AS E, t_1_E AS t_0_E
 WHERE
-  (t_0_E.id = ((E.id) + (2))) ORDER BY a;
+  (t_0_E.id = ((((E.id) + (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((E.id) + (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((E.id) + (2)) * toInt8(1)) - ((toFloat64(E.id)) + (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */)) ORDER BY a;

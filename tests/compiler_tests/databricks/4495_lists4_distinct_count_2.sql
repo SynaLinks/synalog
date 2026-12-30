@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_L AS (SELECT * FROM VALUES
   (1, ARRAY(1, 2, 3)),
   (2, ARRAY()),
@@ -9,4 +12,5 @@ SELECT
 FROM
   t_1_L AS t_0_L, LATERAL (SELECT explode(t_0_L.l) AS x_2) AS pushkin
 WHERE
-  (t_0_L.k = 2);
+  (t_0_L.k = 2)
+HAVING COUNT(*) >= 0;

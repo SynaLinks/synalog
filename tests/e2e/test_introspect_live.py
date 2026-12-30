@@ -19,6 +19,7 @@ import pytest
 
 import synalog
 from synalog import project
+from synalog.column_types import compare
 from synalog.introspect import introspect
 
 from runners import APP_USER
@@ -52,7 +53,8 @@ def test_introspect_psql_reads_seeded_schemas(runner_for, tmp_path):
     # Schema-qualified predicate names, columns preserved in order.
     assert (
         "ShopCustomers(id:, full_name:, email:, created_at:)"
-        " :- shop.customers(id:, full_name:, email:, created_at:);" in text
+        " :- shop.customers(id:, full_name:, email:, created_at:),\n"
+        "  id ~ Required(Int), full_name ~ Str, email ~ Str, created_at ~ Time;" in text
     )
     assert "ShopOrders(id:, customer_id:, amount:, status:)" in text
     assert "AnalyticsEvents(event_id:, customer_id:, kind:, occurred_at:)" in text
@@ -97,13 +99,116 @@ def test_introspect_databricks_via_spark_show_fallback(runner_for):
 
         assert (
             "SynalogIntrospectTestCustomers(id:, full_name:)"
-            f" :- {schema}.customers(id:, full_name:);" in text
+            f" :- {schema}.customers(id:, full_name:),\n  id ~ Int, full_name ~ Str;" in text
         )
         assert (
             "SynalogIntrospectTestOrders(id:, amount:)"
-            f" :- {schema}.orders(id:, amount:);" in text
+            f" :- {schema}.orders(id:, amount:),\n  id ~ Int, amount ~ Float;" in text
         )
         # Everything introspected compiles as databricks-dialect Synalog.
         assert synalog.check(text, engine="databricks")[0] == []
     finally:
         runner.setup(f"DROP SCHEMA IF EXISTS {schema} CASCADE")
+
+
+#: A table of each server: its columns, and the types introspection declares.
+TYPED = {
+    "psql": ("public", "id bigint NOT NULL, price numeric(12,2), total numeric, score double precision,"
+             " name varchar(20), ok boolean, at timestamp with time zone, tags text[], doc jsonb",
+             "id ~ Required(Int), price ~ Decimal(12, 2), total ~ Num, score ~ Float, name ~ Str, ok ~ Bool,"
+             " at ~ Time, tags ~ [Str]"),
+    "mysql": ("synalog", "id bigint NOT NULL, price decimal(12,2), total bigint unsigned, score double, name varchar(20),"
+              " ok boolean, at datetime, doc json",
+              "id ~ Required(Int), price ~ Decimal(12, 2), total ~ Int, score ~ Float, name ~ Str, at ~ Time"),
+    "clickhouse": ("synalog", "id Int64, price Nullable(Decimal(12, 2)), total Nullable(UInt64), score Nullable(Float64),"
+                   " name LowCardinality(Nullable(String)), ok Nullable(Bool), at Nullable(DateTime64(3)), tags Array(String), doc Array(Tuple(a Int64, b Nullable(Float64)))",
+                   "id ~ Required(Int), price ~ Decimal(12, 2), total ~ Int, score ~ Float, name ~ Str, ok ~ Bool,"
+                   " at ~ Time, tags ~ Required([Str]), doc ~ Required([{a: Int, b: Float}])"),
+    "trino": ("default", "id bigint, price decimal(12,2), score double, name varchar(20), ok boolean, at timestamp(6),"
+              " tags array(varchar), doc row(a bigint)",
+              "id ~ Int, price ~ Decimal(12, 2), score ~ Float, name ~ Str, ok ~ Bool, at ~ Time, tags ~ [Str], doc ~ {a: Int}"),
+    "presto": ("default", "id bigint, price decimal(12,2), score double, name varchar(20), ok boolean, at timestamp,"
+               " tags array(varchar), doc row(a bigint)",
+               "id ~ Int, price ~ Decimal(12, 2), score ~ Float, name ~ Str, ok ~ Bool, at ~ Time, tags ~ [Str], doc ~ {a: Int}"),
+    "databricks": ("default", "id BIGINT, price DECIMAL(12,2), score DOUBLE, name STRING, ok BOOLEAN, at TIMESTAMP,"
+                   " tags ARRAY<STRING>, doc STRUCT<a: BIGINT>",
+                   "id ~ Int, price ~ Decimal(12, 2), score ~ Float, name ~ Str, ok ~ Bool, at ~ Time, tags ~ [Str], doc ~ {a: Int}"),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("engine", [pytest.param(engine, marks=pytest.mark.engine(engine)) for engine in TYPED])
+def test_the_types_of_columns_are_those_of_the_server(engine, runner_for):
+    runner = runner_for(engine)
+    schema, columns, types = TYPED[engine]
+    table = f"{schema}.typed_columns"
+    options = " ENGINE = MergeTree ORDER BY id" if engine == "clickhouse" else ""
+    runner.setup(f"DROP TABLE IF EXISTS {table}", f"CREATE TABLE {table} ({columns}){options}")
+    session = runner.session()
+    try:
+        text = introspect(engine, fetch=lambda sql: session.run(sql)[1])
+        [declaration] = [part + ";" for part in text.split(";") if f":- {table}(" in part]
+        assert declaration.endswith(f",\n  {types};")
+        assert synalog.check(declaration, engine=engine)[0] == []
+        count = types.count("~")
+        assert compare(declaration, engine, session) == (count, [], [])
+        # A type of the program's own is compared, a column's nulls looked for.
+        wrong = declaration.replace("price ~ Decimal(12, 2)", "price ~ Int").replace("score ~ Float", "score ~ Required(Float)")
+        matching, errors, _ = compare(wrong, engine, session)
+        assert matching == count - 1 and len(errors) == 1 and ".price is declared Int, and the database has " in errors[0]
+        runner.setup(f"INSERT INTO {table} (id) VALUES (1)")
+        if engine != "databricks":  # Spark 3 inserts whole rows only: see its setup
+            assert any(".score is declared Required, and has nulls" in error for error in compare(wrong, engine, session)[1])
+    finally:
+        session.close()
+        runner.setup(f"DROP TABLE IF EXISTS {table}")
+
+
+@pytest.mark.parametrize("engine", [pytest.param(engine, marks=pytest.mark.engine(engine)) for engine in TYPED])
+def test_a_column_whose_name_needs_quoting(engine, runner_for):
+    runner = runner_for(engine)
+    schema = TYPED[engine][0]
+    quote = '"' if engine in ("psql", "trino", "presto") else "`"
+    options = " ENGINE = Memory" if engine == "clickhouse" else ""
+    table = f"{schema}.spaced_columns"
+    runner.setup(
+        f"DROP TABLE IF EXISTS {table}",
+        f"CREATE TABLE {table} ({quote}order id{quote} bigint, {quote}a-b{quote} bigint){options}",
+        f"INSERT INTO {table} VALUES (1, 2)",
+    )
+    session = runner.session()
+    try:
+        text = introspect(engine, fetch=lambda sql: session.run(sql)[1])
+        [declaration] = [part + ";" for part in text.split(";") if f":- {table}(" in part]
+        assert f"(order_id:, a_b:) :- {table}(`order id`: order_id, `a-b`: a_b)" in declaration
+        assert compare(declaration, engine, session) == (2, [], [])
+        source = declaration[declaration.index(f"{schema.title()}Spaced") :] + f"\nQ(x: order_id + a_b) :- {schema.title()}SpacedColumns(order_id:, a_b:);"
+        assert [tuple(row) for row in runner.run_plan(synalog.plan(source, "Q", engine=engine))] == [(3,)]
+    finally:
+        session.close()
+        runner.setup(f"DROP TABLE IF EXISTS {table}")
+
+
+@pytest.mark.engine("psql")
+def test_the_record_types_of_postgresql(runner_for):
+    runner = runner_for("psql")
+    drop = ["DROP TABLE IF EXISTS record_columns", "DROP TYPE IF EXISTS address", "DROP TYPE IF EXISTS place"]
+    runner.setup(
+        *drop,
+        "CREATE TYPE place AS (lat double precision, tags text[])",
+        "CREATE TYPE address AS (zip varchar(10), at place, extra jsonb)",
+        "CREATE TABLE record_columns (home address, others address[], at place NOT NULL, grid int[][])",
+    )
+    session = runner.session()
+    try:
+        text = introspect("psql", fetch=lambda sql: session.run(sql)[1])
+        [declaration] = [part + ";" for part in text.split(";") if ":- public.record_columns(" in part]
+        place = "{lat: Float, tags: [Str]}"
+        address = f"{{zip: Str, at: {place}, ...}}"
+        assert declaration.endswith(f"\n  home ~ {address}, others ~ [{address}], at ~ Required({place}), grid ~ [[Int]];")
+        assert synalog.check(declaration, engine="psql")[0] == []
+        assert compare(declaration, "psql", session) == (4, [], [])
+        wrong = declaration.replace("lat: Float", "lat: Str")
+        assert len(compare(wrong, "psql", session)[1]) == 3
+    finally:
+        session.close()
+        runner.setup(*drop)

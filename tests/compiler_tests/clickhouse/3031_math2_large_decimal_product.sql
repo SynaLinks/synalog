@@ -15,10 +15,10 @@ WITH t_1_V AS (SELECT * FROM (
    UNION ALL
   
     SELECT
-      1000000 AS x
+      toFloat64(1000000) AS x
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  MAX(((((t_0_V.x) * (t_0_V.x))) * (2.5))) AS v
+  coalesce(/* NaN */ anyIf((((((t_0_V.x) * (t_0_V.x)) * (2.5)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((t_0_V.x) * (t_0_V.x)) * (2.5)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((t_0_V.x) * (t_0_V.x)) * (2.5)) * toInt8(1)) - (((toFloat64(t_0_V.x)) * (toFloat64(t_0_V.x))) * (toFloat64(2.5)))) > 4.6e18, 0), 'integer overflow') /* overflow */), (((((t_0_V.x) * (t_0_V.x)) * (2.5)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((t_0_V.x) * (t_0_V.x)) * (2.5)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((t_0_V.x) * (t_0_V.x)) * (2.5)) * toInt8(1)) - (((toFloat64(t_0_V.x)) * (toFloat64(t_0_V.x))) * (toFloat64(2.5)))) > 4.6e18, 0), 'integer overflow') /* overflow */) <> (((((t_0_V.x) * (t_0_V.x)) * (2.5)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((t_0_V.x) * (t_0_V.x)) * (2.5)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((t_0_V.x) * (t_0_V.x)) * (2.5)) * toInt8(1)) - (((toFloat64(t_0_V.x)) * (toFloat64(t_0_V.x))) * (toFloat64(2.5)))) > 4.6e18, 0), 'integer overflow') /* overflow */)), MAX((((((t_0_V.x) * (t_0_V.x)) * (2.5)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((t_0_V.x) * (t_0_V.x)) * (2.5)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((t_0_V.x) * (t_0_V.x)) * (2.5)) * toInt8(1)) - (((toFloat64(t_0_V.x)) * (toFloat64(t_0_V.x))) * (toFloat64(2.5)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) AS v
 FROM
   t_1_V AS t_0_V;

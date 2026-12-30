@@ -27,6 +27,6 @@ WITH t_0_F AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   F.k AS k,
-  length(arrayConcat(F.l, [9])) AS n
+  toInt64(length(arrayConcat(F.l, [9]))) AS n
 FROM
   t_0_F AS F ORDER BY k;

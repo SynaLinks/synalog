@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  length(arrayMap(x -> toInt64(x), range(toUInt64(greatest(10, 0))))) AS n;
+  toInt64(length(arrayMap(x -> toInt64(x), range(toUInt64(greatest(10, 0)))))) AS n;

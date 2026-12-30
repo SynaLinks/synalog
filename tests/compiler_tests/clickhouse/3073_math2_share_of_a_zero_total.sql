@@ -33,7 +33,7 @@ FROM
 GROUP BY 1),
 t_4_S AS (SELECT
   t_5_T.g AS g,
-  SUM(t_5_T.x) AS t
+  (((SUM(t_5_T.x)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(t_5_T.x)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(t_5_T.x)) * toInt8(1)) - (SUM(toFloat64(t_5_T.x)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_3_T AS t_5_T
 GROUP BY 1)

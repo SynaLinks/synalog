@@ -23,8 +23,8 @@ WITH t_3_N AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(1) AS k
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS k
 FROM
   t_3_N AS t_0_N, t_3_N AS t_1_N, t_3_N AS t_2_N
 WHERE
-  (((t_0_N.n) + (t_1_N.n)) = t_2_N.n);
+  (((((t_0_N.n) + (t_1_N.n)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_0_N.n) + (t_1_N.n)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_0_N.n) + (t_1_N.n)) * toInt8(1)) - ((toFloat64(t_0_N.n)) + (toFloat64(t_1_N.n)))) > 4.6e18, 0), 'integer overflow') /* overflow */) = t_2_N.n);

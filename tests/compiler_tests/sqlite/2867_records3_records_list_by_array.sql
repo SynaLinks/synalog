@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_9_V AS (SELECT * FROM (
   
     SELECT
@@ -16,7 +19,7 @@ WITH t_9_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_5_L AS (SELECT
-  ArgMin(JSON_OBJECT('n', V.n), V.k, null) AS l
+  ArgMin(CAST(JSON_OBJECT('n', V.n) AS BLOB), V.k, null) AS l
 FROM
   t_9_V AS V),
 t_0_J AS (SELECT

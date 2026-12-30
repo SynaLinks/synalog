@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_C AS (SELECT * FROM (
   
     SELECT
@@ -44,6 +47,6 @@ WITH t_0_C AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   C.id AS id,
-  SUBSTR(C.code, ((INSTR(C.code, '-')) + (1)), 10) AS s
+  SUBSTR(C.code, (CASE WHEN TYPEOF((INSTR(C.code, '-')) + (1)) = 'real' AND TYPEOF(INSTR(C.code, '-')) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (INSTR(C.code, '-')) + (1) END), 10) AS s
 FROM
   t_0_C AS C ORDER BY id NULLS LAST, s NULLS LAST;

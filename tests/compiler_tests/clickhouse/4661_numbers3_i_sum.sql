@@ -51,6 +51,6 @@ WITH t_1_X AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(t_0_X.x) AS s
+  (((SUM(t_0_X.x)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(t_0_X.x)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(t_0_X.x)) * toInt8(1)) - (SUM(toFloat64(t_0_X.x)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS s
 FROM
   t_1_X AS t_0_X;

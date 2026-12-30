@@ -21,7 +21,7 @@ WITH t_1_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_2_T AS (SELECT
-  SUM(t_3_V.x) AS t
+  (((SUM(t_3_V.x)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(t_3_V.x)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(t_3_V.x)) * toInt8(1)) - (SUM(toFloat64(t_3_V.x)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_1_V AS t_3_V)
 SELECT

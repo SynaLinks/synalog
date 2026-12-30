@@ -30,7 +30,7 @@ t_0_AllTags AS (SELECT
 FROM
   t_1_Items AS Items),
 t_2_FilteredTags AS (SELECT
-  arrayFlatten(groupArray(CASE WHEN (length(t_3_Items.tags) > 1) THEN t_3_Items.tags ELSE [] END)) AS synalog_value
+  arrayFlatten(groupArray(CASE WHEN (toInt64(length(t_3_Items.tags)) > 1) THEN t_3_Items.tags ELSE [] END)) AS synalog_value
 FROM
   t_1_Items AS t_3_Items)
 SELECT

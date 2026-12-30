@@ -93,7 +93,7 @@ WITH t_0_S AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   S.product AS product,
-  COUNT(DISTINCT substringUTF8(S.day, 1, 7)) AS n
+  toInt64(COUNT(DISTINCT substringUTF8(S.day, 1, 7))) AS n
 FROM
   t_0_S AS S
 GROUP BY 1 ORDER BY product, n;

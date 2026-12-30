@@ -81,4 +81,4 @@ FROM
   t_1_E AS E, t_1_E AS t_0_E
 WHERE
   (E.id < t_0_E.id) AND
-  (((((E.id) + (t_0_E.id))) % NULLIF(2, 0)) = 0) ORDER BY a, b;
+  (((((((E.id) + (t_0_E.id)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((E.id) + (t_0_E.id)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((E.id) + (t_0_E.id)) * toInt8(1)) - ((toFloat64(E.id)) + (toFloat64(t_0_E.id)))) > 4.6e18, 0), 'integer overflow') /* overflow */)) % NULLIF(2, 0)) = 0) ORDER BY a, b;

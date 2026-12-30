@@ -37,6 +37,6 @@ FROM
 WHERE
   (V.s > 2))
 SELECT
-  length(t_0_L.l) AS n
+  toInt64(length(t_0_L.l)) AS n
 FROM
   t_1_L AS t_0_L;

@@ -22,7 +22,7 @@ WITH t_0_Total_MultBodyAggAux AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Total_MultBodyAggAux.k AS k,
-  SUM(Total_MultBodyAggAux.t) AS t
+  (((SUM(Total_MultBodyAggAux.t)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Total_MultBodyAggAux.t)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Total_MultBodyAggAux.t)) * toInt8(1)) - (SUM(toFloat64(Total_MultBodyAggAux.t)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_0_Total_MultBodyAggAux AS Total_MultBodyAggAux
 GROUP BY 1;

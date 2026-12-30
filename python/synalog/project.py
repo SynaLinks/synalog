@@ -398,7 +398,6 @@ logic instead of throwaway queries.
 ## Commands
 
 - `synalog <file> run <Predicate>` — execute and print the rows.
-- `synalog <file> print <Predicate>` — the compiled SQL.
 - `synalog <file> verify` — check the `@Assert` statements.
 - `synalog connect <engine> key=value ...` — connect the project's database
   (the connection is tested before anything is written).

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Reading AS (SELECT * FROM VALUES
   (1, 10),
   (2, 12),
@@ -15,4 +18,5 @@ AS UNUSED_TABLE_NAME(day, value))
 SELECT
   SUM(Reading.value) AS s
 FROM
-  t_0_Reading AS Reading;
+  t_0_Reading AS Reading
+HAVING COUNT(*) >= 0;

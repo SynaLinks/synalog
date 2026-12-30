@@ -12,12 +12,12 @@ WITH t_1_X AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      7 AS x
+      toFloat64(7) AS x
    UNION ALL
   
     SELECT
       2 AS k,
-      -7 AS x
+      toFloat64(-7) AS x
    UNION ALL
   
     SELECT
@@ -32,7 +32,7 @@ WITH t_1_X AS (SELECT * FROM (
   
     SELECT
       5 AS k,
-      0 AS x
+      toFloat64(0) AS x
    UNION ALL
   
     SELECT
@@ -52,6 +52,6 @@ WITH t_1_X AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_X.k AS k,
-  (CASE WHEN t_0_X.x IS NULL OR -3 IS NULL THEN NULL ELSE GREATEST(t_0_X.x, -3) END) AS v
+  (CASE WHEN t_0_X.x IS NULL OR toFloat64(-3) IS NULL THEN NULL ELSE GREATEST(t_0_X.x, toFloat64(-3)) END) AS v
 FROM
   t_1_X AS t_0_X ORDER BY k;

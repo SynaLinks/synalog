@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.Contains_sn_delta;
 CREATE TABLE synalog_home.Contains_sn_delta AS WITH t_2_Uses AS (SELECT * FROM VALUES
   ("bike", "frame", 1),
@@ -640,4 +643,5 @@ SELECT
 FROM
   synalog_home.Contains_sn_full AS Contains_sn_full
 WHERE
-  ("bike" = Contains_sn_full.part);
+  ("bike" = Contains_sn_full.part)
+HAVING COUNT(*) >= 0;

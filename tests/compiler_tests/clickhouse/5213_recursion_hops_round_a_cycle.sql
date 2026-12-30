@@ -64,7 +64,7 @@ t_1_P_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
       E.b AS n,
-      ((P_sn_t0.h) + (1)) AS h
+      ((((P_sn_t0.h) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((P_sn_t0.h) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((P_sn_t0.h) + (1)) * toInt8(1)) - ((toFloat64(P_sn_t0.h)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS h
     FROM
       synalog_home.P_sn_t0 AS P_sn_t0, t_2_E AS E
     WHERE
@@ -114,7 +114,7 @@ t_1_P_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
       E.b AS n,
-      ((P_sn_t1.h) + (1)) AS h
+      ((((P_sn_t1.h) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((P_sn_t1.h) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((P_sn_t1.h) + (1)) * toInt8(1)) - ((toFloat64(P_sn_t1.h)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS h
     FROM
       synalog_home.P_sn_t1 AS P_sn_t1, t_2_E AS E
     WHERE
@@ -164,7 +164,7 @@ t_1_P_MultBodyAggAux_f5 AS (SELECT * FROM (
   
     SELECT
       E.b AS n,
-      ((P_sn_t2.h) + (1)) AS h
+      ((((P_sn_t2.h) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((P_sn_t2.h) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((P_sn_t2.h) + (1)) * toInt8(1)) - ((toFloat64(P_sn_t2.h)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS h
     FROM
       synalog_home.P_sn_t2 AS P_sn_t2, t_2_E AS E
     WHERE
@@ -214,7 +214,7 @@ t_1_P_MultBodyAggAux_f6 AS (SELECT * FROM (
   
     SELECT
       E.b AS n,
-      ((P_sn_t3.h) + (1)) AS h
+      ((((P_sn_t3.h) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((P_sn_t3.h) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((P_sn_t3.h) + (1)) * toInt8(1)) - ((toFloat64(P_sn_t3.h)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS h
     FROM
       synalog_home.P_sn_t3 AS P_sn_t3, t_2_E AS E
     WHERE
@@ -264,7 +264,7 @@ t_1_P_MultBodyAggAux_f7 AS (SELECT * FROM (
   
     SELECT
       E.b AS n,
-      ((P_sn_t4.h) + (1)) AS h
+      ((((P_sn_t4.h) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((P_sn_t4.h) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((P_sn_t4.h) + (1)) * toInt8(1)) - ((toFloat64(P_sn_t4.h)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS h
     FROM
       synalog_home.P_sn_t4 AS P_sn_t4, t_2_E AS E
     WHERE
@@ -362,7 +362,7 @@ t_1_P_MultBodyAggAux_f8 AS (SELECT * FROM (
   
     SELECT
       E.b AS n,
-      ((P_sn_delta.h) + (1)) AS h
+      ((((P_sn_delta.h) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((P_sn_delta.h) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((P_sn_delta.h) + (1)) * toInt8(1)) - ((toFloat64(P_sn_delta.h)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS h
     FROM
       synalog_home.P_sn_delta AS P_sn_delta, t_2_E AS E
     WHERE
@@ -381,7 +381,7 @@ SELECT
 FROM
   t_0_P_sn_step AS P_sn_step
 WHERE
-  NOT ((CAST(P_sn_step.n AS Nullable(String)), CAST(P_sn_step.h AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(P_sn_step.n) LIKE '%Float%' AND CAST(P_sn_step.n AS Nullable(String)) = '-0', '0', CAST(P_sn_step.n AS Nullable(String))), if(toTypeName(P_sn_step.h) LIKE '%Float%' AND CAST(P_sn_step.h AS Nullable(String)) = '-0', '0', CAST(P_sn_step.h AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     P_sn_full.n AS synalog_k0,
     P_sn_full.h AS synalog_k1
   FROM
@@ -418,7 +418,7 @@ t_1_P_MultBodyAggAux_f1 AS (SELECT * FROM (
   
     SELECT
       E.b AS n,
-      ((P_sn_new.h) + (1)) AS h
+      ((((P_sn_new.h) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((P_sn_new.h) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((P_sn_new.h) + (1)) * toInt8(1)) - ((toFloat64(P_sn_new.h)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS h
     FROM
       synalog_home.P_sn_new AS P_sn_new, t_2_E AS E
     WHERE
@@ -437,7 +437,7 @@ SELECT
 FROM
   t_0_P_sn_back_step AS P_sn_back_step
 WHERE
-  NOT ((CAST(P_sn_back_step.n AS Nullable(String)), CAST(P_sn_back_step.h AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(P_sn_back_step.n) LIKE '%Float%' AND CAST(P_sn_back_step.n AS Nullable(String)) = '-0', '0', CAST(P_sn_back_step.n AS Nullable(String))), if(toTypeName(P_sn_back_step.h) LIKE '%Float%' AND CAST(P_sn_back_step.h AS Nullable(String)) = '-0', '0', CAST(P_sn_back_step.h AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     P_sn_full.n AS synalog_k0,
     P_sn_full.h AS synalog_k1
   FROM
@@ -474,7 +474,7 @@ t_1_P_MultBodyAggAux_f8 AS (SELECT * FROM (
   
     SELECT
       E.b AS n,
-      ((P_sn_delta.h) + (1)) AS h
+      ((((P_sn_delta.h) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((P_sn_delta.h) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((P_sn_delta.h) + (1)) * toInt8(1)) - ((toFloat64(P_sn_delta.h)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS h
     FROM
       synalog_home.P_sn_delta AS P_sn_delta, t_2_E AS E
     WHERE
@@ -493,7 +493,7 @@ SELECT
 FROM
   t_0_P_sn_step AS P_sn_step
 WHERE
-  NOT ((CAST(P_sn_step.n AS Nullable(String)), CAST(P_sn_step.h AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(P_sn_step.n) LIKE '%Float%' AND CAST(P_sn_step.n AS Nullable(String)) = '-0', '0', CAST(P_sn_step.n AS Nullable(String))), if(toTypeName(P_sn_step.h) LIKE '%Float%' AND CAST(P_sn_step.h AS Nullable(String)) = '-0', '0', CAST(P_sn_step.h AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     P_sn_full.n AS synalog_k0,
     P_sn_full.h AS synalog_k1
   FROM
@@ -530,7 +530,7 @@ t_1_P_MultBodyAggAux_f1 AS (SELECT * FROM (
   
     SELECT
       E.b AS n,
-      ((P_sn_new.h) + (1)) AS h
+      ((((P_sn_new.h) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((P_sn_new.h) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((P_sn_new.h) + (1)) * toInt8(1)) - ((toFloat64(P_sn_new.h)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS h
     FROM
       synalog_home.P_sn_new AS P_sn_new, t_2_E AS E
     WHERE
@@ -549,7 +549,7 @@ SELECT
 FROM
   t_0_P_sn_back_step AS P_sn_back_step
 WHERE
-  NOT ((CAST(P_sn_back_step.n AS Nullable(String)), CAST(P_sn_back_step.h AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(P_sn_back_step.n) LIKE '%Float%' AND CAST(P_sn_back_step.n AS Nullable(String)) = '-0', '0', CAST(P_sn_back_step.n AS Nullable(String))), if(toTypeName(P_sn_back_step.h) LIKE '%Float%' AND CAST(P_sn_back_step.h AS Nullable(String)) = '-0', '0', CAST(P_sn_back_step.h AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     P_sn_full.n AS synalog_k0,
     P_sn_full.h AS synalog_k1
   FROM
@@ -586,7 +586,7 @@ t_1_P_MultBodyAggAux_f8 AS (SELECT * FROM (
   
     SELECT
       E.b AS n,
-      ((P_sn_delta.h) + (1)) AS h
+      ((((P_sn_delta.h) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((P_sn_delta.h) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((P_sn_delta.h) + (1)) * toInt8(1)) - ((toFloat64(P_sn_delta.h)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS h
     FROM
       synalog_home.P_sn_delta AS P_sn_delta, t_2_E AS E
     WHERE
@@ -605,7 +605,7 @@ SELECT
 FROM
   t_0_P_sn_step AS P_sn_step
 WHERE
-  NOT ((CAST(P_sn_step.n AS Nullable(String)), CAST(P_sn_step.h AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(P_sn_step.n) LIKE '%Float%' AND CAST(P_sn_step.n AS Nullable(String)) = '-0', '0', CAST(P_sn_step.n AS Nullable(String))), if(toTypeName(P_sn_step.h) LIKE '%Float%' AND CAST(P_sn_step.h AS Nullable(String)) = '-0', '0', CAST(P_sn_step.h AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     P_sn_full.n AS synalog_k0,
     P_sn_full.h AS synalog_k1
   FROM

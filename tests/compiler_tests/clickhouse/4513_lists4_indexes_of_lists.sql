@@ -35,4 +35,4 @@ SELECT
   x_4 AS i
 FROM
   t_1_L AS t_0_L
-  ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(length(t_0_L.l), 0)))) AS x_4 ORDER BY k, i;
+  ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(toInt64(length(t_0_L.l)), 0)))) AS x_4 ORDER BY k, i;

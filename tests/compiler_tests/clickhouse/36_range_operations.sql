@@ -10,7 +10,7 @@ SET transform_null_in = 1;
 
 SELECT
   x_7 AS x,
-  ((x_7) * (x_7)) AS squared
+  ((((x_7) * (x_7)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_7) * (x_7)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_7) * (x_7)) * toInt8(1)) - ((toFloat64(x_7)) * (toFloat64(x_7)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS squared
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(5, 0)))) AS x_7

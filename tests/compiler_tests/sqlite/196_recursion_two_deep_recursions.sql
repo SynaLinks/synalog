@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH RECURSIVE t_3_A_RecursiveCte AS (SELECT * FROM (
   SELECT
     0 AS y,
@@ -5,8 +8,8 @@ WITH RECURSIVE t_3_A_RecursiveCte AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME
 UNION
 SELECT
-  ((x_14.value) + (1)) AS y,
-  ((t_4_A_RecursiveCte.synalog_step) + (1)) AS synalog_step
+  (CASE WHEN TYPEOF((x_14.value) + (1)) = 'real' AND TYPEOF(x_14.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_14.value) + (1) END) AS y,
+  (CASE WHEN TYPEOF((t_4_A_RecursiveCte.synalog_step) + (1)) = 'real' AND TYPEOF(t_4_A_RecursiveCte.synalog_step) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_4_A_RecursiveCte.synalog_step) + (1) END) AS synalog_step
 FROM
   t_3_A_RecursiveCte AS t_4_A_RecursiveCte, JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 100) select n from t) where n < 100)) as x_14
 WHERE
@@ -24,8 +27,8 @@ t_6_B_RecursiveCte AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME
 UNION
 SELECT
-  ((x_27.value) + (1)) AS y,
-  ((t_7_B_RecursiveCte.synalog_step) + (1)) AS synalog_step
+  (CASE WHEN TYPEOF((x_27.value) + (1)) = 'real' AND TYPEOF(x_27.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_27.value) + (1) END) AS y,
+  (CASE WHEN TYPEOF((t_7_B_RecursiveCte.synalog_step) + (1)) = 'real' AND TYPEOF(t_7_B_RecursiveCte.synalog_step) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_7_B_RecursiveCte.synalog_step) + (1) END) AS synalog_step
 FROM
   t_6_B_RecursiveCte AS t_7_B_RecursiveCte, JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 100) select n from t) where n < 100)) as x_27
 WHERE

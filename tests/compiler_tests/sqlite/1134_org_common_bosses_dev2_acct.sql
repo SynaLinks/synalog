@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH RECURSIVE t_3_Manages AS (SELECT * FROM (
   
     SELECT
@@ -57,7 +60,7 @@ UNION
 SELECT
   t_4_Under_RecursiveCte.boss AS boss,
   t_5_Manages.report AS report,
-  ((t_4_Under_RecursiveCte.synalog_step) + (1)) AS synalog_step
+  (CASE WHEN TYPEOF((t_4_Under_RecursiveCte.synalog_step) + (1)) = 'real' AND TYPEOF(t_4_Under_RecursiveCte.synalog_step) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_4_Under_RecursiveCte.synalog_step) + (1) END) AS synalog_step
 FROM
   t_2_Under_RecursiveCte AS t_4_Under_RecursiveCte, t_3_Manages AS t_5_Manages
 WHERE

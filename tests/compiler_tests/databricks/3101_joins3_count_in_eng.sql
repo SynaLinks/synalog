@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_E AS (SELECT * FROM VALUES
   (1, "ann", 10, null),
   (2, "bob", 10, 1),
@@ -18,4 +21,5 @@ FROM
   t_0_E AS E, t_1_D AS D
 WHERE
   (D.dept = E.dept) AND
-  (D.dname = "eng");
+  (D.dname = "eng")
+HAVING COUNT(*) >= 0;

@@ -13,4 +13,4 @@ SELECT
 FROM
   (SELECT 'singleton' as s) as unused_singleton
 WHERE
-  (ABS(((0.1) + (((0.2) - (0.3))))) < 0.000001);
+  ((((abs(((0.1) + (((0.2) - (0.3)))))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((abs(((0.1) + (((0.2) - (0.3)))))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((abs(((0.1) + (((0.2) - (0.3)))))) * toInt8(1)) - (abs(toFloat64(((0.1) + (((0.2) - (0.3)))))))) > 4.6e18, 0), 'integer overflow') /* overflow */) < 0.000001);

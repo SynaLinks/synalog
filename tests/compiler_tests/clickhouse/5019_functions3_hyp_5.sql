@@ -48,6 +48,6 @@ WITH t_2_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_V.k AS k,
-  SQRT(((((t_0_V.x) * (t_0_V.x))) + (((5) * (5))))) AS v
+  SQRT((((((t_0_V.x) * (t_0_V.x)) + ((5) * (5))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((t_0_V.x) * (t_0_V.x)) + ((5) * (5))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((t_0_V.x) * (t_0_V.x)) + ((5) * (5))) * toInt8(1)) - (((toFloat64(t_0_V.x)) * (toFloat64(t_0_V.x))) + ((toFloat64(5)) * (toFloat64(5))))) > 4.6e18, 0), 'integer overflow') /* overflow */)) AS v
 FROM
   t_2_V AS t_0_V ORDER BY k;

@@ -36,7 +36,7 @@ WITH t_0_P AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  lengthUTF8(tupleElement(P.r, 'name')) AS n
+  toInt64(lengthUTF8(tupleElement(P.r, 'name'))) AS n
 FROM
   t_0_P AS P
 WHERE

@@ -17,7 +17,7 @@ WITH t_0_U AS (SELECT * FROM (
   
     SELECT
       2 AS k,
-      ((2) * (10)) AS v
+      20 AS v
    UNION ALL
   
     SELECT

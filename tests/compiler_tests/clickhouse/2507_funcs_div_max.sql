@@ -53,6 +53,6 @@ WITH t_0_C AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  MAX(if(3 = 0, NULL, toInt64(trunc(((C.id) * (10)) / if(3 = 0, 1, 3))))) AS m
+  MAX(if(3 = 0, NULL, toInt64(trunc(((((C.id) * (10)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C.id) * (10)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C.id) * (10)) * toInt8(1)) - ((toFloat64(C.id)) * (toFloat64(10)))) > 4.6e18, 0), 'integer overflow') /* overflow */) / if(3 = 0, 1, 3))))) AS m
 FROM
   t_0_C AS C;

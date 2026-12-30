@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 
 WITH t_4_I AS (SELECT * FROM (
   
@@ -92,13 +93,13 @@ WITH t_4_I AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_1_L AS (SELECT
   I."order" AS "order",
-  CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(I.item), '$[0]') ORDER BY I.pos IS NULL ASC, I.pos ASC SEPARATOR ','), ']') AS JSON) AS l
+  CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(I.item), '$[0]') ORDER BY COALESCE(I.pos) IS NULL ASC, COALESCE(I.pos) ASC SEPARATOR ','), ']') AS JSON) AS l
 FROM
   t_4_I AS I
 GROUP BY 1)
 SELECT * FROM (
 SELECT
-  x_2.value AS item
+  (JSON_UNQUOTE(NULLIF(x_2.value, CAST('null' AS JSON))) COLLATE utf8mb4_0900_bin) AS item
 FROM
   t_1_L AS t_0_L, LATERAL (SELECT synalog_u.value FROM (SELECT t_0_L.l AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_2
 GROUP BY 1

@@ -21,6 +21,6 @@ WITH t_0_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(((V.p) * (V.q))) AS t
+  (((SUM(((((V.p) * (V.q)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((V.p) * (V.q)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((V.p) * (V.q)) * toInt8(1)) - ((toFloat64(V.p)) * (toFloat64(V.q)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(((((V.p) * (V.q)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((V.p) * (V.q)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((V.p) * (V.q)) * toInt8(1)) - ((toFloat64(V.p)) * (toFloat64(V.q)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(((((V.p) * (V.q)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((V.p) * (V.q)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((V.p) * (V.q)) * toInt8(1)) - ((toFloat64(V.p)) * (toFloat64(V.q)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) - (SUM(toFloat64(((((V.p) * (V.q)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((V.p) * (V.q)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((V.p) * (V.q)) * toInt8(1)) - ((toFloat64(V.p)) * (toFloat64(V.q)))) > 4.6e18, 0), 'integer overflow') /* overflow */))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_0_V AS V;

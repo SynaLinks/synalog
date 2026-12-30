@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH RECURSIVE t_10_Employees AS (SELECT * FROM (
   
     SELECT
@@ -100,7 +103,7 @@ SELECT
   t_13_PathTo_RecursiveCte.source AS source,
   t_14_Manages.employee_id AS target,
   ((((t_13_PathTo_RecursiveCte.path) || (' > '))) || (t_16_Person.name)) AS path,
-  ((t_13_PathTo_RecursiveCte.synalog_step) + (1)) AS synalog_step
+  (CASE WHEN TYPEOF((t_13_PathTo_RecursiveCte.synalog_step) + (1)) = 'real' AND TYPEOF(t_13_PathTo_RecursiveCte.synalog_step) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_13_PathTo_RecursiveCte.synalog_step) + (1) END) AS synalog_step
 FROM
   t_1_PathTo_RecursiveCte AS t_13_PathTo_RecursiveCte, t_6_Manages AS t_14_Manages, t_9_Person AS t_16_Person
 WHERE

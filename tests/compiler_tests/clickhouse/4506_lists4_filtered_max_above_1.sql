@@ -32,6 +32,6 @@ WITH t_1_L AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_L.k AS k,
-  arrayElement(arrayMap(synalog_a -> if(length(synalog_a) = 0, NULL, arrayMax(synalog_a)), [arrayMap(synalog_v -> assumeNotNull(synalog_v), arrayFilter(synalog_v -> synalog_v IS NOT NULL, arrayMap(synalog_u0 -> synalog_u0, arrayFilter(synalog_u0 -> (synalog_u0 > 1), t_0_L.l))))]), 1) AS m
+  arrayElement(arrayMap(synalog_a -> if(length(synalog_a) = 0, NULL, if(arrayExists(synalog_v -> synalog_v <> synalog_v, synalog_a), arrayFirst(synalog_v -> synalog_v <> synalog_v, synalog_a), arrayMax(synalog_a))), [arrayMap(synalog_v -> assumeNotNull(synalog_v), arrayFilter(synalog_v -> synalog_v IS NOT NULL, arrayMap(synalog_u0 -> synalog_u0, arrayFilter(synalog_u0 -> (synalog_u0 > 1), t_0_L.l))))]), 1) AS m
 FROM
   t_1_L AS t_0_L ORDER BY k;

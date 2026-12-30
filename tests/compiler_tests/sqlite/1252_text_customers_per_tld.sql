@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Customer AS (SELECT * FROM (
   
     SELECT
@@ -43,8 +46,8 @@ WITH t_1_Customer AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  (CASE WHEN ((JSON_ARRAY_LENGTH(SPLIT(Customer.email, '.'))) - (1)) < 0 THEN NULL ELSE JSON_EXTRACT(SPLIT(Customer.email, '.'), '$[' || ((JSON_ARRAY_LENGTH(SPLIT(Customer.email, '.'))) - (1)) || ']') END) AS tld,
+  (CASE WHEN (CASE WHEN TYPEOF((JSON_ARRAY_LENGTH(SPLIT(Customer.email, '.'))) - (1)) = 'real' AND TYPEOF(JSON_ARRAY_LENGTH(SPLIT(Customer.email, '.'))) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (JSON_ARRAY_LENGTH(SPLIT(Customer.email, '.'))) - (1) END) < 0 THEN NULL ELSE JSON_EXTRACT(SPLIT(Customer.email, '.'), '$[' || (CASE WHEN TYPEOF((JSON_ARRAY_LENGTH(SPLIT(Customer.email, '.'))) - (1)) = 'real' AND TYPEOF(JSON_ARRAY_LENGTH(SPLIT(Customer.email, '.'))) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (JSON_ARRAY_LENGTH(SPLIT(Customer.email, '.'))) - (1) END) || ']') END) AS tld,
   SUM(1) AS n
 FROM
   t_1_Customer AS Customer
-GROUP BY (CASE WHEN ((JSON_ARRAY_LENGTH(SPLIT(Customer.email, '.'))) - (1)) < 0 THEN NULL ELSE JSON_EXTRACT(SPLIT(Customer.email, '.'), '$[' || ((JSON_ARRAY_LENGTH(SPLIT(Customer.email, '.'))) - (1)) || ']') END) ORDER BY tld NULLS LAST, n NULLS LAST;
+GROUP BY (CASE WHEN (CASE WHEN TYPEOF((JSON_ARRAY_LENGTH(SPLIT(Customer.email, '.'))) - (1)) = 'real' AND TYPEOF(JSON_ARRAY_LENGTH(SPLIT(Customer.email, '.'))) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (JSON_ARRAY_LENGTH(SPLIT(Customer.email, '.'))) - (1) END) < 0 THEN NULL ELSE JSON_EXTRACT(SPLIT(Customer.email, '.'), '$[' || (CASE WHEN TYPEOF((JSON_ARRAY_LENGTH(SPLIT(Customer.email, '.'))) - (1)) = 'real' AND TYPEOF(JSON_ARRAY_LENGTH(SPLIT(Customer.email, '.'))) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (JSON_ARRAY_LENGTH(SPLIT(Customer.email, '.'))) - (1) END) || ']') END) ORDER BY tld NULLS LAST, n NULLS LAST;

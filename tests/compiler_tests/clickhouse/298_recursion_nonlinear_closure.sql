@@ -14,7 +14,7 @@ CREATE TABLE synalog_home.Path_ifr0 ENGINE = Memory AS WITH t_0_Path_MultBodyAgg
   
     SELECT
       x_15 AS a,
-      ((x_15) + (1)) AS b
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(9, 0)))) AS x_15
@@ -43,7 +43,7 @@ CREATE TABLE synalog_home.Path_ifr1 ENGINE = Memory AS WITH t_0_Path_MultBodyAgg
   
     SELECT
       x_15 AS a,
-      ((x_15) + (1)) AS b
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(9, 0)))) AS x_15
@@ -72,7 +72,7 @@ CREATE TABLE synalog_home.Path_ifr2 ENGINE = Memory AS WITH t_0_Path_MultBodyAgg
   
     SELECT
       x_15 AS a,
-      ((x_15) + (1)) AS b
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(9, 0)))) AS x_15
@@ -101,7 +101,7 @@ CREATE TABLE synalog_home.Path_ifr3 ENGINE = Memory AS WITH t_0_Path_MultBodyAgg
   
     SELECT
       x_15 AS a,
-      ((x_15) + (1)) AS b
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(9, 0)))) AS x_15
@@ -130,7 +130,7 @@ CREATE TABLE synalog_home.Path_ifr2 ENGINE = Memory AS WITH t_0_Path_MultBodyAgg
   
     SELECT
       x_15 AS a,
-      ((x_15) + (1)) AS b
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(9, 0)))) AS x_15
@@ -159,7 +159,7 @@ CREATE TABLE synalog_home.Path_ifr3 ENGINE = Memory AS WITH t_0_Path_MultBodyAgg
   
     SELECT
       x_15 AS a,
-      ((x_15) + (1)) AS b
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(9, 0)))) AS x_15
@@ -186,7 +186,7 @@ CREATE TABLE synalog_home.Path_ifr2 ENGINE = Memory AS WITH t_0_Path_MultBodyAgg
   
     SELECT
       x_15 AS a,
-      ((x_15) + (1)) AS b
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(9, 0)))) AS x_15
@@ -213,7 +213,7 @@ CREATE TABLE synalog_home.Path_ifr3 ENGINE = Memory AS WITH t_0_Path_MultBodyAgg
   
     SELECT
       x_15 AS a,
-      ((x_15) + (1)) AS b
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(9, 0)))) AS x_15
@@ -240,7 +240,7 @@ CREATE TABLE synalog_home.Path_ifr2 ENGINE = Memory AS WITH t_0_Path_MultBodyAgg
   
     SELECT
       x_15 AS a,
-      ((x_15) + (1)) AS b
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(9, 0)))) AS x_15
@@ -267,7 +267,7 @@ CREATE TABLE synalog_home.Path_ifr3 ENGINE = Memory AS WITH t_0_Path_MultBodyAgg
   
     SELECT
       x_15 AS a,
-      ((x_15) + (1)) AS b
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(9, 0)))) AS x_15
@@ -294,7 +294,7 @@ CREATE TABLE synalog_home.Path_ifr2 ENGINE = Memory AS WITH t_0_Path_MultBodyAgg
   
     SELECT
       x_15 AS a,
-      ((x_15) + (1)) AS b
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(9, 0)))) AS x_15
@@ -321,7 +321,7 @@ CREATE TABLE synalog_home.Path_ifr3 ENGINE = Memory AS WITH t_0_Path_MultBodyAgg
   
     SELECT
       x_15 AS a,
-      ((x_15) + (1)) AS b
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(9, 0)))) AS x_15
@@ -348,7 +348,7 @@ CREATE TABLE synalog_home.Path_ifr2 ENGINE = Memory AS WITH t_0_Path_MultBodyAgg
   
     SELECT
       x_15 AS a,
-      ((x_15) + (1)) AS b
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(9, 0)))) AS x_15
@@ -375,7 +375,7 @@ CREATE TABLE synalog_home.Path_ifr3 ENGINE = Memory AS WITH t_0_Path_MultBodyAgg
   
     SELECT
       x_15 AS a,
-      ((x_15) + (1)) AS b
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(9, 0)))) AS x_15
@@ -402,7 +402,7 @@ CREATE TABLE synalog_home.Path_ifr2 ENGINE = Memory AS WITH t_0_Path_MultBodyAgg
   
     SELECT
       x_15 AS a,
-      ((x_15) + (1)) AS b
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(9, 0)))) AS x_15
@@ -429,7 +429,7 @@ CREATE TABLE synalog_home.Path_ifr3 ENGINE = Memory AS WITH t_0_Path_MultBodyAgg
   
     SELECT
       x_15 AS a,
-      ((x_15) + (1)) AS b
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(9, 0)))) AS x_15
@@ -456,7 +456,7 @@ CREATE TABLE synalog_home.Path_ifr2 ENGINE = Memory AS WITH t_0_Path_MultBodyAgg
   
     SELECT
       x_15 AS a,
-      ((x_15) + (1)) AS b
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(9, 0)))) AS x_15
@@ -483,7 +483,7 @@ CREATE TABLE synalog_home.Path_ifr3 ENGINE = Memory AS WITH t_0_Path_MultBodyAgg
   
     SELECT
       x_15 AS a,
-      ((x_15) + (1)) AS b
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(9, 0)))) AS x_15
@@ -510,7 +510,7 @@ CREATE TABLE synalog_home.Path_ifr2 ENGINE = Memory AS WITH t_0_Path_MultBodyAgg
   
     SELECT
       x_15 AS a,
-      ((x_15) + (1)) AS b
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(9, 0)))) AS x_15
@@ -537,7 +537,7 @@ CREATE TABLE synalog_home.Path_ifr3 ENGINE = Memory AS WITH t_0_Path_MultBodyAgg
   
     SELECT
       x_15 AS a,
-      ((x_15) + (1)) AS b
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(9, 0)))) AS x_15
@@ -564,7 +564,7 @@ CREATE TABLE synalog_home.Path_ifr2 ENGINE = Memory AS WITH t_0_Path_MultBodyAgg
   
     SELECT
       x_15 AS a,
-      ((x_15) + (1)) AS b
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(9, 0)))) AS x_15
@@ -591,7 +591,7 @@ CREATE TABLE synalog_home.Path_ifr3 ENGINE = Memory AS WITH t_0_Path_MultBodyAgg
   
     SELECT
       x_15 AS a,
-      ((x_15) + (1)) AS b
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(9, 0)))) AS x_15
@@ -618,7 +618,7 @@ CREATE TABLE synalog_home.Path_ifr2 ENGINE = Memory AS WITH t_0_Path_MultBodyAgg
   
     SELECT
       x_15 AS a,
-      ((x_15) + (1)) AS b
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(9, 0)))) AS x_15
@@ -645,7 +645,7 @@ CREATE TABLE synalog_home.Path_ifr3 ENGINE = Memory AS WITH t_0_Path_MultBodyAgg
   
     SELECT
       x_15 AS a,
-      ((x_15) + (1)) AS b
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(9, 0)))) AS x_15
@@ -672,7 +672,7 @@ CREATE TABLE synalog_home.Path_ifr2 ENGINE = Memory AS WITH t_0_Path_MultBodyAgg
   
     SELECT
       x_15 AS a,
-      ((x_15) + (1)) AS b
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(9, 0)))) AS x_15
@@ -699,7 +699,7 @@ CREATE TABLE synalog_home.Path ENGINE = Memory AS WITH t_0_Path_MultBodyAggAux_f
   
     SELECT
       x_15 AS a,
-      ((x_15) + (1)) AS b
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(9, 0)))) AS x_15
@@ -715,6 +715,6 @@ GROUP BY 1, 2;
 -- Interacting with table synalog_home.Path
 
 SELECT
-  SUM(1) AS n
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Path AS Path;

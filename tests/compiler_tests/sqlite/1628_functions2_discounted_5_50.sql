@@ -1,2 +1,5 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
-  CASE WHEN (((5) * (50)) >= 100) THEN ((((5) * (50))) * (0.9)) ELSE ((5) * (50)) END AS t;
+  CASE WHEN (((5) * (50)) >= 100) THEN (CASE WHEN TYPEOF(((5) * (50)) * (0.9)) = 'real' AND TYPEOF(0.9) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE ((5) * (50)) * (0.9) END) ELSE ((5) * (50)) END AS t;

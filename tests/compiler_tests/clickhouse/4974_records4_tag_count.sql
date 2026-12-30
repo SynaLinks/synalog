@@ -37,6 +37,6 @@ WITH t_0_P AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   P.id AS id,
-  length(tupleElement(P.r, 'tags')) AS v
+  toInt64(length(tupleElement(P.r, 'tags'))) AS v
 FROM
   t_0_P AS P ORDER BY id;

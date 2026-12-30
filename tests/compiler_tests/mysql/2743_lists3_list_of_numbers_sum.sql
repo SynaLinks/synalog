@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 
 WITH t_1_I AS (SELECT * FROM (
   
@@ -99,7 +100,7 @@ GROUP BY 1)
 SELECT * FROM (
 SELECT
   Q0.customer AS customer,
-  SUM(JSON_VALUE(x_3.value, '$' RETURNING DOUBLE)) AS t
+  SUM(JSON_VALUE(x_3.value, '$' RETURNING SIGNED ERROR ON ERROR)) AS t
 FROM
   t_0_Q0 AS Q0, LATERAL (SELECT synalog_u.value FROM (SELECT Q0.l AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_3
 GROUP BY 1

@@ -53,12 +53,87 @@ WITH t_1_O AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM((((SELECT
+  (((SUM((((((SELECT
   MAX(t_0_O.amt) AS synalog_value
 FROM
   t_1_O AS t_0_O
 WHERE
-  (t_0_O.c = 'bob'))) - (O.amt))) AS s
+  (t_0_O.c = 'bob'))) - (O.amt)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((SELECT
+  MAX(t_0_O.amt) AS synalog_value
+FROM
+  t_1_O AS t_0_O
+WHERE
+  (t_0_O.c = 'bob'))) - (O.amt)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((SELECT
+  MAX(t_0_O.amt) AS synalog_value
+FROM
+  t_1_O AS t_0_O
+WHERE
+  (t_0_O.c = 'bob'))) - (O.amt)) * toInt8(1)) - ((toFloat64((SELECT
+  MAX(t_0_O.amt) AS synalog_value
+FROM
+  t_1_O AS t_0_O
+WHERE
+  (t_0_O.c = 'bob')))) - (toFloat64(O.amt)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM((((((SELECT
+  MAX(t_0_O.amt) AS synalog_value
+FROM
+  t_1_O AS t_0_O
+WHERE
+  (t_0_O.c = 'bob'))) - (O.amt)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((SELECT
+  MAX(t_0_O.amt) AS synalog_value
+FROM
+  t_1_O AS t_0_O
+WHERE
+  (t_0_O.c = 'bob'))) - (O.amt)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((SELECT
+  MAX(t_0_O.amt) AS synalog_value
+FROM
+  t_1_O AS t_0_O
+WHERE
+  (t_0_O.c = 'bob'))) - (O.amt)) * toInt8(1)) - ((toFloat64((SELECT
+  MAX(t_0_O.amt) AS synalog_value
+FROM
+  t_1_O AS t_0_O
+WHERE
+  (t_0_O.c = 'bob')))) - (toFloat64(O.amt)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM((((((SELECT
+  MAX(t_0_O.amt) AS synalog_value
+FROM
+  t_1_O AS t_0_O
+WHERE
+  (t_0_O.c = 'bob'))) - (O.amt)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((SELECT
+  MAX(t_0_O.amt) AS synalog_value
+FROM
+  t_1_O AS t_0_O
+WHERE
+  (t_0_O.c = 'bob'))) - (O.amt)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((SELECT
+  MAX(t_0_O.amt) AS synalog_value
+FROM
+  t_1_O AS t_0_O
+WHERE
+  (t_0_O.c = 'bob'))) - (O.amt)) * toInt8(1)) - ((toFloat64((SELECT
+  MAX(t_0_O.amt) AS synalog_value
+FROM
+  t_1_O AS t_0_O
+WHERE
+  (t_0_O.c = 'bob')))) - (toFloat64(O.amt)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) - (SUM(toFloat64((((((SELECT
+  MAX(t_0_O.amt) AS synalog_value
+FROM
+  t_1_O AS t_0_O
+WHERE
+  (t_0_O.c = 'bob'))) - (O.amt)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((SELECT
+  MAX(t_0_O.amt) AS synalog_value
+FROM
+  t_1_O AS t_0_O
+WHERE
+  (t_0_O.c = 'bob'))) - (O.amt)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((SELECT
+  MAX(t_0_O.amt) AS synalog_value
+FROM
+  t_1_O AS t_0_O
+WHERE
+  (t_0_O.c = 'bob'))) - (O.amt)) * toInt8(1)) - ((toFloat64((SELECT
+  MAX(t_0_O.amt) AS synalog_value
+FROM
+  t_1_O AS t_0_O
+WHERE
+  (t_0_O.c = 'bob')))) - (toFloat64(O.amt)))) > 4.6e18, 0), 'integer overflow') /* overflow */))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS s
 FROM
   t_1_O AS O
 WHERE

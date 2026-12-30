@@ -41,4 +41,4 @@ SELECT
 FROM
   t_0_P AS P
 WHERE
-  (length(tupleElement(P.r, 'tags')) > 1) ORDER BY id;
+  (toInt64(length(tupleElement(P.r, 'tags'))) > 1) ORDER BY id;

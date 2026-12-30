@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  length([1, 2]) AS n;
+  toInt64(length([1, 2])) AS n;

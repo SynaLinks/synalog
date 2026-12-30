@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_V AS (SELECT * FROM (
   
     SELECT
@@ -21,6 +24,6 @@ WITH t_2_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  ArgMin(V.n, - V.s, null) AS l
+  ArgMin(V.n, (CASE WHEN TYPEOF(- (V.s)) = 'real' AND TYPEOF(V.s) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE - (V.s) END), null) AS l
 FROM
   t_2_V AS V;

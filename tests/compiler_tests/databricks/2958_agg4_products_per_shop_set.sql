@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_S AS (SELECT * FROM VALUES
   (1, "oslo", "2026-01-03", "tea", 2, 3.5E0),
   (2, "oslo", "2026-01-17", "cake", null, 4.0E0),
@@ -11,7 +14,7 @@ WITH t_1_S AS (SELECT * FROM VALUES
 AS UNUSED_TABLE_NAME(id, shop, day, product, qty, price)),
 t_0_A AS (SELECT
   S.shop AS shop,
-  (CASE WHEN COUNT(*) = 0 THEN NULL ELSE ARRAY_DISTINCT(TRANSFORM(COLLECT_LIST(STRUCT(S.product AS v)), s -> s.v)) END) AS ps
+  (CASE WHEN COUNT(*) = 0 THEN NULL ELSE ARRAY_SORT(ARRAY_DISTINCT(TRANSFORM(COLLECT_LIST(STRUCT(S.product AS v)), s -> s.v))) END) AS ps
 FROM
   t_1_S AS S
 GROUP BY 1)

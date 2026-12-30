@@ -121,7 +121,7 @@ t_2_Better_MultBodyAggAux AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_1_Better AS (SELECT
   Better_MultBodyAggAux.d AS d,
-  SUM(Better_MultBodyAggAux.n) AS n
+  (((SUM(Better_MultBodyAggAux.n)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Better_MultBodyAggAux.n)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Better_MultBodyAggAux.n)) * toInt8(1)) - (SUM(toFloat64(Better_MultBodyAggAux.n)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_2_Better_MultBodyAggAux AS Better_MultBodyAggAux
 GROUP BY 1)

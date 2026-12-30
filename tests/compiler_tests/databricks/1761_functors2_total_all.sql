@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Ship AS (SELECT * FROM VALUES
   (1, "acme", "paris", "lyon", 12, "dhl"),
   (2, "acme", "lyon", "nice", 5, "ups"),
@@ -12,4 +15,5 @@ AS UNUSED_TABLE_NAME(id, client, src, dst, kg, carrier))
 SELECT
   SUM(Ship.kg) AS t
 FROM
-  t_1_Ship AS Ship;
+  t_1_Ship AS Ship
+HAVING COUNT(*) >= 0;

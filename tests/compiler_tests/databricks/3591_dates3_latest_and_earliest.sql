@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM VALUES
   (1, "2024-01-01"),
   (2, "2024-02-28"),
@@ -14,4 +17,5 @@ SELECT
   MAX(V.d) AS last,
   MIN(V.d) AS first
 FROM
-  t_0_V AS V;
+  t_0_V AS V
+HAVING COUNT(*) >= 0;

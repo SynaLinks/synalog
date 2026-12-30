@@ -116,7 +116,7 @@ OrderSize(order_id:, size:) :-
 
 ## Lists
 
-A list is written `[1, 2, 3]`, and a column can hold one. `x in l`, with `x` not bound elsewhere, gives a row for each element of `l`: an element repeated in `l` gives as many rows, and an empty or null list gives none. With `x` bound, it holds once for each element equal to `x`, so add `distinct` when a value may repeat:
+A list is written `[1, 2, 3]`, and a column can hold one. `x in l`, with `x` not bound elsewhere, gives a row for each element of `l`: an element repeated in `l` gives as many rows, and an empty or null list gives none. With `x` bound, it holds once for each element equal to `x`, so add `distinct` when a value may repeat. As a condition (`!(x in l)`, `if x in l then ...`), a null in the list is no element, and a null `x` gives null:
 
 ```synalog
 OrderItem(order_id:, item:) :- Orders(order_id:, items:), item in items;

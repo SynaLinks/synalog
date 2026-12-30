@@ -26,7 +26,7 @@ GROUP BY 1;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr1;
 CREATE TABLE synalog_home.Odd_ifr1 ENGINE = Memory AS SELECT
-  ((Even_ifr0.n) + (1)) AS n
+  ((((Even_ifr0.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Even_ifr0.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Even_ifr0.n) + (1)) * toInt8(1)) - ((toFloat64(Even_ifr0.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Even_ifr0 AS Even_ifr0
 WHERE
@@ -39,7 +39,7 @@ DROP TABLE IF EXISTS synalog_home.Even_ifr2;
 CREATE TABLE synalog_home.Even_ifr2 ENGINE = Memory AS WITH t_0_Even_MultBodyAggAux_f5 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr1.n) + (1)) AS n
+      ((((Odd_ifr1.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Odd_ifr1.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Odd_ifr1.n) + (1)) * toInt8(1)) - ((toFloat64(Odd_ifr1.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Odd_ifr1 AS Odd_ifr1
     WHERE
@@ -60,7 +60,7 @@ GROUP BY 1;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr3;
 CREATE TABLE synalog_home.Odd_ifr3 ENGINE = Memory AS SELECT
-  ((Even_ifr2.n) + (1)) AS n
+  ((((Even_ifr2.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Even_ifr2.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Even_ifr2.n) + (1)) * toInt8(1)) - ((toFloat64(Even_ifr2.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Even_ifr2 AS Even_ifr2
 WHERE
@@ -73,7 +73,7 @@ DROP TABLE IF EXISTS synalog_home.Even_ifr4;
 CREATE TABLE synalog_home.Even_ifr4 ENGINE = Memory AS WITH t_0_Even_MultBodyAggAux_f9 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr3.n) + (1)) AS n
+      ((((Odd_ifr3.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Odd_ifr3.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Odd_ifr3.n) + (1)) * toInt8(1)) - ((toFloat64(Odd_ifr3.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Odd_ifr3 AS Odd_ifr3
     WHERE
@@ -94,7 +94,7 @@ GROUP BY 1;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr3;
 CREATE TABLE synalog_home.Odd_ifr3 ENGINE = Memory AS SELECT
-  ((Even_ifr4.n) + (1)) AS n
+  ((((Even_ifr4.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Even_ifr4.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Even_ifr4.n) + (1)) * toInt8(1)) - ((toFloat64(Even_ifr4.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Even_ifr4 AS Even_ifr4
 WHERE
@@ -120,7 +120,7 @@ GROUP BY 1;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr2;
 CREATE TABLE synalog_home.Odd_ifr2 ENGINE = Memory AS SELECT
-  ((Even_ifr1.n) + (1)) AS n
+  ((((Even_ifr1.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Even_ifr1.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Even_ifr1.n) + (1)) * toInt8(1)) - ((toFloat64(Even_ifr1.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Even_ifr1 AS Even_ifr1
 WHERE
@@ -133,7 +133,7 @@ DROP TABLE IF EXISTS synalog_home.Even_ifr3;
 CREATE TABLE synalog_home.Even_ifr3 ENGINE = Memory AS WITH t_0_Even_MultBodyAggAux_f8 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr2.n) + (1)) AS n
+      ((((Odd_ifr2.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Odd_ifr2.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Odd_ifr2.n) + (1)) * toInt8(1)) - ((toFloat64(Odd_ifr2.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Odd_ifr2 AS Odd_ifr2
     WHERE
@@ -154,7 +154,7 @@ GROUP BY 1;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr4;
 CREATE TABLE synalog_home.Odd_ifr4 ENGINE = Memory AS SELECT
-  ((Even_ifr3.n) + (1)) AS n
+  ((((Even_ifr3.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Even_ifr3.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Even_ifr3.n) + (1)) * toInt8(1)) - ((toFloat64(Even_ifr3.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Even_ifr3 AS Even_ifr3
 WHERE
@@ -167,7 +167,7 @@ DROP TABLE IF EXISTS synalog_home.Even_ifr3;
 CREATE TABLE synalog_home.Even_ifr3 ENGINE = Memory AS WITH t_0_Even_MultBodyAggAux_f12 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr4.n) + (1)) AS n
+      ((((Odd_ifr4.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Odd_ifr4.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Odd_ifr4.n) + (1)) * toInt8(1)) - ((toFloat64(Odd_ifr4.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Odd_ifr4 AS Odd_ifr4
     WHERE
@@ -190,7 +190,7 @@ DROP TABLE IF EXISTS synalog_home.Even_ifr4;
 CREATE TABLE synalog_home.Even_ifr4 ENGINE = Memory AS WITH t_0_Even_MultBodyAggAux_f9 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr3.n) + (1)) AS n
+      ((((Odd_ifr3.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Odd_ifr3.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Odd_ifr3.n) + (1)) * toInt8(1)) - ((toFloat64(Odd_ifr3.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Odd_ifr3 AS Odd_ifr3
     WHERE
@@ -209,7 +209,7 @@ GROUP BY 1;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr4;
 CREATE TABLE synalog_home.Odd_ifr4 ENGINE = Memory AS SELECT
-  ((Even_ifr3.n) + (1)) AS n
+  ((((Even_ifr3.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Even_ifr3.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Even_ifr3.n) + (1)) * toInt8(1)) - ((toFloat64(Even_ifr3.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Even_ifr3 AS Even_ifr3
 WHERE
@@ -220,7 +220,7 @@ DROP TABLE IF EXISTS synalog_home.Even_ifr3;
 CREATE TABLE synalog_home.Even_ifr3 ENGINE = Memory AS WITH t_0_Even_MultBodyAggAux_f12 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr4.n) + (1)) AS n
+      ((((Odd_ifr4.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Odd_ifr4.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Odd_ifr4.n) + (1)) * toInt8(1)) - ((toFloat64(Odd_ifr4.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Odd_ifr4 AS Odd_ifr4
     WHERE
@@ -239,7 +239,7 @@ GROUP BY 1;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr3;
 CREATE TABLE synalog_home.Odd_ifr3 ENGINE = Memory AS SELECT
-  ((Even_ifr4.n) + (1)) AS n
+  ((((Even_ifr4.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Even_ifr4.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Even_ifr4.n) + (1)) * toInt8(1)) - ((toFloat64(Even_ifr4.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Even_ifr4 AS Even_ifr4
 WHERE
@@ -250,7 +250,7 @@ DROP TABLE IF EXISTS synalog_home.Even_ifr4;
 CREATE TABLE synalog_home.Even_ifr4 ENGINE = Memory AS WITH t_0_Even_MultBodyAggAux_f9 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr3.n) + (1)) AS n
+      ((((Odd_ifr3.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Odd_ifr3.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Odd_ifr3.n) + (1)) * toInt8(1)) - ((toFloat64(Odd_ifr3.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Odd_ifr3 AS Odd_ifr3
     WHERE
@@ -269,7 +269,7 @@ GROUP BY 1;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr4;
 CREATE TABLE synalog_home.Odd_ifr4 ENGINE = Memory AS SELECT
-  ((Even_ifr3.n) + (1)) AS n
+  ((((Even_ifr3.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Even_ifr3.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Even_ifr3.n) + (1)) * toInt8(1)) - ((toFloat64(Even_ifr3.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Even_ifr3 AS Even_ifr3
 WHERE
@@ -280,7 +280,7 @@ DROP TABLE IF EXISTS synalog_home.Even_ifr3;
 CREATE TABLE synalog_home.Even_ifr3 ENGINE = Memory AS WITH t_0_Even_MultBodyAggAux_f12 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr4.n) + (1)) AS n
+      ((((Odd_ifr4.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Odd_ifr4.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Odd_ifr4.n) + (1)) * toInt8(1)) - ((toFloat64(Odd_ifr4.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Odd_ifr4 AS Odd_ifr4
     WHERE
@@ -299,7 +299,7 @@ GROUP BY 1;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr3;
 CREATE TABLE synalog_home.Odd_ifr3 ENGINE = Memory AS SELECT
-  ((Even_ifr4.n) + (1)) AS n
+  ((((Even_ifr4.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Even_ifr4.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Even_ifr4.n) + (1)) * toInt8(1)) - ((toFloat64(Even_ifr4.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Even_ifr4 AS Even_ifr4
 WHERE
@@ -310,7 +310,7 @@ DROP TABLE IF EXISTS synalog_home.Even_ifr4;
 CREATE TABLE synalog_home.Even_ifr4 ENGINE = Memory AS WITH t_0_Even_MultBodyAggAux_f9 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr3.n) + (1)) AS n
+      ((((Odd_ifr3.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Odd_ifr3.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Odd_ifr3.n) + (1)) * toInt8(1)) - ((toFloat64(Odd_ifr3.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Odd_ifr3 AS Odd_ifr3
     WHERE
@@ -329,7 +329,7 @@ GROUP BY 1;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr4;
 CREATE TABLE synalog_home.Odd_ifr4 ENGINE = Memory AS SELECT
-  ((Even_ifr3.n) + (1)) AS n
+  ((((Even_ifr3.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Even_ifr3.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Even_ifr3.n) + (1)) * toInt8(1)) - ((toFloat64(Even_ifr3.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Even_ifr3 AS Even_ifr3
 WHERE
@@ -340,7 +340,7 @@ DROP TABLE IF EXISTS synalog_home.Even_ifr3;
 CREATE TABLE synalog_home.Even_ifr3 ENGINE = Memory AS WITH t_0_Even_MultBodyAggAux_f12 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr4.n) + (1)) AS n
+      ((((Odd_ifr4.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Odd_ifr4.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Odd_ifr4.n) + (1)) * toInt8(1)) - ((toFloat64(Odd_ifr4.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Odd_ifr4 AS Odd_ifr4
     WHERE
@@ -359,7 +359,7 @@ GROUP BY 1;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr3;
 CREATE TABLE synalog_home.Odd_ifr3 ENGINE = Memory AS SELECT
-  ((Even_ifr4.n) + (1)) AS n
+  ((((Even_ifr4.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Even_ifr4.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Even_ifr4.n) + (1)) * toInt8(1)) - ((toFloat64(Even_ifr4.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Even_ifr4 AS Even_ifr4
 WHERE
@@ -370,7 +370,7 @@ DROP TABLE IF EXISTS synalog_home.Even_ifr4;
 CREATE TABLE synalog_home.Even_ifr4 ENGINE = Memory AS WITH t_0_Even_MultBodyAggAux_f9 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr3.n) + (1)) AS n
+      ((((Odd_ifr3.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Odd_ifr3.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Odd_ifr3.n) + (1)) * toInt8(1)) - ((toFloat64(Odd_ifr3.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Odd_ifr3 AS Odd_ifr3
     WHERE
@@ -389,7 +389,7 @@ GROUP BY 1;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr4;
 CREATE TABLE synalog_home.Odd_ifr4 ENGINE = Memory AS SELECT
-  ((Even_ifr3.n) + (1)) AS n
+  ((((Even_ifr3.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Even_ifr3.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Even_ifr3.n) + (1)) * toInt8(1)) - ((toFloat64(Even_ifr3.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Even_ifr3 AS Even_ifr3
 WHERE
@@ -400,7 +400,7 @@ DROP TABLE IF EXISTS synalog_home.Even_ifr3;
 CREATE TABLE synalog_home.Even_ifr3 ENGINE = Memory AS WITH t_0_Even_MultBodyAggAux_f12 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr4.n) + (1)) AS n
+      ((((Odd_ifr4.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Odd_ifr4.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Odd_ifr4.n) + (1)) * toInt8(1)) - ((toFloat64(Odd_ifr4.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Odd_ifr4 AS Odd_ifr4
     WHERE
@@ -419,7 +419,7 @@ GROUP BY 1;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr3;
 CREATE TABLE synalog_home.Odd_ifr3 ENGINE = Memory AS SELECT
-  ((Even_ifr4.n) + (1)) AS n
+  ((((Even_ifr4.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Even_ifr4.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Even_ifr4.n) + (1)) * toInt8(1)) - ((toFloat64(Even_ifr4.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Even_ifr4 AS Even_ifr4
 WHERE
@@ -430,7 +430,7 @@ DROP TABLE IF EXISTS synalog_home.Even_ifr4;
 CREATE TABLE synalog_home.Even_ifr4 ENGINE = Memory AS WITH t_0_Even_MultBodyAggAux_f9 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr3.n) + (1)) AS n
+      ((((Odd_ifr3.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Odd_ifr3.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Odd_ifr3.n) + (1)) * toInt8(1)) - ((toFloat64(Odd_ifr3.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Odd_ifr3 AS Odd_ifr3
     WHERE
@@ -449,7 +449,7 @@ GROUP BY 1;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr4;
 CREATE TABLE synalog_home.Odd_ifr4 ENGINE = Memory AS SELECT
-  ((Even_ifr3.n) + (1)) AS n
+  ((((Even_ifr3.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Even_ifr3.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Even_ifr3.n) + (1)) * toInt8(1)) - ((toFloat64(Even_ifr3.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Even_ifr3 AS Even_ifr3
 WHERE
@@ -460,7 +460,7 @@ DROP TABLE IF EXISTS synalog_home.Even_ifr3;
 CREATE TABLE synalog_home.Even_ifr3 ENGINE = Memory AS WITH t_0_Even_MultBodyAggAux_f12 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr4.n) + (1)) AS n
+      ((((Odd_ifr4.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Odd_ifr4.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Odd_ifr4.n) + (1)) * toInt8(1)) - ((toFloat64(Odd_ifr4.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Odd_ifr4 AS Odd_ifr4
     WHERE
@@ -479,7 +479,7 @@ GROUP BY 1;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr3;
 CREATE TABLE synalog_home.Odd_ifr3 ENGINE = Memory AS SELECT
-  ((Even_ifr4.n) + (1)) AS n
+  ((((Even_ifr4.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Even_ifr4.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Even_ifr4.n) + (1)) * toInt8(1)) - ((toFloat64(Even_ifr4.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Even_ifr4 AS Even_ifr4
 WHERE
@@ -490,7 +490,7 @@ DROP TABLE IF EXISTS synalog_home.Even_ifr4;
 CREATE TABLE synalog_home.Even_ifr4 ENGINE = Memory AS WITH t_0_Even_MultBodyAggAux_f9 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr3.n) + (1)) AS n
+      ((((Odd_ifr3.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Odd_ifr3.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Odd_ifr3.n) + (1)) * toInt8(1)) - ((toFloat64(Odd_ifr3.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Odd_ifr3 AS Odd_ifr3
     WHERE
@@ -509,7 +509,7 @@ GROUP BY 1;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr4;
 CREATE TABLE synalog_home.Odd_ifr4 ENGINE = Memory AS SELECT
-  ((Even_ifr3.n) + (1)) AS n
+  ((((Even_ifr3.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Even_ifr3.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Even_ifr3.n) + (1)) * toInt8(1)) - ((toFloat64(Even_ifr3.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Even_ifr3 AS Even_ifr3
 WHERE
@@ -520,7 +520,7 @@ DROP TABLE IF EXISTS synalog_home.Even_ifr3;
 CREATE TABLE synalog_home.Even_ifr3 ENGINE = Memory AS WITH t_0_Even_MultBodyAggAux_f12 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr4.n) + (1)) AS n
+      ((((Odd_ifr4.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Odd_ifr4.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Odd_ifr4.n) + (1)) * toInt8(1)) - ((toFloat64(Odd_ifr4.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Odd_ifr4 AS Odd_ifr4
     WHERE
@@ -539,7 +539,7 @@ GROUP BY 1;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr3;
 CREATE TABLE synalog_home.Odd_ifr3 ENGINE = Memory AS SELECT
-  ((Even_ifr4.n) + (1)) AS n
+  ((((Even_ifr4.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Even_ifr4.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Even_ifr4.n) + (1)) * toInt8(1)) - ((toFloat64(Even_ifr4.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Even_ifr4 AS Even_ifr4
 WHERE
@@ -550,7 +550,7 @@ DROP TABLE IF EXISTS synalog_home.Even_ifr4;
 CREATE TABLE synalog_home.Even_ifr4 ENGINE = Memory AS WITH t_0_Even_MultBodyAggAux_f9 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr3.n) + (1)) AS n
+      ((((Odd_ifr3.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Odd_ifr3.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Odd_ifr3.n) + (1)) * toInt8(1)) - ((toFloat64(Odd_ifr3.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Odd_ifr3 AS Odd_ifr3
     WHERE
@@ -569,7 +569,7 @@ GROUP BY 1;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr4;
 CREATE TABLE synalog_home.Odd_ifr4 ENGINE = Memory AS SELECT
-  ((Even_ifr3.n) + (1)) AS n
+  ((((Even_ifr3.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Even_ifr3.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Even_ifr3.n) + (1)) * toInt8(1)) - ((toFloat64(Even_ifr3.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Even_ifr3 AS Even_ifr3
 WHERE
@@ -580,7 +580,7 @@ DROP TABLE IF EXISTS synalog_home.Even_ifr3;
 CREATE TABLE synalog_home.Even_ifr3 ENGINE = Memory AS WITH t_0_Even_MultBodyAggAux_f12 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr4.n) + (1)) AS n
+      ((((Odd_ifr4.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Odd_ifr4.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Odd_ifr4.n) + (1)) * toInt8(1)) - ((toFloat64(Odd_ifr4.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Odd_ifr4 AS Odd_ifr4
     WHERE
@@ -599,7 +599,7 @@ GROUP BY 1;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr3;
 CREATE TABLE synalog_home.Odd_ifr3 ENGINE = Memory AS SELECT
-  ((Even_ifr4.n) + (1)) AS n
+  ((((Even_ifr4.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Even_ifr4.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Even_ifr4.n) + (1)) * toInt8(1)) - ((toFloat64(Even_ifr4.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Even_ifr4 AS Even_ifr4
 WHERE
@@ -610,7 +610,7 @@ DROP TABLE IF EXISTS synalog_home.Even_ifr4;
 CREATE TABLE synalog_home.Even_ifr4 ENGINE = Memory AS WITH t_0_Even_MultBodyAggAux_f9 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr3.n) + (1)) AS n
+      ((((Odd_ifr3.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Odd_ifr3.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Odd_ifr3.n) + (1)) * toInt8(1)) - ((toFloat64(Odd_ifr3.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Odd_ifr3 AS Odd_ifr3
     WHERE
@@ -629,7 +629,7 @@ GROUP BY 1;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr4;
 CREATE TABLE synalog_home.Odd_ifr4 ENGINE = Memory AS SELECT
-  ((Even_ifr3.n) + (1)) AS n
+  ((((Even_ifr3.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Even_ifr3.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Even_ifr3.n) + (1)) * toInt8(1)) - ((toFloat64(Even_ifr3.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Even_ifr3 AS Even_ifr3
 WHERE
@@ -640,7 +640,7 @@ DROP TABLE IF EXISTS synalog_home.Even_ifr3;
 CREATE TABLE synalog_home.Even_ifr3 ENGINE = Memory AS WITH t_0_Even_MultBodyAggAux_f12 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr4.n) + (1)) AS n
+      ((((Odd_ifr4.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Odd_ifr4.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Odd_ifr4.n) + (1)) * toInt8(1)) - ((toFloat64(Odd_ifr4.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Odd_ifr4 AS Odd_ifr4
     WHERE
@@ -659,7 +659,7 @@ GROUP BY 1;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr3;
 CREATE TABLE synalog_home.Odd_ifr3 ENGINE = Memory AS SELECT
-  ((Even_ifr4.n) + (1)) AS n
+  ((((Even_ifr4.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Even_ifr4.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Even_ifr4.n) + (1)) * toInt8(1)) - ((toFloat64(Even_ifr4.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Even_ifr4 AS Even_ifr4
 WHERE
@@ -670,7 +670,7 @@ DROP TABLE IF EXISTS synalog_home.Even_ifr4;
 CREATE TABLE synalog_home.Even_ifr4 ENGINE = Memory AS WITH t_0_Even_MultBodyAggAux_f9 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr3.n) + (1)) AS n
+      ((((Odd_ifr3.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Odd_ifr3.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Odd_ifr3.n) + (1)) * toInt8(1)) - ((toFloat64(Odd_ifr3.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Odd_ifr3 AS Odd_ifr3
     WHERE
@@ -689,7 +689,7 @@ GROUP BY 1;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr4;
 CREATE TABLE synalog_home.Odd_ifr4 ENGINE = Memory AS SELECT
-  ((Even_ifr3.n) + (1)) AS n
+  ((((Even_ifr3.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Even_ifr3.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Even_ifr3.n) + (1)) * toInt8(1)) - ((toFloat64(Even_ifr3.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Even_ifr3 AS Even_ifr3
 WHERE
@@ -700,7 +700,7 @@ DROP TABLE IF EXISTS synalog_home.Even_ifr3;
 CREATE TABLE synalog_home.Even_ifr3 ENGINE = Memory AS WITH t_0_Even_MultBodyAggAux_f12 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr4.n) + (1)) AS n
+      ((((Odd_ifr4.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Odd_ifr4.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Odd_ifr4.n) + (1)) * toInt8(1)) - ((toFloat64(Odd_ifr4.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Odd_ifr4 AS Odd_ifr4
     WHERE
@@ -719,7 +719,7 @@ GROUP BY 1;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr3;
 CREATE TABLE synalog_home.Odd_ifr3 ENGINE = Memory AS SELECT
-  ((Even_ifr4.n) + (1)) AS n
+  ((((Even_ifr4.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Even_ifr4.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Even_ifr4.n) + (1)) * toInt8(1)) - ((toFloat64(Even_ifr4.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Even_ifr4 AS Even_ifr4
 WHERE
@@ -730,7 +730,7 @@ DROP TABLE IF EXISTS synalog_home.Even;
 CREATE TABLE synalog_home.Even ENGINE = Memory AS WITH t_0_Even_MultBodyAggAux_f13 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr5.n) + (1)) AS n
+      ((((Odd_ifr5.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Odd_ifr5.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Odd_ifr5.n) + (1)) * toInt8(1)) - ((toFloat64(Odd_ifr5.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Odd_ifr3 AS Odd_ifr5
     WHERE
@@ -751,7 +751,7 @@ GROUP BY 1;
 
 DROP TABLE IF EXISTS synalog_home.Odd;
 CREATE TABLE synalog_home.Odd ENGINE = Memory AS SELECT
-  ((Even_ifr5.n) + (1)) AS n
+  ((((Even_ifr5.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Even_ifr5.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Even_ifr5.n) + (1)) * toInt8(1)) - ((toFloat64(Even_ifr5.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Even_ifr3 AS Even_ifr5
 WHERE

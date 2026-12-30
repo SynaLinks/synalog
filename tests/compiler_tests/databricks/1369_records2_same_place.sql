@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_Emp AS (SELECT * FROM VALUES
   ("ann", "eng", 7000, "paris"),
   ("bob", "eng", 5200, "lyon"),
@@ -15,4 +18,4 @@ FROM
   t_2_Emp AS Emp, t_2_Emp AS t_1_Emp
 WHERE
   (Emp.name < t_1_Emp.name) AND
-  (STRUCT(t_1_Emp.dept AS dept, t_1_Emp.city AS city) = STRUCT(Emp.dept AS dept, Emp.city AS city));
+  (STRUCT(t_1_Emp.city AS city, t_1_Emp.dept AS dept) = STRUCT(Emp.city AS city, Emp.dept AS dept));

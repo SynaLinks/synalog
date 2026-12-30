@@ -22,6 +22,6 @@ WITH t_0_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   V.k AS k,
-  (((V.x) + (1)) IS NULL) AS n
+  (((((V.x) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((V.x) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((V.x) + (1)) * toInt8(1)) - ((toFloat64(V.x)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) IS NULL) AS n
 FROM
   t_0_V AS V ORDER BY k;

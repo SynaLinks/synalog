@@ -28,7 +28,7 @@ WITH t_1_Names AS (SELECT * FROM (
 t_0_FormattedNames AS (SELECT
   Names.first AS first,
   upperUTF8(Names.first) AS upper_first,
-  lengthUTF8(Names.last) AS len
+  toInt64(lengthUTF8(Names.last)) AS len
 FROM
   t_1_Names AS Names)
 SELECT

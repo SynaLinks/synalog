@@ -54,6 +54,6 @@ rows = duckdb.sql(sql).fetchall()
 - [Language](language/index.md): the full language reference.
 - [Knowledge graphs](knowledge-graphs.md): model entities and relationships as nodes and edges, including temporal graphs.
 - [Python API](python-api.md): `parse`, `compile`, `compile_all`, `check`.
-- [CLI interface](cli.md): the `synalog` command and the interactive session.
+- [CLI interface](cli.md): the `synalog` command.
 - [Differences with Datalog](differences-datalog.md): how Synalog departs from classical Datalog.
 - [Differences with Logica](differences.md): what Synalog changes and why.

@@ -1,11 +1,14 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_T AS (SELECT * FROM (
   
     SELECT
-      STRUCT("a" AS name, ARRAY(STRUCT("p" AS n), STRUCT("q" AS n)) AS items) AS r
+      STRUCT(ARRAY(STRUCT("p" AS n), STRUCT("q" AS n)) AS items, "a" AS name) AS r
    UNION ALL
   
     SELECT
-      STRUCT("b" AS name, ARRAY(STRUCT("r" AS n)) AS items) AS r
+      STRUCT(ARRAY(STRUCT("r" AS n)) AS items, "b" AS name) AS r
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

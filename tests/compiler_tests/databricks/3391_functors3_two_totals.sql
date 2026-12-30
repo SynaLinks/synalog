@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Sale AS (SELECT * FROM VALUES
   (1, "north", "tea", 120),
   (2, "north", "cake", 40),
@@ -13,13 +16,15 @@ t_0_Tt AS (SELECT
 FROM
   t_1_Sale AS Sale
 WHERE
-  (Sale.product = "tea")),
+  (Sale.product = "tea")
+HAVING COUNT(*) >= 0),
 t_2_Tc AS (SELECT
   SUM(t_3_Sale.amount) AS t
 FROM
   t_1_Sale AS t_3_Sale
 WHERE
-  (t_3_Sale.product = "cake"))
+  (t_3_Sale.product = "cake")
+HAVING COUNT(*) >= 0)
 SELECT
   Tt.t AS tea,
   Tc.t AS cake

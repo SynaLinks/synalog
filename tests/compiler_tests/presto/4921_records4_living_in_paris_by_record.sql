@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_P AS (SELECT * FROM (
   
     SELECT
@@ -30,4 +33,4 @@ SELECT
 FROM
   t_0_P AS P
 WHERE
-  (P.r.home = CAST(ROW('paris') AS ROW(city varchar))) ORDER BY n;
+  (IF(P.r.home IS NULL, NULL, ROW(P.r.home IS NULL, ROW(P.r.home.city IS NULL, COALESCE(P.r.home.city, '')))) = IF(CAST(ROW('paris') AS ROW(city varchar)) IS NULL, NULL, ROW(CAST(ROW('paris') AS ROW(city varchar)) IS NULL, ROW(CAST(ROW('paris') AS ROW(city varchar)).city IS NULL, COALESCE(CAST(ROW('paris') AS ROW(city varchar)).city, ''))))) ORDER BY n;

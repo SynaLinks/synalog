@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Event AS (SELECT * FROM (
   
     SELECT
@@ -75,4 +78,4 @@ SELECT
 FROM
   t_0_Event AS Event
 WHERE
-  (CAST(SUBSTR(Event."at", 18, 2) AS BIGINT) > 0) ORDER BY id;
+  (CAST(CAST(TRIM(SUBSTR(Event."at", 18, 2)) AS DECIMAL(38,18)) AS BIGINT) > 0) ORDER BY id;

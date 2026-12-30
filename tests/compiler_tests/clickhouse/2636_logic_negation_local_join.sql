@@ -36,7 +36,7 @@ FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN [1, 2, 3] AS x_4
 WHERE
-  NOT (x_4 IS NOT NULL AND CAST(x_4 AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (x_4 IS NOT NULL AND if(toTypeName(x_4) LIKE '%Float%' AND CAST(x_4 AS Nullable(String)) = '-0', '0', CAST(x_4 AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     E.a AS synalog_k0
   FROM
     t_0_E AS E, t_1_L AS L

@@ -48,6 +48,6 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_V.k AS k,
-  CASE WHEN (has([0, 5, 7], t_0_V.x)) THEN 'listed' ELSE 'other' END AS v
+  CASE WHEN (if(isNull(t_0_V.x), null, has([0, 5, 7], t_0_V.x))) THEN 'listed' ELSE 'other' END AS v
 FROM
   t_1_V AS t_0_V ORDER BY k;

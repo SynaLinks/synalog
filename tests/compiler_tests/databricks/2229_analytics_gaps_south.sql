@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_3_S AS (SELECT * FROM VALUES
   ("north", 1, 5),
   ("north", 2, 8),
@@ -25,7 +28,8 @@ t_0_B AS (SELECT
   MIN(t_1_D.d) AS lo,
   MAX(t_1_D.d) AS hi
 FROM
-  t_2_D AS t_1_D)
+  t_2_D AS t_1_D
+HAVING COUNT(*) >= 0)
 SELECT
   x_3 AS d
 FROM

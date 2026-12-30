@@ -27,7 +27,7 @@ WITH t_0_F AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   F.k AS k,
-  SUM(x_3) AS t
+  (((SUM(x_3)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(x_3)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(x_3)) * toInt8(1)) - (SUM(toFloat64(x_3)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_0_F AS F
   ARRAY JOIN F.l AS x_3

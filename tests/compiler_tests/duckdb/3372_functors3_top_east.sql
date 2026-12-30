@@ -1,24 +1,12 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
 create sequence if not exists synalog_home.eternal_logical_sequence;
 
-
--- Synalog type: synalogrecord481217614
-drop type if exists synalogrecord481217614 cascade; create type synalogrecord481217614 as struct(r synalogrecord893574736);
-
--- Synalog type: synalogrecord383307722
-drop type if exists synalogrecord383307722 cascade; create type synalogrecord383307722 as struct(a timestamp);
-
--- Synalog type: synalogrecord884343024
-drop type if exists synalogrecord884343024 cascade; create type synalogrecord884343024 as struct(arg numeric, value numeric);
-
--- Synalog type: synalogrecord519939597
-drop type if exists synalogrecord519939597 cascade; create type synalogrecord519939597 as struct(args text[], predicate text);
-
--- Synalog type: synalogrecord723118000
-drop type if exists synalogrecord723118000 cascade; create type synalogrecord723118000 as struct(a numeric, v numeric);
 WITH t_1_Sale AS (SELECT * FROM (
   
     SELECT
@@ -78,7 +66,7 @@ WITH t_1_Sale AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argmax(Sale.id, (Sale.amount, Sale.id)) FILTER (WHERE Sale.amount IS NOT NULL) AS best
+  argmax(struct_pack(item := Sale.id), (Sale.amount IS NOT NULL, Sale.amount, Sale.id IS NOT NULL, Sale.id)).item AS best
 FROM
   t_1_Sale AS Sale
 WHERE

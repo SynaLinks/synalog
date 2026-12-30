@@ -96,15 +96,15 @@ WITH t_2_S AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   S.d AS d,
-  ((1) + (COALESCE((SELECT
-  SUM(1) AS synalog_value
+  arrayElement(arrayMap((synalog_o1) -> ((((1) + (synalog_o1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((1) + (synalog_o1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((1) + (synalog_o1)) * toInt8(1)) - ((toFloat64(1)) + (toFloat64(synalog_o1)))) > 4.6e18, 0), 'integer overflow') /* overflow */), [COALESCE((SELECT
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS synalog_value
 FROM
   t_2_S AS t_0_S, t_2_S AS t_1_S
 WHERE
   (t_1_S.v > t_0_S.v) AND
   (t_0_S.r = 'east') AND
   (t_0_S.d = S.d) AND
-  (t_1_S.r = 'east')), 0))) AS rank
+  (t_1_S.r = 'east')), 0)]), 1) AS rank
 FROM
   t_2_S AS S
 WHERE

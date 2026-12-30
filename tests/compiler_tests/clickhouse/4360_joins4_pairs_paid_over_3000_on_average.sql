@@ -75,9 +75,9 @@ WITH t_1_E AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(1) AS n
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_1_E AS E, t_1_E AS t_0_E
 WHERE
   (E.id < t_0_E.id) AND
-  (((E.pay) + (t_0_E.pay)) > 6000);
+  (((((E.pay) + (t_0_E.pay)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((E.pay) + (t_0_E.pay)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((E.pay) + (t_0_E.pay)) * toInt8(1)) - ((toFloat64(E.pay)) + (toFloat64(t_0_E.pay)))) > 4.6e18, 0), 'integer overflow') /* overflow */) > 6000);

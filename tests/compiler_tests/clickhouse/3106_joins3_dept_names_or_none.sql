@@ -95,7 +95,7 @@ SELECT * FROM (
     FROM
       t_0_E AS E
     WHERE
-      NOT (E.name IS NOT NULL AND CAST(E.name AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+      NOT (E.name IS NOT NULL AND if(toTypeName(E.name) LIKE '%Float%' AND CAST(E.name AS Nullable(String)) = '-0', '0', CAST(E.name AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
         t_0_E.name AS synalog_k0
       FROM
         t_0_E, t_1_D AS D

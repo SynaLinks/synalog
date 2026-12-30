@@ -78,6 +78,6 @@ t_0_Q_MultBodyAggAux AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(Q_MultBodyAggAux.n) AS n
+  (((SUM(Q_MultBodyAggAux.n)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Q_MultBodyAggAux.n)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Q_MultBodyAggAux.n)) * toInt8(1)) - (SUM(toFloat64(Q_MultBodyAggAux.n)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_0_Q_MultBodyAggAux AS Q_MultBodyAggAux;

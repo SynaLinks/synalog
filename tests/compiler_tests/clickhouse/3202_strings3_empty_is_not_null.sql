@@ -10,7 +10,7 @@ SET transform_null_in = 1;
 
 SELECT
   1 AS x,
-  lengthUTF8('') AS n
+  toInt64(lengthUTF8('')) AS n
 FROM
   (SELECT 'singleton' as s) as unused_singleton
 WHERE

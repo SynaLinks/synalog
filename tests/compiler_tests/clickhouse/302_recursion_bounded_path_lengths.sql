@@ -100,7 +100,7 @@ t_1_Path_MultBodyAggAux_f3 AS (SELECT * FROM (
     SELECT
       Path_sn_t0.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_t0.n) + (1)) AS n
+      ((((Path_sn_t0.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_t0.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_t0.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_t0.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_t0 AS Path_sn_t0, t_1_Edge AS t_2_Edge
     WHERE
@@ -162,7 +162,7 @@ t_1_Path_MultBodyAggAux_f4 AS (SELECT * FROM (
     SELECT
       Path_sn_t1.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_t1.n) + (1)) AS n
+      ((((Path_sn_t1.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_t1.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_t1.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_t1.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_t1 AS Path_sn_t1, t_1_Edge AS t_2_Edge
     WHERE
@@ -224,7 +224,7 @@ t_1_Path_MultBodyAggAux_f5 AS (SELECT * FROM (
     SELECT
       Path_sn_t2.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_t2.n) + (1)) AS n
+      ((((Path_sn_t2.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_t2.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_t2.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_t2.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_t2 AS Path_sn_t2, t_1_Edge AS t_2_Edge
     WHERE
@@ -286,7 +286,7 @@ t_1_Path_MultBodyAggAux_f6 AS (SELECT * FROM (
     SELECT
       Path_sn_t3.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_t3.n) + (1)) AS n
+      ((((Path_sn_t3.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_t3.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_t3.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_t3.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_t3 AS Path_sn_t3, t_1_Edge AS t_2_Edge
     WHERE
@@ -348,7 +348,7 @@ t_1_Path_MultBodyAggAux_f7 AS (SELECT * FROM (
     SELECT
       Path_sn_t4.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_t4.n) + (1)) AS n
+      ((((Path_sn_t4.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_t4.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_t4.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_t4.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_t4 AS Path_sn_t4, t_1_Edge AS t_2_Edge
     WHERE
@@ -410,7 +410,7 @@ t_1_Path_MultBodyAggAux_f8 AS (SELECT * FROM (
     SELECT
       Path_sn_t5.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_t5.n) + (1)) AS n
+      ((((Path_sn_t5.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_t5.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_t5.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_t5.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_t5 AS Path_sn_t5, t_1_Edge AS t_2_Edge
     WHERE
@@ -472,7 +472,7 @@ t_1_Path_MultBodyAggAux_f9 AS (SELECT * FROM (
     SELECT
       Path_sn_t6.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_t6.n) + (1)) AS n
+      ((((Path_sn_t6.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_t6.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_t6.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_t6.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_t6 AS Path_sn_t6, t_1_Edge AS t_2_Edge
     WHERE
@@ -604,7 +604,7 @@ t_1_Path_MultBodyAggAux_f10 AS (SELECT * FROM (
     SELECT
       Path_sn_delta.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_delta.n) + (1)) AS n
+      ((((Path_sn_delta.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_delta.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_delta AS Path_sn_delta, t_1_Edge AS t_2_Edge
     WHERE
@@ -626,7 +626,7 @@ SELECT
 FROM
   t_0_Path_sn_step AS Path_sn_step
 WHERE
-  NOT ((CAST(Path_sn_step.a AS Nullable(String)), CAST(Path_sn_step.b AS Nullable(String)), CAST(Path_sn_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_step.a) LIKE '%Float%' AND CAST(Path_sn_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.a AS Nullable(String))), if(toTypeName(Path_sn_step.b) LIKE '%Float%' AND CAST(Path_sn_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.b AS Nullable(String))), if(toTypeName(Path_sn_step.n) LIKE '%Float%' AND CAST(Path_sn_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -673,7 +673,7 @@ t_1_Path_MultBodyAggAux_f1 AS (SELECT * FROM (
     SELECT
       Path_sn_new.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_new.n) + (1)) AS n
+      ((((Path_sn_new.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_new.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_new AS Path_sn_new, t_1_Edge AS t_2_Edge
     WHERE
@@ -695,7 +695,7 @@ SELECT
 FROM
   t_0_Path_sn_back_step AS Path_sn_back_step
 WHERE
-  NOT ((CAST(Path_sn_back_step.a AS Nullable(String)), CAST(Path_sn_back_step.b AS Nullable(String)), CAST(Path_sn_back_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_back_step.a) LIKE '%Float%' AND CAST(Path_sn_back_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.a AS Nullable(String))), if(toTypeName(Path_sn_back_step.b) LIKE '%Float%' AND CAST(Path_sn_back_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.b AS Nullable(String))), if(toTypeName(Path_sn_back_step.n) LIKE '%Float%' AND CAST(Path_sn_back_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -742,7 +742,7 @@ t_1_Path_MultBodyAggAux_f10 AS (SELECT * FROM (
     SELECT
       Path_sn_delta.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_delta.n) + (1)) AS n
+      ((((Path_sn_delta.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_delta.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_delta AS Path_sn_delta, t_1_Edge AS t_2_Edge
     WHERE
@@ -764,7 +764,7 @@ SELECT
 FROM
   t_0_Path_sn_step AS Path_sn_step
 WHERE
-  NOT ((CAST(Path_sn_step.a AS Nullable(String)), CAST(Path_sn_step.b AS Nullable(String)), CAST(Path_sn_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_step.a) LIKE '%Float%' AND CAST(Path_sn_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.a AS Nullable(String))), if(toTypeName(Path_sn_step.b) LIKE '%Float%' AND CAST(Path_sn_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.b AS Nullable(String))), if(toTypeName(Path_sn_step.n) LIKE '%Float%' AND CAST(Path_sn_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -811,7 +811,7 @@ t_1_Path_MultBodyAggAux_f1 AS (SELECT * FROM (
     SELECT
       Path_sn_new.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_new.n) + (1)) AS n
+      ((((Path_sn_new.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_new.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_new AS Path_sn_new, t_1_Edge AS t_2_Edge
     WHERE
@@ -833,7 +833,7 @@ SELECT
 FROM
   t_0_Path_sn_back_step AS Path_sn_back_step
 WHERE
-  NOT ((CAST(Path_sn_back_step.a AS Nullable(String)), CAST(Path_sn_back_step.b AS Nullable(String)), CAST(Path_sn_back_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_back_step.a) LIKE '%Float%' AND CAST(Path_sn_back_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.a AS Nullable(String))), if(toTypeName(Path_sn_back_step.b) LIKE '%Float%' AND CAST(Path_sn_back_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.b AS Nullable(String))), if(toTypeName(Path_sn_back_step.n) LIKE '%Float%' AND CAST(Path_sn_back_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -880,7 +880,7 @@ t_1_Path_MultBodyAggAux_f10 AS (SELECT * FROM (
     SELECT
       Path_sn_delta.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_delta.n) + (1)) AS n
+      ((((Path_sn_delta.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_delta.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_delta AS Path_sn_delta, t_1_Edge AS t_2_Edge
     WHERE
@@ -902,7 +902,7 @@ SELECT
 FROM
   t_0_Path_sn_step AS Path_sn_step
 WHERE
-  NOT ((CAST(Path_sn_step.a AS Nullable(String)), CAST(Path_sn_step.b AS Nullable(String)), CAST(Path_sn_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_step.a) LIKE '%Float%' AND CAST(Path_sn_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.a AS Nullable(String))), if(toTypeName(Path_sn_step.b) LIKE '%Float%' AND CAST(Path_sn_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.b AS Nullable(String))), if(toTypeName(Path_sn_step.n) LIKE '%Float%' AND CAST(Path_sn_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -949,7 +949,7 @@ t_1_Path_MultBodyAggAux_f1 AS (SELECT * FROM (
     SELECT
       Path_sn_new.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_new.n) + (1)) AS n
+      ((((Path_sn_new.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_new.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_new AS Path_sn_new, t_1_Edge AS t_2_Edge
     WHERE
@@ -971,7 +971,7 @@ SELECT
 FROM
   t_0_Path_sn_back_step AS Path_sn_back_step
 WHERE
-  NOT ((CAST(Path_sn_back_step.a AS Nullable(String)), CAST(Path_sn_back_step.b AS Nullable(String)), CAST(Path_sn_back_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_back_step.a) LIKE '%Float%' AND CAST(Path_sn_back_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.a AS Nullable(String))), if(toTypeName(Path_sn_back_step.b) LIKE '%Float%' AND CAST(Path_sn_back_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.b AS Nullable(String))), if(toTypeName(Path_sn_back_step.n) LIKE '%Float%' AND CAST(Path_sn_back_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -1018,7 +1018,7 @@ t_1_Path_MultBodyAggAux_f10 AS (SELECT * FROM (
     SELECT
       Path_sn_delta.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_delta.n) + (1)) AS n
+      ((((Path_sn_delta.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_delta.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_delta AS Path_sn_delta, t_1_Edge AS t_2_Edge
     WHERE
@@ -1040,7 +1040,7 @@ SELECT
 FROM
   t_0_Path_sn_step AS Path_sn_step
 WHERE
-  NOT ((CAST(Path_sn_step.a AS Nullable(String)), CAST(Path_sn_step.b AS Nullable(String)), CAST(Path_sn_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_step.a) LIKE '%Float%' AND CAST(Path_sn_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.a AS Nullable(String))), if(toTypeName(Path_sn_step.b) LIKE '%Float%' AND CAST(Path_sn_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.b AS Nullable(String))), if(toTypeName(Path_sn_step.n) LIKE '%Float%' AND CAST(Path_sn_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -1087,7 +1087,7 @@ t_1_Path_MultBodyAggAux_f1 AS (SELECT * FROM (
     SELECT
       Path_sn_new.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_new.n) + (1)) AS n
+      ((((Path_sn_new.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_new.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_new AS Path_sn_new, t_1_Edge AS t_2_Edge
     WHERE
@@ -1109,7 +1109,7 @@ SELECT
 FROM
   t_0_Path_sn_back_step AS Path_sn_back_step
 WHERE
-  NOT ((CAST(Path_sn_back_step.a AS Nullable(String)), CAST(Path_sn_back_step.b AS Nullable(String)), CAST(Path_sn_back_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_back_step.a) LIKE '%Float%' AND CAST(Path_sn_back_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.a AS Nullable(String))), if(toTypeName(Path_sn_back_step.b) LIKE '%Float%' AND CAST(Path_sn_back_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.b AS Nullable(String))), if(toTypeName(Path_sn_back_step.n) LIKE '%Float%' AND CAST(Path_sn_back_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -1156,7 +1156,7 @@ t_1_Path_MultBodyAggAux_f10 AS (SELECT * FROM (
     SELECT
       Path_sn_delta.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_delta.n) + (1)) AS n
+      ((((Path_sn_delta.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_delta.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_delta AS Path_sn_delta, t_1_Edge AS t_2_Edge
     WHERE
@@ -1178,7 +1178,7 @@ SELECT
 FROM
   t_0_Path_sn_step AS Path_sn_step
 WHERE
-  NOT ((CAST(Path_sn_step.a AS Nullable(String)), CAST(Path_sn_step.b AS Nullable(String)), CAST(Path_sn_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_step.a) LIKE '%Float%' AND CAST(Path_sn_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.a AS Nullable(String))), if(toTypeName(Path_sn_step.b) LIKE '%Float%' AND CAST(Path_sn_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.b AS Nullable(String))), if(toTypeName(Path_sn_step.n) LIKE '%Float%' AND CAST(Path_sn_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -1225,7 +1225,7 @@ t_1_Path_MultBodyAggAux_f1 AS (SELECT * FROM (
     SELECT
       Path_sn_new.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_new.n) + (1)) AS n
+      ((((Path_sn_new.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_new.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_new AS Path_sn_new, t_1_Edge AS t_2_Edge
     WHERE
@@ -1247,7 +1247,7 @@ SELECT
 FROM
   t_0_Path_sn_back_step AS Path_sn_back_step
 WHERE
-  NOT ((CAST(Path_sn_back_step.a AS Nullable(String)), CAST(Path_sn_back_step.b AS Nullable(String)), CAST(Path_sn_back_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_back_step.a) LIKE '%Float%' AND CAST(Path_sn_back_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.a AS Nullable(String))), if(toTypeName(Path_sn_back_step.b) LIKE '%Float%' AND CAST(Path_sn_back_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.b AS Nullable(String))), if(toTypeName(Path_sn_back_step.n) LIKE '%Float%' AND CAST(Path_sn_back_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -1294,7 +1294,7 @@ t_1_Path_MultBodyAggAux_f10 AS (SELECT * FROM (
     SELECT
       Path_sn_delta.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_delta.n) + (1)) AS n
+      ((((Path_sn_delta.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_delta.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_delta AS Path_sn_delta, t_1_Edge AS t_2_Edge
     WHERE
@@ -1316,7 +1316,7 @@ SELECT
 FROM
   t_0_Path_sn_step AS Path_sn_step
 WHERE
-  NOT ((CAST(Path_sn_step.a AS Nullable(String)), CAST(Path_sn_step.b AS Nullable(String)), CAST(Path_sn_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_step.a) LIKE '%Float%' AND CAST(Path_sn_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.a AS Nullable(String))), if(toTypeName(Path_sn_step.b) LIKE '%Float%' AND CAST(Path_sn_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.b AS Nullable(String))), if(toTypeName(Path_sn_step.n) LIKE '%Float%' AND CAST(Path_sn_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -1363,7 +1363,7 @@ t_1_Path_MultBodyAggAux_f1 AS (SELECT * FROM (
     SELECT
       Path_sn_new.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_new.n) + (1)) AS n
+      ((((Path_sn_new.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_new.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_new AS Path_sn_new, t_1_Edge AS t_2_Edge
     WHERE
@@ -1385,7 +1385,7 @@ SELECT
 FROM
   t_0_Path_sn_back_step AS Path_sn_back_step
 WHERE
-  NOT ((CAST(Path_sn_back_step.a AS Nullable(String)), CAST(Path_sn_back_step.b AS Nullable(String)), CAST(Path_sn_back_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_back_step.a) LIKE '%Float%' AND CAST(Path_sn_back_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.a AS Nullable(String))), if(toTypeName(Path_sn_back_step.b) LIKE '%Float%' AND CAST(Path_sn_back_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.b AS Nullable(String))), if(toTypeName(Path_sn_back_step.n) LIKE '%Float%' AND CAST(Path_sn_back_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -1432,7 +1432,7 @@ t_1_Path_MultBodyAggAux_f10 AS (SELECT * FROM (
     SELECT
       Path_sn_delta.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_delta.n) + (1)) AS n
+      ((((Path_sn_delta.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_delta.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_delta AS Path_sn_delta, t_1_Edge AS t_2_Edge
     WHERE
@@ -1454,7 +1454,7 @@ SELECT
 FROM
   t_0_Path_sn_step AS Path_sn_step
 WHERE
-  NOT ((CAST(Path_sn_step.a AS Nullable(String)), CAST(Path_sn_step.b AS Nullable(String)), CAST(Path_sn_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_step.a) LIKE '%Float%' AND CAST(Path_sn_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.a AS Nullable(String))), if(toTypeName(Path_sn_step.b) LIKE '%Float%' AND CAST(Path_sn_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.b AS Nullable(String))), if(toTypeName(Path_sn_step.n) LIKE '%Float%' AND CAST(Path_sn_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -1501,7 +1501,7 @@ t_1_Path_MultBodyAggAux_f1 AS (SELECT * FROM (
     SELECT
       Path_sn_new.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_new.n) + (1)) AS n
+      ((((Path_sn_new.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_new.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_new AS Path_sn_new, t_1_Edge AS t_2_Edge
     WHERE
@@ -1523,7 +1523,7 @@ SELECT
 FROM
   t_0_Path_sn_back_step AS Path_sn_back_step
 WHERE
-  NOT ((CAST(Path_sn_back_step.a AS Nullable(String)), CAST(Path_sn_back_step.b AS Nullable(String)), CAST(Path_sn_back_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_back_step.a) LIKE '%Float%' AND CAST(Path_sn_back_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.a AS Nullable(String))), if(toTypeName(Path_sn_back_step.b) LIKE '%Float%' AND CAST(Path_sn_back_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.b AS Nullable(String))), if(toTypeName(Path_sn_back_step.n) LIKE '%Float%' AND CAST(Path_sn_back_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -1570,7 +1570,7 @@ t_1_Path_MultBodyAggAux_f10 AS (SELECT * FROM (
     SELECT
       Path_sn_delta.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_delta.n) + (1)) AS n
+      ((((Path_sn_delta.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_delta.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_delta AS Path_sn_delta, t_1_Edge AS t_2_Edge
     WHERE
@@ -1592,7 +1592,7 @@ SELECT
 FROM
   t_0_Path_sn_step AS Path_sn_step
 WHERE
-  NOT ((CAST(Path_sn_step.a AS Nullable(String)), CAST(Path_sn_step.b AS Nullable(String)), CAST(Path_sn_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_step.a) LIKE '%Float%' AND CAST(Path_sn_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.a AS Nullable(String))), if(toTypeName(Path_sn_step.b) LIKE '%Float%' AND CAST(Path_sn_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.b AS Nullable(String))), if(toTypeName(Path_sn_step.n) LIKE '%Float%' AND CAST(Path_sn_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -1639,7 +1639,7 @@ t_1_Path_MultBodyAggAux_f1 AS (SELECT * FROM (
     SELECT
       Path_sn_new.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_new.n) + (1)) AS n
+      ((((Path_sn_new.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_new.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_new AS Path_sn_new, t_1_Edge AS t_2_Edge
     WHERE
@@ -1661,7 +1661,7 @@ SELECT
 FROM
   t_0_Path_sn_back_step AS Path_sn_back_step
 WHERE
-  NOT ((CAST(Path_sn_back_step.a AS Nullable(String)), CAST(Path_sn_back_step.b AS Nullable(String)), CAST(Path_sn_back_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_back_step.a) LIKE '%Float%' AND CAST(Path_sn_back_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.a AS Nullable(String))), if(toTypeName(Path_sn_back_step.b) LIKE '%Float%' AND CAST(Path_sn_back_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.b AS Nullable(String))), if(toTypeName(Path_sn_back_step.n) LIKE '%Float%' AND CAST(Path_sn_back_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -1708,7 +1708,7 @@ t_1_Path_MultBodyAggAux_f10 AS (SELECT * FROM (
     SELECT
       Path_sn_delta.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_delta.n) + (1)) AS n
+      ((((Path_sn_delta.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_delta.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_delta AS Path_sn_delta, t_1_Edge AS t_2_Edge
     WHERE
@@ -1730,7 +1730,7 @@ SELECT
 FROM
   t_0_Path_sn_step AS Path_sn_step
 WHERE
-  NOT ((CAST(Path_sn_step.a AS Nullable(String)), CAST(Path_sn_step.b AS Nullable(String)), CAST(Path_sn_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_step.a) LIKE '%Float%' AND CAST(Path_sn_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.a AS Nullable(String))), if(toTypeName(Path_sn_step.b) LIKE '%Float%' AND CAST(Path_sn_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.b AS Nullable(String))), if(toTypeName(Path_sn_step.n) LIKE '%Float%' AND CAST(Path_sn_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -1777,7 +1777,7 @@ t_1_Path_MultBodyAggAux_f1 AS (SELECT * FROM (
     SELECT
       Path_sn_new.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_new.n) + (1)) AS n
+      ((((Path_sn_new.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_new.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_new AS Path_sn_new, t_1_Edge AS t_2_Edge
     WHERE
@@ -1799,7 +1799,7 @@ SELECT
 FROM
   t_0_Path_sn_back_step AS Path_sn_back_step
 WHERE
-  NOT ((CAST(Path_sn_back_step.a AS Nullable(String)), CAST(Path_sn_back_step.b AS Nullable(String)), CAST(Path_sn_back_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_back_step.a) LIKE '%Float%' AND CAST(Path_sn_back_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.a AS Nullable(String))), if(toTypeName(Path_sn_back_step.b) LIKE '%Float%' AND CAST(Path_sn_back_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.b AS Nullable(String))), if(toTypeName(Path_sn_back_step.n) LIKE '%Float%' AND CAST(Path_sn_back_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -1846,7 +1846,7 @@ t_1_Path_MultBodyAggAux_f10 AS (SELECT * FROM (
     SELECT
       Path_sn_delta.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_delta.n) + (1)) AS n
+      ((((Path_sn_delta.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_delta.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_delta AS Path_sn_delta, t_1_Edge AS t_2_Edge
     WHERE
@@ -1868,7 +1868,7 @@ SELECT
 FROM
   t_0_Path_sn_step AS Path_sn_step
 WHERE
-  NOT ((CAST(Path_sn_step.a AS Nullable(String)), CAST(Path_sn_step.b AS Nullable(String)), CAST(Path_sn_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_step.a) LIKE '%Float%' AND CAST(Path_sn_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.a AS Nullable(String))), if(toTypeName(Path_sn_step.b) LIKE '%Float%' AND CAST(Path_sn_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.b AS Nullable(String))), if(toTypeName(Path_sn_step.n) LIKE '%Float%' AND CAST(Path_sn_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -1915,7 +1915,7 @@ t_1_Path_MultBodyAggAux_f1 AS (SELECT * FROM (
     SELECT
       Path_sn_new.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_new.n) + (1)) AS n
+      ((((Path_sn_new.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_new.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_new AS Path_sn_new, t_1_Edge AS t_2_Edge
     WHERE
@@ -1937,7 +1937,7 @@ SELECT
 FROM
   t_0_Path_sn_back_step AS Path_sn_back_step
 WHERE
-  NOT ((CAST(Path_sn_back_step.a AS Nullable(String)), CAST(Path_sn_back_step.b AS Nullable(String)), CAST(Path_sn_back_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_back_step.a) LIKE '%Float%' AND CAST(Path_sn_back_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.a AS Nullable(String))), if(toTypeName(Path_sn_back_step.b) LIKE '%Float%' AND CAST(Path_sn_back_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.b AS Nullable(String))), if(toTypeName(Path_sn_back_step.n) LIKE '%Float%' AND CAST(Path_sn_back_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -1984,7 +1984,7 @@ t_1_Path_MultBodyAggAux_f10 AS (SELECT * FROM (
     SELECT
       Path_sn_delta.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_delta.n) + (1)) AS n
+      ((((Path_sn_delta.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_delta.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_delta AS Path_sn_delta, t_1_Edge AS t_2_Edge
     WHERE
@@ -2006,7 +2006,7 @@ SELECT
 FROM
   t_0_Path_sn_step AS Path_sn_step
 WHERE
-  NOT ((CAST(Path_sn_step.a AS Nullable(String)), CAST(Path_sn_step.b AS Nullable(String)), CAST(Path_sn_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_step.a) LIKE '%Float%' AND CAST(Path_sn_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.a AS Nullable(String))), if(toTypeName(Path_sn_step.b) LIKE '%Float%' AND CAST(Path_sn_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.b AS Nullable(String))), if(toTypeName(Path_sn_step.n) LIKE '%Float%' AND CAST(Path_sn_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -2053,7 +2053,7 @@ t_1_Path_MultBodyAggAux_f1 AS (SELECT * FROM (
     SELECT
       Path_sn_new.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_new.n) + (1)) AS n
+      ((((Path_sn_new.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_new.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_new AS Path_sn_new, t_1_Edge AS t_2_Edge
     WHERE
@@ -2075,7 +2075,7 @@ SELECT
 FROM
   t_0_Path_sn_back_step AS Path_sn_back_step
 WHERE
-  NOT ((CAST(Path_sn_back_step.a AS Nullable(String)), CAST(Path_sn_back_step.b AS Nullable(String)), CAST(Path_sn_back_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_back_step.a) LIKE '%Float%' AND CAST(Path_sn_back_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.a AS Nullable(String))), if(toTypeName(Path_sn_back_step.b) LIKE '%Float%' AND CAST(Path_sn_back_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.b AS Nullable(String))), if(toTypeName(Path_sn_back_step.n) LIKE '%Float%' AND CAST(Path_sn_back_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -2122,7 +2122,7 @@ t_1_Path_MultBodyAggAux_f10 AS (SELECT * FROM (
     SELECT
       Path_sn_delta.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_delta.n) + (1)) AS n
+      ((((Path_sn_delta.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_delta.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_delta AS Path_sn_delta, t_1_Edge AS t_2_Edge
     WHERE
@@ -2144,7 +2144,7 @@ SELECT
 FROM
   t_0_Path_sn_step AS Path_sn_step
 WHERE
-  NOT ((CAST(Path_sn_step.a AS Nullable(String)), CAST(Path_sn_step.b AS Nullable(String)), CAST(Path_sn_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_step.a) LIKE '%Float%' AND CAST(Path_sn_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.a AS Nullable(String))), if(toTypeName(Path_sn_step.b) LIKE '%Float%' AND CAST(Path_sn_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.b AS Nullable(String))), if(toTypeName(Path_sn_step.n) LIKE '%Float%' AND CAST(Path_sn_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -2191,7 +2191,7 @@ t_1_Path_MultBodyAggAux_f1 AS (SELECT * FROM (
     SELECT
       Path_sn_new.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_new.n) + (1)) AS n
+      ((((Path_sn_new.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_new.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_new AS Path_sn_new, t_1_Edge AS t_2_Edge
     WHERE
@@ -2213,7 +2213,7 @@ SELECT
 FROM
   t_0_Path_sn_back_step AS Path_sn_back_step
 WHERE
-  NOT ((CAST(Path_sn_back_step.a AS Nullable(String)), CAST(Path_sn_back_step.b AS Nullable(String)), CAST(Path_sn_back_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_back_step.a) LIKE '%Float%' AND CAST(Path_sn_back_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.a AS Nullable(String))), if(toTypeName(Path_sn_back_step.b) LIKE '%Float%' AND CAST(Path_sn_back_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.b AS Nullable(String))), if(toTypeName(Path_sn_back_step.n) LIKE '%Float%' AND CAST(Path_sn_back_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -2260,7 +2260,7 @@ t_1_Path_MultBodyAggAux_f10 AS (SELECT * FROM (
     SELECT
       Path_sn_delta.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_delta.n) + (1)) AS n
+      ((((Path_sn_delta.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_delta.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_delta AS Path_sn_delta, t_1_Edge AS t_2_Edge
     WHERE
@@ -2282,7 +2282,7 @@ SELECT
 FROM
   t_0_Path_sn_step AS Path_sn_step
 WHERE
-  NOT ((CAST(Path_sn_step.a AS Nullable(String)), CAST(Path_sn_step.b AS Nullable(String)), CAST(Path_sn_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_step.a) LIKE '%Float%' AND CAST(Path_sn_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.a AS Nullable(String))), if(toTypeName(Path_sn_step.b) LIKE '%Float%' AND CAST(Path_sn_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.b AS Nullable(String))), if(toTypeName(Path_sn_step.n) LIKE '%Float%' AND CAST(Path_sn_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -2329,7 +2329,7 @@ t_1_Path_MultBodyAggAux_f1 AS (SELECT * FROM (
     SELECT
       Path_sn_new.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_new.n) + (1)) AS n
+      ((((Path_sn_new.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_new.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_new AS Path_sn_new, t_1_Edge AS t_2_Edge
     WHERE
@@ -2351,7 +2351,7 @@ SELECT
 FROM
   t_0_Path_sn_back_step AS Path_sn_back_step
 WHERE
-  NOT ((CAST(Path_sn_back_step.a AS Nullable(String)), CAST(Path_sn_back_step.b AS Nullable(String)), CAST(Path_sn_back_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_back_step.a) LIKE '%Float%' AND CAST(Path_sn_back_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.a AS Nullable(String))), if(toTypeName(Path_sn_back_step.b) LIKE '%Float%' AND CAST(Path_sn_back_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.b AS Nullable(String))), if(toTypeName(Path_sn_back_step.n) LIKE '%Float%' AND CAST(Path_sn_back_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -2398,7 +2398,7 @@ t_1_Path_MultBodyAggAux_f10 AS (SELECT * FROM (
     SELECT
       Path_sn_delta.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_delta.n) + (1)) AS n
+      ((((Path_sn_delta.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_delta.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_delta AS Path_sn_delta, t_1_Edge AS t_2_Edge
     WHERE
@@ -2420,7 +2420,7 @@ SELECT
 FROM
   t_0_Path_sn_step AS Path_sn_step
 WHERE
-  NOT ((CAST(Path_sn_step.a AS Nullable(String)), CAST(Path_sn_step.b AS Nullable(String)), CAST(Path_sn_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_step.a) LIKE '%Float%' AND CAST(Path_sn_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.a AS Nullable(String))), if(toTypeName(Path_sn_step.b) LIKE '%Float%' AND CAST(Path_sn_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.b AS Nullable(String))), if(toTypeName(Path_sn_step.n) LIKE '%Float%' AND CAST(Path_sn_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -2467,7 +2467,7 @@ t_1_Path_MultBodyAggAux_f1 AS (SELECT * FROM (
     SELECT
       Path_sn_new.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_new.n) + (1)) AS n
+      ((((Path_sn_new.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_new.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_new AS Path_sn_new, t_1_Edge AS t_2_Edge
     WHERE
@@ -2489,7 +2489,7 @@ SELECT
 FROM
   t_0_Path_sn_back_step AS Path_sn_back_step
 WHERE
-  NOT ((CAST(Path_sn_back_step.a AS Nullable(String)), CAST(Path_sn_back_step.b AS Nullable(String)), CAST(Path_sn_back_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_back_step.a) LIKE '%Float%' AND CAST(Path_sn_back_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.a AS Nullable(String))), if(toTypeName(Path_sn_back_step.b) LIKE '%Float%' AND CAST(Path_sn_back_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.b AS Nullable(String))), if(toTypeName(Path_sn_back_step.n) LIKE '%Float%' AND CAST(Path_sn_back_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -2536,7 +2536,7 @@ t_1_Path_MultBodyAggAux_f10 AS (SELECT * FROM (
     SELECT
       Path_sn_delta.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_delta.n) + (1)) AS n
+      ((((Path_sn_delta.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_delta.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_delta.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_delta AS Path_sn_delta, t_1_Edge AS t_2_Edge
     WHERE
@@ -2558,7 +2558,7 @@ SELECT
 FROM
   t_0_Path_sn_step AS Path_sn_step
 WHERE
-  NOT ((CAST(Path_sn_step.a AS Nullable(String)), CAST(Path_sn_step.b AS Nullable(String)), CAST(Path_sn_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_step.a) LIKE '%Float%' AND CAST(Path_sn_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.a AS Nullable(String))), if(toTypeName(Path_sn_step.b) LIKE '%Float%' AND CAST(Path_sn_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.b AS Nullable(String))), if(toTypeName(Path_sn_step.n) LIKE '%Float%' AND CAST(Path_sn_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2
@@ -2605,7 +2605,7 @@ t_1_Path_MultBodyAggAux_f1 AS (SELECT * FROM (
     SELECT
       Path_sn_new.a AS a,
       t_2_Edge.b AS b,
-      ((Path_sn_new.n) + (1)) AS n
+      ((((Path_sn_new.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Path_sn_new.n) + (1)) * toInt8(1)) - ((toFloat64(Path_sn_new.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Path_sn_new AS Path_sn_new, t_1_Edge AS t_2_Edge
     WHERE
@@ -2627,7 +2627,7 @@ SELECT
 FROM
   t_0_Path_sn_back_step AS Path_sn_back_step
 WHERE
-  NOT ((CAST(Path_sn_back_step.a AS Nullable(String)), CAST(Path_sn_back_step.b AS Nullable(String)), CAST(Path_sn_back_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Path_sn_back_step.a) LIKE '%Float%' AND CAST(Path_sn_back_step.a AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.a AS Nullable(String))), if(toTypeName(Path_sn_back_step.b) LIKE '%Float%' AND CAST(Path_sn_back_step.b AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.b AS Nullable(String))), if(toTypeName(Path_sn_back_step.n) LIKE '%Float%' AND CAST(Path_sn_back_step.n AS Nullable(String)) = '-0', '0', CAST(Path_sn_back_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     Path_sn_full.a AS synalog_k0,
     Path_sn_full.b AS synalog_k1,
     Path_sn_full.n AS synalog_k2

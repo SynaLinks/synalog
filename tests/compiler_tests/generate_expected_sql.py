@@ -40,6 +40,62 @@ ENGINES = ["sqlite", "duckdb", "psql", "bigquery", "trino", "presto", "databrick
 
 # Goldens intentionally generated from synalog, not upstream (DEVIATIONS.md).
 SYNALOG_GOLDENS = {
+    # A null in a list is no element (`x in l`), on every engine.
+    ("sqlite", "06_arrays"),
+    ("sqlite", "2701_lists3_concat_ann_bob"),
+    ("sqlite", "2702_lists3_concat_ann_cid"),
+    ("sqlite", "2703_lists3_concat_bob_cid"),
+    ("sqlite", "3947_conditionals2_in_list_condition"),
+    ("sqlite", "400_membership_not_in"),
+    ("sqlite", "742_mgrid_not_in_01"),
+    ("sqlite", "743_mgrid_not_in_02"),
+    ("sqlite", "744_mgrid_not_in_03"),
+    ("sqlite", "745_mgrid_not_in_04"),
+    ("sqlite", "99_execution_in_list"),
+    ("psql", "06_arrays"),
+    ("psql", "2701_lists3_concat_ann_bob"),
+    ("psql", "2702_lists3_concat_ann_cid"),
+    ("psql", "2703_lists3_concat_bob_cid"),
+    ("psql", "3947_conditionals2_in_list_condition"),
+    ("psql", "400_membership_not_in"),
+    ("psql", "742_mgrid_not_in_01"),
+    ("psql", "743_mgrid_not_in_02"),
+    ("psql", "744_mgrid_not_in_03"),
+    ("psql", "745_mgrid_not_in_04"),
+    ("psql", "99_execution_in_list"),
+    ("trino", "06_arrays"),
+    ("trino", "2701_lists3_concat_ann_bob"),
+    ("trino", "2702_lists3_concat_ann_cid"),
+    ("trino", "2703_lists3_concat_bob_cid"),
+    ("trino", "3947_conditionals2_in_list_condition"),
+    ("trino", "400_membership_not_in"),
+    ("trino", "742_mgrid_not_in_01"),
+    ("trino", "743_mgrid_not_in_02"),
+    ("trino", "744_mgrid_not_in_03"),
+    ("trino", "745_mgrid_not_in_04"),
+    ("trino", "99_execution_in_list"),
+    ("presto", "06_arrays"),
+    ("presto", "2701_lists3_concat_ann_bob"),
+    ("presto", "2702_lists3_concat_ann_cid"),
+    ("presto", "2703_lists3_concat_bob_cid"),
+    ("presto", "3947_conditionals2_in_list_condition"),
+    ("presto", "400_membership_not_in"),
+    ("presto", "742_mgrid_not_in_01"),
+    ("presto", "743_mgrid_not_in_02"),
+    ("presto", "744_mgrid_not_in_03"),
+    ("presto", "745_mgrid_not_in_04"),
+    ("presto", "99_execution_in_list"),
+    ("databricks", "06_arrays"),
+    ("databricks", "2701_lists3_concat_ann_bob"),
+    ("databricks", "2702_lists3_concat_ann_cid"),
+    ("databricks", "2703_lists3_concat_bob_cid"),
+    ("databricks", "3947_conditionals2_in_list_condition"),
+    ("databricks", "400_membership_not_in"),
+    ("databricks", "742_mgrid_not_in_01"),
+    ("databricks", "743_mgrid_not_in_02"),
+    ("databricks", "744_mgrid_not_in_03"),
+    ("databricks", "745_mgrid_not_in_04"),
+    ("databricks", "99_execution_in_list"),
     ("trino", "06_arrays"), ("trino", "23_combine"), ("trino", "48_split_function"),
     ("trino", "50_array_functions"), ("trino", "51_math_functions"),
     ("presto", "06_arrays"), ("presto", "23_combine"), ("presto", "48_split_function"),
@@ -21981,6 +22037,13 @@ def process_engine(engine):
         if (engine, stem) in SYNALOG_GOLDENS or (engine, stem) in ABSENT_GOLDENS:
             stats["protected"] += 1
             log.append(f"  {stem}... " + "SKIP (protected, see DEVIATIONS.md)")
+            continue
+
+        # Upstream does not stop on an overflow, nor compare a NaN as synalog does (see DEVIATIONS.md).
+        golden = os.path.join(SCRIPT_DIR, engine, f"{stem}.sql")
+        if os.path.exists(golden) and any(note in open(golden).read() for note in ("/* overflow */", "/* NaN */")):
+            stats["protected"] += 1
+            log.append(f"  {stem}... " + "SKIP (checks for an overflow or a NaN, see DEVIATIONS.md)")
             continue
 
         result = generate_for_file(fixture_source(engine, stem), engine)

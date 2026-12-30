@@ -54,6 +54,6 @@ WITH t_0_Customer AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Customer.id AS id,
-  ((lengthUTF8(Customer.first)) + (lengthUTF8(Customer.last))) AS n
+  ((((toInt64(lengthUTF8(Customer.first))) + (toInt64(lengthUTF8(Customer.last)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((toInt64(lengthUTF8(Customer.first))) + (toInt64(lengthUTF8(Customer.last)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((toInt64(lengthUTF8(Customer.first))) + (toInt64(lengthUTF8(Customer.last)))) * toInt8(1)) - ((toFloat64(toInt64(lengthUTF8(Customer.first)))) + (toFloat64(toInt64(lengthUTF8(Customer.last)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_0_Customer AS Customer ORDER BY id, n;

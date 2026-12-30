@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM VALUES
   ("a", 3),
   ("b", 9),
@@ -9,4 +12,5 @@ SELECT
   MAX(V.s) AS hi,
   AVG(V.s) AS a
 FROM
-  t_0_V AS V;
+  t_0_V AS V
+HAVING COUNT(*) >= 0;

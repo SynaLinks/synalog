@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_O AS (SELECT * FROM (
   
     SELECT
@@ -43,12 +46,22 @@ WITH t_1_O AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM((((SELECT
+  SUM((CASE WHEN TYPEOF(((SELECT
   MAX(MagicalEntangle(t_0_O.amt, x_6.value)) AS synalog_value
 FROM
   t_1_O AS t_0_O, JSON_EACH(JSON_ARRAY(0)) as x_6
 WHERE
-  (t_0_O.c = 'bob'))) - (O.amt))) AS s
+  (t_0_O.c = 'bob'))) - (O.amt)) = 'real' AND TYPEOF((SELECT
+  MAX(MagicalEntangle(t_0_O.amt, x_6.value)) AS synalog_value
+FROM
+  t_1_O AS t_0_O, JSON_EACH(JSON_ARRAY(0)) as x_6
+WHERE
+  (t_0_O.c = 'bob'))) = 'integer' AND TYPEOF(O.amt) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE ((SELECT
+  MAX(MagicalEntangle(t_0_O.amt, x_6.value)) AS synalog_value
+FROM
+  t_1_O AS t_0_O, JSON_EACH(JSON_ARRAY(0)) as x_6
+WHERE
+  (t_0_O.c = 'bob'))) - (O.amt) END)) AS s
 FROM
   t_1_O AS O
 WHERE

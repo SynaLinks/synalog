@@ -66,7 +66,7 @@ WITH t_1_Stock AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_Total AS (SELECT
   Stock.item AS item,
-  SUM(Stock.qty) AS n
+  (((SUM(Stock.qty)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Stock.qty)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Stock.qty)) * toInt8(1)) - (SUM(toFloat64(Stock.qty)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_1_Stock AS Stock
 GROUP BY 1),

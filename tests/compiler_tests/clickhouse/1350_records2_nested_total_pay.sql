@@ -68,6 +68,6 @@ WITH t_0_Emp AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Emp.name AS name,
-  ((tupleElement(CAST(tuple(Emp.salary, ((Emp.salary) - (1000))) AS Tuple(base Nullable(Float64), bonus Nullable(Float64))), 'base')) + (tupleElement(CAST(tuple(Emp.salary, ((Emp.salary) - (1000))) AS Tuple(base Nullable(Float64), bonus Nullable(Float64))), 'bonus'))) AS total
+  arrayElement(arrayMap((synalog_o0, synalog_o1) -> ((((synalog_o0) + (synalog_o1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((synalog_o0) + (synalog_o1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((synalog_o0) + (synalog_o1)) * toInt8(1)) - ((toFloat64(synalog_o0)) + (toFloat64(synalog_o1)))) > 4.6e18, 0), 'integer overflow') /* overflow */), [tupleElement(CAST(tuple(Emp.salary, ((((Emp.salary) - (1000)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Emp.salary) - (1000)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Emp.salary) - (1000)) * toInt8(1)) - ((toFloat64(Emp.salary)) - (toFloat64(1000)))) > 4.6e18, 0), 'integer overflow') /* overflow */)) AS Tuple(base Nullable(Float64), bonus Nullable(Float64))), 'base')], [tupleElement(CAST(tuple(Emp.salary, ((((Emp.salary) - (1000)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Emp.salary) - (1000)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Emp.salary) - (1000)) * toInt8(1)) - ((toFloat64(Emp.salary)) - (toFloat64(1000)))) > 4.6e18, 0), 'integer overflow') /* overflow */)) AS Tuple(base Nullable(Float64), bonus Nullable(Float64))), 'bonus')]), 1) AS total
 FROM
   t_0_Emp AS Emp ORDER BY name, total;

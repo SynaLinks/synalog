@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
-  CAST('12' AS INTEGER) AS a,
-  CAST(SUBSTR('x7', 2, 1) AS INTEGER) AS b;
+  SYNALOG_INT64('12') AS a,
+  SYNALOG_INT64(SUBSTR('x7', 2, 1)) AS b;

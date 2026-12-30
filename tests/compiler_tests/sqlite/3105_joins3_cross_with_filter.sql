@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_E AS (SELECT * FROM (
   
     SELECT
@@ -69,4 +72,4 @@ SELECT
 FROM
   t_0_E AS E, t_1_Pr AS Pr
 WHERE
-  (((E.id) * (100)) < Pr.pid);
+  ((CASE WHEN TYPEOF((E.id) * (100)) = 'real' AND TYPEOF(E.id) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (E.id) * (100) END) < Pr.pid);

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Event AS (SELECT * FROM (
   
     SELECT
@@ -75,5 +78,5 @@ SELECT
 FROM
   t_0_Event AS Event
 WHERE
-  (CAST(SUBSTR(Event.`at`, 12, 2) AS INT64) >= 12) AND
-  (CAST(SUBSTR(Event.`at`, 12, 2) AS INT64) < 18) ORDER BY id NULLS LAST;
+  (CAST(ROUND(CAST(TRIM(SUBSTR(Event.`at`, 12, 2)) AS BIGNUMERIC)) AS INT64) >= 12) AND
+  (CAST(ROUND(CAST(TRIM(SUBSTR(Event.`at`, 12, 2)) AS BIGNUMERIC)) AS INT64) < 18) ORDER BY id NULLS LAST;

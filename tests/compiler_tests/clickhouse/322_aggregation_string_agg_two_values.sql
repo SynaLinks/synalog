@@ -23,7 +23,7 @@ t_1_J AS (SELECT
 FROM
   t_2_V AS V)
 SELECT
-  length(splitByString(',', ifNull(t_0_J.j, ''))) AS parts,
-  lengthUTF8(t_0_J.j) AS length
+  toInt64(length(splitByString(',', ifNull(t_0_J.j, '')))) AS parts,
+  toInt64(lengthUTF8(t_0_J.j)) AS length
 FROM
   t_1_J AS t_0_J;

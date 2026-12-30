@@ -26,7 +26,7 @@ WITH t_4_N AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_A AS (SELECT
-  argMaxIf(CAST(tuple(t_2_N.n, t_2_N.s) AS Tuple(n Nullable(Float64), s Nullable(String))), (t_2_N.n, CAST(tuple(t_2_N.n, t_2_N.s) AS Tuple(n Nullable(Float64), s Nullable(String)))), t_2_N.n IS NOT NULL) AS best
+  tupleElement(argMax(tuple(CAST(tuple(t_2_N.n, t_2_N.s) AS Tuple(n Nullable(Float64), s Nullable(String)))), (isNotNull(t_2_N.n), ifNull(t_2_N.n <> t_2_N.n, 0), if(ifNull(t_2_N.n <> t_2_N.n, 0), NULL, t_2_N.n), isNotNull(CAST(tuple(t_2_N.n, t_2_N.s) AS Tuple(n Nullable(Float64), s Nullable(String)))), tuple(CAST(tuple(t_2_N.n, t_2_N.s) AS Tuple(n Nullable(Float64), s Nullable(String))) IS NULL, tuple(tupleElement(CAST(tuple(t_2_N.n, t_2_N.s) AS Tuple(n Nullable(Float64), s Nullable(String))), 'n') IS NULL, ifNull(tupleElement(CAST(tuple(t_2_N.n, t_2_N.s) AS Tuple(n Nullable(Float64), s Nullable(String))), 'n') <> tupleElement(CAST(tuple(t_2_N.n, t_2_N.s) AS Tuple(n Nullable(Float64), s Nullable(String))), 'n'), 0), ifNull(if(tupleElement(CAST(tuple(t_2_N.n, t_2_N.s) AS Tuple(n Nullable(Float64), s Nullable(String))), 'n') <> tupleElement(CAST(tuple(t_2_N.n, t_2_N.s) AS Tuple(n Nullable(Float64), s Nullable(String))), 'n'), NULL, tupleElement(CAST(tuple(t_2_N.n, t_2_N.s) AS Tuple(n Nullable(Float64), s Nullable(String))), 'n')), 0)), tuple(tupleElement(CAST(tuple(t_2_N.n, t_2_N.s) AS Tuple(n Nullable(Float64), s Nullable(String))), 's') IS NULL, COALESCE(tupleElement(CAST(tuple(t_2_N.n, t_2_N.s) AS Tuple(n Nullable(Float64), s Nullable(String))), 's'), ''))))), 1) AS best
 FROM
   t_4_N AS t_2_N)
 SELECT

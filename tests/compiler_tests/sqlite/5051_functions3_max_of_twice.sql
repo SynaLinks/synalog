@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_V AS (SELECT * FROM (
   
     SELECT
@@ -37,6 +40,6 @@ WITH t_1_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  MAX(((((((((V.x) + (1))) + (1))) - (2))) + (V.x))) AS m
+  MAX((CASE WHEN TYPEOF(((((V.x) + (1)) + (1)) - (2)) + (V.x)) = 'real' AND TYPEOF(V.x) = 'integer' AND TYPEOF(V.x) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE ((((V.x) + (1)) + (1)) - (2)) + (V.x) END)) AS m
 FROM
   t_1_V AS V;

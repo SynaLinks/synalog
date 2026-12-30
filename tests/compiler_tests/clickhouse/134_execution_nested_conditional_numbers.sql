@@ -10,7 +10,7 @@ SET transform_null_in = 1;
 
 SELECT
   x_4 AS x,
-  CASE WHEN (x_4 < 0) THEN - x_4 ELSE x_4 END AS a
+  CASE WHEN (x_4 < 0) THEN (((- (x_4)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((- (x_4)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((- (x_4)) * toInt8(1)) - (- (toFloat64(x_4)))) > 4.6e18, 0), 'integer overflow') /* overflow */) ELSE x_4 END AS a
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN [2, -3] AS x_4 ORDER BY x;

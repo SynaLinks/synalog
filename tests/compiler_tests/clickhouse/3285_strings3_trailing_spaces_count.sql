@@ -9,5 +9,5 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  lengthUTF8('ab ') AS n,
-  ((CASE WHEN ('ab ' = 'ab') THEN 1 ELSE 0 END) + (1)) AS d;
+  toInt64(lengthUTF8('ab ')) AS n,
+  ((((CASE WHEN ('ab ' = 'ab') THEN 1 ELSE 0 END) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((CASE WHEN ('ab ' = 'ab') THEN 1 ELSE 0 END) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((CASE WHEN ('ab ' = 'ab') THEN 1 ELSE 0 END) + (1)) * toInt8(1)) - ((toFloat64(CASE WHEN ('ab ' = 'ab') THEN 1 ELSE 0 END)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d;

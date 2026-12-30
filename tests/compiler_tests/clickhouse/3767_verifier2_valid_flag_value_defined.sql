@@ -30,4 +30,4 @@ SELECT
 FROM
   t_1_N AS t_0_N
 WHERE
-  (t_0_N.n <= CAST('2' AS Nullable(Int64))) ORDER BY n;
+  (t_0_N.n <= arrayElement(arrayMap(synalog_v -> arrayElement(arrayMap(synalog_n -> accurateCast(sign(synalog_n) * floor(abs(synalog_n) + toDecimal256('0.5', 18)), 'Nullable(Int64)') + throwIf(isNotNull(synalog_v) AND isNull(synalog_n), 'this text is not a number'), [toDecimal256OrNull(trim(synalog_v), 18)]), 1), ['2']), 1)) ORDER BY n;

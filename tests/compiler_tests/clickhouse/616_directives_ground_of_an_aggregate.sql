@@ -11,7 +11,7 @@ CREATE DATABASE IF NOT EXISTS synalog_home;
 
 DROP TABLE IF EXISTS synalog_home.T;
 CREATE TABLE synalog_home.T ENGINE = MergeTree ORDER BY tuple() AS SELECT
-  SUM(x_2) AS t
+  (((SUM(x_2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(x_2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(x_2)) * toInt8(1)) - (SUM(toFloat64(x_2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN [1, 2] AS x_2;

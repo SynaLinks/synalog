@@ -92,7 +92,7 @@ WITH t_0_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  COUNT(DISTINCT substringUTF8(S.day, 1, 7)) AS n
+  toInt64(COUNT(DISTINCT substringUTF8(S.day, 1, 7))) AS n
 FROM
   t_0_S AS S
 WHERE

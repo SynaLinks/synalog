@@ -14,7 +14,7 @@ CREATE TABLE synalog_home.Reach_sn_delta ENGINE = Memory AS WITH t_0_Reach_MultB
   
     SELECT
       x_9 AS x,
-      ((x_9) + (1)) AS y
+      ((((x_9) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_9) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_9) + (1)) * toInt8(1)) - ((toFloat64(x_9)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_9
@@ -45,7 +45,7 @@ CREATE TABLE synalog_home.Reach_sn_t1 ENGINE = Memory AS WITH t_1_Reach_MultBody
   
     SELECT
       x_13 AS x,
-      ((x_13) + (1)) AS y
+      ((((x_13) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_13) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_13) + (1)) * toInt8(1)) - ((toFloat64(x_13)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_13
@@ -53,7 +53,7 @@ CREATE TABLE synalog_home.Reach_sn_t1 ENGINE = Memory AS WITH t_1_Reach_MultBody
   
     SELECT
       Reach_sn_t0.x AS x,
-      ((x_21) + (1)) AS y
+      ((((x_21) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_21) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_21) + (1)) * toInt8(1)) - ((toFloat64(x_21)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_t0 AS Reach_sn_t0
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_21
@@ -82,7 +82,7 @@ CREATE TABLE synalog_home.Reach_sn_t2 ENGINE = Memory AS WITH t_1_Reach_MultBody
   
     SELECT
       x_13 AS x,
-      ((x_13) + (1)) AS y
+      ((((x_13) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_13) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_13) + (1)) * toInt8(1)) - ((toFloat64(x_13)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_13
@@ -90,7 +90,7 @@ CREATE TABLE synalog_home.Reach_sn_t2 ENGINE = Memory AS WITH t_1_Reach_MultBody
   
     SELECT
       Reach_sn_t1.x AS x,
-      ((x_21) + (1)) AS y
+      ((((x_21) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_21) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_21) + (1)) * toInt8(1)) - ((toFloat64(x_21)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_t1 AS Reach_sn_t1
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_21
@@ -119,7 +119,7 @@ CREATE TABLE synalog_home.Reach_sn_t3 ENGINE = Memory AS WITH t_1_Reach_MultBody
   
     SELECT
       x_13 AS x,
-      ((x_13) + (1)) AS y
+      ((((x_13) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_13) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_13) + (1)) * toInt8(1)) - ((toFloat64(x_13)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_13
@@ -127,7 +127,7 @@ CREATE TABLE synalog_home.Reach_sn_t3 ENGINE = Memory AS WITH t_1_Reach_MultBody
   
     SELECT
       Reach_sn_t2.x AS x,
-      ((x_21) + (1)) AS y
+      ((((x_21) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_21) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_21) + (1)) * toInt8(1)) - ((toFloat64(x_21)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_t2 AS Reach_sn_t2
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_21
@@ -156,7 +156,7 @@ CREATE TABLE synalog_home.Reach_sn_t4 ENGINE = Memory AS WITH t_1_Reach_MultBody
   
     SELECT
       x_13 AS x,
-      ((x_13) + (1)) AS y
+      ((((x_13) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_13) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_13) + (1)) * toInt8(1)) - ((toFloat64(x_13)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_13
@@ -164,7 +164,7 @@ CREATE TABLE synalog_home.Reach_sn_t4 ENGINE = Memory AS WITH t_1_Reach_MultBody
   
     SELECT
       Reach_sn_t3.x AS x,
-      ((x_21) + (1)) AS y
+      ((((x_21) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_21) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_21) + (1)) * toInt8(1)) - ((toFloat64(x_21)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_t3 AS Reach_sn_t3
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_21
@@ -193,7 +193,7 @@ CREATE TABLE synalog_home.Reach_sn_t5 ENGINE = Memory AS WITH t_1_Reach_MultBody
   
     SELECT
       x_13 AS x,
-      ((x_13) + (1)) AS y
+      ((((x_13) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_13) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_13) + (1)) * toInt8(1)) - ((toFloat64(x_13)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_13
@@ -201,7 +201,7 @@ CREATE TABLE synalog_home.Reach_sn_t5 ENGINE = Memory AS WITH t_1_Reach_MultBody
   
     SELECT
       Reach_sn_t4.x AS x,
-      ((x_21) + (1)) AS y
+      ((((x_21) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_21) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_21) + (1)) * toInt8(1)) - ((toFloat64(x_21)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_t4 AS Reach_sn_t4
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_21
@@ -278,7 +278,7 @@ CREATE TABLE synalog_home.Reach_sn_new ENGINE = Memory AS WITH t_1_Reach_MultBod
   
     SELECT
       x_15 AS x,
-      ((x_15) + (1)) AS y
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_15
@@ -286,7 +286,7 @@ CREATE TABLE synalog_home.Reach_sn_new ENGINE = Memory AS WITH t_1_Reach_MultBod
   
     SELECT
       Reach_sn_delta.x AS x,
-      ((x_23) + (1)) AS y
+      ((((x_23) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_23) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_23) + (1)) * toInt8(1)) - ((toFloat64(x_23)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_delta AS Reach_sn_delta
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_23
@@ -306,7 +306,7 @@ SELECT
 FROM
   t_0_Reach_sn_step AS Reach_sn_step
 WHERE
-  NOT ((CAST(Reach_sn_step.x AS Nullable(String)), CAST(Reach_sn_step.y AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_step.x) LIKE '%Float%' AND CAST(Reach_sn_step.x AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step.x AS Nullable(String))), if(toTypeName(Reach_sn_step.y) LIKE '%Float%' AND CAST(Reach_sn_step.y AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step.y AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full.x AS synalog_k0,
     Reach_sn_full.y AS synalog_k1
   FROM
@@ -321,7 +321,7 @@ CREATE TABLE synalog_home.Reach_sn_delta ENGINE = Memory AS WITH t_1_Reach_MultB
   
     SELECT
       x_15 AS x,
-      ((x_15) + (1)) AS y
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_15
@@ -329,7 +329,7 @@ CREATE TABLE synalog_home.Reach_sn_delta ENGINE = Memory AS WITH t_1_Reach_MultB
   
     SELECT
       Reach_sn_new.x AS x,
-      ((x_23) + (1)) AS y
+      ((((x_23) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_23) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_23) + (1)) * toInt8(1)) - ((toFloat64(x_23)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_new AS Reach_sn_new
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_23
@@ -349,7 +349,7 @@ SELECT
 FROM
   t_0_Reach_sn_back_step AS Reach_sn_back_step
 WHERE
-  NOT ((CAST(Reach_sn_back_step.x AS Nullable(String)), CAST(Reach_sn_back_step.y AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_back_step.x) LIKE '%Float%' AND CAST(Reach_sn_back_step.x AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step.x AS Nullable(String))), if(toTypeName(Reach_sn_back_step.y) LIKE '%Float%' AND CAST(Reach_sn_back_step.y AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step.y AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full.x AS synalog_k0,
     Reach_sn_full.y AS synalog_k1
   FROM
@@ -364,7 +364,7 @@ CREATE TABLE synalog_home.Reach_sn_new ENGINE = Memory AS WITH t_1_Reach_MultBod
   
     SELECT
       x_15 AS x,
-      ((x_15) + (1)) AS y
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_15
@@ -372,7 +372,7 @@ CREATE TABLE synalog_home.Reach_sn_new ENGINE = Memory AS WITH t_1_Reach_MultBod
   
     SELECT
       Reach_sn_delta.x AS x,
-      ((x_23) + (1)) AS y
+      ((((x_23) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_23) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_23) + (1)) * toInt8(1)) - ((toFloat64(x_23)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_delta AS Reach_sn_delta
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_23
@@ -392,7 +392,7 @@ SELECT
 FROM
   t_0_Reach_sn_step AS Reach_sn_step
 WHERE
-  NOT ((CAST(Reach_sn_step.x AS Nullable(String)), CAST(Reach_sn_step.y AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_step.x) LIKE '%Float%' AND CAST(Reach_sn_step.x AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step.x AS Nullable(String))), if(toTypeName(Reach_sn_step.y) LIKE '%Float%' AND CAST(Reach_sn_step.y AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step.y AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full.x AS synalog_k0,
     Reach_sn_full.y AS synalog_k1
   FROM
@@ -407,7 +407,7 @@ CREATE TABLE synalog_home.Reach_sn_delta ENGINE = Memory AS WITH t_1_Reach_MultB
   
     SELECT
       x_15 AS x,
-      ((x_15) + (1)) AS y
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_15
@@ -415,7 +415,7 @@ CREATE TABLE synalog_home.Reach_sn_delta ENGINE = Memory AS WITH t_1_Reach_MultB
   
     SELECT
       Reach_sn_new.x AS x,
-      ((x_23) + (1)) AS y
+      ((((x_23) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_23) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_23) + (1)) * toInt8(1)) - ((toFloat64(x_23)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_new AS Reach_sn_new
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_23
@@ -435,7 +435,7 @@ SELECT
 FROM
   t_0_Reach_sn_back_step AS Reach_sn_back_step
 WHERE
-  NOT ((CAST(Reach_sn_back_step.x AS Nullable(String)), CAST(Reach_sn_back_step.y AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_back_step.x) LIKE '%Float%' AND CAST(Reach_sn_back_step.x AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step.x AS Nullable(String))), if(toTypeName(Reach_sn_back_step.y) LIKE '%Float%' AND CAST(Reach_sn_back_step.y AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step.y AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full.x AS synalog_k0,
     Reach_sn_full.y AS synalog_k1
   FROM
@@ -450,7 +450,7 @@ CREATE TABLE synalog_home.Reach_sn_new ENGINE = Memory AS WITH t_1_Reach_MultBod
   
     SELECT
       x_15 AS x,
-      ((x_15) + (1)) AS y
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_15
@@ -458,7 +458,7 @@ CREATE TABLE synalog_home.Reach_sn_new ENGINE = Memory AS WITH t_1_Reach_MultBod
   
     SELECT
       Reach_sn_delta.x AS x,
-      ((x_23) + (1)) AS y
+      ((((x_23) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_23) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_23) + (1)) * toInt8(1)) - ((toFloat64(x_23)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_delta AS Reach_sn_delta
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_23
@@ -478,7 +478,7 @@ SELECT
 FROM
   t_0_Reach_sn_step AS Reach_sn_step
 WHERE
-  NOT ((CAST(Reach_sn_step.x AS Nullable(String)), CAST(Reach_sn_step.y AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_step.x) LIKE '%Float%' AND CAST(Reach_sn_step.x AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step.x AS Nullable(String))), if(toTypeName(Reach_sn_step.y) LIKE '%Float%' AND CAST(Reach_sn_step.y AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step.y AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full.x AS synalog_k0,
     Reach_sn_full.y AS synalog_k1
   FROM
@@ -493,7 +493,7 @@ CREATE TABLE synalog_home.Reach_sn_delta ENGINE = Memory AS WITH t_1_Reach_MultB
   
     SELECT
       x_15 AS x,
-      ((x_15) + (1)) AS y
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_15
@@ -501,7 +501,7 @@ CREATE TABLE synalog_home.Reach_sn_delta ENGINE = Memory AS WITH t_1_Reach_MultB
   
     SELECT
       Reach_sn_new.x AS x,
-      ((x_23) + (1)) AS y
+      ((((x_23) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_23) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_23) + (1)) * toInt8(1)) - ((toFloat64(x_23)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_new AS Reach_sn_new
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_23
@@ -521,7 +521,7 @@ SELECT
 FROM
   t_0_Reach_sn_back_step AS Reach_sn_back_step
 WHERE
-  NOT ((CAST(Reach_sn_back_step.x AS Nullable(String)), CAST(Reach_sn_back_step.y AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_back_step.x) LIKE '%Float%' AND CAST(Reach_sn_back_step.x AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step.x AS Nullable(String))), if(toTypeName(Reach_sn_back_step.y) LIKE '%Float%' AND CAST(Reach_sn_back_step.y AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step.y AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full.x AS synalog_k0,
     Reach_sn_full.y AS synalog_k1
   FROM
@@ -536,7 +536,7 @@ CREATE TABLE synalog_home.Reach_sn_new ENGINE = Memory AS WITH t_1_Reach_MultBod
   
     SELECT
       x_15 AS x,
-      ((x_15) + (1)) AS y
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_15
@@ -544,7 +544,7 @@ CREATE TABLE synalog_home.Reach_sn_new ENGINE = Memory AS WITH t_1_Reach_MultBod
   
     SELECT
       Reach_sn_delta.x AS x,
-      ((x_23) + (1)) AS y
+      ((((x_23) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_23) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_23) + (1)) * toInt8(1)) - ((toFloat64(x_23)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_delta AS Reach_sn_delta
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_23
@@ -564,7 +564,7 @@ SELECT
 FROM
   t_0_Reach_sn_step AS Reach_sn_step
 WHERE
-  NOT ((CAST(Reach_sn_step.x AS Nullable(String)), CAST(Reach_sn_step.y AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_step.x) LIKE '%Float%' AND CAST(Reach_sn_step.x AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step.x AS Nullable(String))), if(toTypeName(Reach_sn_step.y) LIKE '%Float%' AND CAST(Reach_sn_step.y AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step.y AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full.x AS synalog_k0,
     Reach_sn_full.y AS synalog_k1
   FROM
@@ -579,7 +579,7 @@ CREATE TABLE synalog_home.Reach_sn_delta ENGINE = Memory AS WITH t_1_Reach_MultB
   
     SELECT
       x_15 AS x,
-      ((x_15) + (1)) AS y
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_15
@@ -587,7 +587,7 @@ CREATE TABLE synalog_home.Reach_sn_delta ENGINE = Memory AS WITH t_1_Reach_MultB
   
     SELECT
       Reach_sn_new.x AS x,
-      ((x_23) + (1)) AS y
+      ((((x_23) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_23) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_23) + (1)) * toInt8(1)) - ((toFloat64(x_23)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_new AS Reach_sn_new
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_23
@@ -607,7 +607,7 @@ SELECT
 FROM
   t_0_Reach_sn_back_step AS Reach_sn_back_step
 WHERE
-  NOT ((CAST(Reach_sn_back_step.x AS Nullable(String)), CAST(Reach_sn_back_step.y AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_back_step.x) LIKE '%Float%' AND CAST(Reach_sn_back_step.x AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step.x AS Nullable(String))), if(toTypeName(Reach_sn_back_step.y) LIKE '%Float%' AND CAST(Reach_sn_back_step.y AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step.y AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full.x AS synalog_k0,
     Reach_sn_full.y AS synalog_k1
   FROM
@@ -622,7 +622,7 @@ CREATE TABLE synalog_home.Reach_sn_new ENGINE = Memory AS WITH t_1_Reach_MultBod
   
     SELECT
       x_15 AS x,
-      ((x_15) + (1)) AS y
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_15
@@ -630,7 +630,7 @@ CREATE TABLE synalog_home.Reach_sn_new ENGINE = Memory AS WITH t_1_Reach_MultBod
   
     SELECT
       Reach_sn_delta.x AS x,
-      ((x_23) + (1)) AS y
+      ((((x_23) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_23) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_23) + (1)) * toInt8(1)) - ((toFloat64(x_23)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_delta AS Reach_sn_delta
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_23
@@ -650,7 +650,7 @@ SELECT
 FROM
   t_0_Reach_sn_step AS Reach_sn_step
 WHERE
-  NOT ((CAST(Reach_sn_step.x AS Nullable(String)), CAST(Reach_sn_step.y AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_step.x) LIKE '%Float%' AND CAST(Reach_sn_step.x AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step.x AS Nullable(String))), if(toTypeName(Reach_sn_step.y) LIKE '%Float%' AND CAST(Reach_sn_step.y AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step.y AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full.x AS synalog_k0,
     Reach_sn_full.y AS synalog_k1
   FROM
@@ -665,7 +665,7 @@ CREATE TABLE synalog_home.Reach_sn_delta ENGINE = Memory AS WITH t_1_Reach_MultB
   
     SELECT
       x_15 AS x,
-      ((x_15) + (1)) AS y
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_15
@@ -673,7 +673,7 @@ CREATE TABLE synalog_home.Reach_sn_delta ENGINE = Memory AS WITH t_1_Reach_MultB
   
     SELECT
       Reach_sn_new.x AS x,
-      ((x_23) + (1)) AS y
+      ((((x_23) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_23) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_23) + (1)) * toInt8(1)) - ((toFloat64(x_23)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_new AS Reach_sn_new
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_23
@@ -693,7 +693,7 @@ SELECT
 FROM
   t_0_Reach_sn_back_step AS Reach_sn_back_step
 WHERE
-  NOT ((CAST(Reach_sn_back_step.x AS Nullable(String)), CAST(Reach_sn_back_step.y AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_back_step.x) LIKE '%Float%' AND CAST(Reach_sn_back_step.x AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step.x AS Nullable(String))), if(toTypeName(Reach_sn_back_step.y) LIKE '%Float%' AND CAST(Reach_sn_back_step.y AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step.y AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full.x AS synalog_k0,
     Reach_sn_full.y AS synalog_k1
   FROM
@@ -708,7 +708,7 @@ CREATE TABLE synalog_home.Reach_sn_new ENGINE = Memory AS WITH t_1_Reach_MultBod
   
     SELECT
       x_15 AS x,
-      ((x_15) + (1)) AS y
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_15
@@ -716,7 +716,7 @@ CREATE TABLE synalog_home.Reach_sn_new ENGINE = Memory AS WITH t_1_Reach_MultBod
   
     SELECT
       Reach_sn_delta.x AS x,
-      ((x_23) + (1)) AS y
+      ((((x_23) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_23) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_23) + (1)) * toInt8(1)) - ((toFloat64(x_23)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_delta AS Reach_sn_delta
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_23
@@ -736,7 +736,7 @@ SELECT
 FROM
   t_0_Reach_sn_step AS Reach_sn_step
 WHERE
-  NOT ((CAST(Reach_sn_step.x AS Nullable(String)), CAST(Reach_sn_step.y AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_step.x) LIKE '%Float%' AND CAST(Reach_sn_step.x AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step.x AS Nullable(String))), if(toTypeName(Reach_sn_step.y) LIKE '%Float%' AND CAST(Reach_sn_step.y AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step.y AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full.x AS synalog_k0,
     Reach_sn_full.y AS synalog_k1
   FROM
@@ -751,7 +751,7 @@ CREATE TABLE synalog_home.Reach_sn_delta ENGINE = Memory AS WITH t_1_Reach_MultB
   
     SELECT
       x_15 AS x,
-      ((x_15) + (1)) AS y
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_15
@@ -759,7 +759,7 @@ CREATE TABLE synalog_home.Reach_sn_delta ENGINE = Memory AS WITH t_1_Reach_MultB
   
     SELECT
       Reach_sn_new.x AS x,
-      ((x_23) + (1)) AS y
+      ((((x_23) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_23) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_23) + (1)) * toInt8(1)) - ((toFloat64(x_23)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_new AS Reach_sn_new
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_23
@@ -779,7 +779,7 @@ SELECT
 FROM
   t_0_Reach_sn_back_step AS Reach_sn_back_step
 WHERE
-  NOT ((CAST(Reach_sn_back_step.x AS Nullable(String)), CAST(Reach_sn_back_step.y AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_back_step.x) LIKE '%Float%' AND CAST(Reach_sn_back_step.x AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step.x AS Nullable(String))), if(toTypeName(Reach_sn_back_step.y) LIKE '%Float%' AND CAST(Reach_sn_back_step.y AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step.y AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full.x AS synalog_k0,
     Reach_sn_full.y AS synalog_k1
   FROM
@@ -794,7 +794,7 @@ CREATE TABLE synalog_home.Reach_sn_new ENGINE = Memory AS WITH t_1_Reach_MultBod
   
     SELECT
       x_15 AS x,
-      ((x_15) + (1)) AS y
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_15
@@ -802,7 +802,7 @@ CREATE TABLE synalog_home.Reach_sn_new ENGINE = Memory AS WITH t_1_Reach_MultBod
   
     SELECT
       Reach_sn_delta.x AS x,
-      ((x_23) + (1)) AS y
+      ((((x_23) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_23) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_23) + (1)) * toInt8(1)) - ((toFloat64(x_23)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_delta AS Reach_sn_delta
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_23
@@ -822,7 +822,7 @@ SELECT
 FROM
   t_0_Reach_sn_step AS Reach_sn_step
 WHERE
-  NOT ((CAST(Reach_sn_step.x AS Nullable(String)), CAST(Reach_sn_step.y AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_step.x) LIKE '%Float%' AND CAST(Reach_sn_step.x AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step.x AS Nullable(String))), if(toTypeName(Reach_sn_step.y) LIKE '%Float%' AND CAST(Reach_sn_step.y AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step.y AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full.x AS synalog_k0,
     Reach_sn_full.y AS synalog_k1
   FROM
@@ -837,7 +837,7 @@ CREATE TABLE synalog_home.Reach_sn_delta ENGINE = Memory AS WITH t_1_Reach_MultB
   
     SELECT
       x_15 AS x,
-      ((x_15) + (1)) AS y
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_15
@@ -845,7 +845,7 @@ CREATE TABLE synalog_home.Reach_sn_delta ENGINE = Memory AS WITH t_1_Reach_MultB
   
     SELECT
       Reach_sn_new.x AS x,
-      ((x_23) + (1)) AS y
+      ((((x_23) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_23) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_23) + (1)) * toInt8(1)) - ((toFloat64(x_23)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_new AS Reach_sn_new
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_23
@@ -865,7 +865,7 @@ SELECT
 FROM
   t_0_Reach_sn_back_step AS Reach_sn_back_step
 WHERE
-  NOT ((CAST(Reach_sn_back_step.x AS Nullable(String)), CAST(Reach_sn_back_step.y AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_back_step.x) LIKE '%Float%' AND CAST(Reach_sn_back_step.x AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step.x AS Nullable(String))), if(toTypeName(Reach_sn_back_step.y) LIKE '%Float%' AND CAST(Reach_sn_back_step.y AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step.y AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full.x AS synalog_k0,
     Reach_sn_full.y AS synalog_k1
   FROM
@@ -880,7 +880,7 @@ CREATE TABLE synalog_home.Reach_sn_new ENGINE = Memory AS WITH t_1_Reach_MultBod
   
     SELECT
       x_15 AS x,
-      ((x_15) + (1)) AS y
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_15
@@ -888,7 +888,7 @@ CREATE TABLE synalog_home.Reach_sn_new ENGINE = Memory AS WITH t_1_Reach_MultBod
   
     SELECT
       Reach_sn_delta.x AS x,
-      ((x_23) + (1)) AS y
+      ((((x_23) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_23) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_23) + (1)) * toInt8(1)) - ((toFloat64(x_23)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_delta AS Reach_sn_delta
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_23
@@ -908,7 +908,7 @@ SELECT
 FROM
   t_0_Reach_sn_step AS Reach_sn_step
 WHERE
-  NOT ((CAST(Reach_sn_step.x AS Nullable(String)), CAST(Reach_sn_step.y AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_step.x) LIKE '%Float%' AND CAST(Reach_sn_step.x AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step.x AS Nullable(String))), if(toTypeName(Reach_sn_step.y) LIKE '%Float%' AND CAST(Reach_sn_step.y AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step.y AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full.x AS synalog_k0,
     Reach_sn_full.y AS synalog_k1
   FROM
@@ -923,7 +923,7 @@ CREATE TABLE synalog_home.Reach_sn_delta ENGINE = Memory AS WITH t_1_Reach_MultB
   
     SELECT
       x_15 AS x,
-      ((x_15) + (1)) AS y
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_15
@@ -931,7 +931,7 @@ CREATE TABLE synalog_home.Reach_sn_delta ENGINE = Memory AS WITH t_1_Reach_MultB
   
     SELECT
       Reach_sn_new.x AS x,
-      ((x_23) + (1)) AS y
+      ((((x_23) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_23) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_23) + (1)) * toInt8(1)) - ((toFloat64(x_23)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_new AS Reach_sn_new
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_23
@@ -951,7 +951,7 @@ SELECT
 FROM
   t_0_Reach_sn_back_step AS Reach_sn_back_step
 WHERE
-  NOT ((CAST(Reach_sn_back_step.x AS Nullable(String)), CAST(Reach_sn_back_step.y AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_back_step.x) LIKE '%Float%' AND CAST(Reach_sn_back_step.x AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step.x AS Nullable(String))), if(toTypeName(Reach_sn_back_step.y) LIKE '%Float%' AND CAST(Reach_sn_back_step.y AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step.y AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full.x AS synalog_k0,
     Reach_sn_full.y AS synalog_k1
   FROM
@@ -966,7 +966,7 @@ CREATE TABLE synalog_home.Reach_sn_new ENGINE = Memory AS WITH t_1_Reach_MultBod
   
     SELECT
       x_15 AS x,
-      ((x_15) + (1)) AS y
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_15
@@ -974,7 +974,7 @@ CREATE TABLE synalog_home.Reach_sn_new ENGINE = Memory AS WITH t_1_Reach_MultBod
   
     SELECT
       Reach_sn_delta.x AS x,
-      ((x_23) + (1)) AS y
+      ((((x_23) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_23) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_23) + (1)) * toInt8(1)) - ((toFloat64(x_23)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_delta AS Reach_sn_delta
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_23
@@ -994,7 +994,7 @@ SELECT
 FROM
   t_0_Reach_sn_step AS Reach_sn_step
 WHERE
-  NOT ((CAST(Reach_sn_step.x AS Nullable(String)), CAST(Reach_sn_step.y AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_step.x) LIKE '%Float%' AND CAST(Reach_sn_step.x AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step.x AS Nullable(String))), if(toTypeName(Reach_sn_step.y) LIKE '%Float%' AND CAST(Reach_sn_step.y AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step.y AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full.x AS synalog_k0,
     Reach_sn_full.y AS synalog_k1
   FROM
@@ -1009,7 +1009,7 @@ CREATE TABLE synalog_home.Reach_sn_delta ENGINE = Memory AS WITH t_1_Reach_MultB
   
     SELECT
       x_15 AS x,
-      ((x_15) + (1)) AS y
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_15
@@ -1017,7 +1017,7 @@ CREATE TABLE synalog_home.Reach_sn_delta ENGINE = Memory AS WITH t_1_Reach_MultB
   
     SELECT
       Reach_sn_new.x AS x,
-      ((x_23) + (1)) AS y
+      ((((x_23) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_23) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_23) + (1)) * toInt8(1)) - ((toFloat64(x_23)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_new AS Reach_sn_new
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_23
@@ -1037,7 +1037,7 @@ SELECT
 FROM
   t_0_Reach_sn_back_step AS Reach_sn_back_step
 WHERE
-  NOT ((CAST(Reach_sn_back_step.x AS Nullable(String)), CAST(Reach_sn_back_step.y AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_back_step.x) LIKE '%Float%' AND CAST(Reach_sn_back_step.x AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step.x AS Nullable(String))), if(toTypeName(Reach_sn_back_step.y) LIKE '%Float%' AND CAST(Reach_sn_back_step.y AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step.y AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full.x AS synalog_k0,
     Reach_sn_full.y AS synalog_k1
   FROM
@@ -1052,7 +1052,7 @@ CREATE TABLE synalog_home.Reach_sn_new ENGINE = Memory AS WITH t_1_Reach_MultBod
   
     SELECT
       x_15 AS x,
-      ((x_15) + (1)) AS y
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_15
@@ -1060,7 +1060,7 @@ CREATE TABLE synalog_home.Reach_sn_new ENGINE = Memory AS WITH t_1_Reach_MultBod
   
     SELECT
       Reach_sn_delta.x AS x,
-      ((x_23) + (1)) AS y
+      ((((x_23) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_23) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_23) + (1)) * toInt8(1)) - ((toFloat64(x_23)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_delta AS Reach_sn_delta
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_23
@@ -1080,7 +1080,7 @@ SELECT
 FROM
   t_0_Reach_sn_step AS Reach_sn_step
 WHERE
-  NOT ((CAST(Reach_sn_step.x AS Nullable(String)), CAST(Reach_sn_step.y AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_step.x) LIKE '%Float%' AND CAST(Reach_sn_step.x AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step.x AS Nullable(String))), if(toTypeName(Reach_sn_step.y) LIKE '%Float%' AND CAST(Reach_sn_step.y AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step.y AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full.x AS synalog_k0,
     Reach_sn_full.y AS synalog_k1
   FROM
@@ -1095,7 +1095,7 @@ CREATE TABLE synalog_home.Reach_sn_delta ENGINE = Memory AS WITH t_1_Reach_MultB
   
     SELECT
       x_15 AS x,
-      ((x_15) + (1)) AS y
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_15
@@ -1103,7 +1103,7 @@ CREATE TABLE synalog_home.Reach_sn_delta ENGINE = Memory AS WITH t_1_Reach_MultB
   
     SELECT
       Reach_sn_new.x AS x,
-      ((x_23) + (1)) AS y
+      ((((x_23) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_23) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_23) + (1)) * toInt8(1)) - ((toFloat64(x_23)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_new AS Reach_sn_new
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_23
@@ -1123,7 +1123,7 @@ SELECT
 FROM
   t_0_Reach_sn_back_step AS Reach_sn_back_step
 WHERE
-  NOT ((CAST(Reach_sn_back_step.x AS Nullable(String)), CAST(Reach_sn_back_step.y AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_back_step.x) LIKE '%Float%' AND CAST(Reach_sn_back_step.x AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step.x AS Nullable(String))), if(toTypeName(Reach_sn_back_step.y) LIKE '%Float%' AND CAST(Reach_sn_back_step.y AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step.y AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full.x AS synalog_k0,
     Reach_sn_full.y AS synalog_k1
   FROM
@@ -1138,7 +1138,7 @@ CREATE TABLE synalog_home.Reach_sn_new ENGINE = Memory AS WITH t_1_Reach_MultBod
   
     SELECT
       x_15 AS x,
-      ((x_15) + (1)) AS y
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_15
@@ -1146,7 +1146,7 @@ CREATE TABLE synalog_home.Reach_sn_new ENGINE = Memory AS WITH t_1_Reach_MultBod
   
     SELECT
       Reach_sn_delta.x AS x,
-      ((x_23) + (1)) AS y
+      ((((x_23) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_23) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_23) + (1)) * toInt8(1)) - ((toFloat64(x_23)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_delta AS Reach_sn_delta
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_23
@@ -1166,7 +1166,7 @@ SELECT
 FROM
   t_0_Reach_sn_step AS Reach_sn_step
 WHERE
-  NOT ((CAST(Reach_sn_step.x AS Nullable(String)), CAST(Reach_sn_step.y AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_step.x) LIKE '%Float%' AND CAST(Reach_sn_step.x AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step.x AS Nullable(String))), if(toTypeName(Reach_sn_step.y) LIKE '%Float%' AND CAST(Reach_sn_step.y AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step.y AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full.x AS synalog_k0,
     Reach_sn_full.y AS synalog_k1
   FROM
@@ -1181,7 +1181,7 @@ CREATE TABLE synalog_home.Reach_sn_delta ENGINE = Memory AS WITH t_1_Reach_MultB
   
     SELECT
       x_15 AS x,
-      ((x_15) + (1)) AS y
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_15
@@ -1189,7 +1189,7 @@ CREATE TABLE synalog_home.Reach_sn_delta ENGINE = Memory AS WITH t_1_Reach_MultB
   
     SELECT
       Reach_sn_new.x AS x,
-      ((x_23) + (1)) AS y
+      ((((x_23) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_23) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_23) + (1)) * toInt8(1)) - ((toFloat64(x_23)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_new AS Reach_sn_new
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_23
@@ -1209,7 +1209,7 @@ SELECT
 FROM
   t_0_Reach_sn_back_step AS Reach_sn_back_step
 WHERE
-  NOT ((CAST(Reach_sn_back_step.x AS Nullable(String)), CAST(Reach_sn_back_step.y AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_back_step.x) LIKE '%Float%' AND CAST(Reach_sn_back_step.x AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step.x AS Nullable(String))), if(toTypeName(Reach_sn_back_step.y) LIKE '%Float%' AND CAST(Reach_sn_back_step.y AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step.y AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full.x AS synalog_k0,
     Reach_sn_full.y AS synalog_k1
   FROM
@@ -1224,7 +1224,7 @@ CREATE TABLE synalog_home.Reach_sn_new ENGINE = Memory AS WITH t_1_Reach_MultBod
   
     SELECT
       x_15 AS x,
-      ((x_15) + (1)) AS y
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_15
@@ -1232,7 +1232,7 @@ CREATE TABLE synalog_home.Reach_sn_new ENGINE = Memory AS WITH t_1_Reach_MultBod
   
     SELECT
       Reach_sn_delta.x AS x,
-      ((x_23) + (1)) AS y
+      ((((x_23) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_23) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_23) + (1)) * toInt8(1)) - ((toFloat64(x_23)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_delta AS Reach_sn_delta
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_23
@@ -1252,7 +1252,7 @@ SELECT
 FROM
   t_0_Reach_sn_step AS Reach_sn_step
 WHERE
-  NOT ((CAST(Reach_sn_step.x AS Nullable(String)), CAST(Reach_sn_step.y AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_step.x) LIKE '%Float%' AND CAST(Reach_sn_step.x AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step.x AS Nullable(String))), if(toTypeName(Reach_sn_step.y) LIKE '%Float%' AND CAST(Reach_sn_step.y AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step.y AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full.x AS synalog_k0,
     Reach_sn_full.y AS synalog_k1
   FROM
@@ -1267,7 +1267,7 @@ CREATE TABLE synalog_home.Reach_sn_delta ENGINE = Memory AS WITH t_1_Reach_MultB
   
     SELECT
       x_15 AS x,
-      ((x_15) + (1)) AS y
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_15
@@ -1275,7 +1275,7 @@ CREATE TABLE synalog_home.Reach_sn_delta ENGINE = Memory AS WITH t_1_Reach_MultB
   
     SELECT
       Reach_sn_new.x AS x,
-      ((x_23) + (1)) AS y
+      ((((x_23) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_23) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_23) + (1)) * toInt8(1)) - ((toFloat64(x_23)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_new AS Reach_sn_new
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_23
@@ -1295,7 +1295,7 @@ SELECT
 FROM
   t_0_Reach_sn_back_step AS Reach_sn_back_step
 WHERE
-  NOT ((CAST(Reach_sn_back_step.x AS Nullable(String)), CAST(Reach_sn_back_step.y AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_back_step.x) LIKE '%Float%' AND CAST(Reach_sn_back_step.x AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step.x AS Nullable(String))), if(toTypeName(Reach_sn_back_step.y) LIKE '%Float%' AND CAST(Reach_sn_back_step.y AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step.y AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full.x AS synalog_k0,
     Reach_sn_full.y AS synalog_k1
   FROM
@@ -1310,7 +1310,7 @@ CREATE TABLE synalog_home.Reach_sn_new ENGINE = Memory AS WITH t_1_Reach_MultBod
   
     SELECT
       x_15 AS x,
-      ((x_15) + (1)) AS y
+      ((((x_15) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) + (1)) * toInt8(1)) - ((toFloat64(x_15)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_15
@@ -1318,7 +1318,7 @@ CREATE TABLE synalog_home.Reach_sn_new ENGINE = Memory AS WITH t_1_Reach_MultBod
   
     SELECT
       Reach_sn_delta.x AS x,
-      ((x_23) + (1)) AS y
+      ((((x_23) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_23) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_23) + (1)) * toInt8(1)) - ((toFloat64(x_23)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS y
     FROM
       synalog_home.Reach_sn_delta AS Reach_sn_delta
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(4, 0)))) AS x_23
@@ -1338,7 +1338,7 @@ SELECT
 FROM
   t_0_Reach_sn_step AS Reach_sn_step
 WHERE
-  NOT ((CAST(Reach_sn_step.x AS Nullable(String)), CAST(Reach_sn_step.y AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_step.x) LIKE '%Float%' AND CAST(Reach_sn_step.x AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step.x AS Nullable(String))), if(toTypeName(Reach_sn_step.y) LIKE '%Float%' AND CAST(Reach_sn_step.y AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step.y AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full.x AS synalog_k0,
     Reach_sn_full.y AS synalog_k1
   FROM
@@ -1349,6 +1349,6 @@ GROUP BY 1, 2;
 INSERT INTO synalog_home.Reach_sn_full SELECT * FROM synalog_home.Reach_sn_new;
 
 SELECT
-  SUM(1) AS n
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Reach_sn_full AS Reach_sn_full;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Event AS (SELECT * FROM (
   
     SELECT
@@ -71,11 +74,16 @@ WITH t_0_Event AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  Event."user" AS "user",
-  SUBSTR(Event."at", 1, 7) AS month,
+  synalog_keyed."user" AS "user",
+  synalog_keyed.month AS month,
   SUM(1) AS n
-FROM
-  t_0_Event AS Event
-WHERE
-  (Event.kind = 'login')
+FROM (
+  SELECT
+    Event."user" AS "user",
+    SUBSTR(Event."at", 1, 7) AS month
+  FROM
+    t_0_Event AS Event
+  WHERE
+    (Event.kind = 'login')
+) AS synalog_keyed
 GROUP BY 1, 2 ORDER BY "user", month, n;

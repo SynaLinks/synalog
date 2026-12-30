@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Person AS (SELECT * FROM (
   
     SELECT
@@ -32,6 +35,6 @@ WITH t_0_Person AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Person.id AS id,
-  ((Person.age) + (1)) AS next
+  (CASE WHEN TYPEOF((Person.age) + (1)) = 'real' AND TYPEOF(Person.age) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Person.age) + (1) END) AS next
 FROM
-  t_0_Person AS Person ORDER BY id, next;
+  t_0_Person AS Person ORDER BY id NULLS LAST, next NULLS LAST;

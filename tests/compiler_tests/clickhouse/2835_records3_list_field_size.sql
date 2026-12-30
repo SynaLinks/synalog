@@ -27,6 +27,6 @@ WITH t_0_S AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   S.k AS k,
-  length(tupleElement(S.r, 'xs')) AS n
+  toInt64(length(tupleElement(S.r, 'xs'))) AS n
 FROM
   t_0_S AS S ORDER BY k;

@@ -103,12 +103,12 @@ WHERE
 GROUP BY 1)
 SELECT
   S.d AS d,
-  ((1) + (COALESCE((SELECT
-  SUM(1) AS synalog_value
+  arrayElement(arrayMap((synalog_o1) -> ((((1) + (synalog_o1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((1) + (synalog_o1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((1) + (synalog_o1)) * toInt8(1)) - ((toFloat64(1)) + (toFloat64(synalog_o1)))) > 4.6e18, 0), 'integer overflow') /* overflow */), [COALESCE((SELECT
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS synalog_value
 FROM
   t_0_Val AS Val
 WHERE
-  (Val.v > S.v)), 0))) AS rank
+  (Val.v > S.v)), 0)]), 1) AS rank
 FROM
   t_2_S AS S
 WHERE

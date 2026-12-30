@@ -37,6 +37,6 @@ WITH t_0_P AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   P.id AS id,
-  ((tupleElement(P.r, 'age')) + (1)) AS v
+  ((((tupleElement(P.r, 'age')) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((tupleElement(P.r, 'age')) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((tupleElement(P.r, 'age')) + (1)) * toInt8(1)) - ((toFloat64(tupleElement(P.r, 'age'))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS v
 FROM
   t_0_P AS P ORDER BY id;

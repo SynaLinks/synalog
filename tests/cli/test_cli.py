@@ -93,20 +93,19 @@ def test_run_csv_flag(program_file):
 
 
 def test_csv_flag_rejected_outside_run(program_file):
-    result = synalog(str(program_file), "print", "Doubled", "--csv")
+    result = synalog(str(program_file), "verify", "--csv")
     assert result.returncode == 2
     assert "--csv applies to run only" in result.stderr
 
 
-def test_print_outputs_sql(program_file):
-    result = synalog(str(program_file), "print", "Doubled")
-    assert result.returncode == 0, result.stderr
-    assert "SELECT" in result.stdout
+def test_no_arguments_shows_the_help():
+    result = synalog(stdin="")
+    assert result.returncode == 0 and "Usage:" in result.stdout
 
 
 def test_parse_and_check_are_not_commands(program_file):
-    # parse/check are no longer exposed; only print/run/verify remain.
-    for removed in ("parse", "check"):
+    # parse/check are no longer exposed; only run/verify remain.
+    for removed in ("parse", "check", "print"):
         result = synalog(str(program_file), removed)
         assert result.returncode == 2
         assert f"unknown command '{removed}'" in result.stderr
@@ -118,14 +117,6 @@ def test_run_validates_before_executing(tmp_path):
     path = tmp_path / "bad.l"
     path.write_text('Bad(x:) distinct :- x == SqlExpr("1", {});\n')
     result = synalog(str(path), "run", "Bad")
-    assert result.returncode == 1
-    assert "SqlExpr" in result.stderr
-
-
-def test_print_validates_before_compiling(tmp_path):
-    path = tmp_path / "bad.l"
-    path.write_text('Bad(x:) distinct :- x == SqlExpr("1", {});\n')
-    result = synalog(str(path), "print", "Bad")
     assert result.returncode == 1
     assert "SqlExpr" in result.stderr
 
@@ -175,7 +166,7 @@ def test_an_assertion_never_checked_stops_every_command(tmp_path):
         + '@Assert(Near, positive: "forall x, x > 0");\n'
         + '@Assert(Far, symmetric: "forall x y, Far x y -> Far y x");\n'
     )
-    for command in ("verify", "print", "run"):
+    for command in ("verify", "run"):
         result = synalog(str(path), command, "Near")
         assert result.returncode == 1
         assert "Invalid assertion 'Near.positive': variable 'x' is not bound" in result.stderr
@@ -190,14 +181,6 @@ def test_run_refuses_a_violated_assertion(tmp_path):
     assert "Assertion 'Near.transitive' is violated" in result.stderr
     assert "counterexamples (x, y, z):" in result.stderr
     assert result.stdout == ""
-
-
-def test_print_does_not_run_assertions(tmp_path):
-    path = tmp_path / "spec.l"
-    path.write_text(ASSERT_PROGRAM)
-    result = synalog(str(path), "print", "Near")
-    assert result.returncode == 0, result.stderr
-    assert "SELECT" in result.stdout
 
 
 def test_verify_unknown_predicate(tmp_path):
@@ -216,9 +199,9 @@ def test_run_with_limit_on_sqlite(program_file):
 
 
 def test_stdin_program():
-    result = synalog("-", "print", "Greeting", stdin='Greeting(text: "hi");\n')
+    result = synalog("-", "run", "Greeting", stdin='Greeting(text: "hi");\n')
     assert result.returncode == 0, result.stderr
-    assert "SELECT" in result.stdout
+    assert "| hi" in result.stdout
 
 
 def test_inline_program_run():
@@ -237,9 +220,9 @@ def test_inline_program_run_with_limit_and_offset():
 
 def test_inline_program_predicate_before_option():
     # click may bind the first positional to FILE; with -c it is a predicate.
-    result = synalog("print", "Greeting", "-c", 'Greeting(text: "hi");')
+    result = synalog("run", "Greeting", "-c", 'Greeting(text: "hi");')
     assert result.returncode == 0, result.stderr
-    assert "SELECT" in result.stdout
+    assert "| hi" in result.stdout
 
 
 def test_inline_program_validated_on_run():
@@ -283,10 +266,10 @@ def test_import_root_flag(tmp_path):
     (tmp_path / "elsewhere").mkdir()
     main = tmp_path / "elsewhere" / "main.l"
     main.write_text("import lib.util.T;\nOut(y:) :- T(x:), y == x;\n")
-    failing = synalog(str(main), "print", "Out", cwd="/")
+    failing = synalog(str(main), "run", "Out", cwd="/")
     assert failing.returncode == 1
     passing = synalog(
-        str(main), "print", "Out", "--import-root", str(tmp_path / "roots"), cwd="/"
+        str(main), "run", "Out", "--import-root", str(tmp_path / "roots"), cwd="/"
     )
     assert passing.returncode == 0, passing.stderr
 
@@ -538,22 +521,6 @@ def test_missing_file():
     assert "the file comes before the command" in synalog("run", "p.l", "V").stderr
 
 
-def test_repl_session():
-    session = (
-        'Greeting(text: "Hello world");\n'
-        "Greeting\n"
-        "Bad(x) :- nonsense !!;\n"
-        ".show\n"
-        ".exit\n"
-    )
-    result = synalog(stdin=session)
-    assert result.returncode == 0
-    assert "| Hello world |" in result.stdout
-    # the bad rule was rejected and is not part of the program
-    assert "Bad" not in result.stdout.split(".show")[-1]
-    assert "Could not parse" in result.stderr
-
-
 @pytest.fixture
 def employees_csv(tmp_path):
     path = tmp_path / "employees.csv"
@@ -604,35 +571,6 @@ def test_load_unsupported_format(tmp_path):
     assert "supported formats" in result.stderr
 
 
-def test_repl_load_command(employees_csv):
-    session = (
-        f".load employees {employees_csv}\n"
-        "Employees(name:, salary:) :- employees(name:, salary:);\n"
-        "High(name:) :- Employees(name:, salary:), salary > 70000;\n"
-        "High\n"
-        ".exit\n"
-    )
-    result = synalog(stdin=session)
-    assert result.returncode == 0, result.stderr
-    assert "| Alice" in result.stdout
-
-
-def test_repl_import_then_use(tmp_path):
-    (tmp_path / "lib").mkdir()
-    (tmp_path / "lib" / "util.l").write_text("T(x: 7);\n")
-    session = (
-        "import lib.util.T;\n"
-        "Out(y:) :- T(x:), y == x + 1;\n"
-        "Out\n"
-        ".exit\n"
-    )
-    # REPL import roots default to the cwd
-    result = synalog(stdin=session, cwd=tmp_path)
-    assert result.returncode == 0, result.stderr
-    assert "| 8" in result.stdout
-    assert "imported but not used" not in result.stderr
-
-
 def test_compile_all_excludes_library_predicates():
     import synalog as api
 
@@ -653,20 +591,6 @@ def test_compile_many_gives_what_compile_gives():
     assert many == {n: api.compile(source, n, limit=5, offset=1, engine="sqlite") for n in names}
     with pytest.raises(ValueError, match="Missing"):
         api.compile_many(source, ["Out", "Missing"])
-
-
-def test_repl_engine_switch_and_sql():
-    session = (
-        "Digit(x:) :- x in [1, 2];\n"
-        ".engine sqlite\n"
-        ".sql Digit\n"
-        "Digit\n"
-        ".exit\n"
-    )
-    result = synalog(stdin=session)
-    assert result.returncode == 0, result.stderr
-    assert "SELECT" in result.stdout
-    assert "| 1" in result.stdout and "| 2" in result.stdout
 
 
 # ---------------------------------------------------------------------------
@@ -727,87 +651,12 @@ def test_search_on_sqlite(customers_file):
     assert "Acme Corp" not in result.stdout
 
 
-def test_print_with_search_emits_filter_sql(customers_file):
-    result = synalog(str(customers_file), "print", "Customer", "--search", "Globex")
-    assert result.returncode == 0, result.stderr
-    assert "_searched" in result.stdout
-    assert "Globex" in result.stdout
-
-
 def test_search_to_csv(customers_file):
     result = synalog(
         str(customers_file), "run", "Customer", "--csv", "--search", "Berlin"
     )
     assert result.returncode == 0, result.stderr
     assert result.stdout.splitlines() == ["name,city", "Globex,Berlin"]
-
-
-def test_repl_search_command():
-    session = (
-        'Customer(name: "Acme Corp", city: "Paris");\n'
-        'Customer(name: "Globex", city: "Berlin");\n'
-        ".search Customer (?i)berlin\n"
-        ".exit\n"
-    )
-    result = synalog(stdin=session)
-    assert result.returncode == 0, result.stderr
-    assert "Globex" in result.stdout
-    assert "Acme Corp" not in result.stdout
-
-
-def test_repl_help_show_and_clear():
-    session = (
-        ".help\n"
-        'Greeting(text: "hi");\n'
-        ".show\n"
-        ".clear\n"
-        ".show\n"
-        ".exit\n"
-    )
-    result = synalog(stdin=session)
-    assert result.returncode == 0, result.stderr
-    assert ".help" in result.stdout and ".exit" in result.stdout  # help text
-    assert 'Greeting(text: "hi");' in result.stdout  # .show before clear
-    # .clear wipes the program; the trailing .show reports it empty
-    assert "(empty program)" in result.stdout
-
-
-def test_repl_sql_usage_and_unknown_command():
-    session = ".sql\n.bogus\n.exit\n"
-    result = synalog(stdin=session)
-    assert result.returncode == 0
-    assert "usage: .sql <Predicate>" in result.stderr
-    assert "unknown command '.bogus'" in result.stderr
-
-
-def test_repl_unknown_engine_is_rejected():
-    session = ".engine martian\n.exit\n"
-    result = synalog(stdin=session)
-    assert result.returncode == 0
-    assert "unknown engine 'martian'" in result.stderr
-
-
-def test_repl_load_malformed_and_missing_file(tmp_path):
-    session = ".load onlytable\n.load t /no/such/file.csv\n.exit\n"
-    result = synalog(stdin=session, cwd=tmp_path)
-    assert result.returncode == 0
-    assert "usage: .load <table> <path>" in result.stderr
-    assert "no such file" in result.stderr
-
-
-def test_repl_clear_drops_loaded_tables(employees_csv):
-    # .clear forgets loaded tables: a query depending on the table then fails.
-    session = (
-        f".load employees {employees_csv}\n"
-        ".clear\n"
-        "Employees(name:, salary:) :- employees(name:, salary:);\n"
-        "High(name:) :- Employees(name:, salary:), salary > 70000;\n"
-        "High\n"
-        ".exit\n"
-    )
-    result = synalog(stdin=session)
-    assert result.returncode == 0
-    assert "| Alice" not in result.stdout  # table gone, no rows produced
 
 
 # ---------------------------------------------------------------------------
@@ -1176,3 +1025,12 @@ def test_imports_resolve_from_the_project_folder(tmp_path):
         )
         assert result.returncode == 0, result.stderr
         assert result.stdout.splitlines() == ["order_id", "2"]
+
+
+def test_run_knows_the_types_of_the_files_it_loads(tmp_path):
+    """DuckDB's ROUND takes no text: the SQL depends on the column's type."""
+    program, data = tmp_path / "p.l", tmp_path / "t.csv"
+    program.write_text("Q(v: TryCast(s, \"BIGINT\"), w: ToInt64(Coalesce(s, \"0\")), z: ToInt64(n)) :- t(s:, n:);\n")
+    data.write_text('s,n\n" 1.5 ",2.5\n')
+    result = synalog(str(program), "run", "Q", "--csv", "--load", f"t={data}")
+    assert result.returncode == 0 and result.stdout.splitlines()[1] == "2,2,3", result.stdout + result.stderr

@@ -87,9 +87,9 @@ WITH t_1_W AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   substringUTF8(t_0_W.w, 1, 1) AS c,
-  SUM(1) AS n
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_1_W AS t_0_W
 WHERE
-  (lengthUTF8(t_0_W.w) > 0)
+  (toInt64(lengthUTF8(t_0_W.w)) > 0)
 GROUP BY 1 ORDER BY c, n;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_4_S AS (SELECT * FROM VALUES
   ("north", 1, 5),
   ("north", 2, 8),
@@ -19,7 +22,8 @@ t_5_N AS (SELECT
 FROM
   t_4_S AS t_7_S
 WHERE
-  (t_7_S.r = "east")),
+  (t_7_S.r = "east")
+HAVING COUNT(*) >= 0),
 t_9_Before_MultBodyAggAux AS (SELECT * FROM (
   
     SELECT
@@ -98,4 +102,5 @@ t_0_Mid AS (SELECT * FROM (
 SELECT
   AVG(Mid.v) AS m
 FROM
-  t_0_Mid AS Mid;
+  t_0_Mid AS Mid
+HAVING COUNT(*) >= 0;

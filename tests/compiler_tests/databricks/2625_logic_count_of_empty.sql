@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Person AS (SELECT * FROM VALUES
   (1, "Ann", "red", 34, true),
   (2, "Bob", "red", null, false),
@@ -12,4 +15,5 @@ SELECT
 FROM
   t_0_Person AS Person
 WHERE
-  (Person.age > 100);
+  (Person.age > 100)
+HAVING COUNT(*) >= 0;

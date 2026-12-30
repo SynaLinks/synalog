@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  ABS(-2.5) AS v;
+  (((abs(-2.5)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((abs(-2.5)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((abs(-2.5)) * toInt8(1)) - (abs(toFloat64(-2.5)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS v;

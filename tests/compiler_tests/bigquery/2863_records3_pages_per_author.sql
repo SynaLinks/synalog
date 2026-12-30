@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_B AS (SELECT * FROM (
   
     SELECT
@@ -65,7 +68,7 @@ WITH t_0_B AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   B.author AS author,
-  SUM(STRUCT(B.pages AS pages, (B.pages > 300) AS long).pages) AS n
+  SUM(STRUCT((B.pages > 300) AS long, B.pages AS pages).pages) AS n
 FROM
   t_0_B AS B
-GROUP BY author ORDER BY author, n;
+GROUP BY author ORDER BY author NULLS LAST, n NULLS LAST;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_B AS (SELECT * FROM (
   
     SELECT
@@ -68,4 +71,4 @@ SELECT
 FROM
   t_0_B AS B
 WHERE
-  (STRUCT("Ubik" AS title, "dick" AS author) = STRUCT(B.title AS title, B.author AS author));
+  (STRUCT("dick" AS author, "Ubik" AS title) = STRUCT(B.author AS author, B.title AS title));

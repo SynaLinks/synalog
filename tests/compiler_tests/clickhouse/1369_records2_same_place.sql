@@ -83,4 +83,4 @@ FROM
   synalog_home.Place AS Place, synalog_home.Place AS t_0_Place
 WHERE
   (Place.name < t_0_Place.name) AND
-  (t_0_Place.p = Place.p);
+  (IF(t_0_Place.p IS NULL OR Place.p IS NULL, NULL, t_0_Place.p IS NOT DISTINCT FROM Place.p));

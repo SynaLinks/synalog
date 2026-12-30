@@ -92,7 +92,7 @@ t_1_Price AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(((Stock.qty) * (Price.cents))) AS c
+  (((SUM(((((Stock.qty) * (Price.cents)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Stock.qty) * (Price.cents)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Stock.qty) * (Price.cents)) * toInt8(1)) - ((toFloat64(Stock.qty)) * (toFloat64(Price.cents)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(((((Stock.qty) * (Price.cents)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Stock.qty) * (Price.cents)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Stock.qty) * (Price.cents)) * toInt8(1)) - ((toFloat64(Stock.qty)) * (toFloat64(Price.cents)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(((((Stock.qty) * (Price.cents)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Stock.qty) * (Price.cents)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Stock.qty) * (Price.cents)) * toInt8(1)) - ((toFloat64(Stock.qty)) * (toFloat64(Price.cents)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) - (SUM(toFloat64(((((Stock.qty) * (Price.cents)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Stock.qty) * (Price.cents)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Stock.qty) * (Price.cents)) * toInt8(1)) - ((toFloat64(Stock.qty)) * (toFloat64(Price.cents)))) > 4.6e18, 0), 'integer overflow') /* overflow */))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS c
 FROM
   t_0_Stock AS Stock, t_1_Price AS Price
 WHERE

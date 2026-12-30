@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_3_X AS (SELECT * FROM VALUES
   (1, "a"),
   (1, "b"),
@@ -8,7 +11,8 @@ t_1_L AS (SELECT
 FROM
   t_3_X AS X
 WHERE
-  (X.k = 1))
+  (X.k = 1)
+HAVING COUNT(*) >= 0)
 SELECT
   ARRAY_SIZE(t_0_L.l) AS n
 FROM

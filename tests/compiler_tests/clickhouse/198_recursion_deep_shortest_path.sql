@@ -69,7 +69,7 @@ t_1_Hop_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_t0.d) + (1)) AS d
+      ((((Hop_sn_t0.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_t0.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_t0.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_t0.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_t0 AS Hop_sn_t0, t_2_Edge AS Edge
     WHERE
@@ -125,7 +125,7 @@ t_1_Hop_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_t1.d) + (1)) AS d
+      ((((Hop_sn_t1.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_t1.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_t1.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_t1.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_t1 AS Hop_sn_t1, t_2_Edge AS Edge
     WHERE
@@ -181,7 +181,7 @@ t_1_Hop_MultBodyAggAux_f5 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_t2.d) + (1)) AS d
+      ((((Hop_sn_t2.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_t2.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_t2.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_t2.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_t2 AS Hop_sn_t2, t_2_Edge AS Edge
     WHERE
@@ -237,7 +237,7 @@ t_1_Hop_MultBodyAggAux_f6 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_t3.d) + (1)) AS d
+      ((((Hop_sn_t3.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_t3.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_t3.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_t3.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_t3 AS Hop_sn_t3, t_2_Edge AS Edge
     WHERE
@@ -293,7 +293,7 @@ t_1_Hop_MultBodyAggAux_f7 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_t4.d) + (1)) AS d
+      ((((Hop_sn_t4.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_t4.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_t4.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_t4.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_t4 AS Hop_sn_t4, t_2_Edge AS Edge
     WHERE
@@ -397,7 +397,7 @@ t_1_Hop_MultBodyAggAux_f8 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_delta.d) + (1)) AS d
+      ((((Hop_sn_delta.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_delta.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_delta.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_delta.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_delta AS Hop_sn_delta, t_2_Edge AS Edge
     WHERE
@@ -417,7 +417,7 @@ SELECT
 FROM
   t_0_Hop_sn_step AS Hop_sn_step
 WHERE
-  NOT ((CAST(Hop_sn_step.node AS Nullable(String)), CAST(Hop_sn_step.d AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Hop_sn_step.node) LIKE '%Float%' AND CAST(Hop_sn_step.node AS Nullable(String)) = '-0', '0', CAST(Hop_sn_step.node AS Nullable(String))), if(toTypeName(Hop_sn_step.d) LIKE '%Float%' AND CAST(Hop_sn_step.d AS Nullable(String)) = '-0', '0', CAST(Hop_sn_step.d AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Hop_sn_full.node AS synalog_k0,
     Hop_sn_full.d AS synalog_k1
   FROM
@@ -459,7 +459,7 @@ t_1_Hop_MultBodyAggAux_f1 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_new.d) + (1)) AS d
+      ((((Hop_sn_new.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_new.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_new.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_new.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_new AS Hop_sn_new, t_2_Edge AS Edge
     WHERE
@@ -479,7 +479,7 @@ SELECT
 FROM
   t_0_Hop_sn_back_step AS Hop_sn_back_step
 WHERE
-  NOT ((CAST(Hop_sn_back_step.node AS Nullable(String)), CAST(Hop_sn_back_step.d AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Hop_sn_back_step.node) LIKE '%Float%' AND CAST(Hop_sn_back_step.node AS Nullable(String)) = '-0', '0', CAST(Hop_sn_back_step.node AS Nullable(String))), if(toTypeName(Hop_sn_back_step.d) LIKE '%Float%' AND CAST(Hop_sn_back_step.d AS Nullable(String)) = '-0', '0', CAST(Hop_sn_back_step.d AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Hop_sn_full.node AS synalog_k0,
     Hop_sn_full.d AS synalog_k1
   FROM
@@ -521,7 +521,7 @@ t_1_Hop_MultBodyAggAux_f8 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_delta.d) + (1)) AS d
+      ((((Hop_sn_delta.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_delta.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_delta.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_delta.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_delta AS Hop_sn_delta, t_2_Edge AS Edge
     WHERE
@@ -541,7 +541,7 @@ SELECT
 FROM
   t_0_Hop_sn_step AS Hop_sn_step
 WHERE
-  NOT ((CAST(Hop_sn_step.node AS Nullable(String)), CAST(Hop_sn_step.d AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Hop_sn_step.node) LIKE '%Float%' AND CAST(Hop_sn_step.node AS Nullable(String)) = '-0', '0', CAST(Hop_sn_step.node AS Nullable(String))), if(toTypeName(Hop_sn_step.d) LIKE '%Float%' AND CAST(Hop_sn_step.d AS Nullable(String)) = '-0', '0', CAST(Hop_sn_step.d AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Hop_sn_full.node AS synalog_k0,
     Hop_sn_full.d AS synalog_k1
   FROM
@@ -583,7 +583,7 @@ t_1_Hop_MultBodyAggAux_f1 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_new.d) + (1)) AS d
+      ((((Hop_sn_new.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_new.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_new.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_new.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_new AS Hop_sn_new, t_2_Edge AS Edge
     WHERE
@@ -603,7 +603,7 @@ SELECT
 FROM
   t_0_Hop_sn_back_step AS Hop_sn_back_step
 WHERE
-  NOT ((CAST(Hop_sn_back_step.node AS Nullable(String)), CAST(Hop_sn_back_step.d AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Hop_sn_back_step.node) LIKE '%Float%' AND CAST(Hop_sn_back_step.node AS Nullable(String)) = '-0', '0', CAST(Hop_sn_back_step.node AS Nullable(String))), if(toTypeName(Hop_sn_back_step.d) LIKE '%Float%' AND CAST(Hop_sn_back_step.d AS Nullable(String)) = '-0', '0', CAST(Hop_sn_back_step.d AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Hop_sn_full.node AS synalog_k0,
     Hop_sn_full.d AS synalog_k1
   FROM
@@ -645,7 +645,7 @@ t_1_Hop_MultBodyAggAux_f8 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_delta.d) + (1)) AS d
+      ((((Hop_sn_delta.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_delta.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_delta.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_delta.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_delta AS Hop_sn_delta, t_2_Edge AS Edge
     WHERE
@@ -665,7 +665,7 @@ SELECT
 FROM
   t_0_Hop_sn_step AS Hop_sn_step
 WHERE
-  NOT ((CAST(Hop_sn_step.node AS Nullable(String)), CAST(Hop_sn_step.d AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Hop_sn_step.node) LIKE '%Float%' AND CAST(Hop_sn_step.node AS Nullable(String)) = '-0', '0', CAST(Hop_sn_step.node AS Nullable(String))), if(toTypeName(Hop_sn_step.d) LIKE '%Float%' AND CAST(Hop_sn_step.d AS Nullable(String)) = '-0', '0', CAST(Hop_sn_step.d AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Hop_sn_full.node AS synalog_k0,
     Hop_sn_full.d AS synalog_k1
   FROM
@@ -707,7 +707,7 @@ t_1_Hop_MultBodyAggAux_f1 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_new.d) + (1)) AS d
+      ((((Hop_sn_new.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_new.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_new.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_new.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_new AS Hop_sn_new, t_2_Edge AS Edge
     WHERE
@@ -727,7 +727,7 @@ SELECT
 FROM
   t_0_Hop_sn_back_step AS Hop_sn_back_step
 WHERE
-  NOT ((CAST(Hop_sn_back_step.node AS Nullable(String)), CAST(Hop_sn_back_step.d AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Hop_sn_back_step.node) LIKE '%Float%' AND CAST(Hop_sn_back_step.node AS Nullable(String)) = '-0', '0', CAST(Hop_sn_back_step.node AS Nullable(String))), if(toTypeName(Hop_sn_back_step.d) LIKE '%Float%' AND CAST(Hop_sn_back_step.d AS Nullable(String)) = '-0', '0', CAST(Hop_sn_back_step.d AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Hop_sn_full.node AS synalog_k0,
     Hop_sn_full.d AS synalog_k1
   FROM
@@ -769,7 +769,7 @@ t_1_Hop_MultBodyAggAux_f8 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_delta.d) + (1)) AS d
+      ((((Hop_sn_delta.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_delta.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_delta.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_delta.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_delta AS Hop_sn_delta, t_2_Edge AS Edge
     WHERE
@@ -789,7 +789,7 @@ SELECT
 FROM
   t_0_Hop_sn_step AS Hop_sn_step
 WHERE
-  NOT ((CAST(Hop_sn_step.node AS Nullable(String)), CAST(Hop_sn_step.d AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Hop_sn_step.node) LIKE '%Float%' AND CAST(Hop_sn_step.node AS Nullable(String)) = '-0', '0', CAST(Hop_sn_step.node AS Nullable(String))), if(toTypeName(Hop_sn_step.d) LIKE '%Float%' AND CAST(Hop_sn_step.d AS Nullable(String)) = '-0', '0', CAST(Hop_sn_step.d AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Hop_sn_full.node AS synalog_k0,
     Hop_sn_full.d AS synalog_k1
   FROM
@@ -831,7 +831,7 @@ t_1_Hop_MultBodyAggAux_f1 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_new.d) + (1)) AS d
+      ((((Hop_sn_new.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_new.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_new.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_new.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_new AS Hop_sn_new, t_2_Edge AS Edge
     WHERE
@@ -851,7 +851,7 @@ SELECT
 FROM
   t_0_Hop_sn_back_step AS Hop_sn_back_step
 WHERE
-  NOT ((CAST(Hop_sn_back_step.node AS Nullable(String)), CAST(Hop_sn_back_step.d AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Hop_sn_back_step.node) LIKE '%Float%' AND CAST(Hop_sn_back_step.node AS Nullable(String)) = '-0', '0', CAST(Hop_sn_back_step.node AS Nullable(String))), if(toTypeName(Hop_sn_back_step.d) LIKE '%Float%' AND CAST(Hop_sn_back_step.d AS Nullable(String)) = '-0', '0', CAST(Hop_sn_back_step.d AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Hop_sn_full.node AS synalog_k0,
     Hop_sn_full.d AS synalog_k1
   FROM
@@ -893,7 +893,7 @@ t_1_Hop_MultBodyAggAux_f8 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_delta.d) + (1)) AS d
+      ((((Hop_sn_delta.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_delta.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_delta.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_delta.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_delta AS Hop_sn_delta, t_2_Edge AS Edge
     WHERE
@@ -913,7 +913,7 @@ SELECT
 FROM
   t_0_Hop_sn_step AS Hop_sn_step
 WHERE
-  NOT ((CAST(Hop_sn_step.node AS Nullable(String)), CAST(Hop_sn_step.d AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Hop_sn_step.node) LIKE '%Float%' AND CAST(Hop_sn_step.node AS Nullable(String)) = '-0', '0', CAST(Hop_sn_step.node AS Nullable(String))), if(toTypeName(Hop_sn_step.d) LIKE '%Float%' AND CAST(Hop_sn_step.d AS Nullable(String)) = '-0', '0', CAST(Hop_sn_step.d AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Hop_sn_full.node AS synalog_k0,
     Hop_sn_full.d AS synalog_k1
   FROM
@@ -955,7 +955,7 @@ t_1_Hop_MultBodyAggAux_f1 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_new.d) + (1)) AS d
+      ((((Hop_sn_new.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_new.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_new.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_new.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_new AS Hop_sn_new, t_2_Edge AS Edge
     WHERE
@@ -975,7 +975,7 @@ SELECT
 FROM
   t_0_Hop_sn_back_step AS Hop_sn_back_step
 WHERE
-  NOT ((CAST(Hop_sn_back_step.node AS Nullable(String)), CAST(Hop_sn_back_step.d AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Hop_sn_back_step.node) LIKE '%Float%' AND CAST(Hop_sn_back_step.node AS Nullable(String)) = '-0', '0', CAST(Hop_sn_back_step.node AS Nullable(String))), if(toTypeName(Hop_sn_back_step.d) LIKE '%Float%' AND CAST(Hop_sn_back_step.d AS Nullable(String)) = '-0', '0', CAST(Hop_sn_back_step.d AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Hop_sn_full.node AS synalog_k0,
     Hop_sn_full.d AS synalog_k1
   FROM
@@ -1017,7 +1017,7 @@ t_1_Hop_MultBodyAggAux_f8 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_delta.d) + (1)) AS d
+      ((((Hop_sn_delta.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_delta.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_delta.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_delta.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_delta AS Hop_sn_delta, t_2_Edge AS Edge
     WHERE
@@ -1037,7 +1037,7 @@ SELECT
 FROM
   t_0_Hop_sn_step AS Hop_sn_step
 WHERE
-  NOT ((CAST(Hop_sn_step.node AS Nullable(String)), CAST(Hop_sn_step.d AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Hop_sn_step.node) LIKE '%Float%' AND CAST(Hop_sn_step.node AS Nullable(String)) = '-0', '0', CAST(Hop_sn_step.node AS Nullable(String))), if(toTypeName(Hop_sn_step.d) LIKE '%Float%' AND CAST(Hop_sn_step.d AS Nullable(String)) = '-0', '0', CAST(Hop_sn_step.d AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Hop_sn_full.node AS synalog_k0,
     Hop_sn_full.d AS synalog_k1
   FROM
@@ -1079,7 +1079,7 @@ t_1_Hop_MultBodyAggAux_f1 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_new.d) + (1)) AS d
+      ((((Hop_sn_new.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_new.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_new.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_new.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_new AS Hop_sn_new, t_2_Edge AS Edge
     WHERE
@@ -1099,7 +1099,7 @@ SELECT
 FROM
   t_0_Hop_sn_back_step AS Hop_sn_back_step
 WHERE
-  NOT ((CAST(Hop_sn_back_step.node AS Nullable(String)), CAST(Hop_sn_back_step.d AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Hop_sn_back_step.node) LIKE '%Float%' AND CAST(Hop_sn_back_step.node AS Nullable(String)) = '-0', '0', CAST(Hop_sn_back_step.node AS Nullable(String))), if(toTypeName(Hop_sn_back_step.d) LIKE '%Float%' AND CAST(Hop_sn_back_step.d AS Nullable(String)) = '-0', '0', CAST(Hop_sn_back_step.d AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Hop_sn_full.node AS synalog_k0,
     Hop_sn_full.d AS synalog_k1
   FROM
@@ -1141,7 +1141,7 @@ t_1_Hop_MultBodyAggAux_f8 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_delta.d) + (1)) AS d
+      ((((Hop_sn_delta.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_delta.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_delta.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_delta.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_delta AS Hop_sn_delta, t_2_Edge AS Edge
     WHERE
@@ -1161,7 +1161,7 @@ SELECT
 FROM
   t_0_Hop_sn_step AS Hop_sn_step
 WHERE
-  NOT ((CAST(Hop_sn_step.node AS Nullable(String)), CAST(Hop_sn_step.d AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Hop_sn_step.node) LIKE '%Float%' AND CAST(Hop_sn_step.node AS Nullable(String)) = '-0', '0', CAST(Hop_sn_step.node AS Nullable(String))), if(toTypeName(Hop_sn_step.d) LIKE '%Float%' AND CAST(Hop_sn_step.d AS Nullable(String)) = '-0', '0', CAST(Hop_sn_step.d AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Hop_sn_full.node AS synalog_k0,
     Hop_sn_full.d AS synalog_k1
   FROM
@@ -1203,7 +1203,7 @@ t_1_Hop_MultBodyAggAux_f1 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_new.d) + (1)) AS d
+      ((((Hop_sn_new.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_new.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_new.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_new.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_new AS Hop_sn_new, t_2_Edge AS Edge
     WHERE
@@ -1223,7 +1223,7 @@ SELECT
 FROM
   t_0_Hop_sn_back_step AS Hop_sn_back_step
 WHERE
-  NOT ((CAST(Hop_sn_back_step.node AS Nullable(String)), CAST(Hop_sn_back_step.d AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Hop_sn_back_step.node) LIKE '%Float%' AND CAST(Hop_sn_back_step.node AS Nullable(String)) = '-0', '0', CAST(Hop_sn_back_step.node AS Nullable(String))), if(toTypeName(Hop_sn_back_step.d) LIKE '%Float%' AND CAST(Hop_sn_back_step.d AS Nullable(String)) = '-0', '0', CAST(Hop_sn_back_step.d AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Hop_sn_full.node AS synalog_k0,
     Hop_sn_full.d AS synalog_k1
   FROM
@@ -1265,7 +1265,7 @@ t_1_Hop_MultBodyAggAux_f8 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_delta.d) + (1)) AS d
+      ((((Hop_sn_delta.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_delta.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_delta.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_delta.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_delta AS Hop_sn_delta, t_2_Edge AS Edge
     WHERE
@@ -1285,7 +1285,7 @@ SELECT
 FROM
   t_0_Hop_sn_step AS Hop_sn_step
 WHERE
-  NOT ((CAST(Hop_sn_step.node AS Nullable(String)), CAST(Hop_sn_step.d AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Hop_sn_step.node) LIKE '%Float%' AND CAST(Hop_sn_step.node AS Nullable(String)) = '-0', '0', CAST(Hop_sn_step.node AS Nullable(String))), if(toTypeName(Hop_sn_step.d) LIKE '%Float%' AND CAST(Hop_sn_step.d AS Nullable(String)) = '-0', '0', CAST(Hop_sn_step.d AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Hop_sn_full.node AS synalog_k0,
     Hop_sn_full.d AS synalog_k1
   FROM
@@ -1327,7 +1327,7 @@ t_1_Hop_MultBodyAggAux_f1 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_new.d) + (1)) AS d
+      ((((Hop_sn_new.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_new.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_new.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_new.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_new AS Hop_sn_new, t_2_Edge AS Edge
     WHERE
@@ -1347,7 +1347,7 @@ SELECT
 FROM
   t_0_Hop_sn_back_step AS Hop_sn_back_step
 WHERE
-  NOT ((CAST(Hop_sn_back_step.node AS Nullable(String)), CAST(Hop_sn_back_step.d AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Hop_sn_back_step.node) LIKE '%Float%' AND CAST(Hop_sn_back_step.node AS Nullable(String)) = '-0', '0', CAST(Hop_sn_back_step.node AS Nullable(String))), if(toTypeName(Hop_sn_back_step.d) LIKE '%Float%' AND CAST(Hop_sn_back_step.d AS Nullable(String)) = '-0', '0', CAST(Hop_sn_back_step.d AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Hop_sn_full.node AS synalog_k0,
     Hop_sn_full.d AS synalog_k1
   FROM
@@ -1389,7 +1389,7 @@ t_1_Hop_MultBodyAggAux_f8 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_delta.d) + (1)) AS d
+      ((((Hop_sn_delta.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_delta.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_delta.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_delta.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_delta AS Hop_sn_delta, t_2_Edge AS Edge
     WHERE
@@ -1409,7 +1409,7 @@ SELECT
 FROM
   t_0_Hop_sn_step AS Hop_sn_step
 WHERE
-  NOT ((CAST(Hop_sn_step.node AS Nullable(String)), CAST(Hop_sn_step.d AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Hop_sn_step.node) LIKE '%Float%' AND CAST(Hop_sn_step.node AS Nullable(String)) = '-0', '0', CAST(Hop_sn_step.node AS Nullable(String))), if(toTypeName(Hop_sn_step.d) LIKE '%Float%' AND CAST(Hop_sn_step.d AS Nullable(String)) = '-0', '0', CAST(Hop_sn_step.d AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Hop_sn_full.node AS synalog_k0,
     Hop_sn_full.d AS synalog_k1
   FROM
@@ -1451,7 +1451,7 @@ t_1_Hop_MultBodyAggAux_f1 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_new.d) + (1)) AS d
+      ((((Hop_sn_new.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_new.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_new.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_new.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_new AS Hop_sn_new, t_2_Edge AS Edge
     WHERE
@@ -1471,7 +1471,7 @@ SELECT
 FROM
   t_0_Hop_sn_back_step AS Hop_sn_back_step
 WHERE
-  NOT ((CAST(Hop_sn_back_step.node AS Nullable(String)), CAST(Hop_sn_back_step.d AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Hop_sn_back_step.node) LIKE '%Float%' AND CAST(Hop_sn_back_step.node AS Nullable(String)) = '-0', '0', CAST(Hop_sn_back_step.node AS Nullable(String))), if(toTypeName(Hop_sn_back_step.d) LIKE '%Float%' AND CAST(Hop_sn_back_step.d AS Nullable(String)) = '-0', '0', CAST(Hop_sn_back_step.d AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Hop_sn_full.node AS synalog_k0,
     Hop_sn_full.d AS synalog_k1
   FROM
@@ -1513,7 +1513,7 @@ t_1_Hop_MultBodyAggAux_f8 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_delta.d) + (1)) AS d
+      ((((Hop_sn_delta.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_delta.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_delta.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_delta.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_delta AS Hop_sn_delta, t_2_Edge AS Edge
     WHERE
@@ -1533,7 +1533,7 @@ SELECT
 FROM
   t_0_Hop_sn_step AS Hop_sn_step
 WHERE
-  NOT ((CAST(Hop_sn_step.node AS Nullable(String)), CAST(Hop_sn_step.d AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Hop_sn_step.node) LIKE '%Float%' AND CAST(Hop_sn_step.node AS Nullable(String)) = '-0', '0', CAST(Hop_sn_step.node AS Nullable(String))), if(toTypeName(Hop_sn_step.d) LIKE '%Float%' AND CAST(Hop_sn_step.d AS Nullable(String)) = '-0', '0', CAST(Hop_sn_step.d AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Hop_sn_full.node AS synalog_k0,
     Hop_sn_full.d AS synalog_k1
   FROM
@@ -1575,7 +1575,7 @@ t_1_Hop_MultBodyAggAux_f1 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_new.d) + (1)) AS d
+      ((((Hop_sn_new.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_new.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_new.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_new.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_new AS Hop_sn_new, t_2_Edge AS Edge
     WHERE
@@ -1595,7 +1595,7 @@ SELECT
 FROM
   t_0_Hop_sn_back_step AS Hop_sn_back_step
 WHERE
-  NOT ((CAST(Hop_sn_back_step.node AS Nullable(String)), CAST(Hop_sn_back_step.d AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Hop_sn_back_step.node) LIKE '%Float%' AND CAST(Hop_sn_back_step.node AS Nullable(String)) = '-0', '0', CAST(Hop_sn_back_step.node AS Nullable(String))), if(toTypeName(Hop_sn_back_step.d) LIKE '%Float%' AND CAST(Hop_sn_back_step.d AS Nullable(String)) = '-0', '0', CAST(Hop_sn_back_step.d AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Hop_sn_full.node AS synalog_k0,
     Hop_sn_full.d AS synalog_k1
   FROM
@@ -1637,7 +1637,7 @@ t_1_Hop_MultBodyAggAux_f8 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_delta.d) + (1)) AS d
+      ((((Hop_sn_delta.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_delta.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_delta.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_delta.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_delta AS Hop_sn_delta, t_2_Edge AS Edge
     WHERE
@@ -1657,7 +1657,7 @@ SELECT
 FROM
   t_0_Hop_sn_step AS Hop_sn_step
 WHERE
-  NOT ((CAST(Hop_sn_step.node AS Nullable(String)), CAST(Hop_sn_step.d AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Hop_sn_step.node) LIKE '%Float%' AND CAST(Hop_sn_step.node AS Nullable(String)) = '-0', '0', CAST(Hop_sn_step.node AS Nullable(String))), if(toTypeName(Hop_sn_step.d) LIKE '%Float%' AND CAST(Hop_sn_step.d AS Nullable(String)) = '-0', '0', CAST(Hop_sn_step.d AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Hop_sn_full.node AS synalog_k0,
     Hop_sn_full.d AS synalog_k1
   FROM
@@ -1699,7 +1699,7 @@ t_1_Hop_MultBodyAggAux_f1 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_new.d) + (1)) AS d
+      ((((Hop_sn_new.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_new.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_new.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_new.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_new AS Hop_sn_new, t_2_Edge AS Edge
     WHERE
@@ -1719,7 +1719,7 @@ SELECT
 FROM
   t_0_Hop_sn_back_step AS Hop_sn_back_step
 WHERE
-  NOT ((CAST(Hop_sn_back_step.node AS Nullable(String)), CAST(Hop_sn_back_step.d AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Hop_sn_back_step.node) LIKE '%Float%' AND CAST(Hop_sn_back_step.node AS Nullable(String)) = '-0', '0', CAST(Hop_sn_back_step.node AS Nullable(String))), if(toTypeName(Hop_sn_back_step.d) LIKE '%Float%' AND CAST(Hop_sn_back_step.d AS Nullable(String)) = '-0', '0', CAST(Hop_sn_back_step.d AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Hop_sn_full.node AS synalog_k0,
     Hop_sn_full.d AS synalog_k1
   FROM
@@ -1761,7 +1761,7 @@ t_1_Hop_MultBodyAggAux_f8 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_delta.d) + (1)) AS d
+      ((((Hop_sn_delta.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_delta.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_delta.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_delta.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_delta AS Hop_sn_delta, t_2_Edge AS Edge
     WHERE
@@ -1781,7 +1781,7 @@ SELECT
 FROM
   t_0_Hop_sn_step AS Hop_sn_step
 WHERE
-  NOT ((CAST(Hop_sn_step.node AS Nullable(String)), CAST(Hop_sn_step.d AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Hop_sn_step.node) LIKE '%Float%' AND CAST(Hop_sn_step.node AS Nullable(String)) = '-0', '0', CAST(Hop_sn_step.node AS Nullable(String))), if(toTypeName(Hop_sn_step.d) LIKE '%Float%' AND CAST(Hop_sn_step.d AS Nullable(String)) = '-0', '0', CAST(Hop_sn_step.d AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Hop_sn_full.node AS synalog_k0,
     Hop_sn_full.d AS synalog_k1
   FROM
@@ -1823,7 +1823,7 @@ t_1_Hop_MultBodyAggAux_f1 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_new.d) + (1)) AS d
+      ((((Hop_sn_new.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_new.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_new.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_new.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_new AS Hop_sn_new, t_2_Edge AS Edge
     WHERE
@@ -1843,7 +1843,7 @@ SELECT
 FROM
   t_0_Hop_sn_back_step AS Hop_sn_back_step
 WHERE
-  NOT ((CAST(Hop_sn_back_step.node AS Nullable(String)), CAST(Hop_sn_back_step.d AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Hop_sn_back_step.node) LIKE '%Float%' AND CAST(Hop_sn_back_step.node AS Nullable(String)) = '-0', '0', CAST(Hop_sn_back_step.node AS Nullable(String))), if(toTypeName(Hop_sn_back_step.d) LIKE '%Float%' AND CAST(Hop_sn_back_step.d AS Nullable(String)) = '-0', '0', CAST(Hop_sn_back_step.d AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Hop_sn_full.node AS synalog_k0,
     Hop_sn_full.d AS synalog_k1
   FROM
@@ -1885,7 +1885,7 @@ t_1_Hop_MultBodyAggAux_f8 AS (SELECT * FROM (
   
     SELECT
       Edge.b AS node,
-      ((Hop_sn_delta.d) + (1)) AS d
+      ((((Hop_sn_delta.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hop_sn_delta.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hop_sn_delta.d) + (1)) * toInt8(1)) - ((toFloat64(Hop_sn_delta.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Hop_sn_delta AS Hop_sn_delta, t_2_Edge AS Edge
     WHERE
@@ -1905,7 +1905,7 @@ SELECT
 FROM
   t_0_Hop_sn_step AS Hop_sn_step
 WHERE
-  NOT ((CAST(Hop_sn_step.node AS Nullable(String)), CAST(Hop_sn_step.d AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Hop_sn_step.node) LIKE '%Float%' AND CAST(Hop_sn_step.node AS Nullable(String)) = '-0', '0', CAST(Hop_sn_step.node AS Nullable(String))), if(toTypeName(Hop_sn_step.d) LIKE '%Float%' AND CAST(Hop_sn_step.d AS Nullable(String)) = '-0', '0', CAST(Hop_sn_step.d AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Hop_sn_full.node AS synalog_k0,
     Hop_sn_full.d AS synalog_k1
   FROM

@@ -388,11 +388,21 @@ impl From<TableReadError> for VerifyError {
 
 /// The database table a rule declares: the one its body is, alone
 /// (`GroundTruth(npi:, scheme:) :- ground_truth(npi:, scheme:)`).
-fn declared_table(rule: &Json, is_table: &dyn Fn(&str) -> bool) -> Option<String> {
+pub(super) fn declared_table(rule: &Json, is_table: &dyn Fn(&str) -> bool) -> Option<String> {
     let conjuncts = rule.as_object().get("body")?.as_object().get("conjunction")?.as_object().get("conjunct")?.as_array();
     let [only] = conjuncts.as_slice() else { return None };
     let name = only.as_object().get("predicate")?.as_object()["predicate_name"].as_str();
     is_table(name).then(|| name.to_string())
+}
+
+/// Whether a name is a database table's: see [`check_table_reads`].
+pub(super) fn table_names(rules: &[&Json]) -> impl Fn(&str) -> bool {
+    let defined = defined_predicates(rules);
+    let builtins = builtin_function_names();
+    let reserved = reserved_predicate_names();
+    move |name| {
+        !looks_like_predicate(name) && !defined.contains(name) && !builtins.contains(name) && !reserved.contains(name)
+    }
 }
 
 /// Every database table read outside its declaration. A table is declared
@@ -403,12 +413,7 @@ fn declared_table(rule: &Json, is_table: &dyn Fn(&str) -> bool) -> Option<String
 /// (lowercase, or quoted: `` `public.Order Items` ``); a capitalized unknown
 /// name is `check_undefined`'s.
 pub fn check_table_reads(rules: &[&Json]) -> Vec<TableReadError> {
-    let defined = defined_predicates(rules);
-    let builtins = builtin_function_names();
-    let reserved = reserved_predicate_names();
-    let is_table = |name: &str| {
-        !looks_like_predicate(name) && !defined.contains(name) && !builtins.contains(name) && !reserved.contains(name)
-    };
+    let is_table = table_names(rules);
     let mut declared_as = HashMap::new();
     for rule in rules {
         if let Some(table) = declared_table(rule, &is_table) {
@@ -493,7 +498,7 @@ fn collect_aggregation_operators(json: &Json, out: &mut BTreeSet<String>) {
 }
 
 /// Source text of a rule for error context.
-fn rule_text(rule: &Json) -> String {
+pub(super) fn rule_text(rule: &Json) -> String {
     rule.as_object()
         .get("full_text")
         .map(|j| j.as_str().to_string())

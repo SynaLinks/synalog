@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Sale AS (SELECT * FROM VALUES
   (1, "north", "tea", 120),
   (2, "north", "cake", 40),
@@ -13,11 +16,13 @@ t_0_Tt AS (SELECT
 FROM
   t_1_Sale AS Sale
 WHERE
-  (Sale.product = "tea")),
+  (Sale.product = "tea")
+HAVING COUNT(*) >= 0),
 t_2_Ta AS (SELECT
   SUM(t_4_Sale.amount) AS t
 FROM
-  t_1_Sale AS t_4_Sale)
+  t_1_Sale AS t_4_Sale
+HAVING COUNT(*) >= 0)
 SELECT
   ((Tt.t) / NULLIF(Ta.t, 0)) AS share
 FROM

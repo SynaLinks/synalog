@@ -72,8 +72,8 @@ WITH t_1_Reading AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Reading.day AS day,
-  ((Reading.value) - (t_0_Reading.value)) AS delta
+  ((((Reading.value) - (t_0_Reading.value)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Reading.value) - (t_0_Reading.value)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Reading.value) - (t_0_Reading.value)) * toInt8(1)) - ((toFloat64(Reading.value)) - (toFloat64(t_0_Reading.value)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS delta
 FROM
   t_1_Reading AS Reading, t_1_Reading AS t_0_Reading
 WHERE
-  (t_0_Reading.day = ((Reading.day) - (1))) ORDER BY day, delta;
+  (t_0_Reading.day = ((((Reading.day) - (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Reading.day) - (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Reading.day) - (1)) * toInt8(1)) - ((toFloat64(Reading.day)) - (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */)) ORDER BY day, delta;

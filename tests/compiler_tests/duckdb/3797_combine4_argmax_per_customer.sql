@@ -1,7 +1,10 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
 create sequence if not exists synalog_home.eternal_logical_sequence;
 
 WITH t_2_O AS (SELECT * FROM (
@@ -69,7 +72,7 @@ t_3_C AS (SELECT * FROM (
 SELECT
   t_0_C.c AS c,
   (SELECT
-  argmax((CASE WHEN x_10.unnested_pod = 0 THEN {arg: O.id, value: O.amt} ELSE NULL END).arg, ((CASE WHEN x_10.unnested_pod = 0 THEN {arg: O.id, value: O.amt} ELSE NULL END).value, (CASE WHEN x_10.unnested_pod = 0 THEN {arg: O.id, value: O.amt} ELSE NULL END).arg)) FILTER (WHERE (CASE WHEN x_10.unnested_pod = 0 THEN {arg: O.id, value: O.amt} ELSE NULL END).value IS NOT NULL) AS synalog_value
+  argmax(struct_pack(item := (CASE WHEN x_10.unnested_pod = 0 THEN {arg: O.id, value: O.amt} ELSE NULL END).arg), ((CASE WHEN x_10.unnested_pod = 0 THEN {arg: O.id, value: O.amt} ELSE NULL END).value IS NOT NULL, (CASE WHEN x_10.unnested_pod = 0 THEN {arg: O.id, value: O.amt} ELSE NULL END).value, (CASE WHEN x_10.unnested_pod = 0 THEN {arg: O.id, value: O.amt} ELSE NULL END).arg IS NOT NULL, (CASE WHEN x_10.unnested_pod = 0 THEN {arg: O.id, value: O.amt} ELSE NULL END).arg)).item AS synalog_value
 FROM
   t_2_O AS O, (select unnest([0]) as unnested_pod) as x_10
 WHERE

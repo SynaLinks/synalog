@@ -31,6 +31,6 @@ WITH t_2_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  arrayMap(t -> t.2, arraySort(t -> t.1, groupArray(tuple(- V.s, V.n)))) AS l
+  arrayMap(t -> t.2, arraySort(t -> t.1, groupArray(tuple((((- (V.s)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((- (V.s)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((- (V.s)) * toInt8(1)) - (- (toFloat64(V.s)))) > 4.6e18, 0), 'integer overflow') /* overflow */), V.n)))) AS l
 FROM
   t_2_V AS V;

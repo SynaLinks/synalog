@@ -9,8 +9,8 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  length((SELECT
+  toInt64(length((SELECT
   arrayMap(t -> t.1, groupArray(tuple(x_3))) AS synalog_value
 FROM
   (SELECT 'singleton' as s) as unused_singleton
-  ARRAY JOIN [1, 2, 3] AS x_3)) AS n;
+  ARRAY JOIN [1, 2, 3] AS x_3))) AS n;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_S AS (SELECT * FROM VALUES
   ("north", 1, 5),
   ("north", 2, 8),
@@ -20,4 +23,5 @@ FROM
   t_0_S AS S
 WHERE
   (S.d <= 1) AND
-  (S.r = "north");
+  (S.r = "north")
+HAVING COUNT(*) >= 0;

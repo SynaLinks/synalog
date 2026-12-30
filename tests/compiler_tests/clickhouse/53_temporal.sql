@@ -27,7 +27,7 @@ WITH t_1_Orders AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_MonthlyCount AS (SELECT
   substringUTF8(CAST(Orders.created_at AS Nullable(String)), 1, 7) AS month,
-  SUM(1) AS count
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS count
 FROM
   t_1_Orders AS Orders
 GROUP BY 1)

@@ -78,7 +78,7 @@ WITH t_1_Entry AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_Sum AS (SELECT
   Entry.txn AS txn,
-  SUM(Entry.amount) AS s
+  (((SUM(Entry.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Entry.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Entry.amount)) * toInt8(1)) - (SUM(toFloat64(Entry.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS s
 FROM
   t_1_Entry AS Entry
 GROUP BY 1)

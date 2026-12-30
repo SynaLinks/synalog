@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_V AS (SELECT * FROM (
   
     SELECT
@@ -52,6 +55,6 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   V.id AS id,
-  ((((MOD(CAST(SUBSTR(V.d, 1, 4) AS INT64), NULLIF(4, 0))) = 0) AND ((MOD(CAST(SUBSTR(V.d, 1, 4) AS INT64), NULLIF(100, 0))) != 0)) OR ((MOD(CAST(SUBSTR(V.d, 1, 4) AS INT64), NULLIF(400, 0))) = 0)) AS leap
+  ((((MOD(CAST(ROUND(CAST(TRIM(SUBSTR(V.d, 1, 4)) AS BIGNUMERIC)) AS INT64), NULLIF(4, 0))) = 0) AND ((MOD(CAST(ROUND(CAST(TRIM(SUBSTR(V.d, 1, 4)) AS BIGNUMERIC)) AS INT64), NULLIF(100, 0))) != 0)) OR ((MOD(CAST(ROUND(CAST(TRIM(SUBSTR(V.d, 1, 4)) AS BIGNUMERIC)) AS INT64), NULLIF(400, 0))) = 0)) AS leap
 FROM
   t_1_V AS V ORDER BY id NULLS LAST;

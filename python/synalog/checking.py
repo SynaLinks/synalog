@@ -12,9 +12,11 @@ refuses the program when it finds some.
 from __future__ import annotations
 
 import os
+import re
 from collections.abc import Mapping
 from pathlib import Path
 
+from .column_types import types_held
 from . import _synalog
 from . import project as projects
 from .runners import Session, run_plan, session
@@ -100,6 +102,7 @@ def violated_assertions(
         with session(engine, connection, loads) as s:
             return violated_assertions(source, engine, import_root, open_session=s)
     errors = []
+    types = types_held(source, engine, open_session, import_root)
     for assertion in checked:
         # One row past what is quoted tells whether there are more.
         steps = _synalog.plan(
@@ -109,6 +112,7 @@ def violated_assertions(
             engine=engine,
             import_root=import_root,
             assertion=assertion["name"],
+            types=types,
         )
         columns, rows = run_plan(steps, open_session)
         if rows:
@@ -153,3 +157,88 @@ def check(
     except Exception as e:  # noqa: BLE001
         warnings.append(f"Assertions not checked: {e}")
     return errors, warnings
+
+
+_SIGNED = {"tinyint", "smallint", "mediumint", "int", "integer", "bigint", "int8", "int16", "int32", "int64"}
+_UNSIGNED = {"utinyint", "usmallint", "uinteger"}
+_FLOATS = {"float", "double", "real", "float32", "float64", "bfloat16"}
+_LARGER = {"hugeint", "uhugeint", "ubigint", "uint8", "uint16", "uint32", "uint64", "int128", "int256", "uint128", "uint256"}
+#: Digits a decimal keeps when it is compared as a double.
+_EXACT_DIGITS = 15
+#: How each engine names the type of a value; MySQL has no such function.
+_TYPE_OF = {"psql": "pg_typeof({})::text", "clickhouse": "toTypeName({})"}
+
+
+def _types_held(table: str, column: str, s: Session) -> set[str]:
+    """The types of a column, or those of SQLite's values."""
+    quote = "`" if s.engine in ("mysql", "databricks") else '"'
+    name = quote + column.replace(quote, quote * 2) + quote
+    if s.engine == "duckdb":
+        return {row[1].lower() for row in s.run(f"DESCRIBE SELECT {name} FROM {table}")[1]}
+    if s.engine == "mysql":
+        schema, _, table = table.replace("`", "").rpartition(".")
+        text = lambda value: "'" + value.replace("\\", "\\\\").replace("'", "''") + "'"  # noqa: E731
+        _, rows = s.run(
+            "SELECT column_type FROM information_schema.columns"
+            f" WHERE table_schema = {text(schema) if schema else 'DATABASE()'}"
+            f" AND table_name = {text(table)} AND column_name = {text(column)}"
+        )
+        types = {(type_.decode() if isinstance(type_, bytes) else type_).lower() for (type_,) in rows}
+        return types or {"unknown"}
+    type_of = _TYPE_OF.get(s.engine, "typeof({})").format(name)
+    # A column has one type, but in SQLite.
+    which = f"DISTINCT {type_of} FROM {table} WHERE {name} IS NOT NULL" if s.engine == "sqlite" else f"{type_of} FROM {table} LIMIT 1"
+    types = {type_.lower() for (type_,) in s.run(f"SELECT {which}")[1]}
+    return {re.sub(r"^(?:nullable|lowcardinality)\((.*)\)$", r"\1", type_) for type_ in types}
+
+
+def _kind(type_: str, engine: str) -> str:
+    """What a database type holds, as far as a proof tells them apart."""
+    word = re.match(r"\w*", type_)[0]
+    if word in ("bool", "boolean"):
+        return "boolean"
+    if word in _FLOATS:
+        return "float"
+    if word in ("decimal", "numeric"):
+        # PostgreSQL alone compares its decimals as such with any number.
+        digits = re.search(r"\d+", type_)
+        return "decimal" if engine == "psql" or (digits and int(digits[0]) <= _EXACT_DIGITS) else "large decimal"
+    if word in _LARGER or (word == "bigint" and "unsigned" in type_):
+        return "large integer"
+    if word in _SIGNED | _UNSIGNED:
+        return "integer"
+    return "text"
+
+
+#: The kinds a proof's columns may hold.
+_HELD = {
+    "integer": {"integer"},
+    "number": {"integer", "large integer", "decimal", "float"},
+    "text": {"text"},
+    "boolean": {"boolean"},
+}
+
+
+def refuted_types(proof: dict, s: Session) -> tuple[str | None, bool]:
+    """Why a proof (`synalog.prove`) says nothing of the session's tables: the
+    types it takes for granted of their columns are not those they hold. None
+    when they are. And whether it compares text, whose collation is not looked
+    at: only the data then tells."""
+    text = False
+    for said, (kind, columns) in zip(proof["assuming"], proof["types"]):
+        if kind == "required":  # `column_types.compare` looks for its nulls
+            continue
+        held = {type_ for table, column in columns for type_ in _types_held(table, column, s)}
+        kinds = {_kind(type_, s.engine) for type_ in held}
+        allowed = _HELD.get(kind, kinds - {"large decimal"})
+        if kind == "boolean" and s.engine in ("sqlite", "mysql"):
+            allowed = allowed | {"integer"}
+        if said.endswith("no floats"):  # where a NaN is not equal to itself
+            allowed = allowed - {"float"}
+        # Integers of any width are one type to compare.
+        types = {"integer" if _kind(type_, s.engine) == "integer" else type_ for type_ in held}
+        if not kinds <= allowed or (len(columns) > 1 and len(types) > 1):
+            fix = f": declare {' and '.join(f'{t}.{c}' for t, c in columns)} Float" if "float" in kinds - allowed else ""
+            return f"a proof needs that {said}, and here the type is {' and '.join(sorted(held)).upper()}{fix}", False
+        text = text or "text" in kinds
+    return None, text

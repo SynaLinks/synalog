@@ -447,7 +447,7 @@ SELECT
 FROM
   t_0_Above_sn_step AS Above_sn_step
 WHERE
-  NOT ((CAST(Above_sn_step.approver AS Nullable(String)), CAST(Above_sn_step.requester AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Above_sn_step.approver) LIKE '%Float%' AND CAST(Above_sn_step.approver AS Nullable(String)) = '-0', '0', CAST(Above_sn_step.approver AS Nullable(String))), if(toTypeName(Above_sn_step.requester) LIKE '%Float%' AND CAST(Above_sn_step.requester AS Nullable(String)) = '-0', '0', CAST(Above_sn_step.requester AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Above_sn_full.approver AS synalog_k0,
     Above_sn_full.requester AS synalog_k1
   FROM
@@ -510,7 +510,7 @@ SELECT
 FROM
   t_0_Above_sn_back_step AS Above_sn_back_step
 WHERE
-  NOT ((CAST(Above_sn_back_step.approver AS Nullable(String)), CAST(Above_sn_back_step.requester AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Above_sn_back_step.approver) LIKE '%Float%' AND CAST(Above_sn_back_step.approver AS Nullable(String)) = '-0', '0', CAST(Above_sn_back_step.approver AS Nullable(String))), if(toTypeName(Above_sn_back_step.requester) LIKE '%Float%' AND CAST(Above_sn_back_step.requester AS Nullable(String)) = '-0', '0', CAST(Above_sn_back_step.requester AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Above_sn_full.approver AS synalog_k0,
     Above_sn_full.requester AS synalog_k1
   FROM
@@ -573,7 +573,7 @@ SELECT
 FROM
   t_0_Above_sn_step AS Above_sn_step
 WHERE
-  NOT ((CAST(Above_sn_step.approver AS Nullable(String)), CAST(Above_sn_step.requester AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Above_sn_step.approver) LIKE '%Float%' AND CAST(Above_sn_step.approver AS Nullable(String)) = '-0', '0', CAST(Above_sn_step.approver AS Nullable(String))), if(toTypeName(Above_sn_step.requester) LIKE '%Float%' AND CAST(Above_sn_step.requester AS Nullable(String)) = '-0', '0', CAST(Above_sn_step.requester AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Above_sn_full.approver AS synalog_k0,
     Above_sn_full.requester AS synalog_k1
   FROM
@@ -636,7 +636,7 @@ SELECT
 FROM
   t_0_Above_sn_back_step AS Above_sn_back_step
 WHERE
-  NOT ((CAST(Above_sn_back_step.approver AS Nullable(String)), CAST(Above_sn_back_step.requester AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Above_sn_back_step.approver) LIKE '%Float%' AND CAST(Above_sn_back_step.approver AS Nullable(String)) = '-0', '0', CAST(Above_sn_back_step.approver AS Nullable(String))), if(toTypeName(Above_sn_back_step.requester) LIKE '%Float%' AND CAST(Above_sn_back_step.requester AS Nullable(String)) = '-0', '0', CAST(Above_sn_back_step.requester AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Above_sn_full.approver AS synalog_k0,
     Above_sn_full.requester AS synalog_k1
   FROM
@@ -699,7 +699,7 @@ SELECT
 FROM
   t_0_Above_sn_step AS Above_sn_step
 WHERE
-  NOT ((CAST(Above_sn_step.approver AS Nullable(String)), CAST(Above_sn_step.requester AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Above_sn_step.approver) LIKE '%Float%' AND CAST(Above_sn_step.approver AS Nullable(String)) = '-0', '0', CAST(Above_sn_step.approver AS Nullable(String))), if(toTypeName(Above_sn_step.requester) LIKE '%Float%' AND CAST(Above_sn_step.requester AS Nullable(String)) = '-0', '0', CAST(Above_sn_step.requester AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Above_sn_full.approver AS synalog_k0,
     Above_sn_full.requester AS synalog_k1
   FROM
@@ -762,7 +762,7 @@ SELECT
 FROM
   t_0_Above_sn_back_step AS Above_sn_back_step
 WHERE
-  NOT ((CAST(Above_sn_back_step.approver AS Nullable(String)), CAST(Above_sn_back_step.requester AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Above_sn_back_step.approver) LIKE '%Float%' AND CAST(Above_sn_back_step.approver AS Nullable(String)) = '-0', '0', CAST(Above_sn_back_step.approver AS Nullable(String))), if(toTypeName(Above_sn_back_step.requester) LIKE '%Float%' AND CAST(Above_sn_back_step.requester AS Nullable(String)) = '-0', '0', CAST(Above_sn_back_step.requester AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Above_sn_full.approver AS synalog_k0,
     Above_sn_full.requester AS synalog_k1
   FROM

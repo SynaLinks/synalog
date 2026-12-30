@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_I AS (SELECT * FROM VALUES
   (1, "ann", "pen", 2.5E0, 3, 1),
   (1, "ann", "ink", 7.0E0, 1, 2),
@@ -11,11 +14,12 @@ WITH t_1_I AS (SELECT * FROM VALUES
 AS UNUSED_TABLE_NAME(`order`, customer, item, price, qty, pos)),
 t_0_A AS (SELECT
   (CASE WHEN COUNT(*) = 0 THEN NULL ELSE TRANSFORM(COLLECT_LIST(STRUCT(I.item AS v)), s -> s.v) END) AS `all`,
-  (CASE WHEN COUNT(*) = 0 THEN NULL ELSE ARRAY_DISTINCT(TRANSFORM(COLLECT_LIST(STRUCT(I.item AS v)), s -> s.v)) END) AS distinct_items
+  (CASE WHEN COUNT(*) = 0 THEN NULL ELSE ARRAY_SORT(ARRAY_DISTINCT(TRANSFORM(COLLECT_LIST(STRUCT(I.item AS v)), s -> s.v))) END) AS distinct_items
 FROM
   t_1_I AS I
 WHERE
-  (I.customer = "cid"))
+  (I.customer = "cid")
+HAVING COUNT(*) >= 0)
 SELECT
   ARRAY_SIZE(A.`all`) AS n,
   ARRAY_SIZE(A.distinct_items) AS d

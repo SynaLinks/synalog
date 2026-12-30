@@ -4,12 +4,12 @@
 
 One-shot mode:
 
-    synalog program.l print Predicate ...   print compiled SQL
     synalog program.l run Predicate ...     execute and print a table
     synalog program.l run Predicate --csv   execute and print CSV
+    synalog program.l verify                check the @Assert statements
 
-Both ``print`` and ``run`` validate the whole program first and abort with the
-verifier's errors if it is invalid.
+Both validate the whole program first and abort with the verifier's errors if
+it is invalid.
 
 ``-`` as the file reads the program from stdin; ``-c PROGRAM`` passes the
 program text inline (like ``python -c``), replacing FILE. ``--engine``
@@ -19,9 +19,6 @@ csv/tsv/json/jsonl/parquet file as a table before running. ``import
 path.to.file.Pred;`` statements resolve ``path/to/file.l`` against the
 program file's directory, then the current directory (override with
 ``--import-root``).
-
-Interactive mode (like ``python``): run ``synalog`` with no arguments; the
-options above also apply to the session.
 """
 
 from __future__ import annotations
@@ -29,38 +26,38 @@ from __future__ import annotations
 import contextlib
 import csv
 import os
-import re
 import sys
 from pathlib import Path
 
 import click
 from rich import box
 from rich.console import Console
-from rich.syntax import Syntax
 from rich.table import Table
 from rich.text import Text
 
-from . import __version__, project, runners
+from . import __version__, _synalog, column_types, project, runners
 from ._synalog import (
     SUPPORTED_ENGINES,
     check,
-    compile,
-    parse,
     plan,
-    search,
+    prove,
     assertions,
     declared_engine,
     statement_text,
 )
-from .checking import project_engine as _project_engine, shown_value, violated_assertions
-from .runners import RunnerUnavailable, run_plan, run_sql, session
+from .checking import project_engine as _project_engine, refuted_types, shown_value, violated_assertions
+from .runners import RunnerUnavailable, run_plan, session
 
 DEFAULT_ENGINE = "duckdb"
 
-COMMANDS = ("print", "run", "verify")
+COMMANDS = ("run", "verify")
 
 #: Counterexamples shown per violated assertion by `verify`, unless --limit is given.
 VERIFY_LIMIT = 5
+
+#: Seconds a proof is searched for: by each `verify`, and when --prove asks.
+PROOF_SECONDS = 2.0
+ASKED_PROOF_SECONDS = 10.0
 
 out = Console()
 err = Console(stderr=True)
@@ -149,13 +146,6 @@ def render_table(columns: list[str], rows: list[tuple]) -> Table:
             *(Text("null", style="dim") if v is None else Text(str(v)) for v in row)
         )
     return table
-
-
-def print_sql(sql: str) -> None:
-    if out.is_terminal:
-        out.print(Syntax(sql, "sql", background_color="default"))
-    else:
-        click.echo(sql)
 
 
 def _load_callback(ctx, param, value):
@@ -376,11 +366,12 @@ _CONNECT_USAGE = "Connect the project with: synalog connect <engine> key=value .
 # ---------------------------------------------------------------------------
 
 
-def cmd_introspect(args: tuple[str, ...], project_file: Path | None) -> int:
+def cmd_introspect(args: tuple[str, ...], project_file: Path | None, engine: str | None, loads) -> int:
     """Write the project's table files from its database's schema.
 
     \b
     synalog introspect                   introspect the project's connection (layer.toml)
+    synalog introspect --load T=FILE     introspect files, on a local engine
 
     Each table becomes a file of the project's tables/ folder (a file that
     exists keeps its front matter).
@@ -390,18 +381,27 @@ def cmd_introspect(args: tuple[str, ...], project_file: Path | None) -> int:
     if args:
         raise click.UsageError("usage: synalog introspect (in a project: its layer.toml names the database)")
     try:
-        engine = _project_engine(project_file)
+        engine = engine or _project_engine(project_file) or (DEFAULT_ENGINE if loads else None)
     except ValueError as e:
         fail(e)
     if engine is None:
-        fail("introspect reads the project's database, and there is none. " + _CONNECT_USAGE)
-    if engine not in INTROSPECTABLE:
         fail(
-            f"'{engine}' cannot be introspected: write its tables/ by hand;"
+            "introspect reads the project's database, and there is none: give the files to read"
+            " (synalog introspect --load TABLE=FILE), or connect it. " + _CONNECT_USAGE
+        )
+    if project_file is None:
+        fail("introspect writes the tables/ of a project, and there is none here: create it with 'synalog init'")
+    if engine not in INTROSPECTABLE and not loads:
+        fail(
+            f"'{engine}' cannot be introspected without a file to load (--load TABLE=FILE);"
             f" engines with a catalog: {', '.join(INTROSPECTABLE)}"
         )
     try:
-        rows = catalog(engine, project_connection(engine, project_file))
+        if loads:
+            with session(engine, project_connection(engine, project_file), loads) as s:
+                rows = catalog(engine, fetch=lambda sql: s.run(sql)[1])
+        else:
+            rows = catalog(engine, project_connection(engine, project_file))
         found, skipped = tables(rows)
         folder = project_file.parent / "tables"
         result = write_tables(folder, found)
@@ -412,7 +412,7 @@ def cmd_introspect(args: tuple[str, ...], project_file: Path | None) -> int:
     click.echo(f"Wrote {len(result['written'])} table file(s) to {folder}")
     for note in skipped:
         click.echo(note)
-    if result["gone"]:
+    if result["gone"] and not loads:
         click.echo(
             "Not in the database any more (kept, other files may import them): "
             + ", ".join(result["gone"])
@@ -453,7 +453,7 @@ def cmd_introspect(args: tuple[str, ...], project_file: Path | None) -> int:
     "--search",
     "search_pattern",
     metavar="REGEX",
-    help="With print/run: keep only rows where some column matches"
+    help="With run: keep only rows where some column matches"
     " the regular expression REGEX (engine-native regex, not SQL LIKE).",
 )
 @click.option(
@@ -465,6 +465,19 @@ def cmd_introspect(args: tuple[str, ...], project_file: Path | None) -> int:
     " default: the program file's directory, then the current directory).",
 )
 @click.option(
+    "--prove",
+    "proving",
+    is_flag=True,
+    help="With verify: search longer for proofs, and say of each assertion"
+    " that holds why it is not proved.",
+)
+@click.option(
+    "--check-all",
+    "checking_all",
+    is_flag=True,
+    help="With verify: also run on the data the assertions that are proved.",
+)
+@click.option(
     "--load",
     "loads",
     multiple=True,
@@ -473,13 +486,12 @@ def cmd_introspect(args: tuple[str, ...], project_file: Path | None) -> int:
     help="Load a csv/tsv/json/jsonl/parquet file as TABLE before running"
     " (repeatable).",
 )
-def main(args, inline, engine, limit, offset, as_csv, search_pattern,
+def main(args, inline, engine, limit, offset, as_csv, search_pattern, proving, checking_all,
          import_root, loads):
     """Synalog: logic programming compiling to SQL.
 
     \b
     One-shot commands, in logica's FILE-first order:
-      synalog program.l print Predicate ...   print compiled SQL
       synalog program.l run Predicate ...     execute and print a table
       synalog program.l run Predicate --csv   execute and print CSV
       synalog program.l verify [Predicate ...] check the @Assert statements
@@ -487,21 +499,23 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern,
       synalog connect ENGINE KEY=VALUE ...    connect the project to its database
       synalog introspect [ENGINE]             write a project's tables/ from its database
 
-    print, run and verify validate the whole program first, aborting with the
+    run and verify validate the whole program first, aborting with the
     verifier's errors if it is invalid. run also checks the @Assert statements
     against the database and refuses a program that violates one.
 
     verify runs every @Assert of the program (or of the given predicates) against
     the database and prints the counterexamples of those that do not hold
     (--limit of them, 5 by default); it exits 1 if any assertion is violated.
+    Built with the prover, it also says which hold on every database, by the
+    rules alone or given other assertions, and does not run those on the data;
+    --prove says why the others do not, --check-all runs them all.
 
-    Add --search REGEX to print/run to keep only rows where some
+    Add --search REGEX to run to keep only rows where some
     column matches REGEX (engine-native regex, not a SQL LIKE pattern), e.g.
     'synalog program.l run Customers --search "(?i)acme"'.
 
     '-' as FILE reads the program from stdin; -c PROGRAM passes the program
-    text inline instead of FILE. With no arguments, starts an interactive
-    session (the options apply to it too).
+    text inline instead of FILE.
 
     A project is a folder with a 'layer.toml' (found from the program file's
     directory, then the current directory, and their parents): its
@@ -522,14 +536,15 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern,
     if args and args[0] == "connect" and inline is None:
         sys.exit(cmd_connect(args[1:], project_file))
     if args and args[0] == "introspect" and inline is None:
-        sys.exit(cmd_introspect(args[1:], project_file))
+        sys.exit(cmd_introspect(args[1:], project_file, engine, loads))
     try:
         default_engine = _project_engine(project_file)
     except ValueError as e:
         fail(e)
     if inline is None:
         if not args:
-            sys.exit(Repl(engine or default_engine or DEFAULT_ENGINE, project_file, import_roots(None, import_root), loads).run())
+            click.echo(click.get_current_context().get_help())
+            return
         file = args[0]
         if len(args) < 2:
             raise click.UsageError(f"missing command (one of: {', '.join(COMMANDS)})")
@@ -550,31 +565,14 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern,
         raise click.UsageError("FILE and -c are mutually exclusive: give one of them.")
     if not predicates and command != "verify":
         raise click.UsageError("Missing argument 'PREDICATES...': name the predicates after the command.")
+    if proving and command != "verify":
+        raise click.UsageError("--prove applies to verify only: remove it, or use verify")
+    if checking_all and command != "verify":
+        raise click.UsageError("--check-all applies to verify only: remove it, or use verify")
     if as_csv and command != "run":
         raise click.UsageError("--csv applies to run only: remove it, or use run")
 
     roots = import_roots(file, import_root)
-
-    def compile_pred(predicate: str, eng: str) -> str:
-        """Compile a predicate to SQL, applying --search when given."""
-        if search_pattern is not None:
-            return search(
-                source,
-                predicate,
-                search_pattern,
-                limit=limit,
-                offset=offset,
-                engine=eng,
-                import_root=roots,
-            )
-        return compile(
-            source,
-            predicate,
-            limit=limit,
-            offset=offset,
-            engine=eng,
-            import_root=roots,
-        )
 
     def validate_or_fail(eng: str) -> None:
         """Run the verifier over the whole program; abort on any error."""
@@ -585,6 +583,14 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern,
             for error in errors:
                 print_error(error)
             sys.exit(1)
+
+    held: dict[str, dict] = {}
+
+    def types_in(eng: str, open_session) -> dict:
+        """The types the database has, looked up once."""
+        if eng not in held:
+            held[eng] = column_types.types_held(source, eng, open_session, roots)
+        return held[eng]
 
     def run_pred(predicate: str, eng: str, open_session, assertion: str | None = None, rows_limit=None):
         """Run a predicate's plan (or an assertion's counterexamples) in the
@@ -598,8 +604,32 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern,
             import_root=roots,
             pattern=search_pattern if assertion is None else None,
             assertion=assertion,
+            types=types_in(eng, open_session),
         )
         return run_plan(steps, open_session)
+
+    proofs: dict[str, dict] = {}
+
+    def proof_from_axioms(label: str, eng: str, open_session) -> dict:
+        """The proof of an assertion, each assertion it takes that is proved
+        in turn replaced by what that proof takes: what is left, only the data
+        confirms."""
+        if label not in proofs:
+            predicate, _, name = label.rpartition(".")
+            seconds = ASKED_PROOF_SECONDS if proving else PROOF_SECONDS
+            found = prove(source, predicate, name, engine=eng, import_root=roots, seconds=seconds, types=types_in(eng, open_session))
+            given, assumed = set(), set(zip(found["assuming"], ((kind, tuple(columns)) for kind, columns in found["types"])))
+            for axiom in found["given"]:
+                below = proof_from_axioms(axiom, eng, open_session)
+                given |= set(below["given"]) if below["proved"] else {axiom}
+                assumed |= set(zip(below["assuming"], below["types"]))
+            assumed = sorted(assumed)
+            proofs[label] = found | {
+                "given": sorted(given),
+                "assuming": [said for said, _ in assumed],
+                "types": [types for _, types in assumed],
+            }
+        return proofs[label]
 
     def verify(eng: str, open_session) -> bool:
         """Run the assertions against the database; False if any is violated."""
@@ -615,19 +645,55 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern,
             )
             raise ValueError(f"No assertion for {', '.join(sorted(unknown))}: {where}")
         shown = VERIFY_LIMIT if limit is None else limit
-        ok = True
+        connection = project_connection(eng, project_file)
+        matching, wrong, unknown = column_types.compare(source, eng, open_session, connection, roots, predicates)
+        ok = not wrong
+        for message in wrong:
+            out.print(f"✗ {message}", style="red", markup=False, highlight=False, soft_wrap=True)
+        for message in unknown:
+            out.print(f"- {message}", style="yellow", markup=False, highlight=False, soft_wrap=True)
+        if matching:
+            types = "type matches" if matching == 1 else "types match"
+            out.print(f"✓ {matching} declared {types} the database", style="green", markup=False, highlight=False)
+        ran: dict[str, tuple] = {}
+
+        def counterexamples(label: str) -> tuple:
+            """Those of an assertion, run once: it may be an axiom of others."""
+            if label not in ran:
+                predicate, _, name = label.rpartition(".")
+                # One row past the limit tells whether there are more.
+                ran[label] = run_pred(predicate, eng, open_session, assertion=name, rows_limit=shown + 1)
+            return ran[label]
+
         for assertion in selected:
             label = f"{assertion['predicate']}.{assertion['name']}"
             if assertion["status"] != "unchecked":
                 detail = f": {assertion['detail']}" if assertion["detail"] else ""
                 out.print(f"- {label} {assertion['status']}{detail}", style="yellow", markup=False, highlight=False)
                 continue
-            # One row past the limit tells whether there are more.
-            columns, rows = run_pred(
-                assertion["predicate"], eng, open_session, assertion=assertion["name"], rows_limit=shown + 1
-            )
+            found = proof_from_axioms(label, eng, open_session) if _synalog.HAS_PROVER or proving else {"proved": False, "detail": None}
+            proved, detail, where, broken, text = found["proved"], found["detail"], "", [], False
+            if proved:
+                detail, text = refuted_types(found, open_session)
+                if wrong or unknown:  # the SQL and the proof take them for true
+                    detail = "a proof needs the declared types to match the database's"
+                proved = detail is None
+            if proved:
+                where = " and ".join([*(f"{axiom} holds" for axiom in found["given"]), *found["assuming"]])
+                broken = [axiom for axiom in found["given"] if counterexamples(axiom)[1]]
+            if proved and not broken and not text and not checking_all:
+                # No row is read, but a table or a column that is missing is an error.
+                run_pred(assertion["predicate"], eng, open_session, assertion=assertion["name"], rows_limit=0)
+                rows = []
+            else:
+                columns, rows = counterexamples(label)
             if not rows:
                 out.print(f"✓ {label} holds", style="green", markup=False, highlight=False)
+                if proved:
+                    said = f"proved for every database{f' where {where}' if where else ''}"
+                    out.print(f"  {said}", markup=False, highlight=False, soft_wrap=True)
+                elif proving:
+                    out.print(f"  not proved: {detail}", markup=False, highlight=False, soft_wrap=True)
                 continue
             ok = False
             more = "at least " if len(rows) > shown else ""
@@ -641,6 +707,13 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern,
             )
             # Values from the database read as values, never as report text.
             out.print(render_table(columns, [tuple(shown_value(v) for v in row) for row in rows[:shown]]))
+            if broken:
+                said = f"the rules guarantee it where {where}: fix {' and '.join(broken)} first"
+                out.print(f"  {said}", markup=False, highlight=False, soft_wrap=True)
+            elif proved:
+                cause = "a column of text has a collation, or the proof is wrong" if text else "the proof is wrong"
+                said = f"yet it was proved{f' where {where}' if where else ''}: {cause}; report a wrong proof as a bug of Synalog"
+                out.print(f"  {said}", style="red", markup=False, highlight=False, soft_wrap=True)
         return ok
 
     try:
@@ -652,11 +725,6 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern,
                 ok = verify(resolved, s)
             if not ok:
                 sys.exit(1)
-        elif command == "print":
-            validate_or_fail(resolved)
-            for predicate in predicates:
-                sql = compile_pred(predicate, resolved)
-                print_sql(sql.rstrip(";\n") + ";")
         else:  # run
             validate_or_fail(resolved)
             with session(resolved, project_connection(resolved, project_file), loads) as s:
@@ -678,190 +746,6 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern,
         fail(e)
     except Exception as e:  # a driver or server error: report it, no traceback
         fail(f"{type(e).__name__}: {e}")
-
-
-# ---------------------------------------------------------------------------
-# REPL
-# ---------------------------------------------------------------------------
-
-REPL_HELP = """\
-Type a rule ending with ';' to add it to the program.
-Type a predicate name to compile and run it.
-
-Commands:
-  .help              show this message
-  .show              show the current program
-  .sql <Pred>        print the SQL compiled for a predicate
-  .search <Pred> <re> run <Pred>, keeping rows where a column matches regex <re>
-  .engine <name>     switch engine ({engines})
-  .load <tbl> <path> load a csv/tsv/json/jsonl/parquet file as a table
-  .clear             discard the program and loaded tables
-  .exit              leave (also Ctrl-D)
-"""
-
-_PREDICATE_QUERY = re.compile(r"^[A-Z][A-Za-z0-9_]*;?$")
-
-
-class Repl:
-    def __init__(
-        self,
-        engine: str | None,
-        project_file: Path | None,
-        roots: list[str],
-        loads: list[tuple[str, str]],
-    ):
-        self.statements: list[str] = []
-        self.engine = engine or DEFAULT_ENGINE
-        self.project_file = project_file
-        self.roots = roots
-        self.loads = list(loads)
-
-    @property
-    def source(self) -> str:
-        return "\n".join(self.statements)
-
-    def run(self) -> int:
-        try:
-            import readline  # noqa: F401  (line editing + history)
-        except ImportError:
-            pass
-
-        out.print(
-            f"Synalog {__version__} on [bold]{self.engine}[/bold]"
-            ". Type .help for help.",
-            highlight=False,
-        )
-        while True:
-            try:
-                line = input(">>> ")
-            except EOFError:
-                print()
-                return 0
-            except KeyboardInterrupt:
-                print("\nKeyboardInterrupt")
-                continue
-            try:
-                if not self.dispatch(line):
-                    return 0
-            except KeyboardInterrupt:
-                print("\nKeyboardInterrupt")
-
-    def dispatch(self, line: str) -> bool:
-        """Handle one input line; returns False to leave the REPL."""
-        stripped = line.strip()
-        if not stripped:
-            return True
-        if stripped.startswith("."):
-            return self.command(stripped)
-        if _PREDICATE_QUERY.match(stripped):
-            self.query(stripped.rstrip(";"))
-            return True
-        self.add_statement(self.read_statement(line))
-        return True
-
-    def read_statement(self, first_line: str) -> str:
-        """Keep reading continuation lines until the statement ends with ';'."""
-        lines = [first_line]
-        while not lines[-1].rstrip().endswith(";"):
-            try:
-                lines.append(input("... "))
-            except EOFError:
-                print()
-                break
-        return "\n".join(lines)
-
-    def add_statement(self, statement: str) -> None:
-        candidate = self.source + "\n" + statement if self.statements else statement
-        try:
-            errors, _ = check(candidate, engine=self.engine, import_root=self.roots)
-        except ValueError as e:
-            # An import is only "used" once a later rule references it; in an
-            # interactive session that rule comes after, so defer this check.
-            if "imported but not used" in str(e):
-                self.statements.append(statement)
-                return
-            print_error(e)
-            return
-        if errors:
-            for error in errors:
-                print_error(error)
-            return
-        self.statements.append(statement)
-
-    def query(self, predicate: str, pattern: str | None = None) -> None:
-        try:
-            steps = plan(
-                self.source, predicate, engine=self.engine, import_root=self.roots, pattern=pattern
-            )
-            connection = project_connection(self.engine, self.project_file)
-            with session(self.engine, connection, self.loads) as s:
-                columns, rows = run_plan(steps, s)
-        except (ValueError, RunnerUnavailable, OSError) as e:
-            print_error(e)
-            return
-        except Exception as e:  # driver errors: report, keep the session alive
-            print_error(f"{type(e).__name__}: {e}")
-            return
-        out.print(render_table(columns, rows))
-
-    def command(self, line: str) -> bool:
-        name, _, argument = line.partition(" ")
-        argument = argument.strip()
-        if name in (".exit", ".quit"):
-            return False
-        if name == ".help":
-            click.echo(REPL_HELP.format(engines=", ".join(SUPPORTED_ENGINES)), nl=False)
-        elif name == ".show":
-            for table, path in self.loads:
-                click.echo(f"# loaded: {table} <- {path}")
-            click.echo(self.source if self.statements else "(empty program)")
-        elif name == ".sql":
-            if not argument:
-                print_error("usage: .sql <Predicate>")
-            else:
-                try:
-                    print_sql(
-                        compile(
-                            self.source,
-                            argument,
-                            engine=self.engine,
-                            import_root=self.roots,
-                        )
-                    )
-                except ValueError as e:
-                    print_error(e)
-        elif name == ".search":
-            predicate, _, pattern = argument.partition(" ")
-            pattern = pattern.strip()
-            if not predicate or not pattern:
-                print_error("usage: .search <Predicate> <regex>")
-            else:
-                self.query(predicate, pattern)
-        elif name == ".engine":
-            if argument not in SUPPORTED_ENGINES:
-                print_error(
-                    f"unknown engine '{argument}';"
-                    f" supported: {', '.join(SUPPORTED_ENGINES)}"
-                )
-            else:
-                self.engine = argument
-        elif name == ".load":
-            table, _, path = argument.partition(" ")
-            path = path.strip()
-            if not table or not path:
-                print_error("usage: .load <table> <path>")
-            elif not os.path.exists(path):
-                print_error(f"no such file: {path} (check the path, relative to the current directory)")
-            else:
-                # replace an earlier load of the same table
-                self.loads = [(t, p) for t, p in self.loads if t != table]
-                self.loads.append((table, path))
-        elif name == ".clear":
-            self.statements = []
-            self.loads = []
-        else:
-            print_error(f"unknown command '{name}': try .help")
-        return True
 
 
 if __name__ == "__main__":

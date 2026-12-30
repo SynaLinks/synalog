@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_20_E AS (SELECT * FROM (
   
     SELECT
@@ -147,7 +150,7 @@ FROM
 GROUP BY s, t),
 t_1_L AS (SELECT
   P.s AS s,
-  ARRAY_AGG(DISTINCT P.t) AS l
+  ARRAY_AGG(DISTINCT P.t ORDER BY P.t) AS l
 FROM
   t_2_P AS P
 GROUP BY s)

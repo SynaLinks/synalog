@@ -8,6 +8,7 @@ use std::sync::Arc;
 
 use crate::json_obj;
 use crate::parser::json::{Json, JsonArray, JsonObject};
+use crate::parser::declared_type::DeclaredType;
 use crate::parser::rewrite;
 use crate::parser::span::SpanString;
 use crate::parser::traverse::*;
@@ -683,6 +684,11 @@ fn parse_infix(
             }
 
             let left_expr = parse_expression(&left)?;
+            if op == "~" {
+                // `x ~ Num`: no condition, a type (see `rewrite::typings_apart`).
+                let of = DeclaredType::parse(&right)?.to_string();
+                return Ok(Some(json_obj!("typing" => json_obj!("expression" => left_expr, "type" => Json::Str(of)))));
+            }
             let right_expr = parse_expression(&right)?;
 
             let fvs = vec![
@@ -1218,6 +1224,9 @@ pub fn parse_proposition(s: &SpanString) -> ParseResult<Json> {
         return Ok(json_obj!("unification" => cc));
     }
     if let Some(inf) = parse_infix(s, None, None)? {
+        if inf.as_object().contains_key("typing") {
+            return Ok(inf);
+        }
         return Ok(json_obj!("predicate" => inf));
     }
     if let Some(neg) = parse_negation(s)? {
@@ -1958,6 +1967,7 @@ fn parse_file_internal(
     let mut rewritten = rewrite::dnf_rewrite(&Json::Array(rules));
     rewritten = rewrite::multi_body_aggregation_rewrite(&rewritten)?;
     rewritten = rewrite::rewrite_aggregations_as_expressions(&rewritten);
+    rewrite::typings_apart(&mut rewritten);
     rules = match rewritten {
         Json::Array(a) => a,
         _ => unreachable!(),

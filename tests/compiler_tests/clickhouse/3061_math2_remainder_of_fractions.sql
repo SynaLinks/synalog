@@ -10,5 +10,5 @@ SET transform_null_in = 1;
 
 SELECT
   ((7.5) % NULLIF(2, 0)) AS a,
-  - ((7.5) % NULLIF(2, 0)) AS b,
+  (((- (((7.5) % NULLIF(2, 0)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((- (((7.5) % NULLIF(2, 0)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((- (((7.5) % NULLIF(2, 0)))) * toInt8(1)) - (- (toFloat64(((7.5) % NULLIF(2, 0)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b,
   ((5.5) % NULLIF(2.5, 0)) AS c;

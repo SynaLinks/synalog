@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_B AS (SELECT * FROM (
   
     SELECT
@@ -64,6 +67,6 @@ WITH t_0_B AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  AVG(JSON_EXTRACT(JSON_OBJECT('pages', B.pages, 'long', (B.pages > 300)), "$.pages")) AS a
+  AVG(JSON_EXTRACT(JSON_OBJECT('long', (B.pages > 300), 'pages', B.pages), "$.pages")) AS a
 FROM
   t_0_B AS B;

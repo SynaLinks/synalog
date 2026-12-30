@@ -27,7 +27,7 @@ DROP TABLE IF EXISTS synalog_home.Count_fr1;
 CREATE TABLE synalog_home.Count_fr1 ENGINE = Memory AS WITH t_0_Count_MultBodyAggAux_f2 AS (SELECT * FROM (
   
     SELECT
-      ((Count_fr0.n) + (1)) AS n
+      ((((Count_fr0.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Count_fr0.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Count_fr0.n) + (1)) * toInt8(1)) - ((toFloat64(Count_fr0.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Count_fr0 AS Count_fr0
     WHERE
@@ -49,7 +49,7 @@ DROP TABLE IF EXISTS synalog_home.Count_fr2;
 CREATE TABLE synalog_home.Count_fr2 ENGINE = Memory AS WITH t_0_Count_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
-      ((Count_fr1.n) + (1)) AS n
+      ((((Count_fr1.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Count_fr1.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Count_fr1.n) + (1)) * toInt8(1)) - ((toFloat64(Count_fr1.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Count_fr1 AS Count_fr1
     WHERE
@@ -70,7 +70,7 @@ FROM
 WITH t_0_Count_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
-      ((Count_fr2.n) + (1)) AS n
+      ((((Count_fr2.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Count_fr2.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Count_fr2.n) + (1)) * toInt8(1)) - ((toFloat64(Count_fr2.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Count_fr2 AS Count_fr2
     WHERE

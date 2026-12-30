@@ -35,7 +35,8 @@ fn typed(e: &Expression, t: &Type) -> String {
         Expression::StringLiteral
         | Expression::NumberLiteral
         | Expression::BooleanLiteral
-        | Expression::NullLiteral => e.describe(),
+        | Expression::NullLiteral
+        | Expression::Declared { .. } => e.describe(),
         _ => format!("{} ({})", e.describe(), t),
     }
 }
@@ -59,7 +60,12 @@ impl TypeInference {
         // In the predicates' order, not the map's: the first edge that does
         // not match, the one an error names, is the same at every run.
         let mut names: Vec<&String> = graphs.keys().collect();
-        names.sort();
+        // Those with declared types first: an error is then in the rule that
+        // uses a column as another type, not in its declaration.
+        let declares = |name: &String| {
+            graphs[name].edges().iter().any(|edge| matches!(edge.vertices().1, Expression::Declared { .. }))
+        };
+        names.sort_by_cached_key(|name| (!declares(name), *name));
         for (name, graph) in names.into_iter().map(|n| (n, &graphs[n])) {
             for (i, edge) in graph.edges().iter().enumerate() {
                 all_edges.push((name.clone(), edge.clone()));

@@ -1,13 +1,16 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_R AS (SELECT * FROM (
   
     SELECT
       1 AS id,
-      STRUCT(ARRAY[1, 2] AS xs, 2.0 AS m) AS r
+      STRUCT(2.0 AS m, ARRAY[1, 2] AS xs) AS r
    UNION ALL
   
     SELECT
       2 AS id,
-      STRUCT(ARRAY[] AS xs, null AS m) AS r
+      STRUCT(null AS m, ARRAY[] AS xs) AS r
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

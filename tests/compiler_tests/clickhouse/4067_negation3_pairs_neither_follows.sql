@@ -94,13 +94,13 @@ FROM
   t_2_U AS t_0_U, t_2_U AS t_1_U
 WHERE
   (t_0_U.u < t_1_U.u) AND
-  NOT (t_0_U.u IS NOT NULL AND t_1_U.u IS NOT NULL AND (CAST(t_0_U.u AS Nullable(String)), CAST(t_1_U.u AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT (t_0_U.u IS NOT NULL AND t_1_U.u IS NOT NULL AND (if(toTypeName(t_0_U.u) LIKE '%Float%' AND CAST(t_0_U.u AS Nullable(String)) = '-0', '0', CAST(t_0_U.u AS Nullable(String))), if(toTypeName(t_1_U.u) LIKE '%Float%' AND CAST(t_1_U.u AS Nullable(String)) = '-0', '0', CAST(t_1_U.u AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     F.a AS synalog_k0,
     F.b AS synalog_k1
   FROM
     t_3_F AS F
   GROUP BY 1, 2) AS synalog_m)) AND
-  NOT (t_1_U.u IS NOT NULL AND t_0_U.u IS NOT NULL AND (CAST(t_1_U.u AS Nullable(String)), CAST(t_0_U.u AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT (t_1_U.u IS NOT NULL AND t_0_U.u IS NOT NULL AND (if(toTypeName(t_1_U.u) LIKE '%Float%' AND CAST(t_1_U.u AS Nullable(String)) = '-0', '0', CAST(t_1_U.u AS Nullable(String))), if(toTypeName(t_0_U.u) LIKE '%Float%' AND CAST(t_0_U.u AS Nullable(String)) = '-0', '0', CAST(t_0_U.u AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     t_4_F.a AS synalog_k0,
     t_4_F.b AS synalog_k1
   FROM

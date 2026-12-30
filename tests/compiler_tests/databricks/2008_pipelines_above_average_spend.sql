@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.Spend;
 CREATE TABLE synalog_home.Spend AS WITH t_1_Order AS (SELECT * FROM VALUES
   (1, "ann", "tea", 3, "paid"),
@@ -31,7 +34,8 @@ GROUP BY 1;
 WITH t_1_A AS (SELECT
   AVG(t_2_Spend.total) AS a
 FROM
-  synalog_home.Spend AS t_2_Spend)
+  synalog_home.Spend AS t_2_Spend
+HAVING COUNT(*) >= 0)
 SELECT
   Spend.who AS who
 FROM

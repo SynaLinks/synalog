@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 
 WITH t_3_Sale AS (SELECT * FROM (
   
@@ -90,13 +91,13 @@ WITH t_3_Sale AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_A AS (SELECT
-  CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(Sale.id), '$[0]') ORDER BY Sale.qty IS NULL ASC, Sale.qty ASC SEPARATOR ','), ']') AS JSON) AS l
+  CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(Sale.id), '$[0]') ORDER BY COALESCE(Sale.qty) IS NULL ASC, COALESCE(Sale.qty) ASC SEPARATOR ','), ']') AS JSON) AS l
 FROM
   t_3_Sale AS Sale
 WHERE
   (Sale.region = 'north'))
 SELECT
-  (CASE WHEN 0 < 0 THEN NULL ELSE JSON_EXTRACT(A.l, CONCAT('$[', 0, ']')) END) AS first,
+  JSON_VALUE((CASE WHEN 0 < 0 THEN NULL ELSE JSON_EXTRACT(A.l, CONCAT('$[', 0, ']')) END), '$' RETURNING DOUBLE) AS first,
   JSON_LENGTH(A.l) AS n
 FROM
   t_0_A AS A;

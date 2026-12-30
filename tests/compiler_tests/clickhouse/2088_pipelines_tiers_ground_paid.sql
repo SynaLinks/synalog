@@ -123,7 +123,7 @@ WITH t_3_Price AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_2_Spend AS (SELECT
   Paid.who AS who,
-  SUM(((Paid.n) * (Price.p))) AS total
+  (((SUM(((((Paid.n) * (Price.p)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Paid.n) * (Price.p)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Paid.n) * (Price.p)) * toInt8(1)) - ((toFloat64(Paid.n)) * (toFloat64(Price.p)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(((((Paid.n) * (Price.p)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Paid.n) * (Price.p)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Paid.n) * (Price.p)) * toInt8(1)) - ((toFloat64(Paid.n)) * (toFloat64(Price.p)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(((((Paid.n) * (Price.p)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Paid.n) * (Price.p)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Paid.n) * (Price.p)) * toInt8(1)) - ((toFloat64(Paid.n)) * (toFloat64(Price.p)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) - (SUM(toFloat64(((((Paid.n) * (Price.p)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Paid.n) * (Price.p)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Paid.n) * (Price.p)) * toInt8(1)) - ((toFloat64(Paid.n)) * (toFloat64(Price.p)))) > 4.6e18, 0), 'integer overflow') /* overflow */))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS total
 FROM
   synalog_home.Paid AS Paid, t_3_Price AS Price
 WHERE
@@ -131,7 +131,7 @@ WHERE
 GROUP BY 1),
 t_0_TierCount AS (SELECT
   CASE WHEN (Spend.total >= 40) THEN 'gold' WHEN (Spend.total >= 15) THEN 'silver' ELSE 'bronze' END AS tier,
-  SUM(1) AS n
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_2_Spend AS Spend
 GROUP BY 1)

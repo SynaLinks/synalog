@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_B AS (SELECT * FROM (
   
     SELECT
@@ -65,7 +68,7 @@ WITH t_0_B AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   B.author AS author,
-  SUM(CASE WHEN JSON_EXTRACT(JSON_OBJECT('pages', B.pages, 'long', (B.pages > 300)), "$.long") THEN 1 ELSE 0 END) AS n
+  SUM(CASE WHEN JSON_EXTRACT(JSON_OBJECT('long', (B.pages > 300), 'pages', B.pages), "$.long") THEN 1 ELSE 0 END) AS n
 FROM
   t_0_B AS B
-GROUP BY B.author ORDER BY author, n;
+GROUP BY B.author ORDER BY author NULLS LAST, n NULLS LAST;

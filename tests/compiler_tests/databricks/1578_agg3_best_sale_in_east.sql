@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Sale AS (SELECT * FROM VALUES
   (1, "north", "tea", 4, 30),
   (2, "north", "coffee", 2, 50),
@@ -11,8 +14,9 @@ WITH t_1_Sale AS (SELECT * FROM VALUES
   (10, "east", "cake", 3, 80)
 AS UNUSED_TABLE_NAME(id, region, item, qty, price))
 SELECT
-  SORT_ARRAY(COLLECT_LIST(STRUCT(((Sale.qty) * (Sale.price)) AS value, Sale.id AS arg)), false)[0].arg AS id
+  GET(SORT_ARRAY(COLLECT_LIST(STRUCT(((Sale.qty) * (Sale.price)) IS NOT NULL AS known, ((Sale.qty) * (Sale.price)) AS value, Sale.id IS NOT NULL AS some, Sale.id AS key, Sale.id AS arg)), false), 0).arg AS id
 FROM
   t_1_Sale AS Sale
 WHERE
-  (Sale.region = "east");
+  (Sale.region = "east")
+HAVING COUNT(*) >= 0;

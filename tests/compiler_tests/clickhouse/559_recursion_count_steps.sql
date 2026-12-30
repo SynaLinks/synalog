@@ -48,7 +48,7 @@ t_0_S_MultBodyAggAux_f2 AS (SELECT * FROM (
   
     SELECT
       E.b AS x,
-      ((S_fr0.s) + (1)) AS s
+      ((((S_fr0.s) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_fr0.s) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_fr0.s) + (1)) * toInt8(1)) - ((toFloat64(S_fr0.s)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS s
     FROM
       synalog_home.S_fr0 AS S_fr0, t_1_E AS E
     WHERE
@@ -86,7 +86,7 @@ t_0_S_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
       E.b AS x,
-      ((S_fr1.s) + (1)) AS s
+      ((((S_fr1.s) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_fr1.s) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_fr1.s) + (1)) * toInt8(1)) - ((toFloat64(S_fr1.s)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS s
     FROM
       synalog_home.S_fr1 AS S_fr1, t_1_E AS E
     WHERE
@@ -124,7 +124,7 @@ t_0_S_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
       E.b AS x,
-      ((S_fr2.s) + (1)) AS s
+      ((((S_fr2.s) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_fr2.s) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_fr2.s) + (1)) * toInt8(1)) - ((toFloat64(S_fr2.s)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS s
     FROM
       synalog_home.S_fr2 AS S_fr2, t_1_E AS E
     WHERE
@@ -162,7 +162,7 @@ t_0_S_MultBodyAggAux_f5 AS (SELECT * FROM (
   
     SELECT
       E.b AS x,
-      ((S_fr3.s) + (1)) AS s
+      ((((S_fr3.s) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_fr3.s) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_fr3.s) + (1)) * toInt8(1)) - ((toFloat64(S_fr3.s)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS s
     FROM
       synalog_home.S_fr3 AS S_fr3, t_1_E AS E
     WHERE
@@ -199,7 +199,7 @@ t_0_S_MultBodyAggAux_f6 AS (SELECT * FROM (
   
     SELECT
       E.b AS x,
-      ((S_fr4.s) + (1)) AS s
+      ((((S_fr4.s) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_fr4.s) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_fr4.s) + (1)) * toInt8(1)) - ((toFloat64(S_fr4.s)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS s
     FROM
       synalog_home.S_fr4 AS S_fr4, t_1_E AS E
     WHERE

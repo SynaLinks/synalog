@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_I AS (SELECT * FROM VALUES
   (1, "ann", "pen", 2.5E0, 3, 1),
   (1, "ann", "ink", 7.0E0, 1, 2),
@@ -17,7 +20,7 @@ FROM
 GROUP BY 1)
 SELECT
   ARRAY_SIZE(CONCAT(A.l, t_0_A.l)) AS n,
-  (ARRAY_CONTAINS(CONCAT(A.l, t_0_A.l), "cap")) AS has_cap
+  (ARRAY_CONTAINS(FILTER(CONCAT(A.l, t_0_A.l), x -> x IS NOT NULL), "cap")) AS has_cap
 FROM
   t_1_A AS A, t_1_A AS t_0_A
 WHERE

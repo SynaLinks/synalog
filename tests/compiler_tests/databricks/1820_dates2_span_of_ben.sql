@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_Event AS (SELECT * FROM VALUES
   (1, "2025-12-30 23:15:00", "login", "ana"),
   (2, "2026-01-02 08:05:30", "buy", "ana"),
@@ -16,7 +19,8 @@ t_1_F AS (SELECT
 FROM
   t_2_Event AS Event
 WHERE
-  (Event.`user` = "ben"))
+  (Event.`user` = "ben")
+HAVING COUNT(*) >= 0)
 SELECT
   SUBSTR(t_0_F.f, 1, 10) AS first,
   SUBSTR(t_0_F.l, 1, 10) AS last

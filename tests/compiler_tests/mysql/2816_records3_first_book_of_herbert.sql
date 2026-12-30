@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 
 WITH t_4_B AS (SELECT * FROM (
   
@@ -73,13 +74,13 @@ WITH t_4_B AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_L AS (SELECT
-  CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(JSON_OBJECT('title', B.title, 'year', B.year)), '$[0]') ORDER BY B.year IS NULL ASC, B.year ASC SEPARATOR ','), ']') AS JSON) AS l
+  CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(JSON_OBJECT('title', B.title, 'year', B.year)), '$[0]') ORDER BY COALESCE(B.year) IS NULL ASC, COALESCE(B.year) ASC SEPARATOR ','), ']') AS JSON) AS l
 FROM
   t_4_B AS B
 WHERE
   (B.author = 'herbert'))
 SELECT
-  JSON_EXTRACT((CASE WHEN 0 < 0 THEN NULL ELSE JSON_EXTRACT(t_0_L.l, CONCAT('$[', 0, ']')) END), '$."title"') AS title,
-  JSON_EXTRACT((CASE WHEN 0 < 0 THEN NULL ELSE JSON_EXTRACT(t_0_L.l, CONCAT('$[', 0, ']')) END), '$."year"') AS year
+  JSON_EXTRACT(NULLIF((CASE WHEN 0 < 0 THEN NULL ELSE JSON_EXTRACT(t_0_L.l, CONCAT('$[', 0, ']')) END), CAST('null' AS JSON)), '$."title"') AS title,
+  JSON_EXTRACT(NULLIF((CASE WHEN 0 < 0 THEN NULL ELSE JSON_EXTRACT(t_0_L.l, CONCAT('$[', 0, ']')) END), CAST('null' AS JSON)), '$."year"') AS year
 FROM
   t_1_L AS t_0_L;

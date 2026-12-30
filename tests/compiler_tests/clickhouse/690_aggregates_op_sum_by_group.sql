@@ -25,7 +25,7 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_V.g AS g,
-  SUM(t_0_V.x) AS v
+  (((SUM(t_0_V.x)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(t_0_V.x)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(t_0_V.x)) * toInt8(1)) - (SUM(toFloat64(t_0_V.x)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS v
 FROM
   t_1_V AS t_0_V
 GROUP BY 1 ORDER BY g;

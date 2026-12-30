@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_V AS (SELECT * FROM (
   
     SELECT
@@ -38,6 +41,6 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_V.k AS k,
-  CASE WHEN (IN_LIST(t_0_V.x, JSON_ARRAY(0, 5, 7))) THEN 'listed' ELSE 'other' END AS v
+  CASE WHEN (IIF(t_0_V.x IS NULL, null, IN_LIST(t_0_V.x, JSON_ARRAY(0, 5, 7)))) THEN 'listed' ELSE 'other' END AS v
 FROM
   t_1_V AS t_0_V ORDER BY k NULLS LAST;

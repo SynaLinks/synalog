@@ -93,7 +93,7 @@ WITH t_1_S AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   S.shop AS shop,
-  argMaxIf(S.id, (S.day, S.id), S.day IS NOT NULL) AS id
+  tupleElement(argMax(tuple(S.id), (isNotNull(S.day), ifNull(S.day <> S.day, 0), if(ifNull(S.day <> S.day, 0), NULL, S.day), isNotNull(S.id), S.id)), 1) AS id
 FROM
   t_1_S AS S
 GROUP BY 1 ORDER BY shop, id;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_U AS (SELECT * FROM (
   
     SELECT
@@ -20,4 +23,5 @@ GROUP BY 1)
 SELECT
   SUM(1) AS n
 FROM
-  t_0_D AS D;
+  t_0_D AS D
+HAVING COUNT(*) >= 0;

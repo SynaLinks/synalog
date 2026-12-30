@@ -54,6 +54,6 @@ WITH t_0_C AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   C.id AS id,
-  positionUTF8(C.code, 'AB-0') AS "at"
+  toInt64(positionUTF8(C.code, 'AB-0')) AS "at"
 FROM
   t_0_C AS C ORDER BY id, "at";

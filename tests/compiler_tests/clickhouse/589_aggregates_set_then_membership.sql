@@ -32,7 +32,7 @@ WITH t_2_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_1_S AS (SELECT
   V.g AS g,
-  arraySort(groupUniqArray(V.x)) AS s
+  arraySort(arrayMap(t -> t.1, groupUniqArray(tuple(V.x)))) AS s
 FROM
   t_2_V AS V
 GROUP BY 1)

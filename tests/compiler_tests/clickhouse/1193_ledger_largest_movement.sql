@@ -77,6 +77,6 @@ WITH t_0_Entry AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  MAX(CASE WHEN (Entry.amount < 0) THEN - Entry.amount ELSE Entry.amount END) AS m
+  MAX(CASE WHEN (Entry.amount < 0) THEN (((- (Entry.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((- (Entry.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((- (Entry.amount)) * toInt8(1)) - (- (toFloat64(Entry.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) ELSE Entry.amount END) AS m
 FROM
   t_0_Entry AS Entry;

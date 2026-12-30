@@ -94,7 +94,7 @@ WITH t_1_Ship AS (SELECT * FROM (
 SELECT
   Ship.id AS id,
   arrayElement(arrayMap(synalog_v -> (CASE WHEN synalog_v IS NULL OR 4 IS NULL THEN NULL WHEN CAST(synalog_v AS Float64) = 0 THEN CAST(synalog_v AS Float64) WHEN FLOOR(LOG10(ABS(CAST(synalog_v AS Float64)))) - 14 + 4 >= 0 THEN (CASE WHEN CAST(synalog_v AS Float64) < 0 THEN -1 ELSE 1 END) * FLOOR(ABS(CAST(synalog_v AS Float64)) / POWER(10, FLOOR(LOG10(ABS(CAST(synalog_v AS Float64)))) - 14) + 0.5) * POWER(10, FLOOR(LOG10(ABS(CAST(synalog_v AS Float64)))) - 14) + 0 ELSE (CASE WHEN CAST(synalog_v AS Float64) < 0 THEN -1 ELSE 1 END) * FLOOR(ABS(CAST(synalog_v AS Float64)) * POWER(10, 4) + 0.5 + 0.5 * POWER(10, FLOOR(LOG10(ABS(CAST(synalog_v AS Float64)))) - 14 + 4)) / POWER(10, 4) + 0 END), [((100) * ((Ship.kg / NULLIF((SELECT
-  SUM(t_0_Ship.kg) AS synalog_value
+  (((SUM(t_0_Ship.kg)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(t_0_Ship.kg)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(t_0_Ship.kg)) * toInt8(1)) - (SUM(toFloat64(t_0_Ship.kg)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS synalog_value
 FROM
   t_1_Ship AS t_0_Ship
 WHERE

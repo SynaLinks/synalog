@@ -68,7 +68,7 @@ WITH t_0_Emp AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Emp.dept AS dept,
-  SUM(Emp.salary) AS total
+  (((SUM(Emp.salary)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Emp.salary)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Emp.salary)) * toInt8(1)) - (SUM(toFloat64(Emp.salary)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS total
 FROM
   t_0_Emp AS Emp
 GROUP BY 1 ORDER BY dept, total;

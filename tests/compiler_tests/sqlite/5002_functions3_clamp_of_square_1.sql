@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_V AS (SELECT * FROM (
   
     SELECT
@@ -37,7 +40,7 @@ WITH t_1_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  MAX(0, MIN(((t_0_V.x) * (t_0_V.x)), 10)) AS v
+  MAX(0, MIN((CASE WHEN TYPEOF((t_0_V.x) * (t_0_V.x)) = 'real' AND TYPEOF(t_0_V.x) = 'integer' AND TYPEOF(t_0_V.x) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_0_V.x) * (t_0_V.x) END), 10)) AS v
 FROM
   t_1_V AS t_0_V
 WHERE

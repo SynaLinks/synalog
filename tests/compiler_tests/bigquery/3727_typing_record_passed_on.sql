@@ -1,13 +1,16 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_P AS (SELECT * FROM (
   
     SELECT
       1 AS id,
-      STRUCT("a" AS name, ARRAY["x"] AS tags, 1.5 AS score) AS r
+      STRUCT("a" AS name, 1.5 AS score, ARRAY["x"] AS tags) AS r
    UNION ALL
   
     SELECT
       2 AS id,
-      STRUCT("b" AS name, ARRAY[] AS tags, null AS score) AS r
+      STRUCT("b" AS name, null AS score, ARRAY[] AS tags) AS r
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
@@ -16,4 +19,4 @@ SELECT
   ARRAY_LENGTH(P.r.tags) AS n,
   P.r.score AS s
 FROM
-  t_0_P AS P ORDER BY id;
+  t_0_P AS P ORDER BY id NULLS LAST;

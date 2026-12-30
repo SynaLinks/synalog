@@ -37,6 +37,6 @@ WITH t_1_L AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_L.k AS k,
-  length(arraySort(arrayDistinct(arrayMap(synalog_u0 -> synalog_u0, arrayFilter(synalog_u0 -> (synalog_u0 > 0), t_0_L.l))))) AS v
+  toInt64(length(arraySort(arrayMap(t -> t.1, arrayDistinct(arrayMap(x -> tuple(x), arrayMap(synalog_u0 -> synalog_u0, arrayFilter(synalog_u0 -> (synalog_u0 > 0), t_0_L.l)))))))) AS v
 FROM
   t_1_L AS t_0_L ORDER BY k;

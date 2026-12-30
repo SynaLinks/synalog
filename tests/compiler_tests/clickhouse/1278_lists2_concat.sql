@@ -32,6 +32,6 @@ WITH t_1_L AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_L.id AS id,
-  length(arrayConcat(t_0_L.l, [0])) AS n
+  toInt64(length(arrayConcat(t_0_L.l, [0]))) AS n
 FROM
   t_1_L AS t_0_L ORDER BY id, n;

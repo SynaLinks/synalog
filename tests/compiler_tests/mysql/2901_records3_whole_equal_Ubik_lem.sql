@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 
 WITH t_0_B AS (SELECT * FROM (
   
@@ -77,4 +78,4 @@ SELECT
 FROM
   t_0_B AS B
 WHERE
-  (JSON_OBJECT('title', 'Ubik', 'author', 'lem') = JSON_OBJECT('title', B.title, 'author', B.author));
+  (JSON_OBJECT('author', 'lem', 'title', 'Ubik') = JSON_OBJECT('author', B.author, 'title', B.title));

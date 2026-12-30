@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Emp AS (SELECT * FROM VALUES
   ("ann", "eng", 7000, "paris"),
   ("bob", "eng", 5200, "lyon"),
@@ -11,4 +14,5 @@ AS UNUSED_TABLE_NAME(name, dept, salary, city))
 SELECT
   MIN(Emp.salary) AS m
 FROM
-  t_0_Emp AS Emp;
+  t_0_Emp AS Emp
+HAVING COUNT(*) >= 0;

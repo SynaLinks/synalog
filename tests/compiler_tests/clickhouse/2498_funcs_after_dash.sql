@@ -54,6 +54,6 @@ WITH t_0_C AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   C.id AS id,
-  substringUTF8(C.code, ((positionUTF8(C.code, '-')) + (1)), 10) AS s
+  substringUTF8(C.code, ((((toInt64(positionUTF8(C.code, '-'))) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((toInt64(positionUTF8(C.code, '-'))) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((toInt64(positionUTF8(C.code, '-'))) + (1)) * toInt8(1)) - ((toFloat64(toInt64(positionUTF8(C.code, '-')))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */), 10) AS s
 FROM
   t_0_C AS C ORDER BY id, s;

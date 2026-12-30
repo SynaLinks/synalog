@@ -10,6 +10,19 @@ maturin develop --release    # install into the active venv
 maturin build --release      # produce a wheel in target/wheels/
 ```
 
+### Building with the prover
+
+[Proofs of assertions](assertions.md#proving-assertions) need Z3, which the `prover` feature builds from source and links in. It is off by default: it takes minutes to build, needs CMake, Python and a C++20 compiler, and makes the package much larger.
+
+```bash
+MACOSX_DEPLOYMENT_TARGET=13.3 maturin build --release --features prover   # the variable is for macOS only
+cargo test --no-default-features --features prover --lib prover
+python -m pytest tests/cli/test_proofs.py                                 # skipped without the prover
+SYNALOG_PROOF_PROGRAMS=5000 python -m pytest tests/cli/test_proofs.py -k ever_violated
+```
+
+The last one proves random programs, then runs them on random databases: nothing proved may have a counterexample. Run it after any change to `src/prover/`, or to the queries the compiler writes.
+
 ## Running the tests
 
 Run the full Rust test suite:
@@ -104,7 +117,7 @@ src/
 verified/                 # Algorithms proved correct with Verus
 python/
   synalog/__init__.py     # Python package wrapper
-  synalog/cli.py          # The synalog command (one-shot + REPL)
+  synalog/cli.py          # The synalog command
   synalog/runners.py      # Local SQL runners (duckdb, sqlite, psql)
 tests/
   compiler_tests/         # Golden SQL tests per engine

@@ -10,7 +10,7 @@ SET transform_null_in = 1;
 
 SELECT
   x_11 AS x,
-  ((x_11) * (2)) AS doubled
+  ((((x_11) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_11) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_11) * (2)) * toInt8(1)) - ((toFloat64(x_11)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS doubled
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN [1, 2, 3, 4, 5] AS x_11

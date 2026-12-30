@@ -1,2 +1,5 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
-  CAST('0.5' AS FLOAT64) AS v;
+  SYNALOG_FLOAT64('0.5') AS v;

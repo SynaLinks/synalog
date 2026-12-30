@@ -32,7 +32,7 @@ FROM
 GROUP BY 1)
 SELECT
   Filter.customer_name AS customer_name,
-  SUM(Orders.amount) AS revenue
+  (((SUM(Orders.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Orders.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Orders.amount)) * toInt8(1)) - (SUM(toFloat64(Orders.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS revenue
 FROM
   t_0_Filter AS Filter, t_2_Orders AS Orders
 WHERE

@@ -52,7 +52,7 @@ WITH t_1_W AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_W.id AS id,
-  substringUTF8(t_0_W.w, lengthUTF8(t_0_W.w), 1) AS c
+  substringUTF8(t_0_W.w, toInt64(lengthUTF8(t_0_W.w)), 1) AS c
 FROM
   t_1_W AS t_0_W
 WHERE

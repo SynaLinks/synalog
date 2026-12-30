@@ -12,6 +12,7 @@
 //! - Ordering (the predicate a file's front matter names has `@OrderBy`)
 //! - Front matter (a name and a description)
 //! - Functors (each argument a predicate the functor depends on)
+//! - Declared types (`x ~ Num`, a table's columns)
 //! - Directives (@OrderBy, @Limit, ... about a defined predicate and its columns)
 //! - Assertions (`@Assert` statements)
 
@@ -23,6 +24,7 @@ mod recursion;
 mod reserved;
 mod sqlexpr;
 mod cast;
+mod typing;
 mod positional;
 mod undefined;
 mod orderby;
@@ -41,6 +43,7 @@ pub use recursion::{RecursionError, check_recursion, check_unbounded_recursion};
 pub use reserved::{ReservedError, check_reserved, reserved_predicate_names};
 pub use sqlexpr::{SqlExprError, check_sqlexpr};
 pub use cast::{CastError, check_cast};
+pub use typing::{ColumnType, TypingError, check_typing, column_types};
 pub use positional::{PositionalError, check_positional};
 pub(crate) use undefined::collect_named;
 pub use undefined::{TableReadError, UndefinedError, builtin_function_names, check_table_reads, check_undefined};
@@ -49,6 +52,8 @@ pub use front_matter::{DescriptionError, NameError, check_description, check_nam
 pub use functors::{FunctorError, check_functors};
 pub use directives::{DirectiveError, check_directives, recursion_depth_error};
 pub use dependencies::dependencies;
+#[cfg(feature = "prover")]
+pub(crate) use dependencies::{assertions_before, recursion_under};
 pub use assertions::{AssertionError, AssertionReport, AssertionStatus, check_assertions, assertion_check};
 
 use crate::compiler::annotations::{DEPRECATED_ENGINE_DIRECTIVE, ENGINE_DIRECTIVE_DEPRECATION};
@@ -65,6 +70,7 @@ pub enum CheckError {
     Reserved(ReservedError),
     SqlExpr(SqlExprError),
     Cast(CastError),
+    Typing(TypingError),
     Positional(PositionalError),
     Undefined(UndefinedError),
     TableRead(TableReadError),
@@ -86,6 +92,7 @@ impl std::fmt::Display for CheckError {
             CheckError::Reserved(e) => write!(f, "{}", e),
             CheckError::SqlExpr(e) => write!(f, "{}", e),
             CheckError::Cast(e) => write!(f, "{}", e),
+            CheckError::Typing(e) => write!(f, "{}", e),
             CheckError::Positional(e) => write!(f, "{}", e),
             CheckError::Undefined(e) => write!(f, "{}", e),
             CheckError::TableRead(e) => write!(f, "{}", e),
@@ -111,6 +118,7 @@ impl From<CheckError> for VerifyError {
             CheckError::Reserved(re) => re.into(),
             CheckError::SqlExpr(se) => se.into(),
             CheckError::Cast(ce) => ce.into(),
+            CheckError::Typing(te) => te.into(),
             CheckError::Positional(pe) => pe.into(),
             CheckError::Undefined(ue) => ue.into(),
             CheckError::TableRead(te) => te.into(),
@@ -233,6 +241,11 @@ pub fn validate(parsed: &Json) -> CheckResult {
     // ... and an unsafe Cast/TryCast type name.
     for err in cast::check_cast(&normal_rules) {
         result.errors.push(CheckError::Cast(err));
+    }
+
+    // ... and a declared type (`x ~ Int`) where it cannot be.
+    for err in typing::check_typing(&normal_rules) {
+        result.errors.push(CheckError::Typing(err));
     }
 
     // Check 8: Positional arguments (Synalog requires named arguments)

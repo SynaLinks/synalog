@@ -9,7 +9,7 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  lengthUTF8(Today.date) AS n,
+  toInt64(lengthUTF8(Today.date)) AS n,
   substringUTF8(Today.date, 5, 1) AS a,
   substringUTF8(Today.date, 8, 1) AS b
 FROM

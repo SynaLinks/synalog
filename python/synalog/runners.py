@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import contextlib
 import csv
+import datetime
 import decimal
 import json
 import math
@@ -280,11 +281,27 @@ def number_text(value):
     return text.rstrip("0").rstrip(".") if "." in text else text
 
 
+def _in_order(value):
+    """A key that orders values as the other engines do: a list or a record by
+    what it holds, a null after any value."""
+    if isinstance(value, dict):
+        value = list(value.values())
+    if isinstance(value, list):
+        return (0, 2, [_in_order(x) for x in value])
+    return (value is None, int(isinstance(value, str)), "" if value is None else value)
+
+
+def _json(value) -> str:
+    """JSON as SQLite writes it: lists are equal when their text is."""
+    return json.dumps(value, separators=(",", ":"), ensure_ascii=False)
+
+
 class _ArgMin:
     """Logica's `ArgMin(item, score, limit)` and `ArgMax`, ordered by the
     score, then by the item, nulls last: of tied scores, ArgMin keeps the
     least item and ArgMax the greatest, as on the other engines (Logica's
-    keep the first one they see). A null limit keeps every item (`Array=`)."""
+    keep the first one they see). A null limit keeps every item (`Array=`).
+    A list or a record comes as a blob of its JSON."""
 
     descending = False
 
@@ -296,39 +313,162 @@ class _ArgMin:
         if limit is not None and limit <= 0:
             raise ValueError(f"{type(self).__name__[1:]}'s limit must be positive: keep 1 value or more")
         self.limit = limit
-        self.pairs.append((score, item))
+        self.pairs.append([json.loads(x) if isinstance(x, bytes) else x for x in (score, item)])
 
     def finalize(self):
         # A null sorts after every value, in both directions.
         def key(pair):
-            score, item = pair
-            if self.descending:
-                return (score is not None, score, item is not None, item)
-            return (score is None, score, item is None, item)
+            missing = [(x is None) != self.descending for x in pair]
+            return (missing[0], _in_order(pair[0]), missing[1], _in_order(pair[1]))
 
         ordered = sorted(self.pairs, key=key, reverse=self.descending)
-        return json.dumps([item for _, item in ordered[: self.limit]])
+        return _json([item for _, item in ordered[: self.limit]])
 
 
 class _ArgMax(_ArgMin):
     descending = True
 
 
-def sqlite_semantics(conn: sqlite3.Connection) -> None:
+class _Set:
+    """Logica's `DistinctListAgg` (`Set=`), in order as on the other engines:
+    numbers, then text, a null last; null over no rows."""
+
+    def __init__(self):
+        self.items = set()
+
+    def step(self, item):
+        self.items.add(item)
+
+    def finalize(self):
+        ordered = sorted(self.items, key=lambda x: (x is None, isinstance(x, str), x))
+        return _json(ordered) if ordered else None
+
+
+def _compare_json(a: str, b: str) -> int:
+    """The collation of lists and records."""
+    a, b = _in_order(json.loads(a)), _in_order(json.loads(b))
+    return (a > b) - (a < b)
+
+
+class _ConcatAgg:
+    """`Agg++`, the lists of the rows one after the other."""
+
+    def __init__(self):
+        self.items = []
+
+    def step(self, items):
+        self.items += json.loads(items or "[]")
+
+    def finalize(self):
+        return _json(self.items)
+
+
+def _sorted_json(text, once):
+    """A list of lists or records (JSON), in order; each value once if asked."""
+    if text is None:
+        return None
+    items = sorted(json.loads(text), key=_in_order)
+    return _json([x for i, x in enumerate(items) if not (once and i and items[i - 1] == x)])
+
+
+_NUMBER = re.compile(r"\s*[+-]?(\d+(\.\d*)?|\.\d+)(e[+-]?\d+)?\s*", re.I | re.A)
+
+
+def _to_int64(value):
+    """`ToInt64`: SQLite's CAST makes 0 of a text that is no number."""
+    if value is None or isinstance(value, int):
+        return value
+    if isinstance(value, str) and not _NUMBER.fullmatch(value):
+        raise ValueError(f"ToInt64: {value!r} is not a number")
+    whole = int(decimal.Decimal(value.strip() if isinstance(value, str) else value).to_integral_value(decimal.ROUND_HALF_UP))
+    if not -(2**63) <= whole < 2**63:
+        raise ValueError(f"ToInt64: {value!r} is not a 64-bit integer")
+    return whole
+
+
+def _to_float64(value):
+    """`ToFloat64`: as `_to_int64`."""
+    if isinstance(value, str) and not _NUMBER.fullmatch(value) and value.strip().lower() not in ("nan", "infinity", "-infinity"):
+        raise ValueError(f"ToFloat64: {value!r} is not a number")
+    return None if value is None else float(value)
+
+
+def _try_cast(value, sql_type: str):
+    """`TryCast`: null where the value is none of the type. SQLite has no such
+    cast, nor dates: theirs are their texts."""
+    name, _, size = sql_type.strip().upper().partition("(")
+    name = name.strip()
+    bits = {"TINYINT": 8, "SMALLINT": 16, "INT2": 16, "INT16": 16, "INT": 32, "INTEGER": 32, "INT4": 32, "INT32": 32}.get(name, 64)
+    if value is None:
+        return None
+    try:
+        if name in ("BIGINT", "INT64", "INT8", "LONG", "SIGNED") or bits < 64:
+            whole = _to_int64(value)
+            return whole if -(2 ** (bits - 1)) <= whole < 2 ** (bits - 1) else None
+        if name in ("DOUBLE", "DOUBLE PRECISION", "FLOAT", "REAL", "FLOAT64", "FLOAT32", "FLOAT8", "FLOAT4"):
+            return _to_float64(value)
+        if name in ("DECIMAL", "NUMERIC") and size:
+            digits, scale, *_ = [int(n) for n in size.rstrip(")").split(",")] + [0]
+            _to_float64(value)
+            exact = decimal.Decimal(str(value).strip()).quantize(decimal.Decimal(1).scaleb(-scale), rounding=decimal.ROUND_HALF_UP)
+            return float(exact) if abs(exact) < 10 ** (digits - scale) else None
+        if name in ("TEXT", "VARCHAR", "CHAR", "STRING"):
+            return number_text(value) if isinstance(value, float) else str(value)
+        if name == "DATE":
+            return datetime.date.fromisoformat(str(value).strip()).isoformat()
+        if name in ("TIMESTAMP", "DATETIME"):
+            return datetime.datetime.fromisoformat(str(value).strip()).isoformat(" ")
+        if name in ("BOOL", "BOOLEAN"):
+            return {"true": 1, "false": 0, "1": 1, "0": 0}.get(str(value).strip().lower())
+    except (ValueError, OverflowError, decimal.InvalidOperation):
+        return None
+    raise ValueError(f"TryCast to {sql_type!r} is not available on SQLite: it has no such type, cast to TEXT and compare texts")
+
+
+def _saying(why: list, function):
+    """The function, which leaves why it fails in ``why``: SQLite says only
+    that a function raised an exception."""
+
+    def call(*values):
+        try:
+            return function(*values)
+        except ValueError as e:
+            why[:] = [str(e)]
+            raise
+
+    return call
+
+
+def sqlite_semantics(conn: sqlite3.Connection) -> list:
     """Make SQLite's string functions behave as on the other engines: UPPER and
     LOWER convert every letter, not only ASCII ones (`Upper("café")`), LIKE
-    tells upper from lower case, and Split of a null is null."""
+    tells upper from lower case, and Split of a null is null. Returns the list
+    where a text that is no number leaves its error."""
+    why: list = []
     conn.create_function("UPPER", 1, lambda s: s.upper() if isinstance(s, str) else s, deterministic=True)
     conn.create_function("LOWER", 1, lambda s: s.lower() if isinstance(s, str) else s, deterministic=True)
     conn.execute("PRAGMA case_sensitive_like = ON")
     conn.create_aggregate("ArgMin", 3, _ArgMin)
     conn.create_aggregate("ArgMax", 3, _ArgMax)
+    conn.create_aggregate("DistinctListAgg", 1, _Set)
+    conn.create_aggregate("ARRAY_CONCAT_AGG", 1, _ConcatAgg)
+    conn.create_function(
+        "ARRAY_CONCAT",
+        2,
+        lambda a, b: None if a is None or b is None else _json(json.loads(a) + json.loads(b)),
+        deterministic=True,
+    )
+    conn.create_function("SYNALOG_INT64", 1, _saying(why, _to_int64), deterministic=True)
+    conn.create_function("SYNALOG_FLOAT64", 1, _saying(why, _to_float64), deterministic=True)
+    conn.create_function("SYNALOG_TRY_CAST", 2, _saying(why, _try_cast), deterministic=True)
+    conn.create_function("SYNALOG_SORTED", 2, _sorted_json, deterministic=True)
+    conn.create_collation("SYNALOG_JSON", _compare_json)
     # The text of a number: SQLite has no exact decimals to round it with.
     conn.create_function("SYNALOG_NUMBER_TEXT", 1, number_text, deterministic=True)
     # Logica's Split fails on a null; a null splits to null.
     conn.create_function(
         "Split", 2,
-        lambda text, sep: None if text is None or sep is None else json.dumps(text.split(sep)),
+        lambda text, sep: None if text is None or sep is None else _json(text.split(sep)),
         deterministic=True,
     )
     # SQLite has no regular expressions of its own: RegexpReplace replaces
@@ -360,6 +500,7 @@ def sqlite_semantics(conn: sqlite3.Connection) -> None:
     for name, arity in [("ReadFile", 1), ("WriteFile", 2), ("PrintToConsole", 1),
                         ("Intelligence", 1), ("RunClingo", 1), ("RunClingoFile", 1)]:
         conn.create_function(name, arity, _refused(name))
+    return why
 
 
 class SqliteSession(Session):
@@ -383,7 +524,7 @@ class SqliteSession(Session):
             return value is not None and re.search(pattern, value) is not None
 
         self.conn.create_function("REGEXP", 2, _regexp)
-        sqlite_semantics(self.conn)
+        self.why = sqlite_semantics(self.conn)
         for table, path in loads:
             _load_sqlite(self.conn, table, path)
 
@@ -398,10 +539,15 @@ class SqliteSession(Session):
         return columns, rows
 
     def execute(self, statement: str) -> Result | None:
-        cur = self.conn.execute(statement)
-        if cur.description is None:
-            return None
-        return [col[0] for col in cur.description], cur.fetchall()
+        try:
+            cur = self.conn.execute(statement)
+            if cur.description is None:
+                return None
+            return [col[0] for col in cur.description], cur.fetchall()
+        except sqlite3.OperationalError as e:
+            if self.why:
+                raise sqlite3.OperationalError(self.why.pop()) from e
+            raise
 
     def close(self) -> None:
         self.conn.close()
@@ -617,6 +763,28 @@ def _trino_session(connection: Mapping | None, loads) -> Session:
     return DbapiSession("trino", _trino_connect(_require_connection("trino", connection)))
 
 
+def decode_presto(description, rows) -> list[tuple]:
+    """`rows` with their lists decoded: the client gives a list as JSON, and
+    each list or record in it as JSON text again."""
+
+    def decode(value, type_: str):
+        if value is None or not type_.startswith(("array", "map")):
+            return value
+        value = json.loads(value) if isinstance(value, str) else value
+        if not type_.startswith("array("):
+            return value
+        return [decode(x, type_[len("array(") : -1]) for x in value]
+
+    types = [str(column[1] or "") for column in description]
+    return [tuple(decode(value, type_) for value, type_ in zip(row, types, strict=True)) for row in rows]
+
+
+class PrestoSession(DbapiSession):
+    def execute(self, statement: str) -> Result | None:
+        result = super().execute(statement)
+        return result and (result[0], decode_presto(self.cur.description, result[1]))
+
+
 def _presto_connect(c: Mapping):
     """A prestodb.dbapi connection from a ``presto`` connection's fields."""
     try:
@@ -643,7 +811,7 @@ def _presto_connect(c: Mapping):
 
 def _presto_session(connection: Mapping | None, loads) -> Session:
     _reject_loads(loads, "presto")
-    return DbapiSession("presto", _presto_connect(_require_connection("presto", connection)))
+    return PrestoSession("presto", _presto_connect(_require_connection("presto", connection)))
 
 
 def _databricks_connect(c: Mapping):
@@ -662,6 +830,8 @@ def _databricks_connect(c: Mapping):
         access_token=c["access_token"],
         catalog=c.get("catalog"),
         schema=c.get("schema"),
+        # The default, but for older accounts: an overflow is an error.
+        session_configuration={"ANSI_MODE": "true"},
     )
 
 

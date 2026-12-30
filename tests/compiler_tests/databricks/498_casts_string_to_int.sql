@@ -1,2 +1,5 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
-  CAST(ROUND("7") AS BIGINT) AS v;
+  CAST(ROUND(CAST("7" AS DECIMAL(38,18))) AS BIGINT) AS v;

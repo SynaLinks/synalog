@@ -35,4 +35,4 @@ SELECT
 FROM
   t_1_L AS t_0_L
 WHERE
-  (length(t_0_L.l) = 0);
+  (toInt64(length(t_0_L.l)) = 0);
