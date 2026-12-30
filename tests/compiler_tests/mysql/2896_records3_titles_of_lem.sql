@@ -80,6 +80,6 @@ FROM
 WHERE
   (B.author = 'lem'))
 SELECT
-  JSON_EXTRACT(NULLIF(x_1.value, CAST('null' AS JSON)), '$."title"') AS title
+  (JSON_UNQUOTE(NULLIF(JSON_EXTRACT(NULLIF(x_1.value, CAST('null' AS JSON)), '$."title"'), CAST('null' AS JSON))) COLLATE utf8mb4_0900_bin) AS title
 FROM
   t_1_L AS t_0_L, LATERAL (SELECT synalog_u.value FROM (SELECT t_0_L.l AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_1;

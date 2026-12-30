@@ -25,6 +25,7 @@ nav = [
     { "Functors" = "language/functors.md" },
     { "Recursion" = "language/recursion.md" },
     { "Temporal data" = "language/temporal.md" },
+    { "Constrained search" = "language/constrained-search.md" },
   ] },
   { "Knowledge graphs" = "knowledge-graphs.md" },
   { "Python API" = "python-api.md" },

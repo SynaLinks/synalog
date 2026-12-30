@@ -10,6 +10,7 @@
 use std::collections::HashSet;
 
 use crate::assertion;
+use crate::clingo;
 use crate::compiler::annotations::{limit_number, order_by_item_error};
 use crate::errors::{undefined_predicate_fix, VerifyError};
 use crate::parser::Json;
@@ -19,7 +20,7 @@ use super::reserved::reserved_predicate_names;
 use super::undefined::closest_match;
 
 /// Directives about a predicate, checked here.
-const DIRECTIVES: &[&str] = &["@OrderBy", "@Limit", "@Recursive", "@Ground", "@Key"];
+const DIRECTIVES: &[&str] = &["@OrderBy", "@Limit", "@Recursive", "@Ground", "@Key", clingo::DIRECTIVE];
 
 /// A directive that cannot apply.
 #[derive(Debug, Clone)]
@@ -106,6 +107,31 @@ pub fn recursion_depth_error(target: &str, depth: &Json) -> Option<String> {
     ))
 }
 
+/// What is wrong with the limits a rule of [`clingo::DIRECTIVE`] sets.
+fn constrained_search_errors(rules: &[&Json], rule: &Json, target: &str) -> Vec<String> {
+    let mut problems = Vec::new();
+    let fix = clingo::limits_fix(target);
+    if clingo::limits(&[rule], target).is_none() {
+        problems.push(format!("models_limit is needed, a whole number of models, 1 or more: {fix}"));
+    }
+    for field in rule.as_object()["head"].as_object()["record"].as_object()["field_value"].as_array().iter().skip(1) {
+        let name = &field.as_object()["field"];
+        match if name.is_string() { name.as_str() } else { "" } {
+            "models_limit" => {}
+            "time_limit" if clingo::limits(&[rule], target).is_some_and(|l| l.seconds.is_none()) => {
+                problems.push("time_limit is a number of seconds, more than 0: write 'time_limit: 10'".into())
+            }
+            "time_limit" => {}
+            "" => problems.push(format!("each limit is named: {fix}")),
+            other => problems.push(format!("'{other}' is not a limit: use models_limit and time_limit")),
+        }
+    }
+    if !rules.iter().any(|r| clingo::written_predicate(r) == target && clingo::calls_clingo(r)) {
+        problems.push(format!("no rule of '{target}' calls Clingo: name the predicate whose rule does"));
+    }
+    problems
+}
+
 /// Every directive of the program that cannot apply.
 pub fn check_directives(rules: &[&Json]) -> Vec<DirectiveError> {
     let mut defined: HashSet<String> = HashSet::new();
@@ -121,6 +147,16 @@ pub fn check_directives(rules: &[&Json]) -> Vec<DirectiveError> {
     }
     let schema = assertion::schema(rules);
     let mut errors = Vec::new();
+    let limited: HashSet<String> = rules.iter().filter_map(|r| clingo::limited_predicate(r)).collect();
+    let mut unlimited: Vec<&str> = rules.iter()
+        .filter(|r| clingo::calls_clingo(r))
+        .map(|r| clingo::written_predicate(r))
+        .filter(|name| !limited.contains(*name))
+        .collect();
+    unlimited.dedup();
+    errors.extend(unlimited.into_iter().map(|name| DirectiveError {
+        message: format!("'{name}' calls Clingo without a limit, and the models may be endless: {}", clingo::limits_fix(name)),
+    }));
     // A flag is read with FlagValue("name"); nothing but @DefineFlag gives
     // one, so a name it does not define has no value.
     let flags: HashSet<String> = rules.iter()
@@ -171,6 +207,9 @@ pub fn check_directives(rules: &[&Json]) -> Vec<DirectiveError> {
             continue;
         }
         match directive {
+            clingo::DIRECTIVE => errors.extend(constrained_search_errors(rules, rule, &target).into_iter().map(|problem| DirectiveError {
+                message: format!("{directive}({target}): {problem}"),
+            })),
             "@OrderBy" => {
                 for arg in &args[1..] {
                     let Some(item) = predicate_name(arg).or_else(|| string_literal(arg)) else {

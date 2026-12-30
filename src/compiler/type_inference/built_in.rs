@@ -49,6 +49,7 @@ pub fn built_in_restrictions(predicate_name: &str, field: &str) -> Option<Type> 
             | "ToFloat64" | "Abs" | "Round" | "Floor" | "Ceil" | "Sqrt" | "Exp" | "Log" | "Pow"
             | "Quantile" | "Median" | "Sign", "synalog_value") => Some(Type::Number),
         ("ToString" | "Upper" | "Lower" | "Substr" | "Format" | "Join" | "StringAgg", "synalog_value") => Some(Type::String),
+        ("Split", "synalog_value") => Some(Type::list(Type::String)),
         ("==" | "!=" | "&&" | "||" | "!" | "Like" | "IsNull" | "ILike" | "StartsWith" | "EndsWith"
             | "RegexpContains", "synalog_value") => Some(Type::Bool),
         ("Strpos" | "Div" | "Trunc" | "Levenshtein" | "JaroWinkler", "synalog_value") => Some(Type::Number),

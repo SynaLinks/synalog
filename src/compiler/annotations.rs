@@ -18,7 +18,7 @@ const ANNOTATING_PREDICATES: &[&str] = &[
     "@NoInject", "@Make", "@CompileAsTvf", "@With", "@NoWith",
     "@CompileAsUdf", "@ResetFlagValue",
     "@Recursive", "@Iteration", "@BareAggregation",
-    "@Assert", "@Key",
+    "@Assert", "@Key", crate::clingo::DIRECTIVE,
 ];
 
 /// Parsed annotations from a Synalog program.

@@ -82,4 +82,4 @@ FROM
   synalog_home.synalog_home.A AS t_0_A, synalog_home.synalog_home.A AS t_1_A
 WHERE
   (t_0_A.id < t_1_A.id) AND
-  (IF(t_1_A.r IS NULL OR t_0_A.r IS NULL, NULL, t_1_A.r IS NOT DISTINCT FROM t_0_A.r)) ORDER BY a, b;
+  (IF(t_1_A.r IS NULL, NULL, ROW(t_1_A.r IS NULL, ROW(t_1_A.r.author IS NULL, COALESCE(t_1_A.r.author, '')))) = IF(t_0_A.r IS NULL, NULL, ROW(t_0_A.r IS NULL, ROW(t_0_A.r.author IS NULL, COALESCE(t_0_A.r.author, ''))))) ORDER BY a, b;

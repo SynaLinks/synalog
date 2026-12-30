@@ -37,6 +37,9 @@ dependencies = [
     "duckdb",
     "psycopg[binary]>=3.1; platform_python_implementation == 'CPython' and platform_machine in 'x86_64 AMD64 arm64 aarch64'",
     "psycopg>=3.1; platform_python_implementation != 'CPython' or platform_machine not in 'x86_64 AMD64 arm64 aarch64'",
+    # DuckDB calls `Clingo(...)`, a function of the session, through numpy, which
+    # has wheels where psycopg-binary does.
+    "numpy; platform_python_implementation == 'CPython' and platform_machine in 'x86_64 AMD64 arm64 aarch64'",
     "tomli>=1.1; python_version < '3.11'",
 ]
 

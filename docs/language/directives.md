@@ -14,6 +14,7 @@ TopCustomers(customer_id:, total? += amount) distinct :- Orders(customer_id:, am
 | `@Limit(Pred, n)` | Maximum number of rows. |
 | `@Key(Pred, "col1", ...)` | Columns no two rows share the values of. |
 | `@Recursive(Pred, n)` | Allow recursion with an iteration limit. See [Recursion](recursion.md). |
+| `@ConstrainedSearch(Pred, models_limit: n)` | Allow a constrained search, of at most `n` models. See [Constrained search](constrained-search.md#limits). |
 | `@Ground(Pred)` | Force materialization before dependents (performance). |
 | `@Assert(Pred, name: "statement")` | State a property the predicate must satisfy. See [Assertions](../assertions.md). |
 

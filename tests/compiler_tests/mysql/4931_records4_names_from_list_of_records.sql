@@ -46,7 +46,7 @@ GROUP BY 1)
 SELECT * FROM (
 SELECT
   t_0_L.city AS city,
-  JSON_EXTRACT(NULLIF(x_3.value, CAST('null' AS JSON)), '$."n"') AS n
+  (JSON_UNQUOTE(NULLIF(JSON_EXTRACT(NULLIF(x_3.value, CAST('null' AS JSON)), '$."n"'), CAST('null' AS JSON))) COLLATE utf8mb4_0900_bin) AS n
 FROM
   t_1_L AS t_0_L, LATERAL (SELECT synalog_u.value FROM (SELECT t_0_L.l AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_3
 ) AS UNUSED_TABLE_NAME ORDER BY city IS NULL, city, n IS NULL, n;

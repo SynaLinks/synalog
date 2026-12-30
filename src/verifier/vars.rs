@@ -266,6 +266,8 @@ impl VarCollector {
 
     /// The variables an expression stands for as a pattern (a variable, or
     /// a record of patterns): what a unification can give a value to.
+    /// `ExtractClingoCall(a, b, predicate:, model_id:) == models` is one: it
+    /// reads its arguments from the models.
     fn collect_pattern_vars(expr: &Json, vars: &mut HashSet<String>) {
         let obj = expr.as_object();
         if let Some(var_obj) = obj.get("variable") {
@@ -274,6 +276,9 @@ impl VarCollector {
                 vars.insert(name);
             }
         } else if let Some(fv_arr) = obj
+            .get("call")
+            .filter(|c| c.as_object()["predicate_name"].as_str() == "ExtractClingoCall")
+            .map_or(obj, |c| c.as_object())
             .get("record")
             .and_then(|r| r.as_object().get("field_value"))
         {

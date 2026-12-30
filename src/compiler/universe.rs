@@ -2685,6 +2685,34 @@ impl SynalogProgram {
             return Ok(format!("({})", sql));
         }
 
+        // A library function of other engines is no table: the database would
+        // be the one to refuse it, or worse, have one of that name.
+        if crate::verifier::reserved_predicate_names().contains(table) {
+            let defines = |engine: &&&str| {
+                dialects::get(engine).is_ok_and(|d| {
+                    d.library_program().lines().any(|l| l.strip_prefix(table).is_some_and(|rest| rest.starts_with('(')))
+                })
+            };
+            if ["Clingo", "SynalogClingoWithin", "ClingoFact", "ExtractClingoCall", "RenderClingoModel"].contains(&table) {
+                return Err(CompileError::new(
+                    format!(
+                        "A {} query cannot call Clingo, which has to run before it: run the program with synalog.execute \
+                         or 'synalog ... run' instead of its SQL",
+                        self.annotations.engine()
+                    ),
+                    String::new(),
+                ));
+            }
+            let engines: Vec<&str> = dialects::SUPPORTED_ENGINES.iter().filter(defines).copied().collect();
+            return Err(CompileError::new(
+                format!(
+                    "'{}' does not run on {}, only on {}: run the program there (engine=..., --engine), or do without it",
+                    table, self.annotations.engine(), engines.join(", ")
+                ),
+                String::new(),
+            ));
+        }
+
         // Unknown: data dependency
         if edge_needed {
             let mut exec = self.execution.borrow_mut();

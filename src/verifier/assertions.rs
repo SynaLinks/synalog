@@ -518,7 +518,7 @@ fn read_annotation(rule: &Json, annotation: &str, errors: &mut Vec<AssertionErro
 
 /// The predicate an annotation argument names (`Ancestor`, or a lowercase raw
 /// table, which parses as a variable).
-pub(super) fn predicate_name(value: &Json) -> Option<String> {
+pub(crate) fn predicate_name(value: &Json) -> Option<String> {
     if !value.is_object() {
         return None;
     }
@@ -540,7 +540,7 @@ fn statement_source(value: &Json) -> Option<String> {
 }
 
 /// The text of a string literal expression.
-pub(super) fn string_literal(value: &Json) -> Option<String> {
+pub(crate) fn string_literal(value: &Json) -> Option<String> {
     if !value.is_object() {
         return None;
     }
