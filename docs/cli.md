@@ -65,8 +65,6 @@ $ synalog program.l run EngineeringTeam
 | `--limit N` / `--offset N` | Paginate the result. |
 | `--csv` | With `run`: print results as CSV instead of a rendered table. |
 | `--search REGEX` | With `run`: keep only rows where some column matches the regular expression `REGEX` (engine-native regex, not a SQL `LIKE` pattern). Applies to the filtered rows before pagination. |
-| `--prove` | With `verify`: search longer for [proofs](assertions.md#proving-assertions), and say of each assertion that holds why it is not proved. Needs Synalog [built with the prover](development.md#building-with-the-prover). |
-| `--check-all` | With `verify`: also run on the data the assertions that are [proved](assertions.md#proving-assertions), which are otherwise skipped. |
 | `--import-root DIR` | Directory where `import` statements look up `.l` files (repeatable). |
 | `--load TABLE=PATH` | Load a csv/tsv/json/jsonl/parquet file as a table before running (repeatable). |
 

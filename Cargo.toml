@@ -19,7 +19,7 @@ python = ["dep:pyo3"]
 # Build with: --no-default-features --features wasm
 wasm = ["dep:wasm-bindgen"]
 
-# Proves assertions for every database with Z3 (`verify --prove`). Off by
+# Proves assertions for every database with Z3 (`verify`, `synalog.prove`). Off by
 # default: it builds Z3 from source (needs CMake, Python and a C++ compiler).
 # Build with: --features prover
 prover = ["dep:z3"]

@@ -55,9 +55,8 @@ COMMANDS = ("run", "verify")
 #: Counterexamples shown per violated assertion by `verify`, unless --limit is given.
 VERIFY_LIMIT = 5
 
-#: Seconds a proof is searched for: by each `verify`, and when --prove asks.
+#: Seconds `verify` searches for the proof of an assertion.
 PROOF_SECONDS = 2.0
-ASKED_PROOF_SECONDS = 10.0
 
 out = Console()
 err = Console(stderr=True)
@@ -465,19 +464,6 @@ def cmd_introspect(args: tuple[str, ...], project_file: Path | None, engine: str
     " default: the program file's directory, then the current directory).",
 )
 @click.option(
-    "--prove",
-    "proving",
-    is_flag=True,
-    help="With verify: search longer for proofs, and say of each assertion"
-    " that holds why it is not proved.",
-)
-@click.option(
-    "--check-all",
-    "checking_all",
-    is_flag=True,
-    help="With verify: also run on the data the assertions that are proved.",
-)
-@click.option(
     "--load",
     "loads",
     multiple=True,
@@ -486,8 +472,7 @@ def cmd_introspect(args: tuple[str, ...], project_file: Path | None, engine: str
     help="Load a csv/tsv/json/jsonl/parquet file as TABLE before running"
     " (repeatable).",
 )
-def main(args, inline, engine, limit, offset, as_csv, search_pattern, proving, checking_all,
-         import_root, loads):
+def main(args, inline, engine, limit, offset, as_csv, search_pattern, import_root, loads):
     """Synalog: logic programming compiling to SQL.
 
     \b
@@ -507,8 +492,7 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, proving, c
     the database and prints the counterexamples of those that do not hold
     (--limit of them, 5 by default); it exits 1 if any assertion is violated.
     Built with the prover, it also says which hold on every database, by the
-    rules alone or given other assertions, and does not run those on the data;
-    --prove says why the others do not, --check-all runs them all.
+    rules alone or given other assertions, and does not run those on the data.
 
     Add --search REGEX to run to keep only rows where some
     column matches REGEX (engine-native regex, not a SQL LIKE pattern), e.g.
@@ -565,10 +549,6 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, proving, c
         raise click.UsageError("FILE and -c are mutually exclusive: give one of them.")
     if not predicates and command != "verify":
         raise click.UsageError("Missing argument 'PREDICATES...': name the predicates after the command.")
-    if proving and command != "verify":
-        raise click.UsageError("--prove applies to verify only: remove it, or use verify")
-    if checking_all and command != "verify":
-        raise click.UsageError("--check-all applies to verify only: remove it, or use verify")
     if as_csv and command != "run":
         raise click.UsageError("--csv applies to run only: remove it, or use run")
 
@@ -616,8 +596,7 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, proving, c
         confirms."""
         if label not in proofs:
             predicate, _, name = label.rpartition(".")
-            seconds = ASKED_PROOF_SECONDS if proving else PROOF_SECONDS
-            found = prove(source, predicate, name, engine=eng, import_root=roots, seconds=seconds, types=types_in(eng, open_session))
+            found = prove(source, predicate, name, engine=eng, import_root=roots, seconds=PROOF_SECONDS, types=types_in(eng, open_session))
             given, assumed = set(), set(zip(found["assuming"], ((kind, tuple(columns)) for kind, columns in found["types"])))
             for axiom in found["given"]:
                 below = proof_from_axioms(axiom, eng, open_session)
@@ -671,17 +650,16 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, proving, c
                 detail = f": {assertion['detail']}" if assertion["detail"] else ""
                 out.print(f"- {label} {assertion['status']}{detail}", style="yellow", markup=False, highlight=False)
                 continue
-            found = proof_from_axioms(label, eng, open_session) if _synalog.HAS_PROVER or proving else {"proved": False, "detail": None}
-            proved, detail, where, broken, text = found["proved"], found["detail"], "", [], False
+            found = proof_from_axioms(label, eng, open_session) if _synalog.HAS_PROVER else {"proved": False}
+            proved, where, broken, text = found["proved"], "", [], False
             if proved:
-                detail, text = refuted_types(found, open_session)
-                if wrong or unknown:  # the SQL and the proof take them for true
-                    detail = "a proof needs the declared types to match the database's"
-                proved = detail is None
+                refuted, text = refuted_types(found, open_session)
+                # The SQL and the proof take the declared types for true.
+                proved = not (refuted or wrong or unknown)
             if proved:
                 where = " and ".join([*(f"{axiom} holds" for axiom in found["given"]), *found["assuming"]])
                 broken = [axiom for axiom in found["given"] if counterexamples(axiom)[1]]
-            if proved and not broken and not text and not checking_all:
+            if proved and not broken and not text:
                 # No row is read, but a table or a column that is missing is an error.
                 run_pred(assertion["predicate"], eng, open_session, assertion=assertion["name"], rows_limit=0)
                 rows = []
@@ -692,8 +670,6 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, proving, c
                 if proved:
                     said = f"proved for every database{f' where {where}' if where else ''}"
                     out.print(f"  {said}", markup=False, highlight=False, soft_wrap=True)
-                elif proving:
-                    out.print(f"  not proved: {detail}", markup=False, highlight=False, soft_wrap=True)
                 continue
             ok = False
             more = "at least " if len(rows) > shown else ""

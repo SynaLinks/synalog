@@ -215,13 +215,7 @@ Nothing marks an axiom: any assertion may be one for those about more predicates
 
 - When the data changes, the axioms are what may stop holding: the rest follows from them. `verify` runs them on the data, also when only an assertion that needs them is asked for. When one is violated, those built on it are run too, and say which to fix first.
 - A proof also takes for granted the types of the columns that the rules compute with or compare. `verify` looks at the types the tables hold, and gives no proof where they are others. It does not look at collations: an assertion whose proof needs `t.s holds text without a collation` is still run on the data.
-- `--check-all` runs the proved assertions on the data too, and says so if one is violated: its proof was then wrong, which is a bug to report.
-- An assertion that is not proved may still be true. `--prove` searches longer (10 seconds for each assertion, not 2) and says why there is no proof:
-
-    ```console
-    ✓ Order.positive holds
-      not proved: the rules allow a counterexample, for example with c = null, a = 0: rule it out with a condition in a rule, in a premise of the statement ('… → …'), or by an assertion about a predicate it reads
-    ```
+- An assertion that is not proved may still be true: it is run on the data. [`prove()`](python-api.md#prove), in Python, says why there is no proof, and searches as long as asked.
 
 Proofs change nothing of the exit code. `synalog program.l run` and `check()` do not look for them: they run every assertion on the data. From Python, use [`prove()`](python-api.md#prove).
 
