@@ -20,7 +20,7 @@
 # Synalog
 ## Modern logic programming for AI agents: Formally verified Datalog-family language compiling to optimized SQL
 
-Synalog is a logic programming language that compiles to **SQL**. You, or an AI agent, write short rules that mix logic and arithmetic, and state what their results must satisfy. Synalog checks the program before any query runs, **proves** the statements it can, whatever the data, and searches your tables for counterexamples to the others. It is one Python package, and it runs on the database you already have.
+Synalog is a logic programming language **for AI agents, not humans**, that compiles to **SQL**. You ask a question; the agent writes short rules that mix logic and arithmetic, and states what their results must satisfy. Synalog checks the program before any query runs, **proves** the statements it can, whatever the data, and searches your tables for counterexamples to the others. It is one Python package, and it runs on the database you already have.
 
 - **[Formal verification](#formal-verification)**: state what must hold with [assertions](#assertions), and [Z3](#proofs-with-z3) proves it.
 - **[Logic and arithmetic together](#logic-and-arithmetic-together)**: joins, negation and recursion in the same rule as sums, ratios and bounds, and a [solver](#constrained-search-with-clingo) for the best choice under constraints.
@@ -96,7 +96,7 @@ Three things are verified, each at its own time:
 | What | When | How |
 |---|---|---|
 | **The program** is well formed: every variable has a value, negation and aggregation are safe, recursions have a base case and a depth, names, columns and types exist and agree | before any SQL is generated | the [verifier](https://synalinks.github.io/synalog/verification/), which reports every error at once and says how to fix each |
-| **The results** satisfy what you state with [`@Assert`](#assertions): a key, a reference, a bound, a total, transitivity | on `verify`, without reading the rows when there is a proof | the [Z3](https://github.com/Z3Prover/z3) theorem prover, else a search of the data for counterexamples |
+| **The results** satisfy what the agent states with [`@Assert`](#assertions): a key, a reference, a bound, a total, transitivity | on `verify`, without reading the rows when there is a proof | the [Z3](https://github.com/Z3Prover/z3) theorem prover, else a search of the data for counterexamples |
 | **Synalog itself**: the algorithms behind the recursion and negation checks, execution order, pagination and the quoting of text into SQL | in Synalog's own test suite | proofs checked by [Verus](https://github.com/verus-lang/verus) |
 
 </div>
@@ -189,7 +189,7 @@ An assertion about the data itself, such as `Order.valid` in the first example, 
 
 ## Logic and arithmetic together
 
-SQL makes logic hard to write, and classical logic languages are weak at arithmetic. Synalog has both in one rule, and later rules build on earlier ones:
+SQL makes logic hard for an agent to get right, and classical logic languages are weak at arithmetic. Synalog has both in one rule, and later rules build on earlier ones:
 
 <div align="center">
 
@@ -269,7 +269,7 @@ DuckDB, SQLite and PostgreSQL work out of the box. The others need only their Py
 
 ## Made for AI agents
 
-An agent writing SQL directly fails silently: a wrong total looks like a right one. Synalog kept Logica's core and changed the language around that problem.
+Synalog is written by agents. People ask the questions, and read the rules and the assertions when they want to know where an answer comes from. An agent writing SQL directly fails silently: a wrong total looks like a right one. Synalog kept Logica's core and changed the language around that problem.
 
 **Adapted to how agents work**
 - **Columns are always named**: `Orders(amount:)`, never the third argument. Logica allows both; positions are where agents slip.
