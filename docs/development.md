@@ -144,7 +144,7 @@ git push origin v2.10.0
 
 Publishing is automated by `.github/workflows/release.yml`, which triggers on the tag. It first checks that the tag is the version in `Cargo.toml` and that `CHANGELOG.md` has its section, and stops otherwise; once the wheels are on PyPI, it creates the GitHub release with that section as its notes.
 
-The workflow builds abi3 wheels (`cp310-abi3-*`, one wheel per platform/arch covers every Python ≥ 3.10) plus free-threaded (`python3.14t`) wheels for Linux (glibc and musl), Windows and macOS, builds the sdist, attests build provenance, and uploads everything with `maturin upload --skip-existing`. The regular `CI.yml` workflow builds the same wheels on every push to validate them, but never publishes.
+The workflow builds abi3 wheels (`cp310-abi3-*`, one wheel per platform/arch covers every Python ≥ 3.10) plus free-threaded (`python3.14t`) wheels for Linux (glibc and musl), Windows and macOS, builds the sdist, attests build provenance, and uploads everything with `maturin upload --skip-existing`. The regular `CI.yml` workflow builds the same wheels, except those for macOS, on every pull request and push to `main` to validate them, but never publishes.
 
 One-time setup on the GitHub repository:
 
