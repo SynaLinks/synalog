@@ -98,6 +98,6 @@ WHERE
   (Sale.region = 'east'))
 SELECT
   (CASE WHEN 0 < 0 OR 0 >= length(A.l) THEN NULL ELSE arrayElement(A.l, toInt64(0) + 1) END) AS first,
-  length(A.l) AS n
+  toInt64(length(A.l)) AS n
 FROM
   t_0_A AS A;

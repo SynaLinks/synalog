@@ -21,6 +21,6 @@ WITH t_1_Price AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argMinIf(Price.item, (Price.p, Price.item), Price.p IS NOT NULL) AS item
+  tupleElement(argMin(tuple(Price.item), (isNull(Price.p), ifNull(Price.p <> Price.p, 0), if(ifNull(Price.p <> Price.p, 0), NULL, Price.p), isNull(Price.item), Price.item)), 1) AS item
 FROM
   t_1_Price AS Price;

@@ -27,7 +27,7 @@ WITH t_2_R AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_1_T AS (SELECT
   R.k AS k,
-  SUM(R.v) AS t
+  (((SUM(R.v)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(R.v)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(R.v)) * toInt8(1)) - (SUM(toFloat64(R.v)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_2_R AS R
 GROUP BY 1)

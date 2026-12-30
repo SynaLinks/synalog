@@ -1,11 +1,14 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_V AS (SELECT * FROM (
   
     SELECT
-      CAST(ROW(1) AS ROW(a double)) AS r
+      CAST(ROW(1) AS ROW(a bigint)) AS r
    UNION ALL
   
     SELECT
-      CAST(ROW(1) AS ROW(a double)) AS r
+      CAST(ROW(1) AS ROW(a bigint)) AS r
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_D AS (SELECT

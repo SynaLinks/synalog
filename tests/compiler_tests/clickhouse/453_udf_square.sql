@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  ((7) * (7)) AS v;
+  49 AS v;

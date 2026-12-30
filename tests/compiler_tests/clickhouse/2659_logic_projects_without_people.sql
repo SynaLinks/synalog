@@ -95,7 +95,7 @@ SELECT
 FROM
   t_0_Proj AS Proj
 WHERE
-  NOT (Proj.pid IS NOT NULL AND CAST(Proj.pid AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (Proj.pid IS NOT NULL AND if(toTypeName(Proj.pid) LIKE '%Float%' AND CAST(Proj.pid AS Nullable(String)) = '-0', '0', CAST(Proj.pid AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     A.pid AS synalog_k0
   FROM
     t_1_A AS A

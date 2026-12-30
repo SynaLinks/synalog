@@ -80,7 +80,7 @@ SELECT
 FROM
   synalog_home.In_table AS t_0_In
 WHERE
-  NOT (t_0_In.item IS NOT NULL AND CAST(t_0_In.item AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (t_0_In.item IS NOT NULL AND if(toTypeName(t_0_In.item) LIKE '%Float%' AND CAST(t_0_In.item AS Nullable(String)) = '-0', '0', CAST(t_0_In.item AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     t_1_In.item AS synalog_k0
   FROM
     synalog_home.In_table AS t_1_In

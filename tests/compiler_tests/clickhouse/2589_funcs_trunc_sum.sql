@@ -53,6 +53,6 @@ WITH t_0_C AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM((CASE WHEN C.x < 0 THEN CEIL(C.x) ELSE FLOOR(C.x) END)) AS s
+  (((SUM((CASE WHEN C.x < 0 THEN CEIL(C.x) ELSE FLOOR(C.x) END))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM((CASE WHEN C.x < 0 THEN CEIL(C.x) ELSE FLOOR(C.x) END))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM((CASE WHEN C.x < 0 THEN CEIL(C.x) ELSE FLOOR(C.x) END))) * toInt8(1)) - (SUM(toFloat64((CASE WHEN C.x < 0 THEN CEIL(C.x) ELSE FLOOR(C.x) END))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS s
 FROM
   t_0_C AS C;

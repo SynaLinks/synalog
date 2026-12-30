@@ -95,8 +95,8 @@ WITH t_2_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argMinIf(S.v, (S.d, S.v), S.d IS NOT NULL) AS first,
-  argMaxIf(S.v, (S.d, S.v), S.d IS NOT NULL) AS last
+  tupleElement(argMin(tuple(S.v), (isNull(S.d), ifNull(S.d <> S.d, 0), if(ifNull(S.d <> S.d, 0), NULL, S.d), isNull(S.v), S.v)), 1) AS first,
+  tupleElement(argMax(tuple(S.v), (isNotNull(S.d), ifNull(S.d <> S.d, 0), if(ifNull(S.d <> S.d, 0), NULL, S.d), isNotNull(S.v), S.v)), 1) AS last
 FROM
   t_2_S AS S
 WHERE

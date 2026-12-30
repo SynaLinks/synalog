@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Reading AS (SELECT * FROM VALUES
   (1, 10),
   (2, 12),
@@ -17,4 +20,5 @@ SELECT
 FROM
   t_0_Reading AS Reading
 WHERE
-  (Reading.value < 20);
+  (Reading.value < 20)
+HAVING COUNT(*) >= 0;

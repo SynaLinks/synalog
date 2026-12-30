@@ -99,7 +99,7 @@ GROUP BY 1)
 SELECT
   t_0_Client.client AS client,
   (SELECT
-  SUM(Ship.kg) AS synalog_value
+  (((SUM(Ship.kg)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Ship.kg)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Ship.kg)) * toInt8(1)) - (SUM(toFloat64(Ship.kg)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS synalog_value
 FROM
   t_1_Ship AS Ship
 WHERE

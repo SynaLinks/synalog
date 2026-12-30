@@ -67,13 +67,13 @@ WITH t_1_Sale AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_Tt AS (SELECT
-  SUM(Sale.amount) AS t
+  (((SUM(Sale.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Sale.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Sale.amount)) * toInt8(1)) - (SUM(toFloat64(Sale.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_1_Sale AS Sale
 WHERE
   (Sale.product = 'tea')),
 t_2_Ta AS (SELECT
-  SUM(t_4_Sale.amount) AS t
+  (((SUM(t_4_Sale.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(t_4_Sale.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(t_4_Sale.amount)) * toInt8(1)) - (SUM(toFloat64(t_4_Sale.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_1_Sale AS t_4_Sale)
 SELECT

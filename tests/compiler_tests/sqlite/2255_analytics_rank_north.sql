@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_S AS (SELECT * FROM (
   
     SELECT
@@ -86,7 +89,7 @@ WITH t_2_S AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   S.d AS d,
-  ((1) + (COALESCE((SELECT
+  (CASE WHEN TYPEOF((1) + (COALESCE((SELECT
   SUM(MagicalEntangle(1, x_11.value)) AS synalog_value
 FROM
   t_2_S AS t_0_S, t_2_S AS t_1_S, JSON_EACH(JSON_ARRAY(0)) as x_11
@@ -94,8 +97,24 @@ WHERE
   (t_1_S.v > t_0_S.v) AND
   (t_0_S.r = 'north') AND
   (t_0_S.d = S.d) AND
-  (t_1_S.r = 'north')), 0))) AS rank
+  (t_1_S.r = 'north')), 0))) = 'real' AND TYPEOF(COALESCE((SELECT
+  SUM(MagicalEntangle(1, x_11.value)) AS synalog_value
+FROM
+  t_2_S AS t_0_S, t_2_S AS t_1_S, JSON_EACH(JSON_ARRAY(0)) as x_11
+WHERE
+  (t_1_S.v > t_0_S.v) AND
+  (t_0_S.r = 'north') AND
+  (t_0_S.d = S.d) AND
+  (t_1_S.r = 'north')), 0)) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (1) + (COALESCE((SELECT
+  SUM(MagicalEntangle(1, x_11.value)) AS synalog_value
+FROM
+  t_2_S AS t_0_S, t_2_S AS t_1_S, JSON_EACH(JSON_ARRAY(0)) as x_11
+WHERE
+  (t_1_S.v > t_0_S.v) AND
+  (t_0_S.r = 'north') AND
+  (t_0_S.d = S.d) AND
+  (t_1_S.r = 'north')), 0)) END) AS rank
 FROM
   t_2_S AS S
 WHERE
-  (S.r = 'north') ORDER BY d, rank;
+  (S.r = 'north') ORDER BY d NULLS LAST, rank NULLS LAST;

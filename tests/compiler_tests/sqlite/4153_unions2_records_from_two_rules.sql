@@ -1,13 +1,16 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_R AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      JSON_OBJECT('n', 'a', 'l', JSON_ARRAY()) AS r
+      JSON_OBJECT('l', JSON_ARRAY(), 'n', 'a') AS r
    UNION ALL
   
     SELECT
       2 AS k,
-      JSON_OBJECT('n', 'b', 'l', JSON_ARRAY(7, 8)) AS r
+      JSON_OBJECT('l', JSON_ARRAY(7, 8), 'n', 'b') AS r
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

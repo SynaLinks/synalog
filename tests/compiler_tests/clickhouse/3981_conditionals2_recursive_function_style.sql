@@ -27,6 +27,6 @@ WITH t_0_W AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   W.k AS k,
-  CASE WHEN (W.k = 3) THEN ((W.x) * (2)) ELSE ((W.x) * (W.x)) END AS v
+  CASE WHEN (W.k = 3) THEN ((((W.x) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((W.x) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((W.x) * (2)) * toInt8(1)) - ((toFloat64(W.x)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) ELSE ((((W.x) * (W.x)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((W.x) * (W.x)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((W.x) * (W.x)) * toInt8(1)) - ((toFloat64(W.x)) * (toFloat64(W.x)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS v
 FROM
   t_0_W AS W ORDER BY k;

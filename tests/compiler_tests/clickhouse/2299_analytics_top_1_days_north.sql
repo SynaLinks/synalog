@@ -123,7 +123,7 @@ t_0_Better_MultBodyAggAux AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Better_MultBodyAggAux.d AS d,
-  SUM(Better_MultBodyAggAux.n) AS n
+  (((SUM(Better_MultBodyAggAux.n)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Better_MultBodyAggAux.n)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Better_MultBodyAggAux.n)) * toInt8(1)) - (SUM(toFloat64(Better_MultBodyAggAux.n)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_0_Better_MultBodyAggAux AS Better_MultBodyAggAux
 GROUP BY 1;
@@ -224,7 +224,7 @@ t_0_Q_MultBodyAggAux AS (SELECT * FROM (
     FROM
       t_1_S AS S
     WHERE
-      NOT (S.d IS NOT NULL AND CAST(S.d AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+      NOT (S.d IS NOT NULL AND if(toTypeName(S.d) LIKE '%Float%' AND CAST(S.d AS Nullable(String)) = '-0', '0', CAST(S.d AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
         Better.d AS synalog_k0
       FROM
         synalog_home.Better AS Better

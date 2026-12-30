@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_N AS (SELECT * FROM (
   
     SELECT
@@ -20,4 +23,4 @@ SELECT
 FROM
   t_1_N AS t_0_N
 WHERE
-  (t_0_N.n <= CAST("2" AS INT64)) ORDER BY n NULLS LAST;
+  (t_0_N.n <= CAST(ROUND(CAST(TRIM("2") AS BIGNUMERIC)) AS INT64)) ORDER BY n NULLS LAST;

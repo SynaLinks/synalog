@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_S AS (SELECT * FROM (
   
     SELECT
@@ -82,9 +85,14 @@ WITH t_0_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUBSTR(S.day, 1, 7) AS month,
-  S.shop AS shop,
+  synalog_keyed.month AS month,
+  synalog_keyed.shop AS shop,
   SUM(1) AS n
-FROM
-  t_0_S AS S
+FROM (
+  SELECT
+    SUBSTR(S.day, 1, 7) AS month,
+    S.shop AS shop
+  FROM
+    t_0_S AS S
+) AS synalog_keyed
 GROUP BY 1, 2 ORDER BY month, shop, n;

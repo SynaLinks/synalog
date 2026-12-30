@@ -47,7 +47,7 @@ pub fn built_in_restrictions(predicate_name: &str, field: &str) -> Option<Type> 
         // when the compiler knows it is a number.
         ("-" | "*" | "/" | "%" | "^" | "Agg+" | "Avg" | "Count" | "Length" | "Size" | "ToInt64"
             | "ToFloat64" | "Abs" | "Round" | "Floor" | "Ceil" | "Sqrt" | "Exp" | "Log" | "Pow"
-            | "Quantile", "synalog_value") => Some(Type::Number),
+            | "Quantile" | "Median" | "Sign", "synalog_value") => Some(Type::Number),
         ("ToString" | "Upper" | "Lower" | "Substr" | "Format" | "Join" | "StringAgg", "synalog_value") => Some(Type::String),
         ("==" | "!=" | "&&" | "||" | "!" | "Like" | "IsNull" | "ILike" | "StartsWith" | "EndsWith"
             | "RegexpContains", "synalog_value") => Some(Type::Bool),

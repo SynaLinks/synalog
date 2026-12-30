@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 SET SESSION cte_max_recursion_depth = 4294967295;
 
 WITH RECURSIVE t_1_Own AS (SELECT * FROM (
@@ -160,11 +161,11 @@ t_0_C_RecursiveCte AS (SELECT * FROM (
         t_56_Own.owned AS entity,
         ((((((((((((((1) + (1))) + (1))) + (1))) + (1))) + (1))) + (1))) + (1)) AS hops,
         ((((((((((((((t_70_Own.percent) * ((CAST(t_68_Own.percent AS DOUBLE) / NULLIF(100, 0))))) * ((CAST(t_66_Own.percent AS DOUBLE) / NULLIF(100, 0))))) * ((CAST(t_64_Own.percent AS DOUBLE) / NULLIF(100, 0))))) * ((CAST(t_62_Own.percent AS DOUBLE) / NULLIF(100, 0))))) * ((CAST(t_60_Own.percent AS DOUBLE) / NULLIF(100, 0))))) * ((CAST(t_58_Own.percent AS DOUBLE) / NULLIF(100, 0))))) * ((CAST(t_56_Own.percent AS DOUBLE) / NULLIF(100, 0)))) AS stake,
-        ((JSON_VALUE(x_486.value, '$' RETURNING DOUBLE)) + (1)) AS synalog_step
+        ((JSON_VALUE(x_486.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS synalog_step
       FROM
         t_1_Own AS t_70_Own, t_1_Own AS t_68_Own, t_1_Own AS t_66_Own, t_1_Own AS t_64_Own, t_1_Own AS t_62_Own, t_1_Own AS t_60_Own, t_1_Own AS t_58_Own, t_1_Own AS t_56_Own, LATERAL (SELECT synalog_u.value FROM (SELECT JSON_ARRAY(((((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1))) + (1))) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_486
       WHERE
-        (JSON_VALUE(x_486.value, '$' RETURNING DOUBLE) < 4) AND
+        (JSON_VALUE(x_486.value, '$' RETURNING SIGNED ERROR ON ERROR) < 4) AND
         (((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1)) < 4) AND
         (((((((((0) + (1))) + (1))) + (1))) + (1)) < 4) AND
         (((((((0) + (1))) + (1))) + (1)) < 4) AND
@@ -186,12 +187,12 @@ t_0_C_RecursiveCte AS (SELECT * FROM (
         t_72_Own.owned AS entity,
         ((((((((((((((((1) + (1))) + (1))) + (1))) + (1))) + (1))) + (1))) + (1))) + (1)) AS hops,
         ((((((((((((((((t_88_Own.percent) * ((CAST(t_86_Own.percent AS DOUBLE) / NULLIF(100, 0))))) * ((CAST(t_84_Own.percent AS DOUBLE) / NULLIF(100, 0))))) * ((CAST(t_82_Own.percent AS DOUBLE) / NULLIF(100, 0))))) * ((CAST(t_80_Own.percent AS DOUBLE) / NULLIF(100, 0))))) * ((CAST(t_78_Own.percent AS DOUBLE) / NULLIF(100, 0))))) * ((CAST(t_76_Own.percent AS DOUBLE) / NULLIF(100, 0))))) * ((CAST(t_74_Own.percent AS DOUBLE) / NULLIF(100, 0))))) * ((CAST(t_72_Own.percent AS DOUBLE) / NULLIF(100, 0)))) AS stake,
-        ((((JSON_VALUE(x_593.value, '$' RETURNING DOUBLE)) + (1))) + (1)) AS synalog_step
+        ((((JSON_VALUE(x_593.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1))) + (1)) AS synalog_step
       FROM
         t_1_Own AS t_88_Own, t_1_Own AS t_86_Own, t_1_Own AS t_84_Own, t_1_Own AS t_82_Own, t_1_Own AS t_80_Own, t_1_Own AS t_78_Own, t_1_Own AS t_76_Own, t_1_Own AS t_74_Own, t_1_Own AS t_72_Own, LATERAL (SELECT synalog_u.value FROM (SELECT JSON_ARRAY(((((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1))) + (1))) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_593
       WHERE
-        (((JSON_VALUE(x_593.value, '$' RETURNING DOUBLE)) + (1)) < 4) AND
-        (JSON_VALUE(x_593.value, '$' RETURNING DOUBLE) < 4) AND
+        (((JSON_VALUE(x_593.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) < 4) AND
+        (JSON_VALUE(x_593.value, '$' RETURNING SIGNED ERROR ON ERROR) < 4) AND
         (((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1)) < 4) AND
         (((((((((0) + (1))) + (1))) + (1))) + (1)) < 4) AND
         (((((((0) + (1))) + (1))) + (1)) < 4) AND
@@ -214,13 +215,13 @@ t_0_C_RecursiveCte AS (SELECT * FROM (
         t_90_Own.owned AS entity,
         ((((((((((((((((((1) + (1))) + (1))) + (1))) + (1))) + (1))) + (1))) + (1))) + (1))) + (1)) AS hops,
         ((((((((((((((((((t_108_Own.percent) * ((CAST(t_106_Own.percent AS DOUBLE) / NULLIF(100, 0))))) * ((CAST(t_104_Own.percent AS DOUBLE) / NULLIF(100, 0))))) * ((CAST(t_102_Own.percent AS DOUBLE) / NULLIF(100, 0))))) * ((CAST(t_100_Own.percent AS DOUBLE) / NULLIF(100, 0))))) * ((CAST(t_98_Own.percent AS DOUBLE) / NULLIF(100, 0))))) * ((CAST(t_96_Own.percent AS DOUBLE) / NULLIF(100, 0))))) * ((CAST(t_94_Own.percent AS DOUBLE) / NULLIF(100, 0))))) * ((CAST(t_92_Own.percent AS DOUBLE) / NULLIF(100, 0))))) * ((CAST(t_90_Own.percent AS DOUBLE) / NULLIF(100, 0)))) AS stake,
-        ((((((JSON_VALUE(x_710.value, '$' RETURNING DOUBLE)) + (1))) + (1))) + (1)) AS synalog_step
+        ((((((JSON_VALUE(x_710.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1))) + (1))) + (1)) AS synalog_step
       FROM
         t_1_Own AS t_108_Own, t_1_Own AS t_106_Own, t_1_Own AS t_104_Own, t_1_Own AS t_102_Own, t_1_Own AS t_100_Own, t_1_Own AS t_98_Own, t_1_Own AS t_96_Own, t_1_Own AS t_94_Own, t_1_Own AS t_92_Own, t_1_Own AS t_90_Own, LATERAL (SELECT synalog_u.value FROM (SELECT JSON_ARRAY(((((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1))) + (1))) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_710
       WHERE
-        (((((JSON_VALUE(x_710.value, '$' RETURNING DOUBLE)) + (1))) + (1)) < 4) AND
-        (((JSON_VALUE(x_710.value, '$' RETURNING DOUBLE)) + (1)) < 4) AND
-        (JSON_VALUE(x_710.value, '$' RETURNING DOUBLE) < 4) AND
+        (((((JSON_VALUE(x_710.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1))) + (1)) < 4) AND
+        (((JSON_VALUE(x_710.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) < 4) AND
+        (JSON_VALUE(x_710.value, '$' RETURNING SIGNED ERROR ON ERROR) < 4) AND
         (((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1)) < 4) AND
         (((((((((0) + (1))) + (1))) + (1))) + (1)) < 4) AND
         (((((((0) + (1))) + (1))) + (1)) < 4) AND

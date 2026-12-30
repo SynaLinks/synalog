@@ -42,7 +42,7 @@ CREATE TABLE synalog_home.W_sn_t1 ENGINE = Memory AS WITH t_1_W_MultBodyAggAux_f
     FROM
       synalog_home.W_sn_t0 AS W_sn_t0
     WHERE
-      (lengthUTF8(W_sn_t0.w) < 3)
+      (toInt64(lengthUTF8(W_sn_t0.w)) < 3)
    UNION ALL
   
     SELECT
@@ -71,7 +71,7 @@ CREATE TABLE synalog_home.W_sn_t2 ENGINE = Memory AS WITH t_1_W_MultBodyAggAux_f
     FROM
       synalog_home.W_sn_t1 AS W_sn_t1
     WHERE
-      (lengthUTF8(W_sn_t1.w) < 3)
+      (toInt64(lengthUTF8(W_sn_t1.w)) < 3)
    UNION ALL
   
     SELECT
@@ -100,7 +100,7 @@ CREATE TABLE synalog_home.W_sn_t3 ENGINE = Memory AS WITH t_1_W_MultBodyAggAux_f
     FROM
       synalog_home.W_sn_t2 AS W_sn_t2
     WHERE
-      (lengthUTF8(W_sn_t2.w) < 3)
+      (toInt64(lengthUTF8(W_sn_t2.w)) < 3)
    UNION ALL
   
     SELECT
@@ -159,7 +159,7 @@ CREATE TABLE synalog_home.W_sn_new ENGINE = Memory AS WITH t_1_W_MultBodyAggAux_
     FROM
       synalog_home.W_sn_delta AS W_sn_delta
     WHERE
-      (lengthUTF8(W_sn_delta.w) < 3)
+      (toInt64(lengthUTF8(W_sn_delta.w)) < 3)
    UNION ALL
   
     SELECT
@@ -176,7 +176,7 @@ SELECT
 FROM
   t_0_W_sn_step AS W_sn_step
 WHERE
-  NOT (CAST(W_sn_step.w AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(W_sn_step.w) LIKE '%Float%' AND CAST(W_sn_step.w AS Nullable(String)) = '-0', '0', CAST(W_sn_step.w AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     W_sn_full.w AS synalog_k0
   FROM
     synalog_home.W_sn_full AS W_sn_full
@@ -193,7 +193,7 @@ CREATE TABLE synalog_home.W_sn_delta ENGINE = Memory AS WITH t_1_W_MultBodyAggAu
     FROM
       synalog_home.W_sn_new AS W_sn_new
     WHERE
-      (lengthUTF8(W_sn_new.w) < 3)
+      (toInt64(lengthUTF8(W_sn_new.w)) < 3)
    UNION ALL
   
     SELECT
@@ -210,7 +210,7 @@ SELECT
 FROM
   t_0_W_sn_back_step AS W_sn_back_step
 WHERE
-  NOT (CAST(W_sn_back_step.w AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(W_sn_back_step.w) LIKE '%Float%' AND CAST(W_sn_back_step.w AS Nullable(String)) = '-0', '0', CAST(W_sn_back_step.w AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     W_sn_full.w AS synalog_k0
   FROM
     synalog_home.W_sn_full AS W_sn_full
@@ -227,7 +227,7 @@ CREATE TABLE synalog_home.W_sn_new ENGINE = Memory AS WITH t_1_W_MultBodyAggAux_
     FROM
       synalog_home.W_sn_delta AS W_sn_delta
     WHERE
-      (lengthUTF8(W_sn_delta.w) < 3)
+      (toInt64(lengthUTF8(W_sn_delta.w)) < 3)
    UNION ALL
   
     SELECT
@@ -244,7 +244,7 @@ SELECT
 FROM
   t_0_W_sn_step AS W_sn_step
 WHERE
-  NOT (CAST(W_sn_step.w AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(W_sn_step.w) LIKE '%Float%' AND CAST(W_sn_step.w AS Nullable(String)) = '-0', '0', CAST(W_sn_step.w AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     W_sn_full.w AS synalog_k0
   FROM
     synalog_home.W_sn_full AS W_sn_full
@@ -261,7 +261,7 @@ CREATE TABLE synalog_home.W_sn_delta ENGINE = Memory AS WITH t_1_W_MultBodyAggAu
     FROM
       synalog_home.W_sn_new AS W_sn_new
     WHERE
-      (lengthUTF8(W_sn_new.w) < 3)
+      (toInt64(lengthUTF8(W_sn_new.w)) < 3)
    UNION ALL
   
     SELECT
@@ -278,7 +278,7 @@ SELECT
 FROM
   t_0_W_sn_back_step AS W_sn_back_step
 WHERE
-  NOT (CAST(W_sn_back_step.w AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(W_sn_back_step.w) LIKE '%Float%' AND CAST(W_sn_back_step.w AS Nullable(String)) = '-0', '0', CAST(W_sn_back_step.w AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     W_sn_full.w AS synalog_k0
   FROM
     synalog_home.W_sn_full AS W_sn_full
@@ -295,7 +295,7 @@ CREATE TABLE synalog_home.W_sn_new ENGINE = Memory AS WITH t_1_W_MultBodyAggAux_
     FROM
       synalog_home.W_sn_delta AS W_sn_delta
     WHERE
-      (lengthUTF8(W_sn_delta.w) < 3)
+      (toInt64(lengthUTF8(W_sn_delta.w)) < 3)
    UNION ALL
   
     SELECT
@@ -312,7 +312,7 @@ SELECT
 FROM
   t_0_W_sn_step AS W_sn_step
 WHERE
-  NOT (CAST(W_sn_step.w AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(W_sn_step.w) LIKE '%Float%' AND CAST(W_sn_step.w AS Nullable(String)) = '-0', '0', CAST(W_sn_step.w AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     W_sn_full.w AS synalog_k0
   FROM
     synalog_home.W_sn_full AS W_sn_full

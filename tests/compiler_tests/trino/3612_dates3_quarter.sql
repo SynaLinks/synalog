@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
@@ -52,6 +55,6 @@ WITH t_0_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   V.id AS id,
-  ((CAST((CASE WHEN ((((CAST(SUBSTR(V.d, 6, 2) AS BIGINT)) - (1))) < 0) <> ((3) < 0) THEN CEIL(CAST(((CAST(SUBSTR(V.d, 6, 2) AS BIGINT)) - (1)) AS DOUBLE) / NULLIF(3, 0)) ELSE FLOOR(CAST(((CAST(SUBSTR(V.d, 6, 2) AS BIGINT)) - (1)) AS DOUBLE) / NULLIF(3, 0)) END) AS BIGINT)) + (1)) AS q
+  ((CAST((CASE WHEN ((((CAST(CAST(TRIM(SUBSTR(V.d, 6, 2)) AS DECIMAL(38,18)) AS BIGINT)) - (1))) < 0) <> ((3) < 0) THEN CEIL(CAST(((CAST(CAST(TRIM(SUBSTR(V.d, 6, 2)) AS DECIMAL(38,18)) AS BIGINT)) - (1)) AS DOUBLE) / NULLIF(3, 0)) ELSE FLOOR(CAST(((CAST(CAST(TRIM(SUBSTR(V.d, 6, 2)) AS DECIMAL(38,18)) AS BIGINT)) - (1)) AS DOUBLE) / NULLIF(3, 0)) END) AS BIGINT)) + (1)) AS q
 FROM
   t_0_V AS V ORDER BY id;

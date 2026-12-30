@@ -11,4 +11,4 @@ SET transform_null_in = 1;
 SELECT
   3 AS a,
   4 AS b,
-  ((3) + (4)) AS r;
+  7 AS r;

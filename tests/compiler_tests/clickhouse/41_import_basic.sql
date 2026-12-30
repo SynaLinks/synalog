@@ -10,8 +10,8 @@ SET transform_null_in = 1;
 
 SELECT
   x_15 AS x,
-  ((x_15) * (2)) AS doubled,
-  ((x_15) * (x_15)) AS squared
+  ((((x_15) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) * (2)) * toInt8(1)) - ((toFloat64(x_15)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS doubled,
+  ((((x_15) * (x_15)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_15) * (x_15)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_15) * (x_15)) * toInt8(1)) - ((toFloat64(x_15)) * (toFloat64(x_15)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS squared
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN [2, 3, 4] AS x_15 ORDER BY x;

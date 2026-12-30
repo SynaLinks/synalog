@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_Segments_Customer AS (SELECT * FROM VALUES
   (1, "enterprise"),
   (2, "smb")
@@ -18,7 +21,8 @@ t_0_EnterpriseRevenue AS (SELECT
 FROM
   t_1_Enterprise AS Enterprise, t_3_Segments_Order AS Segments_Order
 WHERE
-  (Segments_Order.customer_id = Enterprise.customer_id))
+  (Segments_Order.customer_id = Enterprise.customer_id)
+HAVING COUNT(*) >= 0)
 SELECT
   EnterpriseRevenue.revenue AS revenue
 FROM

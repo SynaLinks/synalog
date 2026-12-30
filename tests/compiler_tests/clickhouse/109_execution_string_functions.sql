@@ -10,5 +10,5 @@ SET transform_null_in = 1;
 
 SELECT
   upperUTF8('abc') AS u,
-  lengthUTF8('abc') AS n,
+  toInt64(lengthUTF8('abc')) AS n,
   substringUTF8('abc', 2, 2) AS t;

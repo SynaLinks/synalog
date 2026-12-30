@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  CAST(sign(CAST('8' AS Nullable(Float64))) * floor(abs(CAST('8' AS Nullable(Float64))) + 0.5) AS Nullable(Int64)) AS v;
+  CAST(sign(arrayElement(arrayMap(synalog_v -> arrayElement(arrayMap(synalog_n -> synalog_n + throwIf(isNotNull(synalog_v) AND isNull(synalog_n), 'this text is not a number'), [toFloat64OrNull(trim(synalog_v))]), 1), ['8']), 1)) * floor(abs(arrayElement(arrayMap(synalog_v -> arrayElement(arrayMap(synalog_n -> synalog_n + throwIf(isNotNull(synalog_v) AND isNull(synalog_n), 'this text is not a number'), [toFloat64OrNull(trim(synalog_v))]), 1), ['8']), 1)) + 0.5) AS Nullable(Int64)) AS v;

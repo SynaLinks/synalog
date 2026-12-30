@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_E AS (SELECT * FROM VALUES
   (1, "ann", 10, null),
   (2, "bob", 10, 1),
@@ -17,4 +20,5 @@ SELECT
 FROM
   t_0_E AS E, t_1_Pr AS Pr
 WHERE
-  (((E.id) * (100)) < Pr.pid);
+  (((E.id) * (100)) < Pr.pid)
+HAVING COUNT(*) >= 0;

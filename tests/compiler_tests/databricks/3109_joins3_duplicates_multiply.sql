@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_A AS (SELECT * FROM VALUES
   (1),
   (1)
@@ -11,4 +14,5 @@ SELECT
 FROM
   t_0_A AS A, t_1_B AS B
 WHERE
-  (B.k = A.k);
+  (B.k = A.k)
+HAVING COUNT(*) >= 0;

@@ -386,7 +386,7 @@ SELECT
 FROM
   t_0_Below_sn_step AS Below_sn_step
 WHERE
-  NOT ((CAST(Below_sn_step.manager_id AS Nullable(String)), CAST(Below_sn_step.employee_id AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Below_sn_step.manager_id) LIKE '%Float%' AND CAST(Below_sn_step.manager_id AS Nullable(String)) = '-0', '0', CAST(Below_sn_step.manager_id AS Nullable(String))), if(toTypeName(Below_sn_step.employee_id) LIKE '%Float%' AND CAST(Below_sn_step.employee_id AS Nullable(String)) = '-0', '0', CAST(Below_sn_step.employee_id AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Below_sn_full.manager_id AS synalog_k0,
     Below_sn_full.employee_id AS synalog_k1
   FROM
@@ -427,7 +427,7 @@ SELECT
 FROM
   t_0_Below_sn_back_step AS Below_sn_back_step
 WHERE
-  NOT ((CAST(Below_sn_back_step.manager_id AS Nullable(String)), CAST(Below_sn_back_step.employee_id AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Below_sn_back_step.manager_id) LIKE '%Float%' AND CAST(Below_sn_back_step.manager_id AS Nullable(String)) = '-0', '0', CAST(Below_sn_back_step.manager_id AS Nullable(String))), if(toTypeName(Below_sn_back_step.employee_id) LIKE '%Float%' AND CAST(Below_sn_back_step.employee_id AS Nullable(String)) = '-0', '0', CAST(Below_sn_back_step.employee_id AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Below_sn_full.manager_id AS synalog_k0,
     Below_sn_full.employee_id AS synalog_k1
   FROM
@@ -468,7 +468,7 @@ SELECT
 FROM
   t_0_Below_sn_step AS Below_sn_step
 WHERE
-  NOT ((CAST(Below_sn_step.manager_id AS Nullable(String)), CAST(Below_sn_step.employee_id AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Below_sn_step.manager_id) LIKE '%Float%' AND CAST(Below_sn_step.manager_id AS Nullable(String)) = '-0', '0', CAST(Below_sn_step.manager_id AS Nullable(String))), if(toTypeName(Below_sn_step.employee_id) LIKE '%Float%' AND CAST(Below_sn_step.employee_id AS Nullable(String)) = '-0', '0', CAST(Below_sn_step.employee_id AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Below_sn_full.manager_id AS synalog_k0,
     Below_sn_full.employee_id AS synalog_k1
   FROM
@@ -509,7 +509,7 @@ SELECT
 FROM
   t_0_Below_sn_back_step AS Below_sn_back_step
 WHERE
-  NOT ((CAST(Below_sn_back_step.manager_id AS Nullable(String)), CAST(Below_sn_back_step.employee_id AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Below_sn_back_step.manager_id) LIKE '%Float%' AND CAST(Below_sn_back_step.manager_id AS Nullable(String)) = '-0', '0', CAST(Below_sn_back_step.manager_id AS Nullable(String))), if(toTypeName(Below_sn_back_step.employee_id) LIKE '%Float%' AND CAST(Below_sn_back_step.employee_id AS Nullable(String)) = '-0', '0', CAST(Below_sn_back_step.employee_id AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Below_sn_full.manager_id AS synalog_k0,
     Below_sn_full.employee_id AS synalog_k1
   FROM
@@ -550,7 +550,7 @@ SELECT
 FROM
   t_0_Below_sn_step AS Below_sn_step
 WHERE
-  NOT ((CAST(Below_sn_step.manager_id AS Nullable(String)), CAST(Below_sn_step.employee_id AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Below_sn_step.manager_id) LIKE '%Float%' AND CAST(Below_sn_step.manager_id AS Nullable(String)) = '-0', '0', CAST(Below_sn_step.manager_id AS Nullable(String))), if(toTypeName(Below_sn_step.employee_id) LIKE '%Float%' AND CAST(Below_sn_step.employee_id AS Nullable(String)) = '-0', '0', CAST(Below_sn_step.employee_id AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Below_sn_full.manager_id AS synalog_k0,
     Below_sn_full.employee_id AS synalog_k1
   FROM
@@ -591,7 +591,7 @@ SELECT
 FROM
   t_0_Below_sn_back_step AS Below_sn_back_step
 WHERE
-  NOT ((CAST(Below_sn_back_step.manager_id AS Nullable(String)), CAST(Below_sn_back_step.employee_id AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Below_sn_back_step.manager_id) LIKE '%Float%' AND CAST(Below_sn_back_step.manager_id AS Nullable(String)) = '-0', '0', CAST(Below_sn_back_step.manager_id AS Nullable(String))), if(toTypeName(Below_sn_back_step.employee_id) LIKE '%Float%' AND CAST(Below_sn_back_step.employee_id AS Nullable(String)) = '-0', '0', CAST(Below_sn_back_step.employee_id AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Below_sn_full.manager_id AS synalog_k0,
     Below_sn_full.employee_id AS synalog_k1
   FROM
@@ -603,7 +603,7 @@ INSERT INTO synalog_home.Below_sn_full SELECT * FROM synalog_home.Below_sn_delta
 
 SELECT
   Below_sn_full.manager_id AS manager_id,
-  SUM(1) AS n
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Below_sn_full AS Below_sn_full
 GROUP BY 1 ORDER BY manager_id;

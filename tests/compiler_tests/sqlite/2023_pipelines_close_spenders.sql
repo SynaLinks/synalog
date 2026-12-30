@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_3_Order AS (SELECT * FROM (
   
     SELECT
@@ -99,7 +102,7 @@ t_4_Price AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_1_Spend AS (SELECT
   t_2_Order.who AS who,
-  SUM(((t_2_Order.n) * (Price.p))) AS total
+  SUM((CASE WHEN TYPEOF((t_2_Order.n) * (Price.p)) = 'real' AND TYPEOF(t_2_Order.n) = 'integer' AND TYPEOF(Price.p) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_2_Order.n) * (Price.p) END)) AS total
 FROM
   t_3_Order AS t_2_Order, t_4_Price AS Price
 WHERE
@@ -113,5 +116,5 @@ FROM
   t_1_Spend AS Spend, t_1_Spend AS t_0_Spend
 WHERE
   (Spend.who < t_0_Spend.who) AND
-  (((Spend.total) - (t_0_Spend.total)) <= 10) AND
-  (((t_0_Spend.total) - (Spend.total)) <= 10) ORDER BY a NULLS LAST, b NULLS LAST;
+  ((CASE WHEN TYPEOF((Spend.total) - (t_0_Spend.total)) = 'real' AND TYPEOF(Spend.total) = 'integer' AND TYPEOF(t_0_Spend.total) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Spend.total) - (t_0_Spend.total) END) <= 10) AND
+  ((CASE WHEN TYPEOF((t_0_Spend.total) - (Spend.total)) = 'real' AND TYPEOF(t_0_Spend.total) = 'integer' AND TYPEOF(Spend.total) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_0_Spend.total) - (Spend.total) END) <= 10) ORDER BY a NULLS LAST, b NULLS LAST;

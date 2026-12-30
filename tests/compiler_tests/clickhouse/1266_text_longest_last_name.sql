@@ -53,6 +53,6 @@ WITH t_0_Customer AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  MAX(lengthUTF8(Customer.last)) AS n
+  MAX(toInt64(lengthUTF8(Customer.last))) AS n
 FROM
   t_0_Customer AS Customer;

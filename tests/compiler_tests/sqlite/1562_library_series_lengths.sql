@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH RECURSIVE t_3_Sequel AS (SELECT * FROM (
   
     SELECT
@@ -32,7 +35,7 @@ UNION
 SELECT
   t_4_After_RecursiveCte.book AS book,
   t_5_Sequel.next AS next,
-  ((t_4_After_RecursiveCte.synalog_step) + (1)) AS synalog_step
+  (CASE WHEN TYPEOF((t_4_After_RecursiveCte.synalog_step) + (1)) = 'real' AND TYPEOF(t_4_After_RecursiveCte.synalog_step) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_4_After_RecursiveCte.synalog_step) + (1) END) AS synalog_step
 FROM
   t_2_After_RecursiveCte AS t_4_After_RecursiveCte, t_3_Sequel AS t_5_Sequel
 WHERE
@@ -64,6 +67,6 @@ WHERE
 GROUP BY After.book)
 SELECT
   C.book AS book,
-  ((C.n) + (1)) AS n
+  (CASE WHEN TYPEOF((C.n) + (1)) = 'real' AND TYPEOF(C.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C.n) + (1) END) AS n
 FROM
   t_0_C AS C ORDER BY book NULLS LAST, n NULLS LAST;

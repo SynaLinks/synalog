@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_3_V AS (SELECT * FROM (
   
     SELECT
@@ -11,7 +14,7 @@ WITH t_3_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_L AS (SELECT
-  (CASE WHEN COUNT(*) = 0 THEN NULL ELSE JSON_GROUP_ARRAY(JSON_OBJECT('n', t_2_V.n, 'v', t_2_V.v)) END) AS l
+  (CASE WHEN COUNT(*) = 0 THEN NULL ELSE JSON_GROUP_ARRAY(JSON(JSON_OBJECT('n', t_2_V.n, 'v', t_2_V.v))) END) AS l
 FROM
   t_3_V AS t_2_V)
 SELECT

@@ -9,6 +9,6 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  length(arrayMap(x -> toInt64(x), range(toUInt64(greatest(0, 0))))) AS a,
-  length(arrayMap(x -> toInt64(x), range(toUInt64(greatest(-2, 0))))) AS b,
-  length(arrayMap(x -> toInt64(x), range(toUInt64(greatest(3, 0))))) AS c;
+  toInt64(length(arrayMap(x -> toInt64(x), range(toUInt64(greatest(0, 0)))))) AS a,
+  toInt64(length(arrayMap(x -> toInt64(x), range(toUInt64(greatest(-2, 0)))))) AS b,
+  toInt64(length(arrayMap(x -> toInt64(x), range(toUInt64(greatest(3, 0)))))) AS c;

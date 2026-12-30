@@ -92,7 +92,7 @@ WITH t_1_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argMinIf(S.product, (S.price, S.product), S.price IS NOT NULL) AS p
+  tupleElement(argMin(tuple(S.product), (isNull(S.price), ifNull(S.price <> S.price, 0), if(ifNull(S.price <> S.price, 0), NULL, S.price), isNull(S.product), S.product)), 1) AS p
 FROM
   t_1_S AS S
 WHERE

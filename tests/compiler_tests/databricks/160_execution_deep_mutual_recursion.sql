@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.Even_ifr0;
 CREATE TABLE synalog_home.Even_ifr0 AS WITH t_0_Even_MultBodyAggAux_f1 AS (SELECT * FROM (
   
@@ -766,4 +769,5 @@ WITH t_0_Top_MultBodyAggAux AS (SELECT * FROM (
 SELECT
   MAX(Top_MultBodyAggAux.t) AS t
 FROM
-  t_0_Top_MultBodyAggAux AS Top_MultBodyAggAux;
+  t_0_Top_MultBodyAggAux AS Top_MultBodyAggAux
+HAVING COUNT(*) >= 0;

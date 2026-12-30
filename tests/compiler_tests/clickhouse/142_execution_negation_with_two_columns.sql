@@ -26,7 +26,7 @@ SELECT
 FROM
   t_0_Want AS Want
 WHERE
-  NOT (Want.a IS NOT NULL AND Want.b IS NOT NULL AND (CAST(Want.a AS Nullable(String)), CAST(Want.b AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT (Want.a IS NOT NULL AND Want.b IS NOT NULL AND (if(toTypeName(Want.a) LIKE '%Float%' AND CAST(Want.a AS Nullable(String)) = '-0', '0', CAST(Want.a AS Nullable(String))), if(toTypeName(Want.b) LIKE '%Float%' AND CAST(Want.b AS Nullable(String)) = '-0', '0', CAST(Want.b AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     1 AS synalog_k0,
     3 AS synalog_k1
   FROM

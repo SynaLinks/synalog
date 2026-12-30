@@ -54,7 +54,7 @@ WITH t_0_C AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   (CASE WHEN match(C.code, '^[A-Z]+') THEN extract(C.code, '^[A-Z]+') END) AS pre,
-  CAST((CASE WHEN match(C.code, '[0-9]+$') THEN extract(C.code, '[0-9]+$') END) AS Nullable(Int64)) AS n
+  arrayElement(arrayMap(synalog_v -> arrayElement(arrayMap(synalog_n -> accurateCast(sign(synalog_n) * floor(abs(synalog_n) + toDecimal256('0.5', 18)), 'Nullable(Int64)') + throwIf(isNotNull(synalog_v) AND isNull(synalog_n), 'this text is not a number'), [toDecimal256OrNull(trim(synalog_v), 18)]), 1), [(CASE WHEN match(C.code, '[0-9]+$') THEN extract(C.code, '[0-9]+$') END)]), 1) AS n
 FROM
   t_0_C AS C
 WHERE

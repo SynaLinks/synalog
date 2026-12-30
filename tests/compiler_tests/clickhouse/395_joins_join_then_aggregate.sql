@@ -46,7 +46,7 @@ t_2_Sale AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   City.country AS country,
-  SUM(Sale.amount) AS t
+  (((SUM(Sale.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Sale.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Sale.amount)) * toInt8(1)) - (SUM(toFloat64(Sale.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_0_City AS City, t_1_Shop AS Shop, t_2_Sale AS Sale
 WHERE

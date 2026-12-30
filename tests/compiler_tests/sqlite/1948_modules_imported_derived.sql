@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Shop_Product AS (SELECT * FROM (
   
     SELECT
@@ -54,7 +57,7 @@ t_1_Shop_Stock AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Shop_Product.sku AS sku,
-  ((Shop_Product.price) * (Shop_Stock.qty)) AS value
+  (CASE WHEN TYPEOF((Shop_Product.price) * (Shop_Stock.qty)) = 'real' AND TYPEOF(Shop_Product.price) = 'integer' AND TYPEOF(Shop_Stock.qty) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Shop_Product.price) * (Shop_Stock.qty) END) AS value
 FROM
   t_0_Shop_Product AS Shop_Product, t_1_Shop_Stock AS Shop_Stock
 WHERE

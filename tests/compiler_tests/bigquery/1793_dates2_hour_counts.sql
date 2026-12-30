@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Event AS (SELECT * FROM (
   
     SELECT
@@ -71,7 +74,7 @@ WITH t_0_Event AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  CAST(SUBSTR(Event.`at`, 12, 2) AS INT64) AS hour,
+  CAST(ROUND(CAST(TRIM(SUBSTR(Event.`at`, 12, 2)) AS BIGNUMERIC)) AS INT64) AS hour,
   SUM(1) AS n
 FROM
   t_0_Event AS Event

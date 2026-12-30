@@ -9,7 +9,7 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  COUNT(DISTINCT x_2) AS n
+  toInt64(COUNT(DISTINCT x_2)) AS n
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN [1, 1, 2] AS x_2;

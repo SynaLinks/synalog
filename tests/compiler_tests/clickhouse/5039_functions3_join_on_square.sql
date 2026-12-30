@@ -55,7 +55,7 @@ t_0_Q_MultBodyAggAux AS (SELECT * FROM (
       t_3_V AS V, t_3_V AS t_1_V
     WHERE
       (V.k < t_1_V.k) AND
-      (((V.x) * (V.x)) = ((((t_1_V.x) * (t_1_V.x))) + (7)))
+      (((((V.x) * (V.x)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((V.x) * (V.x)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((V.x) * (V.x)) * toInt8(1)) - ((toFloat64(V.x)) * (toFloat64(V.x)))) > 4.6e18, 0), 'integer overflow') /* overflow */) = (((((t_1_V.x) * (t_1_V.x)) + (7)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((t_1_V.x) * (t_1_V.x)) + (7)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((t_1_V.x) * (t_1_V.x)) + (7)) * toInt8(1)) - (((toFloat64(t_1_V.x)) * (toFloat64(t_1_V.x))) + (toFloat64(7)))) > 4.6e18, 0), 'integer overflow') /* overflow */))
    UNION ALL
   
     SELECT
@@ -65,7 +65,7 @@ t_0_Q_MultBodyAggAux AS (SELECT * FROM (
       t_3_V AS t_4_V, t_3_V AS t_5_V
     WHERE
       (t_4_V.k < t_5_V.k) AND
-      (((t_4_V.x) * (t_4_V.x)) = ((t_5_V.x) * (t_5_V.x)))
+      (((((t_4_V.x) * (t_4_V.x)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_4_V.x) * (t_4_V.x)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_4_V.x) * (t_4_V.x)) * toInt8(1)) - ((toFloat64(t_4_V.x)) * (toFloat64(t_4_V.x)))) > 4.6e18, 0), 'integer overflow') /* overflow */) = ((((t_5_V.x) * (t_5_V.x)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_5_V.x) * (t_5_V.x)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_5_V.x) * (t_5_V.x)) * toInt8(1)) - ((toFloat64(t_5_V.x)) * (toFloat64(t_5_V.x)))) > 4.6e18, 0), 'integer overflow') /* overflow */))
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

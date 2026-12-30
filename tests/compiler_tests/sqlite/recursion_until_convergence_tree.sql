@@ -35,7 +35,7 @@ t_0_Below_RecursiveCte AS (SELECT * FROM (
 UNION
 SELECT
   t_3_Child.c AS n,
-  ((t_2_Below_RecursiveCte.synalog_step) + (1)) AS synalog_step
+  (CASE WHEN TYPEOF((t_2_Below_RecursiveCte.synalog_step) + (1)) = 'real' AND TYPEOF(t_2_Below_RecursiveCte.synalog_step) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_2_Below_RecursiveCte.synalog_step) + (1) END) AS synalog_step
 FROM
   t_0_Below_RecursiveCte AS t_2_Below_RecursiveCte, t_1_Child AS t_3_Child
 WHERE

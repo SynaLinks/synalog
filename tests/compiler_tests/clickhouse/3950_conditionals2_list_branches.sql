@@ -48,6 +48,6 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_V.k AS k,
-  length(CASE WHEN (t_0_V.x > 0) THEN [1, 2, 3] ELSE [9] END) AS v
+  toInt64(length(CASE WHEN (t_0_V.x > 0) THEN [1, 2, 3] ELSE [9] END)) AS v
 FROM
   t_1_V AS t_0_V ORDER BY k;

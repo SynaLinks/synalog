@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_B AS (SELECT * FROM VALUES
   (1, "Dune", "herbert", 1965, 412, true),
   (2, "Emma", "austen", 1815, 474, false),
@@ -8,11 +11,12 @@ WITH t_2_B AS (SELECT * FROM VALUES
   (7, "Valis", "dick", 1981, 271, true)
 AS UNUSED_TABLE_NAME(id, title, author, year, pages, sf)),
 t_0_L AS (SELECT
-  SORT_ARRAY(COLLECT_LIST(STRUCT(B.pages AS value, STRUCT(B.title AS title, B.pages AS pages) AS arg)), false)[0].arg AS best
+  GET(SORT_ARRAY(COLLECT_LIST(STRUCT(B.pages IS NOT NULL AS known, B.pages AS value, STRUCT(B.pages AS pages, B.title AS title) IS NOT NULL AS some, STRUCT(STRUCT(B.pages AS pages, B.title AS title) IS NULL, STRUCT(STRUCT(B.pages AS pages, B.title AS title).pages IS NULL, COALESCE(STRUCT(B.pages AS pages, B.title AS title).pages, 0)), STRUCT(STRUCT(B.pages AS pages, B.title AS title).title IS NULL, COALESCE(STRUCT(B.pages AS pages, B.title AS title).title, ''))) AS key, STRUCT(B.pages AS pages, B.title AS title) AS arg)), false), 0).arg AS best
 FROM
   t_2_B AS B
 WHERE
-  (B.author = "dick"))
+  (B.author = "dick")
+HAVING COUNT(*) >= 0)
 SELECT
   L.best.title AS title,
   L.best.pages AS pages

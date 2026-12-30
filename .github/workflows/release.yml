@@ -60,18 +60,32 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.10"
+      # Z3 is C++20 with <format>, which no compiler of the manylinux2014 images
+      # has: --zig compiles and links it with zig, on the runner. For ppc64le it
+      # knows glibc from 2.19 on: 2_24 is the first tag past that.
       - name: Build wheels
+        if: matrix.target != 's390x'
         uses: PyO3/maturin-action@v1
         with:
           target: ${{ matrix.target }}
-          args: --release --out dist
-          manylinux: auto
+          args: --release --out dist --zig
+          manylinux: ${{ matrix.target == 'ppc64le' && '2_24' || '2014' }}
       - name: Build free-threaded wheels
+        if: matrix.target != 's390x'
         uses: PyO3/maturin-action@v1
         with:
           target: ${{ matrix.target }}
-          args: --release --out dist -i python3.14t
-          manylinux: auto
+          args: --release --out dist -i python3.14t --zig
+          manylinux: ${{ matrix.target == 'ppc64le' && '2_24' || '2014' }}
+      - name: Build the s390x wheels
+        # maturin-action ignores --zig for s390x, which zig does compile for.
+        if: matrix.target == 's390x'
+        run: |
+          rustup target add s390x-unknown-linux-gnu
+          pip install 'maturin[zig]>=1.7,<2.0'
+          build="maturin build --release --zig --target s390x-unknown-linux-gnu --compatibility manylinux2014 --out dist"
+          $build
+          $build -i python3.14t
       - uses: actions/upload-artifact@v7
         with:
           name: wheels-manylinux-${{ matrix.target }}
@@ -89,17 +103,19 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.10"
+      # Z3 is C++20 with <format>, which no compiler of the manylinux2014 images
+      # has: --zig compiles and links it with zig, on the runner.
       - name: Build wheels
         uses: PyO3/maturin-action@v1
         with:
           target: ${{ matrix.target }}
-          args: --release --out dist
+          args: --release --out dist --zig
           manylinux: musllinux_1_2
       - name: Build free-threaded wheels
         uses: PyO3/maturin-action@v1
         with:
           target: ${{ matrix.target }}
-          args: --release --out dist -i python3.14t
+          args: --release --out dist -i python3.14t --zig
           manylinux: musllinux_1_2
       - uses: actions/upload-artifact@v7
         with:
@@ -117,6 +133,8 @@ jobs:
             target: x86_64
           - runner: macos-15
             target: aarch64
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "13.3"  # Z3 uses <format>, which older systems lack
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6

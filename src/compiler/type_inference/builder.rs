@@ -10,7 +10,8 @@
 use super::edge::{Bounds, Edge};
 use super::expression::Expression;
 use super::graph::TypesGraph;
-use crate::parser::Json;
+use super::types::Type;
+use crate::parser::{DeclaredType, Json};
 use std::collections::{HashMap, HashSet};
 
 /// Builder for constructing type graphs from parsed Synalog programs.
@@ -34,6 +35,22 @@ pub struct TypesGraphBuilder {
     locals: HashMap<String, String>,
     /// Count of subqueries, numbering their variables.
     subqueries: usize,
+}
+
+/// What inference keeps of a declared type: any number is one (an `Int` is
+/// compared with a `Decimal`), and a time is compared with a text.
+fn inferred(declared: &DeclaredType) -> Type {
+    match declared {
+        DeclaredType::Num | DeclaredType::Int | DeclaredType::Float | DeclaredType::Decimal(..) => Type::Number,
+        DeclaredType::Str => Type::String,
+        DeclaredType::Bool => Type::Bool,
+        DeclaredType::Time => Type::Any,
+        DeclaredType::Required(of) => inferred(of),
+        DeclaredType::List(of) => Type::list(inferred(of)),
+        DeclaredType::Record(fields, has_others) => {
+            Type::record(fields.iter().map(|(name, of)| (name.clone(), inferred(of))).collect(), *has_others)
+        }
+    }
 }
 
 impl TypesGraphBuilder {
@@ -136,6 +153,8 @@ impl TypesGraphBuilder {
         self.locals.clear();
         crate::compiler::rule_translate::all_mentioned_variables(rule, &mut self.outer);
 
+        self.fill_typings(&mut graph, rule);
+
         // Process head fields
         let head = match rule.as_object().get("head") {
             Some(h) if h.is_object() => h,
@@ -155,6 +174,23 @@ impl TypesGraphBuilder {
 
         self.fill_body(&mut graph, rule);
         graph
+    }
+
+    /// The types a rule or a subquery declares (`x ~ Num`).
+    fn fill_typings(&mut self, graph: &mut TypesGraph, rule: &Json) {
+        for typing in rule.as_object().get("typing").map(|t| t.as_array().as_slice()).unwrap_or_default() {
+            let (value, bounds) = self.convert_expression(graph, &typing.as_object()["expression"]);
+            let of = DeclaredType::of(typing);
+            let declared = Expression::Declared { text: of.to_string(), expr_type: inferred(&of) };
+            graph.connect(Edge::equality(value, declared, bounds));
+        }
+    }
+
+    /// The type a database has of a table's column.
+    pub fn know_column(&mut self, graph: &mut TypesGraph, table: &str, column: &str, of: &DeclaredType) {
+        let value = self.get_or_cache(Expression::predicate_addressing(table, column, 0));
+        let stored = Expression::Declared { text: of.to_string(), expr_type: inferred(of) };
+        graph.connect(Edge::equality(value, stored, (0, 0)));
     }
 
     /// Process the conjuncts of a rule's or a subquery's body.
@@ -192,6 +228,7 @@ impl TypesGraphBuilder {
             self.locals.insert(name.clone(), format!("{}@{}.{}", name, self.rule_index, self.subqueries));
         }
         self.outer.extend(mentioned);
+        self.fill_typings(graph, combine);
         self.fill_body(graph, combine);
         let value = combine
             .as_object()
@@ -533,10 +570,39 @@ impl TypesGraphBuilder {
             graph.connect(Edge::equality_of_element(result.clone(), element, bounds));
         }
 
+        self.connect_arguments(graph, &predicate_name, predicate_id, &result, bounds);
+
         // Adjust bounds based on predicate name
         let adjusted_bounds = adjust_bounds_for_predicate(bounds, call_obj.get("predicate_name"));
 
         (result, adjusted_bounds)
+    }
+
+    /// What a function's value has of its arguments' types: the greatest of
+    /// some values is one of them, the element of a list one of its own.
+    fn connect_arguments(&mut self, graph: &mut TypesGraph, function: &str, id: usize, result: &Expression, bounds: Bounds) {
+        let argument = |field| Expression::predicate_addressing(function, field, id);
+        // A field of `key -> value`, a record of both (`arg` and `value`).
+        let mut part = |of: Expression, field| {
+            let part = Expression::subscript_addressing(of.clone(), field);
+            graph.connect(Edge::field_belonging(of, part.clone(), bounds));
+            part
+        };
+        let edges = match function {
+            "->" => vec![
+                Edge::equality(part(result.clone(), "arg"), argument("left"), bounds),
+                Edge::equality(part(result.clone(), "value"), argument("right"), bounds),
+            ],
+            "ArgMax" | "ArgMin" => vec![Edge::equality(result.clone(), part(argument("col0"), "arg"), bounds)],
+            "ArgMaxK" | "ArgMinK" => vec![Edge::equality_of_element(result.clone(), part(argument("col0"), "arg"), bounds)],
+            "Array" => vec![Edge::equality_of_element(result.clone(), part(argument("col0"), "value"), bounds)],
+            "Max" | "Min" | "Mode" | "Sort" | "Unique" | "CumulativeMax" | "CumulativeMin" | "WindowMax" | "WindowMin" => {
+                vec![Edge::equality(result.clone(), argument("col0"), bounds)]
+            }
+            "Element" => vec![Edge::equality_of_element(argument("col0"), result.clone(), bounds)],
+            _ => Vec::new(),
+        };
+        edges.into_iter().for_each(|edge| graph.connect(edge));
     }
 
     /// Convert a subscript expression.

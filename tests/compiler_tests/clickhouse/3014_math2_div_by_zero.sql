@@ -12,13 +12,13 @@ WITH t_1_V AS (SELECT * FROM (
   
     SELECT
       1 AS id,
-      7 AS x,
+      toFloat64(7) AS x,
       0 AS z
    UNION ALL
   
     SELECT
       2 AS id,
-      0 AS x,
+      toFloat64(0) AS x,
       0 AS z
    UNION ALL
   

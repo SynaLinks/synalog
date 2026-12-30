@@ -6,6 +6,7 @@ pub mod expr_translate;
 pub mod functors;
 pub mod home_guard;
 pub mod keys;
+pub mod numbers;
 pub mod rule_translate;
 pub mod type_inference;
 pub mod universe;

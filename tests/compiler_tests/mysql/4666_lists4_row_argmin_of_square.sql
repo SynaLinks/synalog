@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 
 WITH t_2_L AS (SELECT * FROM (
   
@@ -38,7 +39,7 @@ SELECT * FROM (
 SELECT
   t_0_L.k AS k,
   (SELECT
-  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(JSON_VALUE(x_6.value, '$' RETURNING DOUBLE)), '$[0]') ORDER BY ABS(((((JSON_VALUE(x_6.value, '$' RETURNING DOUBLE)) * (JSON_VALUE(x_6.value, '$' RETURNING DOUBLE)))) - (20))) IS NULL ASC, ABS(((((JSON_VALUE(x_6.value, '$' RETURNING DOUBLE)) * (JSON_VALUE(x_6.value, '$' RETURNING DOUBLE)))) - (20))) ASC, JSON_VALUE(x_6.value, '$' RETURNING DOUBLE) IS NULL ASC, JSON_VALUE(x_6.value, '$' RETURNING DOUBLE) ASC SEPARATOR ','), ']') AS JSON), '$[0]') AS synalog_value
+  NULLIF(JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(JSON_VALUE(x_6.value, '$' RETURNING DOUBLE)), '$[0]') ORDER BY COALESCE(ABS(((((JSON_VALUE(x_6.value, '$' RETURNING DOUBLE)) * (JSON_VALUE(x_6.value, '$' RETURNING DOUBLE)))) - (20)))) IS NULL ASC, COALESCE(ABS(((((JSON_VALUE(x_6.value, '$' RETURNING DOUBLE)) * (JSON_VALUE(x_6.value, '$' RETURNING DOUBLE)))) - (20)))) ASC, COALESCE(JSON_VALUE(x_6.value, '$' RETURNING DOUBLE)) IS NULL ASC, COALESCE(JSON_VALUE(x_6.value, '$' RETURNING DOUBLE)) ASC SEPARATOR ','), ']') AS JSON), '$[0]'), CAST('null' AS JSON)) AS synalog_value
 FROM
   LATERAL (SELECT synalog_u.value FROM (SELECT t_0_L.l AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_6) AS v
 FROM

@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 SET SESSION cte_max_recursion_depth = 4294967295;
 
 WITH RECURSIVE t_2_Edge AS (SELECT * FROM (
@@ -174,13 +175,13 @@ t_1_Path_RecursiveCte AS (SELECT * FROM (
       SELECT
         t_71_Edge.a AS a,
         t_57_Edge.b AS b,
-        ((JSON_VALUE(x_384.value, '$' RETURNING DOUBLE)) + (1)) AS n,
-        ((JSON_VALUE(x_385.value, '$' RETURNING DOUBLE)) + (1)) AS synalog_step
+        ((JSON_VALUE(x_384.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS n,
+        ((JSON_VALUE(x_385.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS synalog_step
       FROM
         t_2_Edge AS t_71_Edge, t_2_Edge AS t_69_Edge, t_2_Edge AS t_67_Edge, t_2_Edge AS t_65_Edge, t_2_Edge AS t_63_Edge, t_2_Edge AS t_61_Edge, t_2_Edge AS t_59_Edge, t_2_Edge AS t_57_Edge, LATERAL (SELECT synalog_u.value FROM (SELECT JSON_ARRAY(((((((((((((1) + (1))) + (1))) + (1))) + (1))) + (1))) + (1))) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_384, LATERAL (SELECT synalog_u.value FROM (SELECT JSON_ARRAY(((((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1))) + (1))) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_385
       WHERE
-        (JSON_VALUE(x_384.value, '$' RETURNING DOUBLE) < 3) AND
-        (JSON_VALUE(x_385.value, '$' RETURNING DOUBLE) < 30) AND
+        (JSON_VALUE(x_384.value, '$' RETURNING SIGNED ERROR ON ERROR) < 3) AND
+        (JSON_VALUE(x_385.value, '$' RETURNING SIGNED ERROR ON ERROR) < 30) AND
         (((((((((((1) + (1))) + (1))) + (1))) + (1))) + (1)) < 3) AND
         (((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1)) < 30) AND
         (((((((((1) + (1))) + (1))) + (1))) + (1)) < 3) AND

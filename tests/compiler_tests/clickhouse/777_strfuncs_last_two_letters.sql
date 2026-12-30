@@ -10,7 +10,7 @@ SET transform_null_in = 1;
 
 SELECT
   x_3 AS w,
-  substringUTF8(x_3, ((lengthUTF8(x_3)) - (1)), 2) AS l
+  substringUTF8(x_3, ((((toInt64(lengthUTF8(x_3))) - (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((toInt64(lengthUTF8(x_3))) - (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((toInt64(lengthUTF8(x_3))) - (1)) * toInt8(1)) - ((toFloat64(toInt64(lengthUTF8(x_3)))) - (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */), 2) AS l
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN ['Apple', 'kiwi', 'Banana'] AS x_3 ORDER BY w;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM VALUES
   (1, 5, "a"),
   (2, -3, null),
@@ -9,4 +12,5 @@ AS UNUSED_TABLE_NAME(k, x, s))
 SELECT
   SUM(CASE WHEN (V.x > 0) THEN V.x ELSE 0 END) AS t
 FROM
-  t_0_V AS V;
+  t_0_V AS V
+HAVING COUNT(*) >= 0;

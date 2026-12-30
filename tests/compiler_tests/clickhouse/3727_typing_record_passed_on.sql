@@ -23,7 +23,7 @@ WITH t_0_P AS (SELECT * FROM (
 SELECT
   P.id AS id,
   tupleElement(P.r, 'name') AS name,
-  length(tupleElement(P.r, 'tags')) AS n,
+  toInt64(length(tupleElement(P.r, 'tags'))) AS n,
   tupleElement(P.r, 'score') AS s
 FROM
   t_0_P AS P ORDER BY id;

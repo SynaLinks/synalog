@@ -9,7 +9,7 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  SUM(x_0) AS s
+  (((SUM(x_0)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(x_0)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(x_0)) * toInt8(1)) - (SUM(toFloat64(x_0)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS s
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(-2, 0)))) AS x_0;

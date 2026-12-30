@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_3_V AS (SELECT * FROM VALUES
   (1, 7),
   (2, -7),
@@ -15,7 +18,8 @@ t_1_S AS (SELECT
 FROM
   t_3_V AS t_2_V
 WHERE
-  (t_2_V.x > 0))
+  (t_2_V.x > 0)
+HAVING COUNT(*) >= 0)
 SELECT
   EXP(t_0_S.s) AS v
 FROM

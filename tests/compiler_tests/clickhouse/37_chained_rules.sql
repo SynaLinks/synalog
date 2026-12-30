@@ -32,8 +32,8 @@ WITH t_0_Raw AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Raw.v AS v,
-  ((Raw.v) * (2)) AS doubled,
-  ((((Raw.v) * (2))) + (10)) AS plus_ten
+  ((((Raw.v) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Raw.v) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Raw.v) * (2)) * toInt8(1)) - ((toFloat64(Raw.v)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS doubled,
+  (((((Raw.v) * (2)) + (10)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((Raw.v) * (2)) + (10)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((Raw.v) * (2)) + (10)) * toInt8(1)) - (((toFloat64(Raw.v)) * (toFloat64(2))) + (toFloat64(10)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS plus_ten
 FROM
   t_0_Raw AS Raw
 WHERE

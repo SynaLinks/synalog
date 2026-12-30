@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_L AS (SELECT * FROM (
   
     SELECT
@@ -28,7 +31,7 @@ WITH t_1_L AS (SELECT * FROM (
 SELECT
   t_0_L.k AS k,
   ARRAY_LENGTH((SELECT
-  ARRAY_AGG(DISTINCT x_4) AS synalog_value
+  ARRAY_AGG(DISTINCT x_4 ORDER BY x_4) AS synalog_value
 FROM
   UNNEST(t_0_L.l) as x_4
 WHERE

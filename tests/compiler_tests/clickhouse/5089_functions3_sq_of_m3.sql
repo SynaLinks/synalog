@@ -9,6 +9,6 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  ((-3) * (-3)) AS s,
-  SQRT(((((-3) * (-3))) + (((4) * (4))))) AS h,
+  9 AS s,
+  SQRT(25) AS h,
   CASE WHEN (-3 > 0) THEN 1 WHEN (-3 < 0) THEN -1 ELSE 0 END AS g;

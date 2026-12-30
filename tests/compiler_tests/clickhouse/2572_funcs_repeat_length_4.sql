@@ -54,7 +54,7 @@ WITH t_0_C AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   C.zone AS zone,
-  lengthUTF8(REPEAT(C.zone, 4)) AS n
+  toInt64(lengthUTF8(REPEAT(C.zone, 4))) AS n
 FROM
   t_0_C AS C
 GROUP BY 1, 2 ORDER BY zone, n;

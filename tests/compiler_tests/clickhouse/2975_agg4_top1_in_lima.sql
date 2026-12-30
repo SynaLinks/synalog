@@ -92,7 +92,7 @@ WITH t_3_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_T AS (SELECT
-  arraySlice(arrayMap(t -> t.2, arrayReverseSort(groupArray(tuple(S.price, S.id)))), 1, 1) AS l
+  arraySlice(arrayMap(t -> t.4, arrayReverseSort(groupArray(tuple(S.price <> S.price, if(S.price <> S.price, defaultValueOfArgumentType(S.price), S.price), S.id, S.id)))), 1, 1) AS l
 FROM
   t_3_S AS S
 WHERE

@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 SET SESSION cte_max_recursion_depth = 4294967295;
 
 WITH RECURSIVE t_0_R_RecursiveCte AS (SELECT * FROM (
@@ -17,18 +18,18 @@ WITH RECURSIVE t_0_R_RecursiveCte AS (SELECT * FROM (
      UNION ALL
     
       SELECT
-        ((JSON_VALUE(x_20.value, '$' RETURNING DOUBLE)) + (1)) AS x,
+        ((JSON_VALUE(x_20.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS x,
         ((0) + (1)) AS synalog_step
       FROM
         LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(3, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 3) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_20
       WHERE
         (0 < 5) AND
         (1 = 0) AND
-        (JSON_VALUE(x_20.value, '$' RETURNING DOUBLE) = 0)
+        (JSON_VALUE(x_20.value, '$' RETURNING SIGNED ERROR ON ERROR) = 0)
      UNION ALL
     
       SELECT
-        ((JSON_VALUE(x_36.value, '$' RETURNING DOUBLE)) + (1)) AS x,
+        ((JSON_VALUE(x_36.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS x,
         ((((0) + (1))) + (1)) AS synalog_step
       FROM
         LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(3, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 3) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_36, LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(3, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 3) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_42
@@ -36,12 +37,12 @@ WITH RECURSIVE t_0_R_RecursiveCte AS (SELECT * FROM (
         (((0) + (1)) < 5) AND
         (0 < 5) AND
         (1 = 0) AND
-        (JSON_VALUE(x_36.value, '$' RETURNING DOUBLE) = ((JSON_VALUE(x_42.value, '$' RETURNING DOUBLE)) + (1))) AND
-        (JSON_VALUE(x_42.value, '$' RETURNING DOUBLE) = 0)
+        (JSON_VALUE(x_36.value, '$' RETURNING SIGNED ERROR ON ERROR) = ((JSON_VALUE(x_42.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1))) AND
+        (JSON_VALUE(x_42.value, '$' RETURNING SIGNED ERROR ON ERROR) = 0)
      UNION ALL
     
       SELECT
-        ((JSON_VALUE(x_58.value, '$' RETURNING DOUBLE)) + (1)) AS x,
+        ((JSON_VALUE(x_58.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS x,
         ((((((0) + (1))) + (1))) + (1)) AS synalog_step
       FROM
         LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(3, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 3) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_58, LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(3, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 3) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_65, LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(3, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 3) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_71
@@ -50,21 +51,21 @@ WITH RECURSIVE t_0_R_RecursiveCte AS (SELECT * FROM (
         (((0) + (1)) < 5) AND
         (0 < 5) AND
         (1 = 0) AND
-        (JSON_VALUE(x_58.value, '$' RETURNING DOUBLE) = ((JSON_VALUE(x_65.value, '$' RETURNING DOUBLE)) + (1))) AND
-        (JSON_VALUE(x_65.value, '$' RETURNING DOUBLE) = ((JSON_VALUE(x_71.value, '$' RETURNING DOUBLE)) + (1))) AND
-        (JSON_VALUE(x_71.value, '$' RETURNING DOUBLE) = 0)
+        (JSON_VALUE(x_58.value, '$' RETURNING SIGNED ERROR ON ERROR) = ((JSON_VALUE(x_65.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1))) AND
+        (JSON_VALUE(x_65.value, '$' RETURNING SIGNED ERROR ON ERROR) = ((JSON_VALUE(x_71.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1))) AND
+        (JSON_VALUE(x_71.value, '$' RETURNING SIGNED ERROR ON ERROR) = 0)
     
   ) AS UNUSED_TABLE_NAME  
 ) AS UNUSED_TABLE_NAME
 UNION
 SELECT
-  ((JSON_VALUE(x_78.value, '$' RETURNING DOUBLE)) + (1)) AS x,
+  ((JSON_VALUE(x_78.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS x,
   ((t_14_R_RecursiveCte.synalog_step) + (1)) AS synalog_step
 FROM
   t_0_R_RecursiveCte AS t_14_R_RecursiveCte, LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(3, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 3) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_78
 WHERE
   (t_14_R_RecursiveCte.synalog_step < 5) AND
-  (t_14_R_RecursiveCte.x = JSON_VALUE(x_78.value, '$' RETURNING DOUBLE)))
+  (t_14_R_RecursiveCte.x = JSON_VALUE(x_78.value, '$' RETURNING SIGNED ERROR ON ERROR)))
 SELECT * FROM (
 SELECT
   R_RecursiveCte.x AS x

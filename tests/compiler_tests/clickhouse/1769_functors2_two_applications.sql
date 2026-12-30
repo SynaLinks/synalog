@@ -92,13 +92,13 @@ WITH t_3_Ship AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_2_H AS (SELECT
-  SUM(Ship.kg) AS t
+  (((SUM(Ship.kg)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Ship.kg)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Ship.kg)) * toInt8(1)) - (SUM(toFloat64(Ship.kg)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_3_Ship AS Ship
 WHERE
   (Ship.kg > 10)),
 t_4_L AS (SELECT
-  SUM(t_5_Ship.kg) AS t
+  (((SUM(t_5_Ship.kg)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(t_5_Ship.kg)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(t_5_Ship.kg)) * toInt8(1)) - (SUM(toFloat64(t_5_Ship.kg)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_3_Ship AS t_5_Ship
 WHERE

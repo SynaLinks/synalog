@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.synalog_home.P_sn_delta;
 CREATE TABLE synalog_home.synalog_home.P_sn_delta AS WITH t_2_E AS (SELECT * FROM (
   
@@ -595,7 +598,7 @@ INSERT INTO synalog_home.synalog_home.P_sn_full SELECT * FROM synalog_home.synal
 
 WITH t_1_L AS (SELECT
   P_sn_full.s AS s,
-  ARRAY_AGG(DISTINCT P_sn_full.t) AS l
+  ARRAY_AGG(DISTINCT P_sn_full.t ORDER BY P_sn_full.t) AS l
 FROM
   synalog_home.synalog_home.P_sn_full AS P_sn_full
 GROUP BY 1)

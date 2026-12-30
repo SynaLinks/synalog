@@ -36,7 +36,7 @@ WITH t_2_E AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_1_S AS (SELECT
   E.g AS g,
-  SUM(E.v) AS s
+  (((SUM(E.v)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(E.v)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(E.v)) * toInt8(1)) - (SUM(toFloat64(E.v)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS s
 FROM
   t_2_E AS E
 GROUP BY 1),

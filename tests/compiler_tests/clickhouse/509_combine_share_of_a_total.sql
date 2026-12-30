@@ -11,7 +11,7 @@ SET transform_null_in = 1;
 SELECT
   x_4 AS x,
   (x_4 / NULLIF((SELECT
-  SUM(x_7) AS synalog_value
+  (((SUM(x_7)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(x_7)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(x_7)) * toInt8(1)) - (SUM(toFloat64(x_7)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS synalog_value
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN [1, 3] AS x_7), 0)) AS s

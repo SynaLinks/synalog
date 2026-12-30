@@ -57,7 +57,7 @@ SELECT
 FROM
   t_0_Users AS Users
 WHERE
-  NOT (Users.col0 IS NOT NULL AND CAST(Users.col0 AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (Users.col0 IS NOT NULL AND if(toTypeName(Users.col0) LIKE '%Float%' AND CAST(Users.col0 AS Nullable(String)) = '-0', '0', CAST(Users.col0 AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     Orders.col0 AS synalog_k0
   FROM
     t_1_Orders AS Orders

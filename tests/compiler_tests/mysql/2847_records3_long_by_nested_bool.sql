@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 
 WITH t_0_B AS (SELECT * FROM (
   
@@ -78,5 +79,5 @@ SELECT
 FROM
   t_0_B AS B
 WHERE
-  (CASE WHEN JSON_EXTRACT(JSON_OBJECT('pages', B.pages, 'long', (B.pages > 300)), '$."long"') = CAST('true' AS JSON) THEN TRUE WHEN JSON_EXTRACT(JSON_OBJECT('pages', B.pages, 'long', (B.pages > 300)), '$."long"') = CAST('false' AS JSON) THEN FALSE ELSE JSON_VALUE(JSON_EXTRACT(JSON_OBJECT('pages', B.pages, 'long', (B.pages > 300)), '$."long"'), '$' RETURNING SIGNED) <> 0 END)
+  (CASE WHEN JSON_EXTRACT(JSON_OBJECT('long', (B.pages > 300), 'pages', B.pages), '$."long"') = CAST('true' AS JSON) THEN TRUE WHEN JSON_EXTRACT(JSON_OBJECT('long', (B.pages > 300), 'pages', B.pages), '$."long"') = CAST('false' AS JSON) THEN FALSE ELSE JSON_VALUE(JSON_EXTRACT(JSON_OBJECT('long', (B.pages > 300), 'pages', B.pages), '$."long"'), '$' RETURNING SIGNED) <> 0 END)
 ) AS UNUSED_TABLE_NAME ORDER BY id IS NULL, id;

@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 
 WITH t_2_Sales AS (SELECT * FROM (
   
@@ -65,7 +66,7 @@ WITH t_2_Sales AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_BestQuarter AS (SELECT
   Sales.col0 AS col0,
-  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(Sales.col1), '$[0]') ORDER BY Sales.col2 DESC, Sales.col1 DESC SEPARATOR ','), ']') AS JSON), '$[0]') AS best_quarter
+  (JSON_UNQUOTE(NULLIF(JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(Sales.col1), '$[0]') ORDER BY COALESCE(Sales.col2) DESC, COALESCE(Sales.col1) DESC SEPARATOR ','), ']') AS JSON), '$[0]'), CAST('null' AS JSON))) COLLATE utf8mb4_0900_bin) AS best_quarter
 FROM
   t_2_Sales AS Sales
 GROUP BY 1)

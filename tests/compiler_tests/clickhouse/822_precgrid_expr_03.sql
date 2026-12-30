@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  ((((10) - (4))) - (3)) AS v;
+  3 AS v;

@@ -81,11 +81,11 @@ WITH t_0_Event AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  CAST(substringUTF8(Event."at", 1, 4) AS Nullable(Int64)) AS y,
-  CAST(substringUTF8(Event."at", 6, 2) AS Nullable(Int64)) AS m,
-  CAST(substringUTF8(Event."at", 9, 2) AS Nullable(Int64)) AS d,
-  CAST(substringUTF8(Event."at", 12, 2) AS Nullable(Int64)) AS h,
-  CAST(substringUTF8(Event."at", 15, 2) AS Nullable(Int64)) AS mi
+  arrayElement(arrayMap(synalog_v -> arrayElement(arrayMap(synalog_n -> accurateCast(sign(synalog_n) * floor(abs(synalog_n) + toDecimal256('0.5', 18)), 'Nullable(Int64)') + throwIf(isNotNull(synalog_v) AND isNull(synalog_n), 'this text is not a number'), [toDecimal256OrNull(trim(synalog_v), 18)]), 1), [substringUTF8(Event."at", 1, 4)]), 1) AS y,
+  arrayElement(arrayMap(synalog_v -> arrayElement(arrayMap(synalog_n -> accurateCast(sign(synalog_n) * floor(abs(synalog_n) + toDecimal256('0.5', 18)), 'Nullable(Int64)') + throwIf(isNotNull(synalog_v) AND isNull(synalog_n), 'this text is not a number'), [toDecimal256OrNull(trim(synalog_v), 18)]), 1), [substringUTF8(Event."at", 6, 2)]), 1) AS m,
+  arrayElement(arrayMap(synalog_v -> arrayElement(arrayMap(synalog_n -> accurateCast(sign(synalog_n) * floor(abs(synalog_n) + toDecimal256('0.5', 18)), 'Nullable(Int64)') + throwIf(isNotNull(synalog_v) AND isNull(synalog_n), 'this text is not a number'), [toDecimal256OrNull(trim(synalog_v), 18)]), 1), [substringUTF8(Event."at", 9, 2)]), 1) AS d,
+  arrayElement(arrayMap(synalog_v -> arrayElement(arrayMap(synalog_n -> accurateCast(sign(synalog_n) * floor(abs(synalog_n) + toDecimal256('0.5', 18)), 'Nullable(Int64)') + throwIf(isNotNull(synalog_v) AND isNull(synalog_n), 'this text is not a number'), [toDecimal256OrNull(trim(synalog_v), 18)]), 1), [substringUTF8(Event."at", 12, 2)]), 1) AS h,
+  arrayElement(arrayMap(synalog_v -> arrayElement(arrayMap(synalog_n -> accurateCast(sign(synalog_n) * floor(abs(synalog_n) + toDecimal256('0.5', 18)), 'Nullable(Int64)') + throwIf(isNotNull(synalog_v) AND isNull(synalog_n), 'this text is not a number'), [toDecimal256OrNull(trim(synalog_v), 18)]), 1), [substringUTF8(Event."at", 15, 2)]), 1) AS mi
 FROM
   t_0_Event AS Event
 WHERE

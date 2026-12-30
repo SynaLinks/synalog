@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_S AS (SELECT * FROM (
   
     SELECT
@@ -85,13 +88,25 @@ WITH t_1_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  ((1) + (COALESCE((SELECT
+  (CASE WHEN TYPEOF((1) + (COALESCE((SELECT
   SUM(MagicalEntangle(1, x_7.value)) AS synalog_value
 FROM
   t_1_S AS t_0_S, JSON_EACH(JSON_ARRAY(0)) as x_7
 WHERE
   (t_0_S.v > S.v) AND
-  (t_0_S.r = 'north')), 0))) AS rank
+  (t_0_S.r = 'north')), 0))) = 'real' AND TYPEOF(COALESCE((SELECT
+  SUM(MagicalEntangle(1, x_7.value)) AS synalog_value
+FROM
+  t_1_S AS t_0_S, JSON_EACH(JSON_ARRAY(0)) as x_7
+WHERE
+  (t_0_S.v > S.v) AND
+  (t_0_S.r = 'north')), 0)) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (1) + (COALESCE((SELECT
+  SUM(MagicalEntangle(1, x_7.value)) AS synalog_value
+FROM
+  t_1_S AS t_0_S, JSON_EACH(JSON_ARRAY(0)) as x_7
+WHERE
+  (t_0_S.v > S.v) AND
+  (t_0_S.r = 'north')), 0)) END) AS rank
 FROM
   t_1_S AS S
 WHERE

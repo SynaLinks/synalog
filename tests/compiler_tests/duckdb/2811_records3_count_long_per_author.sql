@@ -1,24 +1,12 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
 create sequence if not exists synalog_home.eternal_logical_sequence;
 
-
--- Synalog type: synalogrecord481217614
-drop type if exists synalogrecord481217614 cascade; create type synalogrecord481217614 as struct(r synalogrecord893574736);
-
--- Synalog type: synalogrecord383307722
-drop type if exists synalogrecord383307722 cascade; create type synalogrecord383307722 as struct(a timestamp);
-
--- Synalog type: synalogrecord636063531
-drop type if exists synalogrecord636063531 cascade; create type synalogrecord636063531 as struct(long bool, pages numeric);
-
--- Synalog type: synalogrecord519939597
-drop type if exists synalogrecord519939597 cascade; create type synalogrecord519939597 as struct(args text[], predicate text);
-
--- Synalog type: synalogrecord984911454
-drop type if exists synalogrecord984911454 cascade; create type synalogrecord984911454 as struct(author text, sf bool, size synalogrecord636063531, title text, year numeric);
 WITH t_0_B AS (SELECT * FROM (
   
     SELECT
@@ -86,7 +74,7 @@ WITH t_0_B AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   B.author AS author,
-  SUM(CASE WHEN {pages: B.pages, long: (B.pages > 300)}.long THEN 1 ELSE 0 END) AS n
+  SUM(CASE WHEN {long: (B.pages > 300), pages: B.pages}.long THEN 1 ELSE 0 END) AS n
 FROM
   t_0_B AS B
 GROUP BY B.author ORDER BY author, n;

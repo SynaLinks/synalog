@@ -43,7 +43,7 @@ t_4_Effective_MultBodyAggAux AS (SELECT * FROM (
     FROM
       t_2_ApproverOf AS t_5_ApproverOf
     WHERE
-      NOT (t_5_ApproverOf.approver IS NOT NULL AND CAST(t_5_ApproverOf.approver AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+      NOT (t_5_ApproverOf.approver IS NOT NULL AND if(toTypeName(t_5_ApproverOf.approver) LIKE '%Float%' AND CAST(t_5_ApproverOf.approver AS Nullable(String)) = '-0', '0', CAST(t_5_ApproverOf.approver AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
         'dan' AS synalog_k0
       FROM
         (SELECT 'singleton' as s) as unused_singleton
@@ -70,7 +70,7 @@ SELECT
 FROM
   t_1_Requester AS t_0_Requester
 WHERE
-  NOT (t_0_Requester.requester IS NOT NULL AND CAST(t_0_Requester.requester AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (t_0_Requester.requester IS NOT NULL AND if(toTypeName(t_0_Requester.requester) LIKE '%Float%' AND CAST(t_0_Requester.requester AS Nullable(String)) = '-0', '0', CAST(t_0_Requester.requester AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     Effective.requester AS synalog_k0
   FROM
     t_3_Effective AS Effective

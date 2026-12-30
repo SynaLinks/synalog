@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH RECURSIVE t_2_Local AS (SELECT * FROM (
   
     SELECT
@@ -32,7 +35,7 @@ UNION
 SELECT
   t_3_Graph_Reach_RecursiveCte_f1.a AS a,
   t_4_Local.b AS b,
-  ((t_3_Graph_Reach_RecursiveCte_f1.synalog_step) + (1)) AS synalog_step
+  (CASE WHEN TYPEOF((t_3_Graph_Reach_RecursiveCte_f1.synalog_step) + (1)) = 'real' AND TYPEOF(t_3_Graph_Reach_RecursiveCte_f1.synalog_step) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_3_Graph_Reach_RecursiveCte_f1.synalog_step) + (1) END) AS synalog_step
 FROM
   t_1_Graph_Reach_RecursiveCte_f1 AS t_3_Graph_Reach_RecursiveCte_f1, t_2_Local AS t_4_Local
 WHERE

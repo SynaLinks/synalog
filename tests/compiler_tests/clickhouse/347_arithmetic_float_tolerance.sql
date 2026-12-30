@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  (ABS(((0.1) + (((0.2) - (0.3))))) < 0.000000001) AS close;
+  ((((abs(((0.1) + (((0.2) - (0.3)))))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((abs(((0.1) + (((0.2) - (0.3)))))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((abs(((0.1) + (((0.2) - (0.3)))))) * toInt8(1)) - (abs(toFloat64(((0.1) + (((0.2) - (0.3)))))))) > 4.6e18, 0), 'integer overflow') /* overflow */) < 0.000000001) AS close;

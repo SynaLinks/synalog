@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_S AS (SELECT * FROM (
   
     SELECT
@@ -82,7 +85,7 @@ WITH t_0_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(((S.qty) * (S.price))) AS r
+  SUM((CASE WHEN TYPEOF((S.qty) * (S.price)) = 'real' AND TYPEOF(S.qty) = 'integer' AND TYPEOF(S.price) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (S.qty) * (S.price) END)) AS r
 FROM
   t_0_S AS S
 WHERE

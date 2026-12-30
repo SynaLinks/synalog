@@ -92,6 +92,6 @@ WITH t_0_Sale AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Sale.id AS id,
-  ((Sale.qty) * (Sale.price)) AS revenue
+  ((((Sale.qty) * (Sale.price)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Sale.qty) * (Sale.price)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Sale.qty) * (Sale.price)) * toInt8(1)) - ((toFloat64(Sale.qty)) * (toFloat64(Sale.price)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS revenue
 FROM
   t_0_Sale AS Sale ORDER BY revenue desc, id;

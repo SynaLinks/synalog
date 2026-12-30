@@ -68,8 +68,8 @@ WITH t_0_Emp AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Emp.name AS name,
-  tupleElement(tupleElement(CAST(tuple(CAST(tuple(Emp.salary) AS Tuple(c Nullable(Float64)))) AS Tuple(b Tuple(c Nullable(Float64)))), 'b'), 'c') AS c
+  tupleElement(tupleElement(CAST(tuple(CAST(tuple(Emp.salary) AS Tuple(c Nullable(Int64)))) AS Tuple(b Tuple(c Nullable(Int64)))), 'b'), 'c') AS c
 FROM
   t_0_Emp AS Emp
 WHERE
-  (tupleElement(tupleElement(CAST(tuple(CAST(tuple(Emp.salary) AS Tuple(c Nullable(Float64)))) AS Tuple(b Tuple(c Nullable(Float64)))), 'b'), 'c') > 6000) ORDER BY name, c;
+  (tupleElement(tupleElement(CAST(tuple(CAST(tuple(Emp.salary) AS Tuple(c Nullable(Int64)))) AS Tuple(b Tuple(c Nullable(Int64)))), 'b'), 'c') > 6000) ORDER BY name, c;

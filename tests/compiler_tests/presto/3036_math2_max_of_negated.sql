@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
@@ -51,6 +54,6 @@ WITH t_0_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  MAX(- V.x) AS m
+  COALESCE(/* NaN */ ARBITRARY(- V.x) FILTER (WHERE - V.x <> - V.x), MAX(- V.x)) AS m
 FROM
   t_0_V AS V;

@@ -94,7 +94,7 @@ WITH t_0_S AS (SELECT * FROM (
 SELECT
   substringUTF8(S.day, 1, 7) AS month,
   S.shop AS shop,
-  SUM(1) AS n
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_0_S AS S
 GROUP BY 1, 2 ORDER BY month, shop, n;

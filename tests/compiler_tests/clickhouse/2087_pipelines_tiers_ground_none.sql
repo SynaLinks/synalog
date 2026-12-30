@@ -109,7 +109,7 @@ t_5_Price AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_2_Spend AS (SELECT
   t_3_Order.who AS who,
-  SUM(((t_3_Order.n) * (Price.p))) AS total
+  (((SUM(((((t_3_Order.n) * (Price.p)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_3_Order.n) * (Price.p)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_3_Order.n) * (Price.p)) * toInt8(1)) - ((toFloat64(t_3_Order.n)) * (toFloat64(Price.p)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(((((t_3_Order.n) * (Price.p)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_3_Order.n) * (Price.p)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_3_Order.n) * (Price.p)) * toInt8(1)) - ((toFloat64(t_3_Order.n)) * (toFloat64(Price.p)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(((((t_3_Order.n) * (Price.p)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_3_Order.n) * (Price.p)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_3_Order.n) * (Price.p)) * toInt8(1)) - ((toFloat64(t_3_Order.n)) * (toFloat64(Price.p)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) - (SUM(toFloat64(((((t_3_Order.n) * (Price.p)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_3_Order.n) * (Price.p)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_3_Order.n) * (Price.p)) * toInt8(1)) - ((toFloat64(t_3_Order.n)) * (toFloat64(Price.p)))) > 4.6e18, 0), 'integer overflow') /* overflow */))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS total
 FROM
   t_4_Order AS t_3_Order, t_5_Price AS Price
 WHERE
@@ -118,7 +118,7 @@ WHERE
 GROUP BY 1),
 t_0_TierCount AS (SELECT
   CASE WHEN (Spend.total >= 40) THEN 'gold' WHEN (Spend.total >= 15) THEN 'silver' ELSE 'bronze' END AS tier,
-  SUM(1) AS n
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_2_Spend AS Spend
 GROUP BY 1)

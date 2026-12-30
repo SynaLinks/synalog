@@ -14,4 +14,4 @@ FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN [1, 2] AS x_3
 WHERE
-  (((x_3) + (1)) > x_3) ORDER BY x;
+  (((((x_3) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_3) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_3) + (1)) * toInt8(1)) - ((toFloat64(x_3)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) > x_3) ORDER BY x;

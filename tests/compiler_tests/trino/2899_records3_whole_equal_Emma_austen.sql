@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_B AS (SELECT * FROM (
   
     SELECT
@@ -68,4 +71,4 @@ SELECT
 FROM
   t_0_B AS B
 WHERE
-  (CAST(ROW('austen', 'Emma') AS ROW(author varchar, title varchar)) = CAST(ROW(B.author, B.title) AS ROW(author varchar, title varchar)));
+  (IF(CAST(ROW('austen', 'Emma') AS ROW(author varchar, title varchar)) IS NULL, NULL, ROW(CAST(ROW('austen', 'Emma') AS ROW(author varchar, title varchar)) IS NULL, ROW(CAST(ROW('austen', 'Emma') AS ROW(author varchar, title varchar)).author IS NULL, COALESCE(CAST(ROW('austen', 'Emma') AS ROW(author varchar, title varchar)).author, '')), ROW(CAST(ROW('austen', 'Emma') AS ROW(author varchar, title varchar)).title IS NULL, COALESCE(CAST(ROW('austen', 'Emma') AS ROW(author varchar, title varchar)).title, '')))) = IF(CAST(ROW(B.author, B.title) AS ROW(author varchar, title varchar)) IS NULL, NULL, ROW(CAST(ROW(B.author, B.title) AS ROW(author varchar, title varchar)) IS NULL, ROW(CAST(ROW(B.author, B.title) AS ROW(author varchar, title varchar)).author IS NULL, COALESCE(CAST(ROW(B.author, B.title) AS ROW(author varchar, title varchar)).author, '')), ROW(CAST(ROW(B.author, B.title) AS ROW(author varchar, title varchar)).title IS NULL, COALESCE(CAST(ROW(B.author, B.title) AS ROW(author varchar, title varchar)).title, '')))));

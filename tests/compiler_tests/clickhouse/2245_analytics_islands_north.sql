@@ -113,16 +113,14 @@ FROM
   synalog_home.D AS t_1_D, synalog_home.D AS t_2_D
 WHERE
   (t_2_D.d >= t_1_D.d) AND
-  ((SELECT
-    MIN(1) AS synalog_value
+  NOT (((((t_1_D.d) - (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_1_D.d) - (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_1_D.d) - (1)) * toInt8(1)) - ((toFloat64(t_1_D.d)) - (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) IS NOT NULL AND if(toTypeName(((((t_1_D.d) - (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_1_D.d) - (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_1_D.d) - (1)) * toInt8(1)) - ((toFloat64(t_1_D.d)) - (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */)) LIKE '%Float%' AND CAST(((((t_1_D.d) - (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_1_D.d) - (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_1_D.d) - (1)) * toInt8(1)) - ((toFloat64(t_1_D.d)) - (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS Nullable(String)) = '-0', '0', CAST(((((t_1_D.d) - (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_1_D.d) - (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_1_D.d) - (1)) * toInt8(1)) - ((toFloat64(t_1_D.d)) - (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
+    t_3_D.d AS synalog_k0
+  FROM
+    synalog_home.D AS t_3_D
+  GROUP BY 1) AS synalog_m)) AND
+  NOT (((((t_2_D.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_2_D.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_2_D.d) + (1)) * toInt8(1)) - ((toFloat64(t_2_D.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) IS NOT NULL AND if(toTypeName(((((t_2_D.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_2_D.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_2_D.d) + (1)) * toInt8(1)) - ((toFloat64(t_2_D.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */)) LIKE '%Float%' AND CAST(((((t_2_D.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_2_D.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_2_D.d) + (1)) * toInt8(1)) - ((toFloat64(t_2_D.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS Nullable(String)) = '-0', '0', CAST(((((t_2_D.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_2_D.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_2_D.d) + (1)) * toInt8(1)) - ((toFloat64(t_2_D.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
+    t_4_D.d AS synalog_k0
   FROM
     synalog_home.D AS t_4_D
-  WHERE
-    (t_4_D.d = ((t_1_D.d) - (1)))) IS NULL) AND
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.D AS t_6_D
-  WHERE
-    (t_6_D.d = ((t_2_D.d) + (1)))) IS NULL)
+  GROUP BY 1) AS synalog_m))
 GROUP BY 1 ORDER BY first, last;

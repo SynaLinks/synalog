@@ -86,13 +86,13 @@ print(result)
 
 ## The CLI
 
-Everything above also works without writing Python. Installing the package installs a `synalog` command that validates, compiles and runs predicates in one step. `run` (and `print`) verify the whole program first and stop with the verifier's errors if it is invalid:
+Everything above also works without writing Python. Installing the package installs a `synalog` command that validates, compiles and runs predicates in one step. `run` verifies the whole program first and stops with the verifier's errors if it is invalid:
 
 ```bash
 synalog program.l run EngineeringTeam
 ```
 
-Running `synalog` with no arguments starts an interactive session where you build a program rule by rule and query it as you go. With uv, `uvx` runs the CLI without installing anything: `uvx synalog program.l run EngineeringTeam` (duckdb and the PostgreSQL driver are bundled). See [CLI interface](cli.md).
+With uv, `uvx` runs the CLI without installing anything: `uvx synalog program.l run EngineeringTeam` (duckdb and the PostgreSQL driver are bundled). See [CLI interface](cli.md).
 
 ## Querying a CSV file
 
@@ -110,7 +110,7 @@ smoke/
 ├── entities/test_status.l
 ├── rules/failures_by_device.l
 ├── rules/runs_per_day.l
-└── layer.toml
+└── synalog.toml
 ```
 
 The table file maps the database table `smoke_tests`, referenced by its lowercase database name, to the `SmokeTests` predicate; everything else builds on it:

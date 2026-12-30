@@ -26,6 +26,6 @@ WITH t_1_Score AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argMaxIf(Score.name, (Score.s, Score.name), Score.s IS NOT NULL) AS name
+  tupleElement(argMax(tuple(Score.name), (isNotNull(Score.s), ifNull(Score.s <> Score.s, 0), if(ifNull(Score.s <> Score.s, 0), NULL, Score.s), isNotNull(Score.name), Score.name)), 1) AS name
 FROM
   t_1_Score AS Score;

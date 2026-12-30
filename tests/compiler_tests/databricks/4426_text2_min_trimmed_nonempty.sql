@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_W AS (SELECT * FROM VALUES
   (1, "Hello"),
   (2, " a "),
@@ -13,4 +16,5 @@ SELECT
 FROM
   t_0_W AS W
 WHERE
-  (TRIM(W.s) != "");
+  (TRIM(W.s) != "")
+HAVING COUNT(*) >= 0;

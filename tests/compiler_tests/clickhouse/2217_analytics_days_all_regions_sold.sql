@@ -200,7 +200,7 @@ t_0_Missing AS (SELECT
 FROM
   synalog_home.Day AS t_1_Day, t_2_Region AS Region
 WHERE
-  NOT (Region.r IS NOT NULL AND t_1_Day.d IS NOT NULL AND (CAST(Region.r AS Nullable(String)), CAST(t_1_Day.d AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT (Region.r IS NOT NULL AND t_1_Day.d IS NOT NULL AND (if(toTypeName(Region.r) LIKE '%Float%' AND CAST(Region.r AS Nullable(String)) = '-0', '0', CAST(Region.r AS Nullable(String))), if(toTypeName(t_1_Day.d) LIKE '%Float%' AND CAST(t_1_Day.d AS Nullable(String)) = '-0', '0', CAST(t_1_Day.d AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     t_3_S.r AS synalog_k0,
     t_3_S.d AS synalog_k1
   FROM
@@ -212,7 +212,7 @@ SELECT
 FROM
   synalog_home.Day AS Day
 WHERE
-  NOT (Day.d IS NOT NULL AND CAST(Day.d AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (Day.d IS NOT NULL AND if(toTypeName(Day.d) LIKE '%Float%' AND CAST(Day.d AS Nullable(String)) = '-0', '0', CAST(Day.d AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     Missing.d AS synalog_k0
   FROM
     t_0_Missing AS Missing

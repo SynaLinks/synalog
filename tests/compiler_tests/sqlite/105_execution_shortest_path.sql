@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_29_Dist_MultBodyAggAux_recursive_head_f1 AS (SELECT * FROM (
   
     SELECT
@@ -42,7 +45,7 @@ t_26_Dist_MultBodyAggAux_recursive_head_f2 AS (SELECT * FROM (
   
     SELECT
       t_27_Edge.y AS node,
-      ((Dist_r0.d) + (1)) AS d
+      (CASE WHEN TYPEOF((Dist_r0.d) + (1)) = 'real' AND TYPEOF(Dist_r0.d) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Dist_r0.d) + (1) END) AS d
     FROM
       t_28_Dist_r0 AS Dist_r0, t_31_Edge AS t_27_Edge
     WHERE
@@ -64,7 +67,7 @@ t_23_Dist_MultBodyAggAux_recursive_head_f3 AS (SELECT * FROM (
   
     SELECT
       t_24_Edge.y AS node,
-      ((Dist_r1.d) + (1)) AS d
+      (CASE WHEN TYPEOF((Dist_r1.d) + (1)) = 'real' AND TYPEOF(Dist_r1.d) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Dist_r1.d) + (1) END) AS d
     FROM
       t_25_Dist_r1 AS Dist_r1, t_31_Edge AS t_24_Edge
     WHERE
@@ -86,7 +89,7 @@ t_20_Dist_MultBodyAggAux_recursive_head_f4 AS (SELECT * FROM (
   
     SELECT
       t_21_Edge.y AS node,
-      ((Dist_r2.d) + (1)) AS d
+      (CASE WHEN TYPEOF((Dist_r2.d) + (1)) = 'real' AND TYPEOF(Dist_r2.d) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Dist_r2.d) + (1) END) AS d
     FROM
       t_22_Dist_r2 AS Dist_r2, t_31_Edge AS t_21_Edge
     WHERE
@@ -108,7 +111,7 @@ t_17_Dist_MultBodyAggAux_recursive_head_f5 AS (SELECT * FROM (
   
     SELECT
       t_18_Edge.y AS node,
-      ((Dist_r3.d) + (1)) AS d
+      (CASE WHEN TYPEOF((Dist_r3.d) + (1)) = 'real' AND TYPEOF(Dist_r3.d) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Dist_r3.d) + (1) END) AS d
     FROM
       t_19_Dist_r3 AS Dist_r3, t_31_Edge AS t_18_Edge
     WHERE
@@ -130,7 +133,7 @@ t_14_Dist_MultBodyAggAux_recursive_head_f6 AS (SELECT * FROM (
   
     SELECT
       t_15_Edge.y AS node,
-      ((Dist_r4.d) + (1)) AS d
+      (CASE WHEN TYPEOF((Dist_r4.d) + (1)) = 'real' AND TYPEOF(Dist_r4.d) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Dist_r4.d) + (1) END) AS d
     FROM
       t_16_Dist_r4 AS Dist_r4, t_31_Edge AS t_15_Edge
     WHERE
@@ -152,7 +155,7 @@ t_11_Dist_MultBodyAggAux_recursive_head_f7 AS (SELECT * FROM (
   
     SELECT
       t_12_Edge.y AS node,
-      ((Dist_r5.d) + (1)) AS d
+      (CASE WHEN TYPEOF((Dist_r5.d) + (1)) = 'real' AND TYPEOF(Dist_r5.d) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Dist_r5.d) + (1) END) AS d
     FROM
       t_13_Dist_r5 AS Dist_r5, t_31_Edge AS t_12_Edge
     WHERE
@@ -174,7 +177,7 @@ t_8_Dist_MultBodyAggAux_recursive_head_f8 AS (SELECT * FROM (
   
     SELECT
       t_9_Edge.y AS node,
-      ((Dist_r6.d) + (1)) AS d
+      (CASE WHEN TYPEOF((Dist_r6.d) + (1)) = 'real' AND TYPEOF(Dist_r6.d) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Dist_r6.d) + (1) END) AS d
     FROM
       t_10_Dist_r6 AS Dist_r6, t_31_Edge AS t_9_Edge
     WHERE
@@ -196,7 +199,7 @@ t_5_Dist_MultBodyAggAux_recursive_head_f9 AS (SELECT * FROM (
   
     SELECT
       t_6_Edge.y AS node,
-      ((Dist_r7.d) + (1)) AS d
+      (CASE WHEN TYPEOF((Dist_r7.d) + (1)) = 'real' AND TYPEOF(Dist_r7.d) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Dist_r7.d) + (1) END) AS d
     FROM
       t_7_Dist_r7 AS Dist_r7, t_31_Edge AS t_6_Edge
     WHERE
@@ -218,7 +221,7 @@ t_2_Dist_MultBodyAggAux_recursive_head_f10 AS (SELECT * FROM (
   
     SELECT
       t_3_Edge.y AS node,
-      ((Dist_r8.d) + (1)) AS d
+      (CASE WHEN TYPEOF((Dist_r8.d) + (1)) = 'real' AND TYPEOF(Dist_r8.d) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Dist_r8.d) + (1) END) AS d
     FROM
       t_4_Dist_r8 AS Dist_r8, t_31_Edge AS t_3_Edge
     WHERE
@@ -240,7 +243,7 @@ t_0_Dist_MultBodyAggAux_recursive_head_f11 AS (SELECT * FROM (
   
     SELECT
       Edge.y AS node,
-      ((Dist_r9.d) + (1)) AS d
+      (CASE WHEN TYPEOF((Dist_r9.d) + (1)) = 'real' AND TYPEOF(Dist_r9.d) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Dist_r9.d) + (1) END) AS d
     FROM
       t_1_Dist_r9 AS Dist_r9, t_31_Edge AS Edge
     WHERE
@@ -252,4 +255,4 @@ SELECT
   MIN(Dist_MultBodyAggAux_recursive_head_f11.d) AS d
 FROM
   t_0_Dist_MultBodyAggAux_recursive_head_f11 AS Dist_MultBodyAggAux_recursive_head_f11
-GROUP BY Dist_MultBodyAggAux_recursive_head_f11.node ORDER BY node;
+GROUP BY Dist_MultBodyAggAux_recursive_head_f11.node ORDER BY node NULLS LAST;

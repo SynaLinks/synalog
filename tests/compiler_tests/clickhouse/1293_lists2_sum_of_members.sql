@@ -32,7 +32,7 @@ WITH t_1_L AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_L.id AS id,
-  SUM(x_3) AS s
+  (((SUM(x_3)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(x_3)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(x_3)) * toInt8(1)) - (SUM(toFloat64(x_3)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS s
 FROM
   t_1_L AS t_0_L
   ARRAY JOIN t_0_L.l AS x_3

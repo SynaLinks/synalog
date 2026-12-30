@@ -30,5 +30,5 @@ SELECT
 FROM
   t_1_N AS t_0_N
 WHERE
-  (((t_0_N.n) + (1)) > 3) AND
+  (((((t_0_N.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_0_N.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_0_N.n) + (1)) * toInt8(1)) - ((toFloat64(t_0_N.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) > 3) AND
   (t_0_N.n < 3);

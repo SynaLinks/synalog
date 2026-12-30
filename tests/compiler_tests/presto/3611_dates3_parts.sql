@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
@@ -52,8 +55,8 @@ WITH t_0_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   V.id AS id,
-  CAST(SUBSTR(V.d, 1, 4) AS BIGINT) AS y,
-  CAST(SUBSTR(V.d, 6, 2) AS BIGINT) AS m,
-  CAST(SUBSTR(V.d, 9, 2) AS BIGINT) AS dd
+  CAST(CAST(TRIM(SUBSTR(V.d, 1, 4)) AS DECIMAL(38,18)) AS BIGINT) AS y,
+  CAST(CAST(TRIM(SUBSTR(V.d, 6, 2)) AS DECIMAL(38,18)) AS BIGINT) AS m,
+  CAST(CAST(TRIM(SUBSTR(V.d, 9, 2)) AS DECIMAL(38,18)) AS BIGINT) AS dd
 FROM
   t_0_V AS V ORDER BY id;

@@ -27,7 +27,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr1;
 CREATE TABLE synalog_home.C_ifr1 ENGINE = Memory AS WITH t_0_C_MultBodyAggAux_f2 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr0.n) + (1)) AS n
+      ((((C_ifr0.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_ifr0.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_ifr0.n) + (1)) * toInt8(1)) - ((toFloat64(C_ifr0.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.C_ifr0 AS C_ifr0
     WHERE
@@ -49,7 +49,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr2;
 CREATE TABLE synalog_home.C_ifr2 ENGINE = Memory AS WITH t_0_C_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr1.n) + (1)) AS n
+      ((((C_ifr1.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_ifr1.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_ifr1.n) + (1)) * toInt8(1)) - ((toFloat64(C_ifr1.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.C_ifr1 AS C_ifr1
     WHERE
@@ -71,7 +71,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr1;
 CREATE TABLE synalog_home.C_ifr1 ENGINE = Memory AS WITH t_0_C_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr2.n) + (1)) AS n
+      ((((C_ifr2.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_ifr2.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_ifr2.n) + (1)) * toInt8(1)) - ((toFloat64(C_ifr2.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.C_ifr2 AS C_ifr2
     WHERE
@@ -93,7 +93,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr2;
 CREATE TABLE synalog_home.C_ifr2 ENGINE = Memory AS WITH t_0_C_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr1.n) + (1)) AS n
+      ((((C_ifr1.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_ifr1.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_ifr1.n) + (1)) * toInt8(1)) - ((toFloat64(C_ifr1.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.C_ifr1 AS C_ifr1
     WHERE
@@ -113,7 +113,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr1;
 CREATE TABLE synalog_home.C_ifr1 ENGINE = Memory AS WITH t_0_C_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr2.n) + (1)) AS n
+      ((((C_ifr2.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_ifr2.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_ifr2.n) + (1)) * toInt8(1)) - ((toFloat64(C_ifr2.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.C_ifr2 AS C_ifr2
     WHERE
@@ -133,7 +133,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr2;
 CREATE TABLE synalog_home.C_ifr2 ENGINE = Memory AS WITH t_0_C_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr1.n) + (1)) AS n
+      ((((C_ifr1.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_ifr1.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_ifr1.n) + (1)) * toInt8(1)) - ((toFloat64(C_ifr1.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.C_ifr1 AS C_ifr1
     WHERE
@@ -153,7 +153,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr1;
 CREATE TABLE synalog_home.C_ifr1 ENGINE = Memory AS WITH t_0_C_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr2.n) + (1)) AS n
+      ((((C_ifr2.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_ifr2.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_ifr2.n) + (1)) * toInt8(1)) - ((toFloat64(C_ifr2.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.C_ifr2 AS C_ifr2
     WHERE
@@ -173,7 +173,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr2;
 CREATE TABLE synalog_home.C_ifr2 ENGINE = Memory AS WITH t_0_C_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr1.n) + (1)) AS n
+      ((((C_ifr1.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_ifr1.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_ifr1.n) + (1)) * toInt8(1)) - ((toFloat64(C_ifr1.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.C_ifr1 AS C_ifr1
     WHERE
@@ -193,7 +193,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr1;
 CREATE TABLE synalog_home.C_ifr1 ENGINE = Memory AS WITH t_0_C_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr2.n) + (1)) AS n
+      ((((C_ifr2.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_ifr2.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_ifr2.n) + (1)) * toInt8(1)) - ((toFloat64(C_ifr2.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.C_ifr2 AS C_ifr2
     WHERE
@@ -213,7 +213,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr2;
 CREATE TABLE synalog_home.C_ifr2 ENGINE = Memory AS WITH t_0_C_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr1.n) + (1)) AS n
+      ((((C_ifr1.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_ifr1.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_ifr1.n) + (1)) * toInt8(1)) - ((toFloat64(C_ifr1.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.C_ifr1 AS C_ifr1
     WHERE
@@ -233,7 +233,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr1;
 CREATE TABLE synalog_home.C_ifr1 ENGINE = Memory AS WITH t_0_C_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr2.n) + (1)) AS n
+      ((((C_ifr2.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_ifr2.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_ifr2.n) + (1)) * toInt8(1)) - ((toFloat64(C_ifr2.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.C_ifr2 AS C_ifr2
     WHERE
@@ -253,7 +253,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr2;
 CREATE TABLE synalog_home.C_ifr2 ENGINE = Memory AS WITH t_0_C_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr1.n) + (1)) AS n
+      ((((C_ifr1.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_ifr1.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_ifr1.n) + (1)) * toInt8(1)) - ((toFloat64(C_ifr1.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.C_ifr1 AS C_ifr1
     WHERE
@@ -273,7 +273,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr1;
 CREATE TABLE synalog_home.C_ifr1 ENGINE = Memory AS WITH t_0_C_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr2.n) + (1)) AS n
+      ((((C_ifr2.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_ifr2.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_ifr2.n) + (1)) * toInt8(1)) - ((toFloat64(C_ifr2.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.C_ifr2 AS C_ifr2
     WHERE
@@ -293,7 +293,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr2;
 CREATE TABLE synalog_home.C_ifr2 ENGINE = Memory AS WITH t_0_C_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr1.n) + (1)) AS n
+      ((((C_ifr1.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_ifr1.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_ifr1.n) + (1)) * toInt8(1)) - ((toFloat64(C_ifr1.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.C_ifr1 AS C_ifr1
     WHERE
@@ -313,7 +313,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr1;
 CREATE TABLE synalog_home.C_ifr1 ENGINE = Memory AS WITH t_0_C_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr2.n) + (1)) AS n
+      ((((C_ifr2.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_ifr2.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_ifr2.n) + (1)) * toInt8(1)) - ((toFloat64(C_ifr2.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.C_ifr2 AS C_ifr2
     WHERE
@@ -333,7 +333,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr2;
 CREATE TABLE synalog_home.C_ifr2 ENGINE = Memory AS WITH t_0_C_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr1.n) + (1)) AS n
+      ((((C_ifr1.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_ifr1.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_ifr1.n) + (1)) * toInt8(1)) - ((toFloat64(C_ifr1.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.C_ifr1 AS C_ifr1
     WHERE
@@ -353,7 +353,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr1;
 CREATE TABLE synalog_home.C_ifr1 ENGINE = Memory AS WITH t_0_C_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr2.n) + (1)) AS n
+      ((((C_ifr2.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_ifr2.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_ifr2.n) + (1)) * toInt8(1)) - ((toFloat64(C_ifr2.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.C_ifr2 AS C_ifr2
     WHERE
@@ -373,7 +373,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr2;
 CREATE TABLE synalog_home.C_ifr2 ENGINE = Memory AS WITH t_0_C_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr1.n) + (1)) AS n
+      ((((C_ifr1.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_ifr1.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_ifr1.n) + (1)) * toInt8(1)) - ((toFloat64(C_ifr1.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.C_ifr1 AS C_ifr1
     WHERE
@@ -393,7 +393,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr1;
 CREATE TABLE synalog_home.C_ifr1 ENGINE = Memory AS WITH t_0_C_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr2.n) + (1)) AS n
+      ((((C_ifr2.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_ifr2.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_ifr2.n) + (1)) * toInt8(1)) - ((toFloat64(C_ifr2.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.C_ifr2 AS C_ifr2
     WHERE
@@ -413,7 +413,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr2;
 CREATE TABLE synalog_home.C_ifr2 ENGINE = Memory AS WITH t_0_C_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr1.n) + (1)) AS n
+      ((((C_ifr1.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_ifr1.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_ifr1.n) + (1)) * toInt8(1)) - ((toFloat64(C_ifr1.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.C_ifr1 AS C_ifr1
     WHERE
@@ -433,7 +433,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr1;
 CREATE TABLE synalog_home.C_ifr1 ENGINE = Memory AS WITH t_0_C_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr2.n) + (1)) AS n
+      ((((C_ifr2.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_ifr2.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_ifr2.n) + (1)) * toInt8(1)) - ((toFloat64(C_ifr2.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.C_ifr2 AS C_ifr2
     WHERE
@@ -453,7 +453,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr2;
 CREATE TABLE synalog_home.C_ifr2 ENGINE = Memory AS WITH t_0_C_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr1.n) + (1)) AS n
+      ((((C_ifr1.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_ifr1.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_ifr1.n) + (1)) * toInt8(1)) - ((toFloat64(C_ifr1.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.C_ifr1 AS C_ifr1
     WHERE
@@ -473,7 +473,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr1;
 CREATE TABLE synalog_home.C_ifr1 ENGINE = Memory AS WITH t_0_C_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr2.n) + (1)) AS n
+      ((((C_ifr2.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_ifr2.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_ifr2.n) + (1)) * toInt8(1)) - ((toFloat64(C_ifr2.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.C_ifr2 AS C_ifr2
     WHERE
@@ -492,7 +492,7 @@ FROM
 WITH t_0_C_MultBodyAggAux_f5 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr3.n) + (1)) AS n
+      ((((C_ifr3.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_ifr3.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_ifr3.n) + (1)) * toInt8(1)) - ((toFloat64(C_ifr3.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.C_ifr1 AS C_ifr3
     WHERE

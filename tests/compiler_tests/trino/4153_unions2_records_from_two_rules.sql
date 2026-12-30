@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_R AS (SELECT * FROM (
   
     SELECT
@@ -7,7 +10,7 @@ WITH t_1_R AS (SELECT * FROM (
   
     SELECT
       2 AS k,
-      CAST(ROW(ARRAY[7, 8], 'b') AS ROW(l array(double), n varchar)) AS r
+      CAST(CAST(ROW(ARRAY[7, 8], 'b') AS ROW(l array(bigint), n varchar)) AS ROW(l array(double), n varchar)) AS r
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

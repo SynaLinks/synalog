@@ -42,6 +42,6 @@ WITH t_0_Person AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Person.id AS id,
-  ((Person.age) + (1)) AS next
+  ((((Person.age) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Person.age) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Person.age) + (1)) * toInt8(1)) - ((toFloat64(Person.age)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS next
 FROM
   t_0_Person AS Person ORDER BY id, next;

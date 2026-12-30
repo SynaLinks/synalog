@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Stock AS (SELECT * FROM VALUES
   ("north", "bolt", 120),
   ("north", "nut", 40),
@@ -36,4 +39,5 @@ FROM
 WHERE
   (Total.n < Reorder.level) AND
   (Reorder.item = Total.item) AND
-  (Price.item = Total.item);
+  (Price.item = Total.item)
+HAVING COUNT(*) >= 0;

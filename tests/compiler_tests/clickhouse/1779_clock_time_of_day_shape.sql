@@ -9,7 +9,7 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  lengthUTF8(substringUTF8(CAST(Now.timestamp AS Nullable(String)), 12, 8)) AS n,
+  toInt64(lengthUTF8(substringUTF8(CAST(Now.timestamp AS Nullable(String)), 12, 8))) AS n,
   substringUTF8(substringUTF8(CAST(Now.timestamp AS Nullable(String)), 12, 8), 3, 1) AS a,
   substringUTF8(substringUTF8(CAST(Now.timestamp AS Nullable(String)), 12, 8), 6, 1) AS b
 FROM

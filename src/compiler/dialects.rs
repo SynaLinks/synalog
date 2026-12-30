@@ -13,6 +13,7 @@
 // rule_translate::decorate_combine_rule(). The boolean flag on the Dialect trait
 // controls whether it's called from universe.rs during combine processing.
 
+use super::numbers::{Number, Numbers};
 use std::collections::HashMap;
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
@@ -64,6 +65,7 @@ pub fn psql_record_columns(ty: &Type) -> String {
     fn column_type(t: &Type) -> String {
         match t {
             Type::Record { .. } => record_type_name(t),
+            Type::List(inner) if matches!(**inner, Type::List(_)) => "jsonb[]".to_string(),
             Type::List(inner) => format!("{}[]", column_type(inner)),
             Type::Number => "numeric".to_string(),
             Type::Bool => "boolean".to_string(),
@@ -84,6 +86,138 @@ pub fn psql_record_columns(ty: &Type) -> String {
 // ---------------------------------------------------------------------------
 // GroupBySpec + Dialect trait
 // ---------------------------------------------------------------------------
+
+/// What writes a number, spaces around it or not, to MySQL and PostgreSQL.
+const NUMBER_PATTERN: &str = "^[[:space:]]*[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?[[:space:]]*$";
+
+/// What a type `TryCast` names holds, for the engines that must test a value
+/// before they cast it.
+pub enum CastType {
+    /// The least and the greatest.
+    Int(i64, i64),
+    Float,
+    /// Digits in all, and those after the point.
+    Decimal(u32, u32),
+    Text,
+    /// A date, or a date and a time.
+    Time,
+    Other,
+}
+
+impl CastType {
+    pub fn of(sql_type: &str) -> Self {
+        let upper = sql_type.trim().to_ascii_uppercase();
+        let (name, inside) = upper.split_once('(').unwrap_or((&upper, ""));
+        match name.trim() {
+            "BIGINT" | "INT64" | "INT8" | "LONG" | "SIGNED" => Self::Int(i64::MIN, i64::MAX),
+            "INT" | "INTEGER" | "INT4" | "INT32" => Self::Int(i32::MIN.into(), i32::MAX.into()),
+            "SMALLINT" | "INT2" | "INT16" => Self::Int(i16::MIN.into(), i16::MAX.into()),
+            "TINYINT" => Self::Int(i8::MIN.into(), i8::MAX.into()),
+            "DOUBLE" | "DOUBLE PRECISION" | "FLOAT" | "REAL" | "FLOAT64" | "FLOAT32" | "FLOAT8" | "FLOAT4" => Self::Float,
+            "DECIMAL" | "NUMERIC" if !inside.is_empty() => {
+                let mut sizes = inside.trim_end_matches(')').split(',').map(|n| n.trim().parse().unwrap_or(0));
+                Self::Decimal(sizes.next().unwrap_or(0), sizes.next().unwrap_or(0))
+            }
+            "TEXT" | "VARCHAR" | "CHAR" | "STRING" => Self::Text,
+            "DATE" | "DATE32" | "DATETIME" | "DATETIME64" | "TIMESTAMP" => Self::Time,
+            _ => Self::Other,
+        }
+    }
+}
+
+/// `{0}`, a float or a fraction, where -0.0 is 0.0, of the same type
+/// (`{0} + 0.0` makes a double of a decimal).
+pub const ONE_ZERO: &str = "if({0} = 0, abs({0}), {0})";
+
+/// `comparable` of the engines with lambdas: a row of whether the value is
+/// null, and of the value. Trino and Presto compare no row nor list that holds
+/// a null; Spark and ClickHouse take it for the least.
+fn comparable_row(dialect: &dyn Dialect, ty: &Type, sql: &str) -> String {
+    let clickhouse = dialect.name() == "clickhouse";
+    let row = match dialect.name() {
+        "clickhouse" => "tuple",
+        "databricks" => "STRUCT",
+        _ => "ROW",
+    };
+    let or = |default: &str| format!("{row}({sql} IS NULL, COALESCE({sql}, {default}))");
+    match ty {
+        Type::Number if clickhouse => {
+            format!("tuple({sql} IS NULL, ifNull({sql} <> {sql}, 0), ifNull(if({sql} <> {sql}, NULL, {sql}), 0))")
+        }
+        Type::Number if dialect.nan_apart() => {
+            format!("{row}({sql} IS NULL, COALESCE({sql} <> {sql}, false), CASE WHEN {sql} = {sql} THEN {sql} ELSE 0 END)")
+        }
+        Type::Number => or("0"),
+        Type::String => or("''"),
+        Type::Bool => or("false"),
+        // Whole: it may hold fields the program does not name.
+        Type::Record { is_opened: true, .. } => sql.to_string(),
+        Type::Record { .. } => {
+            let values: Vec<String> = fields_in_order(ty).iter()
+                .map(|(f, t)| dialect.comparable(t, &dialect.subscript(sql, f, false)))
+                .collect();
+            format!("{row}({sql} IS NULL, {})", values.join(", "))
+        }
+        Type::List(inner) => {
+            let element = format!("synalog_l{}", sql.matches("synalog_l").count());
+            let value = dialect.comparable(inner, &element);
+            if clickhouse {
+                return format!("arrayMap({element} -> {value}, {sql})");
+            }
+            format!("{row}({sql} IS NULL, TRANSFORM(COALESCE({sql}, {}), {element} -> {value}))", dialect.empty_array_literal())
+        }
+        _ => sql.to_string(),
+    }
+}
+
+/// The fields of a record by name, the order its values are written in.
+fn fields_in_order(ty: &Type) -> Vec<(&String, &Type)> {
+    let Type::Record { fields, .. } = ty else { return Vec::new() };
+    let mut fields: Vec<_> = fields.iter().collect();
+    fields.sort_by(|a, b| a.0.cmp(b.0));
+    fields
+}
+
+/// `of_nested` of the engines whose lists are sorted with a lambda.
+fn sorted_by_comparable(dialect: &dyn Dialect, function: &str, ty: &Type) -> Option<String> {
+    let list = match function {
+        "Sort" => "{0}",
+        "Unique" => "ARRAY_DISTINCT({0})",
+        "Set" if dialect.name() == "databricks" => "ARRAY_DISTINCT(TRANSFORM(COLLECT_LIST(STRUCT({0} AS v)), s -> s.v))",
+        "Set" => "ARRAY_AGG(DISTINCT {0})",
+        "Max" | "Min" => {
+            return Some(format!("(MAX_BY({{0}}, {}) FILTER (WHERE {{0}} IS NOT NULL))", dialect.comparable(ty, "{0}"))
+                .replace("MAX_BY", if function == "Max" { "MAX_BY" } else { "MIN_BY" }));
+        }
+        _ => return None,
+    };
+    let (x, y) = (dialect.comparable(ty, "synalog_x"), dialect.comparable(ty, "synalog_y"));
+    let sorted = format!("ARRAY_SORT({list}, (synalog_x, synalog_y) -> IF(synalog_x IS NULL AND synalog_y IS NULL, 0, IF({x} < {y}, -1, IF({x} > {y}, 1, 0))))");
+    Some(if function == "Set" { format!("(CASE WHEN COUNT(*) = 0 THEN NULL ELSE {sorted} END)") } else { sorted })
+}
+
+/// A field of a record: its name, the SQL of its value, its type and, where
+/// it is known, which numbers it holds.
+pub type Field<'a> = (&'a str, &'a str, &'a Type, Option<&'a Numbers>);
+
+/// Whether every field of the records of a type is known, and every type in it:
+/// a stored record is known by the fields a program reads, and may hold others.
+pub(crate) fn fully_known(ty: &Type) -> bool {
+    match ty {
+        Type::Any | Type::Atomic => false,
+        Type::List(inner) => fully_known(inner),
+        Type::Record { fields, is_opened } => !is_opened && fields.values().all(fully_known),
+        _ => true,
+    }
+}
+
+/// `equal_nested` of values not fully known: as values, whole, which no join hashes.
+const EQUAL_AS_VALUES: &str = "IF({0} IS NULL OR {1} IS NULL, NULL, {0} IS NOT DISTINCT FROM {1})";
+
+/// Whether a type is a list or a record.
+pub(crate) fn is_nested(ty: &Type) -> bool {
+    matches!(ty, Type::List(_) | Type::Record { .. })
+}
 
 /// How GROUP BY references columns.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -226,13 +360,33 @@ pub trait Dialect {
         "{0} IS DISTINCT FROM {1}"
     }
 
-    /// `ToInt64` of an argument with no fraction by its form (text, a whole
-    /// number written out), where the general `ToInt64` (which rounds a
-    /// fraction) does not fit: SQLite before 3.46 has a fixed parser stack,
-    /// which its nested conversions overflowed; DuckDB's ROUND takes no text;
-    /// PostgreSQL's round goes through numeric. A template of `{0}`.
-    fn int64_of_text(&self) -> Option<&'static str> {
+    /// `ToInt64` of a whole number written out, `{0}`: nothing to round.
+    fn int64_of_literal(&self) -> Option<&'static str> {
         None
+    }
+
+    /// `ToInt64` (`ToFloat64` if `float`) of a text `{0}`: the number it
+    /// writes, spaces around it or not, a fraction rounded half away from zero;
+    /// an error of any other text, which some engines make 0 or null.
+    fn number_of_text(&self, float: bool) -> String;
+
+    /// Whether a value no type is known of may be a text too: SQLite types
+    /// values, not columns.
+    fn types_values(&self) -> bool {
+        false
+    }
+
+    /// `sql`, a column holding unsigned integers, itself or in its lists and
+    /// records, read as `sql_type`, the same with signed ones: an error past
+    /// 2^63, not another number.
+    fn signed(&self, sql: &str, _sql_type: &str) -> String {
+        sql.to_string()
+    }
+
+    /// `TryCast({0}, "...")` to what `to` holds, `sql_type` here: null where `{0}` is no such value. A number
+    /// is read as `number_of_text` reads it, whatever the type of `{0}`.
+    fn try_cast(&self, _to: CastType, sql_type: &str) -> String {
+        format!("TRY_CAST({{0}} AS {sql_type})")
     }
 
     /// `ToString` of a number, the same text on every engine: a whole number
@@ -252,6 +406,77 @@ pub trait Dialect {
     /// the value, an expression maybe, is written and computed once.
     fn bind_value(&self) -> &'static str {
         "(SELECT {body} FROM (SELECT {0} AS synalog_v) AS synalog_n)"
+    }
+
+    /// Whether a NaN is not equal to itself here, nor greater than a number,
+    /// as it is on the other engines.
+    fn nan_apart(&self) -> bool {
+        false
+    }
+
+    /// `{0} op {1}` where a NaN is the greatest number and equal to itself,
+    /// `a` and `b` telling which side may be one; None where SQL's operator
+    /// says so.
+    fn compared_with_nan(&self, op: &str, a: bool, b: bool) -> Option<&'static str> {
+        if !self.nan_apart() {
+            return None;
+        }
+        match op {
+            // Two equalities, each side of its own values: a join hashes them.
+            "==" if a && b => Some(
+                "/* NaN */ (CASE WHEN {0} <> {0} THEN 1 WHEN {0} = {0} THEN 0 END) = (CASE WHEN {1} <> {1} THEN 1 WHEN {1} = {1} THEN 0 END) \
+                 AND (CASE WHEN {0} <> {0} OR {0} = 0 THEN 0e0 ELSE {0} END) = (CASE WHEN {1} <> {1} OR {1} = 0 THEN 0e0 ELSE {1} END)",
+            ),
+            "!=" if a && b => Some("({0} <> {1} AND /* NaN */ ({0} = {0} OR {1} = {1}))"),
+            ">" if a => Some("({0} > {1} OR /* NaN */ ({0} <> {0} AND {1} = {1}))"),
+            "<" if b => Some("({0} < {1} OR /* NaN */ ({1} <> {1} AND {0} = {0}))"),
+            // The last condition is null when the other side is.
+            ">=" if a => Some("({0} >= {1} OR /* NaN */ ({0} <> {0} AND ({1} = {1} OR {1} <> {1})))"),
+            "<=" if b => Some("({0} <= {1} OR /* NaN */ ({1} <> {1} AND ({0} = {0} OR {0} <> {0})))"),
+            _ => None,
+        }
+    }
+
+    /// Whether `function` tells -0.0 from 0.0 here, which are equal: its
+    /// values are then written as [`ONE_ZERO`]. `GROUP BY` is one too, and
+    /// `==`, whose join hashes them.
+    fn zeros_apart(&self, _function: &str) -> bool {
+        false
+    }
+
+    /// The list `{0}` of floats with [`ONE_ZERO`], where `zeros_apart`.
+    fn list_with_one_zero(&self) -> String {
+        format!("transform({{0}}, synalog_v -> {})", ONE_ZERO.replace("{0}", "synalog_v"))
+    }
+
+    /// Whether `{0}` is in the list `{1}`, a NaN being equal to itself;
+    /// None where the engine's own operator says so.
+    fn in_with_nan(&self) -> Option<&'static str> {
+        None
+    }
+
+    /// The template of a built-in whose first argument holds floats, where
+    /// the engine's own function does not take a NaN as the others do: it is
+    /// the greatest number, and what is computed of one is one.
+    fn of_floats(&self, _function: &str) -> Option<&'static str> {
+        None
+    }
+
+    /// Whether whole numbers past 64 bits are wrong here, not an error as on
+    /// the other engines: the compiler then writes `checked_arithmetic`.
+    fn checks_overflow(&self) -> bool {
+        false
+    }
+
+    /// `exact`, a calculation of the `operands`, or an error ([`OVERFLOW`])
+    /// when it is past 64 bits. `float` is the same calculation in floats.
+    fn checked_arithmetic(&self, exact: &str, _float: &str, _operands: &[String]) -> String {
+        exact.to_string()
+    }
+
+    /// `body`, where each name stands for its value.
+    fn bind_values(&self, _named: &[(&str, &str)], body: &str) -> String {
+        body.to_string()
     }
 
     /// The least and greatest of booleans, where MIN and MAX take none
@@ -385,6 +610,11 @@ pub trait Dialect {
         ""
     }
 
+    /// A whole number written out.
+    fn integer_literal(&self, text: &str) -> String {
+        text.to_string()
+    }
+
     /// A number written with a decimal point (`1.5`), which is a float.
     fn float_literal(&self, text: &str) -> String {
         text.to_string()
@@ -451,7 +681,7 @@ pub trait Dialect {
     /// `ty`, where the dialect keeps lists and records in JSON and a value
     /// read out of one stays JSON (MySQL: a text is quoted, a null is JSON's
     /// own). None to keep it as it is.
-    fn json_scalar(&self, _json: &str, _ty: &Type) -> Option<String> {
+    fn json_scalar(&self, _json: &str, _ty: &Type, _number: Option<Number>) -> Option<String> {
         None
     }
 
@@ -459,6 +689,80 @@ pub trait Dialect {
     /// when the dialect writes one.
     fn typed_array(&self, _array: &str, _element: &Type) -> Option<String> {
         None
+    }
+
+    /// `{0}`, a list or a record of type `ty`, as an element of a list, where
+    /// that is not the value itself: PostgreSQL's arrays hold no arrays (it
+    /// makes one grid of them), SQLite's JSON is text once read.
+    fn as_element(&self, _ty: &Type) -> Option<&'static str> {
+        None
+    }
+
+    /// `sql`, a column of a table of the database, of type `ty`, as the lists
+    /// `as_element` writes: PostgreSQL stores a list of lists as a grid.
+    fn stored(&self, _ty: &Type, sql: &str) -> String {
+        sql.to_string()
+    }
+
+    /// `{0}`, an element of a list `as_element` wrote, as the value of type
+    /// `ty` it is. `number` is which its numbers are.
+    fn of_element(&self, _ty: &Type, _number: Option<Number>) -> Option<String> {
+        None
+    }
+
+    /// The template of `List`, `Set`, `Sort` or `Unique` of lists or records
+    /// (`ty`), where the engine's own does not order or hold them.
+    fn of_nested(&self, _function: &str, _ty: &Type, _number: Option<Number>) -> Option<String> {
+        None
+    }
+
+    /// `{0}`, what ArgMin or ArgMax picked, as a value of type `ty`.
+    fn picked(&self, _ty: &Type, _number: Option<Number>) -> String {
+        "{0}".to_string()
+    }
+
+    /// What `function`, a helper of the library, writes of a value `{0}` of
+    /// type `ty`, when it depends on the type.
+    fn library_helper(&self, function: &str, ty: &Type) -> Option<String> {
+        (function == "SynalogOrderKey" && is_nested(ty)).then(|| self.comparable(ty, "{0}"))
+    }
+
+    /// `sql`, of type `ty`, as a value the engine orders as the others do:
+    /// lists and records by what they hold, one after the other, a null in
+    /// them the greatest.
+    fn comparable(&self, _ty: &Type, sql: &str) -> String {
+        sql.to_string()
+    }
+
+    /// `{0} op {1}` of two lists or records of type `ty`, where the engine's
+    /// own does not say that two of them that hold a null are equal.
+    fn equal_nested(&self, _ty: &Type) -> Option<String> {
+        None
+    }
+
+    /// `{0}`, a number or a list of numbers (`ty`), in floats, where a whole
+    /// number and a float have no common type.
+    fn in_floats(&self, _ty: &Type) -> Option<&'static str> {
+        None
+    }
+
+    /// Whether the keys of a group are computed in a subquery. Presto's
+    /// optimizer never ends on `SELECT x, 0 ... WHERE x = 0 GROUP BY 1, 2`: a
+    /// key that a condition sets to the value another key is computed to be.
+    fn computes_keys_first(&self) -> bool {
+        false
+    }
+
+    /// A condition always true of the one row of an aggregation with no key.
+    /// Spark's optimizer takes an aggregation of constants over it (`MIN(1)`,
+    /// a negation) for one over the rows below, and forgets the row.
+    fn having_of_one_row(&self) -> Option<&'static str> {
+        None
+    }
+
+    /// Whether `{0}`, of any type, is null.
+    fn is_missing(&self) -> &'static str {
+        "{0} IS NULL"
     }
 
     /// SQL for an empty array literal.
@@ -473,11 +777,10 @@ pub trait Dialect {
         }
     }
 
-    /// Record/struct construction SQL. Each field is `(name, value_sql, type)`;
-    /// the type lets typed dialects (trino/presto `CAST(ROW … AS ROW(…))`, psql
+    /// Record/struct construction SQL. The type of a field lets typed dialects (trino/presto `CAST(ROW … AS ROW(…))`, psql
     /// composite types) declare field types. Dialects with self-describing
     /// struct literals ignore it.
-    fn record_literal(&self, fields: &[(&str, &str, &Type)]) -> String;
+    fn record_literal(&self, fields: &[Field]) -> String;
 
     /// SQL type name for an atomic (non-record) value, used when building typed
     /// record literals. The default suits ANSI-ish engines (trino/presto);
@@ -491,20 +794,25 @@ pub trait Dialect {
         }
     }
 
+    /// Whether a record is written with the SQL types of its fields, so that
+    /// records of whole numbers and of floats are two types.
+    fn types_records(&self) -> bool {
+        false
+    }
+
     /// Inline SQL type for a record field, recursing into nested records as
     /// `ROW(field type, …)` (trino/presto). Fields are emitted in canonical
     /// (sorted) order so the type matches the value emitted by `record_literal`.
-    fn row_field_type(&self, ty: &Type) -> String {
+    fn row_field_type(&self, ty: &Type, numbers: Option<&Numbers>) -> String {
         match ty {
-            Type::List(inner) if matches!(**inner, Type::Record { .. } | Type::List(_)) => {
-                format!("array({})", self.row_field_type(inner))
-            }
+            Type::Number if numbers == Some(&Numbers::Of(Number::Int)) => "bigint".to_string(),
+            Type::List(inner) => format!("array({})", self.row_field_type(inner, numbers)),
             Type::Record { fields, .. } => {
                 let mut items: Vec<(&String, &Type)> = fields.iter().collect();
                 items.sort_by(|a, b| a.0.cmp(b.0));
                 let parts: Vec<String> = items
                     .iter()
-                    .map(|(k, t)| format!("{} {}", self.record_field(k), self.row_field_type(t)))
+                    .map(|(k, t)| format!("{} {}", self.record_field(k), self.row_field_type(t, numbers.and_then(|n| n.field(k)))))
                     .collect();
                 format!("ROW({})", parts.join(", "))
             }
@@ -594,6 +902,19 @@ pub fn get(engine: &str) -> Result<Box<dyn Dialect>, CompileError> {
 pub struct BigQueryDialect;
 
 impl Dialect for BigQueryDialect {
+    fn try_cast(&self, to: CastType, sql_type: &str) -> String {
+        match to {
+            CastType::Int(..) => format!("SAFE_CAST(ROUND(SAFE_CAST(TRIM(CAST({{0}} AS STRING)) AS BIGNUMERIC)) AS {sql_type})"),
+            _ => format!("SAFE_CAST({{0}} AS {sql_type})"),
+        }
+    }
+    fn number_of_text(&self, float: bool) -> String {
+        if float { "CAST(TRIM({0}) AS FLOAT64)" } else { "CAST(ROUND(CAST(TRIM({0}) AS BIGNUMERIC)) AS INT64)" }.to_string()
+    }
+    // It orders no record or list: their JSON text.
+    fn comparable(&self, ty: &Type, sql: &str) -> String {
+        if is_nested(ty) { format!("TO_JSON_STRING({sql})") } else { sql.to_string() }
+    }
     fn bind_value(&self) -> &'static str { "(SELECT {body} FROM UNNEST([{0}]) AS synalog_v)" }
     fn double_type(&self) -> &'static str { "FLOAT64" }
     fn number_to_string(&self) -> Option<&'static str> {
@@ -615,6 +936,7 @@ impl Dialect for BigQueryDialect {
 
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
+        m.insert("Set", "ARRAY_AGG(DISTINCT {0} ORDER BY {0})");
         // The key ArgMin/ArgMax order tied items by: the item itself,
         // wrapped so that a number is not a column index; a record or a
         // list, which BigQuery cannot order, by its JSON text (expr_translate).
@@ -734,9 +1056,9 @@ Array(a) = SqlExpr(
         format!("STRUCT(\"{}\" AS predicate_name)", name)
     }
 
-    fn record_literal(&self, fields: &[(&str, &str, &Type)]) -> String {
+    fn record_literal(&self, fields: &[Field]) -> String {
         let pairs: Vec<String> = fields.iter()
-            .map(|(k, v, _)| format!("{} AS {}", v, self.record_field(k))).collect();
+            .map(|(k, v, ..)| format!("{} AS {}", v, self.record_field(k))).collect();
         format!("STRUCT({})", pairs.join(", "))
     }
 
@@ -796,14 +1118,59 @@ pub(crate) fn sqlite_float_literal(text: &str) -> String {
 }
 
 impl Dialect for SqLiteDialect {
+    fn try_cast(&self, _to: CastType, sql_type: &str) -> String {
+        format!("SYNALOG_TRY_CAST({{0}}, {})", self.str_literal(sql_type))
+    }
+    fn number_of_text(&self, float: bool) -> String {
+        if float { "SYNALOG_FLOAT64({0})" } else { "SYNALOG_INT64({0})" }.to_string()
+    }
+    fn types_values(&self) -> bool { true }
+    fn as_element(&self, ty: &Type) -> Option<&'static str> {
+        is_nested(ty).then_some("JSON({0})")
+    }
+    fn comparable(&self, ty: &Type, sql: &str) -> String {
+        if is_nested(ty) { format!("{sql} COLLATE SYNALOG_JSON") } else { sql.to_string() }
+    }
+    // A blob is JSON to the aggregates of `runners.py`, text is text.
+    fn library_helper(&self, _function: &str, ty: &Type) -> Option<String> {
+        is_nested(ty).then(|| "CAST({0} AS BLOB)".to_string())
+    }
+    fn of_nested(&self, function: &str, _ty: &Type, _number: Option<Number>) -> Option<String> {
+        Some(match function {
+            "List" => "(CASE WHEN COUNT(*) = 0 THEN NULL ELSE JSON_GROUP_ARRAY(JSON({0})) END)",
+            "Set" => "(CASE WHEN COUNT(*) = 0 THEN NULL ELSE SYNALOG_SORTED(JSON_GROUP_ARRAY(JSON({0})), 1) END)",
+            "Max" => "MAX({0} COLLATE SYNALOG_JSON)",
+            "Min" => "MIN({0} COLLATE SYNALOG_JSON)",
+            "Sort" => "SYNALOG_SORTED({0}, 0)",
+            "Unique" => "SYNALOG_SORTED({0}, 1)",
+            _ => return None,
+        }.to_string())
+    }
     fn bind_value(&self) -> &'static str { "(SELECT {body} FROM (SELECT {0} AS synalog_v))" }
+    // Past 64 bits SQLite goes on with floats: whole numbers gave a real.
+    // ABS of the least integer is an error, `integer overflow`.
+    fn checks_overflow(&self) -> bool { true }
+    fn checked_arithmetic(&self, exact: &str, _float: &str, operands: &[String]) -> String {
+        let whole: Vec<String> = operands.iter()
+            .filter(|o| o.parse::<i64>().is_err())
+            .map(|o| format!(" AND TYPEOF({o}) = 'integer'"))
+            .collect();
+        format!(
+            "(CASE WHEN TYPEOF({exact}) = 'real'{} THEN {OVERFLOW_SQLITE} ELSE {exact} END)",
+            whole.concat()
+        )
+    }
+    fn bind_values(&self, named: &[(&str, &str)], body: &str) -> String {
+        let named: Vec<String> = named.iter().map(|(name, value)| format!("{value} AS {name}")).collect();
+        format!("(SELECT {body} FROM (SELECT {}))", named.join(", "))
+    }
     fn double_type(&self) -> &'static str { "REAL" }
     fn number_to_string(&self) -> Option<&'static str> {
         // SQLite has no exact decimals to round the number's text in: the
         // session's SYNALOG_NUMBER_TEXT follows the rule (synalog.runners).
         Some("SYNALOG_NUMBER_TEXT({0})")
     }
-    fn int64_of_text(&self) -> Option<&'static str> {
+    fn int64_of_literal(&self) -> Option<&'static str> {
         Some("CAST({0} AS INTEGER)")
     }
     fn boolean_to_string(&self) -> Option<&'static str> {
@@ -829,7 +1196,9 @@ impl Dialect for SqLiteDialect {
 
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
-        m.insert("Unique", "(SELECT json_group_array(value) FROM (SELECT DISTINCT value FROM json_each({0}) ORDER BY value))");
+        // A value ArgMin and ArgMax order or keep.
+        m.insert("SynalogItem", "{0}");
+        m.insert("Unique", "(SELECT json_group_array(value) FROM (SELECT DISTINCT value FROM json_each({0}) ORDER BY value IS NULL, value))");
         // The median, exact, between the two middle values for an even count.
         // Needs SQLite 3.44 (ORDER BY in an aggregate): before it, no single
         // expression orders a group's values, and an aggregate in a subquery is refused.
@@ -875,7 +1244,7 @@ impl Dialect for SqLiteDialect {
         m.insert("Join", "(CASE WHEN {0} IS NULL OR {1} IS NULL THEN NULL ELSE COALESCE((SELECT GROUP_CONCAT(value, {1}) FROM (SELECT value FROM JSON_EACH({0}) WHERE value IS NOT NULL ORDER BY key)), '') END)");
         m.insert("Count", "COUNT(DISTINCT {0})");
         m.insert("StringAgg", "GROUP_CONCAT(%s)");
-        m.insert("Sort", "(SELECT json_group_array(value) FROM (SELECT value FROM json_each({0}) ORDER BY value))");
+        m.insert("Sort", "(SELECT json_group_array(value) FROM (SELECT value FROM json_each({0}) ORDER BY value IS NULL, value))");
         m.insert("MagicalEntangle", "MagicalEntangle({0}, {1})");
         m.insert("Format", "Printf(%s)");
         m.insert("Least", "MIN(%s)");
@@ -934,7 +1303,9 @@ impl Dialect for SqLiteDialect {
         // remainder of the quotient truncated toward zero, which keeps an
         // integer an integer.
         m.insert("%", "(({0}) - ({1}) * CAST(({0}) / NULLIF({1}, 0) AS INTEGER))");
-        m.insert("in", "IN_LIST(%s, %s)");
+        // A null in the list is no element (`!(1 in [2, null])` holds), a null
+        // sought gives null: as on DuckDB.
+        m.insert("in", "IIF({0} IS NULL, null, IN_LIST({0}, {1}))");
         m
     }
 
@@ -961,20 +1332,20 @@ Arrow(left, right) = arrow :-
   right == arrow.value;
 
 ArgMin(arr) = Element(
-    SqlExpr("ArgMin({a}, {v}, 1)", {a:, v:}), 0) :- Arrow(a, v) == arr;
+    SqlExpr("ArgMin({a}, {v}, 1)", {a: SynalogItem(a), v: SynalogItem(v)}), 0) :- Arrow(a, v) == arr;
 
 ArgMax(arr) = Element(
-    SqlExpr("ArgMax({a}, {v}, 1)", {a:, v:}), 0) :- Arrow(a, v) == arr;
+    SqlExpr("ArgMax({a}, {v}, 1)", {a: SynalogItem(a), v: SynalogItem(v)}), 0) :- Arrow(a, v) == arr;
 
 ArgMinK(arr, k) =
-    SqlExpr("ArgMin({a}, {v}, {k})", {a:, v:, k:}) :-
+    SqlExpr("ArgMin({a}, {v}, {k})", {a: SynalogItem(a), v: SynalogItem(v), k:}) :-
   Arrow(a, v) == arr;
 
 ArgMaxK(arr, k) =
-    SqlExpr("ArgMax({a}, {v}, {k})", {a:, v:, k:}) :- Arrow(a, v) == arr;
+    SqlExpr("ArgMax({a}, {v}, {k})", {a: SynalogItem(a), v: SynalogItem(v), k:}) :- Arrow(a, v) == arr;
 
 Array(arr) =
-    SqlExpr("ArgMin({v}, {a}, null)", {a:, v:}) :- Arrow(a, v) == arr;
+    SqlExpr("ArgMin({v}, {a}, null)", {a: SynalogItem(a), v: SynalogItem(v)}) :- Arrow(a, v) == arr;
 
 Fingerprint(s) = SqlExpr("Fingerprint({s})", {s:});
 
@@ -990,9 +1361,9 @@ Char(code) = SqlExpr("CHAR({code})", {code:});
     fn array_phrase(&self) -> &'static str { "JSON_ARRAY(%s)" }
     fn group_by_spec_by(&self) -> GroupBySpec { GroupBySpec::Expr }
 
-    fn record_literal(&self, fields: &[(&str, &str, &Type)]) -> String {
+    fn record_literal(&self, fields: &[Field]) -> String {
         let pairs: Vec<String> = fields.iter()
-            .map(|(k, v, _)| format!("{}, {}", self.str_literal(k), v)).collect();
+            .map(|(k, v, ..)| format!("{}, {}", self.str_literal(k), v)).collect();
         format!("JSON_OBJECT({})", pairs.join(", "))
     }
 
@@ -1010,6 +1381,134 @@ Char(code) = SqlExpr("CHAR({code})", {code:});
 pub struct PostgreSqlDialect;
 
 impl Dialect for PostgreSqlDialect {
+    fn try_cast(&self, to: CastType, sql_type: &str) -> String {
+        // OFFSET 0 keeps the planner from computing the cast of a constant
+        // before its test.
+        let read = |test: String, value: String| format!(
+            "(SELECT CASE WHEN {test} THEN {value} END FROM (SELECT CAST({{0}} AS text) AS synalog_v OFFSET 0) AS synalog_q)"
+        );
+        let number = format!("synalog_v ~ '{NUMBER_PATTERN}'");
+        let numeric = "CAST(synalog_v AS numeric)";
+        match to {
+            CastType::Int(least, most) => read(
+                number, format!("CASE WHEN ROUND({numeric}) BETWEEN {least} AND {most} THEN CAST(ROUND({numeric}) AS {sql_type}) END"),
+            ),
+            CastType::Decimal(digits, scale) => read(
+                number,
+                format!("CASE WHEN ABS(ROUND({numeric}, {scale})) < 1e{} THEN CAST({numeric} AS {sql_type}) END", digits.saturating_sub(scale)),
+            ),
+            CastType::Float => read(
+                format!("{number} OR LOWER(TRIM(synalog_v)) IN ('nan', 'infinity', '-infinity')"), format!("CAST(synalog_v AS {sql_type})"),
+            ),
+            CastType::Text => format!("CAST({{0}} AS {sql_type})"),
+            // PostgreSQL 16 and later.
+            CastType::Time | CastType::Other => read(
+                format!("pg_input_is_valid(synalog_v, {})", self.str_literal(sql_type)), format!("CAST(synalog_v AS {sql_type})"),
+            ),
+        }
+    }
+    fn number_of_text(&self, float: bool) -> String {
+        if float { "CAST({0} AS double precision)" } else { "CAST(ROUND(CAST({0} AS numeric)) AS BIGINT)" }.to_string()
+    }
+    fn as_element(&self, ty: &Type) -> Option<&'static str> {
+        matches!(ty, Type::List(_)).then_some("to_jsonb({0})")
+    }
+    fn stored(&self, ty: &Type, sql: &str) -> String {
+        match ty {
+            Type::List(inner) if matches!(**inner, Type::List(_)) => {
+                format!("(CASE WHEN {sql} IS NULL THEN NULL ELSE ARRAY(SELECT JSONB_ARRAY_ELEMENTS(TO_JSONB({sql}))) END)")
+            }
+            _ => sql.to_string(),
+        }
+    }
+    fn of_element(&self, ty: &Type, number: Option<Number>) -> Option<String> {
+        let Type::List(inner) = ty else { return None };
+        let (elements, item) = match &**inner {
+            Type::Number if number == Some(Number::Float) => ("jsonb_array_elements_text", "CAST(synalog_e AS double precision)".to_string()),
+            Type::Number => ("jsonb_array_elements_text", "CAST(synalog_e AS numeric)".to_string()),
+            Type::Bool => ("jsonb_array_elements_text", "CAST(synalog_e AS boolean)".to_string()),
+            Type::List(_) => ("jsonb_array_elements", "NULLIF(synalog_e, 'null')".to_string()),
+            Type::Record { .. } => (
+                "jsonb_array_elements",
+                format!("jsonb_populate_record(CAST(null AS {}), NULLIF(synalog_e, 'null'))", record_type_name(inner)),
+            ),
+            _ => ("jsonb_array_elements_text", "synalog_e".to_string()),
+        };
+        Some(format!(
+            "(SELECT CASE WHEN synalog_j IS NULL THEN NULL ELSE ARRAY(SELECT {item} FROM {elements}(synalog_j) AS synalog_e) END \
+             FROM (SELECT {{0}} AS synalog_j) AS synalog_n)"
+        ))
+    }
+    fn of_nested(&self, function: &str, ty: &Type, number: Option<Number>) -> Option<String> {
+        let item = self.as_element(ty).unwrap_or("{0}");
+        if let "Max" | "Min" = function {
+            // It has none of records.
+            let direction = if function == "Max" { "DESC" } else { "ASC" };
+            let first = format!(
+                "(ARRAY_AGG({item} ORDER BY {} ASC, {} {direction}))[1]", self.is_missing(), self.comparable(ty, "{0}")
+            );
+            return Some(self.picked(ty, number).replace("{0}", &first));
+        }
+        // By the list itself: jsonb takes the shorter one for the least.
+        let list = self.comparable(ty, &self.of_element(ty, number).unwrap_or("{0}".to_string()).replace("{0}", "synalog_i"));
+        // UNNEST among the values gives a record as one, not as its columns.
+        match function {
+            "List" => Some(format!("ARRAY_AGG({item})")),
+            "Set" => Some(format!(
+                "(CASE WHEN COUNT(*) = 0 THEN NULL ELSE ARRAY(SELECT synalog_i FROM \
+                 (SELECT DISTINCT UNNEST(ARRAY_AGG({item})) AS synalog_i) AS synalog_d ORDER BY {list}) END)"
+            )),
+            "Sort" => Some(format!("ARRAY(SELECT synalog_i FROM (SELECT UNNEST({{0}}) AS synalog_i) AS synalog_d ORDER BY {list})")),
+            "Unique" => Some(format!(
+                "ARRAY(SELECT synalog_i FROM (SELECT DISTINCT UNNEST({{0}}) AS synalog_i) AS synalog_d ORDER BY {list})"
+            )),
+            _ => None,
+        }
+    }
+    fn picked(&self, ty: &Type, number: Option<Number>) -> String {
+        // The count: an aggregate of constants is the subquery's own.
+        self.of_element(ty, number).map_or("{0}".to_string(), |list| format!("(CASE WHEN COUNT(*) = 0 THEN NULL ELSE {list} END)"))
+    }
+    fn library_helper(&self, function: &str, ty: &Type) -> Option<String> {
+        match function {
+            "SynalogItem" => self.as_element(ty).map(str::to_string),
+            _ => is_nested(ty).then(|| self.comparable(ty, "{0}")),
+        }
+    }
+    // A record of nulls `IS NULL`.
+    fn is_missing(&self) -> &'static str { "({0} IS NOT DISTINCT FROM NULL)" }
+    fn comparable(&self, ty: &Type, sql: &str) -> String {
+        // Arrays and records compare by what they hold, but a list of lists
+        // is of jsonb, which compares by length first.
+        fn holds_lists(ty: &Type) -> bool {
+            match ty {
+                Type::List(inner) => matches!(**inner, Type::List(_)) || holds_lists(inner),
+                Type::Record { fields, is_opened } => !is_opened && fields.values().any(holds_lists),
+                _ => false,
+            }
+        }
+        match ty {
+            _ if !holds_lists(ty) => sql.to_string(),
+            Type::List(inner) => {
+                let i = format!("synalog_k{}", sql.matches("GENERATE_SUBSCRIPTS").count());
+                let item = format!("({sql})[{i}]");
+                let item = self.of_element(inner, None).map_or(item.clone(), |value| value.replace("{0}", &item));
+                format!(
+                    "(CASE WHEN {sql} IS NULL THEN NULL ELSE ARRAY(SELECT ROW({}) FROM GENERATE_SUBSCRIPTS({sql}, 1) AS {i} ORDER BY {i}) END)",
+                    self.comparable(inner, &item)
+                )
+            }
+            _ => {
+                let values: Vec<String> = fields_in_order(ty).iter()
+                    .map(|(f, t)| self.comparable(t, &self.subscript(sql, f, false)))
+                    .collect();
+                format!("ROW({})", values.join(", "))
+            }
+        }
+    }
+    fn of_floats(&self, function: &str) -> Option<&'static str> {
+        (function == "Sign").then_some("(CASE WHEN {0} = 'NaN'::float8 /* NaN */ THEN {0} ELSE SIGN({0}) END)")
+    }
     fn greatest_skips_nulls(&self) -> bool {
         true
     }
@@ -1028,7 +1527,7 @@ impl Dialect for PostgreSqlDialect {
         // one whatever the setting, so a backslash is written doubled there.
         quoted(s, synalog_verified::quote::postgres)
     }
-    fn int64_of_text(&self) -> Option<&'static str> {
+    fn int64_of_literal(&self) -> Option<&'static str> {
         Some("CAST({0} AS BIGINT)")
     }
     fn double_type(&self) -> &'static str {
@@ -1067,6 +1566,12 @@ impl Dialect for PostgreSqlDialect {
 
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
+        // A value as ArgMin and ArgMax order it (`comparable`).
+        m.insert("SynalogOrderKey", "{0}");
+        // What ArgMin and ArgMax pick, and an element of the list they pick from.
+        m.insert("SynalogPicked", "{1}");
+        m.insert("SynalogItem", "{0}");
+        m.insert("Set", "ARRAY_AGG(DISTINCT {0} ORDER BY {0})");
         // The median, exact, between the two middle values for an even count.
         m.insert("Median", "PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY {0})");
         // The `{1}` quantile, exact: between the two values around it, linearly.
@@ -1154,7 +1659,9 @@ impl Dialect for PostgreSqlDialect {
         // MOD takes integers and numerics, not doubles.
         m.insert("%", "MOD(CAST(%s AS numeric), NULLIF(CAST(%s AS numeric), 0))");
         m.insert("++", "%s || %s");
-        m.insert("in", "%s = ANY(%s)");
+        // A null in the list is no element (`!(1 in [2, null])` holds), a null
+        // sought gives null: as on DuckDB.
+        m.insert("in", "{0} = ANY(ARRAY_REMOVE({1}, null))");
         m
     }
 
@@ -1167,24 +1674,25 @@ impl Dialect for PostgreSqlDialect {
 ->(left:, right:) = {arg: left, value: right};
 `=`(left:, right:) = right :- left == right;
 
-ArgMin(a) = SqlExpr("(ARRAY_AGG({arg} order by {value} nulls last, {arg} nulls last))[1]",
-                    {arg: a.arg, value: a.value});
+ArgMin(a) = SynalogPicked(a.arg, SqlExpr(
+  "(ARRAY_AGG({item} order by {score} nulls last, {key} nulls last))[1]",
+  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value), item: SynalogItem(a.arg)}));
 
-ArgMax(a) = SqlExpr(
-  "(ARRAY_AGG({arg} order by {value} desc nulls last, {arg} desc nulls last))[1]",
-  {arg: a.arg, value: a.value});
+ArgMax(a) = SynalogPicked(a.arg, SqlExpr(
+  "(ARRAY_AGG({item} order by {score} desc nulls last, {key} desc nulls last))[1]",
+  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value), item: SynalogItem(a.arg)}));
 
 ArgMaxK(a, l) = SqlExpr(
-  "(ARRAY_AGG({arg} order by {value} desc nulls last, {arg} desc nulls last))[1:{lim}]",
-  {arg: a.arg, value: a.value, lim: l});
+  "(ARRAY_AGG({item} order by {score} desc nulls last, {key} desc nulls last))[1:{lim}]",
+  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value), lim: l, item: SynalogItem(a.arg)});
 
 ArgMinK(a, l) = SqlExpr(
-  "(ARRAY_AGG({arg} order by {value}, {arg}))[1:{lim}]",
-  {arg: a.arg, value: a.value, lim: l});
+  "(ARRAY_AGG({item} order by {score}, {key}))[1:{lim}]",
+  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value), lim: l, item: SynalogItem(a.arg)});
 
 Array(a) = SqlExpr(
-  "ARRAY_AGG({value} order by {arg})",
-  {arg: a.arg, value: a.value});
+  "ARRAY_AGG({item} order by {key})",
+  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value), item: SynalogItem(a.value)});
 
 RecordAsJson(r) = SqlExpr(
   "ROW_TO_JSON({r})", {r:});
@@ -1219,18 +1727,19 @@ Str(a) = a;
             Type::Number => "numeric",
             Type::String => "text",
             Type::Bool => "bool",
+            Type::List(_) => "jsonb",
             _ => return None,
         };
         Some(format!("CAST({} AS {}[])", array, t))
     }
 
-    fn record_literal(&self, fields: &[(&str, &str, &Type)]) -> String {
+    fn record_literal(&self, fields: &[Field]) -> String {
         // PostgreSQL exposes named record fields only through a declared
         // composite type (`(record).field`). The `CREATE TYPE` for this shape is
         // emitted in the preamble (see `record_type_definitions`); here we emit
         // `ROW(v1, …)::<type-name>`. Fields are sorted into the canonical order
         // the type declaration uses so values line up positionally.
-        let mut fs: Vec<(&str, &str, &Type)> = fields.to_vec();
+        let mut fs: Vec<Field> = fields.to_vec();
         fs.sort_by(|a, b| a.0.cmp(b.0));
         let vals: Vec<&str> = fs.iter().map(|t| t.1).collect();
         let ty = Type::Record {
@@ -1244,6 +1753,7 @@ Str(a) = a;
         match ty {
             Type::Number => "numeric".to_string(),
             Type::Bool => "boolean".to_string(),
+            Type::List(inner) if matches!(**inner, Type::List(_)) => "jsonb[]".to_string(),
             Type::List(inner) => format!("{}[]", self.scalar_sql_type(inner)),
             _ => "text".to_string(),
         }
@@ -1262,10 +1772,80 @@ Str(a) = a;
 
 pub struct TrinoDialect;
 
+/// Whether `{0}` is in the list `{1}`, a NaN being equal to itself.
+const TRINO_IN_WITH_NAN: &str =
+    "(CONTAINS(FILTER({1}, x -> x IS NOT NULL), {0}) OR /* NaN */ ({0} <> {0} AND ANY_MATCH(FILTER({1}, x -> x IS NOT NULL), x -> x <> x)))";
+
+/// `Dialect::of_floats` of an engine whose MAX and MIN leave a NaN out, or
+/// take it as it comes: one of a window tells first whether it holds one.
+fn extremes_of_floats(function: &str) -> Option<&'static str> {
+    macro_rules! over {
+        ($from:literal) => {
+            concat!("OVER (PARTITION BY {1} ORDER BY {2} ROWS BETWEEN ", $from, " PRECEDING AND CURRENT ROW)")
+        };
+    }
+    macro_rules! max_over {
+        ($from:literal) => {
+            concat!(
+                "(/* NaN */ CASE WHEN COUNT(CASE WHEN {0} <> {0} THEN 1 END) ", over!($from),
+                " > 0 THEN CAST('NaN' AS DOUBLE) ELSE MAX({0}) ", over!($from), " END)"
+            )
+        };
+    }
+    macro_rules! min_over {
+        ($from:literal) => {
+            concat!(
+                "COALESCE(/* NaN */ MIN(CASE WHEN {0} = {0} THEN {0} END) ", over!($from),
+                ", CASE WHEN COUNT({0}) ", over!($from), " > 0 THEN CAST('NaN' AS DOUBLE) END)"
+            )
+        };
+    }
+    match function {
+        "CumulativeMax" => Some(max_over!("UNBOUNDED")),
+        "CumulativeMin" => Some(min_over!("UNBOUNDED")),
+        "WindowMax" => Some(max_over!("{3}")),
+        "WindowMin" => Some(min_over!("{3}")),
+        _ => None,
+    }
+}
+
+/// `of_floats` of Trino and Presto.
+fn trino_of_floats(function: &str) -> Option<&'static str> {
+    match function {
+        "Max" => Some("COALESCE(/* NaN */ ARBITRARY({0}) FILTER (WHERE {0} <> {0}), MAX({0}))"),
+        _ => extremes_of_floats(function),
+    }
+}
+
 impl Dialect for TrinoDialect {
+    fn types_records(&self) -> bool { true }
+    fn try_cast(&self, to: CastType, sql_type: &str) -> String {
+        match to {
+            CastType::Int(..) => format!("TRY_CAST(TRY_CAST(TRIM(CAST({{0}} AS VARCHAR)) AS DECIMAL(38,18)) AS {sql_type})"),
+            _ => format!("TRY_CAST({{0}} AS {sql_type})"),
+        }
+    }
+    fn number_of_text(&self, float: bool) -> String {
+        if float { "CAST(TRIM({0}) AS DOUBLE)" } else { "CAST(CAST(TRIM({0}) AS DECIMAL(38,18)) AS BIGINT)" }.to_string()
+    }
+    fn comparable(&self, ty: &Type, sql: &str) -> String { comparable_row(self, ty, sql) }
+    fn equal_nested(&self, ty: &Type) -> Option<String> {
+        if !fully_known(ty) {
+            return Some(EQUAL_AS_VALUES.to_string());
+        }
+        Some(format!("IF({{0}} IS NULL, NULL, {}) = IF({{1}} IS NULL, NULL, {})", self.comparable(ty, "{0}"), self.comparable(ty, "{1}")))
+    }
+    fn library_helper(&self, _function: &str, ty: &Type) -> Option<String> {
+        // Null when it is, which sorts last in both directions.
+        is_nested(ty).then(|| format!("IF({{0}} IS NULL, NULL, {})", self.comparable(ty, "{0}")))
+    }
+    fn of_nested(&self, function: &str, ty: &Type, _number: Option<Number>) -> Option<String> { sorted_by_comparable(self, function, ty) }
+    fn in_with_nan(&self) -> Option<&'static str> { Some(TRINO_IN_WITH_NAN) }
+    fn nan_apart(&self) -> bool { true }
+    fn of_floats(&self, function: &str) -> Option<&'static str> { trino_of_floats(function) }
     fn bind_value(&self) -> &'static str { "element_at(transform(ARRAY[{0}], synalog_v -> {body}), 1)" }
     fn number_to_string(&self) -> Option<&'static str> {
-        Some("element_at(transform(ARRAY[{0}], synalog_v -> (CASE WHEN synalog_v IS NULL THEN NULL WHEN ABS(synalog_v) < 0.0000000000000005 THEN '0' WHEN synalog_v = FLOOR(synalog_v) AND ABS(synalog_v) < 1e18 THEN CAST(CAST(synalog_v AS BIGINT) AS VARCHAR) WHEN ABS(synalog_v) >= 1e38 THEN CAST(synalog_v AS VARCHAR) WHEN ABS(synalog_v) < 1 THEN TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM CAST(CAST(ROUND(CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,35)), 15) AS DECIMAL(38,35)) AS VARCHAR))) WHEN ABS(synalog_v) < 1e18 THEN TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM CAST(CAST(ROUND(CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,20)), CAST(15 - LENGTH(CAST(CAST(FLOOR(ABS(CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,20)))) AS BIGINT) AS VARCHAR)) AS INTEGER)) AS DECIMAL(38,20)) AS VARCHAR))) ELSE CAST(CAST(ROUND(CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,0)), CAST(15 - LENGTH(CAST(ABS(CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,0))) AS VARCHAR)) AS INTEGER)) AS DECIMAL(38,0)) AS VARCHAR) END)), 1)")
+        Some("element_at(transform(ARRAY[{0}], synalog_v -> (CASE WHEN synalog_v IS NULL THEN NULL WHEN synalog_v <> synalog_v THEN 'NaN' WHEN ABS(synalog_v) < 0.0000000000000005 THEN '0' WHEN synalog_v = FLOOR(synalog_v) AND ABS(synalog_v) < 1e18 THEN CAST(CAST(synalog_v AS BIGINT) AS VARCHAR) WHEN ABS(synalog_v) >= 1e38 THEN CAST(synalog_v AS VARCHAR) WHEN ABS(synalog_v) < 1 THEN TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM CAST(CAST(ROUND(CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,35)), 15) AS DECIMAL(38,35)) AS VARCHAR))) WHEN ABS(synalog_v) < 1e18 THEN TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM CAST(CAST(ROUND(CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,20)), CAST(15 - LENGTH(CAST(CAST(FLOOR(ABS(CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,20)))) AS BIGINT) AS VARCHAR)) AS INTEGER)) AS DECIMAL(38,20)) AS VARCHAR))) ELSE CAST(CAST(ROUND(CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,0)), CAST(15 - LENGTH(CAST(ABS(CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,0))) AS VARCHAR)) AS INTEGER)) AS DECIMAL(38,0)) AS VARCHAR) END)), 1)")
     }
     fn pagination_clause(&self, limit: Option<u64>, offset: Option<u64>) -> String {
         let mut clause = String::new();
@@ -1295,6 +1875,9 @@ impl Dialect for TrinoDialect {
 
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
+        // A value as ArgMin and ArgMax order it (`comparable`).
+        m.insert("SynalogOrderKey", "{0}");
+        m.insert("Set", "ARRAY_AGG(DISTINCT {0} ORDER BY {0})");
         m.insert("Unique", "array_sort(array_distinct({0}))");
         // A list's values in order; its distinct values, in order.
         m.insert("Sort", "array_sort({0})");
@@ -1378,7 +1961,9 @@ impl Dialect for TrinoDialect {
         m.insert("/", "CAST(%s AS DOUBLE) / NULLIF(%s, 0)");
         m.insert("++", "CONCAT(%s, %s)");
         // Deviation: upstream emits `x IN UNNEST(arr)` (BigQuery syntax).
-        m.insert("in", "CONTAINS({1}, {0})");
+        // A null in the list is no element (`!(1 in [2, null])` holds), a null
+        // sought gives null: as on DuckDB.
+        m.insert("in", "CONTAINS(FILTER({1}, x -> x IS NOT NULL), {0})");
         m
     }
 
@@ -1391,24 +1976,24 @@ impl Dialect for TrinoDialect {
 ->(left:, right:) = {arg: left, value: right};
 `=`(left:, right:) = right :- left == right;
 
-ArgMin(a) = SqlExpr("(ARRAY_AGG({arg} order by {value}, {arg}))[1]",
-                    {arg: a.arg, value: a.value});
+ArgMin(a) = SqlExpr("(ARRAY_AGG({arg} order by {score}, {key}))[1]",
+                    {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value)});
 
 ArgMax(a) = SqlExpr(
-  "(ARRAY_AGG({arg} order by {value} desc, {arg} desc))[1]",
-  {arg: a.arg, value: a.value});
+  "(ARRAY_AGG({arg} order by {score} desc, {key} desc))[1]",
+  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value)});
 
 ArgMaxK(a, l) = SqlExpr(
-  "SLICE(ARRAY_AGG({arg} order by {value} desc, {arg} desc), 1, {lim})",
-  {arg: a.arg, value: a.value, lim: l});
+  "SLICE(ARRAY_AGG({arg} order by {score} desc, {key} desc), 1, {lim})",
+  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value), lim: l});
 
 ArgMinK(a, l) = SqlExpr(
-  "SLICE(ARRAY_AGG({arg} order by {value}, {arg}), 1, {lim})",
-  {arg: a.arg, value: a.value, lim: l});
+  "SLICE(ARRAY_AGG({arg} order by {score}, {key}), 1, {lim})",
+  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value), lim: l});
 
 Array(a) = SqlExpr(
-  "ARRAY_AGG({value} order by {arg})",
-  {arg: a.arg, value: a.value});
+  "ARRAY_AGG({value} order by {key})",
+  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value)});
 "#
     }
 
@@ -1420,17 +2005,17 @@ Array(a) = SqlExpr(
     fn group_by_spec_by(&self) -> GroupBySpec { GroupBySpec::Index }
     fn decorate_combine_rule(&self) -> bool { false }
 
-    fn record_literal(&self, fields: &[(&str, &str, &Type)]) -> String {
+    fn record_literal(&self, fields: &[Field]) -> String {
         // Named record fields require an explicit row type:
         // `CAST(ROW(v1, …) AS ROW(field type, …))`. Sort fields into a canonical
         // order so the value list and the type list line up at every nesting
         // level (nested records recurse through `row_field_type`, which sorts too).
-        let mut fs: Vec<(&str, &str, &Type)> = fields.to_vec();
+        let mut fs: Vec<Field> = fields.to_vec();
         fs.sort_by(|a, b| a.0.cmp(b.0));
         let vals: Vec<&str> = fs.iter().map(|t| t.1).collect();
         let types: Vec<String> = fs
             .iter()
-            .map(|t| format!("{} {}", self.record_field(t.0), self.row_field_type(t.2)))
+            .map(|t| format!("{} {}", self.record_field(t.0), self.row_field_type(t.2, t.3)))
             .collect();
         format!("CAST(ROW({}) AS ROW({}))", vals.join(", "), types.join(", "))
     }
@@ -1442,9 +2027,36 @@ Array(a) = SqlExpr(
 pub struct PrestoDialect;
 
 impl Dialect for PrestoDialect {
+    fn types_records(&self) -> bool { true }
+    fn computes_keys_first(&self) -> bool { true }
+    fn try_cast(&self, to: CastType, sql_type: &str) -> String {
+        match to {
+            CastType::Int(..) => format!("TRY_CAST(TRY_CAST(TRIM(CAST({{0}} AS VARCHAR)) AS DECIMAL(38,18)) AS {sql_type})"),
+            _ => format!("TRY_CAST({{0}} AS {sql_type})"),
+        }
+    }
+    fn number_of_text(&self, float: bool) -> String {
+        if float { "CAST(TRIM({0}) AS DOUBLE)" } else { "CAST(CAST(TRIM({0}) AS DECIMAL(38,18)) AS BIGINT)" }.to_string()
+    }
+    fn comparable(&self, ty: &Type, sql: &str) -> String { comparable_row(self, ty, sql) }
+    fn equal_nested(&self, ty: &Type) -> Option<String> {
+        if !fully_known(ty) {
+            return Some(EQUAL_AS_VALUES.to_string());
+        }
+        Some(format!("IF({{0}} IS NULL, NULL, {}) = IF({{1}} IS NULL, NULL, {})", self.comparable(ty, "{0}"), self.comparable(ty, "{1}")))
+    }
+    fn library_helper(&self, _function: &str, ty: &Type) -> Option<String> {
+        // Null when it is, which sorts last in both directions.
+        is_nested(ty).then(|| format!("IF({{0}} IS NULL, NULL, {})", self.comparable(ty, "{0}")))
+    }
+    fn of_nested(&self, function: &str, ty: &Type, _number: Option<Number>) -> Option<String> { sorted_by_comparable(self, function, ty) }
+    // Some versions compare a NaN as the other engines do, some as Trino.
+    fn in_with_nan(&self) -> Option<&'static str> { Some(TRINO_IN_WITH_NAN) }
+    fn nan_apart(&self) -> bool { true }
+    fn of_floats(&self, function: &str) -> Option<&'static str> { trino_of_floats(function) }
     fn bind_value(&self) -> &'static str { "element_at(transform(ARRAY[{0}], synalog_v -> {body}), 1)" }
     fn number_to_string(&self) -> Option<&'static str> {
-        Some("element_at(transform(ARRAY[{0}], synalog_v -> (CASE WHEN synalog_v IS NULL THEN NULL WHEN ABS(synalog_v) < 0.0000000000000005 THEN '0' WHEN synalog_v = FLOOR(synalog_v) AND ABS(synalog_v) < 1e18 THEN CAST(CAST(synalog_v AS BIGINT) AS VARCHAR) WHEN ABS(synalog_v) >= 1e38 THEN CAST(synalog_v AS VARCHAR) WHEN ABS(synalog_v) < 1 THEN rtrim(rtrim(CAST(CAST(ROUND(CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,35)), 15) AS DECIMAL(38,35)) AS VARCHAR), '0'), '.') WHEN ABS(synalog_v) < 1e18 THEN rtrim(rtrim(CAST(CAST(ROUND(CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,20)), CAST(15 - LENGTH(CAST(CAST(FLOOR(ABS(CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,20)))) AS BIGINT) AS VARCHAR)) AS INTEGER)) AS DECIMAL(38,20)) AS VARCHAR), '0'), '.') ELSE CAST(CAST(ROUND(CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,0)), CAST(15 - LENGTH(CAST(ABS(CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,0))) AS VARCHAR)) AS INTEGER)) AS DECIMAL(38,0)) AS VARCHAR) END)), 1)")
+        Some("element_at(transform(ARRAY[{0}], synalog_v -> (CASE WHEN synalog_v IS NULL THEN NULL WHEN synalog_v <> synalog_v THEN 'NaN' WHEN ABS(synalog_v) < 0.0000000000000005 THEN '0' WHEN synalog_v = FLOOR(synalog_v) AND ABS(synalog_v) < 1e18 THEN CAST(CAST(synalog_v AS BIGINT) AS VARCHAR) WHEN ABS(synalog_v) >= 1e38 THEN CAST(synalog_v AS VARCHAR) WHEN ABS(synalog_v) < 1 THEN rtrim(rtrim(CAST(CAST(ROUND(CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,35)), 15) AS DECIMAL(38,35)) AS VARCHAR), '0'), '.') WHEN ABS(synalog_v) < 1e18 THEN rtrim(rtrim(CAST(CAST(ROUND(CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,20)), CAST(15 - LENGTH(CAST(CAST(FLOOR(ABS(CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,20)))) AS BIGINT) AS VARCHAR)) AS INTEGER)) AS DECIMAL(38,20)) AS VARCHAR), '0'), '.') ELSE CAST(CAST(ROUND(CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,0)), CAST(15 - LENGTH(CAST(ABS(CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,0))) AS VARCHAR)) AS INTEGER)) AS DECIMAL(38,0)) AS VARCHAR) END)), 1)")
     }
     fn supports_offset(&self) -> bool { false }
     fn pagination_clause(&self, limit: Option<u64>, offset: Option<u64>) -> String {
@@ -1475,6 +2087,9 @@ impl Dialect for PrestoDialect {
 
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
+        // A value as ArgMin and ArgMax order it (`comparable`).
+        m.insert("SynalogOrderKey", "{0}");
+        m.insert("Set", "ARRAY_AGG(DISTINCT {0} ORDER BY {0})");
         m.insert("Unique", "array_sort(array_distinct({0}))");
         // A list's values in order; its distinct values, in order.
         m.insert("Sort", "array_sort({0})");
@@ -1554,7 +2169,9 @@ impl Dialect for PrestoDialect {
         m.insert("/", "CAST(%s AS DOUBLE) / NULLIF(%s, 0)");
         m.insert("++", "CONCAT(%s, %s)");
         // Deviation: upstream emits `x IN UNNEST(arr)` (BigQuery syntax).
-        m.insert("in", "CONTAINS({1}, {0})");
+        // A null in the list is no element (`!(1 in [2, null])` holds), a null
+        // sought gives null: as on DuckDB.
+        m.insert("in", "CONTAINS(FILTER({1}, x -> x IS NOT NULL), {0})");
         m
     }
 
@@ -1567,24 +2184,24 @@ impl Dialect for PrestoDialect {
 ->(left:, right:) = {arg: left, value: right};
 `=`(left:, right:) = right :- left == right;
 
-ArgMin(a) = SqlExpr("(ARRAY_AGG({arg} order by {value}, {arg}))[1]",
-                    {arg: a.arg, value: a.value});
+ArgMin(a) = SqlExpr("(ARRAY_AGG({arg} order by {score}, {key}))[1]",
+                    {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value)});
 
 ArgMax(a) = SqlExpr(
-  "(ARRAY_AGG({arg} order by {value} desc, {arg} desc))[1]",
-  {arg: a.arg, value: a.value});
+  "(ARRAY_AGG({arg} order by {score} desc, {key} desc))[1]",
+  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value)});
 
 ArgMaxK(a, l) = SqlExpr(
-  "SLICE(ARRAY_AGG({arg} order by {value} desc, {arg} desc), 1, {lim})",
-  {arg: a.arg, value: a.value, lim: l});
+  "SLICE(ARRAY_AGG({arg} order by {score} desc, {key} desc), 1, {lim})",
+  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value), lim: l});
 
 ArgMinK(a, l) = SqlExpr(
-  "SLICE(ARRAY_AGG({arg} order by {value}, {arg}), 1, {lim})",
-  {arg: a.arg, value: a.value, lim: l});
+  "SLICE(ARRAY_AGG({arg} order by {score}, {key}), 1, {lim})",
+  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value), lim: l});
 
 Array(a) = SqlExpr(
-  "ARRAY_AGG({value} order by {arg})",
-  {arg: a.arg, value: a.value});
+  "ARRAY_AGG({value} order by {key})",
+  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value)});
 "#
     }
 
@@ -1596,17 +2213,17 @@ Array(a) = SqlExpr(
     fn group_by_spec_by(&self) -> GroupBySpec { GroupBySpec::Index }
     fn decorate_combine_rule(&self) -> bool { false }
 
-    fn record_literal(&self, fields: &[(&str, &str, &Type)]) -> String {
+    fn record_literal(&self, fields: &[Field]) -> String {
         // Named record fields require an explicit row type:
         // `CAST(ROW(v1, …) AS ROW(field type, …))`. Sort fields into a canonical
         // order so the value list and the type list line up at every nesting
         // level (nested records recurse through `row_field_type`, which sorts too).
-        let mut fs: Vec<(&str, &str, &Type)> = fields.to_vec();
+        let mut fs: Vec<Field> = fields.to_vec();
         fs.sort_by(|a, b| a.0.cmp(b.0));
         let vals: Vec<&str> = fs.iter().map(|t| t.1).collect();
         let types: Vec<String> = fs
             .iter()
-            .map(|t| format!("{} {}", self.record_field(t.0), self.row_field_type(t.2)))
+            .map(|t| format!("{} {}", self.record_field(t.0), self.row_field_type(t.2, t.3)))
             .collect();
         format!("CAST(ROW({}) AS ROW({}))", vals.join(", "), types.join(", "))
     }
@@ -1619,6 +2236,31 @@ Array(a) = SqlExpr(
 pub struct DatabricksDialect;
 
 impl Dialect for DatabricksDialect {
+    fn try_cast(&self, to: CastType, sql_type: &str) -> String {
+        match to {
+            CastType::Int(..) => format!("TRY_CAST(ROUND(TRY_CAST(CAST({{0}} AS STRING) AS DECIMAL(38,18))) AS {sql_type})"),
+            _ => format!("TRY_CAST({{0}} AS {sql_type})"),
+        }
+    }
+    fn number_of_text(&self, float: bool) -> String {
+        if float { "CAST({0} AS DOUBLE)" } else { "CAST(ROUND(CAST({0} AS DECIMAL(38,18))) AS BIGINT)" }.to_string()
+    }
+    fn having_of_one_row(&self) -> Option<&'static str> { Some("COUNT(*) >= 0") }
+    fn comparable(&self, ty: &Type, sql: &str) -> String { comparable_row(self, ty, sql) }
+    fn of_nested(&self, function: &str, ty: &Type, _number: Option<Number>) -> Option<String> { sorted_by_comparable(self, function, ty) }
+    fn zeros_apart(&self, function: &str) -> bool { matches!(function, "Set" | "Unique") }
+    // Rounded to a BIGINT, which holds no NaN nor a large float: from 2^52 on a
+    // float has no fraction.
+    fn of_floats(&self, function: &str) -> Option<&'static str> {
+        match function {
+            "Floor" => Some("(CASE WHEN ABS({0}) < 4503599627370496 THEN FLOOR({0}) ELSE {0} /* NaN */ END)"),
+            "Ceil" | "Ceiling" => Some("(CASE WHEN ABS({0}) < 4503599627370496 THEN CEIL({0}) ELSE {0} /* NaN */ END)"),
+            "Trunc" => Some(
+                "(CASE WHEN ABS({0}) < 4503599627370496 THEN (CASE WHEN {0} < 0 THEN CEIL({0}) ELSE FLOOR({0}) END) ELSE {0} /* NaN */ END)",
+            ),
+            _ => None,
+        }
+    }
     fn greatest_skips_nulls(&self) -> bool {
         true
     }
@@ -1674,6 +2316,8 @@ impl Dialect for DatabricksDialect {
 
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
+        // A value as ArgMin and ArgMax order it (`comparable`).
+        m.insert("SynalogOrderKey", "{0}");
         m.insert("Unique", "array_sort(array_distinct({0}))");
         // A list's values in order; its distinct values, in order.
         m.insert("Sort", "array_sort({0})");
@@ -1754,9 +2398,9 @@ impl Dialect for DatabricksDialect {
         // Spark's ARRAY_AGG skips nulls: the values are collected in structs,
         // which are never null, so that a null is collected as elsewhere.
         m.insert("List", "(CASE WHEN COUNT(*) = 0 THEN NULL ELSE TRANSFORM(COLLECT_LIST(STRUCT(%s AS v)), s -> s.v) END)");
-        m.insert("Set", "(CASE WHEN COUNT(*) = 0 THEN NULL ELSE ARRAY_DISTINCT(TRANSFORM(COLLECT_LIST(STRUCT(%s AS v)), s -> s.v)) END)");
+        m.insert("Set", "(CASE WHEN COUNT(*) = 0 THEN NULL ELSE ARRAY_SORT(ARRAY_DISTINCT(TRANSFORM(COLLECT_LIST(STRUCT(%s AS v)), s -> s.v))) END)");
         // ELEMENT_AT takes an INT index here, not a BIGINT (`ToInt64(...)`).
-        m.insert("Element", "(CASE WHEN {1} < 0 THEN NULL ELSE ELEMENT_AT({0}, CAST({1} AS INT) + 1) END)");
+        m.insert("Element", "(CASE WHEN {1} < 0 THEN NULL ELSE TRY_ELEMENT_AT({0}, CAST({1} AS INT) + 1) END)");
         m.insert("Format", "FORMAT_STRING(%s)");
         m.insert("IsNull", "({0} IS NULL)");
         // `++=` array concat aggregation: BigQuery's ARRAY_CONCAT_AGG default is
@@ -1770,7 +2414,9 @@ impl Dialect for DatabricksDialect {
         m.insert("++", "CONCAT(%s, %s)");
         // ARRAY_CONTAINS(array, element): the membership operands arrive as
         // (element, array), so swap them.
-        m.insert("in", "ARRAY_CONTAINS({1}, {0})");
+        // A null in the list is no element (`!(1 in [2, null])` holds), a null
+        // sought gives null: as on DuckDB.
+        m.insert("in", "ARRAY_CONTAINS(FILTER({1}, x -> x IS NOT NULL), {0})");
         m
     }
 
@@ -1781,8 +2427,8 @@ impl Dialect for DatabricksDialect {
     fn library_program(&self) -> &'static str {
         // Spark/Databricks ARRAY_AGG (COLLECT_LIST) does not accept an
         // in-aggregate ORDER BY, so ordered aggregates are expressed by
-        // collecting STRUCT(value, arg) pairs and sorting the array. Arrays are
-        // 0-indexed via `[0]`.
+        // collecting STRUCT(value, arg) pairs and sorting the array. `GET`
+        // is null past the end, where `[0]` of no rows is an error.
         r#"
 ->(left:, right:) = {arg: left, value: right};
 `=`(left:, right:) = right :- left == right;
@@ -1792,17 +2438,17 @@ Arrow(left, right) = arrow :-
   right == arrow.value;
 
 ArgMin(a) = SqlExpr(
-  "SORT_ARRAY(COLLECT_LIST(STRUCT({value} AS value, {arg} AS arg)))[0].arg",
-  {arg: a.arg, value: a.value});
+  "GET(SORT_ARRAY(COLLECT_LIST(STRUCT({value} IS NULL AS missing, {score} AS value, {arg} IS NULL AS none, {key} AS key, {arg} AS arg))), 0).arg",
+  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value)});
 ArgMax(a) = SqlExpr(
-   "SORT_ARRAY(COLLECT_LIST(STRUCT({value} AS value, {arg} AS arg)), false)[0].arg",
-  {arg: a.arg, value: a.value});
+   "GET(SORT_ARRAY(COLLECT_LIST(STRUCT({value} IS NOT NULL AS known, {score} AS value, {arg} IS NOT NULL AS some, {key} AS key, {arg} AS arg)), false), 0).arg",
+  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value)});
 ArgMaxK(a, l) = SqlExpr(
-  "(CASE WHEN COUNT(*) = 0 THEN NULL ELSE TRANSFORM(SLICE(SORT_ARRAY(COLLECT_LIST(STRUCT({value} AS value, {arg} AS arg)), false), 1, {lim}), s -> s.arg) END)",
-  {arg: a.arg, value: a.value, lim: l});
+  "(CASE WHEN COUNT(*) = 0 THEN NULL ELSE TRANSFORM(SLICE(SORT_ARRAY(COLLECT_LIST(STRUCT({value} IS NOT NULL AS known, {score} AS value, {arg} IS NOT NULL AS some, {key} AS key, {arg} AS arg)), false), 1, {lim}), s -> s.arg) END)",
+  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value), lim: l});
 ArgMinK(a, l) = SqlExpr(
-  "(CASE WHEN COUNT(*) = 0 THEN NULL ELSE TRANSFORM(SLICE(SORT_ARRAY(COLLECT_LIST(STRUCT({value} AS value, {arg} AS arg))), 1, {lim}), s -> s.arg) END)",
-  {arg: a.arg, value: a.value, lim: l});
+  "(CASE WHEN COUNT(*) = 0 THEN NULL ELSE TRANSFORM(SLICE(SORT_ARRAY(COLLECT_LIST(STRUCT({value} IS NULL AS missing, {score} AS value, {arg} IS NULL AS none, {key} AS key, {arg} AS arg))), 1, {lim}), s -> s.arg) END)",
+  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value), lim: l});
 RMatch(s, p) = SqlExpr(
   "REGEXP_LIKE({s}, {p})",
   {s: s, p: p});
@@ -1811,7 +2457,7 @@ RExtract(s, p, g) = SqlExpr(
   {s: s, p: p, g: g});
 
 Array(a) = SqlExpr(
-  "(CASE WHEN COUNT(*) = 0 THEN NULL ELSE TRANSFORM(ARRAY_SORT(COLLECT_LIST(STRUCT({arg} AS arg, {value} AS value))), s -> s.value) END)",
+  "(CASE WHEN COUNT(*) = 0 THEN NULL ELSE TRANSFORM(ARRAY_SORT(COLLECT_LIST(STRUCT({arg} IS NULL AS missing, {arg} AS arg, {value} AS value))), s -> s.value) END)",
   {arg: a.arg, value: a.value});
 "#
     }
@@ -1823,9 +2469,9 @@ Array(a) = SqlExpr(
     fn group_by_spec_by(&self) -> GroupBySpec { GroupBySpec::Index }
     fn decorate_combine_rule(&self) -> bool { false }
 
-    fn record_literal(&self, fields: &[(&str, &str, &Type)]) -> String {
+    fn record_literal(&self, fields: &[Field]) -> String {
         let pairs: Vec<String> = fields.iter()
-            .map(|(k, v, _)| format!("{} AS {}", v, self.record_field(k))).collect();
+            .map(|(k, v, ..)| format!("{} AS {}", v, self.record_field(k))).collect();
         format!("STRUCT({})", pairs.join(", "))
     }
 
@@ -1843,6 +2489,19 @@ Array(a) = SqlExpr(
 pub struct DuckDbDialect;
 
 impl Dialect for DuckDbDialect {
+    fn number_of_text(&self, float: bool) -> String {
+        if float { "CAST({0} AS DOUBLE)" } else { "CAST({0} AS BIGINT)" }.to_string()
+    }
+    fn signed(&self, sql: &str, sql_type: &str) -> String { format!("CAST({sql} AS {sql_type})") }
+    fn try_cast(&self, to: CastType, sql_type: &str) -> String {
+        match to {
+            CastType::Int(..) => format!("TRY_CAST(CAST({{0}} AS VARCHAR) AS {sql_type})"),
+            _ => format!("TRY_CAST({{0}} AS {sql_type})"),
+        }
+    }
+    fn of_floats(&self, function: &str) -> Option<&'static str> {
+        (function == "Sign").then_some("(CASE WHEN ISNAN({0}) /* NaN */ THEN {0} ELSE SIGN({0}) END)")
+    }
     fn greatest_skips_nulls(&self) -> bool {
         true
     }
@@ -1858,10 +2517,10 @@ impl Dialect for DuckDbDialect {
     // is formatted to the digits it needs, a large number built from its
     // exponent form.
     fn number_to_string(&self) -> Option<&'static str> {
-        Some("list_transform([{0}], lambda synalog_v: (CASE WHEN synalog_v IS NULL THEN NULL WHEN ABS(synalog_v) < 0.0000000000000005 THEN '0' WHEN synalog_v = FLOOR(synalog_v) AND ABS(synalog_v) < 1e18 THEN CAST(CAST(synalog_v AS BIGINT) AS VARCHAR) WHEN ABS(synalog_v) >= 1e38 THEN CAST(synalog_v AS VARCHAR) WHEN ABS(synalog_v) < 1 THEN TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM CAST(CAST(ROUND(CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,35)), 15) AS DECIMAL(38,35)) AS VARCHAR))) WHEN ABS(synalog_v) < 1e18 THEN list_transform([CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,20))], lambda synalog_t: TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM CAST(CASE LENGTH(CAST(CAST(FLOOR(ABS(synalog_t)) AS BIGINT) AS VARCHAR)) WHEN 1 THEN CAST(ROUND(synalog_t, 14) AS DECIMAL(38,20)) WHEN 2 THEN CAST(ROUND(synalog_t, 13) AS DECIMAL(38,20)) WHEN 3 THEN CAST(ROUND(synalog_t, 12) AS DECIMAL(38,20)) WHEN 4 THEN CAST(ROUND(synalog_t, 11) AS DECIMAL(38,20)) WHEN 5 THEN CAST(ROUND(synalog_t, 10) AS DECIMAL(38,20)) WHEN 6 THEN CAST(ROUND(synalog_t, 9) AS DECIMAL(38,20)) WHEN 7 THEN CAST(ROUND(synalog_t, 8) AS DECIMAL(38,20)) WHEN 8 THEN CAST(ROUND(synalog_t, 7) AS DECIMAL(38,20)) WHEN 9 THEN CAST(ROUND(synalog_t, 6) AS DECIMAL(38,20)) WHEN 10 THEN CAST(ROUND(synalog_t, 5) AS DECIMAL(38,20)) WHEN 11 THEN CAST(ROUND(synalog_t, 4) AS DECIMAL(38,20)) WHEN 12 THEN CAST(ROUND(synalog_t, 3) AS DECIMAL(38,20)) WHEN 13 THEN CAST(ROUND(synalog_t, 2) AS DECIMAL(38,20)) WHEN 14 THEN CAST(ROUND(synalog_t, 1) AS DECIMAL(38,20)) WHEN 15 THEN CAST(ROUND(synalog_t, 0) AS DECIMAL(38,20)) WHEN 16 THEN CAST(ROUND(synalog_t, -1) AS DECIMAL(38,20)) WHEN 17 THEN CAST(ROUND(synalog_t, -2) AS DECIMAL(38,20)) WHEN 18 THEN CAST(ROUND(synalog_t, -3) AS DECIMAL(38,20)) END AS VARCHAR))))[1] ELSE list_transform([CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,0))], lambda synalog_t: CAST(CASE LENGTH(CAST(ABS(synalog_t) AS VARCHAR)) WHEN 19 THEN CAST(ROUND(synalog_t, -4) AS DECIMAL(38,0)) WHEN 20 THEN CAST(ROUND(synalog_t, -5) AS DECIMAL(38,0)) WHEN 21 THEN CAST(ROUND(synalog_t, -6) AS DECIMAL(38,0)) WHEN 22 THEN CAST(ROUND(synalog_t, -7) AS DECIMAL(38,0)) WHEN 23 THEN CAST(ROUND(synalog_t, -8) AS DECIMAL(38,0)) WHEN 24 THEN CAST(ROUND(synalog_t, -9) AS DECIMAL(38,0)) WHEN 25 THEN CAST(ROUND(synalog_t, -10) AS DECIMAL(38,0)) WHEN 26 THEN CAST(ROUND(synalog_t, -11) AS DECIMAL(38,0)) WHEN 27 THEN CAST(ROUND(synalog_t, -12) AS DECIMAL(38,0)) WHEN 28 THEN CAST(ROUND(synalog_t, -13) AS DECIMAL(38,0)) WHEN 29 THEN CAST(ROUND(synalog_t, -14) AS DECIMAL(38,0)) WHEN 30 THEN CAST(ROUND(synalog_t, -15) AS DECIMAL(38,0)) WHEN 31 THEN CAST(ROUND(synalog_t, -16) AS DECIMAL(38,0)) WHEN 32 THEN CAST(ROUND(synalog_t, -17) AS DECIMAL(38,0)) WHEN 33 THEN CAST(ROUND(synalog_t, -18) AS DECIMAL(38,0)) WHEN 34 THEN CAST(ROUND(synalog_t, -19) AS DECIMAL(38,0)) WHEN 35 THEN CAST(ROUND(synalog_t, -20) AS DECIMAL(38,0)) WHEN 36 THEN CAST(ROUND(synalog_t, -21) AS DECIMAL(38,0)) WHEN 37 THEN CAST(ROUND(synalog_t, -22) AS DECIMAL(38,0)) WHEN 38 THEN CAST(ROUND(synalog_t, -23) AS DECIMAL(38,0)) END AS VARCHAR))[1] END))[1]")
+        Some("list_transform([{0}], lambda synalog_v: (CASE WHEN synalog_v IS NULL THEN NULL WHEN ABS(synalog_v) < 0.0000000000000005 THEN '0' WHEN synalog_v = FLOOR(synalog_v) AND ABS(synalog_v) < 1e18 THEN CAST(CAST(synalog_v AS BIGINT) AS VARCHAR) WHEN ABS(synalog_v) >= 1e38 THEN REPLACE(REPLACE(CAST(synalog_v AS VARCHAR), 'nan', 'NaN'), 'inf', 'Infinity') WHEN ABS(synalog_v) < 1 THEN TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM CAST(CAST(ROUND(CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,35)), 15) AS DECIMAL(38,35)) AS VARCHAR))) WHEN ABS(synalog_v) < 1e18 THEN list_transform([CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,20))], lambda synalog_t: TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM CAST(CASE LENGTH(CAST(CAST(FLOOR(ABS(synalog_t)) AS BIGINT) AS VARCHAR)) WHEN 1 THEN CAST(ROUND(synalog_t, 14) AS DECIMAL(38,20)) WHEN 2 THEN CAST(ROUND(synalog_t, 13) AS DECIMAL(38,20)) WHEN 3 THEN CAST(ROUND(synalog_t, 12) AS DECIMAL(38,20)) WHEN 4 THEN CAST(ROUND(synalog_t, 11) AS DECIMAL(38,20)) WHEN 5 THEN CAST(ROUND(synalog_t, 10) AS DECIMAL(38,20)) WHEN 6 THEN CAST(ROUND(synalog_t, 9) AS DECIMAL(38,20)) WHEN 7 THEN CAST(ROUND(synalog_t, 8) AS DECIMAL(38,20)) WHEN 8 THEN CAST(ROUND(synalog_t, 7) AS DECIMAL(38,20)) WHEN 9 THEN CAST(ROUND(synalog_t, 6) AS DECIMAL(38,20)) WHEN 10 THEN CAST(ROUND(synalog_t, 5) AS DECIMAL(38,20)) WHEN 11 THEN CAST(ROUND(synalog_t, 4) AS DECIMAL(38,20)) WHEN 12 THEN CAST(ROUND(synalog_t, 3) AS DECIMAL(38,20)) WHEN 13 THEN CAST(ROUND(synalog_t, 2) AS DECIMAL(38,20)) WHEN 14 THEN CAST(ROUND(synalog_t, 1) AS DECIMAL(38,20)) WHEN 15 THEN CAST(ROUND(synalog_t, 0) AS DECIMAL(38,20)) WHEN 16 THEN CAST(ROUND(synalog_t, -1) AS DECIMAL(38,20)) WHEN 17 THEN CAST(ROUND(synalog_t, -2) AS DECIMAL(38,20)) WHEN 18 THEN CAST(ROUND(synalog_t, -3) AS DECIMAL(38,20)) END AS VARCHAR))))[1] ELSE list_transform([CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,0))], lambda synalog_t: CAST(CASE LENGTH(CAST(ABS(synalog_t) AS VARCHAR)) WHEN 19 THEN CAST(ROUND(synalog_t, -4) AS DECIMAL(38,0)) WHEN 20 THEN CAST(ROUND(synalog_t, -5) AS DECIMAL(38,0)) WHEN 21 THEN CAST(ROUND(synalog_t, -6) AS DECIMAL(38,0)) WHEN 22 THEN CAST(ROUND(synalog_t, -7) AS DECIMAL(38,0)) WHEN 23 THEN CAST(ROUND(synalog_t, -8) AS DECIMAL(38,0)) WHEN 24 THEN CAST(ROUND(synalog_t, -9) AS DECIMAL(38,0)) WHEN 25 THEN CAST(ROUND(synalog_t, -10) AS DECIMAL(38,0)) WHEN 26 THEN CAST(ROUND(synalog_t, -11) AS DECIMAL(38,0)) WHEN 27 THEN CAST(ROUND(synalog_t, -12) AS DECIMAL(38,0)) WHEN 28 THEN CAST(ROUND(synalog_t, -13) AS DECIMAL(38,0)) WHEN 29 THEN CAST(ROUND(synalog_t, -14) AS DECIMAL(38,0)) WHEN 30 THEN CAST(ROUND(synalog_t, -15) AS DECIMAL(38,0)) WHEN 31 THEN CAST(ROUND(synalog_t, -16) AS DECIMAL(38,0)) WHEN 32 THEN CAST(ROUND(synalog_t, -17) AS DECIMAL(38,0)) WHEN 33 THEN CAST(ROUND(synalog_t, -18) AS DECIMAL(38,0)) WHEN 34 THEN CAST(ROUND(synalog_t, -19) AS DECIMAL(38,0)) WHEN 35 THEN CAST(ROUND(synalog_t, -20) AS DECIMAL(38,0)) WHEN 36 THEN CAST(ROUND(synalog_t, -21) AS DECIMAL(38,0)) WHEN 37 THEN CAST(ROUND(synalog_t, -22) AS DECIMAL(38,0)) WHEN 38 THEN CAST(ROUND(synalog_t, -23) AS DECIMAL(38,0)) END AS VARCHAR))[1] END))[1]")
     }
     fn name(&self) -> &'static str { "duckdb" }
-    fn int64_of_text(&self) -> Option<&'static str> {
+    fn int64_of_literal(&self) -> Option<&'static str> {
         Some("CAST({0} AS BIGINT)")
     }
 
@@ -1874,7 +2533,8 @@ impl Dialect for DuckDbDialect {
 
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
-        m.insert("Unique", "list_sort(list_distinct({0}))");
+        // list_distinct leaves a null out.
+        m.insert("Unique", "(list_sort(list_distinct({0})) || (CASE WHEN len({0}) > list_count({0}) THEN [NULL] ELSE [] END))");
         // The median, exact, between the two middle values for an even count.
         m.insert("Median", "MEDIAN({0})");
         // The `{1}` quantile, exact: between the two values around it, linearly.
@@ -1973,10 +2633,10 @@ Arrow(left, right) = arrow :-
   right == arrow.value;
 
 ArgMin(arr) = SqlExpr(
-    "argmin({a}, ({v}, {a})) FILTER (WHERE {v} IS NOT NULL)", {a: arr.arg, v: arr.value});
+    "argmin(struct_pack(item := {a}), ({v} IS NULL, {v}, {a} IS NULL, {a})).item", {a: arr.arg, v: arr.value});
 
 ArgMax(arr) = SqlExpr(
-    "argmax({a}, ({v}, {a})) FILTER (WHERE {v} IS NOT NULL)", {a: arr.arg, v: arr.value});
+    "argmax(struct_pack(item := {a}), ({v} IS NOT NULL, {v}, {a} IS NOT NULL, {a})).item", {a: arr.arg, v: arr.value});
 
 ArgMaxK(a, l) = SqlExpr(
   "(array_agg({arg_1} order by {value_1} desc, {arg_1} desc))[1:{lim}]",
@@ -2036,9 +2696,9 @@ ProverChoice(slot, options:) = options[i] :-
     fn group_by_spec_by(&self) -> GroupBySpec { GroupBySpec::Expr }
     fn is_postgresqlish(&self) -> bool { true }
 
-    fn record_literal(&self, fields: &[(&str, &str, &Type)]) -> String {
+    fn record_literal(&self, fields: &[Field]) -> String {
         let pairs: Vec<String> = fields.iter()
-            .map(|(k, v, _)| format!("{}: {}", self.record_field(k), v)).collect();
+            .map(|(k, v, ..)| format!("{}: {}", self.record_field(k), v)).collect();
         format!("{{{}}}", pairs.join(", "))
     }
 
@@ -2055,10 +2715,149 @@ ProverChoice(slot, options:) = options[i] :-
 
 pub struct ClickHouseDialect;
 
+/// What the SQL of a check for an overflow holds, on any engine that has one.
+pub(crate) const OVERFLOW: &str = "/* overflow */";
+/// An error, `integer overflow`: SQLite has no other to raise in a query.
+const OVERFLOW_SQLITE: &str = "ABS(-9223372036854775807 - 1) /* overflow */";
+
+/// `exact`, or an error when it wrapped around: it is then 2^64 away, or a
+/// multiple, from the same in floats. A decimal is not, nor a float. A whole
+/// number is signed whatever it is computed from: those written out are not
+/// here, and an unsigned one has no common type with a signed one.
+pub(crate) fn clickhouse_checked(exact: &str, float: &str) -> String {
+    let exact = format!("({exact}) * toInt8(1)");
+    format!(
+        "(({exact}) + throwIf(ifNull(abs(toFloat64({exact})) < 3.7e19 AND abs(toFloat64({exact}) - ({float})) > 4.6e18, 0), \
+         'integer overflow') {OVERFLOW})"
+    )
+}
+
 impl Dialect for ClickHouseDialect {
+    fn types_records(&self) -> bool { true }
+    fn integer_literal(&self, text: &str) -> String {
+        // Unsigned here: of 32 bits it still has a type with a signed one.
+        match text.parse::<i64>() {
+            Ok(n) if n > u32::MAX.into() => format!("toInt64({text})"),
+            _ => text.to_string(),
+        }
+    }
+    fn number_of_text(&self, float: bool) -> String {
+        // `OrNull`, then the error: the cast to a Nullable gives null.
+        let (read, number) = match float {
+            true => ("toFloat64OrNull", "synalog_n"),
+            false => ("toDecimal256OrNull", "accurateCast(sign(synalog_n) * floor(abs(synalog_n) + toDecimal256('0.5', 18)), 'Nullable(Int64)')"),
+        };
+        let digits = if float { "" } else { ", 18" };
+        format!(
+            "arrayElement(arrayMap(synalog_v -> arrayElement(arrayMap(synalog_n -> {number} \
+             + throwIf(isNotNull(synalog_v) AND isNull(synalog_n), 'this text is not a number'), [{read}(trim(synalog_v){digits})]), 1), [{{0}}]), 1)"
+        )
+    }
+    fn signed(&self, sql: &str, sql_type: &str) -> String {
+        format!("accurateCast({sql}, {})", self.str_literal(sql_type))
+    }
+    fn try_cast(&self, to: CastType, sql_type: &str) -> String {
+        let name = self.str_literal(sql_type);
+        let decimal = |value: &str| format!(
+            "arrayElement(arrayMap(synalog_n -> {value}, [toDecimal256OrNull(trim(toString({{0}})), 18)]), 1)"
+        ).replace("{name}", &name);
+        match to {
+            CastType::Int(..) => {
+                decimal("accurateCastOrNull(toInt256(sign(synalog_n) * floor(abs(synalog_n) + toDecimal256('0.5', 18))), {name})")
+            }
+            CastType::Decimal(digits, scale) => decimal(&format!(
+                "if(abs(round(synalog_n, {scale})) < toInt256('1{}'), accurateCastOrNull(round(synalog_n, {scale}), {{name}}), NULL)",
+                "0".repeat(digits.saturating_sub(scale) as usize)
+            )),
+            // February 31 is March 2 here, and a 13th month January 1970: a
+            // date that is not the text's.
+            CastType::Time => format!(
+                "arrayElement(arrayMap(synalog_v -> arrayElement(arrayMap(synalog_d -> \
+                 if(startsWith(synalog_v, toString(synalog_d)) OR startsWith(toString(synalog_d), synalog_v), synalog_d, NULL), \
+                 [accurateCastOrNull(synalog_v, {name})]), 1), [replaceOne(trim(toString({{0}})), 'T', ' ')]), 1)"
+            ),
+            CastType::Float => format!("CAST(toFloat64OrNull(trim(toString({{0}}))) AS {sql_type})"),
+            CastType::Text => format!("CAST({{0}} AS {sql_type})"),
+            CastType::Other => format!("accurateCastOrNull({{0}}, {name})"),
+        }
+    }
+    // It makes a Variant of them, which no GROUP BY nor SUM takes.
+    fn in_floats(&self, ty: &Type) -> Option<&'static str> {
+        match ty {
+            Type::Number => Some("toFloat64({0})"),
+            Type::List(inner) if **inner == Type::Number => Some("arrayMap(synalog_v -> toFloat64(synalog_v), {0})"),
+            _ => None,
+        }
+    }
+    fn comparable(&self, ty: &Type, sql: &str) -> String { comparable_row(self, ty, sql) }
+    fn equal_nested(&self, ty: &Type) -> Option<String> {
+        // A list is equal to itself whatever it holds, but a record in it.
+        fn holds_record(ty: &Type) -> bool {
+            matches!(ty, Type::Record { .. }) || matches!(ty, Type::List(inner) if holds_record(inner))
+        }
+        holds_record(ty).then(|| match fully_known(ty) {
+            true => format!("{} = {}", self.comparable(ty, "{0}"), self.comparable(ty, "{1}")),
+            false => EQUAL_AS_VALUES.to_string(),
+        })
+    }
+    fn of_nested(&self, function: &str, ty: &Type, _number: Option<Number>) -> Option<String> {
+        let (key, of_item) = (self.comparable(ty, "synalog_x"), self.comparable(ty, "synalog_x.1"));
+        Some(match function {
+            // A list is never null here: the one past the end is empty.
+            "Element" if matches!(ty, Type::List(_)) => {
+                "arrayElement({0}, if({1} < 0, length({0}) + 1, toInt64({1}) + 1))".to_string()
+            }
+            "Sort" => format!("arraySort(synalog_x -> {key}, {{0}})"),
+            "Unique" => format!("arraySort(synalog_x -> {key}, arrayDistinct({{0}}))"),
+            "Set" => format!("arrayMap(synalog_x -> synalog_x.1, arraySort(synalog_x -> {of_item}, groupUniqArray(tuple({{0}}))))"),
+            "Max" => format!("tupleElement(argMax(tuple({{0}}), {}), 1)", self.comparable(ty, "{0}")),
+            "Min" => format!("tupleElement(argMin(tuple({{0}}), {}), 1)", self.comparable(ty, "{0}")),
+            _ => return None,
+        })
+    }
+    fn list_with_one_zero(&self) -> String {
+        format!("arrayMap(synalog_v -> {}, {{0}})", ONE_ZERO.replace("{0}", "synalog_v"))
+    }
+    fn zeros_apart(&self, function: &str) -> bool {
+        matches!(function, "==" | "is" | "GROUP BY" | "Count" | "Set" | "Unique" | "Mode")
+    }
     fn name(&self) -> &'static str { "clickhouse" }
     fn double_type(&self) -> &'static str { "Float64" }
     fn bind_value(&self) -> &'static str { "arrayElement(arrayMap(synalog_v -> {body}, [{0}]), 1)" }
+    fn nan_apart(&self) -> bool { true }
+    fn in_with_nan(&self) -> Option<&'static str> {
+        Some("if(isNull({0}), null, has({1}, {0}) OR /* NaN */ ({0} <> {0} AND arrayExists(x -> ifNull(x <> x, 0), {1})))")
+    }
+    fn of_floats(&self, function: &str) -> Option<&'static str> {
+        match function {
+            "Max" => Some("coalesce(/* NaN */ anyIf({0}, {0} <> {0}), MAX({0}))"),
+            "Min" => Some("coalesce(/* NaN */ minIf({0}, {0} = {0}), MIN({0}))"),
+            "Sign" => Some("if(/* NaN */ {0} <> {0}, {0}, SIGN({0}))"),
+            // quantileExactInclusive leaves a NaN out.
+            "Median" => Some(
+                "arrayElement(arrayMap(/* NaN */ synalog_a -> if(empty(synalog_a), NULL, \
+                 (arrayElement(synalog_a, intDiv(length(synalog_a) + 1, 2)) + arrayElement(synalog_a, intDiv(length(synalog_a), 2) + 1)) / 2), \
+                 [arraySort(groupArray({0}))]), 1)",
+            ),
+            "Quantile" => Some(
+                "arrayElement(arrayMap((/* NaN */ synalog_a, synalog_p) -> if(empty(synalog_a), NULL, \
+                 if(synalog_p = floor(synalog_p), arrayElement(synalog_a, toUInt64(synalog_p) + 1), \
+                 arrayElement(synalog_a, toUInt64(floor(synalog_p)) + 1) * (1 - synalog_p + floor(synalog_p)) \
+                 + arrayElement(synalog_a, toUInt64(floor(synalog_p)) + 2) * (synalog_p - floor(synalog_p)))), \
+                 [arraySort(groupArray({0}))], [(greatest(count({0}), 1) - 1) * {1}]), 1)",
+            ),
+            _ => extremes_of_floats(function),
+        }
+    }
+    // Whole numbers wrap around here, silently.
+    fn checks_overflow(&self) -> bool { true }
+    fn checked_arithmetic(&self, exact: &str, float: &str, _operands: &[String]) -> String {
+        clickhouse_checked(exact, float)
+    }
+    fn bind_values(&self, named: &[(&str, &str)], body: &str) -> String {
+        let (names, values): (Vec<&str>, Vec<String>) = named.iter().map(|(n, v)| (*n, format!("[{v}]"))).unzip();
+        format!("arrayElement(arrayMap(({}) -> {body}, {}), 1)", names.join(", "), values.join(", "))
+    }
     fn string_cast(&self, expr: &str) -> String { format!("CAST({} AS String)", expr) }
     fn create_table_options(&self) -> &'static str { " ENGINE = Memory" }
     fn lasting_table_options(&self) -> &'static str { " ENGINE = MergeTree ORDER BY tuple()" }
@@ -2102,23 +2901,23 @@ impl Dialect for ClickHouseDialect {
                 &format!("CAST(CASE LENGTH(CAST(ABS(synalog_t) AS VARCHAR)){} END AS VARCHAR)", large),
             );
             let body = format!(
-                "(CASE WHEN synalog_v IS NULL THEN NULL WHEN ABS(synalog_v) < 0.0000000000000005 THEN '0' \
+                "(CASE WHEN synalog_v IS NULL THEN NULL WHEN synalog_v <> synalog_v THEN 'NaN' WHEN ABS(synalog_v) < 0.0000000000000005 THEN '0' \
                  WHEN synalog_v = FLOOR(synalog_v) AND ABS(synalog_v) < 1e18 THEN CAST(CAST(synalog_v AS DECIMAL(38,0)) AS VARCHAR) \
-                 WHEN ABS(synalog_v) >= 1e38 THEN CAST(synalog_v AS VARCHAR) \
+                 WHEN ABS(synalog_v) >= 1e38 THEN REPLACE(CAST(synalog_v AS VARCHAR), 'inf', 'Infinity') \
                  WHEN ABS(synalog_v) < 1 THEN {} WHEN ABS(synalog_v) < 1e18 THEN {} ELSE {} END)",
                 below_one, middle, high
             );
             bind("{0}", "synalog_v", &body)
         }).as_str())
     }
-    fn int64_of_text(&self) -> Option<&'static str> { Some("CAST({0} AS Nullable(Int64))") }
+    fn int64_of_literal(&self) -> Option<&'static str> { Some("CAST({0} AS Nullable(Int64))") }
     fn typed_array(&self, _array: &str, element: &Type) -> Option<String> {
         // An array has no null here (no Nullable(Array)): a null list is
         // empty, and an empty one has the type of its elements, not Nothing.
         if *element == Type::Any {
             return None;
         }
-        Some(format!("CAST([] AS Array({}))", self.row_field_type(element)))
+        Some(format!("CAST([] AS Array({}))", self.row_field_type(element, None)))
     }
     fn unnest_is_clause(&self) -> bool { true }
     fn except_distinct(&self) -> &'static str { "EXCEPT DISTINCT" }
@@ -2131,7 +2930,22 @@ impl Dialect for ClickHouseDialect {
 
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
-        m.insert("Unique", "arraySort(arrayDistinct({0}))");
+        // A value as ArgMin and ArgMax order it (`comparable`).
+        m.insert("SynalogOrderKey", "{0}");
+        // What an aggregate gives, which holds the values of `{0}` (`numbers_of`).
+        m.insert("SynalogHeld", "{1}");
+        static SUM: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+        let sum: &'static str = SUM.get_or_init(|| clickhouse_checked("SUM({0})", "SUM(toFloat64({0}))"));
+        m.insert("Agg+", sum);
+        m.insert("Sum", sum);
+        // These are unsigned here, which has no common type with a signed
+        // integer: a Variant, which no GROUP BY takes.
+        static ABS: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+        m.insert("Abs", ABS.get_or_init(|| clickhouse_checked("abs({0})", "abs(toFloat64({0}))")));
+        m.insert("Count", "toInt64(COUNT(DISTINCT {0}))");
+        m.insert("ExactCount", "toInt64(COUNT(DISTINCT {0}))");
+        m.insert("Countif", "toInt64(COUNT(CASE WHEN {0} THEN 1 END))");
+        m.insert("Unique", "arraySort(arrayMap(t -> t.1, arrayDistinct(arrayMap(x -> tuple(x), {0}))))");
         // A list's values in order; its distinct values, in order.
         m.insert("Sort", "arraySort({0})");
         // The median, exact, between the two middle values for an even count.
@@ -2216,7 +3030,7 @@ impl Dialect for ClickHouseDialect {
         m.insert("RegexpContains", "match({0}, {1})");
         m.insert("Upper", "upperUTF8(%s)");
         m.insert("Lower", "lowerUTF8(%s)");
-        m.insert("Length", "lengthUTF8(%s)");
+        m.insert("Length", "toInt64(lengthUTF8(%s))");
         m.insert("Reverse", "reverseUTF8(%s)");
         m.insert("Substr", "substringUTF8(%s)");
         m.insert("Lpad", "(CASE WHEN {1} IS NULL THEN NULL ELSE leftPadUTF8({0}, toUInt64(greatest({1}, 0)), {2}) END)");
@@ -2226,8 +3040,8 @@ impl Dialect for ClickHouseDialect {
         // A null's value is computed too, and an infinity fails a cast to an
         // integer: never a division by zero.
         m.insert("Div", "if({1} = 0, NULL, toInt64(trunc({0} / if({1} = 0, 1, {1}))))");
-        m.insert("Strpos", "positionUTF8({0}, {1})");
-        m.insert("Size", "length(%s)");
+        m.insert("Strpos", "toInt64(positionUTF8({0}, {1}))");
+        m.insert("Size", "toInt64(length(%s))");
         // An index past the end is the element type's default here: null.
         m.insert("Element", "(CASE WHEN {1} < 0 OR {1} >= length({0}) THEN NULL ELSE arrayElement({0}, toInt64({1}) + 1) END)");
         m.insert("Range", "arrayMap(x -> toInt64(x), range(toUInt64(greatest({0}, 0))))");
@@ -2237,7 +3051,8 @@ impl Dialect for ClickHouseDialect {
         m.insert("ArrayConcat", "arrayConcat({0}, {1})");
         // groupArray skips nulls: the values are collected in tuples.
         m.insert("List", "arrayMap(t -> t.1, groupArray(tuple(%s)))");
-        m.insert("Set", "arraySort(groupUniqArray(%s))");
+        // In tuples: groupUniqArray leaves a null out.
+        m.insert("Set", "arraySort(arrayMap(t -> t.1, groupUniqArray(tuple({0}))))");
         m.insert("Agg++", "arrayFlatten(groupArray(%s))");
         m.insert("StringAgg", "(CASE WHEN count({0}) > 0 THEN arrayStringConcat(groupArray(toString({0})), ',') END)");
         // On x86 ClickHouse computes log and exp with FastOps, which is off
@@ -2260,7 +3075,9 @@ impl Dialect for ClickHouseDialect {
         m.insert("/", "{0} / NULLIF({1}, 0)");
         m.insert("%", "({0}) % NULLIF({1}, 0)");
         m.insert("++", "concat(%s, %s)");
-        m.insert("in", "has({1}, {0})");
+        // A null in the list is no element (`!(1 in [2, null])` holds), a null
+        // sought gives null: as on DuckDB.
+        m.insert("in", "if(isNull({0}), null, has({1}, {0}))");
         m
     }
 
@@ -2277,21 +3094,22 @@ impl Dialect for ClickHouseDialect {
 ->(left:, right:) = {arg: left, value: right};
 `=`(left:, right:) = right :- left == right;
 
-ArgMin(a) = SqlExpr("argMinIf({arg}, ({value}, {arg}), {value} IS NOT NULL)", {arg: a.arg, value: a.value});
+# A NaN is not ordered here: whether the value is one comes first.
+ArgMin(a) = SynalogHeld(a.arg, SqlExpr("tupleElement(argMin(tuple({arg}), (isNull({value}), ifNull({score} <> {score}, 0), if(ifNull({score} <> {score}, 0), NULL, {score}), isNull({arg}), {key})), 1)", {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value)}));
 
-ArgMax(a) = SqlExpr("argMaxIf({arg}, ({value}, {arg}), {value} IS NOT NULL)", {arg: a.arg, value: a.value});
+ArgMax(a) = SynalogHeld(a.arg, SqlExpr("tupleElement(argMax(tuple({arg}), (isNotNull({value}), ifNull({score} <> {score}, 0), if(ifNull({score} <> {score}, 0), NULL, {score}), isNotNull({arg}), {key})), 1)", {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value)}));
 
-ArgMaxK(a, l) = SqlExpr(
-  "arraySlice(arrayMap(t -> t.2, arrayReverseSort(groupArray(tuple({value}, {arg})))), 1, {lim})",
-  {arg: a.arg, value: a.value, lim: l});
+ArgMaxK(a, l) = SynalogHeld(a.arg, SqlExpr(
+  "arraySlice(arrayMap(t -> t.4, arrayReverseSort(groupArray(tuple({score} <> {score}, if({score} <> {score}, defaultValueOfArgumentType({score}), {score}), {key}, {arg})))), 1, {lim})",
+  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value), lim: l}));
 
-ArgMinK(a, l) = SqlExpr(
-  "arraySlice(arrayMap(t -> t.2, arraySort(groupArray(tuple({value}, {arg})))), 1, {lim})",
-  {arg: a.arg, value: a.value, lim: l});
+ArgMinK(a, l) = SynalogHeld(a.arg, SqlExpr(
+  "arraySlice(arrayMap(t -> t.4, arraySort(groupArray(tuple({score} <> {score}, if({score} <> {score}, defaultValueOfArgumentType({score}), {score}), {key}, {arg})))), 1, {lim})",
+  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value), lim: l}));
 
-Array(a) = SqlExpr(
-  "arrayMap(t -> t.2, arraySort(t -> t.1, groupArray(tuple({arg}, {value}))))",
-  {arg: a.arg, value: a.value});
+Array(a) = SynalogHeld(a.value, SqlExpr(
+  "arrayMap(t -> t.2, arraySort(t -> t.1, groupArray(tuple({key}, {value}))))",
+  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value)}));
 "#
     }
 
@@ -2309,17 +3127,16 @@ Array(a) = SqlExpr(
         }
     }
 
-    fn row_field_type(&self, ty: &Type) -> String {
+    fn row_field_type(&self, ty: &Type, numbers: Option<&Numbers>) -> String {
         match ty {
-            Type::List(inner) if matches!(**inner, Type::Record { .. } | Type::List(_)) => {
-                format!("Array({})", self.row_field_type(inner))
-            }
+            Type::Number if numbers == Some(&Numbers::Of(Number::Int)) => "Nullable(Int64)".to_string(),
+            Type::List(inner) => format!("Array({})", self.row_field_type(inner, numbers)),
             Type::Record { fields, .. } => {
                 let mut items: Vec<(&String, &Type)> = fields.iter().collect();
                 items.sort_by(|a, b| a.0.cmp(b.0));
                 let parts: Vec<String> = items
                     .iter()
-                    .map(|(k, t)| format!("{} {}", self.record_field(k), self.row_field_type(t)))
+                    .map(|(k, t)| format!("{} {}", self.record_field(k), self.row_field_type(t, numbers.and_then(|n| n.field(k)))))
                     .collect();
                 format!("Tuple({})", parts.join(", "))
             }
@@ -2327,15 +3144,15 @@ Array(a) = SqlExpr(
         }
     }
 
-    fn record_literal(&self, fields: &[(&str, &str, &Type)]) -> String {
+    fn record_literal(&self, fields: &[Field]) -> String {
         // A named tuple: the values cast to a tuple type of the fields,
         // sorted, as `row_field_type` writes a nested record's.
-        let mut fs: Vec<(&str, &str, &Type)> = fields.to_vec();
+        let mut fs: Vec<Field> = fields.to_vec();
         fs.sort_by(|a, b| a.0.cmp(b.0));
         let vals: Vec<&str> = fs.iter().map(|t| t.1).collect();
         let types: Vec<String> = fs
             .iter()
-            .map(|t| format!("{} {}", self.record_field(t.0), self.row_field_type(t.2)))
+            .map(|t| format!("{} {}", self.record_field(t.0), self.row_field_type(t.2, t.3)))
             .collect();
         format!("CAST(tuple({}) AS Tuple({}))", vals.join(", "), types.join(", "))
     }
@@ -2365,11 +3182,137 @@ Array(a) = SqlExpr(
 /// read out of one is cast to its type (`json_scalar`).
 pub struct MySqlDialect;
 
-// An ORDER BY of GROUP_CONCAT sorts nulls last: by `k IS NULL ASC, k ASC`
-// ascending (MySQL sorts a key without a direction in the last key's), by
-// `k DESC` alone descending, where a null is last already (after a key of
-// one value for every row, `k IS NULL ASC, k DESC` sorts ascending).
+/// The text key of `{v}`, a number, a text or a boolean in JSON: keys compare
+/// as the values do, and none starts another. A number is its class and its
+/// digits: fixed ones within 1e-30 and 1e34, else its exponent and mantissa.
+fn mysql_scalar_key(v: &str) -> String {
+    let kind = format!("JSON_TYPE({v}) COLLATE utf8mb4_0900_bin");
+    let text = format!("CAST({v} AS CHAR) COLLATE utf8mb4_0900_bin");
+    let fixed = format!("LPAD(CAST({text} AS DECIMAL(65,30)) + CAST(1e34 AS DECIMAL(65,30)), 66, '0')");
+    let mantissa = format!("LPAD(CAST(SUBSTRING_INDEX({text}, 'e', 1) AS DECIMAL(20,18)) + 10, 21, '0')");
+    let exponent = format!("CAST(SUBSTRING_INDEX({text}, 'e', -1) AS SIGNED)");
+    format!(
+        "CASE WHEN {kind} = 'BOOLEAN' THEN {text} \
+         WHEN {kind} NOT IN ('INTEGER', 'UNSIGNED INTEGER', 'DOUBLE', 'DECIMAL') THEN CONCAT(HEX(JSON_UNQUOTE({v})), ' ') \
+         WHEN {text} LIKE '-%e-%' THEN CONCAT('2', {fixed}, '0', LPAD(-{exponent}, 3, '0'), {mantissa}) \
+         WHEN {text} LIKE '%e-%' THEN CONCAT('2', {fixed}, '2', LPAD(999 + {exponent}, 3, '0'), {mantissa}) \
+         WHEN {text} LIKE '-%e%' THEN CONCAT('1', LPAD(999 - {exponent}, 3, '0'), {mantissa}) \
+         WHEN {text} LIKE '%e%' THEN CONCAT('3', LPAD({exponent}, 3, '0'), {mantissa}) \
+         ELSE CONCAT('2', {fixed}, '1') END"
+    )
+}
+
 impl Dialect for MySqlDialect {
+    fn number_of_text(&self, float: bool) -> String {
+        // CAST reads what it can of any text ('12abc' is 12), and keeps the
+        // largest integer of a larger one. UUID_TO_BIN is what fails in a query,
+        // and shows the text.
+        let (number, fits) = match float {
+            true => ("CAST(synalog_v AS DOUBLE)", ""),
+            false => ("CAST(ROUND(CAST(synalog_v AS DECIMAL(65,30))) AS SIGNED)",
+                " AND ROUND(CAST(synalog_v AS DECIMAL(65,30))) BETWEEN -9223372036854775808 AND 9223372036854775807"),
+        };
+        format!(
+            "(SELECT CASE WHEN synalog_v IS NULL THEN NULL \
+             WHEN synalog_v REGEXP '{NUMBER_PATTERN}'{fits} THEN {number} \
+             ELSE LENGTH(UUID_TO_BIN(CONCAT('not a number: ', synalog_v))) END \
+             FROM (SELECT {{0}} AS synalog_v) AS synalog_m)"
+        )
+    }
+    // CAST AS SIGNED wraps around past 2^63; a negation fails.
+    fn signed(&self, sql: &str, _sql_type: &str) -> String { format!("(-(-{sql}))") }
+    fn try_cast(&self, to: CastType, sql_type: &str) -> String {
+        let number = |fits: String, value: String| format!(
+            "(SELECT CASE WHEN synalog_v REGEXP '{NUMBER_PATTERN}'{fits} THEN {value} END FROM (SELECT CAST({{0}} AS CHAR) AS synalog_v) AS synalog_m)"
+        );
+        let decimal = "CAST(synalog_v AS DECIMAL(65,30))";
+        match to {
+            CastType::Int(least, most) => {
+                number(format!(" AND ROUND({decimal}) BETWEEN {least} AND {most}"), format!("CAST(ROUND({decimal}) AS SIGNED)"))
+            }
+            // Past its digits it is the largest there is, not an error.
+            CastType::Decimal(digits, scale) => number(
+                format!(" AND ABS(ROUND({decimal}, {scale})) < 1e{}", digits.saturating_sub(scale)),
+                format!("CAST(synalog_v AS DECIMAL({digits}, {scale}))"),
+            ),
+            CastType::Float => number(String::new(), "CAST(synalog_v AS DOUBLE)".to_string()),
+            CastType::Text => "CAST({0} AS CHAR)".to_string(),
+            // Null already of a text that is no date.
+            CastType::Time | CastType::Other => format!("CAST({{0}} AS {sql_type})"),
+        }
+    }
+    fn picked(&self, ty: &Type, number: Option<Number>) -> String {
+        // A number that may be whole stays in JSON, which keeps its digits.
+        match ty {
+            Type::Any | Type::Atomic => None,
+            Type::Number if number.is_none() => None,
+            _ => self.json_scalar("{0}", ty, number),
+        }.unwrap_or_else(|| "NULLIF({0}, CAST('null' AS JSON))".to_string())
+    }
+    // It orders JSON by its length, and none that holds a null: a text key.
+    fn comparable(&self, ty: &Type, sql: &str) -> String {
+        let table = format!("synalog_t{}", sql.matches("synalog_t").count());
+        let v = format!("{table}.v");
+        let element = |ty: &Type| {
+            let key = if is_nested(ty) { self.comparable(ty, &v) } else { mysql_scalar_key(&v) };
+            format!("CASE WHEN {v} IS NULL THEN '9' ELSE CONCAT('5', {key}) END")
+        };
+        match ty {
+            Type::List(inner) => format!(
+                "(SELECT CONCAT(COALESCE(GROUP_CONCAT({} ORDER BY {table}.n SEPARATOR ''), ''), '0') \
+                 FROM JSON_TABLE(JSON_ARRAY({sql}), '$[0][*]' COLUMNS (n FOR ORDINALITY, v JSON PATH '$')) AS {table})",
+                element(inner)
+            ),
+            // Whole: it may hold fields the program does not name.
+            Type::Record { is_opened: true, .. } => format!("CONCAT(HEX(CAST({sql} AS CHAR)), ' ')"),
+            Type::Record { .. } => {
+                let keys: Vec<String> = fields_in_order(ty).iter()
+                    .map(|(f, t)| format!(
+                        "(SELECT {} FROM JSON_TABLE(JSON_ARRAY({}), '$[*]' COLUMNS (v JSON PATH '$')) AS {table})",
+                        element(t), self.subscript(sql, f, false)
+                    ))
+                    .collect();
+                format!("CONCAT({})", keys.join(", "))
+            }
+            _ => sql.to_string(),
+        }
+    }
+    fn library_helper(&self, function: &str, ty: &Type) -> Option<String> {
+        let direction = if function == "SynalogDescending" { "DESC" } else { "ASC" };
+        is_nested(ty).then(|| format!("{{0}} IS NULL ASC, {} {direction}", self.comparable(ty, "{0}")))
+    }
+    fn of_nested(&self, function: &str, ty: &Type, _number: Option<Number>) -> Option<String> {
+        let list = match function {
+            "Max" | "Min" => {
+                let direction = if function == "Max" { "DESC" } else { "ASC" };
+                return Some(format!(
+                    "NULLIF(JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(COALESCE(CAST({{0}} AS CHAR), 'null') \
+                     ORDER BY {{0}} IS NULL ASC, {} {direction} SEPARATOR ','), ']') AS JSON), '$[0]'), CAST('null' AS JSON))",
+                    self.comparable(ty, "{0}")
+                ));
+            }
+            "Set" => "JSON_ARRAYAGG({0})",
+            "Sort" | "Unique" => "{0}",
+            _ => return None,
+        };
+        let items = format!(
+            "(SELECT synalog_v.v, {} AS k FROM (SELECT {list} AS a) AS synalog_a, \
+             JSON_TABLE(synalog_a.a, '$[*]' COLUMNS (v JSON PATH '$')) AS synalog_v) AS synalog_i",
+            self.comparable(ty, "synalog_v.v")
+        );
+        let (value, once) = if function == "Sort" { ("synalog_i.v", "") } else { ("ANY_VALUE(synalog_i.v)", " GROUP BY synalog_i.v IS NULL, synalog_i.k") };
+        let known = if function == "Set" { "COUNT(*) = 0" } else { "{0} IS NULL" };
+        Some(format!(
+            "(CASE WHEN {known} THEN NULL ELSE (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(COALESCE(CAST(synalog_q.v AS CHAR), 'null') \
+             ORDER BY synalog_q.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM (SELECT {value} AS v, \
+             ROW_NUMBER() OVER (ORDER BY synalog_i.v IS NULL, synalog_i.k) AS n FROM {items}{once}) AS synalog_q) END)"
+        ))
+    }
+    fn list_with_one_zero(&self) -> String {
+        "(CASE WHEN {0} IS NULL THEN NULL ELSE (SELECT COALESCE(JSON_ARRAYAGG(IF(synalog_z.v = CAST(0 AS JSON), CAST(0 AS JSON), synalog_z.v)), JSON_ARRAY()) \
+         FROM JSON_TABLE({0}, '$[*]' COLUMNS (v JSON PATH '$')) AS synalog_z) END)".to_string()
+    }
+    fn zeros_apart(&self, function: &str) -> bool { matches!(function, "Set" | "Unique" | "Mode") }
     fn name(&self) -> &'static str { "mysql" }
     fn double_type(&self) -> &'static str { "DOUBLE" }
     fn string_cast(&self, expr: &str) -> String { format!("CAST({} AS CHAR)", expr) }
@@ -2405,7 +3348,7 @@ impl Dialect for MySqlDialect {
     fn boolean_to_string(&self) -> Option<&'static str> {
         Some("(CASE WHEN {0} THEN 'true' WHEN NOT {0} THEN 'false' END)")
     }
-    fn int64_of_text(&self) -> Option<&'static str> { Some("CAST({0} AS SIGNED)") }
+    fn int64_of_literal(&self) -> Option<&'static str> { Some("CAST({0} AS SIGNED)") }
     // The number's shortest text (a double's CAST AS CHAR) read as a
     // DECIMAL, rounded to 15 significant digits, as on BigQuery.
     fn number_to_string(&self) -> Option<&'static str> {
@@ -2438,8 +3381,10 @@ impl Dialect for MySqlDialect {
         "(SELECT UTC_TIMESTAMP(3) AS timestamp)".to_string()
     }
 
-    fn json_scalar(&self, json: &str, ty: &Type) -> Option<String> {
+    fn json_scalar(&self, json: &str, ty: &Type, number: Option<Number>) -> Option<String> {
         match ty {
+            // A double does not keep every whole number; one past 64 bits stops.
+            Type::Number if number == Some(Number::Int) => Some(format!("JSON_VALUE({}, '$' RETURNING SIGNED ERROR ON ERROR)", json)),
             Type::Number => Some(format!("JSON_VALUE({}, '$' RETURNING DOUBLE)", json)),
             // JSON's null is no text: NULLIF makes it SQL's.
             // In the session's collation: JSON's (utf8mb4_bin) ignores
@@ -2459,6 +3404,10 @@ impl Dialect for MySqlDialect {
 
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
+        // The order of a value for ArgMin and ArgMax, a null last. COALESCE:
+        // a number is no column's place (`ORDER BY 1`).
+        m.insert("SynalogAscending", "COALESCE({0}) IS NULL ASC, COALESCE({0}) ASC");
+        m.insert("SynalogDescending", "COALESCE({0}) DESC");
         // A date `{1}` days after `{0}`, as `YYYY-MM-DD`; the days from `{1}` to `{0}`.
         m.insert("DateAddDay", "DATE_FORMAT(DATE_ADD(CAST({0} AS DATE), INTERVAL {1} DAY), '%Y-%m-%d')");
         // Hyperbolic functions the engine lacks, from EXP and LN; tanh and
@@ -2537,7 +3486,11 @@ impl Dialect for MySqlDialect {
         m.insert("List", "JSON_ARRAYAGG(%s)");
         m.insert("Array", "JSON_ARRAYAGG(%s)");
         // Distinct, in order: the values' JSON texts joined.
-        m.insert("Set", "CAST(CONCAT('[', GROUP_CONCAT(DISTINCT JSON_EXTRACT(JSON_ARRAY({0}), '$[0]') ORDER BY JSON_EXTRACT(JSON_ARRAY({0}), '$[0]') SEPARATOR ','), ']') AS JSON)");
+        // What ArgMin and ArgMax pick, as a value of its type.
+        m.insert("SynalogPicked", "{1}");
+        // What an aggregate gives, which holds the values of `{0}` (`numbers_of`).
+        m.insert("SynalogHeld", "{1}");
+        m.insert("Set", "(CASE WHEN COUNT(*) = 0 THEN NULL ELSE (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(COALESCE(CAST(synalog_o.v AS CHAR), 'null') ORDER BY synalog_o.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM (SELECT synalog_e.v, ROW_NUMBER() OVER (ORDER BY synalog_e.v IS NULL, synalog_e.v) AS n FROM (SELECT JSON_ARRAYAGG({0}) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (v JSON PATH '$')) AS synalog_e GROUP BY synalog_e.v) AS synalog_o) END)");
         // Lists of no element concatenated are an empty one; no list, null.
         m.insert("Agg++", "(CASE WHEN COUNT({0}) > 0 THEN CAST(CONCAT('[', COALESCE(GROUP_CONCAT(NULLIF(SUBSTR(CAST({0} AS CHAR), 2, CHAR_LENGTH(CAST({0} AS CHAR)) - 2), '') SEPARATOR ','), ''), ']') AS JSON) END)");
         m.insert("ArrayConcat", "JSON_MERGE_PRESERVE({0}, {1})");
@@ -2546,8 +3499,9 @@ impl Dialect for MySqlDialect {
         // The text quoted as JSON, each separator the end of an element.
         m.insert("Split", "CAST(CONCAT('[', REPLACE(JSON_QUOTE({0}), SUBSTR(JSON_QUOTE({1}), 2, CHAR_LENGTH(JSON_QUOTE({1})) - 2), '\",\"'), ']') AS JSON)");
         // Null for a null list; values compared as JSON (numbers as numbers).
-        m.insert("Sort", "(CASE WHEN {0} IS NULL THEN NULL ELSE (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(CAST(synalog_e.v AS CHAR) ORDER BY synalog_e.v IS NULL ASC, synalog_e.v ASC SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM (SELECT {0} AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (v JSON PATH '$')) AS synalog_e) END)");
-        m.insert("Unique", "(CASE WHEN {0} IS NULL THEN NULL ELSE (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(CAST(synalog_d.v AS CHAR) ORDER BY synalog_d.v IS NULL ASC, synalog_d.v ASC SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM (SELECT DISTINCT synalog_e.v FROM (SELECT {0} AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (v JSON PATH '$')) AS synalog_e) AS synalog_d) END)");
+        // GROUP_CONCAT orders JSON's fractions wrong; ORDER BY does not.
+        m.insert("Sort", "(CASE WHEN {0} IS NULL THEN NULL ELSE (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(COALESCE(CAST(synalog_o.v AS CHAR), 'null') ORDER BY synalog_o.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM (SELECT synalog_e.v, ROW_NUMBER() OVER (ORDER BY synalog_e.v IS NULL, synalog_e.v) AS n FROM (SELECT {0} AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (v JSON PATH '$')) AS synalog_e) AS synalog_o) END)");
+        m.insert("Unique", "(CASE WHEN {0} IS NULL THEN NULL ELSE (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(COALESCE(CAST(synalog_o.v AS CHAR), 'null') ORDER BY synalog_o.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM (SELECT synalog_e.v, ROW_NUMBER() OVER (ORDER BY synalog_e.v IS NULL, synalog_e.v) AS n FROM (SELECT {0} AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (v JSON PATH '$')) AS synalog_e GROUP BY synalog_e.v) AS synalog_o) END)");
         m.insert("Median", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE (CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(GROUP_CONCAT({0} ORDER BY {0} SEPARATOR ','), ',', FLOOR((COUNT({0}) + 1) / 2)), ',', -1) AS DOUBLE) + CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(GROUP_CONCAT({0} ORDER BY {0} SEPARATOR ','), ',', FLOOR(COUNT({0}) / 2) + 1), ',', -1) AS DOUBLE)) / 2 END)");
         // The `{1}` quantile, exact: between the two values around it, linearly.
         m.insert("Quantile", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(GROUP_CONCAT({0} ORDER BY {0} SEPARATOR ','), ',', FLOOR((COUNT({0}) - 1) * {1}) + 1), ',', -1) AS DOUBLE) + ((COUNT({0}) - 1) * {1} - FLOOR((COUNT({0}) - 1) * {1})) * (CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(GROUP_CONCAT({0} ORDER BY {0} SEPARATOR ','), ',', CEIL((COUNT({0}) - 1) * {1}) + 1), ',', -1) AS DOUBLE) - CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(GROUP_CONCAT({0} ORDER BY {0} SEPARATOR ','), ',', FLOOR((COUNT({0}) - 1) * {1}) + 1), ',', -1) AS DOUBLE)) END)");
@@ -2581,25 +3535,25 @@ impl Dialect for MySqlDialect {
 ->(left:, right:) = {arg: left, value: right};
 `=`(left:, right:) = right :- left == right;
 
-ArgMin(a) = SqlExpr(
-  "JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY({arg}), '$[0]') ORDER BY {value} IS NULL ASC, {value} ASC, {arg} IS NULL ASC, {arg} ASC SEPARATOR ','), ']') AS JSON), '$[0]')",
-  {arg: a.arg, value: a.value});
+ArgMin(a) = SynalogPicked(a.arg, SqlExpr(
+  "JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY({arg}), '$[0]') ORDER BY {value_order}, {arg_order} SEPARATOR ','), ']') AS JSON), '$[0]')",
+  {arg: a.arg, value: a.value, value_order: SynalogAscending(a.value), arg_order: SynalogAscending(a.arg)}));
 
-ArgMax(a) = SqlExpr(
-  "JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY({arg}), '$[0]') ORDER BY {value} DESC, {arg} DESC SEPARATOR ','), ']') AS JSON), '$[0]')",
-  {arg: a.arg, value: a.value});
+ArgMax(a) = SynalogPicked(a.arg, SqlExpr(
+  "JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY({arg}), '$[0]') ORDER BY {value_order}, {arg_order} SEPARATOR ','), ']') AS JSON), '$[0]')",
+  {arg: a.arg, value: a.value, value_order: SynalogDescending(a.value), arg_order: SynalogDescending(a.arg)}));
 
-ArgMaxK(a, l) = SqlExpr(
-  "JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY({arg}), '$[0]') ORDER BY {value} DESC, {arg} DESC SEPARATOR ','), ']') AS JSON), CONCAT('$[0 to ', {lim} - 1, ']'))",
-  {arg: a.arg, value: a.value, lim: l});
+ArgMaxK(a, l) = SynalogHeld(a.arg, SqlExpr(
+  "JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY({arg}), '$[0]') ORDER BY {value_order}, {arg_order} SEPARATOR ','), ']') AS JSON), CONCAT('$[0 to ', {lim} - 1, ']'))",
+  {arg: a.arg, value: a.value, value_order: SynalogDescending(a.value), arg_order: SynalogDescending(a.arg), lim: l}));
 
-ArgMinK(a, l) = SqlExpr(
-  "JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY({arg}), '$[0]') ORDER BY {value} IS NULL ASC, {value} ASC, {arg} IS NULL ASC, {arg} ASC SEPARATOR ','), ']') AS JSON), CONCAT('$[0 to ', {lim} - 1, ']'))",
-  {arg: a.arg, value: a.value, lim: l});
+ArgMinK(a, l) = SynalogHeld(a.arg, SqlExpr(
+  "JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY({arg}), '$[0]') ORDER BY {value_order}, {arg_order} SEPARATOR ','), ']') AS JSON), CONCAT('$[0 to ', {lim} - 1, ']'))",
+  {arg: a.arg, value: a.value, value_order: SynalogAscending(a.value), arg_order: SynalogAscending(a.arg), lim: l}));
 
-Array(a) = SqlExpr(
-  "CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY({value}), '$[0]') ORDER BY {arg} IS NULL ASC, {arg} ASC SEPARATOR ','), ']') AS JSON)",
-  {arg: a.arg, value: a.value});
+Array(a) = SynalogHeld(a.value, SqlExpr(
+  "CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY({value}), '$[0]') ORDER BY {arg_order} SEPARATOR ','), ']') AS JSON)",
+  {arg: a.arg, value: a.value, arg_order: SynalogAscending(a.arg)}));
 "#
     }
 
@@ -2622,7 +3576,7 @@ Array(a) = SqlExpr(
         }
     }
 
-    fn row_field_type(&self, ty: &Type) -> String {
+    fn row_field_type(&self, ty: &Type, _numbers: Option<&Numbers>) -> String {
         match ty {
             Type::List(_) | Type::Record { .. } => "JSON".to_string(),
             _ => self.scalar_sql_type(ty),
@@ -2634,9 +3588,9 @@ Array(a) = SqlExpr(
         if array.eq_ignore_ascii_case("null") { Some("CAST(NULL AS JSON)".to_string()) } else { None }
     }
 
-    fn record_literal(&self, fields: &[(&str, &str, &Type)]) -> String {
+    fn record_literal(&self, fields: &[Field]) -> String {
         let pairs: Vec<String> = fields.iter()
-            .map(|(k, v, _)| format!("{}, {}", self.str_literal(k), v)).collect();
+            .map(|(k, v, ..)| format!("{}, {}", self.str_literal(k), v)).collect();
         format!("JSON_OBJECT({})", pairs.join(", "))
     }
 }

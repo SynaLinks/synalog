@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.synalog_home.A;
 CREATE TABLE synalog_home.synalog_home.A AS WITH t_0_B AS (SELECT * FROM (
   
@@ -79,4 +82,4 @@ FROM
   synalog_home.synalog_home.A AS t_0_A, synalog_home.synalog_home.A AS t_1_A
 WHERE
   (t_0_A.id < t_1_A.id) AND
-  (t_1_A.r = t_0_A.r) ORDER BY a, b;
+  (IF(t_1_A.r IS NULL OR t_0_A.r IS NULL, NULL, t_1_A.r IS NOT DISTINCT FROM t_0_A.r)) ORDER BY a, b;

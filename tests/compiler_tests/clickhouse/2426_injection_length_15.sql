@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  lengthUTF8(''');ATTACH DATABASE ''x'' AS y;--') AS n;
+  toInt64(lengthUTF8(''');ATTACH DATABASE ''x'' AS y;--')) AS n;

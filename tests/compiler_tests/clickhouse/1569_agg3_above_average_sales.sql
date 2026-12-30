@@ -91,7 +91,7 @@ WITH t_1_Sale AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_2_A AS (SELECT
-  AVG(((t_3_Sale.qty) * (t_3_Sale.price))) AS a
+  AVG(((((t_3_Sale.qty) * (t_3_Sale.price)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_3_Sale.qty) * (t_3_Sale.price)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_3_Sale.qty) * (t_3_Sale.price)) * toInt8(1)) - ((toFloat64(t_3_Sale.qty)) * (toFloat64(t_3_Sale.price)))) > 4.6e18, 0), 'integer overflow') /* overflow */)) AS a
 FROM
   t_1_Sale AS t_3_Sale)
 SELECT
@@ -99,4 +99,4 @@ SELECT
 FROM
   t_1_Sale AS Sale, t_2_A AS t_0_A
 WHERE
-  (((Sale.qty) * (Sale.price)) > t_0_A.a) ORDER BY id;
+  (((((Sale.qty) * (Sale.price)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Sale.qty) * (Sale.price)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Sale.qty) * (Sale.price)) * toInt8(1)) - ((toFloat64(Sale.qty)) * (toFloat64(Sale.price)))) > 4.6e18, 0), 'integer overflow') /* overflow */) > t_0_A.a) ORDER BY id;

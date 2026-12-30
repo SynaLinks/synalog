@@ -94,7 +94,7 @@ SELECT
 FROM
   t_0_Management AS Management
 WHERE
-  NOT (Management.employee_id IS NOT NULL AND CAST(Management.employee_id AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (Management.employee_id IS NOT NULL AND if(toTypeName(Management.employee_id) LIKE '%Float%' AND CAST(Management.employee_id AS Nullable(String)) = '-0', '0', CAST(Management.employee_id AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     Person.person_id AS synalog_k0
   FROM
     synalog_home.Person AS Person

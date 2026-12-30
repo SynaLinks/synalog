@@ -16,6 +16,6 @@ FROM
 WHERE
   (x_3 > 5))
 SELECT
-  COALESCE(length(C.l), 0) AS n
+  COALESCE(toInt64(length(C.l)), 0) AS n
 FROM
   t_0_C AS C;

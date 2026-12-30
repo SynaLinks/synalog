@@ -107,7 +107,7 @@ WHERE
 DROP TABLE IF EXISTS synalog_home.Units;
 CREATE TABLE synalog_home.Units ENGINE = MergeTree ORDER BY tuple() AS SELECT
   Paid.item AS item,
-  SUM(Paid.n) AS u
+  (((SUM(Paid.n)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Paid.n)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Paid.n)) * toInt8(1)) - (SUM(toFloat64(Paid.n)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS u
 FROM
   synalog_home.Paid AS Paid
 GROUP BY 1;

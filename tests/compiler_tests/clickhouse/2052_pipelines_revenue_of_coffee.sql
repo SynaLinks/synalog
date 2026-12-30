@@ -112,7 +112,7 @@ t_2_Price AS (SELECT * FROM (
 SELECT
   t_0_Order.id AS id,
   t_0_Order.who AS who,
-  ((t_0_Order.n) * (Price.p)) AS amount
+  ((((t_0_Order.n) * (Price.p)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_0_Order.n) * (Price.p)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_0_Order.n) * (Price.p)) * toInt8(1)) - ((toFloat64(t_0_Order.n)) * (toFloat64(Price.p)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS amount
 FROM
   t_1_Order AS t_0_Order, t_2_Price AS Price
 WHERE
@@ -204,7 +204,7 @@ WITH t_1_Order AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(Line.amount) AS r
+  (((SUM(Line.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Line.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Line.amount)) * toInt8(1)) - (SUM(toFloat64(Line.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS r
 FROM
   synalog_home.Line AS Line, t_1_Order
 WHERE

@@ -93,7 +93,7 @@ WITH t_0_Ship AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   CASE WHEN (Ship.kg >= 20) THEN 'heavy' WHEN (Ship.kg >= 10) THEN 'medium' ELSE 'light' END AS band,
-  SUM(1) AS n
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_0_Ship AS Ship
 GROUP BY 1 ORDER BY band, n;

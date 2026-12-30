@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Book AS (SELECT * FROM VALUES
   (1, "The Hobbit", "tolkien", 1937),
   (2, "The Fellowship", "tolkien", 1954),
@@ -15,4 +18,5 @@ SELECT
 FROM
   t_0_Book AS Book
 WHERE
-  (Book.year < 1950);
+  (Book.year < 1950)
+HAVING COUNT(*) >= 0;

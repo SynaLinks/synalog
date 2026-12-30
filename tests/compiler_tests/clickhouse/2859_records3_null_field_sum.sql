@@ -12,12 +12,12 @@ WITH t_0_N AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      CAST(tuple('x', 1) AS Tuple(a Nullable(String), b Nullable(Float64))) AS r
+      CAST(CAST(tuple('x', 1) AS Tuple(a Nullable(String), b Nullable(Int64))) AS Tuple(a Nullable(String), b Nullable(Float64))) AS r
    UNION ALL
   
     SELECT
       2 AS k,
-      CAST(tuple(null, 2) AS Tuple(a Nullable(String), b Nullable(Float64))) AS r
+      CAST(CAST(tuple(null, 2) AS Tuple(a Nullable(String), b Nullable(Int64))) AS Tuple(a Nullable(String), b Nullable(Float64))) AS r
    UNION ALL
   
     SELECT
@@ -26,6 +26,6 @@ WITH t_0_N AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(tupleElement(N.r, 'b')) AS t
+  (((SUM(tupleElement(N.r, 'b'))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(tupleElement(N.r, 'b'))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(tupleElement(N.r, 'b'))) * toInt8(1)) - (SUM(toFloat64(tupleElement(N.r, 'b'))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_0_N AS N;

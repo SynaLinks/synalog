@@ -1,2 +1,5 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
-  CAST('-5' AS INTEGER) AS n;
+  SYNALOG_INT64('-5') AS n;

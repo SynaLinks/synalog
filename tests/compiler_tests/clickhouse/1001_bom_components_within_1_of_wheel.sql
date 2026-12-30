@@ -476,7 +476,7 @@ SELECT
 FROM
   t_0_Down_sn_step AS Down_sn_step
 WHERE
-  NOT (CAST(Down_sn_step.component AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(Down_sn_step.component) LIKE '%Float%' AND CAST(Down_sn_step.component AS Nullable(String)) = '-0', '0', CAST(Down_sn_step.component AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     Down_sn_full.component AS synalog_k0
   FROM
     synalog_home.Down_sn_full AS Down_sn_full

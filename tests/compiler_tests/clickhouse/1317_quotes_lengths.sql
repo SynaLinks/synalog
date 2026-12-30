@@ -52,6 +52,6 @@ WITH t_1_W AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_W.id AS id,
-  lengthUTF8(t_0_W.w) AS n
+  toInt64(lengthUTF8(t_0_W.w)) AS n
 FROM
   t_1_W AS t_0_W ORDER BY id, n;

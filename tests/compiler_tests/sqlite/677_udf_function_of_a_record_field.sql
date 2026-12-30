@@ -1,2 +1,5 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
-  ((3) * (2)) AS v;
+  (CASE WHEN TYPEOF((3) * (2)) = 'real' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (3) * (2) END) AS v;

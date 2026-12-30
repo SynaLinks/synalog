@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Ship AS (SELECT * FROM VALUES
   (1, "acme", "paris", "lyon", 12, "dhl"),
   (2, "acme", "lyon", "nice", 5, "ups"),
@@ -14,4 +17,5 @@ SELECT
 FROM
   t_1_Ship AS Ship
 WHERE
-  (Ship.client = "acme");
+  (Ship.client = "acme")
+HAVING COUNT(*) >= 0;

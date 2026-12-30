@@ -557,7 +557,7 @@ SELECT
 FROM
   t_0_PathTo_sn_step AS PathTo_sn_step
 WHERE
-  NOT ((CAST(PathTo_sn_step.source AS Nullable(String)), CAST(PathTo_sn_step.target AS Nullable(String)), CAST(PathTo_sn_step.path AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(PathTo_sn_step.source) LIKE '%Float%' AND CAST(PathTo_sn_step.source AS Nullable(String)) = '-0', '0', CAST(PathTo_sn_step.source AS Nullable(String))), if(toTypeName(PathTo_sn_step.target) LIKE '%Float%' AND CAST(PathTo_sn_step.target AS Nullable(String)) = '-0', '0', CAST(PathTo_sn_step.target AS Nullable(String))), if(toTypeName(PathTo_sn_step.path) LIKE '%Float%' AND CAST(PathTo_sn_step.path AS Nullable(String)) = '-0', '0', CAST(PathTo_sn_step.path AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     PathTo_sn_full.source AS synalog_k0,
     PathTo_sn_full.target AS synalog_k1,
     PathTo_sn_full.path AS synalog_k2
@@ -607,7 +607,7 @@ SELECT
 FROM
   t_0_PathTo_sn_back_step AS PathTo_sn_back_step
 WHERE
-  NOT ((CAST(PathTo_sn_back_step.source AS Nullable(String)), CAST(PathTo_sn_back_step.target AS Nullable(String)), CAST(PathTo_sn_back_step.path AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(PathTo_sn_back_step.source) LIKE '%Float%' AND CAST(PathTo_sn_back_step.source AS Nullable(String)) = '-0', '0', CAST(PathTo_sn_back_step.source AS Nullable(String))), if(toTypeName(PathTo_sn_back_step.target) LIKE '%Float%' AND CAST(PathTo_sn_back_step.target AS Nullable(String)) = '-0', '0', CAST(PathTo_sn_back_step.target AS Nullable(String))), if(toTypeName(PathTo_sn_back_step.path) LIKE '%Float%' AND CAST(PathTo_sn_back_step.path AS Nullable(String)) = '-0', '0', CAST(PathTo_sn_back_step.path AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     PathTo_sn_full.source AS synalog_k0,
     PathTo_sn_full.target AS synalog_k1,
     PathTo_sn_full.path AS synalog_k2
@@ -657,7 +657,7 @@ SELECT
 FROM
   t_0_PathTo_sn_step AS PathTo_sn_step
 WHERE
-  NOT ((CAST(PathTo_sn_step.source AS Nullable(String)), CAST(PathTo_sn_step.target AS Nullable(String)), CAST(PathTo_sn_step.path AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(PathTo_sn_step.source) LIKE '%Float%' AND CAST(PathTo_sn_step.source AS Nullable(String)) = '-0', '0', CAST(PathTo_sn_step.source AS Nullable(String))), if(toTypeName(PathTo_sn_step.target) LIKE '%Float%' AND CAST(PathTo_sn_step.target AS Nullable(String)) = '-0', '0', CAST(PathTo_sn_step.target AS Nullable(String))), if(toTypeName(PathTo_sn_step.path) LIKE '%Float%' AND CAST(PathTo_sn_step.path AS Nullable(String)) = '-0', '0', CAST(PathTo_sn_step.path AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     PathTo_sn_full.source AS synalog_k0,
     PathTo_sn_full.target AS synalog_k1,
     PathTo_sn_full.path AS synalog_k2
@@ -707,7 +707,7 @@ SELECT
 FROM
   t_0_PathTo_sn_back_step AS PathTo_sn_back_step
 WHERE
-  NOT ((CAST(PathTo_sn_back_step.source AS Nullable(String)), CAST(PathTo_sn_back_step.target AS Nullable(String)), CAST(PathTo_sn_back_step.path AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(PathTo_sn_back_step.source) LIKE '%Float%' AND CAST(PathTo_sn_back_step.source AS Nullable(String)) = '-0', '0', CAST(PathTo_sn_back_step.source AS Nullable(String))), if(toTypeName(PathTo_sn_back_step.target) LIKE '%Float%' AND CAST(PathTo_sn_back_step.target AS Nullable(String)) = '-0', '0', CAST(PathTo_sn_back_step.target AS Nullable(String))), if(toTypeName(PathTo_sn_back_step.path) LIKE '%Float%' AND CAST(PathTo_sn_back_step.path AS Nullable(String)) = '-0', '0', CAST(PathTo_sn_back_step.path AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))) FROM (SELECT
     PathTo_sn_full.source AS synalog_k0,
     PathTo_sn_full.target AS synalog_k1,
     PathTo_sn_full.path AS synalog_k2

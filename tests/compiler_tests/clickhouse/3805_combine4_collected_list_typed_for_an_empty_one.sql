@@ -40,6 +40,6 @@ t_1_All AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_All.src AS src,
-  length(t_0_All.l) AS n
+  toInt64(length(t_0_All.l)) AS n
 FROM
   t_1_All AS t_0_All ORDER BY src;

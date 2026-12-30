@@ -26,7 +26,7 @@ t_0_Out_MultBodyAggAux AS (SELECT * FROM (
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN [1, 2, 3] AS x_5
     WHERE
-      NOT (x_5 IS NOT NULL AND CAST(x_5 AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+      NOT (x_5 IS NOT NULL AND if(toTypeName(x_5) LIKE '%Float%' AND CAST(x_5 AS Nullable(String)) = '-0', '0', CAST(x_5 AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
         Banned.x AS synalog_k0
       FROM
         t_1_Banned AS Banned

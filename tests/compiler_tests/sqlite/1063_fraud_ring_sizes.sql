@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH RECURSIVE t_6_HasPhone AS (SELECT * FROM (
   
     SELECT
@@ -66,7 +69,7 @@ UNION
 SELECT
   t_12_Linked_RecursiveCte.a AS a,
   t_13_Shares.b AS b,
-  ((t_12_Linked_RecursiveCte.synalog_step) + (1)) AS synalog_step
+  (CASE WHEN TYPEOF((t_12_Linked_RecursiveCte.synalog_step) + (1)) = 'real' AND TYPEOF(t_12_Linked_RecursiveCte.synalog_step) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_12_Linked_RecursiveCte.synalog_step) + (1) END) AS synalog_step
 FROM
   t_8_Linked_RecursiveCte AS t_12_Linked_RecursiveCte, t_9_Shares AS t_13_Shares
 WHERE

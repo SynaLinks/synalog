@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_S AS (SELECT * FROM VALUES
   (1, "oslo", "2026-01-03", "tea", 2, 3.5E0),
   (2, "oslo", "2026-01-17", "cake", null, 4.0E0),
@@ -14,4 +17,5 @@ SELECT
 FROM
   t_1_S AS t_0_S
 WHERE
-  (t_0_S.product = "coffee");
+  (t_0_S.product = "coffee")
+HAVING COUNT(*) >= 0;

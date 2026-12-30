@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 
 WITH t_0_T AS (SELECT * FROM (
   
@@ -23,7 +24,7 @@ SELECT * FROM (
 SELECT
   T.k AS k,
   (JSON_UNQUOTE(NULLIF(JSON_EXTRACT(NULLIF(x_3.value, CAST('null' AS JSON)), '$."n"'), CAST('null' AS JSON))) COLLATE utf8mb4_0900_bin) AS n,
-  JSON_VALUE(JSON_EXTRACT(NULLIF(x_3.value, CAST('null' AS JSON)), '$."v"'), '$' RETURNING DOUBLE) AS v
+  JSON_VALUE(JSON_EXTRACT(NULLIF(x_3.value, CAST('null' AS JSON)), '$."v"'), '$' RETURNING SIGNED ERROR ON ERROR) AS v
 FROM
   t_0_T AS T, LATERAL (SELECT synalog_u.value FROM (SELECT T.l AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_3
 ) AS UNUSED_TABLE_NAME ORDER BY k IS NULL, k, n IS NULL, n;

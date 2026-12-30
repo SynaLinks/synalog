@@ -11,11 +11,11 @@ SET transform_null_in = 1;
 WITH t_1_V AS (SELECT * FROM (
   
     SELECT
-      CAST(tuple(1) AS Tuple(a Nullable(Float64))) AS r
+      CAST(tuple(1) AS Tuple(a Nullable(Int64))) AS r
    UNION ALL
   
     SELECT
-      CAST(tuple(1) AS Tuple(a Nullable(Float64))) AS r
+      CAST(tuple(1) AS Tuple(a Nullable(Int64))) AS r
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_D AS (SELECT
@@ -24,6 +24,6 @@ FROM
   t_1_V AS V
 GROUP BY 1)
 SELECT
-  SUM(1) AS n
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_0_D AS D;

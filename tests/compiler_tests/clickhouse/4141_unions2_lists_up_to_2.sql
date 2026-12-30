@@ -114,7 +114,7 @@ t_1_All AS (SELECT * FROM (
     FROM
       t_3_M AS M
     WHERE
-      NOT (M.src IS NOT NULL AND CAST(M.src AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+      NOT (M.src IS NOT NULL AND if(toTypeName(M.src) LIKE '%Float%' AND CAST(M.src AS Nullable(String)) = '-0', '0', CAST(M.src AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
         t_4_L.src AS synalog_k0
       FROM
         synalog_home.L AS t_4_L
@@ -123,6 +123,6 @@ t_1_All AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_All.src AS src,
-  length(t_0_All.l) AS n
+  toInt64(length(t_0_All.l)) AS n
 FROM
   t_1_All AS t_0_All ORDER BY src;

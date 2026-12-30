@@ -10,7 +10,7 @@ SET transform_null_in = 1;
 
 SELECT
   substringUTF8(x_2, 1, 7) AS m,
-  SUM(1) AS n
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN ['2024-01-03', '2024-01-20', '2024-02-11'] AS x_2

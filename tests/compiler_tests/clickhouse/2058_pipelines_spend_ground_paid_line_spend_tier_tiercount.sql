@@ -125,7 +125,7 @@ CREATE TABLE synalog_home.Line ENGINE = MergeTree ORDER BY tuple() AS WITH t_0_P
 SELECT
   Paid.id AS id,
   Paid.who AS who,
-  ((Paid.n) * (Price.p)) AS amount
+  ((((Paid.n) * (Price.p)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Paid.n) * (Price.p)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Paid.n) * (Price.p)) * toInt8(1)) - ((toFloat64(Paid.n)) * (toFloat64(Price.p)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS amount
 FROM
   synalog_home.Paid AS Paid, t_0_Price AS Price
 WHERE
@@ -136,7 +136,7 @@ WHERE
 DROP TABLE IF EXISTS synalog_home.Spend;
 CREATE TABLE synalog_home.Spend ENGINE = MergeTree ORDER BY tuple() AS SELECT
   Line.who AS who,
-  SUM(Line.amount) AS total
+  (((SUM(Line.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Line.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Line.amount)) * toInt8(1)) - (SUM(toFloat64(Line.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS total
 FROM
   synalog_home.Line AS Line
 GROUP BY 1;

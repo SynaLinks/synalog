@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
@@ -11,6 +14,6 @@ WITH t_0_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(((V.p) * (V.q))) AS t
+  SUM((CASE WHEN TYPEOF((V.p) * (V.q)) = 'real' AND TYPEOF(V.p) = 'integer' AND TYPEOF(V.q) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (V.p) * (V.q) END)) AS t
 FROM
   t_0_V AS V;

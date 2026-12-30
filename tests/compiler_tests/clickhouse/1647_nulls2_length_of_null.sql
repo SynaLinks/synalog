@@ -42,6 +42,6 @@ WITH t_0_Person AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Person.id AS id,
-  lengthUTF8(Person.name) AS n
+  toInt64(lengthUTF8(Person.name)) AS n
 FROM
   t_0_Person AS Person ORDER BY id, n;

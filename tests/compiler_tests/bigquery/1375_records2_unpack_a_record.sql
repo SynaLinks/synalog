@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Emp AS (SELECT * FROM (
   
     SELECT
@@ -64,4 +67,4 @@ FROM
   t_0_Emp AS Emp
 WHERE
   (Emp.salary < 4500) AND
-  (STRUCT(Emp.dept AS dept, Emp.salary AS salary, Emp.city AS city) = STRUCT(Emp.dept AS dept, Emp.salary AS salary, Emp.city AS city)) ORDER BY name, dept, salary;
+  (STRUCT(Emp.city AS city, Emp.dept AS dept, Emp.salary AS salary) = STRUCT(Emp.city AS city, Emp.dept AS dept, Emp.salary AS salary)) ORDER BY name NULLS LAST, dept NULLS LAST, salary NULLS LAST;

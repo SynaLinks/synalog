@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_23_D_MultBodyAggAux_recursive_head_f1 AS (SELECT * FROM (
   
     SELECT
@@ -42,7 +45,7 @@ t_20_D_MultBodyAggAux_recursive_head_f2 AS (SELECT * FROM (
   
     SELECT
       t_21_E.b AS n,
-      ((D_r0.d) + (1)) AS d
+      (CASE WHEN TYPEOF((D_r0.d) + (1)) = 'real' AND TYPEOF(D_r0.d) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (D_r0.d) + (1) END) AS d
     FROM
       t_22_D_r0 AS D_r0, t_25_E AS t_21_E
     WHERE
@@ -64,7 +67,7 @@ t_17_D_MultBodyAggAux_recursive_head_f3 AS (SELECT * FROM (
   
     SELECT
       t_18_E.b AS n,
-      ((D_r1.d) + (1)) AS d
+      (CASE WHEN TYPEOF((D_r1.d) + (1)) = 'real' AND TYPEOF(D_r1.d) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (D_r1.d) + (1) END) AS d
     FROM
       t_19_D_r1 AS D_r1, t_25_E AS t_18_E
     WHERE
@@ -86,7 +89,7 @@ t_14_D_MultBodyAggAux_recursive_head_f4 AS (SELECT * FROM (
   
     SELECT
       t_15_E.b AS n,
-      ((D_r2.d) + (1)) AS d
+      (CASE WHEN TYPEOF((D_r2.d) + (1)) = 'real' AND TYPEOF(D_r2.d) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (D_r2.d) + (1) END) AS d
     FROM
       t_16_D_r2 AS D_r2, t_25_E AS t_15_E
     WHERE
@@ -108,7 +111,7 @@ t_11_D_MultBodyAggAux_recursive_head_f5 AS (SELECT * FROM (
   
     SELECT
       t_12_E.b AS n,
-      ((D_r3.d) + (1)) AS d
+      (CASE WHEN TYPEOF((D_r3.d) + (1)) = 'real' AND TYPEOF(D_r3.d) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (D_r3.d) + (1) END) AS d
     FROM
       t_13_D_r3 AS D_r3, t_25_E AS t_12_E
     WHERE
@@ -130,7 +133,7 @@ t_8_D_MultBodyAggAux_recursive_head_f6 AS (SELECT * FROM (
   
     SELECT
       t_9_E.b AS n,
-      ((D_r4.d) + (1)) AS d
+      (CASE WHEN TYPEOF((D_r4.d) + (1)) = 'real' AND TYPEOF(D_r4.d) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (D_r4.d) + (1) END) AS d
     FROM
       t_10_D_r4 AS D_r4, t_25_E AS t_9_E
     WHERE
@@ -152,7 +155,7 @@ t_5_D_MultBodyAggAux_recursive_head_f7 AS (SELECT * FROM (
   
     SELECT
       t_6_E.b AS n,
-      ((D_r5.d) + (1)) AS d
+      (CASE WHEN TYPEOF((D_r5.d) + (1)) = 'real' AND TYPEOF(D_r5.d) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (D_r5.d) + (1) END) AS d
     FROM
       t_7_D_r5 AS D_r5, t_25_E AS t_6_E
     WHERE
@@ -174,7 +177,7 @@ t_2_D_MultBodyAggAux_recursive_head_f8 AS (SELECT * FROM (
   
     SELECT
       t_3_E.b AS n,
-      ((D_r6.d) + (1)) AS d
+      (CASE WHEN TYPEOF((D_r6.d) + (1)) = 'real' AND TYPEOF(D_r6.d) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (D_r6.d) + (1) END) AS d
     FROM
       t_4_D_r6 AS D_r6, t_25_E AS t_3_E
     WHERE
@@ -196,7 +199,7 @@ t_0_D_MultBodyAggAux_recursive_head_f9 AS (SELECT * FROM (
   
     SELECT
       E.b AS n,
-      ((D_r7.d) + (1)) AS d
+      (CASE WHEN TYPEOF((D_r7.d) + (1)) = 'real' AND TYPEOF(D_r7.d) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (D_r7.d) + (1) END) AS d
     FROM
       t_1_D_r7 AS D_r7, t_25_E AS E
     WHERE

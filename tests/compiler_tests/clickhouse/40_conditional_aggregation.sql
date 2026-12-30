@@ -37,8 +37,8 @@ WITH t_1_Sales AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_CategorySummary AS (SELECT
   Sales.category AS category,
-  SUM(Sales.amount) AS total,
-  SUM(CASE WHEN (Sales.amount >= 200) THEN 1 ELSE 0 END) AS high_value_count
+  (((SUM(Sales.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Sales.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Sales.amount)) * toInt8(1)) - (SUM(toFloat64(Sales.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS total,
+  (((SUM(CASE WHEN (Sales.amount >= 200) THEN 1 ELSE 0 END)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(CASE WHEN (Sales.amount >= 200) THEN 1 ELSE 0 END)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(CASE WHEN (Sales.amount >= 200) THEN 1 ELSE 0 END)) * toInt8(1)) - (SUM(toFloat64(CASE WHEN (Sales.amount >= 200) THEN 1 ELSE 0 END)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS high_value_count
 FROM
   t_1_Sales AS Sales
 GROUP BY 1)

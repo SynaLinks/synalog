@@ -119,7 +119,7 @@ t_1_Price AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(Price.amount) AS s
+  (((SUM(Price.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Price.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Price.amount)) * toInt8(1)) - (SUM(toFloat64(Price.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS s
 FROM
   t_0_Event AS Event, t_1_Price AS Price
 WHERE

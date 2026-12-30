@@ -23,10 +23,10 @@ WITH t_1_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_C AS (SELECT
-  arraySort(groupUniqArray(V.x)) AS l
+  arraySort(arrayMap(t -> t.1, groupUniqArray(tuple(V.x)))) AS l
 FROM
   t_1_V AS V)
 SELECT
-  length(C.l) AS n
+  toInt64(length(C.l)) AS n
 FROM
   t_0_C AS C;

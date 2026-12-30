@@ -58,7 +58,7 @@ t_0_Dist_MultBodyAggAux_f2 AS (SELECT * FROM (
   
     SELECT
       E.b AS n,
-      ((Dist_ifr0.d) + (1)) AS d
+      ((((Dist_ifr0.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Dist_ifr0.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Dist_ifr0.d) + (1)) * toInt8(1)) - ((toFloat64(Dist_ifr0.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Dist_ifr0 AS Dist_ifr0, t_1_E AS E
     WHERE
@@ -106,7 +106,7 @@ t_0_Dist_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
       E.b AS n,
-      ((Dist_ifr1.d) + (1)) AS d
+      ((((Dist_ifr1.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Dist_ifr1.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Dist_ifr1.d) + (1)) * toInt8(1)) - ((toFloat64(Dist_ifr1.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Dist_ifr1 AS Dist_ifr1, t_1_E AS E
     WHERE
@@ -154,7 +154,7 @@ t_0_Dist_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
       E.b AS n,
-      ((Dist_ifr2.d) + (1)) AS d
+      ((((Dist_ifr2.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Dist_ifr2.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Dist_ifr2.d) + (1)) * toInt8(1)) - ((toFloat64(Dist_ifr2.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Dist_ifr2 AS Dist_ifr2, t_1_E AS E
     WHERE
@@ -202,7 +202,7 @@ t_0_Dist_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
       E.b AS n,
-      ((Dist_ifr1.d) + (1)) AS d
+      ((((Dist_ifr1.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Dist_ifr1.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Dist_ifr1.d) + (1)) * toInt8(1)) - ((toFloat64(Dist_ifr1.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Dist_ifr1 AS Dist_ifr1, t_1_E AS E
     WHERE
@@ -248,7 +248,7 @@ t_0_Dist_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
       E.b AS n,
-      ((Dist_ifr2.d) + (1)) AS d
+      ((((Dist_ifr2.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Dist_ifr2.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Dist_ifr2.d) + (1)) * toInt8(1)) - ((toFloat64(Dist_ifr2.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Dist_ifr2 AS Dist_ifr2, t_1_E AS E
     WHERE
@@ -293,7 +293,7 @@ t_0_Dist_MultBodyAggAux_f5 AS (SELECT * FROM (
   
     SELECT
       E.b AS n,
-      ((Dist_ifr3.d) + (1)) AS d
+      ((((Dist_ifr3.d) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Dist_ifr3.d) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Dist_ifr3.d) + (1)) * toInt8(1)) - ((toFloat64(Dist_ifr3.d)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
     FROM
       synalog_home.Dist_ifr1 AS Dist_ifr3, t_1_E AS E
     WHERE

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_O AS (SELECT * FROM VALUES
   (1, "ann", 30),
   (2, "ann", 12),
@@ -18,4 +21,5 @@ WHERE
     t_0_O AS t_1_O
   WHERE
     (t_1_O.c = "bob"))) AND
-  (O.c = "bob");
+  (O.c = "bob")
+HAVING COUNT(*) >= 0;

@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  length(arrayConcat(arrayMap(x -> toInt64(x), range(toUInt64(greatest(2, 0)))), arrayMap(x -> toInt64(x), range(toUInt64(greatest(3, 0)))))) AS v;
+  toInt64(length(arrayConcat(arrayMap(x -> toInt64(x), range(toUInt64(greatest(2, 0)))), arrayMap(x -> toInt64(x), range(toUInt64(greatest(3, 0))))))) AS v;

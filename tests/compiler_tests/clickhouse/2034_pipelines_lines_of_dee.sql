@@ -123,7 +123,7 @@ WITH t_0_Price AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Paid.id AS id,
-  ((Paid.n) * (Price.p)) AS amount
+  ((((Paid.n) * (Price.p)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Paid.n) * (Price.p)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Paid.n) * (Price.p)) * toInt8(1)) - ((toFloat64(Paid.n)) * (toFloat64(Price.p)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS amount
 FROM
   synalog_home.Paid AS Paid, t_0_Price AS Price
 WHERE

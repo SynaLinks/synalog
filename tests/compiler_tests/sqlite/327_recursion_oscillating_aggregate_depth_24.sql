@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 ATTACH DATABASE ':memory:' AS synalog_home;
 
 DROP TABLE IF EXISTS synalog_home.C_ifr0;
@@ -18,7 +21,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr1;
 CREATE TABLE synalog_home.C_ifr1 AS WITH t_0_C_MultBodyAggAux_f2 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr0.n) + (1)) AS n
+      (CASE WHEN TYPEOF((C_ifr0.n) + (1)) = 'real' AND TYPEOF(C_ifr0.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C_ifr0.n) + (1) END) AS n
     FROM
       synalog_home.C_ifr0 AS C_ifr0
     WHERE
@@ -40,7 +43,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr2;
 CREATE TABLE synalog_home.C_ifr2 AS WITH t_0_C_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr1.n) + (1)) AS n
+      (CASE WHEN TYPEOF((C_ifr1.n) + (1)) = 'real' AND TYPEOF(C_ifr1.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C_ifr1.n) + (1) END) AS n
     FROM
       synalog_home.C_ifr1 AS C_ifr1
     WHERE
@@ -62,7 +65,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr1;
 CREATE TABLE synalog_home.C_ifr1 AS WITH t_0_C_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr2.n) + (1)) AS n
+      (CASE WHEN TYPEOF((C_ifr2.n) + (1)) = 'real' AND TYPEOF(C_ifr2.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C_ifr2.n) + (1) END) AS n
     FROM
       synalog_home.C_ifr2 AS C_ifr2
     WHERE
@@ -84,7 +87,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr2;
 CREATE TABLE synalog_home.C_ifr2 AS WITH t_0_C_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr1.n) + (1)) AS n
+      (CASE WHEN TYPEOF((C_ifr1.n) + (1)) = 'real' AND TYPEOF(C_ifr1.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C_ifr1.n) + (1) END) AS n
     FROM
       synalog_home.C_ifr1 AS C_ifr1
     WHERE
@@ -104,7 +107,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr1;
 CREATE TABLE synalog_home.C_ifr1 AS WITH t_0_C_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr2.n) + (1)) AS n
+      (CASE WHEN TYPEOF((C_ifr2.n) + (1)) = 'real' AND TYPEOF(C_ifr2.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C_ifr2.n) + (1) END) AS n
     FROM
       synalog_home.C_ifr2 AS C_ifr2
     WHERE
@@ -124,7 +127,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr2;
 CREATE TABLE synalog_home.C_ifr2 AS WITH t_0_C_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr1.n) + (1)) AS n
+      (CASE WHEN TYPEOF((C_ifr1.n) + (1)) = 'real' AND TYPEOF(C_ifr1.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C_ifr1.n) + (1) END) AS n
     FROM
       synalog_home.C_ifr1 AS C_ifr1
     WHERE
@@ -144,7 +147,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr1;
 CREATE TABLE synalog_home.C_ifr1 AS WITH t_0_C_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr2.n) + (1)) AS n
+      (CASE WHEN TYPEOF((C_ifr2.n) + (1)) = 'real' AND TYPEOF(C_ifr2.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C_ifr2.n) + (1) END) AS n
     FROM
       synalog_home.C_ifr2 AS C_ifr2
     WHERE
@@ -164,7 +167,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr2;
 CREATE TABLE synalog_home.C_ifr2 AS WITH t_0_C_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr1.n) + (1)) AS n
+      (CASE WHEN TYPEOF((C_ifr1.n) + (1)) = 'real' AND TYPEOF(C_ifr1.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C_ifr1.n) + (1) END) AS n
     FROM
       synalog_home.C_ifr1 AS C_ifr1
     WHERE
@@ -184,7 +187,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr1;
 CREATE TABLE synalog_home.C_ifr1 AS WITH t_0_C_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr2.n) + (1)) AS n
+      (CASE WHEN TYPEOF((C_ifr2.n) + (1)) = 'real' AND TYPEOF(C_ifr2.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C_ifr2.n) + (1) END) AS n
     FROM
       synalog_home.C_ifr2 AS C_ifr2
     WHERE
@@ -204,7 +207,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr2;
 CREATE TABLE synalog_home.C_ifr2 AS WITH t_0_C_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr1.n) + (1)) AS n
+      (CASE WHEN TYPEOF((C_ifr1.n) + (1)) = 'real' AND TYPEOF(C_ifr1.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C_ifr1.n) + (1) END) AS n
     FROM
       synalog_home.C_ifr1 AS C_ifr1
     WHERE
@@ -224,7 +227,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr1;
 CREATE TABLE synalog_home.C_ifr1 AS WITH t_0_C_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr2.n) + (1)) AS n
+      (CASE WHEN TYPEOF((C_ifr2.n) + (1)) = 'real' AND TYPEOF(C_ifr2.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C_ifr2.n) + (1) END) AS n
     FROM
       synalog_home.C_ifr2 AS C_ifr2
     WHERE
@@ -244,7 +247,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr2;
 CREATE TABLE synalog_home.C_ifr2 AS WITH t_0_C_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr1.n) + (1)) AS n
+      (CASE WHEN TYPEOF((C_ifr1.n) + (1)) = 'real' AND TYPEOF(C_ifr1.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C_ifr1.n) + (1) END) AS n
     FROM
       synalog_home.C_ifr1 AS C_ifr1
     WHERE
@@ -264,7 +267,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr1;
 CREATE TABLE synalog_home.C_ifr1 AS WITH t_0_C_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr2.n) + (1)) AS n
+      (CASE WHEN TYPEOF((C_ifr2.n) + (1)) = 'real' AND TYPEOF(C_ifr2.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C_ifr2.n) + (1) END) AS n
     FROM
       synalog_home.C_ifr2 AS C_ifr2
     WHERE
@@ -284,7 +287,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr2;
 CREATE TABLE synalog_home.C_ifr2 AS WITH t_0_C_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr1.n) + (1)) AS n
+      (CASE WHEN TYPEOF((C_ifr1.n) + (1)) = 'real' AND TYPEOF(C_ifr1.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C_ifr1.n) + (1) END) AS n
     FROM
       synalog_home.C_ifr1 AS C_ifr1
     WHERE
@@ -304,7 +307,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr1;
 CREATE TABLE synalog_home.C_ifr1 AS WITH t_0_C_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr2.n) + (1)) AS n
+      (CASE WHEN TYPEOF((C_ifr2.n) + (1)) = 'real' AND TYPEOF(C_ifr2.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C_ifr2.n) + (1) END) AS n
     FROM
       synalog_home.C_ifr2 AS C_ifr2
     WHERE
@@ -324,7 +327,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr2;
 CREATE TABLE synalog_home.C_ifr2 AS WITH t_0_C_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr1.n) + (1)) AS n
+      (CASE WHEN TYPEOF((C_ifr1.n) + (1)) = 'real' AND TYPEOF(C_ifr1.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C_ifr1.n) + (1) END) AS n
     FROM
       synalog_home.C_ifr1 AS C_ifr1
     WHERE
@@ -344,7 +347,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr1;
 CREATE TABLE synalog_home.C_ifr1 AS WITH t_0_C_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr2.n) + (1)) AS n
+      (CASE WHEN TYPEOF((C_ifr2.n) + (1)) = 'real' AND TYPEOF(C_ifr2.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C_ifr2.n) + (1) END) AS n
     FROM
       synalog_home.C_ifr2 AS C_ifr2
     WHERE
@@ -364,7 +367,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr2;
 CREATE TABLE synalog_home.C_ifr2 AS WITH t_0_C_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr1.n) + (1)) AS n
+      (CASE WHEN TYPEOF((C_ifr1.n) + (1)) = 'real' AND TYPEOF(C_ifr1.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C_ifr1.n) + (1) END) AS n
     FROM
       synalog_home.C_ifr1 AS C_ifr1
     WHERE
@@ -384,7 +387,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr1;
 CREATE TABLE synalog_home.C_ifr1 AS WITH t_0_C_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr2.n) + (1)) AS n
+      (CASE WHEN TYPEOF((C_ifr2.n) + (1)) = 'real' AND TYPEOF(C_ifr2.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C_ifr2.n) + (1) END) AS n
     FROM
       synalog_home.C_ifr2 AS C_ifr2
     WHERE
@@ -404,7 +407,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr2;
 CREATE TABLE synalog_home.C_ifr2 AS WITH t_0_C_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr1.n) + (1)) AS n
+      (CASE WHEN TYPEOF((C_ifr1.n) + (1)) = 'real' AND TYPEOF(C_ifr1.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C_ifr1.n) + (1) END) AS n
     FROM
       synalog_home.C_ifr1 AS C_ifr1
     WHERE
@@ -424,7 +427,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr1;
 CREATE TABLE synalog_home.C_ifr1 AS WITH t_0_C_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr2.n) + (1)) AS n
+      (CASE WHEN TYPEOF((C_ifr2.n) + (1)) = 'real' AND TYPEOF(C_ifr2.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C_ifr2.n) + (1) END) AS n
     FROM
       synalog_home.C_ifr2 AS C_ifr2
     WHERE
@@ -444,7 +447,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr2;
 CREATE TABLE synalog_home.C_ifr2 AS WITH t_0_C_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr1.n) + (1)) AS n
+      (CASE WHEN TYPEOF((C_ifr1.n) + (1)) = 'real' AND TYPEOF(C_ifr1.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C_ifr1.n) + (1) END) AS n
     FROM
       synalog_home.C_ifr1 AS C_ifr1
     WHERE
@@ -464,7 +467,7 @@ DROP TABLE IF EXISTS synalog_home.C_ifr1;
 CREATE TABLE synalog_home.C_ifr1 AS WITH t_0_C_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr2.n) + (1)) AS n
+      (CASE WHEN TYPEOF((C_ifr2.n) + (1)) = 'real' AND TYPEOF(C_ifr2.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C_ifr2.n) + (1) END) AS n
     FROM
       synalog_home.C_ifr2 AS C_ifr2
     WHERE
@@ -483,7 +486,7 @@ FROM
 WITH t_0_C_MultBodyAggAux_f5 AS (SELECT * FROM (
   
     SELECT
-      ((C_ifr3.n) + (1)) AS n
+      (CASE WHEN TYPEOF((C_ifr3.n) + (1)) = 'real' AND TYPEOF(C_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C_ifr3.n) + (1) END) AS n
     FROM
       synalog_home.C_ifr1 AS C_ifr3
     WHERE

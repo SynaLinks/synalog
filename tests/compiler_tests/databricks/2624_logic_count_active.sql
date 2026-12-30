@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Person AS (SELECT * FROM VALUES
   (1, "Ann", "red", 34, true),
   (2, "Bob", "red", null, false),
@@ -12,4 +15,5 @@ SELECT
   SUM(CASE WHEN NOT Person.active THEN 1 ELSE 0 END) AS no,
   SUM(CASE WHEN (Person.active IS null) THEN 1 ELSE 0 END) AS unknown
 FROM
-  t_0_Person AS Person;
+  t_0_Person AS Person
+HAVING COUNT(*) >= 0;

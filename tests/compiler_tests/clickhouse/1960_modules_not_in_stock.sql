@@ -67,7 +67,7 @@ SELECT
 FROM
   t_0_Shop_Product AS Shop_Product
 WHERE
-  NOT (Shop_Product.sku IS NOT NULL AND CAST(Shop_Product.sku AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (Shop_Product.sku IS NOT NULL AND if(toTypeName(Shop_Product.sku) LIKE '%Float%' AND CAST(Shop_Product.sku AS Nullable(String)) = '-0', '0', CAST(Shop_Product.sku AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     Shop_Stock.sku AS synalog_k0
   FROM
     t_1_Shop_Stock AS Shop_Stock

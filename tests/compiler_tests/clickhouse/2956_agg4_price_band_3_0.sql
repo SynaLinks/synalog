@@ -93,8 +93,8 @@ WITH t_0_S AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   S.shop AS shop,
-  SUM(CASE WHEN (S.price >= 3.0) THEN 1 ELSE 0 END) AS high,
-  SUM(CASE WHEN (S.price < 3.0) THEN 1 ELSE 0 END) AS low
+  (((SUM(CASE WHEN (S.price >= 3.0) THEN 1 ELSE 0 END)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(CASE WHEN (S.price >= 3.0) THEN 1 ELSE 0 END)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(CASE WHEN (S.price >= 3.0) THEN 1 ELSE 0 END)) * toInt8(1)) - (SUM(toFloat64(CASE WHEN (S.price >= 3.0) THEN 1 ELSE 0 END)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS high,
+  (((SUM(CASE WHEN (S.price < 3.0) THEN 1 ELSE 0 END)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(CASE WHEN (S.price < 3.0) THEN 1 ELSE 0 END)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(CASE WHEN (S.price < 3.0) THEN 1 ELSE 0 END)) * toInt8(1)) - (SUM(toFloat64(CASE WHEN (S.price < 3.0) THEN 1 ELSE 0 END)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS low
 FROM
   t_0_S AS S
 GROUP BY 1 ORDER BY shop, high, low;

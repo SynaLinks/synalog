@@ -71,6 +71,6 @@ WITH t_0_Reading AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(Reading.value) AS s
+  (((SUM(Reading.value)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Reading.value)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Reading.value)) * toInt8(1)) - (SUM(toFloat64(Reading.value)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS s
 FROM
   t_0_Reading AS Reading;

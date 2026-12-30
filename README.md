@@ -84,13 +84,12 @@ Requires Python 3.10+. Wheels are published for Linux (glibc: x86_64, x86, aarch
 Installing the package also installs a `synalog` command (also available as `python -m synalog`):
 
 ```bash
-synalog program.l print Predicate      # print compiled SQL
 synalog program.l run Predicate        # execute and print a table
 synalog program.l run Predicate --csv  # execute and print CSV
 synalog program.l verify               # check the @Assert statements against the data
 ```
 
-`print`, `run` and `verify` validate the whole program first and exit 1 with the verifier's errors if it is invalid, so verification always happens before any SQL is produced or executed. `run` also checks the program's [assertions](#assertions) against the database, and exits 1 with a few counterexamples if one is violated; `print` stays offline.
+`run` and `verify` validate the whole program first and exit 1 with the verifier's errors if it is invalid, so verification always happens before any SQL is produced or executed. `run` also checks the program's [assertions](#assertions) against the database, and exits 1 with a few counterexamples if one is violated.
 
 ```
 $ synalog program.l run EngineeringTeam
@@ -107,14 +106,14 @@ $ synalog program.l run EngineeringTeam
 - `--engine` is the SQL dialect the program runs on (default: the project's engine, else `duckdb`).
 - `--limit` / `--offset` paginate the result.
 - `--csv` (with `run`) prints results as CSV instead of the rendered table.
-- `--search REGEX` (with `print`/`run`) keeps only rows where some column matches the regular expression `REGEX`, e.g. `synalog program.l run Customers --search "(?i)acme"`. In the interactive session the same is `.search Customers (?i)acme`.
-- `run` executes on `duckdb` (the default), `sqlite` (stdlib) or `psql` (in a [project](#projects-layertoml) connected to it) out of the box: synalog depends on duckdb and on psycopg with its bundled libpq, on macOS and Linux alike. For other engines, install their driver (`pip install 'synalog[trino]'`, ...) or use `print` and run the SQL with your own client.
+- `--search REGEX` (with `run`) keeps only rows where some column matches the regular expression `REGEX`, e.g. `synalog program.l run Customers --search "(?i)acme"`.
+- `run` executes on `duckdb` (the default), `sqlite` (stdlib) or `psql` (in a [project](#projects-synalogtoml) connected to it) out of the box: synalog depends on duckdb and on psycopg with its bundled libpq, on macOS and Linux alike. For other engines, install their driver (`pip install 'synalog[trino]'`, ...) or compile in Python with `synalog.compile` and run the SQL with your own client.
 - `import path.to.file.Pred;` statements resolve `path/to/file.l` against the program file's directory, then the current directory; pass `--import-root DIR` (repeatable) to search elsewhere.
 - `--load TABLE=PATH` (repeatable) loads a csv/tsv/json/jsonl/parquet file as a table before running, e.g. `synalog senior.l run Senior --load employees=employees.csv`.
 
-### Projects: `layer.toml`
+### Projects: `synalog.toml`
 
-A folder with a `layer.toml` is a project. Its `[connection]` says which database its programs run on, as plain fields. Commit it:
+A folder with a `synalog.toml` is a project. Its `[connection]` says which database its programs run on, as plain fields. Commit it:
 
 ```toml
 [connection]
@@ -130,32 +129,11 @@ Secrets never go in the file (synalog refuses it). Each comes from the environme
 
 Inside the project (from the program's folder or the current directory, and their parents):
 
-- `run`, `print` and `verify` use its engine and connection, and imports resolve from its folder.
+- `run` and `verify` use its engine and connection, and imports resolve from its folder.
 - `synalog introspect` writes its `tables/`, one file per table of the database.
-- `synalog connect <engine> key=value ...` writes the connection: the non-secret fields to `layer.toml`, the secret ones to `.env`. `synalog connect` shows it (secrets hidden) and `synalog connect clear` removes it.
+- `synalog connect <engine> key=value ...` writes the connection: the non-secret fields to `synalog.toml`, the secret ones to `.env`. `synalog connect` shows it (secrets hidden) and `synalog connect clear` removes it.
 
 The project's file is the only place a connection comes from: `--engine` chooses the dialect, and a remote engine runs only through the project's connection to it. The fields of every engine are in `synalog.project.ENGINES`.
-
-### Interactive session
-
-Running `synalog` with no arguments starts an interactive session, in the spirit of `python` (the options above, e.g. `--engine` or `--load`, apply to it too):
-
-```
-$ synalog
-Synalog 3.1.0 on duckdb. Type .help for help.
->>> Employee(name: "Alice", salary: 75000);
->>> Employee(name: "Bob", salary: 65000);
->>> Total(t? += salary) distinct :- Employee(salary:);
->>> Total
-+--------+
-| t      |
-+--------+
-| 140000 |
-+--------+
-1 row
-```
-
-Type a rule ending in `;` to add it to the session program (it is validated first, and rejected with an error if invalid), or a predicate name to compile and run it. `.help` lists the session commands (`.show`, `.sql <Pred>`, `.engine <name>`, `.load <table> <path>`, `.clear`, `.exit`).
 
 ## Python API
 
@@ -167,7 +145,7 @@ Parse source and return the AST as a JSON string.
 ast = synalog.parse(source)
 ```
 
-### `compile(source, predicate, limit=None, offset=None, engine=None, import_root=None) -> str`
+### `compile(source, predicate, limit=None, offset=None, engine=None, import_root=None, types=None, project=None) -> str`
 
 Compile a single predicate to SQL. `limit` is combined with the `@Limit` directive: `actual = min(limit, @Limit)`.
 
@@ -175,7 +153,7 @@ Compile a single predicate to SQL. `limit` is combined with the `@Limit` directi
 sql = synalog.compile(source, "TopCustomers", limit=20, offset=40)
 ```
 
-### `search(source, predicate, pattern, limit=None, offset=None, engine=None, import_root=None) -> str`
+### `search(source, predicate, pattern, limit=None, offset=None, engine=None, import_root=None, types=None, project=None) -> str`
 
 Compile a predicate to SQL that keeps only rows where **some column matches the regular expression `pattern`** (the per-column conditions are OR-ed, each column cast to text). The regex is evaluated by the target engine's native operator (`~` on PostgreSQL, `REGEXP` on SQLite, `regexp_matches` on DuckDB, `match` on ClickHouse, `REGEXP_LIKE` elsewhere). It is *not* a SQL `LIKE` pattern. `limit`/`offset` apply to the filtered rows.
 
@@ -183,7 +161,7 @@ Compile a predicate to SQL that keeps only rows where **some column matches the 
 sql = synalog.search(source, "Customers", "(?i)acme", limit=20)
 ```
 
-### `compile_all(source, engine=None, import_root=None) -> dict[str, str]`
+### `compile_all(source, engine=None, import_root=None, types=None, project=None) -> dict[str, str]`
 
 Compile every defined predicate in the program. Returns a mapping `predicate_name -> sql`.
 
@@ -203,7 +181,7 @@ columns, rows = synalog.execute(source, "TopCustomers", limit=20)
 
 ### `check(source, engine=None, import_root=None, assertions=True, project=None) -> tuple[list[str], list[str]]`
 
-Run structural validation. Returns the error messages and the warning messages, as two lists. The program is valid when there is no error; warnings do not make it invalid. Inside a project whose `layer.toml` has a `[connection]` (the current directory's, or the folder `project` names), it also runs the program's `@Assert` statements against the database and reports each violated one as an error; `assertions=False` keeps it offline.
+Run structural validation. Returns the error messages and the warning messages, as two lists. The program is valid when there is no error; warnings do not make it invalid. Inside a project whose `synalog.toml` has a `[connection]` (the current directory's, or the folder `project` names), it also runs the program's `@Assert` statements against the database and reports each violated one as an error; `assertions=False` keeps it offline.
 
 ```python
 errors, warnings = synalog.check(source)
@@ -221,7 +199,7 @@ for a in synalog.assertions(source):
     print(f"{a['predicate']}.{a['name']}: {a['status']}")
 ```
 
-### `counterexamples(source, predicate, name, limit=None, offset=None, engine=None, import_root=None) -> str`
+### `counterexamples(source, predicate, name, limit=None, offset=None, engine=None, import_root=None, types=None, project=None) -> str`
 
 Compile the search for an assertion's counterexamples to SQL, to run anywhere. The assertion holds on a database when the query returns no row there.
 
@@ -234,7 +212,7 @@ All of these functions accept an optional `engine` keyword, the SQL dialect to c
 
 ## Language overview
 
-A Synalog program is a single `.l` file or a **project**: a folder with a `layer.toml`, holding one predicate per file in `tables/`, `entities/`, `relationships/` and `rules/`:
+A Synalog program is a single `.l` file or a **project**: a folder with a `synalog.toml`, holding one predicate per file in `tables/`, `entities/`, `relationships/`, `rules/` and `utils/`:
 
 ```
 shop/
@@ -245,7 +223,8 @@ shop/
 ├── relationships/                # relationships join entities
 ├── rules/customer_revenue.l      # insights derived from entities and relationships
 ├── rules/top_customers.l
-└── layer.toml                    # the project's name, description and database
+├── utils/                        # functions the other files share
+└── synalog.toml                  # the project's name, description and database
 ```
 
 Each file is named after its predicate and opens with front matter (`name`, the predicate; `description`, what its rows are), then imports what it builds on by folder, file and predicate, then orders its predicate with `@OrderBy`. A database table is referenced by its lowercase database name in `tables/`, and everything else builds on the PascalCase predicate that maps it:

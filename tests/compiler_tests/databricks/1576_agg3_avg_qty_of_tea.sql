@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Sale AS (SELECT * FROM VALUES
   (1, "north", "tea", 4, 30),
   (2, "north", "coffee", 2, 50),
@@ -15,4 +18,5 @@ SELECT
 FROM
   t_0_Sale AS Sale
 WHERE
-  (Sale.item = "tea");
+  (Sale.item = "tea")
+HAVING COUNT(*) >= 0;

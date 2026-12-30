@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 ATTACH DATABASE ':memory:' AS synalog_home;
 
 DROP TABLE IF EXISTS synalog_home.Paid;
@@ -114,7 +117,7 @@ WITH t_0_Price AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Paid.id AS id,
-  ((Paid.n) * (Price.p)) AS amount
+  (CASE WHEN TYPEOF((Paid.n) * (Price.p)) = 'real' AND TYPEOF(Paid.n) = 'integer' AND TYPEOF(Price.p) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Paid.n) * (Price.p) END) AS amount
 FROM
   synalog_home.Paid AS Paid, t_0_Price AS Price
 WHERE

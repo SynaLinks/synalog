@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Sale AS (SELECT * FROM (
   
     SELECT
@@ -58,7 +61,7 @@ WITH t_1_Sale AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Sale.id AS id,
-  ((Sale.amount) * (2)) AS d
+  (CASE WHEN TYPEOF((Sale.amount) * (2)) = 'real' AND TYPEOF(Sale.amount) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Sale.amount) * (2) END) AS d
 FROM
   t_1_Sale AS Sale
 WHERE

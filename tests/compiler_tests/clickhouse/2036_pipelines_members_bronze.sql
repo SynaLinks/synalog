@@ -111,7 +111,7 @@ t_3_Price AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_Spend AS (SELECT
   t_1_Order.who AS who,
-  SUM(((t_1_Order.n) * (Price.p))) AS total
+  (((SUM(((((t_1_Order.n) * (Price.p)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_1_Order.n) * (Price.p)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_1_Order.n) * (Price.p)) * toInt8(1)) - ((toFloat64(t_1_Order.n)) * (toFloat64(Price.p)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(((((t_1_Order.n) * (Price.p)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_1_Order.n) * (Price.p)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_1_Order.n) * (Price.p)) * toInt8(1)) - ((toFloat64(t_1_Order.n)) * (toFloat64(Price.p)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(((((t_1_Order.n) * (Price.p)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_1_Order.n) * (Price.p)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_1_Order.n) * (Price.p)) * toInt8(1)) - ((toFloat64(t_1_Order.n)) * (toFloat64(Price.p)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) - (SUM(toFloat64(((((t_1_Order.n) * (Price.p)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_1_Order.n) * (Price.p)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_1_Order.n) * (Price.p)) * toInt8(1)) - ((toFloat64(t_1_Order.n)) * (toFloat64(Price.p)))) > 4.6e18, 0), 'integer overflow') /* overflow */))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS total
 FROM
   t_2_Order AS t_1_Order, t_3_Price AS Price
 WHERE

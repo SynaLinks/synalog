@@ -44,7 +44,7 @@ t_1_Region AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Region.r AS r,
-  SUM(Sale.x) AS t
+  (((SUM(Sale.x)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Sale.x)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Sale.x)) * toInt8(1)) - (SUM(toFloat64(Sale.x)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_0_Sale AS Sale, t_1_Region AS Region
 WHERE

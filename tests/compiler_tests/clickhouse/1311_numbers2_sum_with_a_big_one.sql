@@ -31,10 +31,10 @@ WITH t_0_N AS (SELECT * FROM (
    UNION ALL
   
     SELECT
-      1099511627776 AS x
+      toInt64(1099511627776) AS x
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(N.x) AS s
+  (((SUM(N.x)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(N.x)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(N.x)) * toInt8(1)) - (SUM(toFloat64(N.x)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS s
 FROM
   t_0_N AS N;

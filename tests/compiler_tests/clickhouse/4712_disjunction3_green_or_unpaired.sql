@@ -120,7 +120,7 @@ t_0_Q_MultBodyAggAux AS (SELECT * FROM (
     FROM
       t_1_I AS t_2_I
     WHERE
-      NOT (t_2_I.id IS NOT NULL AND CAST(t_2_I.id AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+      NOT (t_2_I.id IS NOT NULL AND if(toTypeName(t_2_I.id) LIKE '%Float%' AND CAST(t_2_I.id AS Nullable(String)) = '-0', '0', CAST(t_2_I.id AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
         Paired.x AS synalog_k0
       FROM
         t_3_Paired AS Paired

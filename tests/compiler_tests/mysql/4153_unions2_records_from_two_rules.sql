@@ -6,17 +6,18 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 
 WITH t_1_R AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      JSON_OBJECT('n', 'a', 'l', JSON_ARRAY()) AS r
+      JSON_OBJECT('l', JSON_ARRAY(), 'n', 'a') AS r
    UNION ALL
   
     SELECT
       2 AS k,
-      JSON_OBJECT('n', 'b', 'l', JSON_ARRAY(7, 8)) AS r
+      JSON_OBJECT('l', JSON_ARRAY(7, 8), 'n', 'b') AS r
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT * FROM (

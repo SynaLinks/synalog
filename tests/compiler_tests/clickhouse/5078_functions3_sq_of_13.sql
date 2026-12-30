@@ -9,6 +9,6 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  ((13) * (13)) AS s,
-  SQRT(((((13) * (13))) + (((4) * (4))))) AS h,
+  169 AS s,
+  SQRT(185) AS h,
   CASE WHEN (13 > 0) THEN 1 WHEN (13 < 0) THEN -1 ELSE 0 END AS g;

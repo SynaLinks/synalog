@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_E AS (SELECT * FROM (
   
     SELECT
@@ -71,4 +74,4 @@ FROM
   t_1_E AS E, t_1_E AS t_0_E
 WHERE
   (E.id < t_0_E.id) AND
-  ((((((E.id) + (t_0_E.id))) - (3) * CAST((((E.id) + (t_0_E.id))) / NULLIF(3, 0) AS INTEGER))) = 0) ORDER BY a NULLS LAST, b NULLS LAST;
+  (((((CASE WHEN TYPEOF((E.id) + (t_0_E.id)) = 'real' AND TYPEOF(E.id) = 'integer' AND TYPEOF(t_0_E.id) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (E.id) + (t_0_E.id) END)) - (3) * CAST(((CASE WHEN TYPEOF((E.id) + (t_0_E.id)) = 'real' AND TYPEOF(E.id) = 'integer' AND TYPEOF(t_0_E.id) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (E.id) + (t_0_E.id) END)) / NULLIF(3, 0) AS INTEGER))) = 0) ORDER BY a NULLS LAST, b NULLS LAST;

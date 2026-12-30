@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Sale AS (SELECT * FROM (
   
     SELECT
@@ -82,6 +85,6 @@ WITH t_0_Sale AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Sale.id AS id,
-  ((Sale.qty) * (Sale.price)) AS revenue
+  (CASE WHEN TYPEOF((Sale.qty) * (Sale.price)) = 'real' AND TYPEOF(Sale.qty) = 'integer' AND TYPEOF(Sale.price) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Sale.qty) * (Sale.price) END) AS revenue
 FROM
-  t_0_Sale AS Sale ORDER BY revenue desc, id;
+  t_0_Sale AS Sale ORDER BY revenue desc, id NULLS LAST;

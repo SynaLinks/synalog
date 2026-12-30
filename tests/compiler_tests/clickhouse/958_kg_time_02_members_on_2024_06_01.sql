@@ -196,7 +196,7 @@ t_1_Member_MultBodyAggAux AS (SELECT * FROM (
     FROM
       synalog_home.Person AS t_4_Person, synalog_home.Team AS t_5_Team, t_3_Events AS t_6_Events
     WHERE
-      NOT (t_4_Person.person_id IS NOT NULL AND t_6_Events.changed_at IS NOT NULL AND (CAST(t_4_Person.person_id AS Nullable(String)), CAST(t_6_Events.changed_at AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+      NOT (t_4_Person.person_id IS NOT NULL AND t_6_Events.changed_at IS NOT NULL AND (if(toTypeName(t_4_Person.person_id) LIKE '%Float%' AND CAST(t_4_Person.person_id AS Nullable(String)) = '-0', '0', CAST(t_4_Person.person_id AS Nullable(String))), if(toTypeName(t_6_Events.changed_at) LIKE '%Float%' AND CAST(t_6_Events.changed_at AS Nullable(String)) = '-0', '0', CAST(t_6_Events.changed_at AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
         t_7_NextChange.person_id AS synalog_k0,
         t_7_NextChange.changed_at AS synalog_k1
       FROM

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_E AS (SELECT * FROM (
   
     SELECT
@@ -70,4 +73,4 @@ FROM
   t_1_E AS E, t_1_E AS t_0_E
 WHERE
   (E.id < t_0_E.id) AND
-  (((E.pay) + (t_0_E.pay)) > 10000);
+  ((CASE WHEN TYPEOF((E.pay) + (t_0_E.pay)) = 'real' AND TYPEOF(E.pay) = 'integer' AND TYPEOF(t_0_E.pay) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (E.pay) + (t_0_E.pay) END) > 10000);

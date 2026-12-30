@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.R_sn_delta;
 CREATE TABLE synalog_home.R_sn_delta AS WITH t_0_R_MultBodyAggAux_f2 AS (SELECT * FROM (
   
@@ -325,4 +328,5 @@ WHERE
   FROM
     synalog_home.R_sn_full AS R_sn_full
   WHERE
-    (x_2 = R_sn_full.x)) IS NULL);
+    (x_2 = R_sn_full.x)) IS NULL)
+HAVING COUNT(*) >= 0;

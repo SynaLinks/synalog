@@ -1,8 +1,11 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_AllSquares AS (SELECT * FROM (
   
     SELECT
       x_15.value AS x,
-      ((x_15.value) * (x_15.value)) AS sq,
+      (CASE WHEN TYPEOF((x_15.value) * (x_15.value)) = 'real' AND TYPEOF(x_15.value) = 'integer' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) * (x_15.value) END) AS sq,
       'even' AS type
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 10) select n from t) where n < 10)) as x_15
@@ -12,7 +15,7 @@ WITH t_0_AllSquares AS (SELECT * FROM (
   
     SELECT
       x_25.value AS x,
-      ((x_25.value) * (x_25.value)) AS sq,
+      (CASE WHEN TYPEOF((x_25.value) * (x_25.value)) = 'real' AND TYPEOF(x_25.value) = 'integer' AND TYPEOF(x_25.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_25.value) * (x_25.value) END) AS sq,
       'odd' AS type
     FROM
       JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 10) select n from t) where n < 10)) as x_25

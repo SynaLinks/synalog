@@ -79,7 +79,7 @@ SELECT
 FROM
   t_0_E AS E
 WHERE
-  NOT (E.id IS NOT NULL AND CAST(E.id AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (E.id IS NOT NULL AND if(toTypeName(E.id) LIKE '%Float%' AND CAST(E.id AS Nullable(String)) = '-0', '0', CAST(E.id AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     t_1_E.boss AS synalog_k0
   FROM
     t_0_E AS t_1_E

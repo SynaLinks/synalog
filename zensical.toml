@@ -10,13 +10,12 @@ Copyright &copy; 2026 Synalinks
 """
 
 extra_css = ["stylesheets/extra.css"]
-extra_javascript = ["javascripts/summarize.js", "javascripts/playground.js", "javascripts/synalog-highlight.js"]
+extra_javascript = ["javascripts/summarize.js", "javascripts/synalog-highlight.js"]
 
 nav = [
   { "Home" = "index.md" },
   { "Why Synalog" = "why.md" },
   { "Getting started" = "getting-started.md" },
-  { "Playground" = "playground.md" },
   { "Language" = [
     { "Program structure" = "language/index.md" },
     { "Syntax" = "language/syntax.md" },

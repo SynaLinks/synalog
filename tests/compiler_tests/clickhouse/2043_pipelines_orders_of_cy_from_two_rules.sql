@@ -117,7 +117,7 @@ FROM
   t_2_Any_MultBodyAggAux AS Any_MultBodyAggAux
 GROUP BY 1, 2)
 SELECT
-  SUM(1) AS n
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_1_Any AS t_0_Any
 WHERE

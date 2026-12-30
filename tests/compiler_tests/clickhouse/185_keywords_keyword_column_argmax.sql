@@ -21,6 +21,6 @@ WITH t_2_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argMaxIf(t_0_S."order", (t_0_S.s, t_0_S."order"), t_0_S.s IS NOT NULL) AS "order"
+  tupleElement(argMax(tuple(t_0_S."order"), (isNotNull(t_0_S.s), ifNull(t_0_S.s <> t_0_S.s, 0), if(ifNull(t_0_S.s <> t_0_S.s, 0), NULL, t_0_S.s), isNotNull(t_0_S."order"), t_0_S."order")), 1) AS "order"
 FROM
   t_2_S AS t_0_S;

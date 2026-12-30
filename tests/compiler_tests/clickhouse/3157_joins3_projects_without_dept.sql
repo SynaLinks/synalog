@@ -61,7 +61,7 @@ SELECT
 FROM
   t_0_Pr AS Pr
 WHERE
-  NOT (Pr.dept IS NOT NULL AND CAST(Pr.dept AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (Pr.dept IS NOT NULL AND if(toTypeName(Pr.dept) LIKE '%Float%' AND CAST(Pr.dept AS Nullable(String)) = '-0', '0', CAST(Pr.dept AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     D.dept AS synalog_k0
   FROM
     t_1_D AS D

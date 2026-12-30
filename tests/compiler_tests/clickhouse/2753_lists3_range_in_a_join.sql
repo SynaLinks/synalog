@@ -93,7 +93,7 @@ WITH t_0_I AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   I.item AS item,
-  SUM(1) AS n
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_0_I AS I
   ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(I.qty, 0)))) AS x_3

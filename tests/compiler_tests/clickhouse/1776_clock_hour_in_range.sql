@@ -9,9 +9,9 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  SUM(1) AS n
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   (SELECT now64(3, 'UTC') AS timestamp) AS Now
 WHERE
-  (CAST(substringUTF8(CAST(Now.timestamp AS Nullable(String)), 12, 2) AS Nullable(Int64)) >= 0) AND
-  (CAST(substringUTF8(CAST(Now.timestamp AS Nullable(String)), 12, 2) AS Nullable(Int64)) <= 23);
+  (arrayElement(arrayMap(synalog_v -> arrayElement(arrayMap(synalog_n -> accurateCast(sign(synalog_n) * floor(abs(synalog_n) + toDecimal256('0.5', 18)), 'Nullable(Int64)') + throwIf(isNotNull(synalog_v) AND isNull(synalog_n), 'this text is not a number'), [toDecimal256OrNull(trim(synalog_v), 18)]), 1), [substringUTF8(CAST(Now.timestamp AS Nullable(String)), 12, 2)]), 1) >= 0) AND
+  (arrayElement(arrayMap(synalog_v -> arrayElement(arrayMap(synalog_n -> accurateCast(sign(synalog_n) * floor(abs(synalog_n) + toDecimal256('0.5', 18)), 'Nullable(Int64)') + throwIf(isNotNull(synalog_v) AND isNull(synalog_n), 'this text is not a number'), [toDecimal256OrNull(trim(synalog_v), 18)]), 1), [substringUTF8(CAST(Now.timestamp AS Nullable(String)), 12, 2)]), 1) <= 23);

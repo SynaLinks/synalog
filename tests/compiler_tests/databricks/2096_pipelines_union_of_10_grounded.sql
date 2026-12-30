@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.W;
 CREATE TABLE synalog_home.W AS WITH t_0_W_MultBodyAggAux AS (SELECT * FROM (
   
@@ -72,4 +75,5 @@ GROUP BY 1;
 SELECT
   SUM(1) AS n
 FROM
-  synalog_home.W AS W;
+  synalog_home.W AS W
+HAVING COUNT(*) >= 0;

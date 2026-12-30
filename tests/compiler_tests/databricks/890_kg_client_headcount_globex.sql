@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_5_Teams AS (SELECT * FROM VALUES
   (10, "core"),
   (20, "infra"),
@@ -67,4 +70,5 @@ GROUP BY 1)
 SELECT
   SUM(1) AS n
 FROM
-  t_0_Serves AS Serves;
+  t_0_Serves AS Serves
+HAVING COUNT(*) >= 0;

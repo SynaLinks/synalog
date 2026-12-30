@@ -99,7 +99,7 @@ FROM
 GROUP BY 1)
 SELECT
   Q0.customer AS customer,
-  SUM(x_3) AS t
+  (((SUM(x_3)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(x_3)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(x_3)) * toInt8(1)) - (SUM(toFloat64(x_3)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_0_Q0 AS Q0
   ARRAY JOIN Q0.l AS x_3

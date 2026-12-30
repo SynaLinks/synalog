@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_N AS (SELECT * FROM VALUES
   (1, "x"),
   (2, "y"),
@@ -10,4 +13,5 @@ FROM
 SELECT
   SUM(1) AS c
 FROM
-  t_0_W AS W;
+  t_0_W AS W
+HAVING COUNT(*) >= 0;

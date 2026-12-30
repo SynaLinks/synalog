@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  CASE WHEN (((1) * (80)) >= 100) THEN ((((1) * (80))) * (0.9)) ELSE ((1) * (80)) END AS t;
+  CASE WHEN (80 >= 100) THEN (((((1) * (80)) * (0.9)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((1) * (80)) * (0.9)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((1) * (80)) * (0.9)) * toInt8(1)) - (((toFloat64(1)) * (toFloat64(80))) * (toFloat64(0.9)))) > 4.6e18, 0), 'integer overflow') /* overflow */) ELSE toFloat64(80) END AS t;

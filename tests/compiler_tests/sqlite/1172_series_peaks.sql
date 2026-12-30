@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_Reading AS (SELECT * FROM (
   
     SELECT
@@ -67,5 +70,5 @@ FROM
 WHERE
   (Reading.value > t_0_Reading.value) AND
   (Reading.value > t_1_Reading.value) AND
-  (t_0_Reading.day = ((Reading.day) - (1))) AND
-  (t_1_Reading.day = ((Reading.day) + (1))) ORDER BY day;
+  (t_0_Reading.day = (CASE WHEN TYPEOF((Reading.day) - (1)) = 'real' AND TYPEOF(Reading.day) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Reading.day) - (1) END)) AND
+  (t_1_Reading.day = (CASE WHEN TYPEOF((Reading.day) + (1)) = 'real' AND TYPEOF(Reading.day) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Reading.day) + (1) END)) ORDER BY day NULLS LAST;

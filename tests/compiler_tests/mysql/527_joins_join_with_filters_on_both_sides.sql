@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 
 WITH t_0_B AS (SELECT * FROM (
   
@@ -32,4 +33,4 @@ FROM
 WHERE
   (B.k > 1) AND
   (B.v != 'c') AND
-  (JSON_VALUE(x_6.value, '$' RETURNING DOUBLE) = B.k);
+  (JSON_VALUE(x_6.value, '$' RETURNING SIGNED ERROR ON ERROR) = B.k);

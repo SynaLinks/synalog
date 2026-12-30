@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_W AS (SELECT * FROM (
   
     SELECT
@@ -42,6 +45,6 @@ WITH t_0_W AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   W.k AS k,
-  ((LENGTH(W.s)) - (LENGTH(REPLACE(W.s, 'o', '')))) AS v
+  (CASE WHEN TYPEOF((LENGTH(W.s)) - (LENGTH(REPLACE(W.s, 'o', '')))) = 'real' AND TYPEOF(LENGTH(W.s)) = 'integer' AND TYPEOF(LENGTH(REPLACE(W.s, 'o', ''))) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (LENGTH(W.s)) - (LENGTH(REPLACE(W.s, 'o', ''))) END) AS v
 FROM
-  t_0_W AS W ORDER BY k;
+  t_0_W AS W ORDER BY k NULLS LAST;

@@ -227,6 +227,10 @@ pub enum VerifyError {
     #[error("Unsafe Cast type in rule '{predicate}': '{type_name}' is not a type name: write a type of letters, digits, '_', spaces and balanced '()<>' (`TEXT`, `DECIMAL(38, 2)`, `ARRAY<INT64>`)")]
     UnsafeCastType { predicate: String, type_name: String },
 
+    /// A declared type (`x ~ Int`) that cannot be.
+    #[error("Invalid type: {message}, in: {rule}")]
+    InvalidTyping { message: String, rule: String },
+
     /// A database table read outside the rule that declares it.
     #[error("'{table}' is a database table: read it through {}, not directly, in: {rule}", match declared_as {
         Some(p) => format!("'{}', the predicate that declares it", p),

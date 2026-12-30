@@ -108,7 +108,7 @@ WITH t_0_S AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   S.r AS k,
-  SUM(CASE WHEN (S.q IS null) THEN 1 ELSE 0 END) AS n
+  (((SUM(CASE WHEN (S.q IS null) THEN 1 ELSE 0 END)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(CASE WHEN (S.q IS null) THEN 1 ELSE 0 END)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(CASE WHEN (S.q IS null) THEN 1 ELSE 0 END)) * toInt8(1)) - (SUM(toFloat64(CASE WHEN (S.q IS null) THEN 1 ELSE 0 END)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_0_S AS S
 GROUP BY 1 ORDER BY k;

@@ -10,7 +10,7 @@ SET transform_null_in = 1;
 
 SELECT
   x_3 AS m,
-  CASE WHEN (x_3 = 2) THEN CASE WHEN (((((2023) % NULLIF(4, 0)) = 0) AND (((2023) % NULLIF(100, 0)) != 0)) OR (((2023) % NULLIF(400, 0)) = 0)) THEN 29 ELSE 28 END ELSE (CASE WHEN ((x_3) - (1)) < 0 OR ((x_3) - (1)) >= length([31, 0, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]) THEN NULL ELSE arrayElement([31, 0, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31], toInt64(((x_3) - (1))) + 1) END) END AS n
+  CASE WHEN (x_3 = 2) THEN CASE WHEN (((((2023) % NULLIF(4, 0)) = 0) AND (((2023) % NULLIF(100, 0)) != 0)) OR (((2023) % NULLIF(400, 0)) = 0)) THEN 29 ELSE 28 END ELSE (CASE WHEN ((((x_3) - (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_3) - (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_3) - (1)) * toInt8(1)) - ((toFloat64(x_3)) - (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) < 0 OR ((((x_3) - (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_3) - (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_3) - (1)) * toInt8(1)) - ((toFloat64(x_3)) - (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) >= length([31, 0, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]) THEN NULL ELSE arrayElement([31, 0, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31], toInt64(((((x_3) - (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_3) - (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_3) - (1)) * toInt8(1)) - ((toFloat64(x_3)) - (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */)) + 1) END) END AS n
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(13, 0)))) AS x_3

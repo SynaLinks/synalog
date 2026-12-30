@@ -31,11 +31,11 @@ WITH t_3_L AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_All AS (SELECT
-  arraySort(groupUniqArray(x_2)) AS xs
+  arraySort(arrayMap(t -> t.1, groupUniqArray(tuple(x_2)))) AS xs
 FROM
   t_3_L AS t_2_L
   ARRAY JOIN t_2_L.l AS x_2)
 SELECT
-  length(t_0_All.xs) AS n
+  toInt64(length(t_0_All.xs)) AS n
 FROM
   t_1_All AS t_0_All;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_L AS (SELECT * FROM VALUES
   (1, ARRAY(3, 1, 2)),
   (2, ARRAY()),
@@ -6,7 +9,7 @@ WITH t_1_L AS (SELECT * FROM VALUES
 AS UNUSED_TABLE_NAME(id, l))
 SELECT
   t_0_L.id AS id,
-  (CASE WHEN 0 < 0 THEN NULL ELSE ELEMENT_AT(t_0_L.l, CAST(0 AS INT) + 1) END) AS x
+  (CASE WHEN 0 < 0 THEN NULL ELSE TRY_ELEMENT_AT(t_0_L.l, CAST(0 AS INT) + 1) END) AS x
 FROM
   t_1_L AS t_0_L
 WHERE

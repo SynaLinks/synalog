@@ -26,6 +26,6 @@ WITH t_1_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argMaxIf(V.n, (V.s, V.n), V.s IS NOT NULL) AS w
+  tupleElement(argMax(tuple(V.n), (isNotNull(V.s), ifNull(V.s <> V.s, 0), if(ifNull(V.s <> V.s, 0), NULL, V.s), isNotNull(V.n), V.n)), 1) AS w
 FROM
   t_1_V AS V;

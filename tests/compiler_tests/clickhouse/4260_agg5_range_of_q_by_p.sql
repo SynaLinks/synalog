@@ -120,7 +120,7 @@ FROM
 GROUP BY 1)
 SELECT
   Hi.k AS k,
-  ((Hi.v) - (Lo.v)) AS v
+  ((((Hi.v) - (Lo.v)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Hi.v) - (Lo.v)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Hi.v) - (Lo.v)) * toInt8(1)) - ((toFloat64(Hi.v)) - (toFloat64(Lo.v)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS v
 FROM
   t_0_Hi AS Hi, t_2_Lo AS Lo
 WHERE

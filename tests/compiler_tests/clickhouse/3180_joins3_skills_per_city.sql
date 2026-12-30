@@ -117,7 +117,7 @@ t_2_D AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   D.city AS city,
-  COUNT(DISTINCT S.skill) AS n
+  toInt64(COUNT(DISTINCT S.skill)) AS n
 FROM
   t_0_S AS S, t_1_E AS E, t_2_D AS D
 WHERE

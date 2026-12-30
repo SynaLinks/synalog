@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_V AS (SELECT * FROM (
   
     SELECT
@@ -21,6 +24,6 @@ WITH t_1_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  (CASE WHEN 0 < 0 THEN NULL ELSE JSON_EXTRACT(ArgMax(V.n, - V.s, 1), '$[' || 0 || ']') END) AS w
+  (CASE WHEN 0 < 0 THEN NULL ELSE JSON_EXTRACT(ArgMax(V.n, (CASE WHEN TYPEOF(- (V.s)) = 'real' AND TYPEOF(V.s) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE - (V.s) END), 1), '$[' || 0 || ']') END) AS w
 FROM
   t_1_V AS V;

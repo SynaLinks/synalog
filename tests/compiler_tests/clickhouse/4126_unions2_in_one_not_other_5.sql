@@ -81,7 +81,7 @@ FROM
   t_0_U AS U
 WHERE
   (U.x > 5) AND
-  NOT (U.x IS NOT NULL AND CAST(U.x AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (U.x IS NOT NULL AND if(toTypeName(U.x) LIKE '%Float%' AND CAST(U.x AS Nullable(String)) = '-0', '0', CAST(U.x AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     t_5_A.x AS synalog_k0
   FROM
     t_2_A AS t_5_A, t_3_B AS t_6_B

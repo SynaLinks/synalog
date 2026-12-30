@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_Reading AS (SELECT * FROM VALUES
   (1, 10),
   (2, 12),
@@ -18,4 +21,5 @@ FROM
   t_2_Reading AS Reading, t_2_Reading AS t_1_Reading
 WHERE
   (((Reading.value) - (t_1_Reading.value)) < 0) AND
-  (t_1_Reading.day = ((Reading.day) - (1)));
+  (t_1_Reading.day = ((Reading.day) - (1)))
+HAVING COUNT(*) >= 0;

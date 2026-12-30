@@ -1,0 +1,761 @@
+"""Tests for proofs of assertions: `prove`, and what `verify` says of them.
+
+A proof says that no database holds a counterexample. The oracle is the search
+for counterexamples itself: random programs and statements are proved, then run
+on random databases, with nulls, duplicate rows, the largest integers, and
+whatever types the proof does not rule out. Nothing proved may be violated.
+
+`SYNALOG_PROOF_PROGRAMS` sets how many random programs are tried.
+
+Run with: python -m pytest tests/cli/test_proofs.py
+"""
+
+from __future__ import annotations
+
+import os
+import random
+import re
+
+import pytest
+from click.testing import CliRunner
+
+import synalog
+from synalog import cli
+from synalog.checking import refuted_types
+from synalog.cli import main
+from synalog.runners import DuckDbSession, SqliteSession
+
+ENGINES = {"duckdb": DuckDbSession, "sqlite": SqliteSession}
+#: A proof needs no server: these are tried for every engine that has proofs.
+PROVED_ON = [*ENGINES, "psql", "mysql", "clickhouse", "trino", "presto", "databricks"]
+
+
+def prove(rules: str, statement: str, engine: str = "duckdb", predicate: str = "P") -> dict:
+    return synalog.prove(f"{rules}\n@Assert({predicate}, s: '{statement}');", predicate, "s", engine=engine)
+
+
+ORDERS = """
+Order(id:, customer:, amount:) :- orders(id:, customer:, amount:), amount > 0;
+Customer(customer:) :- customers(customer:);
+Known(id:, customer:, amount:) :- Order(id:, customer:, amount:), Customer(customer:);
+Unknown(id:, customer:) :- Order(id:, customer:), ~Customer(customer:);
+Revenue(customer:, total? += amount, best? Max= amount, n? Count= id) distinct :- Order(id:, customer:, amount:);
+"""
+
+PROVED = {
+    "a condition of the rule": (ORDERS, "∀ i c a, Order i c a → a > 0", ["orders.amount holds numbers"]),
+    "a weaker one": (ORDERS, "∀ i c a, Order i c a → a > -5", ["orders.amount holds numbers"]),
+    "a reference": (
+        ORDERS, "∀ i c a, Known i c a → Customer c",
+        ["customers.customer and orders.customer hold values of one type and collation", "orders.amount holds numbers"],
+    ),
+    "a negation": (
+        ORDERS, "∀ i c, Unknown i c → Customer c → False",
+        ["customers.customer and orders.customer hold values of one type and collation", "orders.amount holds numbers"],
+    ),
+    "one row per group": (ORDERS, "∀ c r s, (∃ b n, Revenue c r b n) → (∃ b n, Revenue c s b n) → r = s", None),
+    "a sum of positive amounts": (ORDERS, "∀ c r b n, Revenue c r b n → r > 0", None),
+    "a maximum is reached": (ORDERS, "∀ c r b n, Revenue c r b n → b > 0", None),
+    "a maximum is at most the sum": (ORDERS, "∀ c r b n, Revenue c r b n → n ≥ 0", None),
+    "bounded integers": ("P(x: ToInt64(a) + 1) :- t(a:), ToInt64(a) < 10;", "∀ x, P x → x ≤ 10", []),
+    # Past 64 bits the query stops: no row is wrong.
+    "a larger integer": ("P(x: ToInt64(a), y: ToInt64(a) + 1) :- t(a:);", "∀ x y, P x y → y > x", []),
+    "an integer between two": ("P(x: ToInt64(a)) :- t(a:), ToInt64(a) > 1;", "∀ x, P x → x ≥ 2", []),
+    "large integers in a list": ("P(x: x + 1) :- x in [9007199254740993, 5];", "∀ x, P x → x > 5", []),
+    "facts": ("P(x: 1);\nP(x: 2);", "∀ x, P x → x ∈ {1, 2}", []),
+    "texts": ('P(s:) :- t(s:), s in ["paid", "due"];', '∀ s, P s → s ≠ "lost"', ["t.s holds text without a collation"]),
+    "nulls ruled out": ("P(x:) :- t(x:), x is not null;", "∀ x, P x → ∃ y, P y ∧ y = x", []),
+    "no row at all": ("P(x:) :- t(x:), x > 1, x < 1;", "∀ x, P x → False", ["t.x holds numbers"]),
+    "an equation": ("P(a:, b: ToInt64(a) + 1) :- t(a: a), ToInt64(a) == a, a < 5, a > 0;", "∀ a b, P a b → b = a + 1", None),
+    "a computed text": (
+        "P(s: Ifnull(s, r)) :- t(s:, r:), s is not null;", "∀ s, P s → ∃ r, P r ∧ r = s",
+        ["t.r and t.s hold values of one type and collation"],
+    ),
+    "a greatest text": ("P(s? Max= s) distinct :- t(s:), s is not null;", "∀ s, P s → s = s",
+        ["t.s holds values without a collation"]),
+    "a total without a key": (
+        "P(n? Count= x) distinct :- t(x:);", "∃ n, P n", [],
+    ),
+}
+
+NOT_PROVED = {
+    # A null equals nothing, itself included.
+    "nulls": ("P(x:) :- t(x:);", "∀ x, P x → ∃ y, P y ∧ y = x", "null"),
+    "an empty table": ("P(x:) :- t(x:);", "∃ x, P x", "counterexample"),
+    "a duplicated key": ("P(k:, v:) :- t(k:, v:);", "∀ k v w, P k v → P k w → v = w", "counterexample"),
+    "a wrong bound": ("P(x:) :- t(x:), x > 0;", "∀ x, P x → x > 1", "counterexample"),
+    "a sum of any amounts": ("P(k:, v? += v) distinct :- t(k:, v:);", "∀ k v, P k v → v > 0", "counterexample"),
+    "a sum without rows": ("P(v? += v) distinct :- t(v:), v > 0;", "∃ v, P v ∧ v > 0", "counterexample"),
+    "texts under a collation": (
+        'P(s:) :- t(s:), s == "Paid";', '∀ s, P s → s ≠ "PAID"', "counterexample"),
+    "floats": ("P(x: a / 3) :- t(a:);", "∀ x, P x → x = x", "'a / 3' is not followed"),
+    "decimals computed with": ("P(x: a + 0.5) :- t(a:);", "∀ x, P x → x > 0", "0.5 is not a 64-bit integer"),
+    "numbers floats confuse": (
+        "P(x:) :- t(x:), x >= 16777217;", "∀ x, P x → x > 16777216", "not exact in a column of floats"),
+    "decimals floats confuse": (
+        "P(x:) :- t(x:), x >= 0.1000000001;", "∀ x, P x → x > 0.1", "are one in a column of floats"),
+    "a function of texts": ('P(s: Upper(s)) :- t(s:);', '∀ s, P s → s ≠ "a"', "'Upper(s)' is not followed"),
+    "an average": ("P(v? Avg= v) distinct :- t(v:);", "∀ v, P v → v > 0", "is not followed"),
+    "a limit": ("@Limit(P, 1);\nP(x:) :- t(x:);", "∀ x, P x → x = x", "@Limit(P)"),
+    "a recursion": (
+        "@Recursive(P, 5);\nP(x:, y:) :- t(x:, y:);\nP(x:, y: z) :- P(x:, y:), t(x: y, y: z);",
+        "∀ x y z, P x y → P y z → P x z", "'P' is recursive"),
+}
+
+
+@pytest.mark.parametrize("engine", PROVED_ON)
+@pytest.mark.parametrize("name", PROVED)
+def test_proved(name, engine):
+    rules, statement, assuming = PROVED[name]
+    predicate = "Order" if rules is ORDERS else "P"
+    found = prove(rules, statement, engine, predicate)
+    assert found["proved"], found["detail"]
+    assert found["detail"] is None
+    if assuming is not None:
+        # Where a NaN is not equal to itself, what is compared is said to have none.
+        said = [a.removesuffix(", no floats") for a in found["assuming"] if not a.endswith("values, no floats")]
+        assert said == assuming
+        assert engine in ("clickhouse", "trino", "presto") or found["assuming"] == assuming
+
+
+@pytest.mark.parametrize("engine", PROVED_ON)
+@pytest.mark.parametrize("name", NOT_PROVED)
+def test_not_proved(name, engine):
+    rules, statement, reason = NOT_PROVED[name]
+    found = prove(rules, statement, engine)
+    assert not found["proved"]
+    assert reason in found["detail"], found["detail"]
+    assert found["assuming"] == []
+
+
+def test_a_search_out_of_time_is_not_a_proof():
+    # Fermat's cubes: true, and beyond Z3.
+    rules = "P(x: ToInt64(a), y: ToInt64(b), z: ToInt64(c)) :- t(a:, b:, c:);"
+    statement = "∀ x y z, P x y z → 0 < x → 0 < y → 0 < z → x < 999 → y < 999 → z < 999 → x * x * x + y * y * y ≠ z * z * z"
+    source = f"{rules}\n@Assert(P, s: '{statement}');"
+    found = synalog.prove(source, "P", "s", seconds=0.2)
+    assert not found["proved"]
+    assert "in 0.2 seconds" in found["detail"]
+    with pytest.raises(ValueError, match="seconds must be a positive number"):
+        synalog.prove(source, "P", "s", seconds=0)
+
+
+def test_other_engines_are_refused():
+    found = prove("P(x: 1);", "∀ x, P x → x = 1", "bigquery")
+    assert not found["proved"] and "--engine duckdb" in found["detail"]
+
+
+def test_any_number_but_zero_is_true_where_booleans_are_integers():
+    rules = "T(b:, n:) :- t(b:, n:);\nP(n:) :- T(b:, n:), b, !(b == true);"
+    assert prove(rules, "∀ n, P n → n > 5", "duckdb")["proved"]
+    for engine in ("sqlite", "mysql"):
+        assert not prove(rules, "∀ n, P n → n > 5", engine)["proved"]
+
+
+def test_errors_are_those_of_the_search():
+    with pytest.raises(ValueError, match="No assertion 'P.other'"):
+        synalog.prove("P(x: 1);", "P", "other")
+
+
+def test_imported_names_are_as_written(tmp_path):
+    (tmp_path / "shop.l").write_text("Sale(x:) :- sales(x:);\nOne(x? Avg= x) distinct :- Sale(x:);\n")
+    source = "import shop.One;\nP(x:) :- One(x:);\n@Assert(P, s: '∀ x, P x → x > 0');"
+    found = synalog.prove(source, "P", "s", import_root=[str(tmp_path)])
+    assert "shop_" not in found["detail"].lower()
+
+
+AXIOMS = """
+Order(customer:, amount:) :- orders(customer:, amount:);
+Revenue(customer:, total? += amount) distinct :- Order(customer:, amount:), customer is not null;
+Small(customer:, total:) :- Revenue(customer:, total:), total < 100;
+@Assert(Order, positive: "∀ c a, Order c a → a > 0", small: "∀ c a, Order c a → a < 9");
+@Assert(Revenue, positive: "∀ c t, Revenue c t → t > 0");
+@Assert(Small, positive: "∀ c t, Small c t → t > 0");
+"""
+
+
+@pytest.mark.parametrize("engine", PROVED_ON)
+def test_an_assertion_is_an_axiom_of_those_built_on_it(engine):
+    # What only the data can confirm is not proved, and proves what follows.
+    axiom = synalog.prove(AXIOMS, "Order", "positive", engine=engine)
+    assert not axiom["proved"] and axiom["given"] == []
+    revenue = synalog.prove(AXIOMS, "Revenue", "positive", engine=engine)
+    assert revenue["proved"], revenue["detail"]
+    assert revenue["given"] == ["Order.positive"]  # and not Order.small
+    assert revenue["types"] == [("integer", [("orders", "amount")])]
+
+
+def test_two_assertions_never_prove_each_other():
+    source = 'P(x:) :- t(x:);\n@Assert(P, a: "∀ x, P x → x > 0", b: "∀ x, P x → 0 < x");'
+    for name in "ab":
+        assert not synalog.prove(source, "P", name)["proved"]
+    # Nor through predicates of the same tables.
+    source = 'P(x:) :- t(x:);\nQ(x:) :- t(x:);\n@Assert(P, a: "∀ x, P x → x > 0");\n@Assert(Q, b: "∀ x, Q x → x > 0");'
+    assert not synalog.prove(source, "P", "a")["proved"] and not synalog.prove(source, "Q", "b")["proved"]
+
+
+def test_an_axiom_that_is_not_followed_is_left_out():
+    # P reads T and A's rules, and A averages: only T.low is followed.
+    source = (
+        'T(x:) :- t(x:);\nA(v? Avg= x) distinct :- T(x:);\nP(x:) :- T(x:), x > 1;\nQ(x:) :- P(x:), A(v: x);\n'
+        '@Assert(A, high: "∀ v, A v → v > 0");\n@Assert(T, low: "∀ x, T x → x < 5");\n@Assert(P, s: "∀ x, P x → x < 5");'
+    )
+    found = synalog.prove(source, "P", "s")
+    assert found["proved"] and found["given"] == ["T.low"]
+
+
+def verified(tmp_path, amounts: list, *options: str):
+    path = tmp_path / "orders.csv"
+    path.write_text("customer,amount\n" + "".join(f"c{i},{a}\n" for i, a in enumerate(amounts)))
+    return CliRunner().invoke(main, ["-c", AXIOMS, "verify", "--load", f"orders={path}", *options])
+
+
+def test_verify_proves_from_what_the_data_confirms(tmp_path):
+    result = verified(tmp_path, [3, 4])
+    assert result.exit_code == 0, result.output
+    assert [line.strip() for line in result.output.splitlines()] == [
+        "✓ Order.positive holds",
+        "✓ Order.small holds",
+        "✓ Revenue.positive holds",
+        "proved for every database where Order.positive holds and orders.amount holds 64-bit integers",
+        "✓ Small.positive holds",
+        "proved for every database where Order.positive holds and orders.amount holds 64-bit integers",
+    ]
+
+
+def test_a_violation_says_which_axiom_to_fix(tmp_path):
+    result = verified(tmp_path, [3, -4])
+    assert result.exit_code == 1
+    assert "✗ Order.positive is violated" in result.output and "✗ Revenue.positive is violated" in result.output
+    assert "fix Order.positive first" in result.output
+
+
+def scanned(monkeypatch) -> list[str]:
+    """The assertions run on the data from now on, by the limits of their plans."""
+    ran = []
+    plan = cli.plan
+    monkeypatch.setattr(
+        cli, "plan", lambda *args, **kw: (kw["limit"] and ran.append(f"{args[1]}.{kw['assertion']}"), plan(*args, **kw))[1]
+    )
+    return ran
+
+
+def test_what_is_proved_is_not_run_on_the_data(tmp_path, monkeypatch):
+    ran = scanned(monkeypatch)
+    verified(tmp_path, [3, 4])
+    assert ran == ["Order.positive", "Order.small"]
+    # The axiom is run even when only what follows is asked for.
+    ran.clear()
+    assert "✓ Revenue.positive holds" in verified(tmp_path, [3, 4], "Revenue").output
+    assert ran == ["Order.positive"]
+    # An axiom that is violated proves nothing: the counterexamples are looked for.
+    ran.clear()
+    assert "✗ Revenue.positive is violated" in verified(tmp_path, [3, -4], "Revenue").output
+    assert ran == ["Order.positive", "Revenue.positive"]
+
+
+def test_text_is_proved_and_run_on_the_data(tmp_path, monkeypatch):
+    ran = scanned(monkeypatch)
+    path = tmp_path / "t.csv"
+    path.write_text("s\na\nb\n")
+    source = "T(s:) :- t(s:);\nP(s:) :- T(s:), s == \"a\";\n@Assert(P, a: '∀ s, P s → s = \"a\"');"
+    result = CliRunner().invoke(main, ["-c", source, "verify", "--load", f"t={path}"])
+    assert "without a collation" in result.output and ran == ["P.a"], result.output
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+@pytest.mark.parametrize("table", ["t", "other"])
+def test_what_is_proved_of_a_missing_table_or_column_is_an_error(engine, table, tmp_path):
+    source = "T(x:) :- t(x:);\nP(x:) :- T(x:), x > 0;\n@Assert(P, positive: '∀ x, P x → x > 0');"
+    # No type is assumed of this one: nothing else would look for the table.
+    bare = "T(x:) :- t(x:);\nP(y: 1) :- T(x:);\n@Assert(P, one: '∀ x, P x → x = 1');"
+    path = tmp_path / "t.csv"
+    path.write_text("y\n1\n")
+    for source in (source, bare) if table == "other" else (source,):
+        result = CliRunner().invoke(main, ["-c", source, "--engine", engine, "verify", "--load", f"{table}={path}"])
+        assert result.exit_code == 1 and "holds" not in result.output, result.output
+
+
+def test_a_proof_for_other_types_is_not_one_here(tmp_path):
+    assert "proved for every" not in verified(tmp_path, [3.5, 4.5]).output
+
+
+def test_verify_says_what_is_proved():
+    source = (
+        "P(x:) :- T(x:), x > 0;\nT(x: 1);\nU(x:) :- T(x:);\n"
+        '@Assert(P, positive: "∀ x, P x → x > 0");\n@Assert(U, small: "∀ x, U x → x < 2");\nQ(x: Sqrt(4));\n'
+        '@Assert(Q, two: "∀ x, Q x → x = 2");'
+    )
+    result = CliRunner().invoke(main, ["-c", source, "verify"])
+    assert result.exit_code == 0, result.output
+    assert [line.strip() for line in result.output.splitlines()] == [
+        "✓ P.positive holds", "proved for every database", "✓ U.small holds", "proved for every database", "✓ Q.two holds",
+    ]  # fmt: skip
+
+
+# --- The oracle ------------------------------------------------------------
+
+TABLES = {"t": ["a", "b", "s"], "u": ["a", "c"]}
+
+
+def read(rng: random.Random) -> str:
+    """The predicates that read them, which may declare some types."""
+    rules = ""
+    declaring = rng.random() < 0.6
+    for table, columns in TABLES.items():
+        fields = ", ".join(f"{c}:" for c in columns)
+        types = {c: rng.choice(["", "Int", "Float", "Float", "Required(Int)", "Required(Float)"]) for c in columns if c != "s"}
+        declared = "".join(f", {c} ~ {type_}" for c, type_ in types.items() if declaring and type_)
+        rules += f"{table.upper()}({fields}) :- {table}({fields}){declared};\n"
+    return rules
+
+
+def declared(source: str) -> dict[str, str]:
+    """The types a program of `read` declares, by table and column."""
+    return {
+        f"{table}.{column}": type_
+        for table, types in re.findall(r"^[A-Z]\(.*?\) :- (\w)\(.*?\)(.*);$", source, re.M)
+        for column, type_ in re.findall(r"(\w) ~ ([\w()]+)", types)
+    }
+
+
+class NoSuchDatabase(Exception):
+    """The types declared are not those the proof assumes: `verify` says so."""
+
+
+#: The largest integers, and those a double starts to confuse.
+EDGES = [2**63 - 1, -(2**63), 2**53, 2**53 + 1, 2**24 + 1]
+
+
+class Program:
+    """A random program: predicates over `t` and `u`, then over each other,
+    all of integer columns except `s`, and a statement about them."""
+
+    def __init__(self, rng: random.Random):
+        self.rng = rng
+        self.columns: dict[str, list[str]] = {}
+        shape = rng.random()
+        self.axioms = ""
+        if shape < 0.25:
+            rules, statement = self.built_on_axioms()
+        elif shape < 0.4:
+            rules, statement = self.computed()
+        elif shape < 0.55:
+            rules, statement = self.aggregated()
+        else:
+            rules = [self.predicate(f"P{i}") for i in range(rng.randint(1, 3))]
+            statement = self.statement()
+        self.source = read(rng) + "\n".join(rules) + f"\n@Assert({list(self.columns)[-1]}, s: '{statement}');"
+        self.source += self.axioms
+        if not self.axioms and rng.random() < 0.6:
+            self.source += "".join(self.axiom(i) for i in range(rng.randint(1, 2)))
+
+    def built_on_axioms(self) -> tuple[list[str], str]:
+        """What follows, or nearly, from bounds of the values read."""
+        rng = self.rng
+        self.columns["P0"] = ["k", "v"]
+        bounded = rng.choice("xy")
+        operator, bound = rng.choice(["≥", ">", "≤", "<", "≠"]), rng.randint(-1, 2)
+        premise = rng.choice(["", "", "x ≠ 1 → ", "x > 0 → "])
+        self.axioms = f"\n@Assert(T, first: '∀ x y s, T x y s → {premise}{bounded} {operator} {bound}');"
+        if rng.random() < 0.5:
+            self.axioms += "\n@Assert(U, second: '" + rng.choice([
+                "∀ x y, U x y → x = y", "∀ x y z, U x y → U x z → y = z", "∀ x y, U x y → ∃ z w, T x z w", "∀ x y, U x y → y ≥ 0",
+            ]) + "');"
+        body = rng.choice(["T(a: x, b: y)", "T(a: x, b: y)", "T(a: x, b: y), U(a: x, c: z)", "U(a: x, c: y)", "T(a: x, b: y), ~U(a: x)"])
+        value = rng.choice([*[bounded] * 5, "ToInt64(x)", "Ifnull(y, 1)", "x + y", "-y"])
+        aggregate = rng.choice(["", "", "+=", "Max=", "Min=", "Count="])
+        if aggregate:
+            rule = f"P0(k: x, v? {aggregate} {value}) distinct :- {body};"
+        else:
+            rule = f"P0(k: x, v: {value}) :- {body};"
+        statement = f"∀ x y, P0 x y → {premise}{rng.choice('xyyy')} {operator} {bound + rng.choice([0, 0, 0, -1, 1])}"
+        if rng.random() < 0.4:
+            statement = rng.choice([
+                "∀ x y z, P0 x y → P0 x z → y = z",
+                "∀ x y, P0 x y → ∃ z w, T x z w",
+                "∀ x y, P0 x y → ∃ z, U x z",
+            ])
+        return [rule], statement
+
+    def axiom(self, i: int) -> str:
+        """An assertion about a predicate the last one may read."""
+        rng = self.rng
+        name = rng.choice(["T", "U", *list(self.columns)[:-1]])
+        columns = TABLES.get(name.lower()) or self.columns[name]
+        names = ["x", "y", "z"][: len(columns)]
+        value = rng.choice(names[: 2])
+        conclusion = rng.choice([
+            f"{value} {rng.choice(['>', '≥', '<', '≤', '≠'])} {rng.randint(-1, 3)}",
+            f"{value} {rng.choice(['>', '≥', '<', '≤', '≠'])} {rng.choice(names[: 2])}",
+            f"∃ v, U {value} v",
+            f"∃ v w, T {value} v w",
+        ])
+        return f"\n@Assert({name}, axiom{i}: '∀ {' '.join(names)}, {name} {' '.join(names)} → {conclusion}');"
+
+    def premises(self, value: str) -> str:
+        """None, or bounds of a value, small or near the largest integers."""
+        bounds = [0, 1, 3, *EDGES]
+        return "".join(
+            f"{value} {operator} {self.rng.choice(bounds)} → "
+            for operator in ("≥", "≤", "<", ">")
+            if self.rng.random() < 0.3
+        )
+
+    def computed(self) -> tuple[list[str], str]:
+        """A value computed from another, and how the two compare."""
+        rng = self.rng
+        self.columns["P0"] = ["k", "v"]
+        body = f"T(a: v0, b: v1), {rng.choice(['v0', 'v1'])} {rng.choice(['>', '<', '>=', '!='])} {rng.randint(-1, 3)}"
+        value = rng.choice(["v0", self.number(["v0", "v1"], 2)])
+        rule = f"P0(k: v0, v: {value} {rng.choice('+-*')} {rng.randint(0, 2)}) :- {body};"
+        return [rule], f"∀ x y, P0 x y → {self.premises('x')}x {rng.choice(['<', '≤', '>', '≥', '≠', '='])} y"
+
+    def aggregated(self) -> tuple[list[str], str]:
+        """An aggregate, and how it compares with what it aggregates."""
+        rng = self.rng
+        body, variables = self.body()
+        self.columns.update({"P0": ["k", "v"], "P1": ["k", "v"]})
+        value = self.number(variables)
+        if rng.random() < 0.5:
+            body += f", {value} {rng.choice(['>', '>=', '<', '<='])} 0"
+        rules = [
+            f"P0(k: {rng.choice(variables)}, v: {value}) :- {body};",
+            f"P1(k:, v? {rng.choice(['+=', 'Max=', 'Min=', 'Count='])} v) distinct :- P0(k:, v:);",
+        ]
+        return rules, f"∀ x y z, P1 x y → P0 x z → {self.premises('z')}y {rng.choice(['<', '≤', '>', '≥', '≠', '='])} z"
+
+    def number(self, variables: list[str], depth: int = 1) -> str:
+        rng = self.rng
+        kind = rng.random()
+        if depth == 0 or kind < 0.55 or not variables:
+            return rng.choice(variables) if variables and rng.random() < 0.8 else str(rng.randint(-1, 3))
+        inner = [self.number(variables, depth - 1) for _ in range(2)]
+        if kind < 0.75:
+            return f"({inner[0]} {rng.choice('+-*')} {inner[1]})"
+        if kind < 0.82:
+            return f"ToInt64({inner[0]})"
+        if kind < 0.88:
+            return f"Ifnull({inner[0]}, {inner[1]})"
+        if kind < 0.93:
+            return f"Abs({inner[0]})"
+        return f"(if {self.comparison(variables)} then {inner[0]} else {inner[1]})"
+
+    def comparison(self, variables: list[str]) -> str:
+        rng = self.rng
+        if rng.random() < 0.15:
+            return f"{rng.choice(variables)} is {rng.choice(['null', 'not null'])}"
+        if rng.random() < 0.1:
+            return f"{rng.choice(variables)} {rng.choice(['<', '>='])} {rng.choice(['0.5', '1.5'])}"
+        operator = rng.choice(["==", "!=", "<", "<=", ">", ">="])
+        return f"{self.number(variables)} {operator} {self.number(variables)}"
+
+    def condition(self, variables: list[str]) -> str:
+        rng = self.rng
+        kind = rng.random()
+        if kind < 0.7:
+            return self.comparison(variables)
+        if kind < 0.8:
+            return f"!({self.comparison(variables)})"
+        if kind < 0.9:
+            return f"({self.comparison(variables)} {rng.choice(['||', '&&'])} {self.comparison(variables)})"
+        return f"{rng.choice(variables)} in [{rng.randint(0, 2)}, {rng.choice(['3', 'null'])}]"
+
+    def atom(self, variables: list[str], new: bool) -> str:
+        """A predicate or table applied, to new variables or known ones."""
+        rng = self.rng
+        name = rng.choice(["T", "U", *self.columns])
+        columns = TABLES.get(name.lower()) or self.columns[name]
+        fields = []
+        for column in rng.sample(columns, rng.randint(1, len(columns))):
+            if column == "s":
+                if new and rng.random() < 0.5:
+                    fields.append(f's: {rng.choice([chr(34) + "x" + chr(34), chr(34) + "y" + chr(34)])}')
+                continue
+            if new and (not variables or rng.random() < 0.6):
+                variable = f"v{len(variables)}"
+                variables.append(variable)
+            elif variables:
+                variable = rng.choice(variables)
+            else:
+                variable = str(rng.randint(0, 2))
+            fields.append(f"{column}: {variable}")
+        return f"{name}({', '.join(fields)})" if fields else self.atom(variables, new)
+
+    def body(self) -> tuple[str, list[str]]:
+        rng = self.rng
+        variables: list[str] = []
+        parts = [self.atom(variables, True) for _ in range(rng.randint(1, 2))]
+        while not variables:
+            parts.append(self.atom(variables, True))
+        for _ in range(rng.randint(0, 2)):
+            parts.append(self.condition(variables))
+        if rng.random() < 0.35:
+            inner = self.atom(list(variables), False)
+            parts.append(f"~{inner}" if rng.random() < 0.6 else f"~({inner}, {self.comparison(variables)})")
+        return ", ".join(parts), variables
+
+    def predicate(self, name: str) -> str:
+        rng = self.rng
+        columns = ["k", "v"][: rng.randint(1, 2)]
+        body, variables = self.body()
+        if rng.random() < 0.35:
+            aggregate = rng.choice(["+=", "Max=", "Min=", "Count="])
+            key = [f"k: {self.number(variables, 0)}"] if len(columns) == 2 else []
+            head = ", ".join([*key, f"{columns[-1]}? {aggregate} {self.number(variables)}"])
+            rules = f"{name}({head}) distinct :- {body};"
+        else:
+            distinct = rng.random() < 0.3
+            several = not distinct and rng.random() < 0.3
+            rules = ""
+            for _ in range(2 if several else 1):
+                head = ", ".join(f"{c}: {self.number(variables)}" for c in columns)
+                rules += f"{name}({head}){' distinct' if distinct else ''} :- {body};\n"
+                body, variables = self.body()
+        self.columns[name] = columns
+        return rules
+
+    def statement(self) -> str:
+        rng = self.rng
+        name = list(self.columns)[-1]
+        width = len(self.columns[name])
+        names = ["x", "y"][:width]
+        premise = f"{name} {' '.join(names)}"
+        value = rng.choice(names)
+        operator = rng.choice(["=", "≠", "<", "≤", ">", "≥"])
+        bound = str(rng.randint(-1, 3))
+        kind = rng.random()
+        if kind < 0.3:
+            return f"∀ {' '.join(names)}, {premise} → {value} {operator} {bound}"
+        if kind < 0.4:
+            return f"∀ {' '.join(names)}, {premise} → {value} {operator} {bound} → {rng.choice(names)} {rng.choice('<>')} {rng.randint(-1, 3)}"
+        if kind < 0.55 and width == 2:
+            return f"∀ x y z, {name} x y → {name} x z → y = z"
+        if kind < 0.7:
+            other = rng.choice(list(self.columns))
+            exists = "∃ w, " if len(self.columns[other]) == 2 else ""
+            return f"∀ {' '.join(names)}, {premise} → {exists}{other} {value}{' w' if exists else ''}"
+        if kind < 0.8:
+            return f"∀ {' '.join(names)}, {premise} → {value} = {rng.choice(names)} + {rng.choice(['0', '1'])}"
+        if kind < 0.9:
+            return f"∃ {' '.join(names)}, {premise}"
+        return f"¬ ∃ {' '.join(names)}, {premise} ∧ {value} {operator} {bound}"
+
+
+def held(assuming: list[str]) -> dict[str, tuple[int, str]]:
+    """What each column holds: the group it shares its type with, and what."""
+    held = {}
+    for group, line in enumerate(assuming):
+        if line.endswith("is never null"):  # as declared
+            continue
+        columns, what = re.fullmatch(r"(.+?) holds? (.+)", line).groups()
+        for column in columns.split(" and "):
+            held[column] = (group, what)
+    return held
+
+
+def values(rng: random.Random, what: str, engine: str, types: set[str]) -> tuple[str, list]:
+    """A type for columns that hold `what`, declared `types`, and values of it."""
+    if types == {"Int"} and not what.startswith("text"):
+        what = "64-bit integers"
+    elif types == {"Float"} and what != "64-bit integers" and "no floats" not in what and not what.startswith("text"):
+        nan = [] if engine in ("sqlite", "mysql") else ["NaN", "NaN"]
+        return "DOUBLE", [0.5, 1.0, 1.5, -0.0, 0.0, 2.0, 3.0, 1e300, None, *nan]
+    elif types:
+        raise NoSuchDatabase
+    if what.startswith("64-bit integers") and rng.random() < 0.25:
+        return "BIGINT", [0, 1, -1, None, *EDGES]
+    integers = (rng.choice(["BIGINT", "BIGINT", "INTEGER"]), [0, 1, 1, 2, 3, -1, None, None, *rng.sample(EDGES, rng.choice([0, 0, 1]))])
+    decimals = ("DOUBLE", [0.5, 1.0, 1.5, -0.0, 0.0, 2.0, 1e300, None] + (["NaN"] if engine in ("duckdb", "psql", "databricks") else []))
+    floats = ("REAL", [0.5, 1.0, 1.5, 0.1, 2.0, 2.0**24, None])
+    exact = ("DECIMAL(18, 2)", [0.5, 1, 1.25, 2, 3, None])
+    # Only a type said to be without a collation is.
+    collation = " COLLATE NOCASE" if engine in ENGINES and what == "anything" and rng.random() < 0.5 else ""
+    texts = (f"VARCHAR{collation}", ["x", "y", "X", "Y", "", "1", None, None])
+    if what.startswith("64-bit integers"):
+        return integers
+    if what.startswith("numbers") and "no floats" in what:
+        return rng.choice([integers, exact])
+    if what.startswith("numbers"):
+        return rng.choice([integers, decimals, floats, exact])
+    if what.startswith("text"):
+        return texts
+    if "no floats" in what:
+        return rng.choice([integers, exact, texts, texts])
+    return rng.choice([integers, decimals, floats, exact, texts, texts])
+
+
+def database(rng: random.Random, session, engine: str, assuming: list[str], declared: dict[str, str]) -> None:
+    holding = held(assuming)
+    groups: dict = {}
+    grouped: dict = {}
+    for name, type_ in declared.items():
+        grouped.setdefault(holding.get(name, (name,))[0], set()).add(type_.removeprefix("Required(").removesuffix(")"))
+    for table, columns in TABLES.items():
+        types = []
+        for column in columns:
+            name = f"{table}.{column}"
+            group, what = holding.get(name, (name, "text without a collation" if column == "s" else "anything"))
+            types.append(groups.setdefault(group, None) or values(rng, what, engine, grouped.get(group, set())))
+            groups[group] = types[-1]
+        required = [declared.get(f"{table}.{c}", "").startswith("Required") for c in columns]
+        types = [(type_, [x for x in v if x is not None] if r else v) for (type_, v), r in zip(types, required)]
+        rows = [tuple(rng.choice(v) for _, v in types) for _ in range(rng.choice([0, 1, 1, 2, 3, 5]))]
+        rows += rng.sample(rows, rng.randint(0, len(rows)))  # duplicates
+        if isinstance(session, Server):
+            session.fill(table, columns, [type_ for type_, _ in types], rows)
+            continue
+        conn = session.conn
+        conn.execute(f"DROP TABLE IF EXISTS {table}")
+        conn.execute(f"CREATE TABLE {table} ({', '.join(f'{c} {t}' for c, (t, _) in zip(columns, types))})")
+        for row in rows:
+            try:
+                conn.execute(f"INSERT INTO {table} VALUES ({', '.join('?' * len(row))})", row)
+            except Exception:  # noqa: BLE001 — an INTEGER too large: not a row of this table
+                pass
+
+
+#: What each server calls the types of `values`, when not by their names.
+SERVER_TYPES = {
+    "psql": {"DOUBLE": "DOUBLE PRECISION"},
+    "mysql": {"BIGINT": "SIGNED", "INTEGER": "SIGNED", "REAL": "FLOAT", "VARCHAR": "CHAR"},
+    "clickhouse": {
+        "BIGINT": "Nullable(Int64)", "INTEGER": "Nullable(Int32)", "DOUBLE": "Nullable(Float64)", "REAL": "Nullable(Float32)",
+        "DECIMAL(18, 2)": "Nullable(Decimal(18, 2))", "VARCHAR": "Nullable(String)",
+    },
+    "databricks": {"VARCHAR": "STRING"},
+}  # fmt: skip
+
+
+class Server:
+    """A server's session, whose random tables are written into each query: no
+    table is created for each of thousands of databases."""
+
+    def __init__(self, engine: str, session):
+        self.engine, self.session, self.tables = engine, session, ""
+
+    def cell(self, value, type_: str) -> str:
+        type_ = SERVER_TYPES.get(self.engine, {}).get(type_, type_)
+        text = "NULL" if value is None else f"'{value}'" if isinstance(value, str) else repr(value)
+        if value == -(2**63):  # Presto reads the digits first, without the sign
+            text = f"'{value}'"
+        return f"CAST({text} AS {type_})"
+
+    def fill(self, table: str, columns: list[str], types: list[str], rows: list[tuple]) -> None:
+        if table == list(TABLES)[0]:
+            self.tables = ""
+        # An INTEGER too large is not a row of this table.
+        rows = [r for r in rows if not any(t == "INTEGER" and v is not None and abs(v) >= 2**31 for v, t in zip(r, types))]
+        none = "" if rows else " WHERE 1 = 0"
+        rows = [[self.cell(v, t) for v, t in zip(row, types)] for row in rows or [[None] * len(columns)]]
+        if self.engine in ("trino", "presto"):  # a union of constants takes them minutes to plan
+            cells = ", ".join("(" + ", ".join(row) + ")" for row in rows)
+            values = f"(VALUES {cells}) AS filled ({', '.join(columns)})"
+        else:
+            selects = ["SELECT " + ", ".join(f"{cell} AS {c}" for cell, c in zip(row, columns)) for row in rows]
+            values = f"({' UNION ALL '.join(selects)}) AS filled"
+        self.tables += f"{table} AS (SELECT * FROM {values}{none}), "
+
+    def run(self, script: str):
+        """Each query of the script reads the tables: those that store a
+        predicate used several times too."""
+        statements = []
+        for statement in script.split(";"):
+            statement = "\n".join(line for line in statement.split("\n") if not line.startswith("--")).strip()
+            query = re.match(r"(CREATE\b.*?\bAS\s+)?(WITH\s+|(?=SELECT\b))", statement, re.S | re.I)
+            if query:
+                with_ = self.tables if query[2] else self.tables[:-2] + " "
+                statement = f"{query[1] or ''}WITH {with_}{statement[query.end():]}"
+            if statement:
+                statements.append(statement)
+        return self.session.run(";\n".join(statements))
+
+
+def counterexample(source: str, engine: str, session, assuming: list[str], rng: random.Random, databases: int, given=()):
+    """A database, of those the proof speaks of, that violates the statement:
+    only those where the axioms `given` hold are."""
+    predicate = re.search(r"@Assert\((\w+)", source).group(1)
+    sql = synalog.counterexamples(source, predicate, "s", engine=engine)
+    axioms = [synalog.counterexamples(source, *axiom.split("."), engine=engine) for axiom in given]
+    ran = 0
+    # An axiom holds on few random databases.
+    for _ in range(databases * 10 if axioms else databases):
+        if ran == databases:
+            break
+        try:
+            database(rng, session, engine, assuming, declared(source))
+        except NoSuchDatabase:
+            break
+        try:
+            if any(session.run(axiom)[1] for axiom in axioms):
+                continue
+            _, rows = session.run(sql)
+        except Exception:  # noqa: BLE001 — an overflow or a cast: no answer, so no counterexample
+            continue
+        ran += 1
+        if rows:
+            if isinstance(session, Server):
+                return ran, (rows, session.tables)
+            tables = {t: session.conn.execute(f"SELECT * FROM {t}").fetchall() for t in TABLES}
+            return ran, (rows, tables)
+    return ran, None
+
+
+def try_programs(seed: int, programs: int, databases: int, sessions: dict | None = None) -> dict:
+    """Prove random programs, and look for counterexamples of each."""
+    rng = random.Random(seed)
+    count = dict.fromkeys(["programs", "invalid", "proved", "violated", "undecided", "refused", "runs of proved", "from axioms", "runs of those"], 0)
+    sessions = sessions or {engine: open_session() for engine, open_session in ENGINES.items()}
+    while count["programs"] < programs:
+        source = Program(rng).source
+        try:
+            if synalog.check(source, assertions=False)[0]:
+                raise ValueError
+        except ValueError:
+            count["invalid"] += 1
+            continue
+        count["programs"] += 1
+        for engine, session in sessions.items():
+            predicate = re.search(r"@Assert\((\w+)", source).group(1)
+            proof = synalog.prove(source, predicate, "s", engine=engine, seconds=2.0)
+            if proof["proved"]:
+                count["proved"] += 1
+                given = proof["given"]
+                ran, found = counterexample(source, engine, session, proof["assuming"], rng, databases, given)
+                count["runs of proved"] += ran
+                if given:
+                    count["from axioms"] += 1
+                    count["runs of those"] += ran
+                assert not found, f"proved, and violated on {engine}: {source}\ngiven {given}, assuming {proof['assuming']}\n{found}"
+            elif "allow a counterexample" in proof["detail"]:
+                floats = {c for c, type_ in declared(source).items() if "Float" in type_}
+                holds = lambda c: "text without a collation" if c == "t.s" else "numbers" if c in floats else "64-bit integers"  # noqa: E731
+                ints = [f"{t}.{c} holds {holds(f'{t}.{c}')}" for t, cs in TABLES.items() for c in cs]
+                _, found = counterexample(source, engine, session, ints, rng, databases)
+                count["violated" if found else "undecided"] += 1
+            else:
+                count["refused"] += 1
+    return count
+
+
+def test_nothing_proved_is_ever_violated():
+    programs = int(os.environ.get("SYNALOG_PROOF_PROGRAMS", 100))
+    count = try_programs(seed=int(os.environ.get("SYNALOG_PROOF_SEED", 0)), programs=programs, databases=30)
+    print(count)
+    # The oracle says something only if some are proved, and some violated.
+    assert count["proved"] > programs / 10 and count["violated"] > programs / 10, count
+    assert count["from axioms"] and count["runs of those"], count
+
+
+@pytest.mark.parametrize("type_, taken", [("DECIMAL(12, 2)", True), ("DECIMAL(38, 20)", False), ("DOUBLE", True)])
+def test_decimals_that_a_comparison_rounds_are_not_taken(type_, taken):
+    """As doubles, 1.50000000000000000001 and 1.5 are one number."""
+    source = "T(x:, y:) :- t(x:, y:);\nP(x:) :- T(x:, y:), x < y, y <= 1.5, x >= 1.5;\n@Assert(P, s: '∀ x, P x → False');"
+    proof = synalog.prove(source, "P", "s", engine="duckdb")
+    assert proof["proved"]
+    with DuckDbSession() as session:
+        session.conn.execute(f"CREATE TABLE t (x {type_}, y {type_})")
+        session.conn.execute(f"INSERT INTO t VALUES ('1.5'::{type_}, '1.50000000000000000001'::{type_})")
+        _, violated = session.run(synalog.counterexamples(source, "P", "s", engine="duckdb"))
+        assert bool(violated) != taken
+        assert (refuted_types(proof, session)[0] is None) == taken

@@ -71,7 +71,7 @@ SELECT
 FROM
   t_0_Emp AS Emp
 WHERE
-  NOT (Emp.name IS NOT NULL AND CAST(Emp.name AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (Emp.name IS NOT NULL AND if(toTypeName(Emp.name) LIKE '%Float%' AND CAST(Emp.name AS Nullable(String)) = '-0', '0', CAST(Emp.name AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     t_1_Emp.name AS synalog_k0
   FROM
     t_0_Emp AS t_1_Emp

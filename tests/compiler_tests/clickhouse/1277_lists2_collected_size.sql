@@ -36,6 +36,6 @@ FROM
   t_3_L AS t_2_L
   ARRAY JOIN t_2_L.l AS x_2)
 SELECT
-  length(t_0_All.xs) AS n
+  toInt64(length(t_0_All.xs)) AS n
 FROM
   t_1_All AS t_0_All;

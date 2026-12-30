@@ -11,11 +11,11 @@ SET transform_null_in = 1;
 WITH t_0_Person AS (SELECT * FROM (
   
     SELECT
-      CAST(tuple(30, 'Alice') AS Tuple(age Nullable(Float64), name Nullable(String))) AS info
+      CAST(tuple(30, 'Alice') AS Tuple(age Nullable(Int64), name Nullable(String))) AS info
    UNION ALL
   
     SELECT
-      CAST(tuple(25, 'Bob') AS Tuple(age Nullable(Float64), name Nullable(String))) AS info
+      CAST(tuple(25, 'Bob') AS Tuple(age Nullable(Int64), name Nullable(String))) AS info
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

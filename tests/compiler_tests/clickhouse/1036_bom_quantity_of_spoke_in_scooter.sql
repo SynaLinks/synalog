@@ -164,7 +164,7 @@ t_1_Need_MultBodyAggAux_f3 AS (SELECT * FROM (
       Need_sn_t0.part AS part,
       Uses.component AS component,
       (concat((concat(Need_sn_t0.path_id, '/')), Uses.component)) AS path_id,
-      ((Need_sn_t0.n) * (Uses.qty)) AS n
+      ((((Need_sn_t0.n) * (Uses.qty)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Need_sn_t0.n) * (Uses.qty)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Need_sn_t0.n) * (Uses.qty)) * toInt8(1)) - ((toFloat64(Need_sn_t0.n)) * (toFloat64(Uses.qty)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Need_sn_t0 AS Need_sn_t0, t_2_Uses AS Uses
     WHERE
@@ -263,7 +263,7 @@ t_1_Need_MultBodyAggAux_f4 AS (SELECT * FROM (
       Need_sn_t1.part AS part,
       Uses.component AS component,
       (concat((concat(Need_sn_t1.path_id, '/')), Uses.component)) AS path_id,
-      ((Need_sn_t1.n) * (Uses.qty)) AS n
+      ((((Need_sn_t1.n) * (Uses.qty)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Need_sn_t1.n) * (Uses.qty)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Need_sn_t1.n) * (Uses.qty)) * toInt8(1)) - ((toFloat64(Need_sn_t1.n)) * (toFloat64(Uses.qty)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Need_sn_t1 AS Need_sn_t1, t_2_Uses AS Uses
     WHERE
@@ -362,7 +362,7 @@ t_1_Need_MultBodyAggAux_f5 AS (SELECT * FROM (
       Need_sn_t2.part AS part,
       Uses.component AS component,
       (concat((concat(Need_sn_t2.path_id, '/')), Uses.component)) AS path_id,
-      ((Need_sn_t2.n) * (Uses.qty)) AS n
+      ((((Need_sn_t2.n) * (Uses.qty)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Need_sn_t2.n) * (Uses.qty)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Need_sn_t2.n) * (Uses.qty)) * toInt8(1)) - ((toFloat64(Need_sn_t2.n)) * (toFloat64(Uses.qty)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Need_sn_t2 AS Need_sn_t2, t_2_Uses AS Uses
     WHERE
@@ -461,7 +461,7 @@ t_1_Need_MultBodyAggAux_f6 AS (SELECT * FROM (
       Need_sn_t3.part AS part,
       Uses.component AS component,
       (concat((concat(Need_sn_t3.path_id, '/')), Uses.component)) AS path_id,
-      ((Need_sn_t3.n) * (Uses.qty)) AS n
+      ((((Need_sn_t3.n) * (Uses.qty)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Need_sn_t3.n) * (Uses.qty)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Need_sn_t3.n) * (Uses.qty)) * toInt8(1)) - ((toFloat64(Need_sn_t3.n)) * (toFloat64(Uses.qty)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Need_sn_t3 AS Need_sn_t3, t_2_Uses AS Uses
     WHERE
@@ -560,7 +560,7 @@ t_1_Need_MultBodyAggAux_f7 AS (SELECT * FROM (
       Need_sn_t4.part AS part,
       Uses.component AS component,
       (concat((concat(Need_sn_t4.path_id, '/')), Uses.component)) AS path_id,
-      ((Need_sn_t4.n) * (Uses.qty)) AS n
+      ((((Need_sn_t4.n) * (Uses.qty)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Need_sn_t4.n) * (Uses.qty)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Need_sn_t4.n) * (Uses.qty)) * toInt8(1)) - ((toFloat64(Need_sn_t4.n)) * (toFloat64(Uses.qty)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Need_sn_t4 AS Need_sn_t4, t_2_Uses AS Uses
     WHERE
@@ -659,7 +659,7 @@ t_1_Need_MultBodyAggAux_f8 AS (SELECT * FROM (
       Need_sn_t5.part AS part,
       Uses.component AS component,
       (concat((concat(Need_sn_t5.path_id, '/')), Uses.component)) AS path_id,
-      ((Need_sn_t5.n) * (Uses.qty)) AS n
+      ((((Need_sn_t5.n) * (Uses.qty)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Need_sn_t5.n) * (Uses.qty)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Need_sn_t5.n) * (Uses.qty)) * toInt8(1)) - ((toFloat64(Need_sn_t5.n)) * (toFloat64(Uses.qty)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Need_sn_t5 AS Need_sn_t5, t_2_Uses AS Uses
     WHERE
@@ -758,7 +758,7 @@ t_1_Need_MultBodyAggAux_f9 AS (SELECT * FROM (
       Need_sn_t6.part AS part,
       Uses.component AS component,
       (concat((concat(Need_sn_t6.path_id, '/')), Uses.component)) AS path_id,
-      ((Need_sn_t6.n) * (Uses.qty)) AS n
+      ((((Need_sn_t6.n) * (Uses.qty)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Need_sn_t6.n) * (Uses.qty)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Need_sn_t6.n) * (Uses.qty)) * toInt8(1)) - ((toFloat64(Need_sn_t6.n)) * (toFloat64(Uses.qty)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Need_sn_t6 AS Need_sn_t6, t_2_Uses AS Uses
     WHERE
@@ -857,7 +857,7 @@ t_1_Need_MultBodyAggAux_f10 AS (SELECT * FROM (
       Need_sn_t7.part AS part,
       Uses.component AS component,
       (concat((concat(Need_sn_t7.path_id, '/')), Uses.component)) AS path_id,
-      ((Need_sn_t7.n) * (Uses.qty)) AS n
+      ((((Need_sn_t7.n) * (Uses.qty)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Need_sn_t7.n) * (Uses.qty)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Need_sn_t7.n) * (Uses.qty)) * toInt8(1)) - ((toFloat64(Need_sn_t7.n)) * (toFloat64(Uses.qty)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Need_sn_t7 AS Need_sn_t7, t_2_Uses AS Uses
     WHERE
@@ -956,7 +956,7 @@ t_1_Need_MultBodyAggAux_f11 AS (SELECT * FROM (
       Need_sn_t8.part AS part,
       Uses.component AS component,
       (concat((concat(Need_sn_t8.path_id, '/')), Uses.component)) AS path_id,
-      ((Need_sn_t8.n) * (Uses.qty)) AS n
+      ((((Need_sn_t8.n) * (Uses.qty)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Need_sn_t8.n) * (Uses.qty)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Need_sn_t8.n) * (Uses.qty)) * toInt8(1)) - ((toFloat64(Need_sn_t8.n)) * (toFloat64(Uses.qty)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Need_sn_t8 AS Need_sn_t8, t_2_Uses AS Uses
     WHERE
@@ -1151,7 +1151,7 @@ t_1_Need_MultBodyAggAux_f12 AS (SELECT * FROM (
       Need_sn_delta.part AS part,
       Uses.component AS component,
       (concat((concat(Need_sn_delta.path_id, '/')), Uses.component)) AS path_id,
-      ((Need_sn_delta.n) * (Uses.qty)) AS n
+      ((((Need_sn_delta.n) * (Uses.qty)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Need_sn_delta.n) * (Uses.qty)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Need_sn_delta.n) * (Uses.qty)) * toInt8(1)) - ((toFloat64(Need_sn_delta.n)) * (toFloat64(Uses.qty)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Need_sn_delta AS Need_sn_delta, t_2_Uses AS Uses
     WHERE
@@ -1183,7 +1183,7 @@ SELECT
 FROM
   t_0_Need_sn_step AS Need_sn_step
 WHERE
-  NOT ((CAST(Need_sn_step.part AS Nullable(String)), CAST(Need_sn_step.component AS Nullable(String)), CAST(Need_sn_step.path_id AS Nullable(String)), CAST(Need_sn_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)), CAST(synalog_k3 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Need_sn_step.part) LIKE '%Float%' AND CAST(Need_sn_step.part AS Nullable(String)) = '-0', '0', CAST(Need_sn_step.part AS Nullable(String))), if(toTypeName(Need_sn_step.component) LIKE '%Float%' AND CAST(Need_sn_step.component AS Nullable(String)) = '-0', '0', CAST(Need_sn_step.component AS Nullable(String))), if(toTypeName(Need_sn_step.path_id) LIKE '%Float%' AND CAST(Need_sn_step.path_id AS Nullable(String)) = '-0', '0', CAST(Need_sn_step.path_id AS Nullable(String))), if(toTypeName(Need_sn_step.n) LIKE '%Float%' AND CAST(Need_sn_step.n AS Nullable(String)) = '-0', '0', CAST(Need_sn_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))), if(toTypeName(synalog_k3) LIKE '%Float%' AND CAST(synalog_k3 AS Nullable(String)) = '-0', '0', CAST(synalog_k3 AS Nullable(String))) FROM (SELECT
     Need_sn_full.part AS synalog_k0,
     Need_sn_full.component AS synalog_k1,
     Need_sn_full.path_id AS synalog_k2,
@@ -1258,7 +1258,7 @@ t_1_Need_MultBodyAggAux_f1 AS (SELECT * FROM (
       Need_sn_new.part AS part,
       Uses.component AS component,
       (concat((concat(Need_sn_new.path_id, '/')), Uses.component)) AS path_id,
-      ((Need_sn_new.n) * (Uses.qty)) AS n
+      ((((Need_sn_new.n) * (Uses.qty)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Need_sn_new.n) * (Uses.qty)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Need_sn_new.n) * (Uses.qty)) * toInt8(1)) - ((toFloat64(Need_sn_new.n)) * (toFloat64(Uses.qty)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Need_sn_new AS Need_sn_new, t_2_Uses AS Uses
     WHERE
@@ -1290,7 +1290,7 @@ SELECT
 FROM
   t_0_Need_sn_back_step AS Need_sn_back_step
 WHERE
-  NOT ((CAST(Need_sn_back_step.part AS Nullable(String)), CAST(Need_sn_back_step.component AS Nullable(String)), CAST(Need_sn_back_step.path_id AS Nullable(String)), CAST(Need_sn_back_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)), CAST(synalog_k3 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Need_sn_back_step.part) LIKE '%Float%' AND CAST(Need_sn_back_step.part AS Nullable(String)) = '-0', '0', CAST(Need_sn_back_step.part AS Nullable(String))), if(toTypeName(Need_sn_back_step.component) LIKE '%Float%' AND CAST(Need_sn_back_step.component AS Nullable(String)) = '-0', '0', CAST(Need_sn_back_step.component AS Nullable(String))), if(toTypeName(Need_sn_back_step.path_id) LIKE '%Float%' AND CAST(Need_sn_back_step.path_id AS Nullable(String)) = '-0', '0', CAST(Need_sn_back_step.path_id AS Nullable(String))), if(toTypeName(Need_sn_back_step.n) LIKE '%Float%' AND CAST(Need_sn_back_step.n AS Nullable(String)) = '-0', '0', CAST(Need_sn_back_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))), if(toTypeName(synalog_k3) LIKE '%Float%' AND CAST(synalog_k3 AS Nullable(String)) = '-0', '0', CAST(synalog_k3 AS Nullable(String))) FROM (SELECT
     Need_sn_full.part AS synalog_k0,
     Need_sn_full.component AS synalog_k1,
     Need_sn_full.path_id AS synalog_k2,
@@ -1365,7 +1365,7 @@ t_1_Need_MultBodyAggAux_f12 AS (SELECT * FROM (
       Need_sn_delta.part AS part,
       Uses.component AS component,
       (concat((concat(Need_sn_delta.path_id, '/')), Uses.component)) AS path_id,
-      ((Need_sn_delta.n) * (Uses.qty)) AS n
+      ((((Need_sn_delta.n) * (Uses.qty)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Need_sn_delta.n) * (Uses.qty)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Need_sn_delta.n) * (Uses.qty)) * toInt8(1)) - ((toFloat64(Need_sn_delta.n)) * (toFloat64(Uses.qty)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Need_sn_delta AS Need_sn_delta, t_2_Uses AS Uses
     WHERE
@@ -1397,7 +1397,7 @@ SELECT
 FROM
   t_0_Need_sn_step AS Need_sn_step
 WHERE
-  NOT ((CAST(Need_sn_step.part AS Nullable(String)), CAST(Need_sn_step.component AS Nullable(String)), CAST(Need_sn_step.path_id AS Nullable(String)), CAST(Need_sn_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)), CAST(synalog_k3 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Need_sn_step.part) LIKE '%Float%' AND CAST(Need_sn_step.part AS Nullable(String)) = '-0', '0', CAST(Need_sn_step.part AS Nullable(String))), if(toTypeName(Need_sn_step.component) LIKE '%Float%' AND CAST(Need_sn_step.component AS Nullable(String)) = '-0', '0', CAST(Need_sn_step.component AS Nullable(String))), if(toTypeName(Need_sn_step.path_id) LIKE '%Float%' AND CAST(Need_sn_step.path_id AS Nullable(String)) = '-0', '0', CAST(Need_sn_step.path_id AS Nullable(String))), if(toTypeName(Need_sn_step.n) LIKE '%Float%' AND CAST(Need_sn_step.n AS Nullable(String)) = '-0', '0', CAST(Need_sn_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))), if(toTypeName(synalog_k3) LIKE '%Float%' AND CAST(synalog_k3 AS Nullable(String)) = '-0', '0', CAST(synalog_k3 AS Nullable(String))) FROM (SELECT
     Need_sn_full.part AS synalog_k0,
     Need_sn_full.component AS synalog_k1,
     Need_sn_full.path_id AS synalog_k2,
@@ -1472,7 +1472,7 @@ t_1_Need_MultBodyAggAux_f1 AS (SELECT * FROM (
       Need_sn_new.part AS part,
       Uses.component AS component,
       (concat((concat(Need_sn_new.path_id, '/')), Uses.component)) AS path_id,
-      ((Need_sn_new.n) * (Uses.qty)) AS n
+      ((((Need_sn_new.n) * (Uses.qty)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Need_sn_new.n) * (Uses.qty)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Need_sn_new.n) * (Uses.qty)) * toInt8(1)) - ((toFloat64(Need_sn_new.n)) * (toFloat64(Uses.qty)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Need_sn_new AS Need_sn_new, t_2_Uses AS Uses
     WHERE
@@ -1504,7 +1504,7 @@ SELECT
 FROM
   t_0_Need_sn_back_step AS Need_sn_back_step
 WHERE
-  NOT ((CAST(Need_sn_back_step.part AS Nullable(String)), CAST(Need_sn_back_step.component AS Nullable(String)), CAST(Need_sn_back_step.path_id AS Nullable(String)), CAST(Need_sn_back_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)), CAST(synalog_k3 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Need_sn_back_step.part) LIKE '%Float%' AND CAST(Need_sn_back_step.part AS Nullable(String)) = '-0', '0', CAST(Need_sn_back_step.part AS Nullable(String))), if(toTypeName(Need_sn_back_step.component) LIKE '%Float%' AND CAST(Need_sn_back_step.component AS Nullable(String)) = '-0', '0', CAST(Need_sn_back_step.component AS Nullable(String))), if(toTypeName(Need_sn_back_step.path_id) LIKE '%Float%' AND CAST(Need_sn_back_step.path_id AS Nullable(String)) = '-0', '0', CAST(Need_sn_back_step.path_id AS Nullable(String))), if(toTypeName(Need_sn_back_step.n) LIKE '%Float%' AND CAST(Need_sn_back_step.n AS Nullable(String)) = '-0', '0', CAST(Need_sn_back_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))), if(toTypeName(synalog_k3) LIKE '%Float%' AND CAST(synalog_k3 AS Nullable(String)) = '-0', '0', CAST(synalog_k3 AS Nullable(String))) FROM (SELECT
     Need_sn_full.part AS synalog_k0,
     Need_sn_full.component AS synalog_k1,
     Need_sn_full.path_id AS synalog_k2,
@@ -1579,7 +1579,7 @@ t_1_Need_MultBodyAggAux_f12 AS (SELECT * FROM (
       Need_sn_delta.part AS part,
       Uses.component AS component,
       (concat((concat(Need_sn_delta.path_id, '/')), Uses.component)) AS path_id,
-      ((Need_sn_delta.n) * (Uses.qty)) AS n
+      ((((Need_sn_delta.n) * (Uses.qty)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Need_sn_delta.n) * (Uses.qty)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Need_sn_delta.n) * (Uses.qty)) * toInt8(1)) - ((toFloat64(Need_sn_delta.n)) * (toFloat64(Uses.qty)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Need_sn_delta AS Need_sn_delta, t_2_Uses AS Uses
     WHERE
@@ -1611,7 +1611,7 @@ SELECT
 FROM
   t_0_Need_sn_step AS Need_sn_step
 WHERE
-  NOT ((CAST(Need_sn_step.part AS Nullable(String)), CAST(Need_sn_step.component AS Nullable(String)), CAST(Need_sn_step.path_id AS Nullable(String)), CAST(Need_sn_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)), CAST(synalog_k3 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Need_sn_step.part) LIKE '%Float%' AND CAST(Need_sn_step.part AS Nullable(String)) = '-0', '0', CAST(Need_sn_step.part AS Nullable(String))), if(toTypeName(Need_sn_step.component) LIKE '%Float%' AND CAST(Need_sn_step.component AS Nullable(String)) = '-0', '0', CAST(Need_sn_step.component AS Nullable(String))), if(toTypeName(Need_sn_step.path_id) LIKE '%Float%' AND CAST(Need_sn_step.path_id AS Nullable(String)) = '-0', '0', CAST(Need_sn_step.path_id AS Nullable(String))), if(toTypeName(Need_sn_step.n) LIKE '%Float%' AND CAST(Need_sn_step.n AS Nullable(String)) = '-0', '0', CAST(Need_sn_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))), if(toTypeName(synalog_k3) LIKE '%Float%' AND CAST(synalog_k3 AS Nullable(String)) = '-0', '0', CAST(synalog_k3 AS Nullable(String))) FROM (SELECT
     Need_sn_full.part AS synalog_k0,
     Need_sn_full.component AS synalog_k1,
     Need_sn_full.path_id AS synalog_k2,
@@ -1686,7 +1686,7 @@ t_1_Need_MultBodyAggAux_f1 AS (SELECT * FROM (
       Need_sn_new.part AS part,
       Uses.component AS component,
       (concat((concat(Need_sn_new.path_id, '/')), Uses.component)) AS path_id,
-      ((Need_sn_new.n) * (Uses.qty)) AS n
+      ((((Need_sn_new.n) * (Uses.qty)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Need_sn_new.n) * (Uses.qty)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Need_sn_new.n) * (Uses.qty)) * toInt8(1)) - ((toFloat64(Need_sn_new.n)) * (toFloat64(Uses.qty)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.Need_sn_new AS Need_sn_new, t_2_Uses AS Uses
     WHERE
@@ -1718,7 +1718,7 @@ SELECT
 FROM
   t_0_Need_sn_back_step AS Need_sn_back_step
 WHERE
-  NOT ((CAST(Need_sn_back_step.part AS Nullable(String)), CAST(Need_sn_back_step.component AS Nullable(String)), CAST(Need_sn_back_step.path_id AS Nullable(String)), CAST(Need_sn_back_step.n AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)), CAST(synalog_k2 AS Nullable(String)), CAST(synalog_k3 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Need_sn_back_step.part) LIKE '%Float%' AND CAST(Need_sn_back_step.part AS Nullable(String)) = '-0', '0', CAST(Need_sn_back_step.part AS Nullable(String))), if(toTypeName(Need_sn_back_step.component) LIKE '%Float%' AND CAST(Need_sn_back_step.component AS Nullable(String)) = '-0', '0', CAST(Need_sn_back_step.component AS Nullable(String))), if(toTypeName(Need_sn_back_step.path_id) LIKE '%Float%' AND CAST(Need_sn_back_step.path_id AS Nullable(String)) = '-0', '0', CAST(Need_sn_back_step.path_id AS Nullable(String))), if(toTypeName(Need_sn_back_step.n) LIKE '%Float%' AND CAST(Need_sn_back_step.n AS Nullable(String)) = '-0', '0', CAST(Need_sn_back_step.n AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))), if(toTypeName(synalog_k2) LIKE '%Float%' AND CAST(synalog_k2 AS Nullable(String)) = '-0', '0', CAST(synalog_k2 AS Nullable(String))), if(toTypeName(synalog_k3) LIKE '%Float%' AND CAST(synalog_k3 AS Nullable(String)) = '-0', '0', CAST(synalog_k3 AS Nullable(String))) FROM (SELECT
     Need_sn_full.part AS synalog_k0,
     Need_sn_full.component AS synalog_k1,
     Need_sn_full.path_id AS synalog_k2,
@@ -1731,7 +1731,7 @@ GROUP BY 1, 2, 3, 4;
 INSERT INTO synalog_home.Need_sn_full SELECT * FROM synalog_home.Need_sn_delta;
 
 SELECT
-  SUM(Need_sn_full.n) AS q
+  (((SUM(Need_sn_full.n)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Need_sn_full.n)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Need_sn_full.n)) * toInt8(1)) - (SUM(toFloat64(Need_sn_full.n)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS q
 FROM
   synalog_home.Need_sn_full AS Need_sn_full
 WHERE

@@ -99,6 +99,6 @@ FROM
 GROUP BY 1)
 SELECT
   t_0_L."order" AS "order",
-  CASE WHEN (length(t_0_L.l) > 1) THEN (CASE WHEN 0 < 0 OR 0 >= length(t_0_L.l) THEN NULL ELSE arrayElement(t_0_L.l, toInt64(0) + 1) END) ELSE 'single' END AS v
+  CASE WHEN (toInt64(length(t_0_L.l)) > 1) THEN (CASE WHEN 0 < 0 OR 0 >= length(t_0_L.l) THEN NULL ELSE arrayElement(t_0_L.l, toInt64(0) + 1) END) ELSE 'single' END AS v
 FROM
   t_1_L AS t_0_L ORDER BY "order", v;

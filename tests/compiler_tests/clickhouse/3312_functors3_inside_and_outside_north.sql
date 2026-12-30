@@ -136,17 +136,17 @@ WITH t_1_Sale AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_I AS (SELECT
-  SUM(Sale.amount) AS t
+  (((SUM(Sale.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Sale.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Sale.amount)) * toInt8(1)) - (SUM(toFloat64(Sale.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_1_Sale AS Sale, synalog_home.F AS F
 WHERE
   (F.id = Sale.id)),
 t_2_O AS (SELECT
-  SUM(t_3_Sale.amount) AS t
+  (((SUM(t_3_Sale.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(t_3_Sale.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(t_3_Sale.amount)) * toInt8(1)) - (SUM(toFloat64(t_3_Sale.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_1_Sale AS t_3_Sale
 WHERE
-  NOT (t_3_Sale.id IS NOT NULL AND CAST(t_3_Sale.id AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (t_3_Sale.id IS NOT NULL AND if(toTypeName(t_3_Sale.id) LIKE '%Float%' AND CAST(t_3_Sale.id AS Nullable(String)) = '-0', '0', CAST(t_3_Sale.id AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     t_4_F.id AS synalog_k0
   FROM
     synalog_home.F AS t_4_F

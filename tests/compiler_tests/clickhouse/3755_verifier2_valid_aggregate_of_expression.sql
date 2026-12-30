@@ -21,6 +21,6 @@ WITH t_0_E AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(((E.a) * (E.b))) AS t
+  (((SUM(((((E.a) * (E.b)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((E.a) * (E.b)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((E.a) * (E.b)) * toInt8(1)) - ((toFloat64(E.a)) * (toFloat64(E.b)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(((((E.a) * (E.b)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((E.a) * (E.b)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((E.a) * (E.b)) * toInt8(1)) - ((toFloat64(E.a)) * (toFloat64(E.b)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(((((E.a) * (E.b)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((E.a) * (E.b)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((E.a) * (E.b)) * toInt8(1)) - ((toFloat64(E.a)) * (toFloat64(E.b)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) - (SUM(toFloat64(((((E.a) * (E.b)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((E.a) * (E.b)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((E.a) * (E.b)) * toInt8(1)) - ((toFloat64(E.a)) * (toFloat64(E.b)))) > 4.6e18, 0), 'integer overflow') /* overflow */))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_0_E AS E;

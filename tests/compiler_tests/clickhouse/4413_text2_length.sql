@@ -52,6 +52,6 @@ WITH t_0_W AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   W.k AS k,
-  lengthUTF8(W.s) AS v
+  toInt64(lengthUTF8(W.s)) AS v
 FROM
   t_0_W AS W ORDER BY k;

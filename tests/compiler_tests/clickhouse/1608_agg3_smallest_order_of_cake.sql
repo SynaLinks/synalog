@@ -91,7 +91,7 @@ WITH t_1_Sale AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argMinIf(Sale.region, (Sale.qty, Sale.region), Sale.qty IS NOT NULL) AS region
+  tupleElement(argMin(tuple(Sale.region), (isNull(Sale.qty), ifNull(Sale.qty <> Sale.qty, 0), if(ifNull(Sale.qty <> Sale.qty, 0), NULL, Sale.qty), isNull(Sale.region), Sale.region)), 1) AS region
 FROM
   t_1_Sale AS Sale
 WHERE

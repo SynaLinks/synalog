@@ -34,7 +34,7 @@ Upstream emits BigQuery-style constructs that do not exist on Trino/Presto:
 | `Log(x)`         | `LOG(x)` (wrong arity on Trino, missing on Presto) | `LN(x)` |
 | `++=` / ArrayConcatAgg | `ARRAY_CONCAT_AGG(x)` | `FLATTEN(ARRAY_AGG(x))` |
 | `Element(arr, i)`| `arr[OFFSET(i)]`      | `ELEMENT_AT(arr, i + 1)`    |
-| `x in arr`       | `x IN UNNEST(arr)`    | `CONTAINS(arr, x)`          |
+| `x in arr`       | `x IN UNNEST(arr)`    | `CONTAINS(FILTER(arr, x -> x IS NOT NULL), x)`: a null in the list is no element, as on DuckDB |
 | `ArrayConcat(a, b)` (Presto) | `ARRAY_CONCAT(a, b)` | `a \|\| b` (matches upstream's Trino mapping) |
 | `Format(fmt, …)` (Presto) | `FORMAT(fmt, …)` | `seg \|\| arg \|\| seg …` (PrestoDB 0.293 registers no `FORMAT`/`printf`) |
 
@@ -67,7 +67,7 @@ SQL plus extensions. synalog emits Spark/Databricks-valid SQL instead:
 | `Split(s, sep)`  | `SPLIT(s, sep)` (`sep` a regular expression: `.` splits everywhere) | `SPLIT(s, REGEXP_REPLACE(sep, '([^a-zA-Z0-9])', '\\\\$1'))` |
 | `ArrayConcat(a, b)` | `ARRAY_JOIN(a, b)` (wrong — stringifies) | `CONCAT(a, b)` |
 | `++=` / ArrayConcatAgg | `ARRAY_CONCAT_AGG(x)` | `FLATTEN(COLLECT_LIST(x))` |
-| `x in arr`       | `ARRAY_CONTAINS(x, arr)` (args reversed) | `ARRAY_CONTAINS(arr, x)` |
+| `x in arr`       | `ARRAY_CONTAINS(x, arr)` (args reversed) | `ARRAY_CONTAINS(FILTER(arr, x -> x IS NOT NULL), x)`: a null in the list is no element, as on DuckDB |
 | `Like` / `ILike` / `Replace` | `x::string` cast | `CAST(x AS STRING)` (portable) |
 | `List=`/`Array=`/`ArgMin`/`ArgMax`(K) | `ARRAY_AGG(x ORDER BY y)` | `SORT_ARRAY`/`ARRAY_SORT(COLLECT_LIST(STRUCT(...)))` |
 
@@ -925,3 +925,30 @@ greatest of the tied items and `ArgMin=` the least, on every engine;
 those types, by their inferred type, are ordered by `TO_JSON_STRING(x)`;
 the others, and an item of unknown type, by themselves. Every golden of an
 `ArgMax`, `ArgMin`, `ArgMaxK` or `ArgMinK` differs from upstream by this.
+
+## Overflows
+
+Upstream leaves a whole number past 64 bits to the engine: ClickHouse wraps
+around and SQLite goes on with floats. There, synalog writes a check around a
+calculation in whole numbers (`+`, `-`, `*`), and around a sum on ClickHouse,
+which stops the query. Each holds the comment `/* overflow */`, by which
+`generate_expected_sql.py` knows the goldens it leaves alone.
+
+## NaN
+
+Upstream compares floats as the engine does: on Trino and ClickHouse a NaN is
+not equal to itself, nor greater than a number. There, and on Presto, whose
+versions differ, synalog adds the case of a NaN to a comparison, `in`,
+`Greatest`, `Least`, `Max` and `Min` of values it knows to be floats. Each
+holds the comment `/* NaN */`, by which `generate_expected_sql.py` knows the
+goldens it leaves alone.
+
+## Values equal and in order on every engine
+
+Upstream leaves to each engine how it orders equal scores, nulls, NaN, -0.0,
+lists and records, and they differ. synalog writes the same meaning on each
+(`tests/e2e/test_{nested_values,ties_and_zeros,nan,same_values}.py`), so the
+goldens of `ArgMax`, `ArgMin`, `ArgMaxK`, `ArgMinK`, `Array`, `Set`, `Sort`,
+`Unique`, of `Max` and `Min` of lists or records, and of every record (its
+fields are written by name) are synalog's own on every engine. A list in a
+list is `jsonb` on PostgreSQL, whose arrays hold no arrays.

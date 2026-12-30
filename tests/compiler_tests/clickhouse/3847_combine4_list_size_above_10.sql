@@ -72,12 +72,12 @@ t_2_C AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_C.c AS c,
-  length((SELECT
+  toInt64(length((SELECT
   arrayMap(t -> t.1, groupArray(tuple(O.amt))) AS synalog_value
 FROM
   t_1_O AS O
 WHERE
   (O.amt > 10) AND
-  (O.c = t_0_C.c))) AS n
+  (O.c = t_0_C.c)))) AS n
 FROM
   t_2_C AS t_0_C ORDER BY c;

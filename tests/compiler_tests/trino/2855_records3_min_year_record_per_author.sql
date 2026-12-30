@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_3_B AS (SELECT * FROM (
   
     SELECT
@@ -65,7 +68,7 @@ WITH t_3_B AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_1_M AS (SELECT
   B.author AS author,
-  (ARRAY_AGG(CAST(ROW(B.title, B.year) AS ROW(title varchar, v double)) order by B.year, CAST(ROW(B.title, B.year) AS ROW(title varchar, v double))))[1] AS m
+  (ARRAY_AGG(CAST(ROW(B.title, B.year) AS ROW(title varchar, v bigint)) order by B.year, IF(CAST(ROW(B.title, B.year) AS ROW(title varchar, v bigint)) IS NULL, NULL, ROW(CAST(ROW(B.title, B.year) AS ROW(title varchar, v bigint)) IS NULL, ROW(CAST(ROW(B.title, B.year) AS ROW(title varchar, v bigint)).title IS NULL, COALESCE(CAST(ROW(B.title, B.year) AS ROW(title varchar, v bigint)).title, '')), ROW(CAST(ROW(B.title, B.year) AS ROW(title varchar, v bigint)).v IS NULL, COALESCE(CAST(ROW(B.title, B.year) AS ROW(title varchar, v bigint)).v <> CAST(ROW(B.title, B.year) AS ROW(title varchar, v bigint)).v, false), CASE WHEN CAST(ROW(B.title, B.year) AS ROW(title varchar, v bigint)).v = CAST(ROW(B.title, B.year) AS ROW(title varchar, v bigint)).v THEN CAST(ROW(B.title, B.year) AS ROW(title varchar, v bigint)).v ELSE 0 END)))))[1] AS m
 FROM
   t_3_B AS B
 GROUP BY 1)

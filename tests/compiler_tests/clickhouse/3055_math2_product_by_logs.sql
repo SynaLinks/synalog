@@ -12,12 +12,12 @@ WITH t_3_V AS (SELECT * FROM (
   
     SELECT
       1 AS id,
-      7 AS x
+      toFloat64(7) AS x
    UNION ALL
   
     SELECT
       2 AS id,
-      -7 AS x
+      toFloat64(-7) AS x
    UNION ALL
   
     SELECT
@@ -32,12 +32,12 @@ WITH t_3_V AS (SELECT * FROM (
   
     SELECT
       5 AS id,
-      0 AS x
+      toFloat64(0) AS x
    UNION ALL
   
     SELECT
       6 AS id,
-      3 AS x
+      toFloat64(3) AS x
    UNION ALL
   
     SELECT
@@ -47,7 +47,7 @@ WITH t_3_V AS (SELECT * FROM (
   
     SELECT
       8 AS id,
-      1000000 AS x
+      toFloat64(1000000) AS x
    UNION ALL
   
     SELECT
@@ -61,7 +61,7 @@ WITH t_3_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_S AS (SELECT
-  SUM((log2(t_2_V.x) * 0.6931471805599453)) AS s
+  (((SUM((log2(t_2_V.x) * 0.6931471805599453))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM((log2(t_2_V.x) * 0.6931471805599453))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM((log2(t_2_V.x) * 0.6931471805599453))) * toInt8(1)) - (SUM(toFloat64((log2(t_2_V.x) * 0.6931471805599453))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS s
 FROM
   t_3_V AS t_2_V
 WHERE

@@ -71,7 +71,7 @@ SELECT
 FROM
   t_0_Person AS Person
 WHERE
-  NOT (Person.team IS NOT NULL AND CAST(Person.team AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (Person.team IS NOT NULL AND if(toTypeName(Person.team) LIKE '%Float%' AND CAST(Person.team AS Nullable(String)) = '-0', '0', CAST(Person.team AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     x_6 AS synalog_k0
   FROM
     (SELECT 'singleton' as s) as unused_singleton

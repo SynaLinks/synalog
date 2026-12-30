@@ -63,8 +63,8 @@ Integer literals are 32-bit on DuckDB, PostgreSQL, Trino, Presto and Databricks,
 
 | Function | Description |
 |----------|-------------|
-| `ToInt64(x)` | Cast to a 64-bit integer (a fraction is rounded) |
-| `ToFloat64(x)` | Cast to float |
+| `ToInt64(x)` | Cast to a 64-bit integer (a fraction is rounded). Of a text, the number it writes; an error if it writes none |
+| `ToFloat64(x)` | Cast to float, of a text too |
 | `ToString(x)` | Cast to string. A number's text is the same on every engine: a whole number has no decimal point (`5`, every digit below 10^18); any other is the number as written (the shortest text that reads back as the same double) rounded half away from zero to 15 significant digits but at most 15 decimals, in plain decimal, without trailing zeros (`ToString(0.1 + 0.2)` is `"0.3"`, `ToString(1 / 3)` is `"0.333333333333333"`, `ToString(342547.0843250365)` is `"342547.084325037"`, `ToString(1e20)` is `"100000000000000000000"`) |
 
 ## Other
@@ -89,7 +89,9 @@ Integer literals are 32-bit on DuckDB, PostgreSQL, Trino, Presto and Databricks,
 
     `Cast(expr, "TYPE")` and `TryCast(expr, "TYPE")` take a plain type name
     only (`TEXT`, `DECIMAL(38, 2)`, `ARRAY<INT64>`); a type name that is not one
-    is refused, since it is pasted into the query unquoted.
+    is refused, since it is pasted into the query unquoted. `TryCast` is null
+    where `Cast` would fail; a number is read from a text, or rounded, as by
+    `ToInt64` and `ToFloat64`.
 
 !!! note "Indexing conventions"
     `Substr` is **1-based** (SQL convention); `Element` is **0-based** (array convention).

@@ -37,13 +37,13 @@ WITH t_1_Sales AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_TotalByProduct AS (SELECT
   Sales.product AS product,
-  SUM(Sales.amount) AS total
+  (((SUM(Sales.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Sales.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Sales.amount)) * toInt8(1)) - (SUM(toFloat64(Sales.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS total
 FROM
   t_1_Sales AS Sales
 GROUP BY 1),
 t_2_CountByProduct AS (SELECT
   t_3_Sales.product AS product,
-  SUM(1) AS count
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS count
 FROM
   t_1_Sales AS t_3_Sales
 GROUP BY 1),

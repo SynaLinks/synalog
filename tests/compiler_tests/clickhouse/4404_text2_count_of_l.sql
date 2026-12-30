@@ -52,6 +52,6 @@ WITH t_0_W AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   W.k AS k,
-  ((lengthUTF8(W.s)) - (lengthUTF8(REPLACE(W.s, 'l', '')))) AS v
+  ((((toInt64(lengthUTF8(W.s))) - (toInt64(lengthUTF8(REPLACE(W.s, 'l', ''))))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((toInt64(lengthUTF8(W.s))) - (toInt64(lengthUTF8(REPLACE(W.s, 'l', ''))))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((toInt64(lengthUTF8(W.s))) - (toInt64(lengthUTF8(REPLACE(W.s, 'l', ''))))) * toInt8(1)) - ((toFloat64(toInt64(lengthUTF8(W.s)))) - (toFloat64(toInt64(lengthUTF8(REPLACE(W.s, 'l', ''))))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS v
 FROM
   t_0_W AS W ORDER BY k;

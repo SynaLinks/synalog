@@ -101,7 +101,7 @@ FROM
 GROUP BY 1)
 SELECT
   Day.d AS d,
-  SUM(S.v) AS t
+  (((SUM(S.v)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(S.v)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(S.v)) * toInt8(1)) - (SUM(toFloat64(S.v)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_0_Day AS Day, t_2_S AS S
 WHERE

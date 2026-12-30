@@ -1,7 +1,10 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH RECURSIVE t_1_Reach_RecursiveCte AS (SELECT * FROM (
   SELECT
     x_15.value AS x,
-    ((x_15.value) + (1)) AS y,
+    (CASE WHEN TYPEOF((x_15.value) + (1)) = 'real' AND TYPEOF(x_15.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_15.value) + (1) END) AS y,
     0 AS synalog_step
   FROM
     JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 4) select n from t) where n < 4)) as x_15
@@ -9,8 +12,8 @@ WITH RECURSIVE t_1_Reach_RecursiveCte AS (SELECT * FROM (
 UNION
 SELECT
   t_2_Reach_RecursiveCte.x AS x,
-  ((x_24.value) + (1)) AS y,
-  ((t_2_Reach_RecursiveCte.synalog_step) + (1)) AS synalog_step
+  (CASE WHEN TYPEOF((x_24.value) + (1)) = 'real' AND TYPEOF(x_24.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (x_24.value) + (1) END) AS y,
+  (CASE WHEN TYPEOF((t_2_Reach_RecursiveCte.synalog_step) + (1)) = 'real' AND TYPEOF(t_2_Reach_RecursiveCte.synalog_step) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_2_Reach_RecursiveCte.synalog_step) + (1) END) AS synalog_step
 FROM
   t_1_Reach_RecursiveCte AS t_2_Reach_RecursiveCte, JSON_EACH((select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < 4) select n from t) where n < 4)) as x_24
 WHERE

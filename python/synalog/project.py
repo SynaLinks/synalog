@@ -1,8 +1,8 @@
 # License Apache 2.0: (c) 2025-2026 Yoan Sallami (Synalinks Team)
 
-"""The project file, ``layer.toml``: which database a project runs on.
+"""The project file, ``synalog.toml``: which database a project runs on.
 
-A project is a folder of ``.l`` files with a ``layer.toml`` at its root.
+A project is a folder of ``.l`` files with a ``synalog.toml`` at its root.
 Its ``[connection]`` table names the engine and its connection details as
 plain fields — no connection string to percent-encode — and is meant to be
 committed, so everyone working on the project targets the same database::
@@ -39,11 +39,13 @@ if sys.version_info >= (3, 11):
 else:  # pragma: no cover
     import tomli as tomllib
 
-PROJECT_FILE = "layer.toml"
+PROJECT_FILE = "synalog.toml"
+#: Its name until synalog 3.1.
+FORMER_PROJECT_FILE = "layer.toml"
 
 
 class ProjectError(ValueError):
-    """A ``layer.toml`` that cannot be used, with what to fix."""
+    """A ``synalog.toml`` that cannot be used, with what to fix."""
 
 
 @dataclass(frozen=True)
@@ -145,13 +147,23 @@ def secret_env(engine: str, key: str) -> str:
 # -- finding and reading -------------------------------------------------------
 
 
+def of_folder(folder: Path) -> Path | None:
+    """The project file of `folder`. One under its former name is an error:
+    ignored, the project would run without its connection."""
+    if (folder / PROJECT_FILE).is_file():
+        return folder / PROJECT_FILE
+    if (folder / FORMER_PROJECT_FILE).is_file():
+        raise ProjectError(f"{folder / FORMER_PROJECT_FILE}: the project file is now named {PROJECT_FILE}: rename it")
+    return None
+
+
 def find(*starts: str | os.PathLike) -> Path | None:
-    """The nearest ``layer.toml``: in each start directory or one of its
+    """The nearest ``synalog.toml``: in each start directory or one of its
     parents, the first start that has one winning."""
     for start in starts:
         for directory in (Path(start).resolve(), *Path(start).resolve().parents):
-            if (directory / PROJECT_FILE).is_file():
-                return directory / PROJECT_FILE
+            if (found := of_folder(directory)) is not None:
+                return found
     return None
 
 
@@ -300,12 +312,12 @@ def _display(engine: str, spec: Engine) -> str:
 
 
 def template(name: str) -> str:
-    """The ``layer.toml`` written by ``synalog init``: the project's name,
+    """The ``synalog.toml`` written by ``synalog init``: the project's name,
     then every engine's connection commented out, self-documenting — without
     one the project runs in memory on DuckDB, the default. Generated from
     ``ENGINES``: it cannot drift from what ``synalog connect`` accepts."""
     lines = [
-        "# A logic layer: a folder of .l files with this layer.toml at its root.",
+        "# A logic layer: a folder of .l files with this synalog.toml at its root.",
         "#",
         "# Without a [connection] table the project runs in memory on DuckDB — the",
         "# default — loading files as tables with --load. To put it on a database,",
@@ -346,7 +358,7 @@ def env_template() -> str:
         "# Copy to .env and fill in: .env is loaded automatically (the real",
         "# environment wins over it) and kept out of git; this template is",
         "# committed. Non-secret fields (host, port, database...) live in",
-        "# layer.toml, not here.",
+        "# synalog.toml, not here.",
     ]
     for key, spec in ENGINES.items():
         engine_secrets = [f for f in spec.fields if f.secret]
@@ -378,7 +390,8 @@ logic instead of throwaway queries.
 ├── entities/        entities extracted from tables (Customer)
 ├── relationships/   relationships joining entities (WorksIn)
 ├── rules/           insights derived from entities and relationships
-├── layer.toml       the project's name, description and connection — commit it
+├── utils/           functions the other files share (FullName(first, last))
+├── synalog.toml     the project's name, description and connection — commit it
 ├── .env.template    the secrets: copy to .env and fill in (never committed)
 └── .gitignore       keeps .env out of git
 ```
@@ -398,7 +411,6 @@ logic instead of throwaway queries.
 ## Commands
 
 - `synalog <file> run <Predicate>` — execute and print the rows.
-- `synalog <file> print <Predicate>` — the compiled SQL.
 - `synalog <file> verify` — check the `@Assert` statements.
 - `synalog connect <engine> key=value ...` — connect the project's database
   (the connection is tested before anything is written).
@@ -409,7 +421,7 @@ logic instead of throwaway queries.
 
 # -- writing a project's connection ---------------------------------------------
 
-#: Written next to layer.toml by `write`, never committed.
+#: Written next to synalog.toml by `write`, never committed.
 SECRET_FILES = (".env", "bigquery-credentials.json")
 _KEY_FILE = "bigquery-credentials.json"
 
@@ -468,7 +480,7 @@ def check(engine: str, details: dict) -> dict:
 
 def write(folder: str | os.PathLike, engine: str, details: dict) -> Path:
     """Give the project in ``folder`` a connection: its ``[connection]`` in
-    ``layer.toml`` (the file's other tables are kept), its secrets in
+    ``synalog.toml`` (the file's other tables are kept), its secrets in
     ``.env`` (other lines kept, owner-only), BigQuery's key — given as the
     key's JSON — in a key file next to it, and both listed in ``.gitignore``.
     Raises ``ProjectError`` for an unknown engine or field, or a missing

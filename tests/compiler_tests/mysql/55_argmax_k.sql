@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 
 WITH t_3_Score AS (SELECT * FROM (
   
@@ -41,8 +42,8 @@ WITH t_3_Score AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_TeamLeaders AS (SELECT
   Score.team AS team,
-  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(Score.player), '$[0]') ORDER BY Score.points DESC, Score.player DESC SEPARATOR ','), ']') AS JSON), CONCAT('$[0 to ', 2 - 1, ']')) AS top2,
-  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(Score.player), '$[0]') ORDER BY Score.points IS NULL ASC, Score.points ASC, Score.player IS NULL ASC, Score.player ASC SEPARATOR ','), ']') AS JSON), CONCAT('$[0 to ', 1 - 1, ']')) AS bottom1
+  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(Score.player), '$[0]') ORDER BY COALESCE(Score.points) DESC, COALESCE(Score.player) DESC SEPARATOR ','), ']') AS JSON), CONCAT('$[0 to ', 2 - 1, ']')) AS top2,
+  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(Score.player), '$[0]') ORDER BY COALESCE(Score.points) IS NULL ASC, COALESCE(Score.points) ASC, COALESCE(Score.player) IS NULL ASC, COALESCE(Score.player) ASC SEPARATOR ','), ']') AS JSON), CONCAT('$[0 to ', 1 - 1, ']')) AS bottom1
 FROM
   t_3_Score AS Score
 GROUP BY 1)

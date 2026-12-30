@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH RECURSIVE t_2_Uses AS (SELECT * FROM (
   
     SELECT
@@ -69,8 +72,8 @@ SELECT
   t_3_Need_RecursiveCte.part AS part,
   t_4_Uses.component AS component,
   ((((t_3_Need_RecursiveCte.path_id) || ('/'))) || (t_4_Uses.component)) AS path_id,
-  ((t_3_Need_RecursiveCte.n) * (t_4_Uses.qty)) AS n,
-  ((t_3_Need_RecursiveCte.synalog_step) + (1)) AS synalog_step
+  (CASE WHEN TYPEOF((t_3_Need_RecursiveCte.n) * (t_4_Uses.qty)) = 'real' AND TYPEOF(t_3_Need_RecursiveCte.n) = 'integer' AND TYPEOF(t_4_Uses.qty) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_3_Need_RecursiveCte.n) * (t_4_Uses.qty) END) AS n,
+  (CASE WHEN TYPEOF((t_3_Need_RecursiveCte.synalog_step) + (1)) = 'real' AND TYPEOF(t_3_Need_RecursiveCte.synalog_step) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_3_Need_RecursiveCte.synalog_step) + (1) END) AS synalog_step
 FROM
   t_1_Need_RecursiveCte AS t_3_Need_RecursiveCte, t_2_Uses AS t_4_Uses
 WHERE

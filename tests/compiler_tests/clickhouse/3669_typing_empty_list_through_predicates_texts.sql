@@ -22,6 +22,6 @@ WITH t_0_B AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   B.k AS k,
-  length(B.l) AS n
+  toInt64(length(B.l)) AS n
 FROM
   t_0_B AS B ORDER BY k;

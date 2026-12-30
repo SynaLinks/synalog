@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_14_S_MultBodyAggAux_recursive_head_f1 AS (SELECT * FROM (
   
     SELECT
@@ -32,7 +35,7 @@ t_11_S_MultBodyAggAux_recursive_head_f2 AS (SELECT * FROM (
   
     SELECT
       t_12_E.b AS x,
-      ((S_r0.s) + (1)) AS s
+      (CASE WHEN TYPEOF((S_r0.s) + (1)) = 'real' AND TYPEOF(S_r0.s) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (S_r0.s) + (1) END) AS s
     FROM
       t_13_S_r0 AS S_r0, t_16_E AS t_12_E
     WHERE
@@ -54,7 +57,7 @@ t_8_S_MultBodyAggAux_recursive_head_f3 AS (SELECT * FROM (
   
     SELECT
       t_9_E.b AS x,
-      ((S_r1.s) + (1)) AS s
+      (CASE WHEN TYPEOF((S_r1.s) + (1)) = 'real' AND TYPEOF(S_r1.s) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (S_r1.s) + (1) END) AS s
     FROM
       t_10_S_r1 AS S_r1, t_16_E AS t_9_E
     WHERE
@@ -76,7 +79,7 @@ t_5_S_MultBodyAggAux_recursive_head_f4 AS (SELECT * FROM (
   
     SELECT
       t_6_E.b AS x,
-      ((S_r2.s) + (1)) AS s
+      (CASE WHEN TYPEOF((S_r2.s) + (1)) = 'real' AND TYPEOF(S_r2.s) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (S_r2.s) + (1) END) AS s
     FROM
       t_7_S_r2 AS S_r2, t_16_E AS t_6_E
     WHERE
@@ -98,7 +101,7 @@ t_2_S_MultBodyAggAux_recursive_head_f5 AS (SELECT * FROM (
   
     SELECT
       t_3_E.b AS x,
-      ((S_r3.s) + (1)) AS s
+      (CASE WHEN TYPEOF((S_r3.s) + (1)) = 'real' AND TYPEOF(S_r3.s) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (S_r3.s) + (1) END) AS s
     FROM
       t_4_S_r3 AS S_r3, t_16_E AS t_3_E
     WHERE
@@ -120,7 +123,7 @@ t_0_S_MultBodyAggAux_recursive_head_f6 AS (SELECT * FROM (
   
     SELECT
       E.b AS x,
-      ((S_r4.s) + (1)) AS s
+      (CASE WHEN TYPEOF((S_r4.s) + (1)) = 'real' AND TYPEOF(S_r4.s) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (S_r4.s) + (1) END) AS s
     FROM
       t_1_S_r4 AS S_r4, t_16_E AS E
     WHERE

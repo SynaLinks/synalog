@@ -13,8 +13,8 @@ use pyo3::prelude::*;
 use crate::compiler::annotations::{declared_engine as program_declared_engine, engine_for};
 use crate::compiler::dialects;
 use crate::compiler::universe::{SynalogProgram, Pagination, PlanStep};
-use crate::parser::{front_matter as read_front_matter, parse_file, Json, PredicateNames};
-use crate::verifier::{builtin_function_names, dependencies as program_dependencies, reserved_predicate_names, assertion_check, validate, AssertionStatus};
+use crate::parser::{front_matter as read_front_matter, parse_file, DeclaredType, Json, PredicateNames, SpanString};
+use crate::verifier::{assertions_before, builtin_function_names, column_types, dependencies as program_dependencies, reserved_predicate_names, assertion_check, validate, AssertionStatus};
 
 fn map_err<E: std::fmt::Display>(e: E) -> PyErr {
     PyValueError::new_err(e.to_string())
@@ -62,6 +62,42 @@ fn build_program(parsed: &Json, engine: Option<&str>) -> PyResult<SynalogProgram
     .map_err(map_err)
 }
 
+type Types = HashMap<String, HashMap<String, Held>>;
+
+/// The type of a column, and of one that holds unsigned integers the SQL type
+/// it is read as: those of the language are all signed.
+#[derive(FromPyObject)]
+enum Held {
+    Type(String),
+    Signed(String, String),
+}
+
+/// The types a database has of its tables' columns, as a program would
+/// declare them.
+fn know_types(program: &mut SynalogProgram, types: Option<Types>) -> PyResult<()> {
+    let mut known = HashMap::new();
+    for (table, columns) in types.unwrap_or_default() {
+        let mut of = HashMap::new();
+        for (column, held) in columns {
+            let text = match held {
+                Held::Type(text) => text,
+                Held::Signed(text, sql_type) => {
+                    let alone = text == "Int" || text == "Required(Int)";
+                    program.unsigned.insert((table.clone(), format!("`{column}`")), (sql_type.clone(), alone));
+                    program.unsigned.insert((table.clone(), column.clone()), (sql_type, alone));
+                    text
+                }
+            };
+            let type_ = DeclaredType::parse(&SpanString::new(text)).map_err(|e| PyValueError::new_err(e.to_string()))?;
+            // A program may write any column in backticks, and some only so.
+            of.insert(format!("`{column}`"), type_.clone());
+            of.insert(column, type_);
+        }
+        known.insert(table, of);
+    }
+    program.know_types(&known).map_err(map_err)
+}
+
 /// Parse a Synalog program and return its AST as a JSON string.
 ///
 /// `file_name` is used in error messages. `engine` is the SQL dialect the
@@ -91,7 +127,8 @@ fn parse(
 ///
 /// The GIL is released while compiling: threads compile side by side.
 #[pyfunction]
-#[pyo3(signature = (source, predicate, limit=None, offset=None, engine=None, import_root=None))]
+#[pyo3(signature = (source, predicate, limit=None, offset=None, engine=None, import_root=None, types=None))]
+#[allow(clippy::too_many_arguments)]
 fn compile(
     py: Python<'_>,
     source: &str,
@@ -100,9 +137,10 @@ fn compile(
     offset: Option<u64>,
     engine: Option<&str>,
     import_root: Option<Vec<String>>,
+    types: Option<Types>,
 ) -> PyResult<String> {
     py.detach(|| {
-        let mut sql = compile_predicates(source, &[predicate], limit, offset, engine, import_root)?;
+        let mut sql = compile_predicates(source, &[predicate], limit, offset, engine, import_root, types)?;
         Ok(sql.remove(predicate).unwrap_or_default())
     })
 }
@@ -114,7 +152,8 @@ fn compile(
 ///
 /// The GIL is released while compiling.
 #[pyfunction]
-#[pyo3(signature = (source, predicates, limit=None, offset=None, engine=None, import_root=None))]
+#[pyo3(signature = (source, predicates, limit=None, offset=None, engine=None, import_root=None, types=None))]
+#[allow(clippy::too_many_arguments)]
 fn compile_many(
     py: Python<'_>,
     source: &str,
@@ -123,9 +162,10 @@ fn compile_many(
     offset: Option<u64>,
     engine: Option<&str>,
     import_root: Option<Vec<String>>,
+    types: Option<Types>,
 ) -> PyResult<HashMap<String, String>> {
     let predicates: Vec<&str> = predicates.iter().map(String::as_str).collect();
-    py.detach(|| compile_predicates(source, &predicates, limit, offset, engine, import_root))
+    py.detach(|| compile_predicates(source, &predicates, limit, offset, engine, import_root, types))
 }
 
 /// `compile` for each of `predicates`, the program parsed and built once.
@@ -136,11 +176,13 @@ fn compile_predicates(
     offset: Option<u64>,
     engine: Option<&str>,
     import_root: Option<Vec<String>>,
+    types: Option<Types>,
 ) -> PyResult<HashMap<String, String>> {
     check_engine(engine)?;
     let parsed = parse_source(source, None, import_root)?;
     let names = PredicateNames::of(&parsed);
-    let program = build_program(&parsed, engine)?;
+    let mut program = build_program(&parsed, engine)?;
+    know_types(&mut program, types)?;
     let pagination = Pagination { limit, offset };
     let mut out = HashMap::new();
     for predicate in predicates {
@@ -164,7 +206,8 @@ fn compile_predicates(
 /// `import_root` lists directories where `import` statements look up `.l` files.
 /// Raises ValueError on syntax or compilation errors.
 #[pyfunction]
-#[pyo3(signature = (source, predicate, pattern, limit=None, offset=None, engine=None, import_root=None))]
+#[pyo3(signature = (source, predicate, pattern, limit=None, offset=None, engine=None, import_root=None, types=None))]
+#[allow(clippy::too_many_arguments)]
 fn search(
     py: Python<'_>,
     source: &str,
@@ -174,12 +217,14 @@ fn search(
     offset: Option<u64>,
     engine: Option<&str>,
     import_root: Option<Vec<String>>,
+    types: Option<Types>,
 ) -> PyResult<String> {
     py.detach(|| {
         check_engine(engine)?;
         let parsed = parse_source(source, None, import_root)?;
         let names = PredicateNames::of(&parsed);
-        let program = build_program(&parsed, engine)?;
+        let mut program = build_program(&parsed, engine)?;
+        know_types(&mut program, types)?;
         let pagination = Pagination { limit, offset };
         program
             .formatted_predicate_sql_with_search(&names.internal(predicate), pattern, &pagination)
@@ -192,17 +237,19 @@ fn search(
 /// `engine` is the SQL dialect to compile for (default: duckdb).
 /// Raises ValueError on syntax or compilation errors.
 #[pyfunction]
-#[pyo3(signature = (source, engine=None, import_root=None))]
+#[pyo3(signature = (source, engine=None, import_root=None, types=None))]
 fn compile_all(
     py: Python<'_>,
     source: &str,
     engine: Option<&str>,
     import_root: Option<Vec<String>>,
+    types: Option<Types>,
 ) -> PyResult<HashMap<String, String>> {
     py.detach(|| {
         check_engine(engine)?;
         let parsed = parse_source(source, None, import_root)?;
-        let program = build_program(&parsed, engine)?;
+        let mut program = build_program(&parsed, engine)?;
+        know_types(&mut program, types)?;
         let mut out = HashMap::new();
         let pagination = Pagination { limit: None, offset: None };
         for name in program.user_defined_predicates() {
@@ -291,6 +338,30 @@ fn assertions(
         .collect()
 }
 
+/// The types a program declares of its tables' columns: for each, a dict of
+/// `predicate`, which declares the table, `table`, `column` and `type`
+/// (`"Required(Int)"`). Raises ValueError on syntax errors.
+#[pyfunction]
+#[pyo3(signature = (source, import_root=None))]
+fn declared_types(py: Python<'_>, source: &str, import_root: Option<Vec<String>>) -> PyResult<Vec<Py<PyAny>>> {
+    let (names, found) = py.detach(|| {
+        let parsed = parse_source(source, None, import_root)?;
+        let rules: Vec<&Json> = parsed.as_object()["rule"].as_array().iter().collect();
+        PyResult::Ok((PredicateNames::of(&parsed), column_types(&rules)))
+    })?;
+    found
+        .into_iter()
+        .map(|column| {
+            let dict = pyo3::types::PyDict::new(py);
+            dict.set_item("predicate", names.written(&column.predicate))?;
+            dict.set_item("table", column.table)?;
+            dict.set_item("column", column.column)?;
+            dict.set_item("type", column.of.to_string())?;
+            Ok(dict.into_any().unbind())
+        })
+        .collect()
+}
+
 /// What each predicate of a program depends on.
 ///
 /// Returns `{predicate: [dependencies]}` for every predicate the program
@@ -331,7 +402,7 @@ fn dependencies(
 /// Raises ValueError if there is no such assertion, if it is pending or cannot be
 /// checked, and on syntax or compilation errors.
 #[pyfunction]
-#[pyo3(signature = (source, predicate, name, limit=None, offset=None, engine=None, import_root=None))]
+#[pyo3(signature = (source, predicate, name, limit=None, offset=None, engine=None, import_root=None, types=None))]
 #[allow(clippy::too_many_arguments)]
 fn counterexamples(
     py: Python<'_>,
@@ -342,6 +413,7 @@ fn counterexamples(
     offset: Option<u64>,
     engine: Option<&str>,
     import_root: Option<Vec<String>>,
+    types: Option<Types>,
 ) -> PyResult<String> {
     py.detach(|| {
         check_engine(engine)?;
@@ -352,7 +424,8 @@ fn counterexamples(
         // The counterexamples are a predicate of the program like any other.
         let extended = format!("{}\n{}\n", source, translation.rules);
         let parsed = parse_source(&extended, None, import_root)?;
-        let program = build_program(&parsed, engine)?;
+        let mut program = build_program(&parsed, engine)?;
+        know_types(&mut program, types)?;
         let pagination = Pagination { limit, offset };
         program
             .formatted_predicate_sql_with_pagination(&translation.predicate, &pagination)
@@ -371,7 +444,8 @@ fn counterexamples(
 /// Raises ValueError if a listed assertion does not exist, is pending or
 /// cannot be checked, and on syntax or compilation errors.
 #[pyfunction]
-#[pyo3(signature = (source, assertions=None, limit=None, offset=None, engine=None, import_root=None))]
+#[pyo3(signature = (source, assertions=None, limit=None, offset=None, engine=None, import_root=None, types=None))]
+#[allow(clippy::too_many_arguments)]
 fn counterexamples_all(
     py: Python<'_>,
     source: &str,
@@ -380,6 +454,7 @@ fn counterexamples_all(
     offset: Option<u64>,
     engine: Option<&str>,
     import_root: Option<Vec<String>>,
+    types: Option<Types>,
 ) -> PyResult<HashMap<(String, String), String>> {
     py.detach(|| {
         check_engine(engine)?;
@@ -404,7 +479,8 @@ fn counterexamples_all(
             checks.push(((predicate, name), translation.predicate));
         }
         let parsed = parse_source(&extended, None, import_root)?;
-        let program = build_program(&parsed, engine)?;
+        let mut program = build_program(&parsed, engine)?;
+        know_types(&mut program, types)?;
         let pagination = Pagination { limit, offset };
         checks
             .into_iter()
@@ -414,6 +490,65 @@ fn counterexamples_all(
             })
             .collect()
     })
+}
+
+/// Whether an assertion holds on every database, by its rules alone.
+///
+/// Returns a dict: `proved`; `given`, the assertions the proof takes as axioms
+/// (`"Order.positive"`), of those about fewer predicates, for the data to
+/// confirm; `assuming`, what it takes for granted of the tables' columns
+/// (`"orders.amount holds 64-bit integers"`), and `types`, the same for a
+/// program to check: what the columns hold (`integer`, `number`, `text`,
+/// `boolean`, `value`) and their tables and names; and `detail`, why there is
+/// no proof and what to do about it, None with one. Without a proof
+/// the assertion may still hold: `counterexamples` checks it on the data. Z3
+/// searches for `seconds` at most. The proof is about the queries of `engine`
+/// (duckdb, the default, or sqlite).
+///
+/// Raises ValueError as `counterexamples` does.
+#[pyfunction]
+#[pyo3(signature = (source, predicate, name, engine=None, import_root=None, seconds=10.0, types=None))]
+#[allow(clippy::too_many_arguments)]
+fn prove(
+    py: Python<'_>,
+    source: &str,
+    predicate: &str,
+    name: &str,
+    engine: Option<&str>,
+    import_root: Option<Vec<String>>,
+    seconds: f64,
+    types: Option<Types>,
+) -> PyResult<Py<PyAny>> {
+    if !seconds.is_finite() || seconds <= 0.0 {
+        return Err(PyValueError::new_err(format!("seconds must be a positive number, not {seconds}: give the time Z3 may take")));
+    }
+    let (names, axioms, proof) = py.detach(|| {
+        check_engine(engine)?;
+        let parsed = parse_source(source, None, import_root.clone())?;
+        let names = PredicateNames::of(&parsed);
+        let rules: Vec<&Json> = parsed.as_object()["rule"].as_array().iter().collect();
+        let translation = assertion_check(&rules, &names.internal(predicate), name).map_err(written_err(&names))?;
+        let (axioms, translations): (Vec<_>, Vec<_>) = assertions_before(&rules, &names.internal(predicate), name)
+            .into_iter()
+            .filter_map(|(predicate, name)| {
+                let translation = assertion_check(&rules, &predicate, &name).ok()?;
+                Some((format!("{predicate}.{name}"), translation))
+            })
+            .unzip();
+        let checks: Vec<&str> = std::iter::once(&translation).chain(&translations).map(|t| t.rules.as_str()).collect();
+        let parsed = parse_source(&format!("{}\n{}\n", source, checks.join("\n")), None, import_root)?;
+        let mut program = build_program(&parsed, engine)?;
+        know_types(&mut program, types)?;
+        let proof = crate::prover::prove(&parsed, &program, &translation, &translations, seconds);
+        PyResult::Ok((names, axioms, proof))
+    })?;
+    let dict = pyo3::types::PyDict::new(py);
+    dict.set_item("proved", proof.proved)?;
+    dict.set_item("given", proof.given.iter().map(|i| names.written(&axioms[*i])).collect::<Vec<_>>())?;
+    dict.set_item("assuming", proof.assuming.iter().map(|a| names.written(&a.said)).collect::<Vec<_>>())?;
+    dict.set_item("types", proof.assuming.into_iter().map(|a| (a.kind, a.columns)).collect::<Vec<_>>())?;
+    dict.set_item("detail", proof.detail.map(|detail| names.written(&detail)))?;
+    Ok(dict.into_any().unbind())
 }
 
 /// A name unique to a plan, among the plans of every process: `r`, the
@@ -454,9 +589,11 @@ fn run_tag() -> String {
 ///
 /// With `assertion`, the plan computes the counterexamples of the assertion of
 /// that name of `predicate`; with `pattern`, the predicate's rows matching it,
-/// as `search`. `limit`/`offset` paginate as in `compile`.
+/// as `search`. `limit`/`offset` paginate as in `compile`. `types` are those the
+/// database has of its tables' columns, as a program declares them (`{"orders":
+/// {"amount": "Float"}}`): a comparison of floats takes a NaN into account.
 #[pyfunction]
-#[pyo3(signature = (source, predicate, limit=None, offset=None, engine=None, import_root=None, pattern=None, assertion=None))]
+#[pyo3(signature = (source, predicate, limit=None, offset=None, engine=None, import_root=None, pattern=None, assertion=None, types=None))]
 #[allow(clippy::too_many_arguments)]
 fn plan(
     py: Python<'_>,
@@ -468,6 +605,7 @@ fn plan(
     import_root: Option<Vec<String>>,
     pattern: Option<&str>,
     assertion: Option<&str>,
+    types: Option<Types>,
 ) -> PyResult<Vec<Py<PyAny>>> {
     let steps = py.detach(|| {
         check_engine(engine)?;
@@ -485,6 +623,7 @@ fn plan(
         let parsed = parse_source(&source, None, import_root)?;
         let names = PredicateNames::of(&parsed);
         let mut program = build_program(&parsed, engine)?;
+        know_types(&mut program, types)?;
         // The tables a plan computes are its run's: concurrent runs of programs
         // grounding the same predicate must not share them.
         program.annotations.session_tables = true;
@@ -597,8 +736,10 @@ fn _synalog(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(check, m)?)?;
     m.add_function(wrap_pyfunction!(assertions, m)?)?;
     m.add_function(wrap_pyfunction!(dependencies, m)?)?;
+    m.add_function(wrap_pyfunction!(declared_types, m)?)?;
     m.add_function(wrap_pyfunction!(counterexamples, m)?)?;
     m.add_function(wrap_pyfunction!(counterexamples_all, m)?)?;
+    m.add_function(wrap_pyfunction!(prove, m)?)?;
     m.add_function(wrap_pyfunction!(plan, m)?)?;
     m.add_function(wrap_pyfunction!(quote_value, m)?)?;
     m.add_function(wrap_pyfunction!(statement_text, m)?)?;

@@ -622,7 +622,7 @@ SELECT
 FROM
   t_0_Under_sn_step AS Under_sn_step
 WHERE
-  NOT ((CAST(Under_sn_step.boss AS Nullable(String)), CAST(Under_sn_step.report AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Under_sn_step.boss) LIKE '%Float%' AND CAST(Under_sn_step.boss AS Nullable(String)) = '-0', '0', CAST(Under_sn_step.boss AS Nullable(String))), if(toTypeName(Under_sn_step.report) LIKE '%Float%' AND CAST(Under_sn_step.report AS Nullable(String)) = '-0', '0', CAST(Under_sn_step.report AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Under_sn_full.boss AS synalog_k0,
     Under_sn_full.report AS synalog_k1
   FROM
@@ -710,7 +710,7 @@ SELECT
 FROM
   t_0_Under_sn_back_step AS Under_sn_back_step
 WHERE
-  NOT ((CAST(Under_sn_back_step.boss AS Nullable(String)), CAST(Under_sn_back_step.report AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Under_sn_back_step.boss) LIKE '%Float%' AND CAST(Under_sn_back_step.boss AS Nullable(String)) = '-0', '0', CAST(Under_sn_back_step.boss AS Nullable(String))), if(toTypeName(Under_sn_back_step.report) LIKE '%Float%' AND CAST(Under_sn_back_step.report AS Nullable(String)) = '-0', '0', CAST(Under_sn_back_step.report AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Under_sn_full.boss AS synalog_k0,
     Under_sn_full.report AS synalog_k1
   FROM
@@ -798,7 +798,7 @@ SELECT
 FROM
   t_0_Under_sn_step AS Under_sn_step
 WHERE
-  NOT ((CAST(Under_sn_step.boss AS Nullable(String)), CAST(Under_sn_step.report AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Under_sn_step.boss) LIKE '%Float%' AND CAST(Under_sn_step.boss AS Nullable(String)) = '-0', '0', CAST(Under_sn_step.boss AS Nullable(String))), if(toTypeName(Under_sn_step.report) LIKE '%Float%' AND CAST(Under_sn_step.report AS Nullable(String)) = '-0', '0', CAST(Under_sn_step.report AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Under_sn_full.boss AS synalog_k0,
     Under_sn_full.report AS synalog_k1
   FROM
@@ -886,7 +886,7 @@ SELECT
 FROM
   t_0_Under_sn_back_step AS Under_sn_back_step
 WHERE
-  NOT ((CAST(Under_sn_back_step.boss AS Nullable(String)), CAST(Under_sn_back_step.report AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Under_sn_back_step.boss) LIKE '%Float%' AND CAST(Under_sn_back_step.boss AS Nullable(String)) = '-0', '0', CAST(Under_sn_back_step.boss AS Nullable(String))), if(toTypeName(Under_sn_back_step.report) LIKE '%Float%' AND CAST(Under_sn_back_step.report AS Nullable(String)) = '-0', '0', CAST(Under_sn_back_step.report AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Under_sn_full.boss AS synalog_k0,
     Under_sn_full.report AS synalog_k1
   FROM
@@ -974,7 +974,7 @@ SELECT
 FROM
   t_0_Under_sn_step AS Under_sn_step
 WHERE
-  NOT ((CAST(Under_sn_step.boss AS Nullable(String)), CAST(Under_sn_step.report AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Under_sn_step.boss) LIKE '%Float%' AND CAST(Under_sn_step.boss AS Nullable(String)) = '-0', '0', CAST(Under_sn_step.boss AS Nullable(String))), if(toTypeName(Under_sn_step.report) LIKE '%Float%' AND CAST(Under_sn_step.report AS Nullable(String)) = '-0', '0', CAST(Under_sn_step.report AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Under_sn_full.boss AS synalog_k0,
     Under_sn_full.report AS synalog_k1
   FROM
@@ -1062,7 +1062,7 @@ SELECT
 FROM
   t_0_Under_sn_back_step AS Under_sn_back_step
 WHERE
-  NOT ((CAST(Under_sn_back_step.boss AS Nullable(String)), CAST(Under_sn_back_step.report AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Under_sn_back_step.boss) LIKE '%Float%' AND CAST(Under_sn_back_step.boss AS Nullable(String)) = '-0', '0', CAST(Under_sn_back_step.boss AS Nullable(String))), if(toTypeName(Under_sn_back_step.report) LIKE '%Float%' AND CAST(Under_sn_back_step.report AS Nullable(String)) = '-0', '0', CAST(Under_sn_back_step.report AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Under_sn_full.boss AS synalog_k0,
     Under_sn_full.report AS synalog_k1
   FROM
@@ -1150,7 +1150,7 @@ SELECT
 FROM
   t_0_Under_sn_step AS Under_sn_step
 WHERE
-  NOT ((CAST(Under_sn_step.boss AS Nullable(String)), CAST(Under_sn_step.report AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Under_sn_step.boss) LIKE '%Float%' AND CAST(Under_sn_step.boss AS Nullable(String)) = '-0', '0', CAST(Under_sn_step.boss AS Nullable(String))), if(toTypeName(Under_sn_step.report) LIKE '%Float%' AND CAST(Under_sn_step.report AS Nullable(String)) = '-0', '0', CAST(Under_sn_step.report AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Under_sn_full.boss AS synalog_k0,
     Under_sn_full.report AS synalog_k1
   FROM
@@ -1238,7 +1238,7 @@ SELECT
 FROM
   t_0_Under_sn_back_step AS Under_sn_back_step
 WHERE
-  NOT ((CAST(Under_sn_back_step.boss AS Nullable(String)), CAST(Under_sn_back_step.report AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Under_sn_back_step.boss) LIKE '%Float%' AND CAST(Under_sn_back_step.boss AS Nullable(String)) = '-0', '0', CAST(Under_sn_back_step.boss AS Nullable(String))), if(toTypeName(Under_sn_back_step.report) LIKE '%Float%' AND CAST(Under_sn_back_step.report AS Nullable(String)) = '-0', '0', CAST(Under_sn_back_step.report AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Under_sn_full.boss AS synalog_k0,
     Under_sn_full.report AS synalog_k1
   FROM
@@ -1250,7 +1250,7 @@ INSERT INTO synalog_home.Under_sn_full SELECT * FROM synalog_home.Under_sn_delta
 
 WITH t_1_N AS (SELECT
   Under_sn_full.report AS report,
-  SUM(1) AS n
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   synalog_home.Under_sn_full AS Under_sn_full
 GROUP BY 1)

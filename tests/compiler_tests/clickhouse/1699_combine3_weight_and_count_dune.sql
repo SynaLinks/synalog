@@ -93,13 +93,13 @@ WITH t_0_Ship AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   (SELECT
-  SUM(Ship.kg) AS synalog_value
+  (((SUM(Ship.kg)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Ship.kg)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Ship.kg)) * toInt8(1)) - (SUM(toFloat64(Ship.kg)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS synalog_value
 FROM
   t_0_Ship AS Ship
 WHERE
   (Ship.client = 'dune')) AS t,
   (SELECT
-  SUM(1) AS synalog_value
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS synalog_value
 FROM
   t_0_Ship AS t_1_Ship
 WHERE

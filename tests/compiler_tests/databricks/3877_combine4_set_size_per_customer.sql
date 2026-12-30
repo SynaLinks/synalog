@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_O AS (SELECT * FROM VALUES
   (1, "ann", 30),
   (2, "ann", 12),
@@ -16,7 +19,7 @@ AS UNUSED_TABLE_NAME(c))
 SELECT
   t_0_C.c AS c,
   ARRAY_SIZE((SELECT
-  (CASE WHEN COUNT(*) = 0 THEN NULL ELSE ARRAY_DISTINCT(TRANSFORM(COLLECT_LIST(STRUCT(O.amt AS v)), s -> s.v)) END) AS synalog_value
+  (CASE WHEN COUNT(*) = 0 THEN NULL ELSE ARRAY_SORT(ARRAY_DISTINCT(TRANSFORM(COLLECT_LIST(STRUCT(O.amt AS v)), s -> s.v))) END) AS synalog_value
 FROM
   t_1_O AS O
 WHERE

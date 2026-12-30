@@ -175,7 +175,7 @@ t_2_Missed AS (SELECT
 FROM
   t_1_Member AS t_3_Member, t_5_Book AS t_4_Book
 WHERE
-  NOT (t_3_Member.name IS NOT NULL AND t_4_Book.id IS NOT NULL AND (CAST(t_3_Member.name AS Nullable(String)), CAST(t_4_Book.id AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT (t_3_Member.name IS NOT NULL AND t_4_Book.id IS NOT NULL AND (if(toTypeName(t_3_Member.name) LIKE '%Float%' AND CAST(t_3_Member.name AS Nullable(String)) = '-0', '0', CAST(t_3_Member.name AS Nullable(String))), if(toTypeName(t_4_Book.id) LIKE '%Float%' AND CAST(t_4_Book.id AS Nullable(String)) = '-0', '0', CAST(t_4_Book.id AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Loan.member AS synalog_k0,
     Loan.book AS synalog_k1
   FROM
@@ -188,7 +188,7 @@ SELECT
 FROM
   t_1_Member AS t_0_Member
 WHERE
-  NOT (t_0_Member.name IS NOT NULL AND CAST(t_0_Member.name AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (t_0_Member.name IS NOT NULL AND if(toTypeName(t_0_Member.name) LIKE '%Float%' AND CAST(t_0_Member.name AS Nullable(String)) = '-0', '0', CAST(t_0_Member.name AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     Missed.name AS synalog_k0
   FROM
     t_2_Missed AS Missed

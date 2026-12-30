@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.Line;
 CREATE TABLE synalog_home.Line AS WITH t_1_Order AS (SELECT * FROM VALUES
   (1, "ann", "tea", 3, "paid"),
@@ -46,4 +49,5 @@ FROM
   synalog_home.Line AS Line, t_1_Order
 WHERE
   (Line.id = t_1_Order.id) AND
-  ("tea" = t_1_Order.item);
+  ("tea" = t_1_Order.item)
+HAVING COUNT(*) >= 0;

@@ -47,7 +47,7 @@ SELECT * FROM (
       (SELECT 'singleton' as s) as unused_singleton
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(10, 0)))) AS x_5
     WHERE
-      NOT (x_5 IS NOT NULL AND CAST(x_5 AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+      NOT (x_5 IS NOT NULL AND if(toTypeName(x_5) LIKE '%Float%' AND CAST(x_5 AS Nullable(String)) = '-0', '0', CAST(x_5 AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
         Even.col0 AS synalog_k0
       FROM
         synalog_home.Even AS Even
@@ -62,7 +62,7 @@ SELECT * FROM (
       ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(10, 0)))) AS x_5
     WHERE
       (x_5 > 1) AND
-      NOT (x_5 IS NOT NULL AND CAST(x_5 AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+      NOT (x_5 IS NOT NULL AND if(toTypeName(x_5) LIKE '%Float%' AND CAST(x_5 AS Nullable(String)) = '-0', '0', CAST(x_5 AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
         Prime.col0 AS synalog_k0
       FROM
         t_0_Prime AS Prime
@@ -75,7 +75,7 @@ SELECT * FROM (
     FROM
       synalog_home.Even AS Even
     WHERE
-      NOT (Even.col0 IS NOT NULL AND CAST(Even.col0 AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+      NOT (Even.col0 IS NOT NULL AND if(toTypeName(Even.col0) LIKE '%Float%' AND CAST(Even.col0 AS Nullable(String)) = '-0', '0', CAST(Even.col0 AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
         Prime.col0 AS synalog_k0
       FROM
         t_0_Prime AS Prime

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_3_L AS (SELECT * FROM (
   
     SELECT
@@ -21,7 +24,7 @@ WITH t_3_L AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  ArgMin(x_4.value, - x_4.value, null) AS s
+  ArgMin(x_4.value, (CASE WHEN TYPEOF(- (x_4.value)) = 'real' AND TYPEOF(x_4.value) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE - (x_4.value) END), null) AS s
 FROM
   t_3_L AS t_0_L, JSON_EACH(t_0_L.l) as x_4
 WHERE

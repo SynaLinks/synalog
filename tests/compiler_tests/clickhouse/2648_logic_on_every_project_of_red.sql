@@ -153,12 +153,12 @@ SELECT
 FROM
   t_0_Person AS Person
 WHERE
-  NOT (Person.id IS NOT NULL AND CAST(Person.id AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (Person.id IS NOT NULL AND if(toTypeName(Person.id) LIKE '%Float%' AND CAST(Person.id AS Nullable(String)) = '-0', '0', CAST(Person.id AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     t_1_Person.id AS synalog_k0
   FROM
     t_0_Person AS t_1_Person, t_2_Proj AS Proj
   WHERE
-    NOT (t_1_Person.id IS NOT NULL AND Proj.pid IS NOT NULL AND (CAST(t_1_Person.id AS Nullable(String)), CAST(Proj.pid AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+    NOT (t_1_Person.id IS NOT NULL AND Proj.pid IS NOT NULL AND (if(toTypeName(t_1_Person.id) LIKE '%Float%' AND CAST(t_1_Person.id AS Nullable(String)) = '-0', '0', CAST(t_1_Person.id AS Nullable(String))), if(toTypeName(Proj.pid) LIKE '%Float%' AND CAST(Proj.pid AS Nullable(String)) = '-0', '0', CAST(Proj.pid AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
       A.id AS synalog_k0,
       A.pid AS synalog_k1
     FROM

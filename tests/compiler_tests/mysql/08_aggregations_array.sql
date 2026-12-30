@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 
 WITH t_3_Team AS (SELECT * FROM (
   
@@ -36,7 +37,7 @@ WITH t_3_Team AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_SkillsByPerson AS (SELECT
   Team.name AS name,
-  CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(Team.skill), '$[0]') ORDER BY Team.skill IS NULL ASC, Team.skill ASC SEPARATOR ','), ']') AS JSON) AS skills
+  CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(Team.skill), '$[0]') ORDER BY COALESCE(Team.skill) IS NULL ASC, COALESCE(Team.skill) ASC SEPARATOR ','), ']') AS JSON) AS skills
 FROM
   t_3_Team AS Team
 GROUP BY 1)

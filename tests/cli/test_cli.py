@@ -93,20 +93,19 @@ def test_run_csv_flag(program_file):
 
 
 def test_csv_flag_rejected_outside_run(program_file):
-    result = synalog(str(program_file), "print", "Doubled", "--csv")
+    result = synalog(str(program_file), "verify", "--csv")
     assert result.returncode == 2
     assert "--csv applies to run only" in result.stderr
 
 
-def test_print_outputs_sql(program_file):
-    result = synalog(str(program_file), "print", "Doubled")
-    assert result.returncode == 0, result.stderr
-    assert "SELECT" in result.stdout
+def test_no_arguments_shows_the_help():
+    result = synalog(stdin="")
+    assert result.returncode == 0 and "Usage:" in result.stdout
 
 
 def test_parse_and_check_are_not_commands(program_file):
-    # parse/check are no longer exposed; only print/run/verify remain.
-    for removed in ("parse", "check"):
+    # parse/check are no longer exposed; only run/verify remain.
+    for removed in ("parse", "check", "print"):
         result = synalog(str(program_file), removed)
         assert result.returncode == 2
         assert f"unknown command '{removed}'" in result.stderr
@@ -118,14 +117,6 @@ def test_run_validates_before_executing(tmp_path):
     path = tmp_path / "bad.l"
     path.write_text('Bad(x:) distinct :- x == SqlExpr("1", {});\n')
     result = synalog(str(path), "run", "Bad")
-    assert result.returncode == 1
-    assert "SqlExpr" in result.stderr
-
-
-def test_print_validates_before_compiling(tmp_path):
-    path = tmp_path / "bad.l"
-    path.write_text('Bad(x:) distinct :- x == SqlExpr("1", {});\n')
-    result = synalog(str(path), "print", "Bad")
     assert result.returncode == 1
     assert "SqlExpr" in result.stderr
 
@@ -175,7 +166,7 @@ def test_an_assertion_never_checked_stops_every_command(tmp_path):
         + '@Assert(Near, positive: "forall x, x > 0");\n'
         + '@Assert(Far, symmetric: "forall x y, Far x y -> Far y x");\n'
     )
-    for command in ("verify", "print", "run"):
+    for command in ("verify", "run"):
         result = synalog(str(path), command, "Near")
         assert result.returncode == 1
         assert "Invalid assertion 'Near.positive': variable 'x' is not bound" in result.stderr
@@ -190,14 +181,6 @@ def test_run_refuses_a_violated_assertion(tmp_path):
     assert "Assertion 'Near.transitive' is violated" in result.stderr
     assert "counterexamples (x, y, z):" in result.stderr
     assert result.stdout == ""
-
-
-def test_print_does_not_run_assertions(tmp_path):
-    path = tmp_path / "spec.l"
-    path.write_text(ASSERT_PROGRAM)
-    result = synalog(str(path), "print", "Near")
-    assert result.returncode == 0, result.stderr
-    assert "SELECT" in result.stdout
 
 
 def test_verify_unknown_predicate(tmp_path):
@@ -216,9 +199,9 @@ def test_run_with_limit_on_sqlite(program_file):
 
 
 def test_stdin_program():
-    result = synalog("-", "print", "Greeting", stdin='Greeting(text: "hi");\n')
+    result = synalog("-", "run", "Greeting", stdin='Greeting(text: "hi");\n')
     assert result.returncode == 0, result.stderr
-    assert "SELECT" in result.stdout
+    assert "| hi" in result.stdout
 
 
 def test_inline_program_run():
@@ -237,9 +220,9 @@ def test_inline_program_run_with_limit_and_offset():
 
 def test_inline_program_predicate_before_option():
     # click may bind the first positional to FILE; with -c it is a predicate.
-    result = synalog("print", "Greeting", "-c", 'Greeting(text: "hi");')
+    result = synalog("run", "Greeting", "-c", 'Greeting(text: "hi");')
     assert result.returncode == 0, result.stderr
-    assert "SELECT" in result.stdout
+    assert "| hi" in result.stdout
 
 
 def test_inline_program_validated_on_run():
@@ -283,10 +266,10 @@ def test_import_root_flag(tmp_path):
     (tmp_path / "elsewhere").mkdir()
     main = tmp_path / "elsewhere" / "main.l"
     main.write_text("import lib.util.T;\nOut(y:) :- T(x:), y == x;\n")
-    failing = synalog(str(main), "print", "Out", cwd="/")
+    failing = synalog(str(main), "run", "Out", cwd="/")
     assert failing.returncode == 1
     passing = synalog(
-        str(main), "print", "Out", "--import-root", str(tmp_path / "roots"), cwd="/"
+        str(main), "run", "Out", "--import-root", str(tmp_path / "roots"), cwd="/"
     )
     assert passing.returncode == 0, passing.stderr
 
@@ -350,7 +333,7 @@ def test_unknown_engine_has_no_runner(tmp_path):
 
 
 def test_connect_writes_the_project_file(tmp_path, monkeypatch, capsys):
-    # The connection lives in layer.toml, its secret in .env: never elsewhere.
+    # The connection lives in synalog.toml, its secret in .env: never elsewhere.
     # Writing tests the connection first: in-process so the probe is mocked
     # (a subprocess cannot be), and what it is given is what a run would open.
     from unittest import mock
@@ -374,7 +357,7 @@ def test_connect_writes_the_project_file(tmp_path, monkeypatch, capsys):
     assert candidate["engine"] == "trino"
     assert candidate["host"] == "host" and candidate["password"] == "secret"
 
-    toml = tomllib.loads((tmp_path / "layer.toml").read_text())["connection"]
+    toml = tomllib.loads((tmp_path / "synalog.toml").read_text())["connection"]
     assert toml["engine"] == "trino" and toml["host"] == "host" and "password" not in toml
     assert 'SYNALOG_TRINO_PASSWORD="secret"' in (tmp_path / ".env").read_text()
 
@@ -392,7 +375,7 @@ def test_connect_with_missing_fields_writes_nothing(tmp_path):
     result = synalog("connect", "psql", "host=h", cwd=tmp_path)
     assert result.returncode == 1
     assert "needs database, user" in result.stderr
-    assert not (tmp_path / "layer.toml").exists()
+    assert not (tmp_path / "synalog.toml").exists()
 
 
 def test_connect_takes_fields_not_a_connection_string(tmp_path):
@@ -416,7 +399,7 @@ def test_connect_refuses_an_unreachable_database(tmp_path):
     assert result.returncode == 1
     assert "OperationalError" in result.stderr
     assert "Traceback" not in result.stderr
-    assert not (tmp_path / "layer.toml").exists()
+    assert not (tmp_path / "synalog.toml").exists()
     assert not (tmp_path / ".env").exists()
 
 
@@ -427,7 +410,7 @@ def test_connect_test_without_a_connection(tmp_path):
 
 
 def test_connect_test_reports_the_driver_error(tmp_path):
-    (tmp_path / "layer.toml").write_text(
+    (tmp_path / "synalog.toml").write_text(
         '[connection]\nengine = "psql"\nhost = "127.0.0.1"\nport = 1\n'
         'database = "x"\nuser = "nobody"\n'
     )
@@ -451,14 +434,14 @@ def test_connect_test_works(tmp_path, monkeypatch, capsys):
     project.write(tmp_path, "psql", {"host": "db.example.com", "database": "d", "user": "u"})
     monkeypatch.chdir(tmp_path)
     with mock.patch("synalog.runners.probe") as probe:
-        assert cli.cmd_connect(("test",), tmp_path / "layer.toml") == 0
+        assert cli.cmd_connect(("test",), tmp_path / "synalog.toml") == 0
     assert "Connection to psql (db.example.com) works" in capsys.readouterr().out
     engine, candidate = probe.call_args.args
     assert engine == "psql" and candidate["host"] == "db.example.com"
 
 
 def test_connect_test_names_a_missing_secret(tmp_path):
-    (tmp_path / "layer.toml").write_text(
+    (tmp_path / "synalog.toml").write_text(
         '[connection]\nengine = "databricks"\nserver_hostname = "h"\nhttp_path = "/p"\n'
     )
     result = synalog("connect", "test", cwd=tmp_path)
@@ -538,22 +521,6 @@ def test_missing_file():
     assert "the file comes before the command" in synalog("run", "p.l", "V").stderr
 
 
-def test_repl_session():
-    session = (
-        'Greeting(text: "Hello world");\n'
-        "Greeting\n"
-        "Bad(x) :- nonsense !!;\n"
-        ".show\n"
-        ".exit\n"
-    )
-    result = synalog(stdin=session)
-    assert result.returncode == 0
-    assert "| Hello world |" in result.stdout
-    # the bad rule was rejected and is not part of the program
-    assert "Bad" not in result.stdout.split(".show")[-1]
-    assert "Could not parse" in result.stderr
-
-
 @pytest.fixture
 def employees_csv(tmp_path):
     path = tmp_path / "employees.csv"
@@ -604,35 +571,6 @@ def test_load_unsupported_format(tmp_path):
     assert "supported formats" in result.stderr
 
 
-def test_repl_load_command(employees_csv):
-    session = (
-        f".load employees {employees_csv}\n"
-        "Employees(name:, salary:) :- employees(name:, salary:);\n"
-        "High(name:) :- Employees(name:, salary:), salary > 70000;\n"
-        "High\n"
-        ".exit\n"
-    )
-    result = synalog(stdin=session)
-    assert result.returncode == 0, result.stderr
-    assert "| Alice" in result.stdout
-
-
-def test_repl_import_then_use(tmp_path):
-    (tmp_path / "lib").mkdir()
-    (tmp_path / "lib" / "util.l").write_text("T(x: 7);\n")
-    session = (
-        "import lib.util.T;\n"
-        "Out(y:) :- T(x:), y == x + 1;\n"
-        "Out\n"
-        ".exit\n"
-    )
-    # REPL import roots default to the cwd
-    result = synalog(stdin=session, cwd=tmp_path)
-    assert result.returncode == 0, result.stderr
-    assert "| 8" in result.stdout
-    assert "imported but not used" not in result.stderr
-
-
 def test_compile_all_excludes_library_predicates():
     import synalog as api
 
@@ -653,20 +591,6 @@ def test_compile_many_gives_what_compile_gives():
     assert many == {n: api.compile(source, n, limit=5, offset=1, engine="sqlite") for n in names}
     with pytest.raises(ValueError, match="Missing"):
         api.compile_many(source, ["Out", "Missing"])
-
-
-def test_repl_engine_switch_and_sql():
-    session = (
-        "Digit(x:) :- x in [1, 2];\n"
-        ".engine sqlite\n"
-        ".sql Digit\n"
-        "Digit\n"
-        ".exit\n"
-    )
-    result = synalog(stdin=session)
-    assert result.returncode == 0, result.stderr
-    assert "SELECT" in result.stdout
-    assert "| 1" in result.stdout and "| 2" in result.stdout
 
 
 # ---------------------------------------------------------------------------
@@ -727,87 +651,12 @@ def test_search_on_sqlite(customers_file):
     assert "Acme Corp" not in result.stdout
 
 
-def test_print_with_search_emits_filter_sql(customers_file):
-    result = synalog(str(customers_file), "print", "Customer", "--search", "Globex")
-    assert result.returncode == 0, result.stderr
-    assert "_searched" in result.stdout
-    assert "Globex" in result.stdout
-
-
 def test_search_to_csv(customers_file):
     result = synalog(
         str(customers_file), "run", "Customer", "--csv", "--search", "Berlin"
     )
     assert result.returncode == 0, result.stderr
     assert result.stdout.splitlines() == ["name,city", "Globex,Berlin"]
-
-
-def test_repl_search_command():
-    session = (
-        'Customer(name: "Acme Corp", city: "Paris");\n'
-        'Customer(name: "Globex", city: "Berlin");\n'
-        ".search Customer (?i)berlin\n"
-        ".exit\n"
-    )
-    result = synalog(stdin=session)
-    assert result.returncode == 0, result.stderr
-    assert "Globex" in result.stdout
-    assert "Acme Corp" not in result.stdout
-
-
-def test_repl_help_show_and_clear():
-    session = (
-        ".help\n"
-        'Greeting(text: "hi");\n'
-        ".show\n"
-        ".clear\n"
-        ".show\n"
-        ".exit\n"
-    )
-    result = synalog(stdin=session)
-    assert result.returncode == 0, result.stderr
-    assert ".help" in result.stdout and ".exit" in result.stdout  # help text
-    assert 'Greeting(text: "hi");' in result.stdout  # .show before clear
-    # .clear wipes the program; the trailing .show reports it empty
-    assert "(empty program)" in result.stdout
-
-
-def test_repl_sql_usage_and_unknown_command():
-    session = ".sql\n.bogus\n.exit\n"
-    result = synalog(stdin=session)
-    assert result.returncode == 0
-    assert "usage: .sql <Predicate>" in result.stderr
-    assert "unknown command '.bogus'" in result.stderr
-
-
-def test_repl_unknown_engine_is_rejected():
-    session = ".engine martian\n.exit\n"
-    result = synalog(stdin=session)
-    assert result.returncode == 0
-    assert "unknown engine 'martian'" in result.stderr
-
-
-def test_repl_load_malformed_and_missing_file(tmp_path):
-    session = ".load onlytable\n.load t /no/such/file.csv\n.exit\n"
-    result = synalog(stdin=session, cwd=tmp_path)
-    assert result.returncode == 0
-    assert "usage: .load <table> <path>" in result.stderr
-    assert "no such file" in result.stderr
-
-
-def test_repl_clear_drops_loaded_tables(employees_csv):
-    # .clear forgets loaded tables: a query depending on the table then fails.
-    session = (
-        f".load employees {employees_csv}\n"
-        ".clear\n"
-        "Employees(name:, salary:) :- employees(name:, salary:);\n"
-        "High(name:) :- Employees(name:, salary:), salary > 70000;\n"
-        "High\n"
-        ".exit\n"
-    )
-    result = synalog(stdin=session)
-    assert result.returncode == 0
-    assert "| Alice" not in result.stdout  # table gone, no rows produced
 
 
 # ---------------------------------------------------------------------------
@@ -818,9 +667,9 @@ def test_repl_clear_drops_loaded_tables(employees_csv):
 def test_init_scaffolds_the_project(tmp_path):
     result = synalog("init", cwd=tmp_path)
     assert result.returncode == 0, result.stderr
-    for folder in ("data", "tables", "entities", "relationships", "rules"):
+    for folder in ("data", "tables", "entities", "relationships", "rules", "utils"):
         assert (tmp_path / folder / ".gitkeep").is_file()
-    toml = tomllib.loads((tmp_path / "layer.toml").read_text())
+    toml = tomllib.loads((tmp_path / "synalog.toml").read_text())
     assert toml["project"] == {"name": tmp_path.name, "description": ""}
     assert (tmp_path / ".env.template").is_file()
     assert ".env" in (tmp_path / ".gitignore").read_text().splitlines()
@@ -832,9 +681,9 @@ def test_init_scaffolds_a_relative_path(tmp_path):
     result = synalog("init", "some/path", cwd=tmp_path)
     assert result.returncode == 0, result.stderr
     target = tmp_path / "some" / "path"
-    for folder in ("data", "tables", "entities", "relationships", "rules"):
+    for folder in ("data", "tables", "entities", "relationships", "rules", "utils"):
         assert (target / folder / ".gitkeep").is_file()
-    toml = tomllib.loads((target / "layer.toml").read_text())
+    toml = tomllib.loads((target / "synalog.toml").read_text())
     assert toml["project"] == {"name": "path", "description": ""}
     assert (target / ".env.template").is_file()
     assert ".env" in (target / ".gitignore").read_text().splitlines()
@@ -857,11 +706,11 @@ def test_init_keeps_an_existing_agents_md(tmp_path):
 
 
 def test_init_refuses_to_overwrite_an_existing_project(tmp_path):
-    (tmp_path / "layer.toml").write_text("# sentinel: keep me\n")
+    (tmp_path / "synalog.toml").write_text("# sentinel: keep me\n")
     result = synalog("init", cwd=tmp_path)
     assert result.returncode == 1
     assert "already exists" in result.stderr
-    assert (tmp_path / "layer.toml").read_text() == "# sentinel: keep me\n"
+    assert (tmp_path / "synalog.toml").read_text() == "# sentinel: keep me\n"
     assert not (tmp_path / ".env.template").exists()
     assert not (tmp_path / ".gitignore").exists()
     assert not (tmp_path / "AGENTS.md").exists()
@@ -874,22 +723,22 @@ def test_init_takes_at_most_one_path(tmp_path):
     assert "usage: synalog init [PATH]" in result.stderr
 
 
-def test_init_layer_toml_has_only_the_project_table(tmp_path):
+def test_init_synalog_toml_has_only_the_project_table(tmp_path):
     result = synalog("init", cwd=tmp_path)
     assert result.returncode == 0, result.stderr
-    text = (tmp_path / "layer.toml").read_text()
+    text = (tmp_path / "synalog.toml").read_text()
     data = tomllib.loads(text)
     # A local engine (duckdb) takes no [connection]: the default is its absence.
     assert set(data) == {"project"}
     assert not any(line.startswith("[connection]") for line in text.splitlines())
 
 
-def test_init_layer_toml_documents_every_engine(tmp_path):
+def test_init_synalog_toml_documents_every_engine(tmp_path):
     from synalog import project
 
     result = synalog("init", cwd=tmp_path)
     assert result.returncode == 0, result.stderr
-    text = (tmp_path / "layer.toml").read_text()
+    text = (tmp_path / "synalog.toml").read_text()
     for key, spec in project.ENGINES.items():
         assert f'# engine = "{key}"' in text
         for f in spec.fields:
@@ -897,12 +746,12 @@ def test_init_layer_toml_documents_every_engine(tmp_path):
                 assert f"# {f.key} = " in text
 
 
-def test_init_layer_toml_assigns_no_secret(tmp_path):
+def test_init_synalog_toml_assigns_no_secret(tmp_path):
     from synalog import project
 
     result = synalog("init", cwd=tmp_path)
     assert result.returncode == 0, result.stderr
-    text = (tmp_path / "layer.toml").read_text()
+    text = (tmp_path / "synalog.toml").read_text()
     uncommented = [
         line for line in text.splitlines() if line.strip() and not line.startswith("#")
     ]
@@ -914,10 +763,10 @@ def test_init_layer_toml_assigns_no_secret(tmp_path):
                 assert not any(f.key in line for line in uncommented)
 
 
-def test_init_layer_toml_defaults_to_duckdb_in_memory(tmp_path):
+def test_init_synalog_toml_defaults_to_duckdb_in_memory(tmp_path):
     result = synalog("init", cwd=tmp_path)
     assert result.returncode == 0, result.stderr
-    text = (tmp_path / "layer.toml").read_text()
+    text = (tmp_path / "synalog.toml").read_text()
     assert "runs in memory on DuckDB" in text and "--load" in text
 
 
@@ -935,13 +784,30 @@ def test_init_env_template_lists_every_secret(tmp_path):
     assert all(not line.strip() or line.startswith("#") for line in text.splitlines())
 
 
+def test_the_former_project_file_is_an_error(tmp_path, monkeypatch):
+    """Ignored, its project would run on DuckDB instead of its database."""
+    from synalog import project
+
+    (tmp_path / "layer.toml").write_text('[connection]\nengine = "trino"\nhost = "h"\ncatalog = "c"\nuser = "u"\n')
+    (tmp_path / "p.l").write_text("P(x: 1);")
+    monkeypatch.chdir(tmp_path)
+    for args in (["p.l", "run", "P"], ["p.l", "verify"], ["connect"], ["init"]):
+        result = synalog(*args, cwd=tmp_path)
+        assert result.returncode == 1 and "layer.toml: the project file is now named synalog.toml: rename it" in " ".join(
+            (result.stdout + result.stderr).split()), (result.stdout + result.stderr)
+    with pytest.raises(project.ProjectError, match="rename it"):
+        project.resolve(tmp_path)
+    (tmp_path / "layer.toml").rename(tmp_path / "synalog.toml")
+    assert "trino" in synalog("connect", cwd=tmp_path).stdout
+
+
 def test_init_agents_md_explains_the_layer(tmp_path):
     result = synalog("init", cwd=tmp_path)
     assert result.returncode == 0, result.stderr
     text = (tmp_path / "AGENTS.md").read_text()
     assert text.startswith(f"# {tmp_path.name}\n")
     assert "logic layer" in text and "compiles to SQL" in text
-    for folder in ("data/", "tables/", "entities/", "relationships/", "rules/"):
+    for folder in ("data/", "tables/", "entities/", "relationships/", "rules/", "utils/"):
         assert folder in text
     for section in ("## Layout", "## Conventions", "## Commands"):
         assert section in text
@@ -976,19 +842,19 @@ def test_init_is_deterministic(tmp_path):
     second.mkdir(parents=True)
     assert synalog("init", cwd=first).returncode == 0
     assert synalog("init", cwd=second).returncode == 0
-    names = ("layer.toml", ".env.template", ".gitignore", "AGENTS.md", "CLAUDE.md")
+    names = ("synalog.toml", ".env.template", ".gitignore", "AGENTS.md", "CLAUDE.md")
     for name in names:
         assert (first / name).read_bytes() == (second / name).read_bytes()
 
 
 # ---------------------------------------------------------------------------
-# layer.toml: the project's connection
+# synalog.toml: the project's connection
 # ---------------------------------------------------------------------------
 
 
 def _project(tmp_path, toml: str, env: str = ""):
-    """A project folder: layer.toml, an optional .env, a rule in rules/."""
-    (tmp_path / "layer.toml").write_text(toml)
+    """A project folder: synalog.toml, an optional .env, a rule in rules/."""
+    (tmp_path / "synalog.toml").write_text(toml)
     if env:
         (tmp_path / ".env").write_text(env)
     (tmp_path / "rules").mkdir()
@@ -1010,7 +876,7 @@ def test_project_file_round_trip():
 def test_project_file_refuses_secrets_and_unknown_fields(tmp_path):
     from synalog import project
 
-    path = tmp_path / "layer.toml"
+    path = tmp_path / "synalog.toml"
     path.write_text('[connection]\nengine = "psql"\nhost = "h"\ndatabase = "d"\nuser = "u"\npassword = "x"\n')
     with pytest.raises(project.ProjectError, match="SYNALOG_PSQL_PASSWORD"):
         project.connection(path)
@@ -1027,7 +893,7 @@ def test_project_file_refuses_secrets_and_unknown_fields(tmp_path):
 def test_project_resolve_reads_secrets_from_the_environment(tmp_path, monkeypatch):
     from synalog import project
 
-    (tmp_path / "layer.toml").write_text(project.dumps("psql", {"host": "h", "database": "d", "user": "u"}))
+    (tmp_path / "synalog.toml").write_text(project.dumps("psql", {"host": "h", "database": "d", "user": "u"}))
     (tmp_path / "rules").mkdir()
     monkeypatch.setenv("SYNALOG_PSQL_PASSWORD", 'p"w@:/')
     conn = project.resolve(tmp_path / "rules")  # found from a subfolder
@@ -1035,7 +901,7 @@ def test_project_resolve_reads_secrets_from_the_environment(tmp_path, monkeypatc
         "engine": "psql", "host": "h", "port": 5432, "database": "d", "user": "u",
         "password": 'p"w@:/', "sslmode": "prefer", "schema": "public",
     }
-    (tmp_path / "layer.toml").write_text("# no connection: a local project\n")
+    (tmp_path / "synalog.toml").write_text("# no connection: a local project\n")
     assert project.resolve(tmp_path) is None
 
 
@@ -1106,10 +972,10 @@ def test_introspect_defaults_to_the_project(tmp_path):
 def test_project_write_keeps_other_tables_and_lines(tmp_path):
     from synalog import config, project
 
-    (tmp_path / "layer.toml").write_text('[project]\nname = "sales"\n\n[connection]\nengine = "trino"\nhost = "old"\n')
+    (tmp_path / "synalog.toml").write_text('[project]\nname = "sales"\n\n[connection]\nengine = "trino"\nhost = "old"\n')
     (tmp_path / ".env").write_text('OTHER=1\nSYNALOG_PSQL_PASSWORD="old"\n')
     project.write(tmp_path, "psql", {"host": "h", "database": "d", "user": "u", "password": 'p"w'})
-    data = tomllib.loads((tmp_path / "layer.toml").read_text())
+    data = tomllib.loads((tmp_path / "synalog.toml").read_text())
     assert data["project"] == {"name": "sales"}
     assert data["connection"]["engine"] == "psql" and "password" not in data["connection"]
     assert (tmp_path / ".env").read_text() == 'OTHER=1\nSYNALOG_PSQL_PASSWORD="p"w"\n'
@@ -1130,7 +996,7 @@ def test_project_write_bigquery_key_and_clear(tmp_path):
     assert json.loads(key.read_text()) == {"type": "service_account"}
     assert f'GOOGLE_APPLICATION_CREDENTIALS="{key.resolve()}"' in (tmp_path / ".env").read_text()
     project.clear(tmp_path)
-    assert "connection" not in tomllib.loads((tmp_path / "layer.toml").read_text())
+    assert "connection" not in tomllib.loads((tmp_path / "synalog.toml").read_text())
     assert not key.exists() and not (tmp_path / ".env").exists()
 
 
@@ -1138,7 +1004,7 @@ def test_run_reports_a_driver_error_without_traceback(tmp_path):
     # A server that refuses the connection is reported as one error line.
     program = tmp_path / "p.l"
     program.write_text("V(x:) :- x in [1, 2];\n")
-    (tmp_path / "layer.toml").write_text('[connection]\nengine = "psql"\nhost = "127.0.0.1"\nport = 1\ndatabase = "x"\nuser = "nobody"\n')
+    (tmp_path / "synalog.toml").write_text('[connection]\nengine = "psql"\nhost = "127.0.0.1"\nport = 1\ndatabase = "x"\nuser = "nobody"\n')
     result = synalog(str(program), "run", "V", cwd=tmp_path)
     assert result.returncode == 1
     assert "OperationalError" in result.stderr + result.stdout
@@ -1157,7 +1023,7 @@ def test_run_reports_a_missing_table_without_traceback(tmp_path):
 def test_imports_resolve_from_the_project_folder(tmp_path):
     # In a project, `import tables.orders.Orders;` reads the project's
     # tables/orders.l from any of its files, wherever the CLI runs from.
-    (tmp_path / "layer.toml").write_text('[project]\nname = "shop"\ndescription = "Orders."\n')
+    (tmp_path / "synalog.toml").write_text('[project]\nname = "shop"\ndescription = "Orders."\n')
     (tmp_path / "tables").mkdir()
     (tmp_path / "rules").mkdir()
     (tmp_path / "tables" / "orders.l").write_text(
@@ -1176,3 +1042,12 @@ def test_imports_resolve_from_the_project_folder(tmp_path):
         )
         assert result.returncode == 0, result.stderr
         assert result.stdout.splitlines() == ["order_id", "2"]
+
+
+def test_run_knows_the_types_of_the_files_it_loads(tmp_path):
+    """DuckDB's ROUND takes no text: the SQL depends on the column's type."""
+    program, data = tmp_path / "p.l", tmp_path / "t.csv"
+    program.write_text("Q(v: TryCast(s, \"BIGINT\"), w: ToInt64(Coalesce(s, \"0\")), z: ToInt64(n)) :- t(s:, n:);\n")
+    data.write_text('s,n\n" 1.5 ",2.5\n')
+    result = synalog(str(program), "run", "Q", "--csv", "--load", f"t={data}")
+    assert result.returncode == 0 and result.stdout.splitlines()[1] == "2,2,3", result.stdout + result.stderr

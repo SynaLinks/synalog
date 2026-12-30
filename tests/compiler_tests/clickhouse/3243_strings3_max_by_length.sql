@@ -86,6 +86,6 @@ WITH t_1_W AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  MAX(lengthUTF8(t_0_W.w)) AS n
+  MAX(toInt64(lengthUTF8(t_0_W.w))) AS n
 FROM
   t_1_W AS t_0_W;

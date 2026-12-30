@@ -78,7 +78,7 @@ SELECT * FROM (
    UNION ALL
   
     SELECT
-      ((R.k) + (10)) AS k,
+      ((((R.k) + (10)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((R.k) + (10)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((R.k) + (10)) * toInt8(1)) - ((toFloat64(R.k)) + (toFloat64(10)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS k,
       R.x AS x
     FROM
       t_0_R AS R

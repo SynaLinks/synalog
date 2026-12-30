@@ -18,7 +18,7 @@ Non-aggregated head columns (`category` above) become the grouping key, like `GR
 | `col? Max= expr` | Maximum |
 | `col? Avg= expr` | Average |
 | `col? List= expr` | Collect all values into an array |
-| `col? Set= expr` | Collect distinct values into an array |
+| `col? Set= expr` | Collect distinct values into an array, in order, a null last |
 | `col? Count= expr` | Number of distinct values, nulls not counted |
 | `col? ArgMax= item -> score` | The `item` with the highest `score` |
 | `col? ArgMin= item -> score` | The `item` with the lowest `score` |

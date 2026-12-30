@@ -10,7 +10,7 @@ SET transform_null_in = 1;
 
 WITH t_0_C AS (SELECT
   x_4 AS g,
-  SUM(1) AS n
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN ['a', 'a', 'a', 'b', 'c', 'c'] AS x_4

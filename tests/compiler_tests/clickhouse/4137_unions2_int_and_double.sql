@@ -12,7 +12,7 @@ WITH t_0_U AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      2 AS v
+      toFloat64(2) AS v
    UNION ALL
   
     SELECT

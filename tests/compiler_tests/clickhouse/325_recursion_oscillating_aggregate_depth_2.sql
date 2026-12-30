@@ -27,7 +27,7 @@ DROP TABLE IF EXISTS synalog_home.C_fr1;
 CREATE TABLE synalog_home.C_fr1 ENGINE = Memory AS WITH t_0_C_MultBodyAggAux_f2 AS (SELECT * FROM (
   
     SELECT
-      ((C_fr0.n) + (1)) AS n
+      ((((C_fr0.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_fr0.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_fr0.n) + (1)) * toInt8(1)) - ((toFloat64(C_fr0.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.C_fr0 AS C_fr0
     WHERE
@@ -48,7 +48,7 @@ FROM
 WITH t_0_C_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
-      ((C_fr1.n) + (1)) AS n
+      ((((C_fr1.n) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_fr1.n) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_fr1.n) + (1)) * toInt8(1)) - ((toFloat64(C_fr1.n)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
     FROM
       synalog_home.C_fr1 AS C_fr1
     WHERE

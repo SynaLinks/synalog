@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  positionUTF8('日本語', '語') AS n;
+  toInt64(positionUTF8('日本語', '語')) AS n;

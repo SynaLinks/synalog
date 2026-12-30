@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_Sale AS (SELECT * FROM VALUES
   (1, "north", "tea", 4, 30),
   (2, "north", "coffee", 2, 50),
@@ -17,6 +20,7 @@ FROM
   t_2_Sale AS Sale
 GROUP BY 1)
 SELECT
-  SORT_ARRAY(COLLECT_LIST(STRUCT(R.revenue AS value, R.region AS arg)), false)[0].arg AS region
+  GET(SORT_ARRAY(COLLECT_LIST(STRUCT(R.revenue IS NOT NULL AS known, R.revenue AS value, R.region IS NOT NULL AS some, R.region AS key, R.region AS arg)), false), 0).arg AS region
 FROM
-  t_1_R AS R;
+  t_1_R AS R
+HAVING COUNT(*) >= 0;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Event AS (SELECT * FROM (
   
     SELECT
@@ -71,7 +74,7 @@ WITH t_0_Event AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  CAST(SUBSTR(Event.`at`, 1, 4) AS INT64) AS year
+  CAST(ROUND(CAST(TRIM(SUBSTR(Event.`at`, 1, 4)) AS BIGNUMERIC)) AS INT64) AS year
 FROM
   t_0_Event AS Event
 GROUP BY year ORDER BY year NULLS LAST;

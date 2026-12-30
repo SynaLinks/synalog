@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Customer AS (SELECT * FROM (
   
     SELECT
@@ -44,6 +47,6 @@ WITH t_0_Customer AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Customer.id AS id,
-  ((LENGTH(Customer.first)) + (LENGTH(Customer.last))) AS n
+  (CASE WHEN TYPEOF((LENGTH(Customer.first)) + (LENGTH(Customer.last))) = 'real' AND TYPEOF(LENGTH(Customer.first)) = 'integer' AND TYPEOF(LENGTH(Customer.last)) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (LENGTH(Customer.first)) + (LENGTH(Customer.last)) END) AS n
 FROM
-  t_0_Customer AS Customer ORDER BY id, n;
+  t_0_Customer AS Customer ORDER BY id NULLS LAST, n NULLS LAST;

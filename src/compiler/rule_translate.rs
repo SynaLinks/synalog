@@ -3,11 +3,13 @@
 // Original work: Copyright 2020 Google LLC, licensed under the Apache License, Version 2.0.
 // Modifications: Copyright 2025-2026 Yoan Sallami (Synalinks Team), licensed under the Apache License, Version 2.0.
 
+use super::numbers::VariableTypes;
 use std::collections::{HashMap, HashSet};
 use indexmap::IndexMap;
+use crate::compiler::numbers::{Number, Numbers};
 use crate::parser::{Json, JsonObject};
 use crate::compiler::{CompileResult, CompileError};
-use crate::compiler::dialects::{is_sql_keyword, sql_column, Dialect, GroupBySpec};
+use crate::compiler::dialects::{fully_known, is_sql_keyword, sql_column, Dialect, GroupBySpec};
 use crate::compiler::expr_translate::{ExprTranslator, SubqueryTranslator};
 use crate::compiler::type_inference::Type;
 
@@ -37,7 +39,7 @@ impl LogicalVariable {
 }
 
 /// Allocates unique names for tables and variables.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct NamesAllocator {
     table_count: usize,
     var_count: usize,
@@ -119,6 +121,9 @@ impl NamesAllocator {
     }
 }
 
+/// The subquery that computes the keys of a rule before it groups by them.
+const KEYED: &str = "synalog_keyed";
+
 /// Represents a single compiled rule ready for SQL generation.
 pub struct RuleStructure {
     pub this_predicate_name: String,
@@ -149,7 +154,7 @@ pub struct RuleStructure {
     /// External vocabulary for combine sub-rules (variables from outer scope)
     pub external_vocabulary: Option<HashMap<String, String>>,
     /// The types of the outer scope's variables, for a combine sub-rule.
-    pub external_types: HashMap<String, Type>,
+    pub external_types: VariableTypes,
     /// Tracks spread variables with EXCEPT fields: var_name -> (table_alias, excluded_fields)
     pub except_info: HashMap<String, (String, Vec<String>)>,
 }
@@ -172,7 +177,7 @@ impl RuleStructure {
             aggregated_fields: Vec::new(),
             synonym_log: HashMap::<String, Vec<LogicalVariable>>::new(),
             external_vocabulary: None,
-            external_types: HashMap::new(),
+            external_types: VariableTypes::default(),
             except_info: HashMap::new(),
         }
     }
@@ -212,6 +217,23 @@ impl RuleStructure {
     }
 
     /// Build the variable vocabulary: var_name → "table.column" SQL expression.
+    /// The variables aggregated, when the rule's keys are computed before it
+    /// groups by them: there are several, and one is no plain variable.
+    fn computed_first(&self, ql: &ExprTranslator, dialect: &dyn Dialect) -> Option<Vec<String>> {
+        let is_column = |key: &String| self.select.get(key).is_some_and(|e| e.is_object() && e.as_object().contains_key("variable"));
+        if !dialect.computes_keys_first() || self.distinct_vars.len() < 2 || self.distinct_vars.iter().all(is_column) {
+            return None;
+        }
+        let mut read = HashSet::new();
+        for (_, expression) in self.select.iter().filter(|(field, _)| !self.distinct_vars.contains(field)) {
+            all_mentioned_variables_impl(expression, &mut read, true);
+        }
+        let mut variables: Vec<String> = read.into_iter().filter(|v| ql.vocabulary.contains_key(v)).collect();
+        variables.sort();
+        // A whole row is no column of a subquery.
+        (!self.select.contains_key("*") && !variables.iter().any(|v| ql.vocabulary[v].ends_with('*'))).then_some(variables)
+    }
+
     pub fn vars_vocabulary(&self, dialect: &dyn Dialect) -> HashMap<String, String> {
         let mut vocab = HashMap::new();
         // Include external vocabulary first (from outer combine scope)
@@ -683,7 +705,20 @@ impl RuleStructure {
             ));
         }
 
-        let vocabulary = self.vars_vocabulary(dialect);
+        let mut vocabulary = self.vars_vocabulary(dialect);
+        let mut unsigned: Vec<(String, String)> = Vec::new();
+        for (var, (alias, field)) in &self.inv_vars_map {
+            let Some(table) = self.tables.get(alias).filter(|p| subquery_translator.is_stored(p)) else { continue };
+            if let (Some(ty), Some(sql)) = (subquery_translator.column_type(table, field), vocabulary.get_mut(var)) {
+                *sql = dialect.stored(&ty, sql);
+            }
+            if let (Some((sql_type, alone)), Some(sql)) = (subquery_translator.unsigned(table, field), vocabulary.get_mut(var)) {
+                if alone {
+                    unsigned.push((var.clone(), sql.clone()));
+                }
+                *sql = dialect.signed(sql, sql_type);
+            }
+        }
         let mut ql = ExprTranslator::new(vocabulary, dialect, flag_values);
         ql.subquery_translator = Some(subquery_translator);
         ql.within_correlated = self.external_vocabulary.as_ref().is_some_and(|v| !v.is_empty());
@@ -694,6 +729,10 @@ impl RuleStructure {
             if let Some(t) = self.tables.get(alias).and_then(|p| subquery_translator.column_type(p, field)) {
                 ql.variable_types.insert(var.clone(), t);
             }
+            let numbers = self.tables.get(alias).and_then(|p| subquery_translator.column_numbers(p, field));
+            if let Some(numbers) = numbers {
+                ql.variable_types.numbers.insert(var.clone(), numbers);
+            }
         }
         for (element, list) in &self.unnestings {
             if let Type::List(inner) = ql.value_type(list) {
@@ -701,13 +740,24 @@ impl RuleStructure {
                     ql.variable_types.insert(element.clone(), *inner);
                 }
             }
+            if let Some(numbers) = ql.numbers(list) {
+                ql.variable_types.numbers.insert(element.clone(), numbers);
+            }
         }
+
+        let first = self.computed_first(&ql, dialect);
+        let renamed: Vec<(String, String)> = first.iter().flatten().enumerate()
+            .map(|(i, var)| (var.clone(), format!("{KEYED}.synalog_v{i}")))
+            .collect();
+        let of_groups = ql.scoped(&renamed);
 
         // SELECT clause
         let mut fields = Vec::with_capacity(self.select.len());
+        let mut before = Vec::new();
         for (field_name, expression) in &self.select {
             let column_type = subquery_translator.column_type(&self.this_predicate_name, field_name).unwrap_or(Type::Any);
-            let mut sql_expr = ql.convert_to_sql_expecting(expression, &column_type)?;
+            let is_key = self.distinct_vars.contains(field_name);
+            let mut sql_expr = if is_key { &ql } else { &of_groups }.convert_to_sql_expecting(expression, &column_type)?;
             // A null of a column whose type is known has that type: PostgreSQL
             // types `null UNION null` as text, and then fails against a number.
             if sql_expr == "null" {
@@ -715,7 +765,24 @@ impl RuleStructure {
                     sql_expr = format!("CAST(null AS {})", t);
                 }
             }
+            let numbers = subquery_translator.column_numbers(&self.this_predicate_name, field_name);
+            let own_type = ql.value_type(expression);
+            let ty = if fully_known(&column_type) { &column_type } else { &own_type };
+            if numbers.as_ref().and_then(Numbers::number).is_some_and(Number::in_float) {
+                if let Some(template) = ql.in_floats(expression, ty) {
+                    sql_expr = template.replace("{0}", &sql_expr);
+                }
+            } else if let Some(template) = ql.as_record_of(expression, ty, numbers.as_ref()) {
+                sql_expr = template.replace("{0}", &sql_expr);
+            }
+            if is_key {
+                sql_expr = ql.one_zero("GROUP BY", expression, &sql_expr);
+            }
             let sql_field = sql_column(field_name, dialect);
+            if is_key && first.is_some() {
+                before.push(format!("{sql_expr} AS {sql_field}"));
+                sql_expr = format!("{KEYED}.{sql_field}");
+            }
             if field_name == "*" || sql_expr.ends_with(".*") {
                 fields.push(sql_expr);
             } else {
@@ -723,11 +790,17 @@ impl RuleStructure {
             }
         }
 
-        let mut sql = "SELECT\n".to_string();
-        sql.push_str(&fields.iter()
-            .map(|f| format!("  {}", f))
-            .collect::<Vec<_>>()
-            .join(",\n"));
+        let select = |fields: &[String]| {
+            format!("SELECT\n{}", fields.iter().map(|f| format!("  {f}")).collect::<Vec<_>>().join(",\n"))
+        };
+        let of_the_groups = select(&fields);
+        let mut sql = match &first {
+            Some(variables) => {
+                before.extend(variables.iter().enumerate().map(|(i, var)| format!("{} AS synalog_v{i}", ql.vocabulary[var])));
+                select(&before)
+            }
+            None => of_the_groups.clone(),
+        };
 
         // FROM clause
         let has_from = !self.tables.is_empty() || !self.unnestings.is_empty()
@@ -756,8 +829,12 @@ impl RuleStructure {
                         .find(|t| *t != Type::Any))
                     .unwrap_or(Type::String);
                 let holds_records = matches!(element, Type::Record { .. });
-                let list_sql = ql.convert_to_sql_expecting(list_expr, &Type::List(Box::new(element)))?;
-                let phrase = if holds_records { dialect.unnest_records_phrase() } else { dialect.unnest_phrase() }
+                let list_sql = ql.convert_to_sql_expecting(list_expr, &Type::List(Box::new(element.clone())))?;
+                let of_element = dialect.of_element(&element, ql.number(list_expr)).map(|value| {
+                    format!("LATERAL (SELECT {} AS {{1}} FROM UNNEST({{0}}) AS synalog_u) AS pushkin_{{1}}", value.replace("{0}", "synalog_u"))
+                });
+                let phrase = of_element.as_deref()
+                    .unwrap_or(if holds_records { dialect.unnest_records_phrase() } else { dialect.unnest_phrase() })
                     .replace("{0}", &list_sql)
                     .replace("{1}", element_alias);
                 from_parts.push(phrase);
@@ -788,6 +865,8 @@ impl RuleStructure {
 
         // WHERE clause
         let mut all_where: Vec<String> = Vec::new();
+        // Unsigned columns compare as they are stored: an index finds them.
+        let as_stored = ql.scoped(&unsigned);
         for c in &self.constraints {
             // Skip ephemeral predicates (type inference)
             if let Some(call) = c.as_object().get("call") {
@@ -795,7 +874,7 @@ impl RuleStructure {
                     continue;
                 }
             }
-            all_where.push(ql.convert_to_sql(c)?);
+            all_where.push(if is_plain_comparison(c) { &as_stored } else { &ql }.convert_to_sql(c)?);
         }
 
         if !all_where.is_empty() {
@@ -803,6 +882,10 @@ impl RuleStructure {
                 .map(|w| indent2(w))
                 .collect();
             sql.push_str(&format!("\nWHERE\n{}", indented_where.join(" AND\n")));
+        }
+
+        if first.is_some() {
+            sql = format!("{of_the_groups}\nFROM (\n{}\n) AS {KEYED}", indent2(&sql));
         }
 
         // GROUP BY clause
@@ -835,10 +918,24 @@ impl RuleStructure {
             if !group_items.is_empty() {
                 sql.push_str(&format!("\nGROUP BY {}", group_items.join(", ")));
             }
+        } else if let Some(condition) = dialect.having_of_one_row()
+            .filter(|_| !self.aggregated_fields.is_empty() && self.external_vocabulary.is_none())
+        {
+            sql.push_str(&format!("\nHAVING {condition}"));
         }
 
         Ok(sql)
     }
+}
+
+/// Whether it compares variables or literals, nothing computed.
+fn is_plain_comparison(constraint: &Json) -> bool {
+    let Some(call) = constraint.as_object().get("call").map(|c| c.as_object()) else { return false };
+    matches!(call["predicate_name"].as_str(), "==" | "!=" | "<" | "<=" | ">" | ">=")
+        && call["record"].as_object()["field_value"].as_array().iter().all(|fv| {
+            let of = fv.as_object()["value"].as_object().get("expression").map(|e| e.as_object());
+            of.is_some_and(|e| e.contains_key("variable") || e.contains_key("literal"))
+        })
 }
 
 /// Set of known built-in function names (not user-defined predicates), built once.
@@ -855,7 +952,7 @@ fn build_built_in_function_names() -> HashSet<String> {
     let dialect = dialects::get("bigquery").unwrap_or_else(|_| dialects::get("sqlite").unwrap());
     let mut s = (*ExprTranslator::basis_functions(dialect.as_ref())).clone();
     // Also add basis functions from other dialects to be safe
-    for engine in &["sqlite", "psql", "duckdb"] {
+    for engine in crate::compiler::dialects::SUPPORTED_ENGINES {
         if let Ok(d) = dialects::get(engine) {
             s.extend(ExprTranslator::basis_functions(d.as_ref()).iter().cloned());
         }

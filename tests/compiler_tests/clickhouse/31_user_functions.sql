@@ -10,7 +10,7 @@ SET transform_null_in = 1;
 
 SELECT
   x_11 AS x,
-  ((x_11) * (x_11)) AS sq
+  ((((x_11) * (x_11)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_11) * (x_11)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_11) * (x_11)) * toInt8(1)) - ((toFloat64(x_11)) * (toFloat64(x_11)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sq
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(5, 0)))) AS x_11 ORDER BY x;

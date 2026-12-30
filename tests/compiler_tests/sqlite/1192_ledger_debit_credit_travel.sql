@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Entry AS (SELECT * FROM (
   
     SELECT
@@ -68,7 +71,7 @@ WITH t_0_Entry AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   SUM(CASE WHEN (Entry.amount > 0) THEN Entry.amount ELSE 0 END) AS debit,
-  SUM(CASE WHEN (Entry.amount < 0) THEN - Entry.amount ELSE 0 END) AS credit
+  SUM(CASE WHEN (Entry.amount < 0) THEN (CASE WHEN TYPEOF(- (Entry.amount)) = 'real' AND TYPEOF(Entry.amount) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE - (Entry.amount) END) ELSE 0 END) AS credit
 FROM
   t_0_Entry AS Entry
 WHERE

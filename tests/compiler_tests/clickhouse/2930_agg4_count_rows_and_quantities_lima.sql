@@ -92,8 +92,8 @@ WITH t_0_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(1) AS n,
-  SUM(CASE WHEN (S.qty IS null) THEN 0 ELSE 1 END) AS known
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n,
+  (((SUM(CASE WHEN (S.qty IS null) THEN 0 ELSE 1 END)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(CASE WHEN (S.qty IS null) THEN 0 ELSE 1 END)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(CASE WHEN (S.qty IS null) THEN 0 ELSE 1 END)) * toInt8(1)) - (SUM(toFloat64(CASE WHEN (S.qty IS null) THEN 0 ELSE 1 END)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS known
 FROM
   t_0_S AS S
 WHERE

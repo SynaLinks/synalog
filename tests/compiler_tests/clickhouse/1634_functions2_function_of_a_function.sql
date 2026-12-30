@@ -92,6 +92,6 @@ WITH t_0_Sale AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Sale.id AS id,
-  ((((2) * (Sale.qty))) + (1)) AS v
+  (((((2) * (Sale.qty)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((2) * (Sale.qty)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((2) * (Sale.qty)) + (1)) * toInt8(1)) - (((toFloat64(2)) * (toFloat64(Sale.qty))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS v
 FROM
   t_0_Sale AS Sale ORDER BY id, v;

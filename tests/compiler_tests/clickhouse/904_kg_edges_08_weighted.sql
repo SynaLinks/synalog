@@ -118,7 +118,7 @@ WITH t_1_Orders AS (SELECT * FROM (
 SELECT
   Person.person_id AS person_id,
   t_0_Client.client_id AS client_id,
-  SUM(Orders.amount) AS total
+  (((SUM(Orders.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Orders.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Orders.amount)) * toInt8(1)) - (SUM(toFloat64(Orders.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS total
 FROM
   synalog_home.Person AS Person, synalog_home.Client AS t_0_Client, t_1_Orders AS Orders
 WHERE

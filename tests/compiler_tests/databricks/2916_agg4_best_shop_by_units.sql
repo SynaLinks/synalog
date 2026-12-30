@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_3_S AS (SELECT * FROM VALUES
   (1, "oslo", "2026-01-03", "tea", 2, 3.5E0),
   (2, "oslo", "2026-01-17", "cake", null, 4.0E0),
@@ -16,6 +19,7 @@ FROM
   t_3_S AS S
 GROUP BY 1)
 SELECT
-  SORT_ARRAY(COLLECT_LIST(STRUCT(t_0_U.u AS value, t_0_U.shop AS arg)), false)[0].arg AS best
+  GET(SORT_ARRAY(COLLECT_LIST(STRUCT(t_0_U.u IS NOT NULL AS known, t_0_U.u AS value, t_0_U.shop IS NOT NULL AS some, t_0_U.shop AS key, t_0_U.shop AS arg)), false), 0).arg AS best
 FROM
-  t_2_U AS t_0_U;
+  t_2_U AS t_0_U
+HAVING COUNT(*) >= 0;

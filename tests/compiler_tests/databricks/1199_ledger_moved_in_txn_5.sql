@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Entry AS (SELECT * FROM VALUES
   (1, "cash", -500),
   (1, "rent", 500),
@@ -17,4 +20,5 @@ FROM
   t_0_Entry AS Entry
 WHERE
   (Entry.amount > 0) AND
-  (Entry.txn = 5);
+  (Entry.txn = 5)
+HAVING COUNT(*) >= 0;

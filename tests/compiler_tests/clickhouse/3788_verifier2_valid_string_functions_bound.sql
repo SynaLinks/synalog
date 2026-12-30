@@ -27,6 +27,6 @@ WITH t_1_N AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   upperUTF8(t_0_N.s) AS u,
-  lengthUTF8(t_0_N.s) AS l
+  toInt64(lengthUTF8(t_0_N.s)) AS l
 FROM
   t_1_N AS t_0_N ORDER BY u;

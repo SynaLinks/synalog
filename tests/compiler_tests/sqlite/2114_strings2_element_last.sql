@@ -1,2 +1,5 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
-  (CASE WHEN ((JSON_ARRAY_LENGTH(SPLIT('a,b,c', ','))) - (1)) < 0 THEN NULL ELSE JSON_EXTRACT(SPLIT('a,b,c', ','), '$[' || ((JSON_ARRAY_LENGTH(SPLIT('a,b,c', ','))) - (1)) || ']') END) AS s;
+  (CASE WHEN (CASE WHEN TYPEOF((JSON_ARRAY_LENGTH(SPLIT('a,b,c', ','))) - (1)) = 'real' AND TYPEOF(JSON_ARRAY_LENGTH(SPLIT('a,b,c', ','))) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (JSON_ARRAY_LENGTH(SPLIT('a,b,c', ','))) - (1) END) < 0 THEN NULL ELSE JSON_EXTRACT(SPLIT('a,b,c', ','), '$[' || (CASE WHEN TYPEOF((JSON_ARRAY_LENGTH(SPLIT('a,b,c', ','))) - (1)) = 'real' AND TYPEOF(JSON_ARRAY_LENGTH(SPLIT('a,b,c', ','))) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (JSON_ARRAY_LENGTH(SPLIT('a,b,c', ','))) - (1) END) || ']') END) AS s;

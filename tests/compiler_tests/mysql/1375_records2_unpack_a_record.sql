@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 
 WITH t_0_Emp AS (SELECT * FROM (
   
@@ -74,5 +75,5 @@ FROM
   t_0_Emp AS Emp
 WHERE
   (Emp.salary < 4500) AND
-  (JSON_OBJECT('dept', Emp.dept, 'salary', Emp.salary, 'city', Emp.city) = JSON_OBJECT('dept', Emp.dept, 'salary', Emp.salary, 'city', Emp.city))
+  (JSON_OBJECT('city', Emp.city, 'dept', Emp.dept, 'salary', Emp.salary) = JSON_OBJECT('city', Emp.city, 'dept', Emp.dept, 'salary', Emp.salary))
 ) AS UNUSED_TABLE_NAME ORDER BY name IS NULL, name, dept IS NULL, dept, salary IS NULL, salary;

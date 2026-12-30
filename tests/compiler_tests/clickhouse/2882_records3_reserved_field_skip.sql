@@ -20,6 +20,6 @@ WITH t_2_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_1_V.k AS k,
-  ((t_1_V.k) * (3)) AS v
+  ((((t_1_V.k) * (3)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_1_V.k) * (3)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_1_V.k) * (3)) * toInt8(1)) - ((toFloat64(t_1_V.k)) * (toFloat64(3)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS v
 FROM
   t_2_V AS t_1_V ORDER BY k;

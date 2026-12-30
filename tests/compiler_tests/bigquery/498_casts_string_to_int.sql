@@ -1,2 +1,5 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
-  CAST("7" AS INT64) AS v;
+  CAST(ROUND(CAST(TRIM("7") AS BIGNUMERIC)) AS INT64) AS v;

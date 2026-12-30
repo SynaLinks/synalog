@@ -155,7 +155,12 @@ fn test_infix_operator() {
             )
         )
     );
-    assert_eq!(ql.convert_to_sql(&expr).unwrap(), "((t_0.col0) + (1))");
+    // Whole numbers that give a real overflowed.
+    assert_eq!(
+        ql.convert_to_sql(&expr).unwrap(),
+        "(CASE WHEN TYPEOF((t_0.col0) + (1)) = 'real' AND TYPEOF(t_0.col0) = 'integer' \
+         THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_0.col0) + (1) END)"
+    );
 }
 
 // ── Built-in functions ──
@@ -740,7 +745,7 @@ fn test_trycast_expression() {
             )
         )
     );
-    assert_eq!(ql.convert_to_sql(&expr).unwrap(), "TRY_CAST(t_0.col0 AS FLOAT64)");
+    assert_eq!(ql.convert_to_sql(&expr).unwrap(), "SYNALOG_TRY_CAST(t_0.col0, 'FLOAT64')");
 }
 
 // ── More infix operators ──
@@ -1035,7 +1040,7 @@ impl SubqueryTranslator for MockSubqueryTranslator {
     fn translate_table(&self, predicate: &str, _vocab: Option<&HashMap<String, String>>) -> crate::compiler::CompileResult<String> {
         Ok(predicate.to_string())
     }
-    fn translate_rule(&self, _rule: &Json, _vocab: &HashMap<String, String>, _types: &HashMap<String, crate::compiler::type_inference::Type>, _is_combine: bool) -> crate::compiler::CompileResult<String> {
+    fn translate_rule(&self, _rule: &Json, _vocab: &HashMap<String, String>, _types: &crate::compiler::numbers::VariableTypes, _is_combine: bool) -> crate::compiler::CompileResult<String> {
         Ok("SELECT 1 AS synalog_value".to_string())
     }
 }
@@ -1638,7 +1643,7 @@ impl SubqueryTranslator for FailingTranslator {
     fn translate_table(&self, _predicate: &str, _vocab: Option<&HashMap<String, String>>) -> crate::compiler::CompileResult<String> {
         Err(crate::compiler::CompileError::new("not found", ""))
     }
-    fn translate_rule(&self, _rule: &Json, _vocab: &HashMap<String, String>, _types: &HashMap<String, crate::compiler::type_inference::Type>, _is_combine: bool) -> crate::compiler::CompileResult<String> {
+    fn translate_rule(&self, _rule: &Json, _vocab: &HashMap<String, String>, _types: &crate::compiler::numbers::VariableTypes, _is_combine: bool) -> crate::compiler::CompileResult<String> {
         Ok("SELECT 1".to_string())
     }
 }

@@ -31,6 +31,6 @@ WITH t_1_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  argMaxIf(V.n, (- V.s, V.n), - V.s IS NOT NULL) AS w
+  tupleElement(argMax(tuple(V.n), (isNotNull((((- (V.s)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((- (V.s)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((- (V.s)) * toInt8(1)) - (- (toFloat64(V.s)))) > 4.6e18, 0), 'integer overflow') /* overflow */)), ifNull((((- (V.s)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((- (V.s)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((- (V.s)) * toInt8(1)) - (- (toFloat64(V.s)))) > 4.6e18, 0), 'integer overflow') /* overflow */) <> (((- (V.s)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((- (V.s)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((- (V.s)) * toInt8(1)) - (- (toFloat64(V.s)))) > 4.6e18, 0), 'integer overflow') /* overflow */), 0), if(ifNull((((- (V.s)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((- (V.s)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((- (V.s)) * toInt8(1)) - (- (toFloat64(V.s)))) > 4.6e18, 0), 'integer overflow') /* overflow */) <> (((- (V.s)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((- (V.s)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((- (V.s)) * toInt8(1)) - (- (toFloat64(V.s)))) > 4.6e18, 0), 'integer overflow') /* overflow */), 0), NULL, (((- (V.s)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((- (V.s)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((- (V.s)) * toInt8(1)) - (- (toFloat64(V.s)))) > 4.6e18, 0), 'integer overflow') /* overflow */)), isNotNull(V.n), V.n)), 1) AS w
 FROM
   t_1_V AS V;

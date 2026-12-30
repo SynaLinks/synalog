@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 
 SELECT
   CAST((CASE WHEN ((-7) < 0) <> ((2) < 0) THEN CEIL(CAST(-7 AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(-7 AS DOUBLE) / NULLIF(2, 0)) END) AS SIGNED) AS q;

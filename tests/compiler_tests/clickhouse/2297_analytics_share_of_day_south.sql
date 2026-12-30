@@ -95,7 +95,7 @@ WITH t_1_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_2_T AS (SELECT
-  SUM(t_3_S.v) AS t
+  (((SUM(t_3_S.v)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(t_3_S.v)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(t_3_S.v)) * toInt8(1)) - (SUM(toFloat64(t_3_S.v)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_1_S AS t_3_S
 WHERE

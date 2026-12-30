@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_B AS (SELECT * FROM (
   
     SELECT
@@ -64,6 +67,6 @@ WITH t_0_B AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  AVG(STRUCT(B.pages AS pages, (B.pages > 300) AS long).pages) AS a
+  AVG(STRUCT((B.pages > 300) AS long, B.pages AS pages).pages) AS a
 FROM
   t_0_B AS B;

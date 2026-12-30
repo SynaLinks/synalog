@@ -92,7 +92,7 @@ WITH t_0_Ship AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(Ship.kg) AS t
+  (((SUM(Ship.kg)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Ship.kg)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Ship.kg)) * toInt8(1)) - (SUM(toFloat64(Ship.kg)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_0_Ship AS Ship
 WHERE

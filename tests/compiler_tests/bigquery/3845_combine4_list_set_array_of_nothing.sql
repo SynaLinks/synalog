@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
   (SELECT
   ARRAY_AGG(1) AS synalog_value
@@ -6,7 +9,7 @@ FROM
 WHERE
   (1 > 5)) AS l,
   (SELECT
-  ARRAY_AGG(DISTINCT 1) AS synalog_value
+  ARRAY_AGG(DISTINCT 1 ORDER BY 1) AS synalog_value
 FROM
   (SELECT 'singleton' as s) as unused_singleton
 WHERE

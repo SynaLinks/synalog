@@ -12,12 +12,12 @@ WITH t_0_S AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      CAST(tuple('a', [1, 2, 3]) AS Tuple(name Nullable(String), xs Array(Nullable(Float64)))) AS r
+      CAST(CAST(tuple('a', [1, 2, 3]) AS Tuple(name Nullable(String), xs Array(Nullable(Int64)))) AS Tuple(name Nullable(String), xs Array(Nullable(Float64)))) AS r
    UNION ALL
   
     SELECT
       2 AS k,
-      CAST(tuple('b', [4]) AS Tuple(name Nullable(String), xs Array(Nullable(Float64)))) AS r
+      CAST(CAST(tuple('b', [4]) AS Tuple(name Nullable(String), xs Array(Nullable(Int64)))) AS Tuple(name Nullable(String), xs Array(Nullable(Float64)))) AS r
    UNION ALL
   
     SELECT
@@ -27,6 +27,6 @@ WITH t_0_S AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   S.k AS k,
-  length(tupleElement(S.r, 'xs')) AS n
+  toInt64(length(tupleElement(S.r, 'xs'))) AS n
 FROM
   t_0_S AS S ORDER BY k;

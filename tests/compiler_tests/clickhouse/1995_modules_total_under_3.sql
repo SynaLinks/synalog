@@ -41,7 +41,7 @@ WITH t_0_Shop_Product AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(Shop_Product.price) AS t
+  (((SUM(Shop_Product.price)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Shop_Product.price)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Shop_Product.price)) * toInt8(1)) - (SUM(toFloat64(Shop_Product.price)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_0_Shop_Product AS Shop_Product
 WHERE

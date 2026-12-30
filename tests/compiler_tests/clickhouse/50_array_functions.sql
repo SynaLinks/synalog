@@ -24,7 +24,7 @@ WITH t_1_Lists AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_Concatenated AS (SELECT
   Lists.id AS id,
-  length(arrayConcat(Lists.a, Lists.b)) AS total_size,
+  toInt64(length(arrayConcat(Lists.a, Lists.b))) AS total_size,
   (CASE WHEN 0 < 0 OR 0 >= length(arrayConcat(Lists.a, Lists.b)) THEN NULL ELSE arrayElement(arrayConcat(Lists.a, Lists.b), toInt64(0) + 1) END) AS head
 FROM
   t_1_Lists AS Lists)

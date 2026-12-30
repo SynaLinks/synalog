@@ -8,6 +8,36 @@ use crate::parser::json::{Json, JsonArray, JsonObject};
 use crate::parser::span::SpanString;
 use crate::parser::traverse::{ParseResult, ParsingException};
 
+/// Moves the typings (`x ~ Num`) of every body, a rule's or a subquery's, to a
+/// `typing` of its own beside it: they say nothing of the rows, so what reads
+/// a body does not meet them.
+pub fn typings_apart(json: &mut Json) {
+    match json {
+        Json::Object(o) => {
+            let mut typings = JsonArray::new();
+            if let Some(Json::Object(body)) = o.get_mut("body") {
+                if let Some(Json::Object(conjunction)) = body.get_mut("conjunction") {
+                    if let Some(Json::Array(conjuncts)) = conjunction.get_mut("conjunct") {
+                        let all = std::mem::take(conjuncts);
+                        for conjunct in all {
+                            match conjunct.as_object().get("typing") {
+                                Some(typing) => typings.push(typing.clone()),
+                                None => conjuncts.push(conjunct),
+                            }
+                        }
+                    }
+                }
+            }
+            if !typings.is_empty() {
+                o.insert("typing".into(), Json::Array(typings));
+            }
+            o.values_mut().for_each(typings_apart);
+        }
+        Json::Array(items) => items.iter_mut().for_each(typings_apart),
+        _ => {}
+    }
+}
+
 /// Disjunctive Normal Form rewrite: eliminates disjunctions from rule bodies
 /// by duplicating rules.
 pub fn dnf_rewrite(rules_json: &Json) -> Json {

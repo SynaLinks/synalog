@@ -10,7 +10,7 @@ SET transform_null_in = 1;
 
 SELECT
   x_9 AS c,
-  (has(['red', 'blue', 'yellow'], x_9)) AS is_primary
+  (if(isNull(x_9), null, has(['red', 'blue', 'yellow'], x_9))) AS is_primary
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN ['red', 'green', 'blue'] AS x_9 ORDER BY c;

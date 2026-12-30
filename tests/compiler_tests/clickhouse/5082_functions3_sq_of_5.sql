@@ -9,6 +9,6 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  ((5) * (5)) AS s,
-  SQRT(((((5) * (5))) + (((4) * (4))))) AS h,
+  25 AS s,
+  SQRT(41) AS h,
   CASE WHEN (5 > 0) THEN 1 WHEN (5 < 0) THEN -1 ELSE 0 END AS g;

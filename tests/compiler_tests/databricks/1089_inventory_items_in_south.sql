@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Stock AS (SELECT * FROM VALUES
   ("north", "bolt", 120),
   ("north", "nut", 40),
@@ -14,4 +17,5 @@ SELECT
 FROM
   t_0_Stock AS Stock
 WHERE
-  (Stock.warehouse = "south");
+  (Stock.warehouse = "south")
+HAVING COUNT(*) >= 0;

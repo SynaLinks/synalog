@@ -8,21 +8,17 @@ from ._synalog import (
     SUPPORTED_ENGINES,
     assertions,
     builtin_functions,
-    compile,
-    compile_all,
-    compile_many,
-    counterexamples,
-    counterexamples_all,
     dependencies,
     front_matter,
     parse,
     plan,
+    prove,
     quote_value,
     reserved_predicates,
-    search,
     statement_text,
 )
 from .checking import check
+from .compiling import compile, compile_all, compile_many, counterexamples, counterexamples_all, search
 from .execution import execute
 
 try:
@@ -45,6 +41,7 @@ __all__ = [
     "front_matter",
     "parse",
     "plan",
+    "prove",
     "quote_value",
     "reserved_predicates",
     "search",

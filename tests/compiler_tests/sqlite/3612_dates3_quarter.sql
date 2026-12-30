@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
@@ -52,6 +55,6 @@ WITH t_0_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   V.id AS id,
-  ((CAST((CASE WHEN ((((CAST(SUBSTR(V.d, 6, 2) AS INTEGER)) - (1))) < 0) <> ((3) < 0) THEN CEIL(CAST(((CAST(SUBSTR(V.d, 6, 2) AS INTEGER)) - (1)) AS REAL) / NULLIF(3, 0)) ELSE FLOOR(CAST(((CAST(SUBSTR(V.d, 6, 2) AS INTEGER)) - (1)) AS REAL) / NULLIF(3, 0)) END) AS INTEGER)) + (1)) AS q
+  (SELECT (CASE WHEN TYPEOF((synalog_o0) + (1)) = 'real' AND TYPEOF(synalog_o0) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (synalog_o0) + (1) END) FROM (SELECT CAST((CASE WHEN (((CASE WHEN TYPEOF((SYNALOG_INT64(SUBSTR(V.d, 6, 2))) - (1)) = 'real' AND TYPEOF(SYNALOG_INT64(SUBSTR(V.d, 6, 2))) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (SYNALOG_INT64(SUBSTR(V.d, 6, 2))) - (1) END)) < 0) <> ((3) < 0) THEN CEIL(CAST((CASE WHEN TYPEOF((SYNALOG_INT64(SUBSTR(V.d, 6, 2))) - (1)) = 'real' AND TYPEOF(SYNALOG_INT64(SUBSTR(V.d, 6, 2))) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (SYNALOG_INT64(SUBSTR(V.d, 6, 2))) - (1) END) AS REAL) / NULLIF(3, 0)) ELSE FLOOR(CAST((CASE WHEN TYPEOF((SYNALOG_INT64(SUBSTR(V.d, 6, 2))) - (1)) = 'real' AND TYPEOF(SYNALOG_INT64(SUBSTR(V.d, 6, 2))) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (SYNALOG_INT64(SUBSTR(V.d, 6, 2))) - (1) END) AS REAL) / NULLIF(3, 0)) END) AS INTEGER) AS synalog_o0)) AS q
 FROM
   t_0_V AS V ORDER BY id NULLS LAST;

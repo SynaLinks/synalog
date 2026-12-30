@@ -75,7 +75,7 @@ WITH t_0_B AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   B.author AS author,
-  SUM(CASE WHEN tupleElement(CAST(tuple((B.pages > 300), B.pages) AS Tuple(long Nullable(Bool), pages Nullable(Float64))), 'long') THEN 1 ELSE 0 END) AS n
+  (((SUM(CASE WHEN tupleElement(CAST(tuple((B.pages > 300), B.pages) AS Tuple(long Nullable(Bool), pages Nullable(Int64))), 'long') THEN 1 ELSE 0 END)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(CASE WHEN tupleElement(CAST(tuple((B.pages > 300), B.pages) AS Tuple(long Nullable(Bool), pages Nullable(Int64))), 'long') THEN 1 ELSE 0 END)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(CASE WHEN tupleElement(CAST(tuple((B.pages > 300), B.pages) AS Tuple(long Nullable(Bool), pages Nullable(Int64))), 'long') THEN 1 ELSE 0 END)) * toInt8(1)) - (SUM(toFloat64(CASE WHEN tupleElement(CAST(tuple((B.pages > 300), B.pages) AS Tuple(long Nullable(Bool), pages Nullable(Int64))), 'long') THEN 1 ELSE 0 END)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_0_B AS B
 GROUP BY 1 ORDER BY author, n;

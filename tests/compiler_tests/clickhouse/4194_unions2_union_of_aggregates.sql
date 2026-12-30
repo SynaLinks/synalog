@@ -74,7 +74,7 @@ t_1_S_MultBodyAggAux AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_S AS (SELECT
   S_MultBodyAggAux.src AS src,
-  SUM(S_MultBodyAggAux.t) AS t
+  (((SUM(S_MultBodyAggAux.t)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(S_MultBodyAggAux.t)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(S_MultBodyAggAux.t)) * toInt8(1)) - (SUM(toFloat64(S_MultBodyAggAux.t)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_1_S_MultBodyAggAux AS S_MultBodyAggAux
 GROUP BY 1)

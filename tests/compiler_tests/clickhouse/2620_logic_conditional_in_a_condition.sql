@@ -63,5 +63,5 @@ SELECT
 FROM
   t_0_A AS A
 WHERE
-  (CASE WHEN (A.hours < 5) THEN ((A.hours) * (2)) ELSE A.hours END >= 8)
+  (CASE WHEN (A.hours < 5) THEN ((((A.hours) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((A.hours) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((A.hours) * (2)) * toInt8(1)) - ((toFloat64(A.hours)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) ELSE A.hours END >= 8)
 GROUP BY 1 ORDER BY id;

@@ -93,7 +93,7 @@ WITH t_1_I AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_S AS (SELECT
   I.customer AS customer,
-  arraySort(groupUniqArray(I.item)) AS items
+  arraySort(arrayMap(t -> t.1, groupUniqArray(tuple(I.item)))) AS items
 FROM
   t_1_I AS I
 GROUP BY 1)

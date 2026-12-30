@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_X AS (SELECT * FROM VALUES
   (1, 7),
   (2, -7),
@@ -11,4 +14,5 @@ AS UNUSED_TABLE_NAME(k, x))
 SELECT
   SUM(t_0_X.x) AS s
 FROM
-  t_1_X AS t_0_X;
+  t_1_X AS t_0_X
+HAVING COUNT(*) >= 0;

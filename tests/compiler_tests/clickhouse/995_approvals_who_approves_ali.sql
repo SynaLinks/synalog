@@ -38,7 +38,7 @@ t_1_Effective_MultBodyAggAux AS (SELECT * FROM (
     FROM
       t_2_ApproverOf AS ApproverOf
     WHERE
-      NOT (ApproverOf.approver IS NOT NULL AND CAST(ApproverOf.approver AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+      NOT (ApproverOf.approver IS NOT NULL AND if(toTypeName(ApproverOf.approver) LIKE '%Float%' AND CAST(ApproverOf.approver AS Nullable(String)) = '-0', '0', CAST(ApproverOf.approver AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
         'dan' AS synalog_k0
       FROM
         (SELECT 'singleton' as s) as unused_singleton

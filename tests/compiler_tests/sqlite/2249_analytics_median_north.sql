@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_4_S AS (SELECT * FROM (
   
     SELECT
@@ -128,12 +131,22 @@ t_0_Mid AS (SELECT * FROM (
     FROM
       t_4_S AS S, t_5_N AS t_2_N
     WHERE
-      (((((2) * (COALESCE((SELECT
+      ((CASE WHEN TYPEOF(((2) * (COALESCE((SELECT
         SUM(MagicalEntangle(1, x_24.value)) AS synalog_value
       FROM
         t_8_Before AS Before, JSON_EACH(JSON_ARRAY(0)) as x_24
       WHERE
-        (Before.d = S.d)), 0)))) + (1)) = t_2_N.n) AND
+        (Before.d = S.d)), 0))) + (1)) = 'real' AND TYPEOF(COALESCE((SELECT
+        SUM(MagicalEntangle(1, x_24.value)) AS synalog_value
+      FROM
+        t_8_Before AS Before, JSON_EACH(JSON_ARRAY(0)) as x_24
+      WHERE
+        (Before.d = S.d)), 0)) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE ((2) * (COALESCE((SELECT
+        SUM(MagicalEntangle(1, x_24.value)) AS synalog_value
+      FROM
+        t_8_Before AS Before, JSON_EACH(JSON_ARRAY(0)) as x_24
+      WHERE
+        (Before.d = S.d)), 0))) + (1) END) = t_2_N.n) AND
       (S.r = 'north')
    UNION ALL
   
@@ -142,12 +155,22 @@ t_0_Mid AS (SELECT * FROM (
     FROM
       t_4_S AS t_21_S, t_5_N AS t_19_N
     WHERE
-      (((2) * (COALESCE((SELECT
+      ((CASE WHEN TYPEOF((2) * (COALESCE((SELECT
         SUM(MagicalEntangle(1, x_84.value)) AS synalog_value
       FROM
         t_8_Before AS t_24_Before, JSON_EACH(JSON_ARRAY(0)) as x_84
       WHERE
-        (t_24_Before.d = t_21_S.d)), 0))) = t_19_N.n) AND
+        (t_24_Before.d = t_21_S.d)), 0))) = 'real' AND TYPEOF(COALESCE((SELECT
+        SUM(MagicalEntangle(1, x_84.value)) AS synalog_value
+      FROM
+        t_8_Before AS t_24_Before, JSON_EACH(JSON_ARRAY(0)) as x_84
+      WHERE
+        (t_24_Before.d = t_21_S.d)), 0)) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (2) * (COALESCE((SELECT
+        SUM(MagicalEntangle(1, x_84.value)) AS synalog_value
+      FROM
+        t_8_Before AS t_24_Before, JSON_EACH(JSON_ARRAY(0)) as x_84
+      WHERE
+        (t_24_Before.d = t_21_S.d)), 0)) END) = t_19_N.n) AND
       (t_21_S.r = 'north')
    UNION ALL
   
@@ -156,12 +179,22 @@ t_0_Mid AS (SELECT * FROM (
     FROM
       t_4_S AS t_37_S, t_5_N AS t_35_N
     WHERE
-      (((((2) * (COALESCE((SELECT
+      ((CASE WHEN TYPEOF(((2) * (COALESCE((SELECT
         SUM(MagicalEntangle(1, x_138.value)) AS synalog_value
       FROM
         t_8_Before AS t_38_Before, JSON_EACH(JSON_ARRAY(0)) as x_138
       WHERE
-        (t_38_Before.d = t_37_S.d)), 0)))) + (2)) = t_35_N.n) AND
+        (t_38_Before.d = t_37_S.d)), 0))) + (2)) = 'real' AND TYPEOF(COALESCE((SELECT
+        SUM(MagicalEntangle(1, x_138.value)) AS synalog_value
+      FROM
+        t_8_Before AS t_38_Before, JSON_EACH(JSON_ARRAY(0)) as x_138
+      WHERE
+        (t_38_Before.d = t_37_S.d)), 0)) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE ((2) * (COALESCE((SELECT
+        SUM(MagicalEntangle(1, x_138.value)) AS synalog_value
+      FROM
+        t_8_Before AS t_38_Before, JSON_EACH(JSON_ARRAY(0)) as x_138
+      WHERE
+        (t_38_Before.d = t_37_S.d)), 0))) + (2) END) = t_35_N.n) AND
       (t_37_S.r = 'north')
   
 ) AS UNUSED_TABLE_NAME  )

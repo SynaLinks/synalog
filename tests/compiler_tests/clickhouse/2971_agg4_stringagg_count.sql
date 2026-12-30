@@ -99,6 +99,6 @@ FROM
 GROUP BY 1)
 SELECT
   A.shop AS shop,
-  length(splitByString(',', ifNull(A.s, ''))) AS n
+  toInt64(length(splitByString(',', ifNull(A.s, '')))) AS n
 FROM
   t_0_A AS A ORDER BY shop, n;

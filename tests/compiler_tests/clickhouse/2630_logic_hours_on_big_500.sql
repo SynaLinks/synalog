@@ -92,7 +92,7 @@ t_1_Proj AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   A.id AS id,
-  SUM(CASE WHEN (Proj.budget > 500) THEN A.hours ELSE 0 END) AS h
+  (((SUM(CASE WHEN (Proj.budget > 500) THEN A.hours ELSE 0 END)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(CASE WHEN (Proj.budget > 500) THEN A.hours ELSE 0 END)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(CASE WHEN (Proj.budget > 500) THEN A.hours ELSE 0 END)) * toInt8(1)) - (SUM(toFloat64(CASE WHEN (Proj.budget > 500) THEN A.hours ELSE 0 END)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS h
 FROM
   t_0_A AS A, t_1_Proj AS Proj
 WHERE

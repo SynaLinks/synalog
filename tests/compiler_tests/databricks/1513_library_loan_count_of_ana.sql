@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Loan AS (SELECT * FROM VALUES
   ("ana", 1, "2026-01-03", "2026-01-20"),
   ("ana", 4, "2026-02-01", "2026-03-15"),
@@ -15,4 +18,5 @@ SELECT
 FROM
   t_0_Loan AS Loan
 WHERE
-  (Loan.member = "ana");
+  (Loan.member = "ana")
+HAVING COUNT(*) >= 0;

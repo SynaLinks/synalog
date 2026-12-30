@@ -78,12 +78,12 @@ WHERE
 -- Interacting with table synalog_home.R
 
 WITH t_1_T AS (SELECT
-  SUM(x_4) AS t
+  (((SUM(x_4)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(x_4)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(x_4)) * toInt8(1)) - (SUM(toFloat64(x_4)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   synalog_home.R AS t_2_R
   ARRAY JOIN t_2_R.l AS x_4)
 SELECT
-  length(R.l) AS n,
+  toInt64(length(R.l)) AS n,
   t_0_T.t AS t
 FROM
   synalog_home.R AS R, t_1_T AS t_0_T;

@@ -27,6 +27,6 @@ t_0_C AS (SELECT
 FROM
   t_1_V AS V)
 SELECT
-  length(C.l) AS n
+  toInt64(length(C.l)) AS n
 FROM
   t_0_C AS C;

@@ -11,7 +11,7 @@ SET transform_null_in = 1;
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
-      1 AS x
+      toFloat64(1) AS x
    UNION ALL
   
     SELECT
@@ -19,6 +19,6 @@ WITH t_0_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(V.x) AS t
+  (((SUM(V.x)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(V.x)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(V.x)) * toInt8(1)) - (SUM(toFloat64(V.x)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_0_V AS V;

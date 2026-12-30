@@ -79,18 +79,21 @@ def test_predicates_capitalized_column_uses_explicit_mapping():
     assert check(text, engine="psql")[0] == []
 
 
-def test_predicates_skip_unquotable_columns_with_comment():
-    rows = [("public", "t", "id"), ("public", "t", "created at")]
+def test_predicates_read_any_column_in_backticks():
+    rows = [("public", "t", c, "bigint", True) for c in ("Order ID", "order_id", "Order-ID", "2024", "prix €")]
     text = predicates("psql", rows)
+    assert (
+        "PublicT(order_id_2:, order_id:, order_id_3:, c_2024:, prix:) :- public.t(`Order ID`: order_id_2, order_id:, "
+        "`Order-ID`: order_id_3, `2024`: c_2024, `prix €`: prix),\n  order_id_2 ~ Int, order_id ~ Int,"
+    ) in text
+    assert check(text, engine="psql")[0] == []
+
+
+def test_predicates_skip_a_column_no_program_can_name():
+    text = predicates("psql", [("public", "t", "id"), ("public", "t", "a`b"), ("public", "weird", 'a"b')])
     assert "PublicT(id:) :- public.t(id:);" in text
-    assert "skipped column(s) needing quoting: created at" in text
-
-
-def test_predicates_omit_table_with_no_representable_columns():
-    rows = [("public", "weird", "a b"), ("public", "weird", "c d")]
-    text = predicates("psql", rows)
+    assert "skipped column(s) no program can name: a`b" in text
     assert "no representable columns, omitted" in text
-    assert "PublicWeird(" not in text
 
 
 def test_predicate_name_collision_is_suffixed():
@@ -101,7 +104,7 @@ def test_predicate_name_collision_is_suffixed():
     assert "PublicUserRoles2(a:)" in text
 
 
-@pytest.mark.parametrize("engine", ["psql", "trino", "presto", "databricks", "clickhouse", "mysql"])
+@pytest.mark.parametrize("engine", ["psql", "trino", "presto", "databricks", "mysql"])
 def test_info_schema_sql_shape(engine):
     sql = _introspect_sql(engine, None)
     assert "information_schema.columns" in sql
@@ -122,10 +125,10 @@ def test_databricks_prefers_information_schema_when_available():
 
     def fetch(sql):
         seen.append(sql)
-        return [("public", "t", "a"), ("public", "t", "b")]
+        return [("public", "t", "a", "bigint", "NO"), ("public", "t", "b", "map<string,int>", "YES")]
 
     text = introspect.introspect("databricks", fetch=fetch)
-    assert "PublicT(a:, b:) :- public.t(a:, b:);" in text
+    assert "PublicT(a:, b:) :- public.t(a:, b:),\n  a ~ Required(Int);" in text
     assert seen == [_introspect_sql("databricks", None)]  # exactly one query
 
 
@@ -150,8 +153,8 @@ def test_databricks_falls_back_to_show_without_information_schema():
         return [("id", "int", None), ("amount", "double", None)]  # orders
 
     text = introspect.introspect("databricks", fetch=fetch)
-    assert "ShopCustomers(id:, full_name:) :- shop.customers(id:, full_name:);" in text
-    assert "ShopOrders(id:, amount:) :- shop.orders(id:, amount:);" in text
+    assert "ShopCustomers(id:, full_name:) :- shop.customers(id:, full_name:),\n  id ~ Int, full_name ~ Str;" in text
+    assert "ShopOrders(id:, amount:) :- shop.orders(id:, amount:),\n  id ~ Int, amount ~ Float;" in text
     assert "information_schema" not in text  # system schema excluded
     assert check(text, engine="databricks")[0] == []
 

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_C AS (SELECT * FROM (
   
     SELECT
@@ -43,6 +46,6 @@ WITH t_0_C AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  MAX(CAST((CASE WHEN ((((C.id) * (10))) < 0) <> ((3) < 0) THEN CEIL(CAST(((C.id) * (10)) AS REAL) / NULLIF(3, 0)) ELSE FLOOR(CAST(((C.id) * (10)) AS REAL) / NULLIF(3, 0)) END) AS INTEGER)) AS m
+  MAX(CAST((CASE WHEN (((CASE WHEN TYPEOF((C.id) * (10)) = 'real' AND TYPEOF(C.id) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C.id) * (10) END)) < 0) <> ((3) < 0) THEN CEIL(CAST((CASE WHEN TYPEOF((C.id) * (10)) = 'real' AND TYPEOF(C.id) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C.id) * (10) END) AS REAL) / NULLIF(3, 0)) ELSE FLOOR(CAST((CASE WHEN TYPEOF((C.id) * (10)) = 'real' AND TYPEOF(C.id) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C.id) * (10) END) AS REAL) / NULLIF(3, 0)) END) AS INTEGER)) AS m
 FROM
   t_0_C AS C;

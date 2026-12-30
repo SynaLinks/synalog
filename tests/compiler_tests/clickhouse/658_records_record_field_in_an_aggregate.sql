@@ -11,14 +11,14 @@ SET transform_null_in = 1;
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
-      CAST(tuple(2) AS Tuple(a Nullable(Float64))) AS r
+      CAST(tuple(2) AS Tuple(a Nullable(Int64))) AS r
    UNION ALL
   
     SELECT
-      CAST(tuple(3) AS Tuple(a Nullable(Float64))) AS r
+      CAST(tuple(3) AS Tuple(a Nullable(Int64))) AS r
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(tupleElement(V.r, 'a')) AS t
+  (((SUM(tupleElement(V.r, 'a'))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(tupleElement(V.r, 'a'))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(tupleElement(V.r, 'a'))) * toInt8(1)) - (SUM(toFloat64(tupleElement(V.r, 'a'))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_0_V AS V;

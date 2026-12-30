@@ -92,7 +92,7 @@ WITH t_0_Sale AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Sale.region AS region,
-  SUM(CASE WHEN (Sale.price < 60) THEN Sale.qty ELSE 0 END) AS units
+  (((SUM(CASE WHEN (Sale.price < 60) THEN Sale.qty ELSE 0 END)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(CASE WHEN (Sale.price < 60) THEN Sale.qty ELSE 0 END)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(CASE WHEN (Sale.price < 60) THEN Sale.qty ELSE 0 END)) * toInt8(1)) - (SUM(toFloat64(CASE WHEN (Sale.price < 60) THEN Sale.qty ELSE 0 END)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS units
 FROM
   t_0_Sale AS Sale
 GROUP BY 1 ORDER BY region, units;

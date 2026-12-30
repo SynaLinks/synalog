@@ -96,11 +96,11 @@ WITH t_3_S AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_2_T AS (SELECT
   S.r AS r,
-  SUM(S.v) AS t
+  (((SUM(S.v)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(S.v)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(S.v)) * toInt8(1)) - (SUM(toFloat64(S.v)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_3_S AS S
 GROUP BY 1)
 SELECT
-  argMaxIf(t_0_T.r, (t_0_T.t, t_0_T.r), t_0_T.t IS NOT NULL) AS r
+  tupleElement(argMax(tuple(t_0_T.r), (isNotNull(t_0_T.t), ifNull(t_0_T.t <> t_0_T.t, 0), if(ifNull(t_0_T.t <> t_0_T.t, 0), NULL, t_0_T.t), isNotNull(t_0_T.r), t_0_T.r)), 1) AS r
 FROM
   t_2_T AS t_0_T;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_C AS (SELECT * FROM VALUES
   (1, "AB-001", "north", 12.5E0),
   (2, "AB-017", "south", -3.75E0),
@@ -9,4 +12,5 @@ AS UNUSED_TABLE_NAME(id, code, zone, x))
 SELECT
   MAX(CAST((CASE WHEN ((((C.id) * (10))) < 0) <> ((3) < 0) THEN CEIL(CAST(((C.id) * (10)) AS DOUBLE) / NULLIF(3, 0)) ELSE FLOOR(CAST(((C.id) * (10)) AS DOUBLE) / NULLIF(3, 0)) END) AS BIGINT)) AS m
 FROM
-  t_0_C AS C;
+  t_0_C AS C
+HAVING COUNT(*) >= 0;

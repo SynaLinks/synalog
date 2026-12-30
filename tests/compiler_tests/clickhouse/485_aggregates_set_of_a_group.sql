@@ -32,12 +32,12 @@ WITH t_2_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_1_S AS (SELECT
   V.g AS g,
-  arraySort(groupUniqArray(V.x)) AS s
+  arraySort(arrayMap(t -> t.1, groupUniqArray(tuple(V.x)))) AS s
 FROM
   t_2_V AS V
 GROUP BY 1)
 SELECT
   t_0_S.g AS g,
-  length(t_0_S.s) AS n
+  toInt64(length(t_0_S.s)) AS n
 FROM
   t_1_S AS t_0_S ORDER BY g;

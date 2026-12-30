@@ -447,7 +447,7 @@ SELECT
 FROM
   t_0_After_sn_step AS After_sn_step
 WHERE
-  NOT ((CAST(After_sn_step.book AS Nullable(String)), CAST(After_sn_step.next AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(After_sn_step.book) LIKE '%Float%' AND CAST(After_sn_step.book AS Nullable(String)) = '-0', '0', CAST(After_sn_step.book AS Nullable(String))), if(toTypeName(After_sn_step.next) LIKE '%Float%' AND CAST(After_sn_step.next AS Nullable(String)) = '-0', '0', CAST(After_sn_step.next AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     After_sn_full.book AS synalog_k0,
     After_sn_full.next AS synalog_k1
   FROM
@@ -510,7 +510,7 @@ SELECT
 FROM
   t_0_After_sn_back_step AS After_sn_back_step
 WHERE
-  NOT ((CAST(After_sn_back_step.book AS Nullable(String)), CAST(After_sn_back_step.next AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(After_sn_back_step.book) LIKE '%Float%' AND CAST(After_sn_back_step.book AS Nullable(String)) = '-0', '0', CAST(After_sn_back_step.book AS Nullable(String))), if(toTypeName(After_sn_back_step.next) LIKE '%Float%' AND CAST(After_sn_back_step.next AS Nullable(String)) = '-0', '0', CAST(After_sn_back_step.next AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     After_sn_full.book AS synalog_k0,
     After_sn_full.next AS synalog_k1
   FROM
@@ -573,7 +573,7 @@ SELECT
 FROM
   t_0_After_sn_step AS After_sn_step
 WHERE
-  NOT ((CAST(After_sn_step.book AS Nullable(String)), CAST(After_sn_step.next AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(After_sn_step.book) LIKE '%Float%' AND CAST(After_sn_step.book AS Nullable(String)) = '-0', '0', CAST(After_sn_step.book AS Nullable(String))), if(toTypeName(After_sn_step.next) LIKE '%Float%' AND CAST(After_sn_step.next AS Nullable(String)) = '-0', '0', CAST(After_sn_step.next AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     After_sn_full.book AS synalog_k0,
     After_sn_full.next AS synalog_k1
   FROM
@@ -636,7 +636,7 @@ SELECT
 FROM
   t_0_After_sn_back_step AS After_sn_back_step
 WHERE
-  NOT ((CAST(After_sn_back_step.book AS Nullable(String)), CAST(After_sn_back_step.next AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(After_sn_back_step.book) LIKE '%Float%' AND CAST(After_sn_back_step.book AS Nullable(String)) = '-0', '0', CAST(After_sn_back_step.book AS Nullable(String))), if(toTypeName(After_sn_back_step.next) LIKE '%Float%' AND CAST(After_sn_back_step.next AS Nullable(String)) = '-0', '0', CAST(After_sn_back_step.next AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     After_sn_full.book AS synalog_k0,
     After_sn_full.next AS synalog_k1
   FROM
@@ -699,7 +699,7 @@ SELECT
 FROM
   t_0_After_sn_step AS After_sn_step
 WHERE
-  NOT ((CAST(After_sn_step.book AS Nullable(String)), CAST(After_sn_step.next AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(After_sn_step.book) LIKE '%Float%' AND CAST(After_sn_step.book AS Nullable(String)) = '-0', '0', CAST(After_sn_step.book AS Nullable(String))), if(toTypeName(After_sn_step.next) LIKE '%Float%' AND CAST(After_sn_step.next AS Nullable(String)) = '-0', '0', CAST(After_sn_step.next AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     After_sn_full.book AS synalog_k0,
     After_sn_full.next AS synalog_k1
   FROM
@@ -762,7 +762,7 @@ SELECT
 FROM
   t_0_After_sn_back_step AS After_sn_back_step
 WHERE
-  NOT ((CAST(After_sn_back_step.book AS Nullable(String)), CAST(After_sn_back_step.next AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(After_sn_back_step.book) LIKE '%Float%' AND CAST(After_sn_back_step.book AS Nullable(String)) = '-0', '0', CAST(After_sn_back_step.book AS Nullable(String))), if(toTypeName(After_sn_back_step.next) LIKE '%Float%' AND CAST(After_sn_back_step.next AS Nullable(String)) = '-0', '0', CAST(After_sn_back_step.next AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     After_sn_full.book AS synalog_k0,
     After_sn_full.next AS synalog_k1
   FROM

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_A AS (SELECT * FROM (
   
     SELECT
@@ -49,7 +52,7 @@ t_3_B AS (SELECT * FROM (
 t_1_U_MultBodyAggAux AS (SELECT * FROM (
   
     SELECT
-      ((A.x) + (2)) AS x
+      (CASE WHEN TYPEOF((A.x) + (2)) = 'real' AND TYPEOF(A.x) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (A.x) + (2) END) AS x
     FROM
       t_2_A AS A
    UNION ALL

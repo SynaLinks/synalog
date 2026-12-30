@@ -93,12 +93,12 @@ WITH t_3_S AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_2_U AS (SELECT
   S.shop AS shop,
-  SUM(S.qty) AS u
+  (((SUM(S.qty)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(S.qty)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(S.qty)) * toInt8(1)) - (SUM(toFloat64(S.qty)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS u
 FROM
   t_3_S AS S
 GROUP BY 1),
 t_4_T AS (SELECT
-  SUM(t_5_S.qty) AS t
+  (((SUM(t_5_S.qty)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(t_5_S.qty)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(t_5_S.qty)) * toInt8(1)) - (SUM(toFloat64(t_5_S.qty)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_3_S AS t_5_S)
 SELECT

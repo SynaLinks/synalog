@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
@@ -51,7 +54,7 @@ WITH t_0_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  CAST(SUBSTR(V.d, 1, 4) AS BIGINT) AS y,
+  CAST(CAST(TRIM(SUBSTR(V.d, 1, 4)) AS DECIMAL(38,18)) AS BIGINT) AS y,
   SUM(1) AS n
 FROM
   t_0_V AS V

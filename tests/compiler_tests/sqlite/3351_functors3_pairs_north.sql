@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_Sale AS (SELECT * FROM (
   
     SELECT
@@ -63,6 +66,6 @@ FROM
   t_2_Sale AS Sale, t_2_Sale AS t_1_Sale
 WHERE
   (Sale.id < t_1_Sale.id) AND
-  (((Sale.amount) + (t_1_Sale.amount)) > 200) AND
+  ((CASE WHEN TYPEOF((Sale.amount) + (t_1_Sale.amount)) = 'real' AND TYPEOF(Sale.amount) = 'integer' AND TYPEOF(t_1_Sale.amount) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Sale.amount) + (t_1_Sale.amount) END) > 200) AND
   (Sale.region = 'north') AND
-  (t_1_Sale.region = 'north') ORDER BY a, b;
+  (t_1_Sale.region = 'north') ORDER BY a NULLS LAST, b NULLS LAST;

@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 
 WITH t_1_B AS (SELECT * FROM (
   
@@ -75,7 +76,7 @@ WITH t_1_B AS (SELECT * FROM (
 SELECT * FROM (
 SELECT
   B.id AS id,
-  JSON_VALUE(JSON_EXTRACT(NULLIF(JSON_EXTRACT(JSON_OBJECT('b', JSON_OBJECT('c', B.pages)), '$."b"'), CAST('null' AS JSON)), '$."c"'), '$' RETURNING DOUBLE) AS v
+  JSON_VALUE(JSON_EXTRACT(NULLIF(JSON_EXTRACT(JSON_OBJECT('b', JSON_OBJECT('c', B.pages)), '$."b"'), CAST('null' AS JSON)), '$."c"'), '$' RETURNING SIGNED ERROR ON ERROR) AS v
 FROM
   t_1_B AS B
 ) AS UNUSED_TABLE_NAME ORDER BY id IS NULL, id, v IS NULL, v;

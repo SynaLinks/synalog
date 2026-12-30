@@ -108,7 +108,7 @@ WITH t_2_S AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_1_T AS (SELECT
   S.p AS p,
-  SUM(S.q) AS t
+  (((SUM(S.q)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(S.q)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(S.q)) * toInt8(1)) - (SUM(toFloat64(S.q)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_2_S AS S
 GROUP BY 1)

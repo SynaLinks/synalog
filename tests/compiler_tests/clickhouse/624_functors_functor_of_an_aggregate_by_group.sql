@@ -27,7 +27,7 @@ WITH t_1_In1 AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_T1 AS (SELECT
   In1.g AS g,
-  SUM(In1.v) AS t
+  (((SUM(In1.v)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(In1.v)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(In1.v)) * toInt8(1)) - (SUM(toFloat64(In1.v)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_1_In1 AS In1
 GROUP BY 1)

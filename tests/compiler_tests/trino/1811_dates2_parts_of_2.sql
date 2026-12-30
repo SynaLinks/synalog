@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Event AS (SELECT * FROM (
   
     SELECT
@@ -71,11 +74,11 @@ WITH t_0_Event AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  CAST(SUBSTR(Event."at", 1, 4) AS BIGINT) AS y,
-  CAST(SUBSTR(Event."at", 6, 2) AS BIGINT) AS m,
-  CAST(SUBSTR(Event."at", 9, 2) AS BIGINT) AS d,
-  CAST(SUBSTR(Event."at", 12, 2) AS BIGINT) AS h,
-  CAST(SUBSTR(Event."at", 15, 2) AS BIGINT) AS mi
+  CAST(CAST(TRIM(SUBSTR(Event."at", 1, 4)) AS DECIMAL(38,18)) AS BIGINT) AS y,
+  CAST(CAST(TRIM(SUBSTR(Event."at", 6, 2)) AS DECIMAL(38,18)) AS BIGINT) AS m,
+  CAST(CAST(TRIM(SUBSTR(Event."at", 9, 2)) AS DECIMAL(38,18)) AS BIGINT) AS d,
+  CAST(CAST(TRIM(SUBSTR(Event."at", 12, 2)) AS DECIMAL(38,18)) AS BIGINT) AS h,
+  CAST(CAST(TRIM(SUBSTR(Event."at", 15, 2)) AS DECIMAL(38,18)) AS BIGINT) AS mi
 FROM
   t_0_Event AS Event
 WHERE

@@ -9,6 +9,6 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  ((7) * (7)) AS s,
-  SQRT(((((7) * (7))) + (((4) * (4))))) AS h,
+  49 AS s,
+  SQRT(65) AS h,
   CASE WHEN (7 > 0) THEN 1 WHEN (7 < 0) THEN -1 ELSE 0 END AS g;

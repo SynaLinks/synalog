@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_V AS (SELECT * FROM VALUES
   (1, 7),
   (2, -7),
@@ -14,7 +17,8 @@ t_1_M AS (SELECT
   AVG(V.x) AS m,
   AVG(((V.x) * (V.x))) AS m2
 FROM
-  t_2_V AS V)
+  t_2_V AS V
+HAVING COUNT(*) >= 0)
 SELECT
   t_0_M.m AS mean,
   ((t_0_M.m2) - ((POW(t_0_M.m, 2)))) AS var

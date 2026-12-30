@@ -85,8 +85,8 @@ t_0_D_MultBodyAggAux AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   D_MultBodyAggAux.u AS u,
-  SUM(D_MultBodyAggAux.followers) AS followers,
-  SUM(D_MultBodyAggAux.following) AS following
+  (((SUM(D_MultBodyAggAux.followers)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(D_MultBodyAggAux.followers)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(D_MultBodyAggAux.followers)) * toInt8(1)) - (SUM(toFloat64(D_MultBodyAggAux.followers)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS followers,
+  (((SUM(D_MultBodyAggAux.following)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(D_MultBodyAggAux.following)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(D_MultBodyAggAux.following)) * toInt8(1)) - (SUM(toFloat64(D_MultBodyAggAux.following)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS following
 FROM
   t_0_D_MultBodyAggAux AS D_MultBodyAggAux
 GROUP BY 1 ORDER BY u, followers, following;

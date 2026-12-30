@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_E AS (SELECT * FROM (
   
     SELECT
@@ -74,4 +77,4 @@ SELECT
 FROM
   t_0_E AS E, t_1_D AS D
 WHERE
-  (((E.dept) * (2)) = ((D.dept) + (0))) ORDER BY name, dname;
+  ((CASE WHEN TYPEOF((E.dept) * (2)) = 'real' AND TYPEOF(E.dept) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (E.dept) * (2) END) = (CASE WHEN TYPEOF((D.dept) + (0)) = 'real' AND TYPEOF(D.dept) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (D.dept) + (0) END)) ORDER BY name NULLS LAST, dname NULLS LAST;

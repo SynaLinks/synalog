@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Stock AS (SELECT * FROM (
   
     SELECT
@@ -89,9 +92,9 @@ t_2_Reorder AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Total.item AS item,
-  ((Reorder.level) - (Total.n)) AS missing
+  (CASE WHEN TYPEOF((Reorder.level) - (Total.n)) = 'real' AND TYPEOF(Reorder.level) = 'integer' AND TYPEOF(Total.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Reorder.level) - (Total.n) END) AS missing
 FROM
   t_0_Total AS Total, t_2_Reorder AS Reorder
 WHERE
   (Total.n < Reorder.level) AND
-  (Reorder.item = Total.item) ORDER BY item, missing;
+  (Reorder.item = Total.item) ORDER BY item NULLS LAST, missing NULLS LAST;

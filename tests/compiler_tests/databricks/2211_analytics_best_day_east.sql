@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_S AS (SELECT * FROM VALUES
   ("north", 1, 5),
   ("north", 2, 8),
@@ -15,8 +18,9 @@ WITH t_1_S AS (SELECT * FROM VALUES
   ("east", 7, 3)
 AS UNUSED_TABLE_NAME(r, d, v))
 SELECT
-  SORT_ARRAY(COLLECT_LIST(STRUCT(((((S.v) * (100))) - (S.d)) AS value, S.d AS arg)), false)[0].arg AS d
+  GET(SORT_ARRAY(COLLECT_LIST(STRUCT(((((S.v) * (100))) - (S.d)) IS NOT NULL AS known, ((((S.v) * (100))) - (S.d)) AS value, S.d IS NOT NULL AS some, S.d AS key, S.d AS arg)), false), 0).arg AS d
 FROM
   t_1_S AS S
 WHERE
-  (S.r = "east");
+  (S.r = "east")
+HAVING COUNT(*) >= 0;

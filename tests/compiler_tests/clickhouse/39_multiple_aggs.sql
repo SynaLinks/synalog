@@ -62,8 +62,8 @@ CREATE TABLE synalog_home.CustomerStats ENGINE = Memory AS WITH t_0_Transactions
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Transactions.col0 AS col0,
-  SUM(Transactions.col2) AS total,
-  SUM(1) AS count,
+  (((SUM(Transactions.col2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Transactions.col2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Transactions.col2)) * toInt8(1)) - (SUM(toFloat64(Transactions.col2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS total,
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS count,
   MAX(Transactions.col2) AS max_txn,
   MIN(Transactions.col2) AS min_txn,
   AVG(Transactions.col2) AS avg_txn

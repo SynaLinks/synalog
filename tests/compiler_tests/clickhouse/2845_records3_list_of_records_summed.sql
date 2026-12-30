@@ -12,17 +12,17 @@ WITH t_1_T AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      [CAST(tuple('a', 1) AS Tuple(n Nullable(String), v Nullable(Float64))), CAST(tuple('b', 2) AS Tuple(n Nullable(String), v Nullable(Float64)))] AS l
+      [CAST(tuple('a', 1) AS Tuple(n Nullable(String), v Nullable(Int64))), CAST(tuple('b', 2) AS Tuple(n Nullable(String), v Nullable(Int64)))] AS l
    UNION ALL
   
     SELECT
       2 AS k,
-      [CAST(tuple('c', 3) AS Tuple(n Nullable(String), v Nullable(Float64)))] AS l
+      [CAST(tuple('c', 3) AS Tuple(n Nullable(String), v Nullable(Int64)))] AS l
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_T.k AS k,
-  SUM(tupleElement(x_3, 'v')) AS t
+  (((SUM(tupleElement(x_3, 'v'))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(tupleElement(x_3, 'v'))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(tupleElement(x_3, 'v'))) * toInt8(1)) - (SUM(toFloat64(tupleElement(x_3, 'v'))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   t_1_T AS t_0_T
   ARRAY JOIN t_0_T.l AS x_3

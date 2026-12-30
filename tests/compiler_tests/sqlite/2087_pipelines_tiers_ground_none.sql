@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_4_Order AS (SELECT * FROM (
   
     SELECT
@@ -99,7 +102,7 @@ t_5_Price AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_2_Spend AS (SELECT
   t_3_Order.who AS who,
-  SUM(((t_3_Order.n) * (Price.p))) AS total
+  SUM((CASE WHEN TYPEOF((t_3_Order.n) * (Price.p)) = 'real' AND TYPEOF(t_3_Order.n) = 'integer' AND TYPEOF(Price.p) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_3_Order.n) * (Price.p) END)) AS total
 FROM
   t_4_Order AS t_3_Order, t_5_Price AS Price
 WHERE

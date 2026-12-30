@@ -88,7 +88,7 @@ SELECT
 FROM
   t_1_Part AS t_0_Part
 WHERE
-  NOT (t_0_Part.part IS NOT NULL AND CAST(t_0_Part.part AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (t_0_Part.part IS NOT NULL AND if(toTypeName(t_0_Part.part) LIKE '%Float%' AND CAST(t_0_Part.part AS Nullable(String)) = '-0', '0', CAST(t_0_Part.part AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     t_5_Uses.part AS synalog_k0
   FROM
     t_3_Uses AS t_5_Uses

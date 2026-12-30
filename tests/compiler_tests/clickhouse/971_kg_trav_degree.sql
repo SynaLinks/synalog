@@ -170,7 +170,7 @@ WITH t_0_Endpoint AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Endpoint.node_id AS node_id,
-  SUM(1) AS n
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_0_Endpoint AS Endpoint
 GROUP BY 1 ORDER BY node_id;

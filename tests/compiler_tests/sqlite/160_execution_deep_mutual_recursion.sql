@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 ATTACH DATABASE ':memory:' AS synalog_home;
 
 DROP TABLE IF EXISTS synalog_home.Even_ifr0;
@@ -17,12 +20,12 @@ GROUP BY Even_MultBodyAggAux_f1.n;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr1;
 CREATE TABLE synalog_home.Odd_ifr1 AS SELECT
-  ((Even_ifr0.n) + (1)) AS n
+  (CASE WHEN TYPEOF((Even_ifr0.n) + (1)) = 'real' AND TYPEOF(Even_ifr0.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr0.n) + (1) END) AS n
 FROM
   synalog_home.Even_ifr0 AS Even_ifr0
 WHERE
   (Even_ifr0.n < 22)
-GROUP BY ((Even_ifr0.n) + (1));
+GROUP BY (CASE WHEN TYPEOF((Even_ifr0.n) + (1)) = 'real' AND TYPEOF(Even_ifr0.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr0.n) + (1) END);
 
 -- Interacting with table synalog_home.Odd_ifr1
 
@@ -30,7 +33,7 @@ DROP TABLE IF EXISTS synalog_home.Even_ifr2;
 CREATE TABLE synalog_home.Even_ifr2 AS WITH t_0_Even_MultBodyAggAux_f5 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr1.n) + (1)) AS n
+      (CASE WHEN TYPEOF((Odd_ifr1.n) + (1)) = 'real' AND TYPEOF(Odd_ifr1.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Odd_ifr1.n) + (1) END) AS n
     FROM
       synalog_home.Odd_ifr1 AS Odd_ifr1
     WHERE
@@ -51,12 +54,12 @@ GROUP BY Even_MultBodyAggAux_f5.n;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr3;
 CREATE TABLE synalog_home.Odd_ifr3 AS SELECT
-  ((Even_ifr2.n) + (1)) AS n
+  (CASE WHEN TYPEOF((Even_ifr2.n) + (1)) = 'real' AND TYPEOF(Even_ifr2.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr2.n) + (1) END) AS n
 FROM
   synalog_home.Even_ifr2 AS Even_ifr2
 WHERE
   (Even_ifr2.n < 22)
-GROUP BY ((Even_ifr2.n) + (1));
+GROUP BY (CASE WHEN TYPEOF((Even_ifr2.n) + (1)) = 'real' AND TYPEOF(Even_ifr2.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr2.n) + (1) END);
 
 -- Interacting with table synalog_home.Odd_ifr3
 
@@ -64,7 +67,7 @@ DROP TABLE IF EXISTS synalog_home.Even_ifr4;
 CREATE TABLE synalog_home.Even_ifr4 AS WITH t_0_Even_MultBodyAggAux_f9 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr3.n) + (1)) AS n
+      (CASE WHEN TYPEOF((Odd_ifr3.n) + (1)) = 'real' AND TYPEOF(Odd_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Odd_ifr3.n) + (1) END) AS n
     FROM
       synalog_home.Odd_ifr3 AS Odd_ifr3
     WHERE
@@ -85,12 +88,12 @@ GROUP BY Even_MultBodyAggAux_f9.n;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr3;
 CREATE TABLE synalog_home.Odd_ifr3 AS SELECT
-  ((Even_ifr4.n) + (1)) AS n
+  (CASE WHEN TYPEOF((Even_ifr4.n) + (1)) = 'real' AND TYPEOF(Even_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr4.n) + (1) END) AS n
 FROM
   synalog_home.Even_ifr4 AS Even_ifr4
 WHERE
   (Even_ifr4.n < 22)
-GROUP BY ((Even_ifr4.n) + (1));
+GROUP BY (CASE WHEN TYPEOF((Even_ifr4.n) + (1)) = 'real' AND TYPEOF(Even_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr4.n) + (1) END);
 
 -- Interacting with table synalog_home.Odd_ifr3
 
@@ -111,12 +114,12 @@ GROUP BY Even_MultBodyAggAux_f4.n;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr2;
 CREATE TABLE synalog_home.Odd_ifr2 AS SELECT
-  ((Even_ifr1.n) + (1)) AS n
+  (CASE WHEN TYPEOF((Even_ifr1.n) + (1)) = 'real' AND TYPEOF(Even_ifr1.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr1.n) + (1) END) AS n
 FROM
   synalog_home.Even_ifr1 AS Even_ifr1
 WHERE
   (Even_ifr1.n < 22)
-GROUP BY ((Even_ifr1.n) + (1));
+GROUP BY (CASE WHEN TYPEOF((Even_ifr1.n) + (1)) = 'real' AND TYPEOF(Even_ifr1.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr1.n) + (1) END);
 
 -- Interacting with table synalog_home.Odd_ifr2
 
@@ -124,7 +127,7 @@ DROP TABLE IF EXISTS synalog_home.Even_ifr3;
 CREATE TABLE synalog_home.Even_ifr3 AS WITH t_0_Even_MultBodyAggAux_f8 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr2.n) + (1)) AS n
+      (CASE WHEN TYPEOF((Odd_ifr2.n) + (1)) = 'real' AND TYPEOF(Odd_ifr2.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Odd_ifr2.n) + (1) END) AS n
     FROM
       synalog_home.Odd_ifr2 AS Odd_ifr2
     WHERE
@@ -145,12 +148,12 @@ GROUP BY Even_MultBodyAggAux_f8.n;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr4;
 CREATE TABLE synalog_home.Odd_ifr4 AS SELECT
-  ((Even_ifr3.n) + (1)) AS n
+  (CASE WHEN TYPEOF((Even_ifr3.n) + (1)) = 'real' AND TYPEOF(Even_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr3.n) + (1) END) AS n
 FROM
   synalog_home.Even_ifr3 AS Even_ifr3
 WHERE
   (Even_ifr3.n < 22)
-GROUP BY ((Even_ifr3.n) + (1));
+GROUP BY (CASE WHEN TYPEOF((Even_ifr3.n) + (1)) = 'real' AND TYPEOF(Even_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr3.n) + (1) END);
 
 -- Interacting with table synalog_home.Odd_ifr4
 
@@ -158,7 +161,7 @@ DROP TABLE IF EXISTS synalog_home.Even_ifr3;
 CREATE TABLE synalog_home.Even_ifr3 AS WITH t_0_Even_MultBodyAggAux_f12 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr4.n) + (1)) AS n
+      (CASE WHEN TYPEOF((Odd_ifr4.n) + (1)) = 'real' AND TYPEOF(Odd_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Odd_ifr4.n) + (1) END) AS n
     FROM
       synalog_home.Odd_ifr4 AS Odd_ifr4
     WHERE
@@ -181,7 +184,7 @@ DROP TABLE IF EXISTS synalog_home.Even_ifr4;
 CREATE TABLE synalog_home.Even_ifr4 AS WITH t_0_Even_MultBodyAggAux_f9 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr3.n) + (1)) AS n
+      (CASE WHEN TYPEOF((Odd_ifr3.n) + (1)) = 'real' AND TYPEOF(Odd_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Odd_ifr3.n) + (1) END) AS n
     FROM
       synalog_home.Odd_ifr3 AS Odd_ifr3
     WHERE
@@ -200,18 +203,18 @@ GROUP BY Even_MultBodyAggAux_f9.n;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr4;
 CREATE TABLE synalog_home.Odd_ifr4 AS SELECT
-  ((Even_ifr3.n) + (1)) AS n
+  (CASE WHEN TYPEOF((Even_ifr3.n) + (1)) = 'real' AND TYPEOF(Even_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr3.n) + (1) END) AS n
 FROM
   synalog_home.Even_ifr3 AS Even_ifr3
 WHERE
   (Even_ifr3.n < 22)
-GROUP BY ((Even_ifr3.n) + (1));
+GROUP BY (CASE WHEN TYPEOF((Even_ifr3.n) + (1)) = 'real' AND TYPEOF(Even_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr3.n) + (1) END);
 
 DROP TABLE IF EXISTS synalog_home.Even_ifr3;
 CREATE TABLE synalog_home.Even_ifr3 AS WITH t_0_Even_MultBodyAggAux_f12 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr4.n) + (1)) AS n
+      (CASE WHEN TYPEOF((Odd_ifr4.n) + (1)) = 'real' AND TYPEOF(Odd_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Odd_ifr4.n) + (1) END) AS n
     FROM
       synalog_home.Odd_ifr4 AS Odd_ifr4
     WHERE
@@ -230,18 +233,18 @@ GROUP BY Even_MultBodyAggAux_f12.n;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr3;
 CREATE TABLE synalog_home.Odd_ifr3 AS SELECT
-  ((Even_ifr4.n) + (1)) AS n
+  (CASE WHEN TYPEOF((Even_ifr4.n) + (1)) = 'real' AND TYPEOF(Even_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr4.n) + (1) END) AS n
 FROM
   synalog_home.Even_ifr4 AS Even_ifr4
 WHERE
   (Even_ifr4.n < 22)
-GROUP BY ((Even_ifr4.n) + (1));
+GROUP BY (CASE WHEN TYPEOF((Even_ifr4.n) + (1)) = 'real' AND TYPEOF(Even_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr4.n) + (1) END);
 
 DROP TABLE IF EXISTS synalog_home.Even_ifr4;
 CREATE TABLE synalog_home.Even_ifr4 AS WITH t_0_Even_MultBodyAggAux_f9 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr3.n) + (1)) AS n
+      (CASE WHEN TYPEOF((Odd_ifr3.n) + (1)) = 'real' AND TYPEOF(Odd_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Odd_ifr3.n) + (1) END) AS n
     FROM
       synalog_home.Odd_ifr3 AS Odd_ifr3
     WHERE
@@ -260,18 +263,18 @@ GROUP BY Even_MultBodyAggAux_f9.n;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr4;
 CREATE TABLE synalog_home.Odd_ifr4 AS SELECT
-  ((Even_ifr3.n) + (1)) AS n
+  (CASE WHEN TYPEOF((Even_ifr3.n) + (1)) = 'real' AND TYPEOF(Even_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr3.n) + (1) END) AS n
 FROM
   synalog_home.Even_ifr3 AS Even_ifr3
 WHERE
   (Even_ifr3.n < 22)
-GROUP BY ((Even_ifr3.n) + (1));
+GROUP BY (CASE WHEN TYPEOF((Even_ifr3.n) + (1)) = 'real' AND TYPEOF(Even_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr3.n) + (1) END);
 
 DROP TABLE IF EXISTS synalog_home.Even_ifr3;
 CREATE TABLE synalog_home.Even_ifr3 AS WITH t_0_Even_MultBodyAggAux_f12 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr4.n) + (1)) AS n
+      (CASE WHEN TYPEOF((Odd_ifr4.n) + (1)) = 'real' AND TYPEOF(Odd_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Odd_ifr4.n) + (1) END) AS n
     FROM
       synalog_home.Odd_ifr4 AS Odd_ifr4
     WHERE
@@ -290,18 +293,18 @@ GROUP BY Even_MultBodyAggAux_f12.n;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr3;
 CREATE TABLE synalog_home.Odd_ifr3 AS SELECT
-  ((Even_ifr4.n) + (1)) AS n
+  (CASE WHEN TYPEOF((Even_ifr4.n) + (1)) = 'real' AND TYPEOF(Even_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr4.n) + (1) END) AS n
 FROM
   synalog_home.Even_ifr4 AS Even_ifr4
 WHERE
   (Even_ifr4.n < 22)
-GROUP BY ((Even_ifr4.n) + (1));
+GROUP BY (CASE WHEN TYPEOF((Even_ifr4.n) + (1)) = 'real' AND TYPEOF(Even_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr4.n) + (1) END);
 
 DROP TABLE IF EXISTS synalog_home.Even_ifr4;
 CREATE TABLE synalog_home.Even_ifr4 AS WITH t_0_Even_MultBodyAggAux_f9 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr3.n) + (1)) AS n
+      (CASE WHEN TYPEOF((Odd_ifr3.n) + (1)) = 'real' AND TYPEOF(Odd_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Odd_ifr3.n) + (1) END) AS n
     FROM
       synalog_home.Odd_ifr3 AS Odd_ifr3
     WHERE
@@ -320,18 +323,18 @@ GROUP BY Even_MultBodyAggAux_f9.n;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr4;
 CREATE TABLE synalog_home.Odd_ifr4 AS SELECT
-  ((Even_ifr3.n) + (1)) AS n
+  (CASE WHEN TYPEOF((Even_ifr3.n) + (1)) = 'real' AND TYPEOF(Even_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr3.n) + (1) END) AS n
 FROM
   synalog_home.Even_ifr3 AS Even_ifr3
 WHERE
   (Even_ifr3.n < 22)
-GROUP BY ((Even_ifr3.n) + (1));
+GROUP BY (CASE WHEN TYPEOF((Even_ifr3.n) + (1)) = 'real' AND TYPEOF(Even_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr3.n) + (1) END);
 
 DROP TABLE IF EXISTS synalog_home.Even_ifr3;
 CREATE TABLE synalog_home.Even_ifr3 AS WITH t_0_Even_MultBodyAggAux_f12 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr4.n) + (1)) AS n
+      (CASE WHEN TYPEOF((Odd_ifr4.n) + (1)) = 'real' AND TYPEOF(Odd_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Odd_ifr4.n) + (1) END) AS n
     FROM
       synalog_home.Odd_ifr4 AS Odd_ifr4
     WHERE
@@ -350,18 +353,18 @@ GROUP BY Even_MultBodyAggAux_f12.n;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr3;
 CREATE TABLE synalog_home.Odd_ifr3 AS SELECT
-  ((Even_ifr4.n) + (1)) AS n
+  (CASE WHEN TYPEOF((Even_ifr4.n) + (1)) = 'real' AND TYPEOF(Even_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr4.n) + (1) END) AS n
 FROM
   synalog_home.Even_ifr4 AS Even_ifr4
 WHERE
   (Even_ifr4.n < 22)
-GROUP BY ((Even_ifr4.n) + (1));
+GROUP BY (CASE WHEN TYPEOF((Even_ifr4.n) + (1)) = 'real' AND TYPEOF(Even_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr4.n) + (1) END);
 
 DROP TABLE IF EXISTS synalog_home.Even_ifr4;
 CREATE TABLE synalog_home.Even_ifr4 AS WITH t_0_Even_MultBodyAggAux_f9 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr3.n) + (1)) AS n
+      (CASE WHEN TYPEOF((Odd_ifr3.n) + (1)) = 'real' AND TYPEOF(Odd_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Odd_ifr3.n) + (1) END) AS n
     FROM
       synalog_home.Odd_ifr3 AS Odd_ifr3
     WHERE
@@ -380,18 +383,18 @@ GROUP BY Even_MultBodyAggAux_f9.n;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr4;
 CREATE TABLE synalog_home.Odd_ifr4 AS SELECT
-  ((Even_ifr3.n) + (1)) AS n
+  (CASE WHEN TYPEOF((Even_ifr3.n) + (1)) = 'real' AND TYPEOF(Even_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr3.n) + (1) END) AS n
 FROM
   synalog_home.Even_ifr3 AS Even_ifr3
 WHERE
   (Even_ifr3.n < 22)
-GROUP BY ((Even_ifr3.n) + (1));
+GROUP BY (CASE WHEN TYPEOF((Even_ifr3.n) + (1)) = 'real' AND TYPEOF(Even_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr3.n) + (1) END);
 
 DROP TABLE IF EXISTS synalog_home.Even_ifr3;
 CREATE TABLE synalog_home.Even_ifr3 AS WITH t_0_Even_MultBodyAggAux_f12 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr4.n) + (1)) AS n
+      (CASE WHEN TYPEOF((Odd_ifr4.n) + (1)) = 'real' AND TYPEOF(Odd_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Odd_ifr4.n) + (1) END) AS n
     FROM
       synalog_home.Odd_ifr4 AS Odd_ifr4
     WHERE
@@ -410,18 +413,18 @@ GROUP BY Even_MultBodyAggAux_f12.n;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr3;
 CREATE TABLE synalog_home.Odd_ifr3 AS SELECT
-  ((Even_ifr4.n) + (1)) AS n
+  (CASE WHEN TYPEOF((Even_ifr4.n) + (1)) = 'real' AND TYPEOF(Even_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr4.n) + (1) END) AS n
 FROM
   synalog_home.Even_ifr4 AS Even_ifr4
 WHERE
   (Even_ifr4.n < 22)
-GROUP BY ((Even_ifr4.n) + (1));
+GROUP BY (CASE WHEN TYPEOF((Even_ifr4.n) + (1)) = 'real' AND TYPEOF(Even_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr4.n) + (1) END);
 
 DROP TABLE IF EXISTS synalog_home.Even_ifr4;
 CREATE TABLE synalog_home.Even_ifr4 AS WITH t_0_Even_MultBodyAggAux_f9 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr3.n) + (1)) AS n
+      (CASE WHEN TYPEOF((Odd_ifr3.n) + (1)) = 'real' AND TYPEOF(Odd_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Odd_ifr3.n) + (1) END) AS n
     FROM
       synalog_home.Odd_ifr3 AS Odd_ifr3
     WHERE
@@ -440,18 +443,18 @@ GROUP BY Even_MultBodyAggAux_f9.n;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr4;
 CREATE TABLE synalog_home.Odd_ifr4 AS SELECT
-  ((Even_ifr3.n) + (1)) AS n
+  (CASE WHEN TYPEOF((Even_ifr3.n) + (1)) = 'real' AND TYPEOF(Even_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr3.n) + (1) END) AS n
 FROM
   synalog_home.Even_ifr3 AS Even_ifr3
 WHERE
   (Even_ifr3.n < 22)
-GROUP BY ((Even_ifr3.n) + (1));
+GROUP BY (CASE WHEN TYPEOF((Even_ifr3.n) + (1)) = 'real' AND TYPEOF(Even_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr3.n) + (1) END);
 
 DROP TABLE IF EXISTS synalog_home.Even_ifr3;
 CREATE TABLE synalog_home.Even_ifr3 AS WITH t_0_Even_MultBodyAggAux_f12 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr4.n) + (1)) AS n
+      (CASE WHEN TYPEOF((Odd_ifr4.n) + (1)) = 'real' AND TYPEOF(Odd_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Odd_ifr4.n) + (1) END) AS n
     FROM
       synalog_home.Odd_ifr4 AS Odd_ifr4
     WHERE
@@ -470,18 +473,18 @@ GROUP BY Even_MultBodyAggAux_f12.n;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr3;
 CREATE TABLE synalog_home.Odd_ifr3 AS SELECT
-  ((Even_ifr4.n) + (1)) AS n
+  (CASE WHEN TYPEOF((Even_ifr4.n) + (1)) = 'real' AND TYPEOF(Even_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr4.n) + (1) END) AS n
 FROM
   synalog_home.Even_ifr4 AS Even_ifr4
 WHERE
   (Even_ifr4.n < 22)
-GROUP BY ((Even_ifr4.n) + (1));
+GROUP BY (CASE WHEN TYPEOF((Even_ifr4.n) + (1)) = 'real' AND TYPEOF(Even_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr4.n) + (1) END);
 
 DROP TABLE IF EXISTS synalog_home.Even_ifr4;
 CREATE TABLE synalog_home.Even_ifr4 AS WITH t_0_Even_MultBodyAggAux_f9 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr3.n) + (1)) AS n
+      (CASE WHEN TYPEOF((Odd_ifr3.n) + (1)) = 'real' AND TYPEOF(Odd_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Odd_ifr3.n) + (1) END) AS n
     FROM
       synalog_home.Odd_ifr3 AS Odd_ifr3
     WHERE
@@ -500,18 +503,18 @@ GROUP BY Even_MultBodyAggAux_f9.n;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr4;
 CREATE TABLE synalog_home.Odd_ifr4 AS SELECT
-  ((Even_ifr3.n) + (1)) AS n
+  (CASE WHEN TYPEOF((Even_ifr3.n) + (1)) = 'real' AND TYPEOF(Even_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr3.n) + (1) END) AS n
 FROM
   synalog_home.Even_ifr3 AS Even_ifr3
 WHERE
   (Even_ifr3.n < 22)
-GROUP BY ((Even_ifr3.n) + (1));
+GROUP BY (CASE WHEN TYPEOF((Even_ifr3.n) + (1)) = 'real' AND TYPEOF(Even_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr3.n) + (1) END);
 
 DROP TABLE IF EXISTS synalog_home.Even_ifr3;
 CREATE TABLE synalog_home.Even_ifr3 AS WITH t_0_Even_MultBodyAggAux_f12 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr4.n) + (1)) AS n
+      (CASE WHEN TYPEOF((Odd_ifr4.n) + (1)) = 'real' AND TYPEOF(Odd_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Odd_ifr4.n) + (1) END) AS n
     FROM
       synalog_home.Odd_ifr4 AS Odd_ifr4
     WHERE
@@ -530,18 +533,18 @@ GROUP BY Even_MultBodyAggAux_f12.n;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr3;
 CREATE TABLE synalog_home.Odd_ifr3 AS SELECT
-  ((Even_ifr4.n) + (1)) AS n
+  (CASE WHEN TYPEOF((Even_ifr4.n) + (1)) = 'real' AND TYPEOF(Even_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr4.n) + (1) END) AS n
 FROM
   synalog_home.Even_ifr4 AS Even_ifr4
 WHERE
   (Even_ifr4.n < 22)
-GROUP BY ((Even_ifr4.n) + (1));
+GROUP BY (CASE WHEN TYPEOF((Even_ifr4.n) + (1)) = 'real' AND TYPEOF(Even_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr4.n) + (1) END);
 
 DROP TABLE IF EXISTS synalog_home.Even_ifr4;
 CREATE TABLE synalog_home.Even_ifr4 AS WITH t_0_Even_MultBodyAggAux_f9 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr3.n) + (1)) AS n
+      (CASE WHEN TYPEOF((Odd_ifr3.n) + (1)) = 'real' AND TYPEOF(Odd_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Odd_ifr3.n) + (1) END) AS n
     FROM
       synalog_home.Odd_ifr3 AS Odd_ifr3
     WHERE
@@ -560,18 +563,18 @@ GROUP BY Even_MultBodyAggAux_f9.n;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr4;
 CREATE TABLE synalog_home.Odd_ifr4 AS SELECT
-  ((Even_ifr3.n) + (1)) AS n
+  (CASE WHEN TYPEOF((Even_ifr3.n) + (1)) = 'real' AND TYPEOF(Even_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr3.n) + (1) END) AS n
 FROM
   synalog_home.Even_ifr3 AS Even_ifr3
 WHERE
   (Even_ifr3.n < 22)
-GROUP BY ((Even_ifr3.n) + (1));
+GROUP BY (CASE WHEN TYPEOF((Even_ifr3.n) + (1)) = 'real' AND TYPEOF(Even_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr3.n) + (1) END);
 
 DROP TABLE IF EXISTS synalog_home.Even_ifr3;
 CREATE TABLE synalog_home.Even_ifr3 AS WITH t_0_Even_MultBodyAggAux_f12 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr4.n) + (1)) AS n
+      (CASE WHEN TYPEOF((Odd_ifr4.n) + (1)) = 'real' AND TYPEOF(Odd_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Odd_ifr4.n) + (1) END) AS n
     FROM
       synalog_home.Odd_ifr4 AS Odd_ifr4
     WHERE
@@ -590,18 +593,18 @@ GROUP BY Even_MultBodyAggAux_f12.n;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr3;
 CREATE TABLE synalog_home.Odd_ifr3 AS SELECT
-  ((Even_ifr4.n) + (1)) AS n
+  (CASE WHEN TYPEOF((Even_ifr4.n) + (1)) = 'real' AND TYPEOF(Even_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr4.n) + (1) END) AS n
 FROM
   synalog_home.Even_ifr4 AS Even_ifr4
 WHERE
   (Even_ifr4.n < 22)
-GROUP BY ((Even_ifr4.n) + (1));
+GROUP BY (CASE WHEN TYPEOF((Even_ifr4.n) + (1)) = 'real' AND TYPEOF(Even_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr4.n) + (1) END);
 
 DROP TABLE IF EXISTS synalog_home.Even_ifr4;
 CREATE TABLE synalog_home.Even_ifr4 AS WITH t_0_Even_MultBodyAggAux_f9 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr3.n) + (1)) AS n
+      (CASE WHEN TYPEOF((Odd_ifr3.n) + (1)) = 'real' AND TYPEOF(Odd_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Odd_ifr3.n) + (1) END) AS n
     FROM
       synalog_home.Odd_ifr3 AS Odd_ifr3
     WHERE
@@ -620,18 +623,18 @@ GROUP BY Even_MultBodyAggAux_f9.n;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr4;
 CREATE TABLE synalog_home.Odd_ifr4 AS SELECT
-  ((Even_ifr3.n) + (1)) AS n
+  (CASE WHEN TYPEOF((Even_ifr3.n) + (1)) = 'real' AND TYPEOF(Even_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr3.n) + (1) END) AS n
 FROM
   synalog_home.Even_ifr3 AS Even_ifr3
 WHERE
   (Even_ifr3.n < 22)
-GROUP BY ((Even_ifr3.n) + (1));
+GROUP BY (CASE WHEN TYPEOF((Even_ifr3.n) + (1)) = 'real' AND TYPEOF(Even_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr3.n) + (1) END);
 
 DROP TABLE IF EXISTS synalog_home.Even_ifr3;
 CREATE TABLE synalog_home.Even_ifr3 AS WITH t_0_Even_MultBodyAggAux_f12 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr4.n) + (1)) AS n
+      (CASE WHEN TYPEOF((Odd_ifr4.n) + (1)) = 'real' AND TYPEOF(Odd_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Odd_ifr4.n) + (1) END) AS n
     FROM
       synalog_home.Odd_ifr4 AS Odd_ifr4
     WHERE
@@ -650,18 +653,18 @@ GROUP BY Even_MultBodyAggAux_f12.n;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr3;
 CREATE TABLE synalog_home.Odd_ifr3 AS SELECT
-  ((Even_ifr4.n) + (1)) AS n
+  (CASE WHEN TYPEOF((Even_ifr4.n) + (1)) = 'real' AND TYPEOF(Even_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr4.n) + (1) END) AS n
 FROM
   synalog_home.Even_ifr4 AS Even_ifr4
 WHERE
   (Even_ifr4.n < 22)
-GROUP BY ((Even_ifr4.n) + (1));
+GROUP BY (CASE WHEN TYPEOF((Even_ifr4.n) + (1)) = 'real' AND TYPEOF(Even_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr4.n) + (1) END);
 
 DROP TABLE IF EXISTS synalog_home.Even_ifr4;
 CREATE TABLE synalog_home.Even_ifr4 AS WITH t_0_Even_MultBodyAggAux_f9 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr3.n) + (1)) AS n
+      (CASE WHEN TYPEOF((Odd_ifr3.n) + (1)) = 'real' AND TYPEOF(Odd_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Odd_ifr3.n) + (1) END) AS n
     FROM
       synalog_home.Odd_ifr3 AS Odd_ifr3
     WHERE
@@ -680,18 +683,18 @@ GROUP BY Even_MultBodyAggAux_f9.n;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr4;
 CREATE TABLE synalog_home.Odd_ifr4 AS SELECT
-  ((Even_ifr3.n) + (1)) AS n
+  (CASE WHEN TYPEOF((Even_ifr3.n) + (1)) = 'real' AND TYPEOF(Even_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr3.n) + (1) END) AS n
 FROM
   synalog_home.Even_ifr3 AS Even_ifr3
 WHERE
   (Even_ifr3.n < 22)
-GROUP BY ((Even_ifr3.n) + (1));
+GROUP BY (CASE WHEN TYPEOF((Even_ifr3.n) + (1)) = 'real' AND TYPEOF(Even_ifr3.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr3.n) + (1) END);
 
 DROP TABLE IF EXISTS synalog_home.Even_ifr3;
 CREATE TABLE synalog_home.Even_ifr3 AS WITH t_0_Even_MultBodyAggAux_f12 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr4.n) + (1)) AS n
+      (CASE WHEN TYPEOF((Odd_ifr4.n) + (1)) = 'real' AND TYPEOF(Odd_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Odd_ifr4.n) + (1) END) AS n
     FROM
       synalog_home.Odd_ifr4 AS Odd_ifr4
     WHERE
@@ -710,18 +713,18 @@ GROUP BY Even_MultBodyAggAux_f12.n;
 
 DROP TABLE IF EXISTS synalog_home.Odd_ifr3;
 CREATE TABLE synalog_home.Odd_ifr3 AS SELECT
-  ((Even_ifr4.n) + (1)) AS n
+  (CASE WHEN TYPEOF((Even_ifr4.n) + (1)) = 'real' AND TYPEOF(Even_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr4.n) + (1) END) AS n
 FROM
   synalog_home.Even_ifr4 AS Even_ifr4
 WHERE
   (Even_ifr4.n < 22)
-GROUP BY ((Even_ifr4.n) + (1));
+GROUP BY (CASE WHEN TYPEOF((Even_ifr4.n) + (1)) = 'real' AND TYPEOF(Even_ifr4.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr4.n) + (1) END);
 
 DROP TABLE IF EXISTS synalog_home.Even;
 CREATE TABLE synalog_home.Even AS WITH t_0_Even_MultBodyAggAux_f13 AS (SELECT * FROM (
   
     SELECT
-      ((Odd_ifr5.n) + (1)) AS n
+      (CASE WHEN TYPEOF((Odd_ifr5.n) + (1)) = 'real' AND TYPEOF(Odd_ifr5.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Odd_ifr5.n) + (1) END) AS n
     FROM
       synalog_home.Odd_ifr3 AS Odd_ifr5
     WHERE
@@ -742,12 +745,12 @@ GROUP BY Even_MultBodyAggAux_f13.n;
 
 DROP TABLE IF EXISTS synalog_home.Odd;
 CREATE TABLE synalog_home.Odd AS SELECT
-  ((Even_ifr5.n) + (1)) AS n
+  (CASE WHEN TYPEOF((Even_ifr5.n) + (1)) = 'real' AND TYPEOF(Even_ifr5.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr5.n) + (1) END) AS n
 FROM
   synalog_home.Even_ifr3 AS Even_ifr5
 WHERE
   (Even_ifr5.n < 22)
-GROUP BY ((Even_ifr5.n) + (1));
+GROUP BY (CASE WHEN TYPEOF((Even_ifr5.n) + (1)) = 'real' AND TYPEOF(Even_ifr5.n) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Even_ifr5.n) + (1) END);
 
 -- Interacting with table synalog_home.Odd
 

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_Person AS (SELECT * FROM VALUES
   (1, "Ann", "red", 34, true),
   (2, "Bob", "red", null, false),
@@ -57,4 +60,5 @@ SELECT
 FROM
   t_1_Tag AS t_0_Tag
 WHERE
-  (t_0_Tag.tag = "active");
+  (t_0_Tag.tag = "active")
+HAVING COUNT(*) >= 0;

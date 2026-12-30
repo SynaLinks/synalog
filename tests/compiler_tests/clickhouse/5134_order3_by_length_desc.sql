@@ -68,6 +68,6 @@ WITH t_0_R AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   R.k AS k,
-  lengthUTF8(R.s) AS n
+  toInt64(lengthUTF8(R.s)) AS n
 FROM
   t_0_R AS R ORDER BY n desc, k;

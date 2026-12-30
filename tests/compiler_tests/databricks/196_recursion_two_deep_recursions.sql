@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.A_sn_delta;
 CREATE TABLE synalog_home.A_sn_delta AS WITH t_0_A_MultBodyAggAux_f2 AS (SELECT * FROM (
   
@@ -1791,4 +1794,5 @@ SELECT
   MAX(A_sn_full.y) AS a,
   MAX(B_sn_full.y) AS b
 FROM
-  synalog_home.A_sn_full AS A_sn_full, synalog_home.B_sn_full AS B_sn_full;
+  synalog_home.A_sn_full AS A_sn_full, synalog_home.B_sn_full AS B_sn_full
+HAVING COUNT(*) >= 0;

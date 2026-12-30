@@ -17,6 +17,7 @@ This matters most for AI agents: it prevents producing programs that parse corre
 | **Reserved names** | Rules that redefine a built-in library predicate (`Num`, `Str`, `ArgMin`, `Today`, `Now`, ...), or a function named like a built-in one (`Upper(s) = ...`) |
 | **Unsafe `SqlExpr`** | User rules that reach for the raw-SQL escape hatch, or read a table whose name is not one (`` `(SELECT 1)` ``) |
 | **Unsafe `Cast` type** | A `Cast`/`TryCast` whose type name is not a plain type name (`TEXT`, `DECIMAL(38, 2)`, `ARRAY<INT64>`): the type is pasted into `CAST(… AS …)` unquoted, so anything else could inject SQL |
+| **Types** | A [declared type](language/index.md#tables) that cannot be: of a variable the rule does not have, two of one variable, or a column's (`Int`, `Required(...)`) outside the rule that declares the table |
 | **Ordering** | A file whose front matter names a predicate, without an `@OrderBy` for it |
 | **Front matter** | A file with front matter but no `name`, or no `description` (or an empty one) |
 | **Functors** | A functor naming a predicate that does not exist, or an argument the applied predicate does not depend on: `F := Count(Nope: Odd)` when `Count` never reads `Nope` |

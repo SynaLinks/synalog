@@ -12,12 +12,12 @@ WITH t_0_V AS (SELECT * FROM (
   
     SELECT
       1 AS id,
-      7 AS x
+      toFloat64(7) AS x
    UNION ALL
   
     SELECT
       2 AS id,
-      -7 AS x
+      toFloat64(-7) AS x
    UNION ALL
   
     SELECT
@@ -32,12 +32,12 @@ WITH t_0_V AS (SELECT * FROM (
   
     SELECT
       5 AS id,
-      0 AS x
+      toFloat64(0) AS x
    UNION ALL
   
     SELECT
       6 AS id,
-      3 AS x
+      toFloat64(3) AS x
    UNION ALL
   
     SELECT
@@ -47,7 +47,7 @@ WITH t_0_V AS (SELECT * FROM (
   
     SELECT
       8 AS id,
-      1000000 AS x
+      toFloat64(1000000) AS x
    UNION ALL
   
     SELECT
@@ -61,6 +61,6 @@ WITH t_0_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(CASE WHEN (V.x < 0) THEN 1 ELSE 0 END) AS n
+  (((SUM(CASE WHEN (V.x < 0) THEN 1 ELSE 0 END)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(CASE WHEN (V.x < 0) THEN 1 ELSE 0 END)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(CASE WHEN (V.x < 0) THEN 1 ELSE 0 END)) * toInt8(1)) - (SUM(toFloat64(CASE WHEN (V.x < 0) THEN 1 ELSE 0 END)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_0_V AS V;

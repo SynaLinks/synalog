@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_B AS (SELECT * FROM (
   
     SELECT
@@ -68,4 +71,4 @@ SELECT
 FROM
   t_0_B AS B
 WHERE
-  (JSON_OBJECT('title', 'Ubik', 'author', 'dick') = JSON_OBJECT('title', B.title, 'author', B.author));
+  (JSON_OBJECT('author', 'dick', 'title', 'Ubik') = JSON_OBJECT('author', B.author, 'title', B.title));

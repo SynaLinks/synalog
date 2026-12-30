@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Event AS (SELECT * FROM VALUES
   (1, "2025-12-30 23:15:00", "login", "ana"),
   (2, "2026-01-02 08:05:30", "buy", "ana"),
@@ -13,4 +16,5 @@ AS UNUSED_TABLE_NAME(id, `at`, kind, `user`))
 SELECT
   MIN(Event.`at`) AS t
 FROM
-  t_0_Event AS Event;
+  t_0_Event AS Event
+HAVING COUNT(*) >= 0;

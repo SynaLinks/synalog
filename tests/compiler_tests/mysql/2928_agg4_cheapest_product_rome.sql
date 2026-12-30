@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 
 WITH t_1_S AS (SELECT * FROM (
   
@@ -91,7 +92,7 @@ WITH t_1_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(S.product), '$[0]') ORDER BY S.price IS NULL ASC, S.price ASC, S.product IS NULL ASC, S.product ASC SEPARATOR ','), ']') AS JSON), '$[0]') AS p
+  (JSON_UNQUOTE(NULLIF(JSON_EXTRACT(CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(S.product), '$[0]') ORDER BY COALESCE(S.price) IS NULL ASC, COALESCE(S.price) ASC, COALESCE(S.product) IS NULL ASC, COALESCE(S.product) ASC SEPARATOR ','), ']') AS JSON), '$[0]'), CAST('null' AS JSON))) COLLATE utf8mb4_0900_bin) AS p
 FROM
   t_1_S AS S
 WHERE

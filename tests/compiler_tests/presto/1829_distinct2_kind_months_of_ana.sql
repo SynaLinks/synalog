@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Event AS (SELECT * FROM (
   
     SELECT
@@ -71,10 +74,15 @@ WITH t_0_Event AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  Event.kind AS kind,
-  SUBSTR(Event."at", 1, 7) AS month
-FROM
-  t_0_Event AS Event
-WHERE
-  (Event."user" = 'ana')
+  synalog_keyed.kind AS kind,
+  synalog_keyed.month AS month
+FROM (
+  SELECT
+    Event.kind AS kind,
+    SUBSTR(Event."at", 1, 7) AS month
+  FROM
+    t_0_Event AS Event
+  WHERE
+    (Event."user" = 'ana')
+) AS synalog_keyed
 GROUP BY 1, 2 ORDER BY kind, month;

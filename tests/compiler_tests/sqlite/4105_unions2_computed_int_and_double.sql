@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_A AS (SELECT * FROM (
   
     SELECT
@@ -57,7 +60,7 @@ t_0_U AS (SELECT * FROM (
   
     SELECT
       B.x AS x,
-      ((B.x) * (2)) AS v
+      (CASE WHEN TYPEOF((B.x) * (2)) = 'real' AND TYPEOF(B.x) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (B.x) * (2) END) AS v
     FROM
       t_2_B AS B
   

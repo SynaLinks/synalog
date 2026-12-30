@@ -55,7 +55,7 @@ WITH t_1_O AS (SELECT * FROM (
 SELECT
   O.c AS c,
   MAX((O.amt / NULLIF((SELECT
-  SUM(t_0_O.amt) AS synalog_value
+  (((SUM(t_0_O.amt)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(t_0_O.amt)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(t_0_O.amt)) * toInt8(1)) - (SUM(toFloat64(t_0_O.amt)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS synalog_value
 FROM
   t_1_O AS t_0_O
 WHERE

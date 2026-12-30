@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_C AS (SELECT * FROM (
   
     SELECT
@@ -43,8 +46,13 @@ WITH t_0_C AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  C.zone AS zone,
-  LENGTH((CASE WHEN C.zone IS NULL OR 4 IS NULL THEN NULL ELSE ARRAY_JOIN(REPEAT(C.zone, 4), '') END)) AS n
-FROM
-  t_0_C AS C
+  synalog_keyed.zone AS zone,
+  synalog_keyed.n AS n
+FROM (
+  SELECT
+    C.zone AS zone,
+    LENGTH((CASE WHEN C.zone IS NULL OR 4 IS NULL THEN NULL ELSE ARRAY_JOIN(REPEAT(C.zone, 4), '') END)) AS n
+  FROM
+    t_0_C AS C
+) AS synalog_keyed
 GROUP BY 1, 2 ORDER BY zone, n;

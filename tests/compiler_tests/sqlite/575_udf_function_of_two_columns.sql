@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
@@ -13,6 +16,6 @@ WITH t_0_V AS (SELECT * FROM (
 SELECT
   V.a AS a,
   V.b AS b,
-  ((((V.a) * (V.a))) + (((V.b) * (V.b)))) AS s
+  (CASE WHEN TYPEOF(((V.a) * (V.a)) + ((V.b) * (V.b))) = 'real' AND TYPEOF(V.a) = 'integer' AND TYPEOF(V.a) = 'integer' AND TYPEOF(V.b) = 'integer' AND TYPEOF(V.b) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE ((V.a) * (V.a)) + ((V.b) * (V.b)) END) AS s
 FROM
-  t_0_V AS V ORDER BY a;
+  t_0_V AS V ORDER BY a NULLS LAST;

@@ -80,7 +80,7 @@ WITH t_0_Event AS (SELECT * FROM (
       'ben' AS "user"
   
 ) AS UNUSED_TABLE_NAME  ),
-t_3_Price AS (SELECT * FROM (
+t_2_Price AS (SELECT * FROM (
   
     SELECT
       'ana' AS "user",
@@ -118,22 +118,21 @@ t_3_Price AS (SELECT * FROM (
       20 AS amount
   
 ) AS UNUSED_TABLE_NAME  ),
-t_2_Priced AS (SELECT
+t_1_Priced AS (SELECT
   Price."user" AS "user",
   Price.month AS month
 FROM
-  t_3_Price AS Price
+  t_2_Price AS Price
 GROUP BY 1, 2)
 SELECT
   Event.id AS id
 FROM
   t_0_Event AS Event
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
+  NOT (Event."user" IS NOT NULL AND substringUTF8(Event."at", 1, 7) IS NOT NULL AND (if(toTypeName(Event."user") LIKE '%Float%' AND CAST(Event."user" AS Nullable(String)) = '-0', '0', CAST(Event."user" AS Nullable(String))), if(toTypeName(substringUTF8(Event."at", 1, 7)) LIKE '%Float%' AND CAST(substringUTF8(Event."at", 1, 7) AS Nullable(String)) = '-0', '0', CAST(substringUTF8(Event."at", 1, 7) AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
+    Priced."user" AS synalog_k0,
+    Priced.month AS synalog_k1
   FROM
-    t_2_Priced AS t_1_Priced
-  WHERE
-    (t_1_Priced."user" = Event."user") AND
-    (t_1_Priced.month = substringUTF8(Event."at", 1, 7))) IS NULL) AND
+    t_1_Priced AS Priced
+  GROUP BY 1, 2) AS synalog_m)) AND
   (Event.kind = 'buy');

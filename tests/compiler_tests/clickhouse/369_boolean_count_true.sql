@@ -9,7 +9,7 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  SUM(CASE WHEN (x_4 > 2) THEN 1 ELSE 0 END) AS n
+  (((SUM(CASE WHEN (x_4 > 2) THEN 1 ELSE 0 END)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(CASE WHEN (x_4 > 2) THEN 1 ELSE 0 END)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(CASE WHEN (x_4 > 2) THEN 1 ELSE 0 END)) * toInt8(1)) - (SUM(toFloat64(CASE WHEN (x_4 > 2) THEN 1 ELSE 0 END)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN [1, 3, 4] AS x_4;

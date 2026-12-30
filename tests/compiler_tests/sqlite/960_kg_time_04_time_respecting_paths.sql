@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH RECURSIVE t_1_HandedOver AS (SELECT * FROM (
   
     SELECT
@@ -44,7 +47,7 @@ SELECT
   t_3_HandedOver.target AS target,
   CASE WHEN (t_2_ReachedBy_RecursiveCte.valid_from > t_3_HandedOver.valid_from) THEN t_2_ReachedBy_RecursiveCte.valid_from ELSE t_3_HandedOver.valid_from END AS valid_from,
   CASE WHEN (t_2_ReachedBy_RecursiveCte.valid_to < t_3_HandedOver.valid_to) THEN t_2_ReachedBy_RecursiveCte.valid_to ELSE t_3_HandedOver.valid_to END AS valid_to,
-  ((t_2_ReachedBy_RecursiveCte.synalog_step) + (1)) AS synalog_step
+  (CASE WHEN TYPEOF((t_2_ReachedBy_RecursiveCte.synalog_step) + (1)) = 'real' AND TYPEOF(t_2_ReachedBy_RecursiveCte.synalog_step) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_2_ReachedBy_RecursiveCte.synalog_step) + (1) END) AS synalog_step
 FROM
   t_0_ReachedBy_RecursiveCte AS t_2_ReachedBy_RecursiveCte, t_1_HandedOver AS t_3_HandedOver
 WHERE

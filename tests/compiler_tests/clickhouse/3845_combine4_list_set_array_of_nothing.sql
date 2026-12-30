@@ -16,7 +16,7 @@ FROM
 WHERE
   (1 > 5)) AS l,
   (SELECT
-  arraySort(groupUniqArray(1)) AS synalog_value
+  arraySort(arrayMap(t -> t.1, groupUniqArray(tuple(1)))) AS synalog_value
 FROM
   (SELECT 'singleton' as s) as unused_singleton
 WHERE

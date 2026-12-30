@@ -68,7 +68,7 @@ WITH t_0_Emp AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Emp.name AS name,
-  ((Emp.salary) * (2)) AS next
+  ((((Emp.salary) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Emp.salary) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Emp.salary) * (2)) * toInt8(1)) - ((toFloat64(Emp.salary)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS next
 FROM
   t_0_Emp AS Emp
 WHERE

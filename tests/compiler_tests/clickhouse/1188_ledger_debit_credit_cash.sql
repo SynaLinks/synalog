@@ -77,8 +77,8 @@ WITH t_0_Entry AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(CASE WHEN (Entry.amount > 0) THEN Entry.amount ELSE 0 END) AS debit,
-  SUM(CASE WHEN (Entry.amount < 0) THEN - Entry.amount ELSE 0 END) AS credit
+  (((SUM(CASE WHEN (Entry.amount > 0) THEN Entry.amount ELSE 0 END)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(CASE WHEN (Entry.amount > 0) THEN Entry.amount ELSE 0 END)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(CASE WHEN (Entry.amount > 0) THEN Entry.amount ELSE 0 END)) * toInt8(1)) - (SUM(toFloat64(CASE WHEN (Entry.amount > 0) THEN Entry.amount ELSE 0 END)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS debit,
+  (((SUM(CASE WHEN (Entry.amount < 0) THEN (((- (Entry.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((- (Entry.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((- (Entry.amount)) * toInt8(1)) - (- (toFloat64(Entry.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) ELSE 0 END)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(CASE WHEN (Entry.amount < 0) THEN (((- (Entry.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((- (Entry.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((- (Entry.amount)) * toInt8(1)) - (- (toFloat64(Entry.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) ELSE 0 END)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(CASE WHEN (Entry.amount < 0) THEN (((- (Entry.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((- (Entry.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((- (Entry.amount)) * toInt8(1)) - (- (toFloat64(Entry.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) ELSE 0 END)) * toInt8(1)) - (SUM(toFloat64(CASE WHEN (Entry.amount < 0) THEN (((- (Entry.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((- (Entry.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((- (Entry.amount)) * toInt8(1)) - (- (toFloat64(Entry.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) ELSE 0 END)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS credit
 FROM
   t_0_Entry AS Entry
 WHERE

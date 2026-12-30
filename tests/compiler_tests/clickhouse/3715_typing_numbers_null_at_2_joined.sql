@@ -41,7 +41,7 @@ t_3_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_K.k AS k,
-  length(t_1_V.v) AS r
+  toInt64(length(t_1_V.v)) AS r
 FROM
   t_2_K AS t_0_K, t_3_V AS t_1_V
 WHERE

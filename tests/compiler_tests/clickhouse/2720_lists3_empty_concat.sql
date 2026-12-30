@@ -9,5 +9,5 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  length(CAST([] AS Array(Nullable(String)))) AS a,
-  length([1, 2]) AS b;
+  toInt64(length(CAST([] AS Array(Nullable(String))))) AS a,
+  toInt64(length([1, 2])) AS b;

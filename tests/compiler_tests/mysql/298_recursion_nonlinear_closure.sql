@@ -6,14 +6,15 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 CREATE DATABASE IF NOT EXISTS synalog_home DEFAULT COLLATE utf8mb4_0900_bin;
 
 DROP TABLE IF EXISTS synalog_home.Path_ifr0;
 CREATE TABLE synalog_home.Path_ifr0 AS WITH t_0_Path_MultBodyAggAux_f1 AS (SELECT * FROM (
   
     SELECT
-      JSON_VALUE(x_15.value, '$' RETURNING DOUBLE) AS a,
-      ((JSON_VALUE(x_15.value, '$' RETURNING DOUBLE)) + (1)) AS b
+      JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR) AS a,
+      ((JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS b
     FROM
       LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(9, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 9) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_15
   
@@ -40,8 +41,8 @@ CREATE TABLE synalog_home.Path_ifr1 AS WITH t_0_Path_MultBodyAggAux_f2 AS (SELEC
    UNION ALL
   
     SELECT
-      JSON_VALUE(x_15.value, '$' RETURNING DOUBLE) AS a,
-      ((JSON_VALUE(x_15.value, '$' RETURNING DOUBLE)) + (1)) AS b
+      JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR) AS a,
+      ((JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS b
     FROM
       LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(9, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 9) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_15
   
@@ -68,8 +69,8 @@ CREATE TABLE synalog_home.Path_ifr2 AS WITH t_0_Path_MultBodyAggAux_f3 AS (SELEC
    UNION ALL
   
     SELECT
-      JSON_VALUE(x_15.value, '$' RETURNING DOUBLE) AS a,
-      ((JSON_VALUE(x_15.value, '$' RETURNING DOUBLE)) + (1)) AS b
+      JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR) AS a,
+      ((JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS b
     FROM
       LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(9, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 9) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_15
   
@@ -96,8 +97,8 @@ CREATE TABLE synalog_home.Path_ifr3 AS WITH t_0_Path_MultBodyAggAux_f4 AS (SELEC
    UNION ALL
   
     SELECT
-      JSON_VALUE(x_15.value, '$' RETURNING DOUBLE) AS a,
-      ((JSON_VALUE(x_15.value, '$' RETURNING DOUBLE)) + (1)) AS b
+      JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR) AS a,
+      ((JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS b
     FROM
       LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(9, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 9) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_15
   
@@ -124,8 +125,8 @@ CREATE TABLE synalog_home.Path_ifr2 AS WITH t_0_Path_MultBodyAggAux_f5 AS (SELEC
    UNION ALL
   
     SELECT
-      JSON_VALUE(x_15.value, '$' RETURNING DOUBLE) AS a,
-      ((JSON_VALUE(x_15.value, '$' RETURNING DOUBLE)) + (1)) AS b
+      JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR) AS a,
+      ((JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS b
     FROM
       LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(9, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 9) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_15
   
@@ -152,8 +153,8 @@ CREATE TABLE synalog_home.Path_ifr3 AS WITH t_0_Path_MultBodyAggAux_f4 AS (SELEC
    UNION ALL
   
     SELECT
-      JSON_VALUE(x_15.value, '$' RETURNING DOUBLE) AS a,
-      ((JSON_VALUE(x_15.value, '$' RETURNING DOUBLE)) + (1)) AS b
+      JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR) AS a,
+      ((JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS b
     FROM
       LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(9, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 9) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_15
   
@@ -178,8 +179,8 @@ CREATE TABLE synalog_home.Path_ifr2 AS WITH t_0_Path_MultBodyAggAux_f5 AS (SELEC
    UNION ALL
   
     SELECT
-      JSON_VALUE(x_15.value, '$' RETURNING DOUBLE) AS a,
-      ((JSON_VALUE(x_15.value, '$' RETURNING DOUBLE)) + (1)) AS b
+      JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR) AS a,
+      ((JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS b
     FROM
       LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(9, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 9) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_15
   
@@ -204,8 +205,8 @@ CREATE TABLE synalog_home.Path_ifr3 AS WITH t_0_Path_MultBodyAggAux_f4 AS (SELEC
    UNION ALL
   
     SELECT
-      JSON_VALUE(x_15.value, '$' RETURNING DOUBLE) AS a,
-      ((JSON_VALUE(x_15.value, '$' RETURNING DOUBLE)) + (1)) AS b
+      JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR) AS a,
+      ((JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS b
     FROM
       LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(9, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 9) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_15
   
@@ -230,8 +231,8 @@ CREATE TABLE synalog_home.Path_ifr2 AS WITH t_0_Path_MultBodyAggAux_f5 AS (SELEC
    UNION ALL
   
     SELECT
-      JSON_VALUE(x_15.value, '$' RETURNING DOUBLE) AS a,
-      ((JSON_VALUE(x_15.value, '$' RETURNING DOUBLE)) + (1)) AS b
+      JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR) AS a,
+      ((JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS b
     FROM
       LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(9, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 9) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_15
   
@@ -256,8 +257,8 @@ CREATE TABLE synalog_home.Path_ifr3 AS WITH t_0_Path_MultBodyAggAux_f4 AS (SELEC
    UNION ALL
   
     SELECT
-      JSON_VALUE(x_15.value, '$' RETURNING DOUBLE) AS a,
-      ((JSON_VALUE(x_15.value, '$' RETURNING DOUBLE)) + (1)) AS b
+      JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR) AS a,
+      ((JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS b
     FROM
       LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(9, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 9) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_15
   
@@ -282,8 +283,8 @@ CREATE TABLE synalog_home.Path_ifr2 AS WITH t_0_Path_MultBodyAggAux_f5 AS (SELEC
    UNION ALL
   
     SELECT
-      JSON_VALUE(x_15.value, '$' RETURNING DOUBLE) AS a,
-      ((JSON_VALUE(x_15.value, '$' RETURNING DOUBLE)) + (1)) AS b
+      JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR) AS a,
+      ((JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS b
     FROM
       LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(9, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 9) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_15
   
@@ -308,8 +309,8 @@ CREATE TABLE synalog_home.Path_ifr3 AS WITH t_0_Path_MultBodyAggAux_f4 AS (SELEC
    UNION ALL
   
     SELECT
-      JSON_VALUE(x_15.value, '$' RETURNING DOUBLE) AS a,
-      ((JSON_VALUE(x_15.value, '$' RETURNING DOUBLE)) + (1)) AS b
+      JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR) AS a,
+      ((JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS b
     FROM
       LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(9, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 9) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_15
   
@@ -334,8 +335,8 @@ CREATE TABLE synalog_home.Path_ifr2 AS WITH t_0_Path_MultBodyAggAux_f5 AS (SELEC
    UNION ALL
   
     SELECT
-      JSON_VALUE(x_15.value, '$' RETURNING DOUBLE) AS a,
-      ((JSON_VALUE(x_15.value, '$' RETURNING DOUBLE)) + (1)) AS b
+      JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR) AS a,
+      ((JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS b
     FROM
       LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(9, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 9) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_15
   
@@ -360,8 +361,8 @@ CREATE TABLE synalog_home.Path_ifr3 AS WITH t_0_Path_MultBodyAggAux_f4 AS (SELEC
    UNION ALL
   
     SELECT
-      JSON_VALUE(x_15.value, '$' RETURNING DOUBLE) AS a,
-      ((JSON_VALUE(x_15.value, '$' RETURNING DOUBLE)) + (1)) AS b
+      JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR) AS a,
+      ((JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS b
     FROM
       LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(9, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 9) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_15
   
@@ -386,8 +387,8 @@ CREATE TABLE synalog_home.Path_ifr2 AS WITH t_0_Path_MultBodyAggAux_f5 AS (SELEC
    UNION ALL
   
     SELECT
-      JSON_VALUE(x_15.value, '$' RETURNING DOUBLE) AS a,
-      ((JSON_VALUE(x_15.value, '$' RETURNING DOUBLE)) + (1)) AS b
+      JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR) AS a,
+      ((JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS b
     FROM
       LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(9, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 9) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_15
   
@@ -412,8 +413,8 @@ CREATE TABLE synalog_home.Path_ifr3 AS WITH t_0_Path_MultBodyAggAux_f4 AS (SELEC
    UNION ALL
   
     SELECT
-      JSON_VALUE(x_15.value, '$' RETURNING DOUBLE) AS a,
-      ((JSON_VALUE(x_15.value, '$' RETURNING DOUBLE)) + (1)) AS b
+      JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR) AS a,
+      ((JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS b
     FROM
       LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(9, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 9) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_15
   
@@ -438,8 +439,8 @@ CREATE TABLE synalog_home.Path_ifr2 AS WITH t_0_Path_MultBodyAggAux_f5 AS (SELEC
    UNION ALL
   
     SELECT
-      JSON_VALUE(x_15.value, '$' RETURNING DOUBLE) AS a,
-      ((JSON_VALUE(x_15.value, '$' RETURNING DOUBLE)) + (1)) AS b
+      JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR) AS a,
+      ((JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS b
     FROM
       LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(9, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 9) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_15
   
@@ -464,8 +465,8 @@ CREATE TABLE synalog_home.Path_ifr3 AS WITH t_0_Path_MultBodyAggAux_f4 AS (SELEC
    UNION ALL
   
     SELECT
-      JSON_VALUE(x_15.value, '$' RETURNING DOUBLE) AS a,
-      ((JSON_VALUE(x_15.value, '$' RETURNING DOUBLE)) + (1)) AS b
+      JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR) AS a,
+      ((JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS b
     FROM
       LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(9, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 9) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_15
   
@@ -490,8 +491,8 @@ CREATE TABLE synalog_home.Path_ifr2 AS WITH t_0_Path_MultBodyAggAux_f5 AS (SELEC
    UNION ALL
   
     SELECT
-      JSON_VALUE(x_15.value, '$' RETURNING DOUBLE) AS a,
-      ((JSON_VALUE(x_15.value, '$' RETURNING DOUBLE)) + (1)) AS b
+      JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR) AS a,
+      ((JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS b
     FROM
       LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(9, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 9) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_15
   
@@ -516,8 +517,8 @@ CREATE TABLE synalog_home.Path_ifr3 AS WITH t_0_Path_MultBodyAggAux_f4 AS (SELEC
    UNION ALL
   
     SELECT
-      JSON_VALUE(x_15.value, '$' RETURNING DOUBLE) AS a,
-      ((JSON_VALUE(x_15.value, '$' RETURNING DOUBLE)) + (1)) AS b
+      JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR) AS a,
+      ((JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS b
     FROM
       LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(9, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 9) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_15
   
@@ -542,8 +543,8 @@ CREATE TABLE synalog_home.Path_ifr2 AS WITH t_0_Path_MultBodyAggAux_f5 AS (SELEC
    UNION ALL
   
     SELECT
-      JSON_VALUE(x_15.value, '$' RETURNING DOUBLE) AS a,
-      ((JSON_VALUE(x_15.value, '$' RETURNING DOUBLE)) + (1)) AS b
+      JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR) AS a,
+      ((JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS b
     FROM
       LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(9, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 9) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_15
   
@@ -568,8 +569,8 @@ CREATE TABLE synalog_home.Path_ifr3 AS WITH t_0_Path_MultBodyAggAux_f4 AS (SELEC
    UNION ALL
   
     SELECT
-      JSON_VALUE(x_15.value, '$' RETURNING DOUBLE) AS a,
-      ((JSON_VALUE(x_15.value, '$' RETURNING DOUBLE)) + (1)) AS b
+      JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR) AS a,
+      ((JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS b
     FROM
       LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(9, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 9) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_15
   
@@ -594,8 +595,8 @@ CREATE TABLE synalog_home.Path_ifr2 AS WITH t_0_Path_MultBodyAggAux_f5 AS (SELEC
    UNION ALL
   
     SELECT
-      JSON_VALUE(x_15.value, '$' RETURNING DOUBLE) AS a,
-      ((JSON_VALUE(x_15.value, '$' RETURNING DOUBLE)) + (1)) AS b
+      JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR) AS a,
+      ((JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS b
     FROM
       LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(9, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 9) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_15
   
@@ -620,8 +621,8 @@ CREATE TABLE synalog_home.Path_ifr3 AS WITH t_0_Path_MultBodyAggAux_f4 AS (SELEC
    UNION ALL
   
     SELECT
-      JSON_VALUE(x_15.value, '$' RETURNING DOUBLE) AS a,
-      ((JSON_VALUE(x_15.value, '$' RETURNING DOUBLE)) + (1)) AS b
+      JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR) AS a,
+      ((JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS b
     FROM
       LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(9, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 9) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_15
   
@@ -646,8 +647,8 @@ CREATE TABLE synalog_home.Path_ifr2 AS WITH t_0_Path_MultBodyAggAux_f5 AS (SELEC
    UNION ALL
   
     SELECT
-      JSON_VALUE(x_15.value, '$' RETURNING DOUBLE) AS a,
-      ((JSON_VALUE(x_15.value, '$' RETURNING DOUBLE)) + (1)) AS b
+      JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR) AS a,
+      ((JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS b
     FROM
       LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(9, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 9) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_15
   
@@ -672,8 +673,8 @@ CREATE TABLE synalog_home.Path AS WITH t_0_Path_MultBodyAggAux_f6 AS (SELECT * F
    UNION ALL
   
     SELECT
-      JSON_VALUE(x_15.value, '$' RETURNING DOUBLE) AS a,
-      ((JSON_VALUE(x_15.value, '$' RETURNING DOUBLE)) + (1)) AS b
+      JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR) AS a,
+      ((JSON_VALUE(x_15.value, '$' RETURNING SIGNED ERROR ON ERROR)) + (1)) AS b
     FROM
       LATERAL (SELECT synalog_u.value FROM (SELECT (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST(9, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= 9) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_15
   

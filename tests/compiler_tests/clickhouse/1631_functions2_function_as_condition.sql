@@ -95,4 +95,4 @@ SELECT
 FROM
   t_0_Sale AS Sale
 WHERE
-  (true = (((Sale.qty) * (Sale.price)) >= 150)) ORDER BY id;
+  (true = (((((Sale.qty) * (Sale.price)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Sale.qty) * (Sale.price)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Sale.qty) * (Sale.price)) * toInt8(1)) - ((toFloat64(Sale.qty)) * (toFloat64(Sale.price)))) > 4.6e18, 0), 'integer overflow') /* overflow */) >= 150)) ORDER BY id;

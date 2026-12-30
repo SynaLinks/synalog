@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Numbers AS (SELECT * FROM (
   
     SELECT
@@ -19,8 +22,8 @@ WITH t_1_Numbers AS (SELECT * FROM (
 t_0_Computed AS (SELECT
   Numbers.x AS x,
   SQRT(Numbers.x) AS sqrt_x,
-  ABS(- ((1) * (Numbers.x))) AS abs_neg,
-  ((Numbers.x) * (2)) AS doubled
+  ABS((CASE WHEN TYPEOF(- ((1) * (Numbers.x))) = 'real' AND TYPEOF(Numbers.x) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE - ((1) * (Numbers.x)) END)) AS abs_neg,
+  (CASE WHEN TYPEOF((Numbers.x) * (2)) = 'real' AND TYPEOF(Numbers.x) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Numbers.x) * (2) END) AS doubled
 FROM
   t_1_Numbers AS Numbers)
 SELECT
@@ -29,4 +32,4 @@ SELECT
   Computed.abs_neg AS abs_neg,
   Computed.doubled AS doubled
 FROM
-  t_0_Computed AS Computed ORDER BY x;
+  t_0_Computed AS Computed ORDER BY x NULLS LAST;

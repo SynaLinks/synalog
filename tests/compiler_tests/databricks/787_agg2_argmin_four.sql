@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_V AS (SELECT * FROM VALUES
   ("a", 3),
   ("b", 9),
@@ -5,6 +8,7 @@ WITH t_1_V AS (SELECT * FROM VALUES
   ("d", 5)
 AS UNUSED_TABLE_NAME(n, s))
 SELECT
-  SORT_ARRAY(COLLECT_LIST(STRUCT(V.s AS value, V.n AS arg)))[0].arg AS w
+  GET(SORT_ARRAY(COLLECT_LIST(STRUCT(V.s IS NULL AS missing, V.s AS value, V.n IS NULL AS none, V.n AS key, V.n AS arg))), 0).arg AS w
 FROM
-  t_1_V AS V;
+  t_1_V AS V
+HAVING COUNT(*) >= 0;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
   SUM(1) AS n
 FROM
@@ -8,4 +11,5 @@ WHERE
   FROM
     (SELECT 'singleton' as s) as unused_singleton
   WHERE
-    (null = null)) IS NULL);
+    (null = null)) IS NULL)
+HAVING COUNT(*) >= 0;

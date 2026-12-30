@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  ((((CAST(65536 AS Nullable(Int64))) * (65536))) * (3)) AS v;
+  (((((CAST(65536 AS Nullable(Int64))) * (65536)) * (3)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((CAST(65536 AS Nullable(Int64))) * (65536)) * (3)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((CAST(65536 AS Nullable(Int64))) * (65536)) * (3)) * toInt8(1)) - (((toFloat64(CAST(65536 AS Nullable(Int64)))) * (toFloat64(65536))) * (toFloat64(3)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS v;

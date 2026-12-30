@@ -385,7 +385,7 @@ SELECT
 FROM
   t_0_Reach_sn_step_f9 AS Reach_sn_step_f9
 WHERE
-  NOT ((CAST(Reach_sn_step_f9.a AS Nullable(String)), CAST(Reach_sn_step_f9.b AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_step_f9.a) LIKE '%Float%' AND CAST(Reach_sn_step_f9.a AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step_f9.a AS Nullable(String))), if(toTypeName(Reach_sn_step_f9.b) LIKE '%Float%' AND CAST(Reach_sn_step_f9.b AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step_f9.b AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full_f9.a AS synalog_k0,
     Reach_sn_full_f9.b AS synalog_k1
   FROM
@@ -426,7 +426,7 @@ SELECT
 FROM
   t_0_Reach_sn_back_step_f9 AS Reach_sn_back_step_f9
 WHERE
-  NOT ((CAST(Reach_sn_back_step_f9.a AS Nullable(String)), CAST(Reach_sn_back_step_f9.b AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_back_step_f9.a) LIKE '%Float%' AND CAST(Reach_sn_back_step_f9.a AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step_f9.a AS Nullable(String))), if(toTypeName(Reach_sn_back_step_f9.b) LIKE '%Float%' AND CAST(Reach_sn_back_step_f9.b AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step_f9.b AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full_f9.a AS synalog_k0,
     Reach_sn_full_f9.b AS synalog_k1
   FROM
@@ -467,7 +467,7 @@ SELECT
 FROM
   t_0_Reach_sn_step_f9 AS Reach_sn_step_f9
 WHERE
-  NOT ((CAST(Reach_sn_step_f9.a AS Nullable(String)), CAST(Reach_sn_step_f9.b AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_step_f9.a) LIKE '%Float%' AND CAST(Reach_sn_step_f9.a AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step_f9.a AS Nullable(String))), if(toTypeName(Reach_sn_step_f9.b) LIKE '%Float%' AND CAST(Reach_sn_step_f9.b AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step_f9.b AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full_f9.a AS synalog_k0,
     Reach_sn_full_f9.b AS synalog_k1
   FROM
@@ -508,7 +508,7 @@ SELECT
 FROM
   t_0_Reach_sn_back_step_f9 AS Reach_sn_back_step_f9
 WHERE
-  NOT ((CAST(Reach_sn_back_step_f9.a AS Nullable(String)), CAST(Reach_sn_back_step_f9.b AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_back_step_f9.a) LIKE '%Float%' AND CAST(Reach_sn_back_step_f9.a AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step_f9.a AS Nullable(String))), if(toTypeName(Reach_sn_back_step_f9.b) LIKE '%Float%' AND CAST(Reach_sn_back_step_f9.b AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step_f9.b AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full_f9.a AS synalog_k0,
     Reach_sn_full_f9.b AS synalog_k1
   FROM
@@ -549,7 +549,7 @@ SELECT
 FROM
   t_0_Reach_sn_step_f9 AS Reach_sn_step_f9
 WHERE
-  NOT ((CAST(Reach_sn_step_f9.a AS Nullable(String)), CAST(Reach_sn_step_f9.b AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_step_f9.a) LIKE '%Float%' AND CAST(Reach_sn_step_f9.a AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step_f9.a AS Nullable(String))), if(toTypeName(Reach_sn_step_f9.b) LIKE '%Float%' AND CAST(Reach_sn_step_f9.b AS Nullable(String)) = '-0', '0', CAST(Reach_sn_step_f9.b AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full_f9.a AS synalog_k0,
     Reach_sn_full_f9.b AS synalog_k1
   FROM
@@ -590,7 +590,7 @@ SELECT
 FROM
   t_0_Reach_sn_back_step_f9 AS Reach_sn_back_step_f9
 WHERE
-  NOT ((CAST(Reach_sn_back_step_f9.a AS Nullable(String)), CAST(Reach_sn_back_step_f9.b AS Nullable(String))) IN (SELECT CAST(synalog_k0 AS Nullable(String)), CAST(synalog_k1 AS Nullable(String)) FROM (SELECT
+  NOT ((if(toTypeName(Reach_sn_back_step_f9.a) LIKE '%Float%' AND CAST(Reach_sn_back_step_f9.a AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step_f9.a AS Nullable(String))), if(toTypeName(Reach_sn_back_step_f9.b) LIKE '%Float%' AND CAST(Reach_sn_back_step_f9.b AS Nullable(String)) = '-0', '0', CAST(Reach_sn_back_step_f9.b AS Nullable(String)))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))), if(toTypeName(synalog_k1) LIKE '%Float%' AND CAST(synalog_k1 AS Nullable(String)) = '-0', '0', CAST(synalog_k1 AS Nullable(String))) FROM (SELECT
     Reach_sn_full_f9.a AS synalog_k0,
     Reach_sn_full_f9.b AS synalog_k1
   FROM

@@ -22,7 +22,7 @@ WITH t_0_E AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   (((E.a) % NULLIF(2, 0)) = 1) AS odd,
-  SUM(1) AS n
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_0_E AS E
 GROUP BY 1 ORDER BY odd;

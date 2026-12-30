@@ -31,7 +31,7 @@ WITH t_1_Readings AS (SELECT * FROM (
 t_0_SensorUnit AS (SELECT
   Readings.sensor AS sensor,
   MIN(Readings.unit) AS unit,
-  SUM(Readings.value) AS total
+  (((SUM(Readings.value)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Readings.value)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Readings.value)) * toInt8(1)) - (SUM(toFloat64(Readings.value)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS total
 FROM
   t_1_Readings AS Readings
 GROUP BY 1)

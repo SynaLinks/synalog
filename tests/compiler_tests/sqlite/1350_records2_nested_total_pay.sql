@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Emp AS (SELECT * FROM (
   
     SELECT
@@ -58,6 +61,6 @@ WITH t_0_Emp AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Emp.name AS name,
-  ((JSON_EXTRACT(JSON_OBJECT('base', Emp.salary, 'bonus', ((Emp.salary) - (1000))), "$.base")) + (JSON_EXTRACT(JSON_OBJECT('base', Emp.salary, 'bonus', ((Emp.salary) - (1000))), "$.bonus"))) AS total
+  (SELECT (CASE WHEN TYPEOF((synalog_o0) + (synalog_o1)) = 'real' AND TYPEOF(synalog_o0) = 'integer' AND TYPEOF(synalog_o1) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (synalog_o0) + (synalog_o1) END) FROM (SELECT JSON_EXTRACT(JSON_OBJECT('base', Emp.salary, 'bonus', (CASE WHEN TYPEOF((Emp.salary) - (1000)) = 'real' AND TYPEOF(Emp.salary) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Emp.salary) - (1000) END)), "$.base") AS synalog_o0, JSON_EXTRACT(JSON_OBJECT('base', Emp.salary, 'bonus', (CASE WHEN TYPEOF((Emp.salary) - (1000)) = 'real' AND TYPEOF(Emp.salary) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Emp.salary) - (1000) END)), "$.bonus") AS synalog_o1)) AS total
 FROM
-  t_0_Emp AS Emp ORDER BY name, total;
+  t_0_Emp AS Emp ORDER BY name NULLS LAST, total NULLS LAST;

@@ -106,7 +106,7 @@ t_0_Q_MultBodyAggAux AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Q_MultBodyAggAux.item AS item,
-  SUM(Q_MultBodyAggAux.units) AS units
+  (((SUM(Q_MultBodyAggAux.units)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Q_MultBodyAggAux.units)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Q_MultBodyAggAux.units)) * toInt8(1)) - (SUM(toFloat64(Q_MultBodyAggAux.units)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS units
 FROM
   t_0_Q_MultBodyAggAux AS Q_MultBodyAggAux
 GROUP BY 1 ORDER BY item, units;

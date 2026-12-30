@@ -118,7 +118,7 @@ t_6_A AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_5_Hours AS (SELECT
   A.id AS id,
-  SUM(A.hours) AS h
+  (((SUM(A.hours)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(A.hours)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(A.hours)) * toInt8(1)) - (SUM(toFloat64(A.hours)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS h
 FROM
   t_6_A AS A
 GROUP BY 1),
@@ -153,7 +153,7 @@ t_1_Tag AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_Tag.id AS id,
-  SUM(1) AS n
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_1_Tag AS t_0_Tag
 GROUP BY 1 ORDER BY id, n;

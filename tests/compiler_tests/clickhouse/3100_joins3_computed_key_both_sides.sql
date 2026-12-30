@@ -84,4 +84,4 @@ SELECT
 FROM
   t_0_E AS E, t_1_D AS D
 WHERE
-  (((E.dept) * (2)) = ((D.dept) + (0))) ORDER BY name, dname;
+  (((((E.dept) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((E.dept) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((E.dept) * (2)) * toInt8(1)) - ((toFloat64(E.dept)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) = ((((D.dept) + (0)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((D.dept) + (0)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((D.dept) + (0)) * toInt8(1)) - ((toFloat64(D.dept)) + (toFloat64(0)))) > 4.6e18, 0), 'integer overflow') /* overflow */)) ORDER BY name, dname;

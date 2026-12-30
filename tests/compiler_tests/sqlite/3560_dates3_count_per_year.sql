@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
@@ -51,8 +54,8 @@ WITH t_0_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  CAST(SUBSTR(V.d, 1, 4) AS INTEGER) AS y,
+  SYNALOG_INT64(SUBSTR(V.d, 1, 4)) AS y,
   SUM(1) AS n
 FROM
   t_0_V AS V
-GROUP BY CAST(SUBSTR(V.d, 1, 4) AS INTEGER) ORDER BY y NULLS LAST;
+GROUP BY SYNALOG_INT64(SUBSTR(V.d, 1, 4)) ORDER BY y NULLS LAST;

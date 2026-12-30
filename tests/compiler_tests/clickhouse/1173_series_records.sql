@@ -83,7 +83,7 @@ SELECT
 FROM
   t_0_Reading AS Reading
 WHERE
-  NOT (Reading.day IS NOT NULL AND CAST(Reading.day AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (Reading.day IS NOT NULL AND if(toTypeName(Reading.day) LIKE '%Float%' AND CAST(Reading.day AS Nullable(String)) = '-0', '0', CAST(Reading.day AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     Beaten.day AS synalog_k0
   FROM
     t_1_Beaten AS Beaten

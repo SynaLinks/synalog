@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_S AS (SELECT * FROM (
   
     SELECT
@@ -83,7 +86,7 @@ WITH t_1_S AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_A AS (SELECT
   S.shop AS shop,
-  ARRAY_AGG(DISTINCT S.product) AS ps
+  ARRAY_AGG(DISTINCT S.product ORDER BY S.product) AS ps
 FROM
   t_1_S AS S
 GROUP BY shop)
@@ -91,4 +94,4 @@ SELECT
   A.shop AS shop,
   ARRAY_LENGTH(A.ps) AS n
 FROM
-  t_0_A AS A ORDER BY shop, n;
+  t_0_A AS A ORDER BY shop NULLS LAST, n NULLS LAST;

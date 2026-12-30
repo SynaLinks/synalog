@@ -6,14 +6,15 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 
 SELECT * FROM (
 SELECT
   (JSON_UNQUOTE(NULLIF(x_5.value, CAST('null' AS JSON))) COLLATE utf8mb4_0900_bin) AS c,
-  SUM(JSON_VALUE(x_6.value, '$' RETURNING DOUBLE)) AS total,
+  SUM(JSON_VALUE(x_6.value, '$' RETURNING SIGNED ERROR ON ERROR)) AS total,
   SUM(1) AS n,
-  MAX(JSON_VALUE(x_6.value, '$' RETURNING DOUBLE)) AS top,
-  MIN(JSON_VALUE(x_6.value, '$' RETURNING DOUBLE)) AS low
+  MAX(JSON_VALUE(x_6.value, '$' RETURNING SIGNED ERROR ON ERROR)) AS top,
+  MIN(JSON_VALUE(x_6.value, '$' RETURNING SIGNED ERROR ON ERROR)) AS low
 FROM
   LATERAL (SELECT synalog_u.value FROM (SELECT JSON_ARRAY('a', 'b') AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_5, LATERAL (SELECT synalog_u.value FROM (SELECT JSON_ARRAY(1, 2) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_6
 GROUP BY 1

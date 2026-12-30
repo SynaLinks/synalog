@@ -156,8 +156,7 @@ An assertion is checked by looking for its counterexamples: Synalog compiles tha
 |---|---|
 | `synalog program.l verify [Predicate ...]` | Runs every assertion, or those of the given predicates, and prints the counterexamples of each violated one (5 by default, `--limit` to change). Exits 1 if one is violated. |
 | `synalog program.l run Predicate` | Checks the program's assertions before it prints anything, and exits 1 with a few counterexamples if one is violated. |
-| `synalog program.l print Predicate` | Never touches the database: assertions are not run. |
-| [`check()`](python-api.md#check) | Runs the assertions when a database is known: inside a project whose `layer.toml` has a `[connection]` (the current directory's, or the folder `project` names). Each violated assertion is an error. `assertions=False` keeps it offline. |
+| [`check()`](python-api.md#check) | Runs the assertions when a database is known: inside a project whose `synalog.toml` has a `[connection]` (the current directory's, or the folder `project` names). Each violated assertion is an error. `assertions=False` keeps it offline. |
 
 ```text
 $ synalog family.l run Grandparent --load parents=parents.csv
@@ -175,7 +174,7 @@ sql = synalog.counterexamples(source, "Revenue", "known_customer")
 ```
 
 !!! warning "A check, not a proof"
-    An assertion that holds has no counterexample *in the data it was run on*, and says nothing about other data. `Grandparent.transitive` holds on a family of four generations, because no counterexample can exist there yet, and fails on five. Run assertions on representative data.
+    An assertion that holds has no counterexample *in the data it was run on*, and says nothing about other data. `Grandparent.transitive` holds on a family of four generations, because no counterexample can exist there yet, and fails on five. Run assertions on representative data, or [prove](#proving-assertions) them.
 
 ### Reports show data as data
 
@@ -190,6 +189,54 @@ Counterexamples are searched in the database, which bounds what a statement can 
 - a statement cannot apply a raw table, whose columns are not declared: wrap the table in a predicate (`Order` above, over `orders`);
 - an equation between functions is checked where both sides are defined, so a missing row is not a counterexample;
 - equality between computed numbers (arithmetic, sums) is checked up to `1e-9`.
+
+## Proving assertions
+
+`synalog program.l verify` also looks for a proof of each assertion: that no database, whatever its rows, holds a counterexample. The rules are written as a formula over tables of unknown rows, and [Z3](https://github.com/Z3Prover/z3) searches it for a counterexample. The statements are the same. An assertion that is proved is not run on the data, so its cost does not grow with the tables.
+
+Some assertions no rule guarantees: that every amount is positive is a fact about the table, and only the data can confirm it. They are the *axioms* of the program. Others follow from them:
+
+```synalog
+Order(customer:, amount:) :- orders(customer:, amount:);
+Revenue(customer:, total? += amount) distinct :- Order(customer:, amount:);
+
+@Assert(Order, positive: "∀ c a, Order c a → a > 0");
+@Assert(Revenue, positive: "∀ c t, Revenue c t → t > 0");
+```
+
+```console
+$ synalog shop.l verify --load orders=orders.csv
+✓ Order.positive holds
+✓ Revenue.positive holds
+  proved for every database where Order.positive holds and orders.amount holds 64-bit integers
+```
+
+Nothing marks an axiom: any assertion may be one for those about more predicates than it. `Order.positive` is about `Order`, `Revenue.positive` about `Revenue` and `Order`. Two assertions about the same predicates never prove each other. A proof names only the axioms it needs, down to those that are not proved themselves.
+
+- When the data changes, the axioms are what may stop holding: the rest follows from them. `verify` runs them on the data, also when only an assertion that needs them is asked for. When one is violated, those built on it are run too, and say which to fix first.
+- A proof also takes for granted the types of the columns that the rules compute with or compare. `verify` looks at the types the tables hold, and gives no proof where they are others. It does not look at collations: an assertion whose proof needs `t.s holds text without a collation` is still run on the data.
+- An assertion that is not proved may still be true: it is run on the data. [`prove()`](python-api.md#prove), in Python, says why there is no proof, and searches as long as asked.
+
+Proofs change nothing of the exit code. `synalog program.l run` and `check()` do not look for them: they run every assertion on the data. From Python, use [`prove()`](python-api.md#prove).
+
+A proof is about the queries Synalog writes, so it follows SQL where SQL departs from logic:
+
+- **nulls**: any column of a table may be null, and a comparison with a null is not true. `∀ x, P x → ∃ y, P y ∧ y = x` is not proved when `x` may be null: rule it out with `x is not null` in a rule. An axiom does not: `∀ x, P x → x > 0` holds of a null, which is not known to be 0 or less;
+- **duplicates and empty tables**: a table may hold a row twice, or none. An aggregate without a key gives one row even of an empty table: null, or 0 for `Count=`;
+- **integers**: past 64 bits a query stops, or gives the exact result in a larger type, so `x + 1 > x` is proved. An assertion that is proved is not run, and an overflow in its query then goes unnoticed;
+- **floats**: they are compared, never computed with. A NaN is equal to itself and greater than every number;
+- **`Required` columns**: a column [declared](language/index.md) `Required` has no null, and the proof says so (`orders.id is never null`). `verify` compares the declared types with the database's, and gives no proof when one does not match, or cannot be compared.
+
+Every engine but BigQuery, which no test runs, has proofs. A program means the same on each. ClickHouse, Trino and some versions of Presto do not take a NaN for equal to itself: Synalog writes the comparison for the columns that hold floats, those declared `Float` and, when it runs on a database, those the database says do. Without one, `prove()` assumes `no floats` of a column whose type is neither declared nor given (`types`).
+
+| Followed | Not followed |
+|---|---|
+| joins, several rules, `distinct`, `~`, `\|\|`, `if`, `is null`, `x in [1, 2]`, `@Make` | recursive predicates, `@Limit`, lists that are computed, the rest of a row (`..`) |
+| comparisons, `+`, `-`, `*` of integers, `Abs`, `ToInt64`, `Ifnull` | `/`, `%`, `^`, decimals and floats computed with, functions of texts and dates |
+| `+=`, `Sum=`, `Min=`, `Max=`, `Count=` | the other aggregates |
+| every engine but BigQuery | BigQuery |
+
+Of a sum, a proof knows only its bounds: at least each value when none is negative, at most each when none is positive. That a total equals the sum of its parts is not proved.
 
 ## Status
 

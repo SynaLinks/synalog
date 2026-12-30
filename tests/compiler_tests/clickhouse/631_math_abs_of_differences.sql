@@ -11,7 +11,7 @@ SET transform_null_in = 1;
 SELECT
   x_5 AS a,
   x_7 AS b,
-  ABS(((x_5) - (x_7))) AS d
+  (((abs(((((x_5) - (x_7)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_5) - (x_7)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_5) - (x_7)) * toInt8(1)) - ((toFloat64(x_5)) - (toFloat64(x_7)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((abs(((((x_5) - (x_7)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_5) - (x_7)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_5) - (x_7)) * toInt8(1)) - ((toFloat64(x_5)) - (toFloat64(x_7)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((abs(((((x_5) - (x_7)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_5) - (x_7)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_5) - (x_7)) * toInt8(1)) - ((toFloat64(x_5)) - (toFloat64(x_7)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) - (abs(toFloat64(((((x_5) - (x_7)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_5) - (x_7)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_5) - (x_7)) * toInt8(1)) - ((toFloat64(x_5)) - (toFloat64(x_7)))) > 4.6e18, 0), 'integer overflow') /* overflow */))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN [1, 4] AS x_5

@@ -77,5 +77,5 @@ FROM
 WHERE
   (Reading.value > t_0_Reading.value) AND
   (Reading.value > t_1_Reading.value) AND
-  (t_0_Reading.day = ((Reading.day) - (1))) AND
-  (t_1_Reading.day = ((Reading.day) + (1))) ORDER BY day;
+  (t_0_Reading.day = ((((Reading.day) - (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Reading.day) - (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Reading.day) - (1)) * toInt8(1)) - ((toFloat64(Reading.day)) - (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */)) AND
+  (t_1_Reading.day = ((((Reading.day) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Reading.day) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Reading.day) + (1)) * toInt8(1)) - ((toFloat64(Reading.day)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */)) ORDER BY day;

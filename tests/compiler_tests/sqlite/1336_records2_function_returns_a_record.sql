@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Emp AS (SELECT * FROM (
   
     SELECT
@@ -58,8 +61,8 @@ WITH t_0_Emp AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Emp.name AS name,
-  ((Emp.salary) * (2)) AS next
+  (CASE WHEN TYPEOF((Emp.salary) * (2)) = 'real' AND TYPEOF(Emp.salary) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Emp.salary) * (2) END) AS next
 FROM
   t_0_Emp AS Emp
 WHERE
-  (Emp.salary < 4000) ORDER BY name, next;
+  (Emp.salary < 4000) ORDER BY name NULLS LAST, next NULLS LAST;

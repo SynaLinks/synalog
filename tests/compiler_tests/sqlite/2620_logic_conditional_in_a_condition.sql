@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_A AS (SELECT * FROM (
   
     SELECT
@@ -53,5 +56,5 @@ SELECT
 FROM
   t_0_A AS A
 WHERE
-  (CASE WHEN (A.hours < 5) THEN ((A.hours) * (2)) ELSE A.hours END >= 8)
-GROUP BY A.id ORDER BY id;
+  (CASE WHEN (A.hours < 5) THEN (CASE WHEN TYPEOF((A.hours) * (2)) = 'real' AND TYPEOF(A.hours) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (A.hours) * (2) END) ELSE A.hours END >= 8)
+GROUP BY A.id ORDER BY id NULLS LAST;

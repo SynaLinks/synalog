@@ -1,2 +1,5 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
-  CAST("-5" AS INT64) AS n;
+  CAST(ROUND(CAST(TRIM("-5") AS BIGNUMERIC)) AS INT64) AS n;

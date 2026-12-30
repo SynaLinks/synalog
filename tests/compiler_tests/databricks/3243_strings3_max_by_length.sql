@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_W AS (SELECT * FROM VALUES
   (1, "apple"),
   (2, "Apple"),
@@ -18,4 +21,5 @@ AS UNUSED_TABLE_NAME(id, w))
 SELECT
   MAX(LENGTH(t_0_W.w)) AS n
 FROM
-  t_1_W AS t_0_W;
+  t_1_W AS t_0_W
+HAVING COUNT(*) >= 0;

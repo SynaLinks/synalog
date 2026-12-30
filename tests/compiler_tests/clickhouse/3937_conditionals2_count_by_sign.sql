@@ -48,7 +48,7 @@ WITH t_0_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   CASE WHEN (V.x IS null) THEN null WHEN (V.x > 0) THEN 1 WHEN (V.x < 0) THEN -1 ELSE 0 END AS g,
-  SUM(1) AS n
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_0_V AS V
 GROUP BY 1 ORDER BY g;

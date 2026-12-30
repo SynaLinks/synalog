@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 
 WITH t_3_V AS (SELECT * FROM (
   
@@ -30,7 +31,7 @@ WITH t_3_V AS (SELECT * FROM (
 SELECT * FROM (
 SELECT
   t_0_V.g AS g,
-  CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(t_0_V.v), '$[0]') ORDER BY t_0_V.k IS NULL ASC, t_0_V.k ASC SEPARATOR ','), ']') AS JSON) AS l
+  CAST(CONCAT('[', GROUP_CONCAT(JSON_EXTRACT(JSON_ARRAY(t_0_V.v), '$[0]') ORDER BY COALESCE(t_0_V.k) IS NULL ASC, COALESCE(t_0_V.k) ASC SEPARATOR ','), ']') AS JSON) AS l
 FROM
   t_3_V AS t_0_V
 GROUP BY 1

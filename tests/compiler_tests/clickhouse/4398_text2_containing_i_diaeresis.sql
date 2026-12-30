@@ -55,4 +55,4 @@ SELECT
 FROM
   t_0_W AS W
 WHERE
-  (positionUTF8(W.s, 'ï') > 0) ORDER BY k;
+  (toInt64(positionUTF8(W.s, 'ï')) > 0) ORDER BY k;

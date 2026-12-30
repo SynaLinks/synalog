@@ -12,12 +12,12 @@ WITH t_1_X AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      7 AS x
+      toFloat64(7) AS x
    UNION ALL
   
     SELECT
       2 AS k,
-      -7 AS x
+      toFloat64(-7) AS x
    UNION ALL
   
     SELECT
@@ -32,7 +32,7 @@ WITH t_1_X AS (SELECT * FROM (
   
     SELECT
       5 AS k,
-      0 AS x
+      toFloat64(0) AS x
    UNION ALL
   
     SELECT
@@ -52,6 +52,6 @@ WITH t_1_X AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_X.k AS k,
-  ((t_0_X.x) * (3)) AS v
+  ((((t_0_X.x) * (3)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_0_X.x) * (3)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_0_X.x) * (3)) * toInt8(1)) - ((toFloat64(t_0_X.x)) * (toFloat64(3)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS v
 FROM
   t_1_X AS t_0_X ORDER BY k;

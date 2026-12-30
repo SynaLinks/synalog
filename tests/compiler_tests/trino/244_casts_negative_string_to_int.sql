@@ -1,2 +1,5 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
-  CAST('-5' AS BIGINT) AS n;
+  CAST(CAST(TRIM('-5') AS DECIMAL(38,18)) AS BIGINT) AS n;

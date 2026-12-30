@@ -68,7 +68,7 @@ WITH t_1_Sale AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Sale.id AS id,
-  ((Sale.amount) * (2)) AS d
+  ((((Sale.amount) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Sale.amount) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Sale.amount) * (2)) * toInt8(1)) - ((toFloat64(Sale.amount)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
 FROM
   t_1_Sale AS Sale
 WHERE

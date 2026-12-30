@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.synalog_home.Person;
 CREATE TABLE synalog_home.synalog_home.Person AS WITH t_0_Employees AS (SELECT * FROM (
   
@@ -209,15 +212,23 @@ GROUP BY 1, 2, 3, 4;
 -- Interacting with table synalog_home.synalog_home.Member
 
 SELECT
-  Member.person_id AS person_a,
-  t_0_Member.person_id AS person_b,
-  Member.team_id AS team_id,
-  CASE WHEN (Member.valid_from > t_0_Member.valid_from) THEN Member.valid_from ELSE t_0_Member.valid_from END AS valid_from,
-  CASE WHEN (Member.valid_to < t_0_Member.valid_to) THEN Member.valid_to ELSE t_0_Member.valid_to END AS valid_to
-FROM
-  synalog_home.synalog_home.Member AS Member, synalog_home.synalog_home.Member AS t_0_Member
-WHERE
-  (Member.person_id < t_0_Member.person_id) AND
-  (CASE WHEN (Member.valid_from > t_0_Member.valid_from) THEN Member.valid_from ELSE t_0_Member.valid_from END < CASE WHEN (Member.valid_to < t_0_Member.valid_to) THEN Member.valid_to ELSE t_0_Member.valid_to END) AND
-  (t_0_Member.team_id = Member.team_id)
+  synalog_keyed.person_a AS person_a,
+  synalog_keyed.person_b AS person_b,
+  synalog_keyed.team_id AS team_id,
+  synalog_keyed.valid_from AS valid_from,
+  synalog_keyed.valid_to AS valid_to
+FROM (
+  SELECT
+    Member.person_id AS person_a,
+    t_0_Member.person_id AS person_b,
+    Member.team_id AS team_id,
+    CASE WHEN (Member.valid_from > t_0_Member.valid_from) THEN Member.valid_from ELSE t_0_Member.valid_from END AS valid_from,
+    CASE WHEN (Member.valid_to < t_0_Member.valid_to) THEN Member.valid_to ELSE t_0_Member.valid_to END AS valid_to
+  FROM
+    synalog_home.synalog_home.Member AS Member, synalog_home.synalog_home.Member AS t_0_Member
+  WHERE
+    (Member.person_id < t_0_Member.person_id) AND
+    (CASE WHEN (Member.valid_from > t_0_Member.valid_from) THEN Member.valid_from ELSE t_0_Member.valid_from END < CASE WHEN (Member.valid_to < t_0_Member.valid_to) THEN Member.valid_to ELSE t_0_Member.valid_to END) AND
+    (t_0_Member.team_id = Member.team_id)
+) AS synalog_keyed
 GROUP BY 1, 2, 3, 4, 5 ORDER BY person_a, person_b, valid_from;

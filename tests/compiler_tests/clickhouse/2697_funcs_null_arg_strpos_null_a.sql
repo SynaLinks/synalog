@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  positionUTF8(null, 'a') AS v;
+  toInt64(positionUTF8(null, 'a')) AS v;

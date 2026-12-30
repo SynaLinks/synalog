@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 
 WITH t_1_Lists AS (SELECT * FROM (
   
@@ -24,7 +25,7 @@ WITH t_1_Lists AS (SELECT * FROM (
 t_0_Concatenated AS (SELECT
   Lists.id AS id,
   JSON_LENGTH(JSON_MERGE_PRESERVE(Lists.a, Lists.b)) AS total_size,
-  JSON_VALUE((CASE WHEN 0 < 0 THEN NULL ELSE JSON_EXTRACT(JSON_MERGE_PRESERVE(Lists.a, Lists.b), CONCAT('$[', 0, ']')) END), '$' RETURNING DOUBLE) AS head
+  JSON_VALUE((CASE WHEN 0 < 0 THEN NULL ELSE JSON_EXTRACT(JSON_MERGE_PRESERVE(Lists.a, Lists.b), CONCAT('$[', 0, ']')) END), '$' RETURNING SIGNED ERROR ON ERROR) AS head
 FROM
   t_1_Lists AS Lists)
 SELECT * FROM (

@@ -49,8 +49,8 @@ WHERE
 
 DROP TABLE IF EXISTS synalog_home.Aggregated;
 CREATE TABLE synalog_home.Aggregated ENGINE = Memory AS SELECT
-  SUM(((Filtered.col1) * (2))) AS total,
-  SUM(1) AS count
+  (((SUM(((((Filtered.col1) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Filtered.col1) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Filtered.col1) * (2)) * toInt8(1)) - ((toFloat64(Filtered.col1)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(((((Filtered.col1) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Filtered.col1) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Filtered.col1) * (2)) * toInt8(1)) - ((toFloat64(Filtered.col1)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(((((Filtered.col1) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Filtered.col1) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Filtered.col1) * (2)) * toInt8(1)) - ((toFloat64(Filtered.col1)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) - (SUM(toFloat64(((((Filtered.col1) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Filtered.col1) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Filtered.col1) * (2)) * toInt8(1)) - ((toFloat64(Filtered.col1)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS total,
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS count
 FROM
   synalog_home.Filtered AS Filtered;
 

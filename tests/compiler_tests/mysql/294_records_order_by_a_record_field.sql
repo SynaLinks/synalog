@@ -6,6 +6,7 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 
 WITH t_1_R AS (SELECT * FROM (
   
@@ -19,7 +20,7 @@ WITH t_1_R AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT * FROM (
 SELECT
-  JSON_VALUE(JSON_EXTRACT(t_0_R.r, '$."k"'), '$' RETURNING DOUBLE) AS k
+  JSON_VALUE(JSON_EXTRACT(t_0_R.r, '$."k"'), '$' RETURNING SIGNED ERROR ON ERROR) AS k
 FROM
   t_1_R AS t_0_R
 ) AS UNUSED_TABLE_NAME ORDER BY k IS NULL, k;

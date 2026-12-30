@@ -111,7 +111,7 @@ t_2_Price AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_Order.who AS who,
-  SUM(((t_0_Order.n) * (Price.p))) AS total
+  (((SUM(((((t_0_Order.n) * (Price.p)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_0_Order.n) * (Price.p)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_0_Order.n) * (Price.p)) * toInt8(1)) - ((toFloat64(t_0_Order.n)) * (toFloat64(Price.p)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(((((t_0_Order.n) * (Price.p)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_0_Order.n) * (Price.p)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_0_Order.n) * (Price.p)) * toInt8(1)) - ((toFloat64(t_0_Order.n)) * (toFloat64(Price.p)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(((((t_0_Order.n) * (Price.p)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_0_Order.n) * (Price.p)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_0_Order.n) * (Price.p)) * toInt8(1)) - ((toFloat64(t_0_Order.n)) * (toFloat64(Price.p)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) - (SUM(toFloat64(((((t_0_Order.n) * (Price.p)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_0_Order.n) * (Price.p)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_0_Order.n) * (Price.p)) * toInt8(1)) - ((toFloat64(t_0_Order.n)) * (toFloat64(Price.p)))) > 4.6e18, 0), 'integer overflow') /* overflow */))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS total
 FROM
   t_1_Order AS t_0_Order, t_2_Price AS Price
 WHERE
@@ -128,5 +128,5 @@ FROM
   synalog_home.Spend AS Spend, synalog_home.Spend AS t_0_Spend
 WHERE
   (Spend.who < t_0_Spend.who) AND
-  (((Spend.total) - (t_0_Spend.total)) <= 10) AND
-  (((t_0_Spend.total) - (Spend.total)) <= 10) ORDER BY a, b;
+  (((((Spend.total) - (t_0_Spend.total)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Spend.total) - (t_0_Spend.total)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Spend.total) - (t_0_Spend.total)) * toInt8(1)) - ((toFloat64(Spend.total)) - (toFloat64(t_0_Spend.total)))) > 4.6e18, 0), 'integer overflow') /* overflow */) <= 10) AND
+  (((((t_0_Spend.total) - (Spend.total)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_0_Spend.total) - (Spend.total)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_0_Spend.total) - (Spend.total)) * toInt8(1)) - ((toFloat64(t_0_Spend.total)) - (toFloat64(Spend.total)))) > 4.6e18, 0), 'integer overflow') /* overflow */) <= 10) ORDER BY a, b;

@@ -85,4 +85,4 @@ FROM
   synalog_home.F AS F, synalog_home.F AS t_0_F
 WHERE
   (F.id < t_0_F.id) AND
-  (((F.amount) + (t_0_F.amount)) > 200) ORDER BY a, b;
+  (((((F.amount) + (t_0_F.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((F.amount) + (t_0_F.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((F.amount) + (t_0_F.amount)) * toInt8(1)) - ((toFloat64(F.amount)) + (toFloat64(t_0_F.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) > 200) ORDER BY a, b;

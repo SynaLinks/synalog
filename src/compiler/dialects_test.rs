@@ -227,21 +227,21 @@ fn test_group_by_specs() {
 #[test]
 fn test_record_literal_bigquery() {
     let d = get("bigquery").unwrap();
-    let fields = [("a", "1", &Type::Number), ("b", "'x'", &Type::String)];
+    let fields = [("a", "1", &Type::Number, None), ("b", "'x'", &Type::String, None)];
     assert_eq!(d.record_literal(&fields), "STRUCT(1 AS a, 'x' AS b)");
 }
 
 #[test]
 fn test_record_literal_sqlite() {
     let d = get("sqlite").unwrap();
-    let fields = [("a", "1", &Type::Number), ("b", "'x'", &Type::String)];
+    let fields = [("a", "1", &Type::Number, None), ("b", "'x'", &Type::String, None)];
     assert_eq!(d.record_literal(&fields), "JSON_OBJECT('a', 1, 'b', 'x')");
 }
 
 #[test]
 fn test_record_literal_duckdb() {
     let d = get("duckdb").unwrap();
-    let fields = [("a", "1", &Type::Number), ("b", "'x'", &Type::String)];
+    let fields = [("a", "1", &Type::Number, None), ("b", "'x'", &Type::String, None)];
     assert_eq!(d.record_literal(&fields), "{a: 1, b: 'x'}");
 }
 
@@ -250,7 +250,7 @@ fn test_record_literal_psql() {
     // PostgreSQL casts to a declared composite type (defined in the preamble);
     // values are ordered to match the type's canonical (sorted) field order.
     let d = get("psql").unwrap();
-    let fields = [("a", "1", &Type::Number), ("b", "'x'", &Type::String)];
+    let fields = [("a", "1", &Type::Number, None), ("b", "'x'", &Type::String, None)];
     let ty = Type::Record {
         fields: [("a".to_string(), Type::Number), ("b".to_string(), Type::String)]
             .into_iter()
@@ -266,21 +266,21 @@ fn test_record_literal_psql() {
 #[test]
 fn test_record_literal_trino() {
     let d = get("trino").unwrap();
-    let fields = [("a", "1", &Type::Number)];
+    let fields = [("a", "1", &Type::Number, None)];
     assert_eq!(d.record_literal(&fields), "CAST(ROW(1) AS ROW(a double))");
 }
 
 #[test]
 fn test_record_literal_presto() {
     let d = get("presto").unwrap();
-    let fields = [("a", "1", &Type::Number)];
+    let fields = [("a", "1", &Type::Number, None)];
     assert_eq!(d.record_literal(&fields), "CAST(ROW(1) AS ROW(a double))");
 }
 
 #[test]
 fn test_record_literal_databricks() {
     let d = get("databricks").unwrap();
-    let fields = [("a", "1", &Type::Number)];
+    let fields = [("a", "1", &Type::Number, None)];
     assert_eq!(d.record_literal(&fields), "STRUCT(1 AS a)");
 }
 
@@ -295,8 +295,8 @@ fn test_record_literal_trino_nested() {
         is_opened: false,
     };
     let fields = [
-        ("name", "'Alice'", &Type::String),
-        ("contact", "CAST(ROW('e', 'p') AS ROW(email varchar, phone varchar))", &contact),
+        ("name", "'Alice'", &Type::String, None),
+        ("contact", "CAST(ROW('e', 'p') AS ROW(email varchar, phone varchar))", &contact, None),
     ];
     assert_eq!(
         d.record_literal(&fields),
@@ -414,12 +414,12 @@ fn test_bigquery_built_in_functions() {
     // ESCAPE clause (a backslash escapes already), Div, RegexpContains, and
     // Median, Quantile, Mode, the day arithmetic and the string distances, which every
     // engine writes its own way, and SynalogOrderKey, the key ArgMin/ArgMax order
-    // tied items by.
+    // tied items by; Set gives its values in order.
     let d = get("bigquery").unwrap();
     let f = d.built_in_functions();
     let mut keys = f.keys().collect::<Vec<_>>();
     keys.sort();
-    assert_eq!(keys, vec![&"DateAddDay", &"DateDiffDay", &"Div", &"ILike", &"JaroWinkler", &"Levenshtein", &"Like", &"Median", &"Mode", &"Quantile", &"RegexpContains", &"SynalogOrderKey"]);
+    assert_eq!(keys, vec![&"DateAddDay", &"DateDiffDay", &"Div", &"ILike", &"JaroWinkler", &"Levenshtein", &"Like", &"Median", &"Mode", &"Quantile", &"RegexpContains", &"Set", &"SynalogOrderKey"]);
     assert!(!f["Like"].contains("ESCAPE"));
     assert!(!f["ILike"].contains("ESCAPE"));
 }
@@ -522,7 +522,7 @@ fn test_databricks_built_in_functions() {
     // Spark/Databricks-specific overrides of the BigQuery defaults.
     assert_eq!(f.get("Range"), Some(&"FILTER(SEQUENCE(0, CAST({0} AS BIGINT)), x -> x < {0})"));
     assert_eq!(f.get("Size"), Some(&"ARRAY_SIZE(%s)"));
-    assert_eq!(f.get("Element"), Some(&"(CASE WHEN {1} < 0 THEN NULL ELSE ELEMENT_AT({0}, CAST({1} AS INT) + 1) END)"));
+    assert_eq!(f.get("Element"), Some(&"(CASE WHEN {1} < 0 THEN NULL ELSE TRY_ELEMENT_AT({0}, CAST({1} AS INT) + 1) END)"));
     assert_eq!(f.get("Format"), Some(&"FORMAT_STRING(%s)"));
     assert_eq!(f.get("ArrayConcat"), Some(&"CONCAT({0}, {1})"));
     // `Length` (string length) is intentionally NOT overridden — it inherits
@@ -789,7 +789,7 @@ fn clickhouse_unnests_by_array_join_and_creates_memory_tables() {
 #[test]
 fn clickhouse_records_are_named_tuples() {
     let d = get("clickhouse").unwrap();
-    let rec = d.record_literal(&[("b", "'x'", &Type::String), ("a", "1", &Type::Number)]);
+    let rec = d.record_literal(&[("b", "'x'", &Type::String, None), ("a", "1", &Type::Number, None)]);
     assert_eq!(rec, "CAST(tuple(1, 'x') AS Tuple(a Nullable(Float64), b Nullable(String)))");
     assert_eq!(d.subscript("r", "a", false), "tupleElement(r, 'a')");
     // An array has no null: a null list is an empty one of its elements' type.

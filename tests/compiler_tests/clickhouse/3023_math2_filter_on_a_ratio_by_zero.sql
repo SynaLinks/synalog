@@ -12,13 +12,13 @@ WITH t_0_V AS (SELECT * FROM (
   
     SELECT
       1 AS id,
-      7 AS x,
+      toFloat64(7) AS x,
       0 AS z
    UNION ALL
   
     SELECT
       2 AS id,
-      0 AS x,
+      toFloat64(0) AS x,
       0 AS z
    UNION ALL
   
@@ -39,4 +39,4 @@ SELECT
 FROM
   t_0_V AS V
 WHERE
-  ((V.x / NULLIF(V.z, 0)) > 1);
+  (((V.x / NULLIF(V.z, 0)) > 1 OR /* NaN */ ((V.x / NULLIF(V.z, 0)) <> (V.x / NULLIF(V.z, 0)) AND 1 = 1)));

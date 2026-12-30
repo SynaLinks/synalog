@@ -37,6 +37,6 @@ WITH t_1_L AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_L.k AS k,
-  arrayElement(arrayMap(synalog_a -> if(length(synalog_a) = 0, NULL, arraySum(synalog_a)), [arrayMap(synalog_v -> assumeNotNull(synalog_v), arrayFilter(synalog_v -> synalog_v IS NOT NULL, arrayFlatten(arrayMap(synalog_u0 -> arrayMap(synalog_u1 -> synalog_u1, arrayMap(x -> toInt64(x), range(toUInt64(greatest(synalog_u0, 0))))), t_0_L.l))))]), 1) AS v
+  arrayElement(arrayMap(synalog_a -> if(length(synalog_a) = 0, NULL, (((arraySum(synalog_a)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((arraySum(synalog_a)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((arraySum(synalog_a)) * toInt8(1)) - (arraySum(synalog_v -> toFloat64(synalog_v), synalog_a))) > 4.6e18, 0), 'integer overflow') /* overflow */)), [arrayMap(synalog_v -> assumeNotNull(synalog_v), arrayFilter(synalog_v -> synalog_v IS NOT NULL, arrayFlatten(arrayMap(synalog_u0 -> arrayMap(synalog_u1 -> synalog_u1, arrayMap(x -> toInt64(x), range(toUInt64(greatest(synalog_u0, 0))))), t_0_L.l))))]), 1) AS v
 FROM
   t_1_L AS t_0_L ORDER BY k;

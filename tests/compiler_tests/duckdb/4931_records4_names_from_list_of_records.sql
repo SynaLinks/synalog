@@ -1,34 +1,37 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
 create sequence if not exists synalog_home.eternal_logical_sequence;
 
 WITH t_2_P AS (SELECT * FROM (
   
     SELECT
       1 AS id,
-      {name: 'ann', home: {city: 'paris'}, age: 31, tags: ['a', 'b']} AS r
+      {age: 31, home: {city: 'paris'}, name: 'ann', tags: ['a', 'b']} AS r
    UNION ALL
   
     SELECT
       2 AS id,
-      {name: 'bob', home: {city: 'oslo'}, age: null, tags: []} AS r
+      {age: null, home: {city: 'oslo'}, name: 'bob', tags: []} AS r
    UNION ALL
   
     SELECT
       3 AS id,
-      {name: 'cid', home: {city: 'paris'}, age: 45, tags: ['c']} AS r
+      {age: 45, home: {city: 'paris'}, name: 'cid', tags: ['c']} AS r
    UNION ALL
   
     SELECT
       4 AS id,
-      {name: 'dee', home: {city: null}, age: 22, tags: ['a']} AS r
+      {age: 22, home: {city: null}, name: 'dee', tags: ['a']} AS r
    UNION ALL
   
     SELECT
       5 AS id,
-      {name: 'eve', home: {city: 'rome'}, age: 38, tags: ['b', 'c', 'd']} AS r
+      {age: 38, home: {city: 'rome'}, name: 'eve', tags: ['b', 'c', 'd']} AS r
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_L AS (SELECT

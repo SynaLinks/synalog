@@ -35,7 +35,7 @@ WITH t_0_AllSquares AS (SELECT * FROM (
   
     SELECT
       Even.col0 AS x,
-      ((Even.col0) * (Even.col0)) AS sq,
+      ((((Even.col0) * (Even.col0)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Even.col0) * (Even.col0)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Even.col0) * (Even.col0)) * toInt8(1)) - ((toFloat64(Even.col0)) * (toFloat64(Even.col0)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sq,
       'even' AS type
     FROM
       synalog_home.Even AS Even
@@ -43,7 +43,7 @@ WITH t_0_AllSquares AS (SELECT * FROM (
   
     SELECT
       Odd.col0 AS x,
-      ((Odd.col0) * (Odd.col0)) AS sq,
+      ((((Odd.col0) * (Odd.col0)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((Odd.col0) * (Odd.col0)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((Odd.col0) * (Odd.col0)) * toInt8(1)) - ((toFloat64(Odd.col0)) * (toFloat64(Odd.col0)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sq,
       'odd' AS type
     FROM
       synalog_home.Odd AS Odd

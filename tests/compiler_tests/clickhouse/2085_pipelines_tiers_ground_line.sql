@@ -112,7 +112,7 @@ t_2_Price AS (SELECT * FROM (
 SELECT
   t_0_Order.id AS id,
   t_0_Order.who AS who,
-  ((t_0_Order.n) * (Price.p)) AS amount
+  ((((t_0_Order.n) * (Price.p)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_0_Order.n) * (Price.p)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_0_Order.n) * (Price.p)) * toInt8(1)) - ((toFloat64(t_0_Order.n)) * (toFloat64(Price.p)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS amount
 FROM
   t_1_Order AS t_0_Order, t_2_Price AS Price
 WHERE
@@ -123,13 +123,13 @@ WHERE
 
 WITH t_2_Spend AS (SELECT
   Line.who AS who,
-  SUM(Line.amount) AS total
+  (((SUM(Line.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Line.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Line.amount)) * toInt8(1)) - (SUM(toFloat64(Line.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS total
 FROM
   synalog_home.Line AS Line
 GROUP BY 1),
 t_0_TierCount AS (SELECT
   CASE WHEN (Spend.total >= 40) THEN 'gold' WHEN (Spend.total >= 15) THEN 'silver' ELSE 'bronze' END AS tier,
-  SUM(1) AS n
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_2_Spend AS Spend
 GROUP BY 1)

@@ -93,12 +93,12 @@ WITH t_1_S AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_A AS (SELECT
   S.shop AS shop,
-  arraySort(groupUniqArray(S.product)) AS ps
+  arraySort(arrayMap(t -> t.1, groupUniqArray(tuple(S.product)))) AS ps
 FROM
   t_1_S AS S
 GROUP BY 1)
 SELECT
   A.shop AS shop,
-  length(A.ps) AS n
+  toInt64(length(A.ps)) AS n
 FROM
   t_0_A AS A ORDER BY shop, n;

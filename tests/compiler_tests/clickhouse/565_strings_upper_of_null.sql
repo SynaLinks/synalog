@@ -23,7 +23,7 @@ WITH t_0_V AS (SELECT * FROM (
 SELECT
   V.k AS k,
   upperUTF8(V.s) AS a,
-  lengthUTF8(V.s) AS b,
+  toInt64(lengthUTF8(V.s)) AS b,
   substringUTF8(V.s, 1, 1) AS c
 FROM
   t_0_V AS V ORDER BY k;

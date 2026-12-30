@@ -54,7 +54,7 @@ WITH t_1_Sales AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_TotalByRegion AS (SELECT
   Sales.col0 AS col0,
-  SUM(Sales.col2) AS total
+  (((SUM(Sales.col2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Sales.col2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Sales.col2)) * toInt8(1)) - (SUM(toFloat64(Sales.col2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS total
 FROM
   t_1_Sales AS Sales
 GROUP BY 1)

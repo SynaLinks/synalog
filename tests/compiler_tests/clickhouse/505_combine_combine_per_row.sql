@@ -33,7 +33,7 @@ GROUP BY 1)
 SELECT
   t_0_G.g AS g,
   (SELECT
-  SUM(V.x) AS synalog_value
+  (((SUM(V.x)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(V.x)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(V.x)) * toInt8(1)) - (SUM(toFloat64(V.x)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS synalog_value
 FROM
   t_1_V AS V
 WHERE

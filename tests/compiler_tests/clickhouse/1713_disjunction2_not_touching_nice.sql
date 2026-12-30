@@ -119,7 +119,7 @@ SELECT
 FROM
   t_0_Ship AS Ship
 WHERE
-  NOT (Ship.id IS NOT NULL AND CAST(Ship.id AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (Ship.id IS NOT NULL AND if(toTypeName(Ship.id) LIKE '%Float%' AND CAST(Ship.id AS Nullable(String)) = '-0', '0', CAST(Ship.id AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     T.id AS synalog_k0
   FROM
     t_1_T AS T

@@ -40,4 +40,4 @@ SELECT
 FROM
   t_1_L AS t_0_L
 WHERE
-  (arrayElement(arrayMap(synalog_a -> if(length(synalog_a) = 0, NULL, arrayMin(synalog_a)), [arrayMap(synalog_v -> assumeNotNull(synalog_v), arrayFilter(synalog_v -> synalog_v IS NOT NULL, arrayMap(synalog_u0 -> 1, arrayFilter(synalog_u0 -> (synalog_u0 > 4), t_0_L.l))))]), 1) IS NULL) ORDER BY k;
+  (arrayElement(arrayMap(synalog_a -> if(length(synalog_a) = 0, NULL, if(arrayExists(synalog_v -> synalog_v = synalog_v, synalog_a), arrayMin(arrayFilter(synalog_v -> synalog_v = synalog_v, synalog_a)), arrayMin(synalog_a))), [arrayMap(synalog_v -> assumeNotNull(synalog_v), arrayFilter(synalog_v -> synalog_v IS NOT NULL, arrayMap(synalog_u0 -> 1, arrayFilter(synalog_u0 -> (synalog_u0 > 4), t_0_L.l))))]), 1) IS NULL) ORDER BY k;

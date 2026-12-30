@@ -27,8 +27,8 @@ WITH t_1_N AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_N.n AS n,
-  ((t_0_N.n) * (2)) AS d
+  ((((t_0_N.n) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_0_N.n) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_0_N.n) * (2)) * toInt8(1)) - ((toFloat64(t_0_N.n)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS d
 FROM
   t_1_N AS t_0_N
 WHERE
-  (((t_0_N.n) * (2)) > 2) ORDER BY n;
+  (((((t_0_N.n) * (2)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_0_N.n) * (2)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_0_N.n) * (2)) * toInt8(1)) - ((toFloat64(t_0_N.n)) * (toFloat64(2)))) > 4.6e18, 0), 'integer overflow') /* overflow */) > 2) ORDER BY n;

@@ -12,7 +12,7 @@ WITH t_1_R AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      CAST(tuple([1, 2]) AS Tuple(xs Array(Nullable(Float64)))) AS r
+      CAST(CAST(tuple([1, 2]) AS Tuple(xs Array(Nullable(Int64)))) AS Tuple(xs Array(Nullable(Float64)))) AS r
    UNION ALL
   
     SELECT
@@ -22,6 +22,6 @@ WITH t_1_R AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_R.k AS k,
-  length(tupleElement(t_0_R.r, 'xs')) AS n
+  toInt64(length(tupleElement(t_0_R.r, 'xs'))) AS n
 FROM
   t_1_R AS t_0_R ORDER BY k;

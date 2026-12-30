@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import os
 
+from .column_types import types_held
 from . import _synalog
 from .checking import resolve_connection
 from .runners import Result, run_plan, session
@@ -35,22 +36,24 @@ def execute(
     `pattern` keeps the rows where some column matches it (as `search`);
     `assertion` returns the counterexamples of the assertion of that name of
     `predicate` instead of its rows. The database is the ``[connection]`` of
-    the ``layer.toml`` found from `project`, a folder (default: the current
+    the ``synalog.toml`` found from `project`, a folder (default: the current
     directory), when it is to the engine the program runs on. `loads` is a
     sequence of ``(table, path)`` pairs, files loaded as tables first (duckdb
     and sqlite). Raises ValueError on an invalid program, and the driver's
     errors.
     """
     resolved, connection = resolve_connection(source, engine, project, import_root)
-    steps = _synalog.plan(
-        source,
-        predicate,
-        limit=limit,
-        offset=offset,
-        engine=resolved,
-        import_root=import_root,
-        pattern=pattern,
-        assertion=assertion,
-    )
+    asked = {
+        "limit": limit,
+        "offset": offset,
+        "engine": resolved,
+        "import_root": import_root,
+        "pattern": pattern,
+        "assertion": assertion,
+    }
+    # An invalid program connects to nothing.
+    steps = _synalog.plan(source, predicate, **asked)
     with session(resolved, connection, loads) as s:
+        if types := types_held(source, resolved, s, import_root):
+            steps = _synalog.plan(source, predicate, types=types, **asked)
         return run_plan(steps, s)

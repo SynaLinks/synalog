@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_B AS (SELECT * FROM (
   
     SELECT
@@ -68,4 +71,4 @@ SELECT
 FROM
   t_0_B AS B
 WHERE
-  STRUCT(B.pages AS pages, (B.pages > 300) AS long).long ORDER BY id NULLS LAST;
+  STRUCT((B.pages > 300) AS long, B.pages AS pages).long ORDER BY id NULLS LAST;

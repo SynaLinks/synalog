@@ -81,7 +81,7 @@ t_0_J AS (SELECT
   arrayMap(t -> t.2, arraySort(t -> t.1, groupArray(tuple(x_12, tupleElement((CASE WHEN x_12 < 0 OR x_12 >= length(t_4_L.l) THEN NULL ELSE arrayElement(t_4_L.l, toInt64(x_12) + 1) END), 't'))))) AS s
 FROM
   t_5_L AS t_4_L
-  ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(length(t_4_L.l), 0)))) AS x_12)
+  ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(toInt64(length(t_4_L.l)), 0)))) AS x_12)
 SELECT
   arrayStringConcat(J.s, ', ') AS s
 FROM

@@ -176,7 +176,7 @@ SELECT
 FROM
   t_0_R_sn_step AS R_sn_step
 WHERE
-  NOT (CAST(R_sn_step.x AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(R_sn_step.x) LIKE '%Float%' AND CAST(R_sn_step.x AS Nullable(String)) = '-0', '0', CAST(R_sn_step.x AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     R_sn_full.x AS synalog_k0
   FROM
     synalog_home.R_sn_full AS R_sn_full
@@ -210,7 +210,7 @@ SELECT
 FROM
   t_0_R_sn_back_step AS R_sn_back_step
 WHERE
-  NOT (CAST(R_sn_back_step.x AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(R_sn_back_step.x) LIKE '%Float%' AND CAST(R_sn_back_step.x AS Nullable(String)) = '-0', '0', CAST(R_sn_back_step.x AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     R_sn_full.x AS synalog_k0
   FROM
     synalog_home.R_sn_full AS R_sn_full
@@ -244,7 +244,7 @@ SELECT
 FROM
   t_0_R_sn_step AS R_sn_step
 WHERE
-  NOT (CAST(R_sn_step.x AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(R_sn_step.x) LIKE '%Float%' AND CAST(R_sn_step.x AS Nullable(String)) = '-0', '0', CAST(R_sn_step.x AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     R_sn_full.x AS synalog_k0
   FROM
     synalog_home.R_sn_full AS R_sn_full
@@ -278,7 +278,7 @@ SELECT
 FROM
   t_0_R_sn_back_step AS R_sn_back_step
 WHERE
-  NOT (CAST(R_sn_back_step.x AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(R_sn_back_step.x) LIKE '%Float%' AND CAST(R_sn_back_step.x AS Nullable(String)) = '-0', '0', CAST(R_sn_back_step.x AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     R_sn_full.x AS synalog_k0
   FROM
     synalog_home.R_sn_full AS R_sn_full
@@ -312,7 +312,7 @@ SELECT
 FROM
   t_0_R_sn_step AS R_sn_step
 WHERE
-  NOT (CAST(R_sn_step.x AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (if(toTypeName(R_sn_step.x) LIKE '%Float%' AND CAST(R_sn_step.x AS Nullable(String)) = '-0', '0', CAST(R_sn_step.x AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     R_sn_full.x AS synalog_k0
   FROM
     synalog_home.R_sn_full AS R_sn_full
@@ -322,12 +322,12 @@ GROUP BY 1;
 INSERT INTO synalog_home.R_sn_full SELECT * FROM synalog_home.R_sn_new;
 
 SELECT
-  SUM(1) AS n
+  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN [1, 2, 3, 4] AS x_2
 WHERE
-  NOT (x_2 IS NOT NULL AND CAST(x_2 AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (x_2 IS NOT NULL AND if(toTypeName(x_2) LIKE '%Float%' AND CAST(x_2 AS Nullable(String)) = '-0', '0', CAST(x_2 AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     R_sn_full.x AS synalog_k0
   FROM
     synalog_home.R_sn_full AS R_sn_full

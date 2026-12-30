@@ -71,7 +71,7 @@ FROM
   t_1_Follows AS Follows, t_1_Follows AS t_0_Follows
 WHERE
   (t_0_Follows.b != 'cat') AND
-  NOT (t_0_Follows.b IS NOT NULL AND CAST(t_0_Follows.b AS Nullable(String)) IN (SELECT CAST(synalog_k0 AS Nullable(String)) FROM (SELECT
+  NOT (t_0_Follows.b IS NOT NULL AND if(toTypeName(t_0_Follows.b) LIKE '%Float%' AND CAST(t_0_Follows.b AS Nullable(String)) = '-0', '0', CAST(t_0_Follows.b AS Nullable(String))) IN (SELECT if(toTypeName(synalog_k0) LIKE '%Float%' AND CAST(synalog_k0 AS Nullable(String)) = '-0', '0', CAST(synalog_k0 AS Nullable(String))) FROM (SELECT
     t_2_Follows.b AS synalog_k0
   FROM
     t_1_Follows AS t_2_Follows

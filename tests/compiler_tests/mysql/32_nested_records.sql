@@ -6,17 +6,18 @@ SET SESSION sql_mode = 'ANSI_QUOTES,PIPES_AS_CONCAT,NO_BACKSLASH_ESCAPES';
 SET SESSION optimizer_switch = 'derived_condition_pushdown=off';
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_bin;
 SET SESSION group_concat_max_len = 1073741824;
+SET SESSION max_sort_length = 8388608;
 
 WITH t_0_Person AS (SELECT * FROM (
   
     SELECT
       1 AS id,
-      JSON_OBJECT('name', 'Alice', 'contact', JSON_OBJECT('email', 'alice@example.com', 'phone', '123')) AS info
+      JSON_OBJECT('contact', JSON_OBJECT('email', 'alice@example.com', 'phone', '123'), 'name', 'Alice') AS info
    UNION ALL
   
     SELECT
       2 AS id,
-      JSON_OBJECT('name', 'Bob', 'contact', JSON_OBJECT('email', 'bob@example.com', 'phone', '456')) AS info
+      JSON_OBJECT('contact', JSON_OBJECT('email', 'bob@example.com', 'phone', '456'), 'name', 'Bob') AS info
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT * FROM (

@@ -27,7 +27,7 @@ WITH t_0_Sale AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Sale.k AS k,
-  SUM(Sale.v) AS v
+  (((SUM(Sale.v)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Sale.v)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Sale.v)) * toInt8(1)) - (SUM(toFloat64(Sale.v)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS v
 FROM
   t_0_Sale AS Sale
 GROUP BY 1 ORDER BY v DESC;

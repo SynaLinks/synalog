@@ -79,11 +79,11 @@ WHERE
 -- Interacting with table synalog_home.F
 
 WITH t_0_R1 AS (SELECT
-  SUM(F.amount) AS t
+  (((SUM(F.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(F.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(F.amount)) * toInt8(1)) - (SUM(toFloat64(F.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   synalog_home.F AS F),
 t_1_R2 AS (SELECT
-  SUM(t_2_F.amount) AS t
+  (((SUM(t_2_F.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(t_2_F.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(t_2_F.amount)) * toInt8(1)) - (SUM(toFloat64(t_2_F.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS t
 FROM
   synalog_home.F AS t_2_F)
 SELECT

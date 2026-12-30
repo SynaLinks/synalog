@@ -10,7 +10,7 @@ SET transform_null_in = 1;
 
 SELECT
   x_10 AS col0,
-  ABS(((x_10) - (5))) AS col1
+  (((abs(((((x_10) - (5)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_10) - (5)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_10) - (5)) * toInt8(1)) - ((toFloat64(x_10)) - (toFloat64(5)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((abs(((((x_10) - (5)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_10) - (5)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_10) - (5)) * toInt8(1)) - ((toFloat64(x_10)) - (toFloat64(5)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((abs(((((x_10) - (5)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_10) - (5)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_10) - (5)) * toInt8(1)) - ((toFloat64(x_10)) - (toFloat64(5)))) > 4.6e18, 0), 'integer overflow') /* overflow */))) * toInt8(1)) - (abs(toFloat64(((((x_10) - (5)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_10) - (5)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_10) - (5)) * toInt8(1)) - ((toFloat64(x_10)) - (toFloat64(5)))) > 4.6e18, 0), 'integer overflow') /* overflow */))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS col1
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(10, 0)))) AS x_10

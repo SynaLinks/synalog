@@ -12,27 +12,27 @@ WITH t_0_V AS (SELECT * FROM (
   
     SELECT
       'a' AS g,
-      3 AS x
+      toFloat64(3) AS x
    UNION ALL
   
     SELECT
       'a' AS g,
-      1 AS x
+      toFloat64(1) AS x
    UNION ALL
   
     SELECT
       'a' AS g,
-      3 AS x
+      toFloat64(3) AS x
    UNION ALL
   
     SELECT
       'a' AS g,
-      1 AS x
+      toFloat64(1) AS x
    UNION ALL
   
     SELECT
       'a' AS g,
-      2 AS x
+      toFloat64(2) AS x
    UNION ALL
   
     SELECT
@@ -47,7 +47,7 @@ WITH t_0_V AS (SELECT * FROM (
   
     SELECT
       'b' AS g,
-      4 AS x
+      toFloat64(4) AS x
    UNION ALL
   
     SELECT
@@ -57,7 +57,7 @@ WITH t_0_V AS (SELECT * FROM (
   
     SELECT
       'c' AS g,
-      7 AS x
+      toFloat64(7) AS x
    UNION ALL
   
     SELECT
@@ -67,7 +67,7 @@ WITH t_0_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   V.g AS g,
-  (CASE WHEN COUNT(V.x) = 0 THEN NULL ELSE arraySort(groupArray(V.x))[indexOf(arrayEnumerateUniq(arraySort(groupArray(V.x))), arrayMax(arrayEnumerateUniq(arraySort(groupArray(V.x)))))] END) AS m
+  (CASE WHEN COUNT(if(V.x = 0, abs(V.x), V.x)) = 0 THEN NULL ELSE arraySort(groupArray(if(V.x = 0, abs(V.x), V.x)))[indexOf(arrayEnumerateUniq(arraySort(groupArray(if(V.x = 0, abs(V.x), V.x)))), arrayMax(arrayEnumerateUniq(arraySort(groupArray(if(V.x = 0, abs(V.x), V.x))))))] END) AS m
 FROM
   t_0_V AS V
 GROUP BY 1;

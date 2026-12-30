@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_I AS (SELECT * FROM VALUES
   (1, "red", 10, null),
   (2, "blue", 25, "x"),
@@ -28,4 +31,5 @@ t_0_Q_MultBodyAggAux AS (SELECT * FROM (
 SELECT
   SUM(Q_MultBodyAggAux.n) AS n
 FROM
-  t_0_Q_MultBodyAggAux AS Q_MultBodyAggAux;
+  t_0_Q_MultBodyAggAux AS Q_MultBodyAggAux
+HAVING COUNT(*) >= 0;
