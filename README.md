@@ -372,6 +372,7 @@ Employee(name: "Alice", department: "Engineering", salary: 75000);
 Employee(name: "Bob", department: "Marketing", salary: 65000);
 Employee(name: "Charlie", department: "Engineering", salary: 80000);
 
+@Assert(EngineeringTeam, employed: "∀ n s, EngineeringTeam n s → ∃ d, Employee n d s");
 @OrderBy(EngineeringTeam, "name");
 EngineeringTeam(name:, salary:) :- Employee(name:, department: "Engineering", salary:);
 """
@@ -493,6 +494,7 @@ Each file is named after its predicate and opens with front matter (`name`, the 
 name: Orders
 description: One row per order, with its customer, amount and status.
 ---
+@Assert(Orders, one_row: "∀ o c a s d b u, Orders o c a s → Orders o d b u → c = d ∧ a = b ∧ s = u");
 @OrderBy(Orders, "order_id");
 Orders(order_id:, customer_id:, amount:, status:) :-
   orders(order_id:, customer_id:, amount:, status:),
@@ -508,6 +510,7 @@ description: Every customer who placed at least one order.
 ---
 import tables.orders.Orders;
 
+@Assert(Customer, has_ordered: "∀ c, Customer c → ∃ o a s, Orders o c a s");
 @OrderBy(Customer, "customer_id");
 Customer(customer_id:) distinct :- Orders(customer_id:);
 ```
@@ -522,6 +525,9 @@ description: Total amount ordered by each customer, all statuses included.
 import entities.customer.Customer;
 import tables.orders.Orders;
 
+@Assert(CustomerRevenue,
+  one_row: "∀ c t u, CustomerRevenue c t → CustomerRevenue c u → t = u",
+  everyone: "∀ c, Customer c → ∃ t, CustomerRevenue c t");
 @OrderBy(CustomerRevenue, "customer_id");
 CustomerRevenue(customer_id:, total? += amount) distinct :-
   Customer(customer_id:), Orders(customer_id:, amount:);
@@ -534,6 +540,7 @@ Imports resolve from the project's folder, so every file runs on its own: `synal
 A table is declared once, before anything uses it: a predicate naming the database table, its columns, and their types with `~`. [`synalog discover`](https://synalinks.github.io/synalog/cli/#discover) writes these declarations from the database, and `verify` compares them with it:
 
 ```synalog
+@Assert(Payments, positive: "∀ i a m, Payments i a m → a > 0");
 Payments(id:, amount:, method:) :-
   payments(id:, amount:, method:),
   id ~ Required(Int), amount ~ Decimal(12, 2), method ~ Str;
@@ -557,11 +564,15 @@ A column used where its type cannot go, such as `method + 1`, is an error before
 Synalog uses **named arguments only** (no positional arguments). The left side of `:` is the column name, the right side is the variable:
 
 ```synalog
+Orders(order_id:, amount:) :- orders(order_id:, amount:), order_id ~ Int, amount ~ Float;
+
 # column "amount" bound to variable "total"
-Orders(amount: total)
+@Assert(LargeOrder, large: "∀ o t, LargeOrder o t → t > 100");
+LargeOrder(order_id:, total:) :- Orders(order_id:, amount: total), total > 100;
 
 # shorthand: column and variable share the same name
-Orders(amount:)
+@Assert(SmallOrder, not_large: "∀ o a, SmallOrder o a → ¬ LargeOrder o a");
+SmallOrder(order_id:, amount:) :- Orders(order_id:, amount:), amount <= 100;
 ```
 
 ### Variables and expressions
@@ -571,6 +582,7 @@ Variables are defined with `==`. Arithmetic, string and comparison operators are
 ```synalog
 Orders(order_id:, amount:) :- orders(order_id:, amount:), order_id ~ Int, amount ~ Float;
 
+@Assert(OrderWithTax, adds_tax: "∀ o a t, Orders o a → OrderWithTax o t → t ≥ a");
 OrderWithTax(order_id:, total:) :-
   Orders(order_id:, amount:),
   total == amount * 1.10;
@@ -588,23 +600,31 @@ Products(name:, price:) :- products(name:, price:), name ~ Str, price ~ Float;
 Sales(name:, revenue:) :- sales(name:, revenue:), name ~ Str, revenue ~ Float;
 
 # Sum
+@Assert(Revenue, one_row: "∀ t u, Revenue t → Revenue u → t = u");
 Revenue(total? += amount) distinct :- Orders(amount:);
 
 # Count
+@Assert(OrderCount, positive: "∀ n, OrderCount n → n ≥ 1");
 OrderCount(n? += 1) distinct :- Orders(order_id:);
 
 # Min / Max
+@Assert(Cheapest, least: "∀ m n p, Cheapest m → Products n p → m ≤ p");
 Cheapest(min_price? Min= price) distinct :- Products(price:);
+@Assert(Priciest, greatest: "∀ m n p, Priciest m → Products n p → m ≥ p");
 Priciest(max_price? Max= price) distinct :- Products(price:);
 
 # Average
+@Assert(AvgOrder, positive: "∀ a, AvgOrder a → a > 0");
 AvgOrder(avg? Avg= amount) distinct :- Orders(amount:);
 
 # Collect into list / set
+@Assert(AllNames, one_row: "∀ n m, AllNames n → AllNames m → n = m");
 AllNames(names? List= name) distinct :- Products(name:);
+@Assert(UniqueNames, one_row: "∀ n m, UniqueNames n → UniqueNames m → n = m");
 UniqueNames(names? Set= name) distinct :- Products(name:);
 
 # Value with max/min key
+@Assert(TopSeller, sells: "∀ n, TopSeller n → ∃ r, Sales n r");
 TopSeller(name? ArgMax= name -> revenue) distinct :- Sales(name:, revenue:);
 ```
 
@@ -616,12 +636,15 @@ Logins(user_id:, day:) :- logins(user_id:, day:), user_id ~ Int, day ~ Str;
 Referrals(user_id:, tier:) :- referrals(user_id:, tier:), user_id ~ Int, tier ~ Str;
 
 # Conjunction (AND), comma
+@Assert(FrenchLogin, logged_in: "∀ u d, FrenchLogin u d → Logins u d");
 FrenchLogin(user_id:, day:) :- Users(user_id:, country: "FR"), Logins(user_id:, day:);
 
 # Disjunction (OR), pipe
+@Assert(Known, every_login: "∀ u d, Logins u d → Known u");
 Known(user_id:) distinct :- Logins(user_id:) | Referrals(user_id:);
 
 # Negation (NOT), tilde
+@Assert(Inactive, never_logged_in: "∀ u d, Inactive u → ¬ Logins u d");
 Inactive(user_id:) :- Users(user_id:), ~Logins(user_id:);
 ```
 
@@ -633,6 +656,7 @@ Orders(order_id:, user_id:, amount:) :-
   order_id ~ Int, user_id ~ Int, amount ~ Float;
 Referrals(user_id:, tier:) :- referrals(user_id:, tier:), user_id ~ Int, tier ~ Str;
 
+@Assert(HighValue, known: "∀ u, HighValue u → (∃ o a, Orders o u a) ∨ (∃ r, Referrals u r)");
 HighValue(user_id:) :- Orders(user_id:, amount:), amount > 10000;
 HighValue(user_id:) :- Referrals(user_id:, tier: "vip");
 ```
@@ -642,6 +666,7 @@ HighValue(user_id:) :- Referrals(user_id:, tier: "vip");
 ```synalog
 Orders(order_id:, amount:) :- orders(order_id:, amount:), order_id ~ Int, amount ~ Float;
 
+@Assert(OrderSize, every_order: "∀ o a, Orders o a → ∃ s, OrderSize o s");
 OrderSize(order_id:, size:) :-
   Orders(order_id:, amount:),
   size == (if amount > 1000 then "large"
@@ -656,6 +681,7 @@ Directives control predicate behavior and **must be placed before** the rule def
 ```synalog
 Orders(customer_id:, amount:) :- orders(customer_id:, amount:), customer_id ~ Int, amount ~ Float;
 
+@Assert(TopCustomers, has_ordered: "∀ c t, TopCustomers c t → ∃ a, Orders c a");
 @OrderBy(TopCustomers, "total", "DESC");
 @Limit(TopCustomers, 10);
 TopCustomers(customer_id:, total? += amount) distinct :- Orders(customer_id:, amount:);
@@ -687,13 +713,16 @@ EnterpriseCustomers(segment_id:, user_id:) :- Segment(segment_id:, user_id:), se
 SMBCustomers(segment_id:, user_id:) :- Segment(segment_id:, user_id:), segment_id == "smb";
 
 # Define a reusable pattern
+@Assert(SegmentRevenue, one_row: "∀ s r u, SegmentRevenue s r → SegmentRevenue s u → r = u");
 @OrderBy(SegmentRevenue, "segment_id");
 SegmentRevenue(segment_id:, total? += amount) distinct :-
   Segment(segment_id:, user_id:),
   Orders(user_id:, amount:);
 
 # Apply to different segments
+@Assert(EnterpriseRevenue, enterprise: "∀ s r, EnterpriseRevenue s r → ∃ u, EnterpriseCustomers s u");
 EnterpriseRevenue := SegmentRevenue(Segment: EnterpriseCustomers);
+@Assert(SMBRevenue, smb: "∀ s r, SMBRevenue s r → ∃ u, SMBCustomers s u");
 SMBRevenue := SegmentRevenue(Segment: SMBCustomers);
 ```
 
@@ -705,6 +734,9 @@ Recursive predicates compute transitive closures, for example finding all manage
 Employees(employee_id:, manager_id:) :- employees(employee_id:, manager_id:), employee_id ~ Int, manager_id ~ Int;
 
 # Base case: direct manager
+@Assert(AllManagers,
+  direct: "∀ e m, Employees e m → AllManagers e m",
+  transitive: "∀ x y z, AllManagers x y → AllManagers y z → AllManagers x z");
 @Recursive(AllManagers, 20);
 AllManagers(employee_id:, manager_id:) :- Employees(employee_id:, manager_id:);
 
@@ -735,6 +767,7 @@ RouteCost(destination:, cost: total) :-
   total == hub_cost + cost;
 
 # Keep the cheapest cost per destination.
+@Assert(ShippingCost, cheapest: "∀ d t c, ShippingCost d t → RouteCost d c → t ≤ c");
 @OrderBy(ShippingCost, "destination");
 ShippingCost(destination:, total? Min= cost) distinct :- RouteCost(destination:, cost:);
 ```
@@ -746,12 +779,14 @@ When working with timestamps or dates, always convert to string first:
 ```synalog
 Orders(order_id:, created_at:) :- orders(order_id:, created_at:), order_id ~ Int, created_at ~ Time;
 
+@Assert(MonthlyOrders, one_row: "∀ m n k, MonthlyOrders m n → MonthlyOrders m k → n = k");
 @OrderBy(MonthlyOrders, "month");
 MonthlyOrders(month:, count? += 1) distinct :-
   Orders(created_at:),
   month == Substr(ToString(created_at), 1, 7);
 
 # Filter by date range
+@Assert(RecentOrders, ordered: "∀ o, RecentOrders o → ∃ d, Orders o d");
 RecentOrders(order_id:) :-
   Orders(order_id:, created_at:),
   ToString(created_at) >= "2024-01-01";
@@ -762,6 +797,7 @@ RecentOrders(order_id:) :-
 ```synalog
 Orders(order_id:, created_at:) :- orders(order_id:, created_at:), order_id ~ Int, created_at ~ Time;
 
+@Assert(ThisMonthOrders, ordered: "∀ o d, ThisMonthOrders o d → Orders o d");
 @OrderBy(ThisMonthOrders, "order_id");
 ThisMonthOrders(order_id:, created_at:) :-
   Orders(order_id:, created_at:),
@@ -784,9 +820,11 @@ Departments(department_id:) :- departments(department_id:), department_id ~ Int;
 @OrderBy(Department, "department_id");
 Department(department_id:) distinct :- Departments(department_id:);
 
+@Assert(Person, one_row: "∀ p n u m v, Person p n u → Person p m v → n = m ∧ u = v");
 @OrderBy(Person, "person_id");
 Person(person_id:, name:, profile_url:) distinct :- Employees(person_id:, name:, profile_url:);
 
+@Assert(WorksIn, known_nodes: "∀ p d, WorksIn p d → (∃ n u, Person p n u) ∧ Department d");
 @OrderBy(WorksIn, "person_id");
 WorksIn(person_id:, department_id:) distinct :-
   Person(person_id:),
@@ -801,10 +839,12 @@ Employments(person_id:, company_id:, role:, valid_from:, valid_to:) :-
   employments(person_id:, company_id:, role:, valid_from:, valid_to:),
   person_id ~ Int, company_id ~ Int, role ~ Str, valid_from ~ Str, valid_to ~ Str;
 
+@Assert(EmployedAt, period: "∀ p c r f u, EmployedAt p c r f u → f < u");
 @OrderBy(EmployedAt, "person_id", "valid_from");
 EmployedAt(person_id:, company_id:, role:, valid_from:, valid_to:) distinct :-
   Employments(person_id:, company_id:, role:, valid_from:, valid_to:);
 
+@Assert(CurrentEmployment, employed: "∀ p c r, CurrentEmployment p c r → ∃ f u, EmployedAt p c r f u");
 @OrderBy(CurrentEmployment, "person_id");
 CurrentEmployment(person_id:, company_id:, role:) distinct :-
   EmployedAt(person_id:, company_id:, role:, valid_from:, valid_to:),
@@ -844,6 +884,7 @@ Daily(customer:, day:, amount:) :-
   daily(customer:, day:, amount:),
   customer ~ Str, day ~ Int, amount ~ Int;
 
+@Assert(Running, window_within_total: "∀ c d s w, Running c d s w → w ≤ s");
 @OrderBy(Running, "customer", "day");
 Running(customer:, day:, so_far: CumulativeSum(amount, customer, day), last_7: WindowSum(amount, customer, day, 6)) :-
   Daily(customer:, day:, amount:);

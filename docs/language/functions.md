@@ -70,6 +70,7 @@ Every function here runs on every engine, with the same result.
 Daily(customer: "ada", day: 1, amount: 5);
 Daily(customer: "ada", day: 2, amount: 7);
 
+@Assert(Running, window_within_total: "∀ c d s w, Running c d s w → w ≤ s");
 @OrderBy(Running, "customer", "day");
 Running(customer:, day:, so_far: CumulativeSum(amount, customer, day), last_7: WindowSum(amount, customer, day, 6)) :-
   Daily(customer:, day:, amount:);
