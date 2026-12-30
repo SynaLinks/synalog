@@ -196,6 +196,10 @@ pub enum VerifyError {
         actual: usize,
     },
 
+    /// A built-in function called with a number of arguments it does not take.
+    #[error("{reason}, in: {rule}")]
+    BuiltInArguments { reason: String, rule: String },
+
     /// Named call references a column the definition does not provide.
     #[error("Unknown column '{column}' for predicate '{predicate}'; {}", match columns.is_empty() {
         true => format!("'{}' has no named column: name them in its head ('{}(column:)')", predicate, predicate),
@@ -414,7 +418,9 @@ pub fn undefined_function_message(function: &str, suggestion: Option<&str>, aggr
         Some(s) => format!("Undefined function '{function}': not defined and not a built-in; did you mean '{s}'?"),
         None => format!(
             "Undefined function '{function}': not defined and not a built-in; \
-             define it ('{function}(x) = ...;') or call a built-in function"
+             define it ('{}(x) = ...;') or call a built-in function",
+            // A function defined in the program starts with a capital.
+            function[..1].to_uppercase() + &function[1..]
         ),
     }
 }

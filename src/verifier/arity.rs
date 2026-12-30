@@ -9,8 +9,11 @@
 //!   (referencing a subset of columns is valid and idiomatic)
 
 use std::collections::{HashMap, HashSet};
+use crate::compiler::expr_translate::built_in_arity_error;
 use crate::parser::Json;
 use crate::errors::VerifyError;
+
+use super::undefined::defined_predicates;
 
 /// Arity check error.
 #[derive(Debug, Clone)]
@@ -44,6 +47,8 @@ pub enum ArityError {
         columns: Vec<String>,
         rule: String,
     },
+    /// A built-in function called with a number of arguments it does not take.
+    BuiltInArguments { reason: String, rule: String },
 }
 
 impl std::fmt::Display for ArityError {
@@ -97,6 +102,7 @@ impl From<ArityError> for VerifyError {
             ArityError::UnknownColumn {
                 predicate, column, columns, ..
             } => VerifyError::UnknownColumn { predicate, column, columns },
+            ArityError::BuiltInArguments { reason, rule } => VerifyError::BuiltInArguments { reason, rule },
         }
     }
 }
@@ -480,6 +486,38 @@ pub fn check_arity(rules: &[&Json]) -> Vec<ArityError> {
     let mut errors = Vec::new();
     errors.extend(check_consistent_definitions(rules));
     errors.extend(check_usage_arity(rules));
+    errors.extend(check_built_in_arguments(rules));
+    errors
+}
+
+/// Every built-in function called with a number of arguments it does not take.
+fn check_built_in_arguments(rules: &[&Json]) -> Vec<ArityError> {
+    fn walk(json: &Json, defined: &HashSet<String>, reasons: &mut Vec<String>) {
+        match json {
+            Json::Object(o) => {
+                if let Some(call) = o.get("call").filter(|c| c.is_object()) {
+                    let name = call.as_object().get("predicate_name").filter(|n| n.is_string());
+                    let shape = field_shape(call);
+                    // `Quantile` is an aggregate, whose own error says how to call it.
+                    if let Some(name) = name.map(|n| n.as_str()).filter(|n| *n != "Quantile" && !defined.contains(*n)) {
+                        if shape.named_fields.is_empty() {
+                            reasons.extend(built_in_arity_error(name, shape.positional_arity));
+                        }
+                    }
+                }
+                o.values().for_each(|v| walk(v, defined, reasons));
+            }
+            Json::Array(items) => items.iter().for_each(|i| walk(i, defined, reasons)),
+            _ => {}
+        }
+    }
+    let defined = defined_predicates(rules);
+    let mut errors = Vec::new();
+    for rule in rules {
+        let mut reasons = Vec::new();
+        walk(rule, &defined, &mut reasons);
+        errors.extend(reasons.into_iter().map(|reason| ArityError::BuiltInArguments { reason, rule: rule_text(rule) }));
+    }
     errors
 }
 

@@ -211,6 +211,68 @@ fn dialect_tables(dialect: &dyn Dialect) -> (Arc<HashMap<String, String>>, Arc<H
     }).clone()
 }
 
+/// The arguments of a built-in function, as the documentation names them; one
+/// ending in `?` can be left out, and `...` takes any number more. None for a
+/// function whose arguments are not checked.
+///
+/// A template ignores the arguments it has no place for: unchecked,
+/// `Range(3, 5)` would run as `Range(3)`.
+fn built_in_arguments(function: &str) -> Option<&'static [&'static str]> {
+    Some(match function {
+        "Abs" | "Acos" | "Acosh" | "Asin" | "Asinh" | "Atan" | "Atanh" | "Ceil" | "Ceiling" | "Cos" | "Cosh"
+        | "Exp" | "Floor" | "IsNull" | "Ln" | "Log" | "Log10" | "Sign" | "Sin" | "Sinh" | "Sqrt" | "Tan"
+        | "Tanh" | "ToFloat64" | "ToInt64" | "ToString" | "Trunc" => &["x"],
+        "Length" | "Lower" | "Reverse" | "Upper" => &["s"],
+        "Trim" | "Ltrim" | "Rtrim" => &["s", "characters?"],
+        "Size" | "Sort" | "Unique" => &["list"],
+        "Range" => &["n"],
+        "FlagValue" => &["name"],
+        "Round" => &["x", "digits?"],
+        "ArrayConcat" | "Div" | "JaroWinkler" | "Levenshtein" | "MagicalEntangle" => &["a", "b"],
+        "Atan2" => &["y", "x"],
+        "Ifnull" | "Mod" | "Nullif" | "Pow" => &["x", "y"],
+        "Cast" | "TryCast" => &["x", "type"],
+        "DateAddDay" => &["date", "days"],
+        "DateDiffDay" => &["later", "earlier"],
+        "Element" => &["list", "index"],
+        "Join" => &["list", "separator"],
+        "Split" => &["s", "separator"],
+        "Like" | "ILike" => &["s", "pattern"],
+        "StartsWith" | "EndsWith" | "Strpos" => &["s", "part"],
+        "RegexpContains" | "RegexpExtract" => &["s", "regexp"],
+        "Repeat" => &["s", "times"],
+        "Quantile" => &["x", "fraction"],
+        "If" => &["condition", "then", "else"],
+        "Lpad" | "Rpad" => &["s", "length", "padding"],
+        "RegexpReplace" => &["s", "regexp", "by"],
+        "Replace" => &["s", "part", "by"],
+        "Substr" => &["s", "start", "length"],
+        "CumulativeSum" | "CumulativeMax" | "CumulativeMin" => &["value", "[partition]", "[order]"],
+        "WindowSum" | "WindowMax" | "WindowMin" => &["value", "[partition]", "[order]", "rows"],
+        "Coalesce" | "Greatest" | "Least" => &["x", "..."],
+        "Format" => &["format", "..."],
+        _ => return None,
+    })
+}
+
+/// Why a built-in function cannot take `count` arguments, and what it takes.
+pub(crate) fn built_in_arity_error(function: &str, count: usize) -> Option<String> {
+    let arguments = built_in_arguments(function)?;
+    let named = arguments.iter().filter(|a| **a != "...").count();
+    let least = arguments.iter().filter(|a| **a != "..." && !a.ends_with('?')).count();
+    let any_more = named < arguments.len();
+    if count >= least && (any_more || count <= named) {
+        return None;
+    }
+    let takes = match (any_more, least == named) {
+        (true, _) => format!("{least} or more arguments"),
+        (false, true) => format!("{least} argument{}", if least == 1 { "" } else { "s" }),
+        (false, false) => format!("{least} to {named} arguments"),
+    };
+    let shown: Vec<&str> = arguments.iter().map(|a| a.trim_end_matches('?')).collect();
+    Some(format!("'{function}' takes {takes}, not {count}: write '{function}({})'", shown.join(", ")))
+}
+
 /// Built-in functions: Synalog name → SQL template.
 /// These override bulk functions for Synalog-specific semantics.
 // Note: SomeValue uses ANY_VALUE in Rust vs ARRAY_AGG(... IGNORE NULLS LIMIT 1)[OFFSET(0)] in Python.
@@ -1112,19 +1174,8 @@ impl<'a> ExprTranslator<'a> {
                             tasks.push(Task::Combine(CK::FormatConcat, num_args));
                         } else if let Some(tmpl) = self.built_in_functions.get(pred_name) {
                             // Validate arity range for built-in functions.
-                            if let Some((min_arity, max_arity)) = Self::built_in_function_arity_range(pred_name) {
-                                if num_args < min_arity || num_args > max_arity {
-                                    return Err(CompileError::new(
-                                        format!(
-                                            "Built-in function {} expects {} arguments, got {}: {}",
-                                            pred_name,
-                                            if min_arity == max_arity { min_arity.to_string() } else { format!("{} to {}", min_arity, max_arity) },
-                                            num_args,
-                                            if num_args < min_arity { "add the missing ones" } else { "remove the extra ones" }
-                                        ),
-                                        "",
-                                    ));
-                                }
+                            if let Some(reason) = built_in_arity_error(pred_name, num_args) {
+                                return Err(CompileError::new(reason, ""));
                             }
                             if pred_name == "Quantile" {
                                 quantile_fraction(indexed.get(1).map(|(_, e)| *e))?;
@@ -1552,18 +1603,6 @@ impl<'a> ExprTranslator<'a> {
 
         debug_assert_eq!(results.len(), 1);
         Ok(results.pop().unwrap_or_default())
-    }
-
-    /// Returns (min_arity, max_arity) for built-in functions.
-    /// Matches Python's BuiltInFunctionArityRange().
-    fn built_in_function_arity_range(f: &str) -> Option<(usize, usize)> {
-        match f {
-            "If" => Some((3, 3)),
-            "RegexpExtract" | "Like" | "Split" | "Element"
-            | "DateAddDay" | "DateDiffDay" | "Join" | "MagicalEntangle"
-            | "ArrayConcat" | "Quantile" | "Levenshtein" | "JaroWinkler" => Some((2, 2)),
-            _ => None, // Skip validation for functions with variable arity
-        }
     }
 
     fn convert_variable(&self, var: &Json) -> CompileResult<String> {

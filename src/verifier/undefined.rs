@@ -249,7 +249,10 @@ pub fn check_undefined(rules: &[&Json]) -> Vec<UndefinedError> {
         let mut operators = BTreeSet::new();
         collect_aggregation_operators(rule, &mut operators);
         for name in calls {
-            if looks_like_predicate(&name) && seen.insert(name.clone()) {
+            // A lowercase name is a table where rows are read, never in a value:
+            // `upper(s)` is a mistyped function.
+            let is_function = name.starts_with(|c: char| c.is_ascii_alphabetic());
+            if is_function && seen.insert(name.clone()) {
                 let aggregate = operators.contains(&name);
                 refs_to_check.push((name, rule_txt.clone(), true, aggregate));
             }
@@ -307,7 +310,14 @@ pub fn check_undefined(rules: &[&Json]) -> Vec<UndefinedError> {
             (false, true) => &fn_candidates,
             (false, false) => &pred_candidates,
         };
-        let suggestion = closest_match(name, candidates).cloned();
+        // The same name in another case (`to_string`, `upper`), else the closest.
+        let plain = name.replace('_', "");
+        let suggestion = defined
+            .iter()
+            .chain(builtins.iter())
+            .find(|c| *is_function && c.eq_ignore_ascii_case(&plain))
+            .or_else(|| closest_match(name, candidates))
+            .cloned();
         errors.push(UndefinedError {
             predicate: name.clone(),
             suggestion,
