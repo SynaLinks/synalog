@@ -271,27 +271,14 @@ DuckDB, SQLite and PostgreSQL work out of the box. The others need only their Py
 
 ## Made for AI agents
 
-Synalog is written by agents. People ask the questions, and read the rules and the assertions when they want to know where an answer comes from. An agent writing SQL directly fails silently: a wrong total looks like a right one. Synalog kept Logica's core and changed the language around that problem.
+Agents write Synalog; people ask the questions and can read the rules behind an answer.
 
-**Adapted to how agents work**
-- **Columns are always named**: `Orders(amount:)`, never the third argument. Logica allows both; positions are where agents slip.
-- **Errors are instructions**: each says what is wrong and what to write instead, so the agent corrects itself before a query runs.
-- **The contract comes first**: the agent states what must hold with `@Assert`, then writes rules until it does.
-- **Knowledge accumulates**: "active customer" or "revenue" is defined once, as a named and described rule that later questions reuse, and every answer traces back to the source tables.
-- **Results fit a context window**: every predicate can be read page by page, in a stable order.
-
-**Safe on code nobody reviewed**
-- **No raw SQL**: the escape hatch is refused, by the verifier and by the compiler. Text and type names cannot break out of the query; the quoting is proved correct.
-- **No endless recursion**: each one declares a depth, and stops earlier when nothing changes.
-- **No write to your tables**: a query writes only to Synalog's own schema.
-- **Data stays data**: values from the database appear in reports quoted and escaped, never as text an agent could take for an instruction. Secrets are refused in project files.
-
-**Robust across engines**
-- **One meaning everywhere**: nulls, NaN, ties, rounding, text conversions and the order of lists follow one rule, where engines each have their own. The same programs run on eight live engines in the test suite, and their results are compared.
-- **An error, not a wrong number**: an integer that overflows, or a text that is not a number, stops the query on every engine.
-- **Types are checked**: declared or read from the database, a column used as the wrong type is refused before any data is read.
-
-Checking and compiling take milliseconds, so all this fits in an agent's inner loop: parsing is **~52x** and compiling **~51x** faster than Logica in Python ([Benchmark](#benchmark)).
+- **Clear errors**: each says what to write instead, before any query runs.
+- **Named columns only**: no positions to mix up.
+- **Reusable rules**: "revenue" is defined once, and later questions build on it.
+- **Safe**: no raw SQL, no endless recursion, no write to your tables.
+- **Same answer on every engine**: and an error rather than a wrong number.
+- **Fast**: parsing is **~52x** and compiling **~51x** faster than Logica in Python ([Benchmark](#benchmark)).
 
 ## Installation
 
