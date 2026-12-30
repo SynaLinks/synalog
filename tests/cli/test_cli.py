@@ -140,7 +140,7 @@ def test_verify_prints_counterexamples_and_fails(tmp_path, engine):
     assert result.returncode == 1
     assert "Near.transitive is violated" in result.stdout
     assert "2 counterexamples" in result.stdout
-    assert "Near.irreflexive holds" in result.stdout
+    assert "Near.irreflexive proved" in result.stdout
 
 
 def test_verify_passes_when_every_spec_holds(tmp_path):
@@ -148,7 +148,7 @@ def test_verify_passes_when_every_spec_holds(tmp_path):
     path.write_text(ASSERT_PROGRAM.replace("Near y z -> Near x z", "Near y z -> Near x z \\/ x != z"))
     result = synalog(str(path), "verify")
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "Near.transitive holds" in result.stdout
+    assert "Near.transitive proved" in result.stdout
 
 
 def test_verify_limits_the_counterexamples_shown(tmp_path):

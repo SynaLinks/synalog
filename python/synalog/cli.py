@@ -739,10 +739,9 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, import_roo
             else:
                 columns, rows = counterexamples(label)
             if not rows:
-                out.print(f"✓ {label} holds", style="green", markup=False, highlight=False)
-                if proved:
-                    said = f"proved whatever the data{f', if {where}' if where else ''}"
-                    out.print(f"  {said}", markup=False, highlight=False, soft_wrap=True)
+                # Of a text whose collation nobody looked at, only the data tells.
+                said = "proved" if proved and not text else "holds"
+                out.print(f"✓ {label} {said}", style="green", markup=False, highlight=False)
                 continue
             ok = False
             more = "at least " if len(rows) > shown else ""
@@ -757,7 +756,7 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, import_roo
             # Values from the database read as values, never as report text.
             out.print(render_table(columns, [tuple(shown_value(v) for v in row) for row in rows[:shown]]))
             if broken:
-                said = f"the rules guarantee it where {where}: fix {' and '.join(broken)} first"
+                said = f"it follows from {' and '.join(found['given'])}: fix {' and '.join(broken)} first"
                 out.print(f"  {said}", markup=False, highlight=False, soft_wrap=True)
             elif proved:
                 cause = "a column of text has a collation, or the proof is wrong" if text else "the proof is wrong"

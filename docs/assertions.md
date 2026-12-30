@@ -192,7 +192,7 @@ Counterexamples are searched in the database, which bounds what a statement can 
 
 ## Proving assertions
 
-`synalog program.l verify` also looks for a proof of each assertion: that no database, whatever its rows, holds a counterexample. The rules are written as a formula over tables of unknown rows, and [Z3](https://github.com/Z3Prover/z3) searches it for a counterexample. The statements are the same. An assertion that is proved is not run on the data, so its cost does not grow with the tables.
+`synalog program.l verify` also looks for a proof of each assertion: that no database, whatever its rows, holds a counterexample. The rules are written as a formula over tables of unknown rows, and [Z3](https://github.com/Z3Prover/z3) searches it for a counterexample. The statements are the same. `verify` then says `proved`: the rules guarantee it. `holds` says only that the data has no counterexample. An assertion that is proved is not run on the data, so its cost does not grow with the tables.
 
 Some assertions no rule guarantees: that every amount is positive is a fact about the table, and only the data can confirm it. They are the *axioms* of the program. Others follow from them:
 
@@ -207,14 +207,13 @@ Revenue(customer:, total? += amount) distinct :- Order(customer:, amount:);
 ```console
 $ synalog shop.l verify --load orders=orders.csv
 ✓ Order.positive holds
-✓ Revenue.positive holds
-  proved whatever the data, if Order.positive holds and orders.amount holds 64-bit integers
+✓ Revenue.positive proved
 ```
 
-Nothing marks an axiom: any assertion may be one for those about more predicates than it. `Order.positive` is about `Order`, `Revenue.positive` about `Revenue` and `Order`. Two assertions about the same predicates never prove each other. A proof names only the axioms it needs, down to those that are not proved themselves.
+Nothing marks an axiom: any assertion may be one for those about more predicates than it. `Order.positive` is about `Order`, `Revenue.positive` about `Revenue` and `Order`. Two assertions about the same predicates never prove each other. [`prove()`](python-api.md#prove) names the axioms a proof needs in `given`, and the types it takes for granted in `assuming`.
 
 - When the data changes, the axioms are what may stop holding: the rest follows from them. `verify` runs them on the data, also when only an assertion that needs them is asked for. When one is violated, those built on it are run too, and say which to fix first.
-- A proof also takes for granted the types of the columns that the rules compute with or compare. `verify` looks at the types the tables hold, and gives no proof where they are others. It does not look at collations: an assertion whose proof needs `t.s holds text without a collation` is still run on the data.
+- A proof also takes for granted the types of the columns that the rules compute with or compare. `verify` looks at the types the tables hold, and gives no proof where they are others. It does not look at collations: an assertion whose proof compares texts is still run on the data, and said to `hold`, not to be proved.
 - An assertion that is not proved may still be true: it is run on the data. [`prove()`](python-api.md#prove), in Python, says why there is no proof, and searches as long as asked.
 
 Proofs change nothing of the exit code. `synalog program.l run` and `check()` do not look for them: they run every assertion on the data. From Python, use [`prove()`](python-api.md#prove).
@@ -225,7 +224,7 @@ A proof is about the queries Synalog writes, so it follows SQL where SQL departs
 - **duplicates and empty tables**: a table may hold a row twice, or none. An aggregate without a key gives one row even of an empty table: null, or 0 for `Count=`;
 - **integers**: past 64 bits a query stops, or gives the exact result in a larger type, so `x + 1 > x` is proved. An assertion that is proved is not run, and an overflow in its query then goes unnoticed;
 - **floats**: they are compared, never computed with. A NaN is equal to itself and greater than every number;
-- **`Required` columns**: a column [declared](language/index.md) `Required` has no null, and the proof says so (`orders.id is never null`). `verify` compares the declared types with the database's, and gives no proof when one does not match, or cannot be compared.
+- **`Required` columns**: a column [declared](language/index.md) `Required` has no null, and `prove()` says when a proof needs it (`orders.id is never null`). `verify` compares the declared types with the database's, and gives no proof when one does not match, or cannot be compared.
 
 Every engine but BigQuery, which no test runs, has proofs. A program means the same on each. ClickHouse, Trino and some versions of Presto do not take a NaN for equal to itself: Synalog writes the comparison for the columns that hold floats, those declared `Float` and, when it runs on a database, those the database says do. Without one, `prove()` assumes `no floats` of a column whose type is neither declared nor given (`types`).
 

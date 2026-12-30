@@ -64,12 +64,13 @@ Revenue(customer:, total? += net) distinct :- Net(customer:, net:);
 $ synalog revenue.l verify --load orders=orders.csv --load refunds=refunds.csv
 ✓ 6 declared types match the database
 ✓ Order.valid holds
-✓ Net.positive holds
-  proved whatever the data, if Order.valid holds and orders.discount and orders.price and orders.quantity hold 64-bit integers and orders.id and refunds.id hold values of one type and collation
-...
+✓ Net.positive proved
+✓ Net.kept proved
+✓ Revenue.positive proved
+✓ Revenue.one_row proved
 ```
 
-`Order.valid` is a fact about the data: only the data can confirm it. The rest follows from the rules. As long as order lines are valid, no order nets zero or less and no customer's revenue does either, whatever rows arrive tomorrow. Synalog proved it through a multiplication, a negation and a sum, and says exactly what the proof takes for granted.
+`Order.valid` is a fact about the data: only the data can confirm it. The rest follows from the rules. As long as order lines are valid, no order nets zero or less and no customer's revenue does either, whatever rows arrive tomorrow. Synalog proved it through a multiplication, a negation and a sum.
 
 Now a mistake, `net == price - discount * quantity`. The proof is gone, and the data shows why:
 
@@ -132,7 +133,6 @@ Synalog proves a statement when it can. Otherwise it searches the database for c
 $ synalog shop.l verify --load orders=orders.csv --load customers=customers.csv
 ✓ 6 declared types match the database
 ✓ Revenue.one_row_per_customer holds
-  proved whatever the data, if orders.amount holds 64-bit integers and orders.status holds text without a collation
 ✗ Revenue.known_customer is violated: ∀ c r, Revenue c r → ∃ k, Customers c k
   1 counterexample:
 +----+----+
@@ -159,7 +159,7 @@ $ synalog shop.l verify --load orders=orders.csv --load customers=customers.csv
 
 </div>
 
-`verify` first looks for a proof, that no data can break it, and says `proved whatever the data, if ...` when it finds one. An assertion that only `holds` was checked on the data: it has no counterexample *there*, so run it on representative data. The statement language, what can be proved and the statuses are in [Assertions](https://synalinks.github.io/synalog/assertions/).
+`verify` first looks for a proof, that no data can break it, and says `proved` when it finds one. An assertion that `holds` was checked on the data: it has no counterexample *there*, so run it on representative data. The statement language, what can be proved and the statuses are in [Assertions](https://synalinks.github.io/synalog/assertions/).
 
 ### Proofs with Z3
 
@@ -180,8 +180,7 @@ New(id:, total: quantity * (price - discount)) :- Lines(id:, quantity:, price:, 
 ```
 $ synalog same.l verify --load lines=lines.csv
 ✓ 4 declared types match the database
-✓ New.same_as_old holds
-  proved whatever the data, if lines.discount and lines.price and lines.quantity hold 64-bit integers and lines.discount is never null and lines.id is never null and lines.price is never null and lines.quantity is never null
+✓ New.same_as_old proved
 ```
 
 The two rules agree on every row there could be, not only on those of `lines.csv`. Without `Required` there is no proof, and [`prove`](#python-api) says why: a null equals nothing, not even another null. From Python, it answers without any database:
@@ -191,7 +190,7 @@ The two rules agree on every row there could be, not only on those of `lines.csv
 True
 ```
 
-An assertion about the data itself, such as `Order.valid` in the first example, cannot follow from the rules. It is checked on the data, and the proofs that rely on it name it.
+An assertion about the data itself, such as `Order.valid` in the first example, cannot follow from the rules. It is checked on the data: `verify` says `holds` instead of `proved`. `prove` lists the assertions a proof relies on, in `given`.
 
 ## Logic and arithmetic together
 
