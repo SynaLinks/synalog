@@ -28,7 +28,7 @@ Instead of rediscovering what a customer is on every question, the vocabulary is
 
 Three properties make that layer worth having:
 
-1. **The agent writes it.** A traditional semantic layer is a modeling project: months of work by data engineers, frozen once delivered, out of date shortly after. Synalog's layer is authored at inference time by the agent itself, and it grows as questions get asked. There is no two-year prerequisite.
+1. **The agent writes it.** Modeling metrics in a BI tool is a project: months of work by data engineers, frozen once delivered, out of date shortly after. Synalog's layer is authored at inference time by the agent itself, and it grows as questions get asked. There is no two-year prerequisite.
 2. **Unsound rules are rejected before they run.** Synalog [verifies](verification.md) every rule at compile time. A rule that is structurally broken never reaches the database, so a whole class of silent wrongness is caught up front rather than discovered in a board meeting.
 3. **It runs on the warehouse you already have.** Rules compile to SQL for [DuckDB, SQLite, PostgreSQL, BigQuery, Trino, Presto or Databricks](engines.md). No data is copied, no new system is deployed, no pipeline has to be maintained. The layer is a translation step, not a storage tier.
 
@@ -62,7 +62,7 @@ Nothing moves. The rule base is text, versioned like code, and it is the only ne
 | "What did this look like in March?" is a bespoke query written from scratch. | It is a [point-in-time filter](knowledge-graphs.md#temporal-graphs) over edges that already carry their validity period. |
 | Agent knowledge resets between sessions. | The rule base *is* the memory, and it compounds. |
 
-The compounding is the part that matters commercially. The first ten questions cost more than they would with direct SQL generation, because concepts are being defined. The next thousand cost dramatically less, because they are being reused. A semantic layer is an asset with a payback period, not a running expense.
+The compounding is the part that matters commercially. The first ten questions cost more than they would with direct SQL generation, because concepts are being defined. The next thousand cost dramatically less, because they are being reused. The rule base is an asset with a payback period, not a running expense.
 
 ## Where it pays off first
 
@@ -80,7 +80,7 @@ Synalog earns its place where questions are **relational, definitional or histor
 Being honest about the boundaries is more useful than a longer feature list.
 
 - **It is not a database.** It stores nothing and executes nothing. All performance, cost and scale characteristics are those of the engine underneath. A slow warehouse stays slow.
-- **It does not fix bad data.** A semantic layer makes disagreement explicit; it does not reconcile it. If two systems disagree about a customer's status, you now have a rule that has to choose, which is progress, but the choice is still yours.
+- **It does not fix bad data.** Synalog makes disagreement explicit; it does not reconcile it. If two systems disagree about a customer's status, you now have a rule that has to choose, which is progress, but the choice is still yours.
 - **It does not read unstructured text.** Contracts, tickets and PDFs must be turned into rows first. An agent can do that extraction, but Synalog's input is tabular.
 - **Verification is structural, not semantic.** The [verifier](verification.md) proves a rule is well-formed, safe and terminating. It cannot know whether "active customer" means what your CFO means. Rules that will be relied on for reporting still need human review, exactly like code.
 - **It does not write back to source systems.** It derives; it does not update your CRM.
@@ -95,12 +95,12 @@ Most teams are choosing between five things. None of them is wrong; they solve d
 | Approach | Best when | Why teams move off it |
 |---|---|---|
 | **Direct text-to-SQL** | One-off exploration, small schemas, an expert reviewing every query. | Definitions never accumulate, errors are silent, no audit trail. |
-| **Hand-built BI semantic layer** (LookML, dbt metrics, Cube) | A stable, well-understood set of governed metrics with a data team to maintain them. | Human-authored and slow to change; an agent can read it but cannot extend it mid-conversation, so anything unmodeled falls back to raw SQL. |
+| **Hand-built BI metrics** (LookML, dbt metrics, Cube) | A stable, well-understood set of governed metrics with a data team to maintain them. | Human-authored and slow to change; an agent can read it but cannot extend it mid-conversation, so anything unmodeled falls back to raw SQL. |
 | **Graph database** (Neo4j and similar) | Deep or unbounded traversals, interactive path queries, graph algorithms like community detection. | Requires copying data out of the warehouse, keeping it in sync, and operating a second system. Analytical aggregation is not its strength. |
 | **RDF / OWL triple store** | Standards-based ontologies shared across organizations, formal reasoning over classes. | Heavy modeling ceremony, a separate stack, and a mismatch with tables where the data actually lives. |
 | **Vector search / RAG** | Questions over documents and prose. | Cannot compute. "Sum revenue by region for active accounts" is not a retrieval problem. |
 
-Synalog's position: **a semantic and graph layer that lives in the warehouse, is cheap enough to write at inference time, and is verified before it executes.** It complements rather than replaces RAG (documents on one side, structured facts on the other) and can sit alongside an existing BI layer rather than competing with it.
+Synalog's position: **a layer of rules and graphs that lives in the warehouse, is cheap enough to write at inference time, and is verified before it executes.** It complements rather than replaces RAG (documents on one side, structured facts on the other) and can sit alongside an existing BI layer rather than competing with it.
 
 Also worth naming: a **classical in-memory Datalog engine** solves a similar reasoning problem but requires loading the facts into its own process. Synalog gives up incremental in-memory evaluation to gain warehouse scale and zero data movement. That trade is discussed in [Differences with Datalog](differences-datalog.md).
 
