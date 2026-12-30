@@ -27,7 +27,7 @@ class Described:
 
 @pytest.fixture
 def server(tmp_path, monkeypatch):
-    (tmp_path / "layer.toml").write_text('[connection]\nengine = "clickhouse"\nhost = "db"\n')
+    (tmp_path / "synalog.toml").write_text('[connection]\nengine = "clickhouse"\nhost = "db"\n')
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("SYNALOG_CLICKHOUSE_PASSWORD", "unused")
     described = Described()

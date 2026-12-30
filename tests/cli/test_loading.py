@@ -16,7 +16,7 @@ on_both = pytest.mark.parametrize("engine", ["duckdb", "sqlite"])
 
 @pytest.fixture
 def shop(tmp_path, monkeypatch):
-    (tmp_path / "layer.toml").write_text('[project]\nname = "shop"\n')
+    (tmp_path / "synalog.toml").write_text('[project]\nname = "shop"\n')
     for folder in ("data", "rules"):
         (tmp_path / folder).mkdir()
     (tmp_path / "data" / "orders.csv").write_text(ORDERS)
@@ -38,7 +38,7 @@ def test_load_makes_the_project_its_database(shop, engine):
     loaded = call("--engine", engine, "load", "data/orders.csv")
     assert loaded.exit_code == 0 and "Loaded orders (2 rows)" in loaded.output, loaded.output
     assert "id ~ Int, amount ~ Float, name ~ Str;" in (shop / "tables" / "orders.l").read_text()
-    assert f'engine = "{engine}"\npath = "data.{engine}"' in (shop / "layer.toml").read_text()
+    assert f'engine = "{engine}"\npath = "data.{engine}"' in (shop / "synalog.toml").read_text()
     assert f"data.{engine}*" in (shop / ".gitignore").read_text().splitlines()
     assert call("rules/big.l", "run", "Big", "--csv").output == "id\n2\n"
     assert call("rules/big.l", "verify").output == "✓ 3 declared types match the database\n"
@@ -103,7 +103,7 @@ def test_a_file_that_cannot_be_loaded_loads_none(shop, engine, files, said):
         (shop / "other" / name).write_text(ORDERS)
     result = call("--engine", engine, "load", "data/orders.csv", *files)
     assert result.exit_code == 1 and said in result.output
-    assert not (shop / f"data.{engine}").exists() and "[connection]" not in (shop / "layer.toml").read_text()
+    assert not (shop / f"data.{engine}").exists() and "[connection]" not in (shop / "synalog.toml").read_text()
 
 
 @on_both
@@ -148,7 +148,7 @@ def test_what_load_refuses(shop, monkeypatch):
     assert "leave --engine out" in call("--engine", "sqlite", "load", "data/orders.csv").output
     os.remove("data.duckdb")
     assert "synalog load FILE" in call("rules/big.l", "run", "Big").output
-    (shop / "layer.toml").write_text('[connection]\nengine = "mysql"\nhost = "h"\ndatabase = "d"\nuser = "u"\n')
+    (shop / "synalog.toml").write_text('[connection]\nengine = "mysql"\nhost = "h"\ndatabase = "d"\nuser = "u"\n')
     assert "connected to mysql" in call("load", "data/orders.csv").output
     monkeypatch.chdir("/")
     assert "synalog init" in call("load", shop / "data" / "orders.csv").output

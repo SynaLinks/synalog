@@ -232,7 +232,7 @@ def test_there_are_programs():
 
 # What the compiler writes itself, never in a program.
 COMPILER_INTERNALS = {
-    "Aggr", "Container", "MagicalEntangle", "SynalogAscending", "SynalogDescending", "SynalogItem", "SynalogOrderKey",
+    "Aggr", "Container", "MagicalEntangle", "SynalogAscending", "SynalogDescending", "SynalogHeld", "SynalogItem", "SynalogOrderKey",
     "SynalogPicked", "ValueOfUnnested",
 }  # fmt: skip
 #: Built-ins a program runs by an operator, which the parser names so.

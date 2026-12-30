@@ -17,12 +17,11 @@ import synalog
 from synalog.checking import refuted_types
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "cli"))
-from test_proofs import Server, built_with_prover, try_programs
+from test_proofs import Server, try_programs
 
 ENGINES = ["psql", "mysql", "clickhouse", "trino", "presto", "databricks"]
 
 
-@pytest.mark.skipif(not built_with_prover(), reason="synalog built without its prover")
 @pytest.mark.parametrize("engine", [pytest.param(engine, marks=pytest.mark.engine(engine)) for engine in ENGINES])
 def test_nothing_proved_is_ever_violated(engine, runner_for):
     session = runner_for(engine).session()
@@ -41,7 +40,6 @@ def sums(engine: str, statement: str) -> dict:
     return synalog.prove(source, "P", "s", engine=engine)
 
 
-@pytest.mark.skipif(not built_with_prover(), reason="synalog built without its prover")
 @pytest.mark.parametrize("engine", [pytest.param(engine, marks=pytest.mark.engine(engine)) for engine in ENGINES])
 def test_a_proof_takes_the_types_of_the_server(engine, runner_for):
     runner = runner_for(engine)

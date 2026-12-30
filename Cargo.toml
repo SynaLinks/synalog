@@ -14,14 +14,13 @@ crate-type = ["cdylib", "rlib"]
 [features]
 default = ["python"]
 # Python extension module (built by maturin). Pulls in pyo3.
-python = ["dep:pyo3"]
+python = ["dep:pyo3", "prover"]
 # Browser playground: compiles the parser + compiler to wasm via wasm-bindgen.
 # Build with: --no-default-features --features wasm
 wasm = ["dep:wasm-bindgen"]
 
-# Proves assertions for every database with Z3 (`verify --prove`). Off by
-# default: it builds Z3 from source (needs CMake, Python and a C++ compiler).
-# Build with: --features prover
+# Proves assertions for every database with Z3 (`verify`, `synalog.prove`):
+# builds Z3 from source (needs CMake, Python and a C++20 compiler).
 prover = ["dep:z3"]
 
 [workspace]

@@ -14,9 +14,7 @@ use crate::compiler::annotations::{declared_engine as program_declared_engine, e
 use crate::compiler::dialects;
 use crate::compiler::universe::{SynalogProgram, Pagination, PlanStep};
 use crate::parser::{front_matter as read_front_matter, parse_file, DeclaredType, Json, PredicateNames, SpanString};
-#[cfg(feature = "prover")]
-use crate::verifier::assertions_before;
-use crate::verifier::{builtin_function_names, column_types, dependencies as program_dependencies, reserved_predicate_names, assertion_check, validate, AssertionStatus};
+use crate::verifier::{assertions_before, builtin_function_names, column_types, dependencies as program_dependencies, reserved_predicate_names, assertion_check, validate, AssertionStatus};
 
 fn map_err<E: std::fmt::Display>(e: E) -> PyErr {
     PyValueError::new_err(e.to_string())
@@ -507,8 +505,7 @@ fn counterexamples_all(
 /// searches for `seconds` at most. The proof is about the queries of `engine`
 /// (duckdb, the default, or sqlite).
 ///
-/// Raises ValueError as `counterexamples` does, and when synalog was built
-/// without its `prover` feature.
+/// Raises ValueError as `counterexamples` does.
 #[pyfunction]
 #[pyo3(signature = (source, predicate, name, engine=None, import_root=None, seconds=10.0, types=None))]
 #[allow(clippy::too_many_arguments)]
@@ -525,44 +522,33 @@ fn prove(
     if !seconds.is_finite() || seconds <= 0.0 {
         return Err(PyValueError::new_err(format!("seconds must be a positive number, not {seconds}: give the time Z3 may take")));
     }
-    #[cfg(not(feature = "prover"))]
-    {
-        let _ = (py, source, predicate, name, engine, import_root, seconds, types);
-        Err(PyValueError::new_err(
-            "This synalog was built without its prover: build it with 'maturin build --release --features prover', \
-             or check the assertions on the data with verify",
-        ))
-    }
-    #[cfg(feature = "prover")]
-    {
-        let (names, axioms, proof) = py.detach(|| {
-            check_engine(engine)?;
-            let parsed = parse_source(source, None, import_root.clone())?;
-            let names = PredicateNames::of(&parsed);
-            let rules: Vec<&Json> = parsed.as_object()["rule"].as_array().iter().collect();
-            let translation = assertion_check(&rules, &names.internal(predicate), name).map_err(written_err(&names))?;
-            let (axioms, translations): (Vec<_>, Vec<_>) = assertions_before(&rules, &names.internal(predicate), name)
-                .into_iter()
-                .filter_map(|(predicate, name)| {
-                    let translation = assertion_check(&rules, &predicate, &name).ok()?;
-                    Some((format!("{predicate}.{name}"), translation))
-                })
-                .unzip();
-            let checks: Vec<&str> = std::iter::once(&translation).chain(&translations).map(|t| t.rules.as_str()).collect();
-            let parsed = parse_source(&format!("{}\n{}\n", source, checks.join("\n")), None, import_root)?;
-            let mut program = build_program(&parsed, engine)?;
-            know_types(&mut program, types)?;
-            let proof = crate::prover::prove(&parsed, &program, &translation, &translations, seconds);
-            PyResult::Ok((names, axioms, proof))
-        })?;
-        let dict = pyo3::types::PyDict::new(py);
-        dict.set_item("proved", proof.proved)?;
-        dict.set_item("given", proof.given.iter().map(|i| names.written(&axioms[*i])).collect::<Vec<_>>())?;
-        dict.set_item("assuming", proof.assuming.iter().map(|a| names.written(&a.said)).collect::<Vec<_>>())?;
-        dict.set_item("types", proof.assuming.into_iter().map(|a| (a.kind, a.columns)).collect::<Vec<_>>())?;
-        dict.set_item("detail", proof.detail.map(|detail| names.written(&detail)))?;
-        Ok(dict.into_any().unbind())
-    }
+    let (names, axioms, proof) = py.detach(|| {
+        check_engine(engine)?;
+        let parsed = parse_source(source, None, import_root.clone())?;
+        let names = PredicateNames::of(&parsed);
+        let rules: Vec<&Json> = parsed.as_object()["rule"].as_array().iter().collect();
+        let translation = assertion_check(&rules, &names.internal(predicate), name).map_err(written_err(&names))?;
+        let (axioms, translations): (Vec<_>, Vec<_>) = assertions_before(&rules, &names.internal(predicate), name)
+            .into_iter()
+            .filter_map(|(predicate, name)| {
+                let translation = assertion_check(&rules, &predicate, &name).ok()?;
+                Some((format!("{predicate}.{name}"), translation))
+            })
+            .unzip();
+        let checks: Vec<&str> = std::iter::once(&translation).chain(&translations).map(|t| t.rules.as_str()).collect();
+        let parsed = parse_source(&format!("{}\n{}\n", source, checks.join("\n")), None, import_root)?;
+        let mut program = build_program(&parsed, engine)?;
+        know_types(&mut program, types)?;
+        let proof = crate::prover::prove(&parsed, &program, &translation, &translations, seconds);
+        PyResult::Ok((names, axioms, proof))
+    })?;
+    let dict = pyo3::types::PyDict::new(py);
+    dict.set_item("proved", proof.proved)?;
+    dict.set_item("given", proof.given.iter().map(|i| names.written(&axioms[*i])).collect::<Vec<_>>())?;
+    dict.set_item("assuming", proof.assuming.iter().map(|a| names.written(&a.said)).collect::<Vec<_>>())?;
+    dict.set_item("types", proof.assuming.into_iter().map(|a| (a.kind, a.columns)).collect::<Vec<_>>())?;
+    dict.set_item("detail", proof.detail.map(|detail| names.written(&detail)))?;
+    Ok(dict.into_any().unbind())
 }
 
 /// A name unique to a plan, among the plans of every process: `r`, the
@@ -741,7 +727,6 @@ fn declared_engine(source: &str, import_root: Option<Vec<String>>) -> PyResult<O
 
 #[pymodule]
 fn _synalog(m: &Bound<'_, PyModule>) -> PyResult<()> {
-    m.add("HAS_PROVER", cfg!(feature = "prover"))?;
     m.add("SUPPORTED_ENGINES", dialects::SUPPORTED_ENGINES.to_vec())?;
     m.add_function(wrap_pyfunction!(parse, m)?)?;
     m.add_function(wrap_pyfunction!(compile, m)?)?;

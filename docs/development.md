@@ -10,14 +10,14 @@ maturin develop --release    # install into the active venv
 maturin build --release      # produce a wheel in target/wheels/
 ```
 
-### Building with the prover
+### Z3
 
-[Proofs of assertions](assertions.md#proving-assertions) need Z3, which the `prover` feature builds from source and links in. It is off by default: it takes minutes to build, needs CMake, Python and a C++20 compiler, and makes the package much larger.
+[Proofs of assertions](assertions.md#proving-assertions) need Z3, which is built from source and linked into the package. The first build takes minutes, and needs CMake 3.26 or later, Python and a C++20 compiler with `<format>` (GCC 13, Clang 17, Xcode 15 or Visual Studio 2022). On macOS, set `MACOSX_DEPLOYMENT_TARGET=13.3` or later: `<format>` needs it.
 
 ```bash
-MACOSX_DEPLOYMENT_TARGET=13.3 maturin build --release --features prover   # the variable is for macOS only
-cargo test --no-default-features --features prover --lib prover
-python -m pytest tests/cli/test_proofs.py                                 # skipped without the prover
+MACOSX_DEPLOYMENT_TARGET=13.3 maturin build --release                     # the variable is for macOS only
+cargo test --lib prover
+python -m pytest tests/cli/test_proofs.py
 SYNALOG_PROOF_PROGRAMS=5000 python -m pytest tests/cli/test_proofs.py -k ever_violated
 ```
 
@@ -186,7 +186,7 @@ It deploys to GitHub Pages automatically on push via `.github/workflows/docs.yml
 
 ### Documentation examples
 
-The example projects (`docs/examples/shop/`, `docs/examples/smoke/`) are laid out as every Synalog project is: `tables/`, `entities/`, `relationships/`, `rules/`, a `layer.toml`, and their data in `data/<table>.csv`. `run.py` loads the data into an in-memory DuckDB, checks every file, runs the predicate its front matter names, and writes the results to `<project>.log`.
+The example projects (`docs/examples/shop/`, `docs/examples/smoke/`) are laid out as every Synalog project is: `tables/`, `entities/`, `relationships/`, `rules/`, a `synalog.toml`, and their data in `data/<table>.csv`. `run.py` loads the data into an in-memory DuckDB, checks every file, runs the predicate its front matter names, and writes the results to `<project>.log`.
 
 The feature examples (aggregation, functors, recursion, ...) are single `.l` programs with their data as inline facts. For those, the `run.py` harness validates each program with `synalog.check()`, compiles every predicate listed in its `# run:` header, executes the SQL on an in-memory DuckDB, and writes the combined output to the matching `.log` file. A `# load: <file>.csv as <table>` header loads a CSV from `docs/examples/` into a DuckDB table before the predicates run. The `Today`/`Now` built-in concepts need no special handling, since the compiler inlines them per dialect:
 

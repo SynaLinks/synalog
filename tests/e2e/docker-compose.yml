@@ -17,9 +17,16 @@
 #   ClickHouse  ${SYNALOG_E2E_CLICKHOUSE_PORT:-8123}  (HTTP interface)
 #   MySQL       ${SYNALOG_E2E_MYSQL_PORT:-3307}
 
+# Unbounded by default: ClickHouse's filled the disk (22 GB).
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 50m
+
 services:
   postgres:
     image: postgres:16-alpine
+    logging: *logging
     environment:
       POSTGRES_USER: synalog
       POSTGRES_PASSWORD: synalog
@@ -38,6 +45,7 @@ services:
 
   trino:
     image: trinodb/trino:476
+    logging: *logging
     # The memory connector waits for a dynamic filter with no timeout, and a
     # join whose conditions contradict each other (an assertion's
     # counterexamples of `a < b`: `a < b AND a >= b`) never produces one, so
@@ -71,6 +79,7 @@ services:
 
   presto:
     image: prestodb/presto:0.293
+    logging: *logging
     # The suite sends thousands of queries (a recursion is a few hundred short
     # statements on Presto). The coordinator keeps each finished query's
     # details for 15 minutes by default, which filled its 1 GB heap until it
@@ -103,6 +112,7 @@ services:
     # Databricks. The `databricks` dialect emits Spark SQL; this executes it.
     # NOSASL auth keeps the client (pyhive) dependency-light.
     image: apache/spark:3.5.3
+    logging: *logging
     command: >-
       /opt/spark/bin/spark-submit
       --class org.apache.spark.sql.hive.thriftserver.HiveThriftServer2
@@ -125,6 +135,7 @@ services:
 
   clickhouse:
     image: clickhouse/clickhouse-server:26.3
+    logging: *logging
     environment:
       CLICKHOUSE_USER: synalog
       CLICKHOUSE_PASSWORD: synalog
@@ -145,6 +156,7 @@ services:
   mysql:
     # 8.4, the LTS release: EXCEPT, INTERSECT and LATERAL need 8.0.31 or later.
     image: mysql:8.4
+    logging: *logging
     environment:
       MYSQL_ROOT_PASSWORD: synalog
       MYSQL_DATABASE: synalog

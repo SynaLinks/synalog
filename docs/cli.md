@@ -65,8 +65,6 @@ $ synalog program.l run EngineeringTeam
 | `--limit N` / `--offset N` | Paginate the result. |
 | `--csv` | With `run`: print results as CSV instead of a rendered table. |
 | `--search REGEX` | With `run`: keep only rows where some column matches the regular expression `REGEX` (engine-native regex, not a SQL `LIKE` pattern). Applies to the filtered rows before pagination. |
-| `--prove` | With `verify`: search longer for [proofs](assertions.md#proving-assertions), and say of each assertion that holds why it is not proved. Needs Synalog [built with the prover](development.md#building-with-the-prover). |
-| `--check-all` | With `verify`: also run on the data the assertions that are [proved](assertions.md#proving-assertions), which are otherwise skipped. |
 | `--import-root DIR` | Directory where `import` statements look up `.l` files (repeatable). |
 | `--load TABLE=PATH` | Load a csv/tsv/json/jsonl/parquet file as a table before running (repeatable), outside a project. In a project, use [`synalog load`](#load). |
 
@@ -86,7 +84,7 @@ With `-c` there is no `FILE` argument: the positionals are the command and its p
 
 - **duckdb**: the default engine, bundled with synalog; nothing extra to install.
 - **sqlite**: Python's stdlib driver; Logica's runtime UDFs (ArgMin/ArgMax, ARRAY_CONCAT, ...) are registered when the `logica` package is installed.
-- **psql**: bundled with synalog (psycopg with its own libpq); runs in a [project](#projects-layertoml) connected to PostgreSQL.
+- **psql**: bundled with synalog (psycopg with its own libpq); runs in a [project](#projects-synalogtoml) connected to PostgreSQL.
 
 The [`Today` and `Now`](language/temporal.md) built-in concepts need no runner support, since the compiler inlines them per dialect, so they work on every engine.
 
@@ -107,7 +105,7 @@ duckdb and the PostgreSQL driver ship with synalog. For the other engines (`bigq
 
 ### Imports
 
-In a project, `import <folder>.<name>.<Name>;` statements resolve from the project's folder (the one holding `layer.toml`), whichever file runs and wherever from: `import tables.orders.Orders;` reads the project's `tables/orders.l`. The program file's directory and the current directory come next. Pass `--import-root DIR` (repeatable) to search elsewhere; explicit roots replace the defaults.
+In a project, `import <folder>.<name>.<Name>;` statements resolve from the project's folder (the one holding `synalog.toml`), whichever file runs and wherever from: `import tables.orders.Orders;` reads the project's `tables/orders.l`. The program file's directory and the current directory come next. Pass `--import-root DIR` (repeatable) to search elsewhere; explicit roots replace the defaults.
 
 In the [`shop` project](language/index.md), `rules/top_customers.l` builds on `rules/customer_revenue.l`:
 
@@ -164,9 +162,9 @@ $ synalog -c 'Greeting(text: "hi");' run Missing
 
 A failing program never produces partial output: `run` either prints the table or the error.
 
-## Projects: `layer.toml`
+## Projects: `synalog.toml`
 
-A Synalog program is a [project](language/index.md): a folder with a `layer.toml`, its predicates in `tables/`, `entities/`, `relationships/` and `rules/`, one per file. The file names and describes the project, and its `[connection]` says which database it runs on, as plain fields — commit it:
+A Synalog program is a [project](language/index.md): a folder with a `synalog.toml`, its predicates in `tables/`, `entities/`, `relationships/`, `rules/` and `utils/`, one per file. The file names and describes the project, and its `[connection]` says which database it runs on, as plain fields — commit it:
 
 ```toml
 [project]
@@ -188,7 +186,7 @@ Secrets never go in the file (synalog refuses it): each comes from the environme
 
 ```console
 $ synalog init
-Initialized /path/to/sales (data, tables, entities, relationships, rules + layer.toml, .env.template, .gitignore, AGENTS.md, CLAUDE.md)
+Initialized /path/to/sales (data, tables, entities, relationships, rules, utils + synalog.toml, .env.template, .gitignore, AGENTS.md, CLAUDE.md)
 ```
 
 `synalog init [PATH]` scaffolds a layer project — here, or at the given path:
@@ -200,22 +198,23 @@ sales/
 ├── entities/
 ├── relationships/
 ├── rules/
-├── layer.toml
+├── utils/
+├── synalog.toml
 ├── .env.template
 ├── .gitignore
 ├── AGENTS.md
 └── CLAUDE.md -> AGENTS.md
 ```
 
-Each folder gets a `.gitkeep`; `layer.toml` names the project after its folder and documents every engine's connection, commented out (without one the project runs in memory on DuckDB, the default, with no tables); `.env.template` lists the engines' secrets, to copy to `.env` and fill in; `.gitignore` keeps `.env` out of git. `AGENTS.md` explains the layer — layout, conventions, commands — to any coding agent; `CLAUDE.md` links to it. An existing `layer.toml` is kept and refuses the command: nothing is overwritten.
+Each folder gets a `.gitkeep`; `synalog.toml` names the project after its folder and documents every engine's connection, commented out (without one the project runs in memory on DuckDB, the default, with no tables); `.env.template` lists the engines' secrets, to copy to `.env` and fill in; `.gitignore` keeps `.env` out of git. `AGENTS.md` explains the layer — layout, conventions, commands — to any coding agent; `CLAUDE.md` links to it. An existing `synalog.toml` is kept and refuses the command: nothing is overwritten.
 
 ### Connect
 
 ```console
 $ synalog connect psql host=db.example.com database=sales user=analyst password=...
-Connected /path/to/sales/layer.toml to psql (secrets in .env, connection tested)
+Connected /path/to/sales/synalog.toml to psql (secrets in .env, connection tested)
 $ synalog connect
-/path/to/sales/layer.toml
+/path/to/sales/synalog.toml
   engine = psql
   host = db.example.com
   ...
@@ -224,7 +223,7 @@ $ synalog connect test
 Connection to psql (db.example.com) works
 ```
 
-`synalog connect <engine> key=value ...` writes it — the non-secret fields to `layer.toml`, the secret ones to `.env` — `synalog connect` shows it (secrets hidden), `synalog connect clear` removes it. It runs in the project's folder — the nearest `layer.toml`'s, else the current directory — keeps the file's other tables, adds `.env` to `.gitignore`, and writes nothing when a required field is missing. The connection is tested before it is written (a database that does not answer writes nothing), and `synalog connect test` re-tests it any time.
+`synalog connect <engine> key=value ...` writes it — the non-secret fields to `synalog.toml`, the secret ones to `.env` — `synalog connect` shows it (secrets hidden), `synalog connect clear` removes it. It runs in the project's folder — the nearest `synalog.toml`'s, else the current directory — keeps the file's other tables, adds `.env` to `.gitignore`, and writes nothing when a required field is missing. The connection is tested before it is written (a database that does not answer writes nothing), and `synalog connect test` re-tests it any time.
 
 ### Load
 
@@ -239,7 +238,7 @@ Wrote tables/orders.l
 Wrote tables/customers.l
 ```
 
-It reads csv, tsv, json, jsonl, ndjson and parquet, and `data/*.csv` loads them all. The database is a file at the project's root, `data.duckdb`, or `data.sqlite` with `--engine sqlite`. The first load creates it, connects the project to it in `layer.toml` and keeps it out of git. From then on `run`, `verify` and the Python API read it like any other database, and never write to it.
+It reads csv, tsv, json, jsonl, ndjson and parquet, and `data/*.csv` loads them all. The database is a file at the project's root, `data.duckdb`, or `data.sqlite` with `--engine sqlite`. The first load creates it, connects the project to it in `synalog.toml` and keeps it out of git. From then on `run`, `verify` and the Python API read it like any other database, and never write to it.
 
 - **Names.** A table has the name of its file. One that cannot name a table (`Orders 2024.csv`, `order.csv`), or that two files share, is an error: name the table yourself, `synalog load orders_2024='data/Orders 2024.csv'`.
 - **Loading again** replaces the table of that file. A command that reads the database warns when a file was modified since it was loaded. It does not load it by itself.

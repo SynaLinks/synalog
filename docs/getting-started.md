@@ -110,7 +110,7 @@ smoke/
 ├── entities/test_status.l
 ├── rules/failures_by_device.l
 ├── rules/runs_per_day.l
-└── layer.toml
+└── synalog.toml
 ```
 
 The table file maps the database table `smoke_tests`, referenced by its lowercase database name, to the `SmokeTests` predicate; everything else builds on it:

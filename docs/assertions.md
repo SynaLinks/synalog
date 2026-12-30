@@ -156,7 +156,7 @@ An assertion is checked by looking for its counterexamples: Synalog compiles tha
 |---|---|
 | `synalog program.l verify [Predicate ...]` | Runs every assertion, or those of the given predicates, and prints the counterexamples of each violated one (5 by default, `--limit` to change). Exits 1 if one is violated. |
 | `synalog program.l run Predicate` | Checks the program's assertions before it prints anything, and exits 1 with a few counterexamples if one is violated. |
-| [`check()`](python-api.md#check) | Runs the assertions when a database is known: inside a project whose `layer.toml` has a `[connection]` (the current directory's, or the folder `project` names). Each violated assertion is an error. `assertions=False` keeps it offline. |
+| [`check()`](python-api.md#check) | Runs the assertions when a database is known: inside a project whose `synalog.toml` has a `[connection]` (the current directory's, or the folder `project` names). Each violated assertion is an error. `assertions=False` keeps it offline. |
 
 ```text
 $ synalog family.l run Grandparent --load parents=parents.csv
@@ -192,7 +192,7 @@ Counterexamples are searched in the database, which bounds what a statement can 
 
 ## Proving assertions
 
-Built with the prover, `synalog program.l verify` also looks for a proof of each assertion: that no database, whatever its rows, holds a counterexample. The rules are written as a formula over tables of unknown rows, and [Z3](https://github.com/Z3Prover/z3) searches it for a counterexample. The statements are the same. An assertion that is proved is not run on the data, so its cost does not grow with the tables.
+`synalog program.l verify` also looks for a proof of each assertion: that no database, whatever its rows, holds a counterexample. The rules are written as a formula over tables of unknown rows, and [Z3](https://github.com/Z3Prover/z3) searches it for a counterexample. The statements are the same. An assertion that is proved is not run on the data, so its cost does not grow with the tables.
 
 Some assertions no rule guarantees: that every amount is positive is a fact about the table, and only the data can confirm it. They are the *axioms* of the program. Others follow from them:
 
@@ -215,17 +215,9 @@ Nothing marks an axiom: any assertion may be one for those about more predicates
 
 - When the data changes, the axioms are what may stop holding: the rest follows from them. `verify` runs them on the data, also when only an assertion that needs them is asked for. When one is violated, those built on it are run too, and say which to fix first.
 - A proof also takes for granted the types of the columns that the rules compute with or compare. `verify` looks at the types the tables hold, and gives no proof where they are others. It does not look at collations: an assertion whose proof needs `t.s holds text without a collation` is still run on the data.
-- `--check-all` runs the proved assertions on the data too, and says so if one is violated: its proof was then wrong, which is a bug to report.
-- An assertion that is not proved may still be true. `--prove` searches longer (10 seconds for each assertion, not 2) and says why there is no proof:
-
-    ```console
-    ✓ Order.positive holds
-      not proved: the rules allow a counterexample, for example with c = null, a = 0: rule it out with a condition in a rule, in a premise of the statement ('… → …'), or by an assertion about a predicate it reads
-    ```
+- An assertion that is not proved may still be true: it is run on the data. [`prove()`](python-api.md#prove), in Python, says why there is no proof, and searches as long as asked.
 
 Proofs change nothing of the exit code. `synalog program.l run` and `check()` do not look for them: they run every assertion on the data. From Python, use [`prove()`](python-api.md#prove).
-
-Z3 is not part of the published packages: build Synalog [with the prover](development.md#building-with-the-prover).
 
 A proof is about the queries Synalog writes, so it follows SQL where SQL departs from logic:
 

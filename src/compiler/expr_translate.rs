@@ -2588,15 +2588,16 @@ impl<'a> ExprTranslator<'a> {
         !is_null(expr) && matches!(self.number(expr), None | Some(Number::Float))
     }
 
-    /// The template that writes `e` in floats, next to values that are floats.
-    pub fn in_floats(&self, e: &Json) -> Option<&'static str> {
+    /// The template that writes `e`, of type `ty`, in floats, next to values
+    /// that are floats.
+    pub fn in_floats(&self, e: &Json, ty: &Type) -> Option<&'static str> {
         // A small literal goes with a float as it is.
         let small = e.as_object().get("literal").and_then(|l| l.as_object().get("the_number"))
             .is_some_and(|n| n.to_string_fmt(false).trim_matches('"').parse::<u32>().is_ok());
         if small || is_null(e) || self.number(e).is_some_and(Number::in_float) {
             return None;
         }
-        self.dialect.in_floats(&self.value_type(e))
+        self.dialect.in_floats(ty)
     }
 
     /// The templates that write the values one expression takes in one type: in
@@ -2605,7 +2606,7 @@ impl<'a> ExprTranslator<'a> {
         let floats = values.iter().any(|e| self.number(e).is_some_and(Number::in_float));
         let all = Numbers::of_all(values.iter().filter(|e| !is_null(e)).map(|e| self.numbers(e)));
         values.iter().map(|e| match floats {
-            true => self.in_floats(e).map(str::to_string),
+            true => self.in_floats(e, &self.value_type(e)).map(str::to_string),
             false => self.as_record_of(e, &self.value_type(e), all.as_ref()),
         }).collect()
     }

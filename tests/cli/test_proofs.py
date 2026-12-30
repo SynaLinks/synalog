@@ -1,4 +1,4 @@
-"""Tests for proofs of assertions: `prove`, and `verify --prove`.
+"""Tests for proofs of assertions: `prove`, and what `verify` says of them.
 
 A proof says that no database holds a counterexample. The oracle is the search
 for counterexamples itself: random programs and statements are proved, then run
@@ -28,18 +28,6 @@ from synalog.runners import DuckDbSession, SqliteSession
 ENGINES = {"duckdb": DuckDbSession, "sqlite": SqliteSession}
 #: A proof needs no server: these are tried for every engine that has proofs.
 PROVED_ON = [*ENGINES, "psql", "mysql", "clickhouse", "trino", "presto", "databricks"]
-
-
-def built_with_prover() -> bool:
-    try:
-        synalog.prove('P(x: 1);\n@Assert(P, one: "∀ x, P x → x = 1");', "P", "one")
-    except ValueError as e:
-        assert "without its prover" in str(e)
-        return False
-    return True
-
-
-pytestmark = pytest.mark.skipif(not built_with_prover(), reason="synalog built without its prover")
 
 
 def prove(rules: str, statement: str, engine: str = "duckdb", predicate: str = "P") -> dict:
@@ -254,11 +242,8 @@ def scanned(monkeypatch) -> list[str]:
 
 def test_what_is_proved_is_not_run_on_the_data(tmp_path, monkeypatch):
     ran = scanned(monkeypatch)
-    proved = verified(tmp_path, [3, 4]).output
+    verified(tmp_path, [3, 4])
     assert ran == ["Order.positive", "Order.small"]
-    ran.clear()
-    assert verified(tmp_path, [3, 4], "--check-all").output == proved
-    assert ran == ["Order.positive", "Order.small", "Revenue.positive", "Small.positive"]
     # The axiom is run even when only what follows is asked for.
     ran.clear()
     assert "✓ Revenue.positive holds" in verified(tmp_path, [3, 4], "Revenue").output
@@ -293,8 +278,6 @@ def test_what_is_proved_of_a_missing_table_or_column_is_an_error(engine, table, 
 
 def test_a_proof_for_other_types_is_not_one_here(tmp_path):
     assert "proved for every" not in verified(tmp_path, [3.5, 4.5]).output
-    asked = verified(tmp_path, [3.5, 4.5], "--prove").output
-    assert "not proved: a proof needs that orders.amount holds 64-bit integers, and here the type is DOUBLE" in asked
 
 
 def test_verify_says_what_is_proved():
@@ -303,17 +286,11 @@ def test_verify_says_what_is_proved():
         '@Assert(P, positive: "∀ x, P x → x > 0");\n@Assert(U, small: "∀ x, U x → x < 2");\nQ(x: Sqrt(4));\n'
         '@Assert(Q, two: "∀ x, Q x → x = 2");'
     )
-    result = CliRunner().invoke(main, ["-c", source, "verify", "--prove"])
+    result = CliRunner().invoke(main, ["-c", source, "verify"])
     assert result.exit_code == 0, result.output
-    lines = [line.strip() for line in result.output.splitlines()]
-    assert lines[:4] == ["✓ P.positive holds", "proved for every database", "✓ U.small holds", "proved for every database"]
-    assert lines[4] == "✓ Q.two holds" and lines[5].startswith("not proved: ")
-    assert len(lines) == 6  # a reason is one line
-    # Unasked, the reasons are left out.
-    plain = CliRunner().invoke(main, ["-c", source, "verify"])
-    assert [line.strip() for line in plain.output.splitlines()] == lines[:5]
-    refused = CliRunner().invoke(main, ["-c", source, "run", "P", "--prove"])
-    assert refused.exit_code == 2 and "--prove applies to verify only" in refused.output
+    assert [line.strip() for line in result.output.splitlines()] == [
+        "✓ P.positive holds", "proved for every database", "✓ U.small holds", "proved for every database", "✓ Q.two holds",
+    ]  # fmt: skip
 
 
 # --- The oracle ------------------------------------------------------------

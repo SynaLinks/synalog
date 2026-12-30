@@ -57,9 +57,8 @@ COMMANDS = ("run", "verify")
 #: Counterexamples shown per violated assertion by `verify`, unless --limit is given.
 VERIFY_LIMIT = 5
 
-#: Seconds a proof is searched for: by each `verify`, and when --prove asks.
+#: Seconds `verify` searches for the proof of an assertion.
 PROOF_SECONDS = 2.0
-ASKED_PROOF_SECONDS = 10.0
 
 out = Console()
 err = Console(stderr=True)
@@ -116,7 +115,7 @@ def import_roots(file: str | None, flag_roots: tuple[str, ...]) -> list[str]:
     """Directories where `import` statements look up .l files.
 
     Explicit --import-root flags win. Otherwise the project's folder comes
-    first — the one holding the `layer.toml` of the program's folder or of
+    first — the one holding the `synalog.toml` of the program's folder or of
     the current directory — so `import tables.orders.Orders;` reads the
     project's `tables/orders.l` from any of its files; then the program file's
     directory and the current directory.
@@ -168,32 +167,36 @@ def _load_callback(ctx, param, value):
 
 
 def cmd_init(args: tuple[str, ...], project_file: Path | None) -> int:
-    """Scaffold a layer project: its folders, layer.toml and .env.template.
+    """Scaffold a layer project: its folders, synalog.toml and .env.template.
 
     \b
     synalog init [PATH]   create a layer project here (or at PATH)
 
-    The project is five folders — data/, tables/, entities/, relationships/,
-    rules/ — a layer.toml naming it after its folder, a .env.template
+    The project is six folders — data/, tables/, entities/, relationships/,
+    rules/, utils/ — a synalog.toml naming it after its folder, a .env.template
     listing every engine's secrets to copy to .env, a .gitignore keeping
     .env out of git, and an AGENTS.md explaining the layer to coding agents
-    (CLAUDE.md links to it). The layer.toml documents every engine's
+    (CLAUDE.md links to it). The synalog.toml documents every engine's
     connection, commented out — without one the project runs in memory on
-    DuckDB, the default. An existing layer.toml is kept and refuses the
+    DuckDB, the default. An existing synalog.toml is kept and refuses the
     command: nothing is overwritten.
     """
     if len(args) > 1:
         raise click.UsageError("usage: synalog init [PATH]")
     target = Path(args[0]) if args else Path.cwd()
     target.mkdir(parents=True, exist_ok=True)
-    if (target / "layer.toml").exists():
-        fail(f"{target / 'layer.toml'} already exists: edit it, or give another folder ('synalog init PATH')")
-    for folder in ("data", "tables", "entities", "relationships", "rules"):
+    try:
+        existing = project.of_folder(target)
+    except project.ProjectError as e:
+        fail(e)
+    if existing is not None:
+        fail(f"{existing} already exists: edit it, or give another folder ('synalog init PATH')")
+    for folder in ("data", "tables", "entities", "relationships", "rules", "utils"):
         (target / folder).mkdir(parents=True, exist_ok=True)
         gitkeep = target / folder / ".gitkeep"
         if not gitkeep.exists():
             gitkeep.touch()
-    (target / "layer.toml").write_text(project.template(target.name), encoding="utf-8")
+    (target / "synalog.toml").write_text(project.template(target.name), encoding="utf-8")
     env_template = target / ".env.template"
     if not env_template.exists():
         env_template.write_text(project.env_template(), encoding="utf-8")
@@ -214,8 +217,8 @@ def cmd_init(args: tuple[str, ...], project_file: Path | None) -> int:
         except (OSError, NotImplementedError):  # no symlink privilege
             claude_md.write_text("@AGENTS.md\n", encoding="utf-8")
     click.echo(
-        f"Initialized {target} (data, tables, entities, relationships, rules"
-        " + layer.toml, .env.template, .gitignore, AGENTS.md, CLAUDE.md)"
+        f"Initialized {target} (data, tables, entities, relationships, rules, utils"
+        " + synalog.toml, .env.template, .gitignore, AGENTS.md, CLAUDE.md)"
     )
     return 0
 
@@ -244,7 +247,7 @@ def _connection_fields(pairs: tuple[str, ...]) -> dict:
 
 
 def _engine_fields() -> str:
-    lines = ["Engines and their fields (* secret: written to .env, never to layer.toml):"]
+    lines = ["Engines and their fields (* secret: written to .env, never to synalog.toml):"]
     for name, spec in project.ENGINES.items():
         lines.append(f"  {name:<11} " + ", ".join(f.key + ("*" if f.secret else "") for f in spec.fields))
     return "\n".join(lines)
@@ -280,17 +283,17 @@ def _env_overlaid(values: dict[str, str]):
 
 
 def cmd_connect(args: tuple[str, ...], project_file: Path | None) -> int:
-    """Give the project its database, in its layer.toml.
+    """Give the project its database, in its synalog.toml.
 
     \b
     synalog connect                            show the project's connection (secrets hidden)
-    synalog connect <engine> key=value ...     connect the project: layer.toml, secrets in .env
+    synalog connect <engine> key=value ...     connect the project: synalog.toml, secrets in .env
     synalog connect test                       test the project's connection
     synalog connect clear                      remove the connection (back to in-memory engines)
 
-    The project is the folder of the nearest layer.toml, else the current
+    The project is the folder of the nearest synalog.toml, else the current
     directory. Secret fields (a password, a token) go to its .env, kept out
-    of git; the others to layer.toml, meant to be committed. The connection
+    of git; the others to synalog.toml, meant to be committed. The connection
     is tested before it is written: a database that does not answer writes
     nothing.
     """
@@ -378,7 +381,7 @@ def cmd_load(args: tuple[str, ...], project_file: Path | None, engine: str | Non
 
     csv, tsv, json, jsonl, ndjson and parquet. The database is a file at the
     project's root, data.duckdb (data.sqlite with --engine sqlite), created by
-    the first load, connected in layer.toml and kept out of git. Loading a file
+    the first load, connected in synalog.toml and kept out of git. Loading a file
     again replaces its table. A table without a file in tables/ gets one, its
     columns' types declared.
     """
@@ -430,7 +433,7 @@ def cmd_discover(args: tuple[str, ...], project_file: Path | None, engine: str |
     """Write the project's table files from its database's schema.
 
     \b
-    synalog discover                     read the database of the project (layer.toml)
+    synalog discover                     read the database of the project (synalog.toml)
 
     Each table becomes a file of the project's tables/ folder (a file that
     exists keeps its front matter).
@@ -438,7 +441,7 @@ def cmd_discover(args: tuple[str, ...], project_file: Path | None, engine: str |
     from .discover import catalog, tables, write_tables
 
     if args:
-        raise click.UsageError("usage: synalog discover (in a project: its layer.toml names the database)")
+        raise click.UsageError("usage: synalog discover (in a project: its synalog.toml names the database)")
     try:
         engine = engine or _project_engine(project_file)
     except ValueError as e:
@@ -516,19 +519,6 @@ def cmd_discover(args: tuple[str, ...], project_file: Path | None, engine: str |
     " default: the program file's directory, then the current directory).",
 )
 @click.option(
-    "--prove",
-    "proving",
-    is_flag=True,
-    help="With verify: search longer for proofs, and say of each assertion"
-    " that holds why it is not proved.",
-)
-@click.option(
-    "--check-all",
-    "checking_all",
-    is_flag=True,
-    help="With verify: also run on the data the assertions that are proved.",
-)
-@click.option(
     "--load",
     "loads",
     multiple=True,
@@ -537,8 +527,7 @@ def cmd_discover(args: tuple[str, ...], project_file: Path | None, engine: str |
     help="Load a csv/tsv/json/jsonl/parquet file as TABLE before running"
     " (repeatable), outside a project: in one, use synalog load.",
 )
-def main(args, inline, engine, limit, offset, as_csv, search_pattern, proving, checking_all,
-         import_root, loads):
+def main(args, inline, engine, limit, offset, as_csv, search_pattern, import_root, loads):
     """Synalog: logic programming compiling to SQL.
 
     \b
@@ -558,9 +547,8 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, proving, c
     verify runs every @Assert of the program (or of the given predicates) against
     the database and prints the counterexamples of those that do not hold
     (--limit of them, 5 by default); it exits 1 if any assertion is violated.
-    Built with the prover, it also says which hold on every database, by the
-    rules alone or given other assertions, and does not run those on the data;
-    --prove says why the others do not, --check-all runs them all.
+    It also says which hold on every database, by the
+    rules alone or given other assertions, and does not run those on the data.
 
     Add --search REGEX to run to keep only rows where some
     column matches REGEX (engine-native regex, not a SQL LIKE pattern), e.g.
@@ -569,7 +557,7 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, proving, c
     '-' as FILE reads the program from stdin; -c PROGRAM passes the program
     text inline instead of FILE.
 
-    A project is a folder with a 'layer.toml' (found from the program file's
+    A project is a folder with a 'synalog.toml' (found from the program file's
     directory, then the current directory, and their parents): its
     [connection] gives the engine and the connection details, its secrets come
     from the environment (SYNALOG_<ENGINE>_<FIELD>). A '.env' file in the
@@ -579,7 +567,10 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, proving, c
     from . import config
 
     dirs = _dotenv_dirs(args, inline)
-    project_file = project.find(*dirs)
+    try:
+        project_file = project.find(*dirs)
+    except project.ProjectError as e:
+        fail(e)
     if project_file is not None:
         dirs.insert(1 if len(dirs) > 1 else 0, str(project_file.parent))
     config.load_dotenv(*dirs)
@@ -624,10 +615,6 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, proving, c
         raise click.UsageError("FILE and -c are mutually exclusive: give one of them.")
     if not predicates and command != "verify":
         raise click.UsageError("Missing argument 'PREDICATES...': name the predicates after the command.")
-    if proving and command != "verify":
-        raise click.UsageError("--prove applies to verify only: remove it, or use verify")
-    if checking_all and command != "verify":
-        raise click.UsageError("--check-all applies to verify only: remove it, or use verify")
     if as_csv and command != "run":
         raise click.UsageError("--csv applies to run only: remove it, or use run")
 
@@ -682,8 +669,7 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, proving, c
         confirms."""
         if label not in proofs:
             predicate, _, name = label.rpartition(".")
-            seconds = ASKED_PROOF_SECONDS if proving else PROOF_SECONDS
-            found = prove(source, predicate, name, engine=eng, import_root=roots, seconds=seconds, types=types_in(eng, open_session))
+            found = prove(source, predicate, name, engine=eng, import_root=roots, seconds=PROOF_SECONDS, types=types_in(eng, open_session))
             given, assumed = set(), set(zip(found["assuming"], ((kind, tuple(columns)) for kind, columns in found["types"])))
             for axiom in found["given"]:
                 below = proof_from_axioms(axiom, eng, open_session)
@@ -737,17 +723,16 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, proving, c
                 detail = f": {assertion['detail']}" if assertion["detail"] else ""
                 out.print(f"- {label} {assertion['status']}{detail}", style="yellow", markup=False, highlight=False)
                 continue
-            found = proof_from_axioms(label, eng, open_session) if _synalog.HAS_PROVER or proving else {"proved": False, "detail": None}
-            proved, detail, where, broken, text = found["proved"], found["detail"], "", [], False
+            found = proof_from_axioms(label, eng, open_session)
+            proved, where, broken, text = found["proved"], "", [], False
             if proved:
-                detail, text = refuted_types(found, open_session)
-                if wrong or unknown:  # the SQL and the proof take them for true
-                    detail = "a proof needs the declared types to match the database's"
-                proved = detail is None
+                refuted, text = refuted_types(found, open_session)
+                # The SQL and the proof take the declared types for true.
+                proved = not (refuted or wrong or unknown)
             if proved:
                 where = " and ".join([*(f"{axiom} holds" for axiom in found["given"]), *found["assuming"]])
                 broken = [axiom for axiom in found["given"] if counterexamples(axiom)[1]]
-            if proved and not broken and not text and not checking_all:
+            if proved and not broken and not text:
                 # No row is read, but a table or a column that is missing is an error.
                 run_pred(assertion["predicate"], eng, open_session, assertion=assertion["name"], rows_limit=0)
                 rows = []
@@ -758,8 +743,6 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, proving, c
                 if proved:
                     said = f"proved for every database{f' where {where}' if where else ''}"
                     out.print(f"  {said}", markup=False, highlight=False, soft_wrap=True)
-                elif proving:
-                    out.print(f"  not proved: {detail}", markup=False, highlight=False, soft_wrap=True)
                 continue
             ok = False
             more = "at least " if len(rows) > shown else ""

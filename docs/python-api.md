@@ -28,7 +28,7 @@ Compile a single predicate to SQL.
 sql = synalog.compile(source, "TopCustomers", limit=20, offset=40)
 ```
 
-Some SQL depends on the types of the columns it reads, such as an unsigned integer or a number stored as text. Inside a [project](cli.md) with a `[connection]`, `compile` asks the database for the types of the tables the program reads, as [`execute`](#execute) does, so both give the same SQL. It reads no data, and a program that reads no table connects to nothing. The project is the `layer.toml` found from `project`, a folder (default: the current directory). A database that cannot be reached is an error; `types={}` compiles without it, and `types={"orders": {"amount": "Float"}}` gives the types yourself. `search`, `compile_all`, `counterexamples` and `counterexamples_all` do the same.
+Some SQL depends on the types of the columns it reads, such as an unsigned integer or a number stored as text. Inside a [project](cli.md) with a `[connection]`, `compile` asks the database for the types of the tables the program reads, as [`execute`](#execute) does, so both give the same SQL. It reads no data, and a program that reads no table connects to nothing. The project is the `synalog.toml` found from `project`, a folder (default: the current directory). A database that cannot be reached is an error; `types={}` compiles without it, and `types={"orders": {"amount": "Float"}}` gives the types yourself. `search`, `compile_all`, `counterexamples` and `counterexamples_all` do the same.
 
 `limit` is combined with the [`@Limit` directive](language/directives.md#limit): the effective limit is `min(limit, @Limit)`. Use `limit`/`offset` for pagination, and make sure every predicate has an [`@OrderBy`](language/directives.md#orderby) so page boundaries are deterministic.
 
@@ -68,7 +68,7 @@ check(source, engine=None, import_root=None, assertions=True, project=None) -> t
 
 Run structural [verification](verification.md). Returns `(errors, warnings)`, two lists of messages. The program is valid when `errors` is empty. Warnings do not make it invalid.
 
-The verifier needs no database. When the program passes it and a database is known, `check` also runs the program's `@Assert` statements there: each violated assertion is an error quoting a few counterexamples. A database is known when the program is inside a [project](cli.md#projects-layertoml) whose `layer.toml` has a `[connection]`: the one found from `project`, a folder, or else from the current directory. Otherwise `check` stays offline.
+The verifier needs no database. When the program passes it and a database is known, `check` also runs the program's `@Assert` statements there: each violated assertion is an error quoting a few counterexamples. A database is known when the program is inside a [project](cli.md#projects-synalogtoml) whose `synalog.toml` has a `[connection]`: the one found from `project`, a folder, or else from the current directory. Otherwise `check` stays offline.
 
 - `assertions=False` skips the database, for callers that need the instant, offline answer.
 - A database that cannot be reached is a warning (`Assertions not checked: ...`), not an error.
@@ -162,7 +162,7 @@ Large(id:, amount:) :- Order(id:, amount:), amount > 100;
 
 `given` lists the assertions the proof takes as axioms (`Order.positive`): it says nothing of a database where one is violated. `assuming` lists what it takes for granted of the tables' columns, and `types` the same for a program to check: what they hold (`integer`, `number`, `text`, `boolean`, or `value` when only compared), then their tables and names. When `proved` is false, `detail` says why and what to do about it; the assertion may still hold, and `counterexamples` checks it on the data.
 
-Raises `ValueError` as `counterexamples` does, and when Synalog was built without the prover, as the published packages are.
+Raises `ValueError` as `counterexamples` does.
 
 ## `execute`
 
@@ -176,7 +176,7 @@ Run a predicate on its database and return `(columns, rows)`. Synalog runs the p
 columns, rows = synalog.execute(source, "TopCustomers", limit=20)
 ```
 
-- The engine is `engine`, else the [project](cli.md#projects-layertoml)'s, else duckdb; the connection is the project's `[connection]` — found from `project`, a folder, or else from the current directory — when it is to that engine.
+- The engine is `engine`, else the [project](cli.md#projects-synalogtoml)'s, else duckdb; the connection is the project's `[connection]` — found from `project`, a folder, or else from the current directory — when it is to that engine.
 - `pattern` keeps the rows where some column matches it, as [`search`](#search); `limit`/`offset` paginate as in `compile`.
 - `assertion` returns the counterexamples of the assertion of that name of `predicate` instead of its rows.
 - `loads` is a sequence of `(table, path)` pairs: csv/tsv/json/jsonl/parquet files loaded as tables first (duckdb and sqlite).
