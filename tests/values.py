@@ -6,8 +6,9 @@ import json
 import math
 from decimal import Decimal
 
-#: A comparison is a number there: `x > 1` comes back as 0 or 1.
-NO_BOOLEANS = {"sqlite", "mysql"}
+#: A comparison is a number there: `x > 1` comes back as 0 or 1 (on ClickHouse too,
+#: whose Bool is a type of stored columns: a comparison is a UInt8).
+NUMERIC_COMPARISONS = {"sqlite", "mysql", "clickhouse"}
 
 # An engine adds floats in its own order and has its own Exp, Log or Sin: the
 # last of a double's 15 digits differ, and what cancels out may leave 1e-16.
@@ -27,7 +28,7 @@ def _decoded(value):
 
 def same(engine: str, got, want) -> bool:
     """Whether `got`, from `engine`, is `want`: integers to the last digit,
-    floats up to a rounding error, a boolean no number where the engine has
+    floats up to a rounding error, a boolean no number where a comparison gives
     booleans, lists and records value by value."""
     if isinstance(want, (list, tuple, dict)):
         got = _decoded(got)
@@ -35,7 +36,7 @@ def same(engine: str, got, want) -> bool:
         return got.keys() == want.keys() and all(same(engine, got[k], want[k]) for k in want)
     if isinstance(got, (list, tuple)) and isinstance(want, (list, tuple)):
         return len(got) == len(want) and all(same(engine, g, w) for g, w in zip(got, want))
-    if engine not in NO_BOOLEANS and isinstance(got, bool) != isinstance(want, bool):
+    if engine not in NUMERIC_COMPARISONS and isinstance(got, bool) != isinstance(want, bool):
         return False
     numbers = isinstance(got, (int, float, Decimal)) and isinstance(want, (int, float, Decimal))
     if numbers and (isinstance(got, float) or isinstance(want, float)):
