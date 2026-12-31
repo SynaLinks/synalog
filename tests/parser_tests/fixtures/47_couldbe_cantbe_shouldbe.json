@@ -1,0 +1,267 @@
+{
+  "file_name": "main",
+  "imported_predicates": [],
+  "predicates_prefix": "",
+  "rule": [
+    {
+      "full_text": "Item(name: \"a\", weight: 3)",
+      "head": {
+        "predicate_name": "Item",
+        "record": {
+          "field_value": [
+            {
+              "field": "name",
+              "value": {
+                "expression": {
+                  "expression_heritage": "\"a\"",
+                  "literal": {
+                    "the_string": {
+                      "the_string": "a"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "field": "weight",
+              "value": {
+                "expression": {
+                  "expression_heritage": "3",
+                  "literal": {
+                    "the_number": {
+                      "number": "3"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "body": {
+        "conjunction": {
+          "conjunct": [
+            {
+              "predicate": {
+                "predicate_name": "Item",
+                "record": {
+                  "field_value": [
+                    {
+                      "field": "name",
+                      "value": {
+                        "expression": {
+                          "expression_heritage": "name",
+                          "variable": {
+                            "var_name": "name"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "couldbe_denoted": true,
+      "full_text": "Take(name:) couldbe :- Item(name:)",
+      "head": {
+        "predicate_name": "Take",
+        "record": {
+          "field_value": [
+            {
+              "field": "name",
+              "value": {
+                "expression": {
+                  "expression_heritage": "name",
+                  "variable": {
+                    "var_name": "name"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "body": {
+        "conjunction": {
+          "conjunct": [
+            {
+              "predicate": {
+                "predicate_name": "Take",
+                "record": {
+                  "field_value": [
+                    {
+                      "field": "name",
+                      "value": {
+                        "expression": {
+                          "expression_heritage": "\"a\"",
+                          "literal": {
+                            "the_string": {
+                              "the_string": "a"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "predicate": {
+                "predicate_name": "Take",
+                "record": {
+                  "field_value": [
+                    {
+                      "field": "name",
+                      "value": {
+                        "expression": {
+                          "expression_heritage": "\"b\"",
+                          "literal": {
+                            "the_string": {
+                              "the_string": "b"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "cantbe_denoted": true,
+      "full_text": "Bad() cantbe :- Take(name: \"a\"), Take(name: \"b\")",
+      "head": {
+        "predicate_name": "Bad",
+        "record": {
+          "field_value": []
+        }
+      }
+    },
+    {
+      "full_text": "Best() = Min{ weight :- Take(name:), Item(name:, weight:) } shouldbe",
+      "head": {
+        "predicate_name": "Best",
+        "record": {
+          "field_value": [
+            {
+              "field": "synalog_value",
+              "value": {
+                "expression": {
+                  "combine": {
+                    "body": {
+                      "conjunction": {
+                        "conjunct": [
+                          {
+                            "predicate": {
+                              "predicate_name": "Take",
+                              "record": {
+                                "field_value": [
+                                  {
+                                    "field": "name",
+                                    "value": {
+                                      "expression": {
+                                        "expression_heritage": "name",
+                                        "variable": {
+                                          "var_name": "name"
+                                        }
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          {
+                            "predicate": {
+                              "predicate_name": "Item",
+                              "record": {
+                                "field_value": [
+                                  {
+                                    "field": "name",
+                                    "value": {
+                                      "expression": {
+                                        "expression_heritage": "name",
+                                        "variable": {
+                                          "var_name": "name"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "field": "weight",
+                                    "value": {
+                                      "expression": {
+                                        "expression_heritage": "weight",
+                                        "variable": {
+                                          "var_name": "weight"
+                                        }
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "distinct_denoted": true,
+                    "full_text": "Min{ weight :- Take(name:), Item(name:, weight:) }",
+                    "head": {
+                      "predicate_name": "Combine",
+                      "record": {
+                        "field_value": [
+                          {
+                            "field": "synalog_value",
+                            "value": {
+                              "aggregation": {
+                                "expression": {
+                                  "call": {
+                                    "predicate_name": "Min",
+                                    "record": {
+                                      "field_value": [
+                                        {
+                                          "field": 0,
+                                          "value": {
+                                            "expression": {
+                                              "expression_heritage": "weight",
+                                              "variable": {
+                                                "var_name": "weight"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "expression_heritage": "Min{ weight :- Take(name:), Item(name:, weight:) }"
+                                },
+                                "expression_heritage": "Min{ weight :- Take(name:), Item(name:, weight:) }"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "expression_heritage": "Min{ weight :- Take(name:), Item(name:, weight:) }"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "shouldbe_denoted": true
+    }
+  ]
+}

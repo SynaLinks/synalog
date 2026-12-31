@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
   SUBSTR(x_2, 1, 7) AS m,
   SUM(1) AS n

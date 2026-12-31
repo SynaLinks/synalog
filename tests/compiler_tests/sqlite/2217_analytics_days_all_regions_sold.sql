@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_S AS (SELECT * FROM (
   
     SELECT
@@ -117,4 +120,4 @@ WHERE
   FROM
     t_2_Missing AS Missing, JSON_EACH(JSON_ARRAY(0)) as x_6
   WHERE
-    (Missing.d = Day.d)) IS NULL) ORDER BY d;
+    (Missing.d = Day.d)) IS NULL) ORDER BY d NULLS LAST;

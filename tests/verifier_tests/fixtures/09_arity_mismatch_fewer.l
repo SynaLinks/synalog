@@ -1,5 +1,6 @@
 # Verifier Test: Arity Mismatch (Fewer Arguments)
 # Expected Error: TypeError.arityMismatch
+# Expected Message: Arity mismatch for 'Data': expected 3 arguments, got 2
 #
 # Predicate Data is defined with 3 arguments but called with 2.
 

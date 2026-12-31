@@ -1,5 +1,6 @@
 # Verifier Test: Mixed Positive and Negative Cycle
 # Expected Error: StratificationError
+# Expected Message: Negative recursion cycle: A -> B -> C
 #
 # A -> B (positive), B -> ~C, C -> A (positive)
 # The cycle A -> B -> C -> A contains a negative edge.

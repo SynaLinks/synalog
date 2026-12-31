@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Person AS (SELECT * FROM (
   
     SELECT
@@ -61,4 +64,4 @@ SELECT
 FROM
   t_0_Person AS Person, UNNEST(ARRAY[34, 41, 99]) as x_3
 WHERE
-  (Person.age = x_3) ORDER BY id;
+  (Person.age = x_3) ORDER BY id NULLS LAST;

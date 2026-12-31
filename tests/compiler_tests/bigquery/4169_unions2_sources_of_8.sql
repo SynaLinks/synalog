@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_A AS (SELECT * FROM (
   
     SELECT
@@ -67,4 +70,4 @@ SELECT
 FROM
   t_0_U AS U
 WHERE
-  (U.x = 8) ORDER BY src;
+  (U.x = 8) ORDER BY src NULLS LAST;

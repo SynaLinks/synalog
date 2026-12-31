@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_BigNumbers AS (SELECT
   x_5 AS x
 FROM
@@ -7,4 +10,4 @@ WHERE
 SELECT
   BigNumbers.x AS x
 FROM
-  t_0_BigNumbers AS BigNumbers ORDER BY x;
+  t_0_BigNumbers AS BigNumbers ORDER BY x NULLS LAST;

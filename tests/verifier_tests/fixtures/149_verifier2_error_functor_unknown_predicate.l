@@ -1,5 +1,6 @@
 # Verifier Test: Refused: functor unknown predicate.
 # Expected Error: FunctorError.invalidFunctor
+# Expected Message: Functor R: undefined predicate 'Nope': not defined and not a built-in
 #
 # (from tests/programs/verifier2/error_functor_unknown_predicate.l)
 

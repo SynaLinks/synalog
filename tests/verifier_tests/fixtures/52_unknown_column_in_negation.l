@@ -1,5 +1,6 @@
 # Verifier Test: an unknown column inside a negation
 # Expected Error: ArityError.unknownColumn
+# Expected Message: Unknown column 'nope' for predicate 'Edge'
 #
 # Edge has columns a and b, not nope.
 

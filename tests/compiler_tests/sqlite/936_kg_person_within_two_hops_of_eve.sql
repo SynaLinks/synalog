@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_8_Employees AS (SELECT * FROM (
   
     SELECT
@@ -173,4 +176,4 @@ SELECT
   Near_MultBodyAggAux.person_id AS person_id
 FROM
   t_0_Near_MultBodyAggAux AS Near_MultBodyAggAux
-GROUP BY Near_MultBodyAggAux.person_id ORDER BY person_id;
+GROUP BY Near_MultBodyAggAux.person_id ORDER BY person_id NULLS LAST;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
   ((6) * (6)) AS s,
   SQRT(((((6) * (6))) + (((4) * (4))))) AS h,

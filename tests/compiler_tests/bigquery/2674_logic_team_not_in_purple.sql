@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Person AS (SELECT * FROM (
   
     SELECT
@@ -64,6 +67,6 @@ WHERE
   ((SELECT
     MIN(1) AS synalog_value
   FROM
-    UNNEST(ARRAY["purple"]) as x_6
+    UNNEST(ARRAY["purple"]) as x_5
   WHERE
-    (Person.team = x_6)) IS NULL) ORDER BY id;
+    (Person.team = x_5)) IS NULL) ORDER BY id NULLS LAST;

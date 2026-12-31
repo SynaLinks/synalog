@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Emp AS (SELECT * FROM (
   
     SELECT
@@ -80,4 +83,4 @@ SELECT
   T.name AS name,
   JSON_EXTRACT(T.r, "$.tag") AS tag
 FROM
-  t_0_T AS T ORDER BY name, tag;
+  t_0_T AS T ORDER BY name NULLS LAST, tag NULLS LAST;

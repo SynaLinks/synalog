@@ -1,8 +1,11 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.G;
 CREATE TABLE synalog_home.G AS SELECT
-  x_6 AS k
+  x_1 AS k
 FROM
-  UNNEST(ARRAY[1]) as x_6;
+  UNNEST(ARRAY[1]) as x_1;
 
 -- Interacting with table synalog_home.G
 

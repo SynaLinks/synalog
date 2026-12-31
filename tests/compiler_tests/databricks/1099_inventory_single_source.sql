@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_Stock AS (SELECT * FROM VALUES
   ("north", "bolt", 120),
   ("north", "nut", 40),

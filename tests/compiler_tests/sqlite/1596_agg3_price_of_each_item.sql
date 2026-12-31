@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Sale AS (SELECT * FROM (
   
     SELECT
@@ -85,4 +88,4 @@ SELECT
   MIN(Sale.price) AS price
 FROM
   t_0_Sale AS Sale
-GROUP BY Sale.item ORDER BY item, price;
+GROUP BY Sale.item ORDER BY item NULLS LAST, price NULLS LAST;

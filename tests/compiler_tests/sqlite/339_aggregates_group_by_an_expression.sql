@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
   (((x_2.value) - (2) * CAST((x_2.value) / NULLIF(2, 0) AS INTEGER))) AS k,
   SUM(1) AS n

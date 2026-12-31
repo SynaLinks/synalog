@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_N AS (SELECT * FROM (
   
     SELECT
@@ -29,4 +32,4 @@ SELECT
 FROM
   t_0_N AS N
 WHERE
-  (N.x > 0) ORDER BY x;
+  (N.x > 0) ORDER BY x NULLS LAST;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Friend AS (SELECT * FROM (
   
     SELECT
@@ -20,4 +23,4 @@ WHERE
   FROM
     t_0_Friend AS Friend, JSON_EACH(JSON_ARRAY(0)) as x_6
   WHERE
-    (Friend.a = x_3.value)) IS NULL) ORDER BY name;
+    (Friend.a = x_3.value)) IS NULL) ORDER BY name NULLS LAST;

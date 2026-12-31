@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Sales AS (SELECT * FROM (
   
     SELECT
@@ -46,4 +49,4 @@ SELECT
   RegionalTotal.region AS region,
   RegionalTotal.total AS total
 FROM
-  t_0_RegionalTotal AS RegionalTotal ORDER BY region;
+  t_0_RegionalTotal AS RegionalTotal ORDER BY region NULLS LAST;

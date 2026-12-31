@@ -35,14 +35,18 @@ CASES = {
 SUMS = {"past": (MOST, MOST, 2 * MOST), "the most": (MOST - 5, 5, MOST), "small": (3, 4, 7)}
 
 
+#: What `run` gives when the engine stops at an overflow: a null is a wrong answer.
+STOPPED = object()
+
+
 def run(engine: str, runner_for, source: str):
-    """The one value of Q (null is None too), or None when the engine stops."""
+    """The one value of Q, or `STOPPED`."""
     try:
         [(value,)] = runner_for(engine).run_plan(synalog.plan(source, "Q", engine=engine))
     except Exception as e:  # noqa: BLE001 — each driver has its own
         text = str(e).lower()
         assert "overflow" in text or "out of range" in text, e
-        return None
+        return STOPPED
     return value
 
 
@@ -57,7 +61,7 @@ def test_arithmetic(engine, name, runner_for):
     value = run(engine, runner_for, V.format(a, b) + f"Q(x: {expression}) :- V(a:, b:);")
     # A step past 64 bits may stop it, whatever comes of it.
     steps = "within" in name or abs(exact) > MOST
-    assert value == exact if value is not None else steps
+    assert value == exact if value is not STOPPED else steps, value
 
 
 @on(ENGINES)
@@ -66,10 +70,8 @@ def test_sums(engine, name, runner_for):
     a, b, exact = SUMS[name]
     facts = f"V(a: {a}, k: 1);\nV(a: {b}, k: 2);\n"
     for rule in ("Q(x? += a) distinct :- V(a:);", f"Q(x:) :- x == (combine += a :- a in [{a}, {b}]);"):
-        if engine == "mysql" and "combine" in rule and exact > 2**53:
-            continue  # numbers read out of a list are floats there
         value = run(engine, runner_for, facts + rule)
-        assert value == exact if value is not None else exact > MOST, rule
+        assert value == exact if value is not STOPPED else exact > MOST, (rule, value)
 
 
 @on(ENGINES)

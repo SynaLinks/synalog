@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Loan AS (SELECT * FROM (
   
     SELECT
@@ -76,4 +79,4 @@ FROM
   t_0_Loan AS Loan
 WHERE
   (Loan.book = 4)
-GROUP BY member ORDER BY member;
+GROUP BY member ORDER BY member NULLS LAST;

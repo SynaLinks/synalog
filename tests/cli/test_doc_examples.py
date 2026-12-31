@@ -10,6 +10,7 @@ Run with: python -m pytest tests/cli/test_doc_examples.py
 
 from __future__ import annotations
 
+import importlib.util
 import re
 from pathlib import Path
 
@@ -46,3 +47,23 @@ def test_example_verifies(source: str):
         pytest.skip("a fragment, not a program")
     mistakes = [e for e in errors if not any(text in e for text in EXCERPT)]
     assert mistakes == []
+
+
+def _run_py():
+    """docs/examples/run.py, which writes the logs the documentation shows."""
+    spec = importlib.util.spec_from_file_location("docs_examples_run", ROOT / "docs" / "examples" / "run.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+PROGRAMS = sorted((ROOT / "docs" / "examples").glob("*.l"))
+PROJECTS = sorted(p.parent for p in (ROOT / "docs" / "examples").glob("*/synalog.toml"))
+
+
+@pytest.mark.parametrize("path", PROGRAMS + PROJECTS, ids=lambda p: p.name)
+def test_log_is_what_the_example_prints(path: Path):
+    pytest.importorskip("duckdb")
+    run = _run_py()
+    log = run.run_project(path) if path.is_dir() else run.run_example(path)
+    assert log == path.with_suffix(".log").read_text(), "run docs/examples/run.py and review the logs it writes"

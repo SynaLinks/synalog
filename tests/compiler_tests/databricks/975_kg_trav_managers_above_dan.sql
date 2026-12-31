@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.Chain_sn_delta;
 CREATE TABLE synalog_home.Chain_sn_delta AS WITH t_5_Employees AS (SELECT * FROM VALUES
   (1, "ann", "eng", 10, "active", "https://x/ann"),

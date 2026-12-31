@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
@@ -43,4 +46,4 @@ FROM
   t_0_V AS V
 WHERE
   (V.x IS NOT null)
-GROUP BY CASE WHEN (V.x < -10) THEN 'low' WHEN (V.x < -2) THEN 'mid' ELSE 'high' END ORDER BY b;
+GROUP BY CASE WHEN (V.x < -10) THEN 'low' WHEN (V.x < -2) THEN 'mid' ELSE 'high' END ORDER BY b NULLS LAST;

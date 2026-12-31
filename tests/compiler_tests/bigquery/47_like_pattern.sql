@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Names AS (SELECT * FROM (
   
     SELECT
@@ -25,4 +28,4 @@ WHERE
 SELECT
   StartsWithAl.name AS name
 FROM
-  t_0_StartsWithAl AS StartsWithAl ORDER BY name;
+  t_0_StartsWithAl AS StartsWithAl ORDER BY name NULLS LAST;

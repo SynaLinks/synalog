@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_S AS (SELECT * FROM (
   
     SELECT
@@ -113,4 +116,4 @@ FROM
 WHERE
   (E.id = S.id) AND
   (D.dept = E.dept)
-GROUP BY D.city ORDER BY city, n;
+GROUP BY D.city ORDER BY city NULLS LAST, n NULLS LAST;

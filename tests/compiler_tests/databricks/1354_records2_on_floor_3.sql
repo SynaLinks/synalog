@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Emp AS (SELECT * FROM VALUES
   ("ann", "eng", 7000, "paris"),
   ("bob", "eng", 5200, "lyon"),

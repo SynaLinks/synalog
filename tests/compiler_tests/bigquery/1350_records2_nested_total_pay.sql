@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Emp AS (SELECT * FROM (
   
     SELECT
@@ -60,4 +63,4 @@ SELECT
   Emp.name AS name,
   ((STRUCT(Emp.salary AS base, ((Emp.salary) - (1000)) AS bonus).base) + (STRUCT(Emp.salary AS base, ((Emp.salary) - (1000)) AS bonus).bonus)) AS total
 FROM
-  t_0_Emp AS Emp ORDER BY name, total;
+  t_0_Emp AS Emp ORDER BY name NULLS LAST, total NULLS LAST;

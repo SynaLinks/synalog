@@ -1,5 +1,6 @@
 # Verifier Test: Inconsistent Arity Across Rules
 # Expected Error: TypeError.arityMismatch
+# Expected Message: Arity mismatch for 'Multi': expected 3 arguments, got 2
 #
 # Same predicate defined with different arities in different rules.
 

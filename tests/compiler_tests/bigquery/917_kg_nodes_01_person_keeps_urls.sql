@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Employees AS (SELECT * FROM (
   
     SELECT
@@ -51,4 +54,4 @@ SELECT
   Employees.url AS url
 FROM
   t_0_Employees AS Employees
-GROUP BY person_id, name, url ORDER BY person_id;
+GROUP BY person_id, name, url ORDER BY person_id NULLS LAST;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Proj AS (SELECT * FROM (
   
     SELECT
@@ -97,4 +100,4 @@ WHERE
   FROM
     t_1_Heavy AS Heavy
   WHERE
-    (Heavy.pid = Proj.pid)) IS NULL) ORDER BY pid;
+    (Heavy.pid = Proj.pid)) IS NULL) ORDER BY pid NULLS LAST;

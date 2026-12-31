@@ -1,4 +1,5 @@
 # Test: How many each person cannot reach. (from tests/programs/negation3/negation_after_recursion_count.l)
+# Expected Message (bigquery, trino, presto, databricks, clickhouse): This recursion takes more steps than a SQL script can hold
 
 U(u: "ann", age: 31);
 U(u: "bob", age: 25);

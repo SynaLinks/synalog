@@ -1,5 +1,6 @@
 # Verifier Test: Refused: limit not a number.
 # Expected Error: DirectiveError.invalidDirective
+# Expected Message: @Limit(Q): the limit must be a whole number of rows, 0 or more
 #
 # (from tests/programs/verifier2/error_limit_not_a_number.l)
 

@@ -1,4 +1,5 @@
 # Test: How many nodes each node reaches in the tree graph. (from tests/programs/recursion3/tree_reach_counts.l)
+# Expected Message (bigquery, trino, presto, databricks, clickhouse): This recursion takes more steps than a SQL script can hold
 
 E(a: 1, b: 2, w: 1);
 E(a: 1, b: 3, w: 4);

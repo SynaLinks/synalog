@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_E AS (SELECT * FROM (
   
     SELECT
@@ -70,4 +73,4 @@ FROM
   t_1_E AS E, t_1_E AS t_0_E
 WHERE
   (E.pay > t_0_E.pay) AND
-  (t_0_E.id = E.boss) ORDER BY n;
+  (t_0_E.id = E.boss) ORDER BY n NULLS LAST;

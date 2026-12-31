@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.Linked_sn_delta;
 CREATE TABLE synalog_home.Linked_sn_delta AS WITH t_6_HasPhone AS (SELECT * FROM VALUES
   ("a1", "555-1"),

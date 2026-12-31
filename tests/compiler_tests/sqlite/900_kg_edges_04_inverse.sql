@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_3_Employees AS (SELECT * FROM (
   
     SELECT
@@ -88,4 +91,4 @@ SELECT
   Manages.manager_id AS manager_id
 FROM
   t_0_Manages AS Manages
-GROUP BY Manages.employee_id, Manages.manager_id ORDER BY employee_id;
+GROUP BY Manages.employee_id, Manages.manager_id ORDER BY employee_id NULLS LAST;

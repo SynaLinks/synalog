@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Lo AS (SELECT
   MIN(x_4) AS m
 FROM
@@ -21,4 +24,4 @@ SELECT * FROM (
     FROM
       t_0_Hi AS Hi
   
-) AS UNUSED_TABLE_NAME  ORDER BY k ;
+) AS UNUSED_TABLE_NAME  ORDER BY k NULLS LAST ;

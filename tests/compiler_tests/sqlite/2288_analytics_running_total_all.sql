@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_S AS (SELECT * FROM (
   
     SELECT
@@ -96,4 +99,4 @@ FROM
   t_0_Day AS Day, t_2_S AS S
 WHERE
   (S.d <= Day.d)
-GROUP BY Day.d ORDER BY d, t;
+GROUP BY Day.d ORDER BY d NULLS LAST, t NULLS LAST;

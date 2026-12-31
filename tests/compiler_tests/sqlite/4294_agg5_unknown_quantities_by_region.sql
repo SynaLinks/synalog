@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_S AS (SELECT * FROM (
   
     SELECT
@@ -101,4 +104,4 @@ SELECT
   SUM(CASE WHEN (S.q IS null) THEN 1 ELSE 0 END) AS n
 FROM
   t_0_S AS S
-GROUP BY S.r ORDER BY k;
+GROUP BY S.r ORDER BY k NULLS LAST;

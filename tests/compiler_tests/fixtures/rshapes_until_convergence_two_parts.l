@@ -1,4 +1,5 @@
 # Test: Nodes reached from 1 in a two_parts graph, until nothing changes. (from tests/programs/rshapes/until_convergence_two_parts.l)
+# Expected Message (bigquery, trino, presto, databricks, clickhouse): This recursion takes more steps than a SQL script can hold
 
 E(a: 1, b: 2);
 E(a: 3, b: 4);

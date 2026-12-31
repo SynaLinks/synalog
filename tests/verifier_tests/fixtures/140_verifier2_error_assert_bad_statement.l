@@ -1,5 +1,6 @@
 # Verifier Test: Refused: assert bad statement.
 # Expected Error: AssertionError.invalidAssertion
+# Expected Message: Invalid assertion 'Q.broken': expected a formula, found the end of the statement
 #
 # (from tests/programs/verifier2/error_assert_bad_statement.l)
 

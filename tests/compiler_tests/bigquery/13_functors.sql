@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Events1 AS (SELECT * FROM (
   
     SELECT
@@ -61,4 +64,4 @@ SELECT * FROM (
     FROM
       t_0_Total2 AS Total2
   
-) AS UNUSED_TABLE_NAME  ORDER BY source, category ;
+) AS UNUSED_TABLE_NAME  ORDER BY source NULLS LAST, category NULLS LAST ;

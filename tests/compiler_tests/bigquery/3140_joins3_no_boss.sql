@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_E AS (SELECT * FROM (
   
     SELECT
@@ -47,4 +50,4 @@ SELECT
 FROM
   t_0_E AS E
 WHERE
-  (E.boss IS null) ORDER BY name;
+  (E.boss IS null) ORDER BY name NULLS LAST;

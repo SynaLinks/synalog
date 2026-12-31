@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_S AS (SELECT * FROM (
   
     SELECT
@@ -113,4 +116,4 @@ WHERE
   (E.id = S.id) AND
   (D.dept = E.dept) AND
   (D.dname = 'ops')
-GROUP BY S.skill ORDER BY skill;
+GROUP BY S.skill ORDER BY skill NULLS LAST;

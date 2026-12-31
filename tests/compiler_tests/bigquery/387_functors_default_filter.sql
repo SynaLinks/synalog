@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_Orders AS (SELECT * FROM (
   
     SELECT
@@ -27,4 +30,4 @@ FROM
   t_0_Filter AS Filter, t_2_Orders AS Orders
 WHERE
   (Orders.customer_name = Filter.customer_name)
-GROUP BY customer_name ORDER BY customer_name;
+GROUP BY customer_name ORDER BY customer_name NULLS LAST;

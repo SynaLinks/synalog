@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
@@ -12,4 +15,4 @@ SELECT
   V.k AS k,
   ARRAY_TO_STRING(CASE WHEN (V.k = 1) THEN ARRAY[] ELSE ARRAY["a", "b"] END, ",") AS s
 FROM
-  t_0_V AS V ORDER BY k;
+  t_0_V AS V ORDER BY k NULLS LAST;

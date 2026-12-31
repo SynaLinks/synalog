@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Orders AS (SELECT * FROM (
   
     SELECT
@@ -25,4 +28,4 @@ SELECT
   MonthlyCount.month AS month,
   MonthlyCount.count AS count
 FROM
-  t_0_MonthlyCount AS MonthlyCount ORDER BY month;
+  t_0_MonthlyCount AS MonthlyCount ORDER BY month NULLS LAST;

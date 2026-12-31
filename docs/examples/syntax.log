@@ -2,12 +2,16 @@ $ synalog.check('syntax.l')
 No errors found.
 
 $ synalog.compile('syntax.l', 'OrderWithTax')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_0_Orders AS (SELECT * FROM (
   
     SELECT
@@ -32,7 +36,8 @@ SELECT
   Orders.order_id AS order_id,
   ((Orders.amount) * (1.10E0)) AS total
 FROM
-  t_0_Orders AS Orders ORDER BY order_id;
+  t_0_Orders AS Orders
+) AS _ordered ORDER BY order_id;
 
 -- Executed on DuckDB:
 | order_id | total              |
@@ -43,12 +48,16 @@ FROM
 (3 rows)
 
 $ synalog.compile('syntax.l', 'ContactableCustomer')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_1_Customers AS (SELECT * FROM (
   
     SELECT
@@ -97,7 +106,8 @@ SELECT
   ContactableCustomer_MultBodyAggAux.channel AS channel
 FROM
   t_0_ContactableCustomer_MultBodyAggAux AS ContactableCustomer_MultBodyAggAux
-GROUP BY ContactableCustomer_MultBodyAggAux.customer_id, ContactableCustomer_MultBodyAggAux.channel ORDER BY customer_id;
+GROUP BY ContactableCustomer_MultBodyAggAux.customer_id, ContactableCustomer_MultBodyAggAux.channel
+) AS _ordered ORDER BY customer_id;
 
 -- Executed on DuckDB:
 | customer_id | channel |
@@ -109,12 +119,16 @@ GROUP BY ContactableCustomer_MultBodyAggAux.customer_id, ContactableCustomer_Mul
 (4 rows)
 
 $ synalog.compile('syntax.l', 'Inactive')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_0_Customers AS (SELECT * FROM (
   
     SELECT
@@ -158,7 +172,8 @@ WHERE
   FROM
     t_1_Logins AS Logins, (select unnest([0]) as unnested_pod) as x_4
   WHERE
-    (Logins.customer_id = Customers.customer_id)) IS NULL) ORDER BY customer_id;
+    (Logins.customer_id = Customers.customer_id)) IS NULL)
+) AS _ordered ORDER BY customer_id;
 
 -- Executed on DuckDB:
 | customer_id |
@@ -167,12 +182,16 @@ WHERE
 (1 row)
 
 $ synalog.compile('syntax.l', 'OrderSize')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_0_Orders AS (SELECT * FROM (
   
     SELECT
@@ -197,7 +216,8 @@ SELECT
   Orders.order_id AS order_id,
   CASE WHEN (Orders.amount > 1000) THEN 'large' WHEN (Orders.amount > 100) THEN 'medium' ELSE 'small' END AS size
 FROM
-  t_0_Orders AS Orders ORDER BY order_id;
+  t_0_Orders AS Orders
+) AS _ordered ORDER BY order_id;
 
 -- Executed on DuckDB:
 | order_id | size   |
@@ -208,12 +228,16 @@ FROM
 (3 rows)
 
 $ synalog.compile('syntax.l', 'UserDisplay')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_0_Customers AS (SELECT * FROM (
   
     SELECT
@@ -241,7 +265,8 @@ SELECT
   Customers.customer_id AS customer_id,
   COALESCE(Customers.full_name, 'Anonymous') AS name
 FROM
-  t_0_Customers AS Customers ORDER BY customer_id;
+  t_0_Customers AS Customers
+) AS _ordered ORDER BY customer_id;
 
 -- Executed on DuckDB:
 | customer_id | name         |

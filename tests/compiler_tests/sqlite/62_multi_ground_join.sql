@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 ATTACH DATABASE ':memory:' AS synalog_home;
 
 DROP TABLE IF EXISTS synalog_home.QuarterTotals;
@@ -107,4 +110,4 @@ FROM
   t_0_Sales AS Sales, synalog_home.QuarterTotals AS QuarterTotals, synalog_home.RegionTotals AS RegionTotals
 WHERE
   (QuarterTotals.col0 = Sales.col0) AND
-  (RegionTotals.col0 = Sales.col1) ORDER BY quarter, region;
+  (RegionTotals.col0 = Sales.col1) ORDER BY quarter NULLS LAST, region NULLS LAST;

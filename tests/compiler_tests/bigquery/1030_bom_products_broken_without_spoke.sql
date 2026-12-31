@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Product AS (SELECT * FROM (
   
     SELECT
@@ -230,4 +233,4 @@ FROM
 WHERE
   (Contains.part = Product.part) AND
   (Contains.component = "spoke")
-GROUP BY part ORDER BY part;
+GROUP BY part ORDER BY part NULLS LAST;

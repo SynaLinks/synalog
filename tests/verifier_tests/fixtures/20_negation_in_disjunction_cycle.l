@@ -1,5 +1,6 @@
 # Verifier Test: Negative Cycle Through Disjunction
 # Expected Error: StratificationError
+# Expected Message: Negative recursion cycle: P -> Q
 #
 # P depends on Q through a disjunction containing negation of Q.
 # This creates a negative cycle that violates stratification.

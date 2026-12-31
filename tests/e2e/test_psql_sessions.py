@@ -11,11 +11,7 @@ from urllib.parse import urlparse
 
 import pytest
 
-from conftest import selected_engines
-
-pytestmark = pytest.mark.skipif(
-    bool(selected_engines()) and "psql" not in selected_engines(), reason="psql not selected"
-)
+pytestmark = pytest.mark.engine("psql")
 
 
 def _connection(user=None, password=None) -> dict:
@@ -48,9 +44,9 @@ def admin(runner_for):
     conn.close()
 
 
-def test_concurrent_plans_do_not_share_grounded_tables(admin):
-    """Two runs grounding the same predicate each read their own table, and
-    neither's cleanup drops the other's."""
+def test_concurrent_plans_take_turns_on_a_grounded_table(admin):
+    """Two runs grounding the same predicate write the same table: the second
+    waits for the first to end, and each reads its own rows."""
     import synalog
     from synalog.runners import PsqlSession, run_plan
 
@@ -87,9 +83,10 @@ def test_concurrent_plans_do_not_share_grounded_tables(admin):
     threads["A"].start()
     assert ready["A"].wait(30), answers
     threads["B"].start()
-    assert ready["B"].wait(30), answers
+    assert not ready["B"].wait(1), "B built its table while A was reading it"
     release["A"].set()
     threads["A"].join(30)
+    assert ready["B"].wait(30), answers
     release["B"].set()
     threads["B"].join(30)
     assert answers == {"A": [(1,)], "B": [(2,)]}

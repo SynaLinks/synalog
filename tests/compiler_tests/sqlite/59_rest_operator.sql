@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Record AS (SELECT * FROM (
   
     SELECT
@@ -21,4 +24,4 @@ SELECT
   CopyAll.b AS b,
   CopyAll.c AS c
 FROM
-  t_0_CopyAll AS CopyAll ORDER BY a;
+  t_0_CopyAll AS CopyAll ORDER BY a NULLS LAST;

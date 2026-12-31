@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.Even_fr1;
 CREATE TABLE synalog_home.Even_fr1 AS WITH t_0_Even_MultBodyAggAux_f4 AS (SELECT * FROM (
   

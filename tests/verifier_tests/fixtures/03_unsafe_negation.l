@@ -1,5 +1,6 @@
 # Verifier Test: Unsafe Negation
 # Expected Error: SafetyError.unsafeNegation
+# Expected Message: Unsafe negation: variable 'x' only appears negated in: Test(a) :- Source(a), ~Other(x)
 #
 # The variable 'x' only appears in a negated predicate,
 # not in any positive predicate. This makes the negation unsafe.

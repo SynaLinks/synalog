@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_Employees AS (SELECT * FROM (
   
     SELECT
@@ -60,4 +63,4 @@ FROM
 WHERE
   (Employees.person_id = Person.person_id) AND
   (Employees.status = "active")
-GROUP BY person_id, name ORDER BY person_id;
+GROUP BY person_id, name ORDER BY person_id NULLS LAST;

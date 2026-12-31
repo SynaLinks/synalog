@@ -1,6 +1,9 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
   x_3 AS w
 FROM
   UNNEST(ARRAY["cat", "cart", "scat", "Cat", "ct", "c_t"]) as x_3
 WHERE
-  (x_3 LIKE "_a_") ORDER BY w;
+  (x_3 LIKE "_a_") ORDER BY w NULLS LAST;

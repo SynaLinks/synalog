@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
   CASE WHEN (2 = 2) THEN ((28) + (CASE WHEN (((MOD(2024, NULLIF(4, 0))) = 0) AND (((MOD(2024, NULLIF(100, 0))) != 0) OR ((MOD(2024, NULLIF(400, 0))) = 0))) THEN 1 ELSE 0 END)) WHEN ((((2 = 4) OR (2 = 6)) OR (2 = 9)) OR (2 = 11)) THEN 30 ELSE 31 END AS a,
   CASE WHEN (2 = 2) THEN ((28) + (CASE WHEN (((MOD(2023, NULLIF(4, 0))) = 0) AND (((MOD(2023, NULLIF(100, 0))) != 0) OR ((MOD(2023, NULLIF(400, 0))) = 0))) THEN 1 ELSE 0 END)) WHEN ((((2 = 4) OR (2 = 6)) OR (2 = 9)) OR (2 = 11)) THEN 30 ELSE 31 END AS b,

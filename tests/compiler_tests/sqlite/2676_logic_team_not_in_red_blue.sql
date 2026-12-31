@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Person AS (SELECT * FROM (
   
     SELECT
@@ -66,4 +69,4 @@ WHERE
   FROM
     JSON_EACH(JSON_ARRAY(0)) as x_5, JSON_EACH(JSON_ARRAY('red', 'blue')) as x_7
   WHERE
-    (Person.team = x_7.value)) IS NULL) ORDER BY id;
+    (Person.team = x_7.value)) IS NULL) ORDER BY id NULLS LAST;

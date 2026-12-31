@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Emp AS (SELECT * FROM (
   
     SELECT
@@ -60,4 +63,4 @@ SELECT
   Emp.name AS name,
   CASE WHEN (Emp.salary > 5000) THEN "high" ELSE "low" END AS band
 FROM
-  t_0_Emp AS Emp ORDER BY name, band;
+  t_0_Emp AS Emp ORDER BY name NULLS LAST, band NULLS LAST;

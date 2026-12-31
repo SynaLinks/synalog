@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_S AS (SELECT * FROM VALUES
   (1, "north", "ax", 3, 10.0E0),
   (2, "north", "ax", null, 10.0E0),

@@ -1,4 +1,5 @@
 # Test: @Limit on a recursion with an aggregate, computed until it converges. (from tests/programs/recursion/35_limit_of_an_aggregate_recursion.l)
+# Expected Message: This recursion takes more steps than a SQL script can hold
 
 E(a: 1, b: 2);
 E(a: 2, b: 3);

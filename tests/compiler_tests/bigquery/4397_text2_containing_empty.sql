@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_W AS (SELECT * FROM (
   
     SELECT
@@ -45,4 +48,4 @@ SELECT
 FROM
   t_0_W AS W
 WHERE
-  (STRPOS(W.s, "") > 0) ORDER BY k;
+  (STRPOS(W.s, "") > 0) ORDER BY k NULLS LAST;

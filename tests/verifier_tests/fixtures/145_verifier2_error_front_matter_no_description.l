@@ -3,6 +3,7 @@ name: Q
 ---
 # Verifier Test: Refused: front matter no description.
 # Expected Error: DescriptionError.missingDescription
+# Expected Message: The front matter has no description for 'Q'
 #
 # (from tests/programs/verifier2/error_front_matter_no_description.l)
 

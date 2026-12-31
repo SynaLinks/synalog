@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Classification AS (SELECT * FROM (
   
     SELECT
@@ -32,4 +35,4 @@ SELECT
   Classification.col0 AS col0,
   Classification.col1 AS col1
 FROM
-  t_0_Classification AS Classification ORDER BY col0;
+  t_0_Classification AS Classification ORDER BY col0 NULLS LAST;

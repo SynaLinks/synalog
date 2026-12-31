@@ -2,12 +2,16 @@ $ synalog.check('temporal.l')
 No errors found.
 
 $ synalog.compile('temporal.l', 'MonthlyOrders')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_0_Orders AS (SELECT * FROM (
   
     SELECT
@@ -40,7 +44,8 @@ SELECT
   SUM(1) AS count
 FROM
   t_0_Orders AS Orders
-GROUP BY SUBSTR(CAST(Orders.created_at AS TEXT), 1, 7) ORDER BY month;
+GROUP BY SUBSTR(CAST(Orders.created_at AS TEXT), 1, 7)
+) AS _ordered ORDER BY month;
 
 -- Executed on DuckDB:
 | month   | count |
@@ -51,12 +56,16 @@ GROUP BY SUBSTR(CAST(Orders.created_at AS TEXT), 1, 7) ORDER BY month;
 (3 rows)
 
 $ synalog.compile('temporal.l', 'JanuaryOrders')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_0_Orders AS (SELECT * FROM (
   
     SELECT
@@ -90,7 +99,8 @@ FROM
   t_0_Orders AS Orders
 WHERE
   (CAST(Orders.created_at AS TEXT) >= '2024-01-01') AND
-  (CAST(Orders.created_at AS TEXT) < '2024-02-01') ORDER BY order_id;
+  (CAST(Orders.created_at AS TEXT) < '2024-02-01')
+) AS _ordered ORDER BY order_id;
 
 -- Executed on DuckDB:
 | order_id |
@@ -100,12 +110,16 @@ WHERE
 (2 rows)
 
 $ synalog.compile('temporal.l', 'OrderHours')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_0_Orders AS (SELECT * FROM (
   
     SELECT
@@ -138,7 +152,8 @@ SELECT
   CAST(SUBSTR(CAST(Orders.created_at AS TEXT), 12, 2) AS BIGINT) AS hour,
   CASE WHEN (CAST(SUBSTR(CAST(Orders.created_at AS TEXT), 12, 2) AS BIGINT) >= 18) THEN 'yes' ELSE 'no' END AS is_evening
 FROM
-  t_0_Orders AS Orders ORDER BY order_id;
+  t_0_Orders AS Orders
+) AS _ordered ORDER BY order_id;
 
 -- Executed on DuckDB:
 | order_id | hour | is_evening |
@@ -151,12 +166,16 @@ FROM
 (5 rows)
 
 $ synalog.compile('temporal.l', 'ActiveSubscriptions')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_0_Subscriptions AS (SELECT * FROM (
   
     SELECT
@@ -175,7 +194,8 @@ SELECT
 FROM
   t_0_Subscriptions AS Subscriptions, (SELECT strftime(current_timestamp AT TIME ZONE 'UTC', '%Y-%m-%d') AS date) AS Today
 WHERE
-  (Subscriptions.expires >= Today.date) ORDER BY sub_id;
+  (Subscriptions.expires >= Today.date)
+) AS _ordered ORDER BY sub_id;
 
 -- Executed on DuckDB:
 | sub_id | expires    |

@@ -1,4 +1,5 @@
 # Test: A column that starts whole and gets a fraction in the recursion. (from tests/programs/recursion3/integer_becomes_double.l)
+# Expected Message (bigquery, trino, presto, databricks, clickhouse): This recursion takes more steps than a SQL script can hold
 
 @Recursive(S, 5000);
 S(i: 0, v: 0) distinct;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Entry AS (SELECT * FROM (
   
     SELECT
@@ -71,4 +74,4 @@ SELECT
   SUM(1) AS n
 FROM
   t_0_Entry AS Entry
-GROUP BY Entry.txn ORDER BY txn, n;
+GROUP BY Entry.txn ORDER BY txn NULLS LAST, n NULLS LAST;

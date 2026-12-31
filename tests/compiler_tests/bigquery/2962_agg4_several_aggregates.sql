@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_S AS (SELECT * FROM (
   
     SELECT
@@ -90,4 +93,4 @@ SELECT
   AVG(S.price) AS avg
 FROM
   t_0_S AS S
-GROUP BY shop ORDER BY shop, n, u, lo, hi, avg;
+GROUP BY shop ORDER BY shop NULLS LAST, n NULLS LAST, u NULLS LAST, lo NULLS LAST, hi NULLS LAST, avg NULLS LAST;

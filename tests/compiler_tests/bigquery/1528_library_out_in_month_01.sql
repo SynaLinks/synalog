@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Loan AS (SELECT * FROM (
   
     SELECT
@@ -77,4 +80,4 @@ FROM
   t_0_Loan AS Loan
 WHERE
   (Loan.out >= "2026-01-01") AND
-  (Loan.out < "2026-01-32") ORDER BY member, book;
+  (Loan.out < "2026-01-32") ORDER BY member NULLS LAST, book NULLS LAST;

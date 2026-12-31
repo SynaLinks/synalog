@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Employee AS (SELECT * FROM (
   
     SELECT
@@ -23,4 +26,4 @@ SELECT
 FROM
   t_0_Employee AS Employee
 WHERE
-  (Employee.department = 'Engineering') ORDER BY name;
+  (Employee.department = 'Engineering') ORDER BY name NULLS LAST;

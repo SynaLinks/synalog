@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Sales AS (SELECT * FROM (
   
     SELECT
@@ -46,4 +49,4 @@ SELECT
   RegionStats.max_sale AS max_sale,
   RegionStats.min_sale AS min_sale
 FROM
-  t_0_RegionStats AS RegionStats ORDER BY region;
+  t_0_RegionStats AS RegionStats ORDER BY region NULLS LAST;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Raw AS (SELECT * FROM (
   
     SELECT
@@ -27,4 +30,4 @@ SELECT
 FROM
   t_0_Raw AS Raw
 WHERE
-  (Raw.v > 2) ORDER BY v;
+  (Raw.v > 2) ORDER BY v NULLS LAST;

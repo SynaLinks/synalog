@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_Segments_Customer AS (SELECT * FROM (
   
     SELECT
@@ -38,4 +41,4 @@ WHERE
 SELECT
   EnterpriseRevenue.revenue AS revenue
 FROM
-  t_0_EnterpriseRevenue AS EnterpriseRevenue ORDER BY revenue;
+  t_0_EnterpriseRevenue AS EnterpriseRevenue ORDER BY revenue NULLS LAST;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Sale AS (SELECT * FROM (
   
     SELECT
@@ -85,4 +88,4 @@ SELECT
   SUM(((Sale.qty) * (Sale.price))) AS revenue
 FROM
   t_0_Sale AS Sale
-GROUP BY region ORDER BY region, revenue;
+GROUP BY region ORDER BY region NULLS LAST, revenue NULLS LAST;

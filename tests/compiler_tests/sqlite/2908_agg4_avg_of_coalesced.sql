@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_S AS (SELECT * FROM (
   
     SELECT
@@ -86,4 +89,4 @@ SELECT
   AVG(COALESCE(S.qty, 0)) AS a
 FROM
   t_0_S AS S
-GROUP BY S.shop ORDER BY shop, a;
+GROUP BY S.shop ORDER BY shop NULLS LAST, a NULLS LAST;

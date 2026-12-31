@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_4_HasPhone AS (SELECT * FROM (
   
     SELECT
@@ -263,4 +266,4 @@ FROM
 WHERE
   (Linked.b != "a3") AND
   (Linked.a = "a3")
-GROUP BY b ORDER BY b;
+GROUP BY b ORDER BY b NULLS LAST;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Entry AS (SELECT * FROM (
   
     SELECT
@@ -71,4 +74,4 @@ SELECT
   SUM(Entry.amount) AS balance
 FROM
   t_0_Entry AS Entry
-GROUP BY account ORDER BY account, balance;
+GROUP BY account ORDER BY account NULLS LAST, balance NULLS LAST;

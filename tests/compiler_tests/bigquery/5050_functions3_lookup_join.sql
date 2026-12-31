@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_V AS (SELECT * FROM (
   
     SELECT
@@ -62,4 +65,4 @@ FROM
 WHERE
   (Rate.r IS NOT null) AND
   (V.s = Rate.s) AND
-  (V.s = t_1_Rate.s) ORDER BY k;
+  (V.s = t_1_Rate.s) ORDER BY k NULLS LAST;

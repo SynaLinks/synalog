@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_E AS (SELECT * FROM (
   
     SELECT
@@ -47,4 +50,4 @@ SELECT
   SUM(1) AS n
 FROM
   t_0_E AS E
-GROUP BY E.dept ORDER BY dept, n;
+GROUP BY E.dept ORDER BY dept NULLS LAST, n NULLS LAST;

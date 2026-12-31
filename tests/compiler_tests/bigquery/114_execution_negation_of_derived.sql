@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_30_Reach_MultBodyAggAux_recursive_head_f1 AS (SELECT * FROM (
   
     SELECT
@@ -254,4 +257,4 @@ WHERE
     t_0_Reach AS Reach
   WHERE
     (Reach.x = "a") AND
-    (Reach.y = x_3)) IS NULL) ORDER BY n;
+    (Reach.y = x_3)) IS NULL) ORDER BY n NULLS LAST;

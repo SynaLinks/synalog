@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
@@ -20,4 +23,4 @@ SELECT
   STRING_AGG(CAST(V.s AS STRING), ',') AS s
 FROM
   t_0_V AS V
-GROUP BY g ORDER BY g;
+GROUP BY g ORDER BY g NULLS LAST;

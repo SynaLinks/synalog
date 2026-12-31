@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.Test_sn_delta;
 CREATE TABLE synalog_home.Test_sn_delta AS WITH t_0_Test_MultBodyAggAux_f2 AS (SELECT * FROM (
   

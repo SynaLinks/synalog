@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_P AS (SELECT * FROM (
   
     SELECT
@@ -34,4 +37,4 @@ FROM
   t_0_P AS P, t_1_O AS O
 WHERE
   (O.pid = P.id)
-GROUP BY name ORDER BY name;
+GROUP BY name ORDER BY name NULLS LAST;

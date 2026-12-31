@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_V AS (SELECT * FROM (
   
     SELECT
@@ -41,4 +44,4 @@ SELECT
 FROM
   t_1_V AS V
 WHERE
-  (GREATEST(0, LEAST(V.x, 5)) = GREATEST(0, LEAST(-1, 5))) ORDER BY k;
+  (GREATEST(0, LEAST(V.x, 5)) = GREATEST(0, LEAST(-1, 5))) ORDER BY k NULLS LAST;

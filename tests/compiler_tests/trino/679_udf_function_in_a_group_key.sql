@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
   CASE WHEN (x_6 > 5) THEN 'big' ELSE 'small' END AS s,
   SUM(1) AS n

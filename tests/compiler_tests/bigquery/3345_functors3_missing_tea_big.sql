@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Sale AS (SELECT * FROM (
   
     SELECT
@@ -68,4 +71,4 @@ WHERE
   WHERE
     (t_1_Sale.amount > 100) AND
     (Sale.id = t_1_Sale.id)) IS NULL) AND
-  (Sale.product = "tea") ORDER BY id;
+  (Sale.product = "tea") ORDER BY id NULLS LAST;

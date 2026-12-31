@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
   x_3 AS x
 FROM
@@ -6,7 +9,7 @@ WHERE
   ((SELECT
     MIN(1) AS synalog_value
   FROM
-    UNNEST(ARRAY[1]) as x_7
+    UNNEST(ARRAY[1]) as x_6
   WHERE
-    (x_7 > 5) AND
-    (x_3 = x_7)) IS NULL) ORDER BY x;
+    (x_6 > 5) AND
+    (x_3 = x_6)) IS NULL) ORDER BY x NULLS LAST;

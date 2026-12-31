@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_A AS (SELECT * FROM (
   
     SELECT
@@ -113,4 +116,4 @@ FROM
   t_0_A AS A, t_1_Person AS Person
 WHERE
   (Person.id = A.id)
-GROUP BY Person.team ORDER BY team, h;
+GROUP BY Person.team ORDER BY team NULLS LAST, h NULLS LAST;

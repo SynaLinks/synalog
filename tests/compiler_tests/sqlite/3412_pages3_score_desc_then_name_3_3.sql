@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
@@ -86,4 +89,4 @@ SELECT
   V.score AS score,
   V.x AS x
 FROM
-  t_0_V AS V ORDER BY score desc, name;
+  t_0_V AS V ORDER BY score desc, name NULLS LAST;

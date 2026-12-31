@@ -2,12 +2,16 @@ $ synalog.check('functors.l')
 No errors found.
 
 $ synalog.compile('functors.l', 'CustomerRevenue')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_2_Orders AS (SELECT * FROM (
   
     SELECT
@@ -46,7 +50,8 @@ FROM
   t_0_Filter AS Filter, t_2_Orders AS Orders
 WHERE
   (Orders.customer_name = Filter.customer_name)
-GROUP BY Filter.customer_name ORDER BY customer_name;
+GROUP BY Filter.customer_name
+) AS _ordered ORDER BY customer_name;
 
 -- Executed on DuckDB:
 | customer_name | revenue |
@@ -57,12 +62,16 @@ GROUP BY Filter.customer_name ORDER BY customer_name;
 (3 rows)
 
 $ synalog.compile('functors.l', 'JohnsRevenue')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_0_Orders AS (SELECT * FROM (
   
     SELECT
@@ -96,7 +105,8 @@ FROM
   t_0_Orders AS Orders
 WHERE
   ('John' = Orders.customer_name)
-GROUP BY Orders.customer_name ORDER BY customer_name;
+GROUP BY Orders.customer_name
+) AS _ordered ORDER BY customer_name;
 
 -- Executed on DuckDB:
 | customer_name | revenue |
@@ -105,12 +115,16 @@ GROUP BY Orders.customer_name ORDER BY customer_name;
 (1 row)
 
 $ synalog.compile('functors.l', 'EnterpriseRevenue')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_0_Orders AS (SELECT * FROM (
   
     SELECT
@@ -144,7 +158,8 @@ FROM
   t_0_Orders AS Orders
 WHERE
   (Orders.user_id = 3)
-GROUP BY ('enterprise' || '') ORDER BY segment_id;
+GROUP BY ('enterprise' || '')
+) AS _ordered ORDER BY segment_id;
 
 -- Executed on DuckDB:
 | segment_id | total |
@@ -153,12 +168,16 @@ GROUP BY ('enterprise' || '') ORDER BY segment_id;
 (1 row)
 
 $ synalog.compile('functors.l', 'SMBRevenue')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_0_SMBCustomers AS (SELECT * FROM (
   
     SELECT
@@ -204,7 +223,8 @@ FROM
   t_0_SMBCustomers AS SMBCustomers, t_1_Orders AS Orders
 WHERE
   (Orders.user_id = SMBCustomers.user_id)
-GROUP BY SMBCustomers.segment_id ORDER BY segment_id;
+GROUP BY SMBCustomers.segment_id
+) AS _ordered ORDER BY segment_id;
 
 -- Executed on DuckDB:
 | segment_id | total |

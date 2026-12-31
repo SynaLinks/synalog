@@ -1,5 +1,6 @@
 # Verifier Test: Recursion without Base Case
 # Expected Error: noBaseCase
+# Expected Message: Recursive predicate 'Reachable' has no base case
 #
 # Recursive predicate has no base case (non-recursive rule).
 

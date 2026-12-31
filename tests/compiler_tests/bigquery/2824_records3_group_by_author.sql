@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_B AS (SELECT * FROM (
   
     SELECT
@@ -68,4 +71,4 @@ SELECT
   SUM(1) AS n
 FROM
   t_0_B AS B
-GROUP BY author ORDER BY author, n;
+GROUP BY author ORDER BY author NULLS LAST, n NULLS LAST;

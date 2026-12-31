@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Data AS (SELECT * FROM (
   
     SELECT
@@ -30,4 +33,4 @@ SELECT
   Subset.c AS c,
   Subset.d AS d
 FROM
-  t_0_Subset AS Subset ORDER BY d;
+  t_0_Subset AS Subset ORDER BY d NULLS LAST;

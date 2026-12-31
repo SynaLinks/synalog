@@ -1,5 +1,6 @@
 # Verifier Test: Refused: unbounded recursion.
 # Expected Error: RecursionError.unboundedRecursion
+# Expected Message: Recursive predicate 'R' missing @Recursive annotation
 #
 # (from tests/programs/verifier2/error_unbounded_recursion.l)
 

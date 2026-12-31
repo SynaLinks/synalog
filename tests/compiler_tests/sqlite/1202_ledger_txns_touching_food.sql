@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Entry AS (SELECT * FROM (
   
     SELECT
@@ -72,4 +75,4 @@ FROM
   t_0_Entry AS Entry
 WHERE
   (Entry.account = 'food')
-GROUP BY Entry.txn ORDER BY txn;
+GROUP BY Entry.txn ORDER BY txn NULLS LAST;

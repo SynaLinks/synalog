@@ -156,6 +156,16 @@ def test_probe_databricks(monkeypatch):
     conn.close.assert_called_once()
 
 
+def test_databricks_runs_in_ansi_mode(monkeypatch):
+    """Without it, a sum past 64 bits wraps around instead of stopping."""
+    sql = _fake_module(monkeypatch, "databricks").sql
+    connection = {"engine": "databricks", "server_hostname": "h", "http_path": "/p", "access_token": "t"}
+    cursor = sql.connect.return_value.cursor.return_value
+    cursor.description, cursor.fetchall.return_value = [("x",)], [(1,)]
+    assert run_sql("databricks", "SELECT 1 AS x", connection) == (["x"], [(1,)])
+    assert sql.connect.call_args.kwargs["session_configuration"] == {"ANSI_MODE": "true"}
+
+
 def test_probe_mysql(monkeypatch):
     pymysql = _fake_module(monkeypatch, "pymysql")
     runners.probe("mysql", {"engine": "mysql", "host": "h", "database": "d", "user": "u"})

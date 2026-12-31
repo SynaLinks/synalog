@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Transactions AS (SELECT * FROM (
   
     SELECT
@@ -64,4 +67,4 @@ SELECT
   CustomerStats.count AS count,
   CustomerStats.max_txn AS max_txn
 FROM
-  t_0_CustomerStats AS CustomerStats ORDER BY customer;
+  t_0_CustomerStats AS CustomerStats ORDER BY customer NULLS LAST;

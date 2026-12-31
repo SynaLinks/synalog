@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Emp AS (SELECT * FROM (
   
     SELECT
@@ -61,4 +64,4 @@ SELECT
   SUM(Emp.salary) AS total
 FROM
   t_0_Emp AS Emp
-GROUP BY Emp.dept ORDER BY dept, total;
+GROUP BY Emp.dept ORDER BY dept NULLS LAST, total NULLS LAST;
