@@ -1017,6 +1017,24 @@ def test_project_write_bigquery_key_and_clear(tmp_path):
     assert not key.exists() and not (tmp_path / ".env").exists()
 
 
+def test_connect_clear_keeps_what_is_not_the_connection_s(tmp_path):
+    from synalog import project
+
+    project.write(tmp_path, "psql", {"host": "h", "database": "d", "user": "u", "password": "p"})
+    env, own, key = tmp_path / ".env", "# mine\nAPI_KEY=abc\nSYNALOG_MYSQL_PASSWORD=other\n", tmp_path / "bigquery-credentials.json"
+    env.write_text(own + env.read_text())
+    key.write_text("{}")
+    project.clear(tmp_path)
+    assert env.read_text() == own and key.exists()
+    project.clear(tmp_path)  # no connection: nothing to remove
+    assert env.read_text() == own
+    # One that cannot be read was said to be removed.
+    (tmp_path / "synalog.toml").write_text("[connection\n")
+    with pytest.raises(project.ProjectError, match="fix the TOML there"):
+        project.clear(tmp_path)
+    assert env.read_text() == own
+
+
 def test_run_reports_a_driver_error_without_traceback(tmp_path):
     # A server that refuses the connection is reported as one error line.
     program = tmp_path / "p.l"
