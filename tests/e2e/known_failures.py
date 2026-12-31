@@ -202,6 +202,17 @@ PRESTO: dict[str, Known] = {
     ),
 }
 
+TRINO: dict[str, Known] = {
+    'test_program_rows[per_row/nested-rows-0]': Known(
+        "Trino: a subquery that reads the outer row holds no other that does",
+        refused("Given correlated subquery is not supported", "TrinoUserError"),
+    ),
+    # Its planner fails, instead of refusing the query.
+    'test_program_rows[per_row/null_in_the_sum-rows-0]': Known(
+        f"Trino: {AGGREGATE_OF_BOTH}", refused("Cannot resolve symbol", "TrinoQueryError")
+    ),
+}
+
 DATABRICKS: dict[str, Known] = {
     'test_program_rows[per_row/null_in_the_sum-rows-0]': Known(
         f"Spark: {AGGREGATE_OF_BOTH}", refused("AGGREGATE_FUNCTION_MIXED_OUTER_LOCAL_REFERENCES", "OperationalError")
@@ -211,5 +222,6 @@ DATABRICKS: dict[str, Known] = {
 KNOWN_FAILURES: dict[str, dict[str, Known]] = {
     "clickhouse": CLICKHOUSE,
     "presto": PRESTO,
+    "trino": TRINO,
     "databricks": DATABRICKS,
 }
