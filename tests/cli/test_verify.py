@@ -95,6 +95,12 @@ def on(engine: str, tables: str, source: str) -> list[dict]:
         return synalog.verify(source, engine=engine, open_session=s)["assertions"]
 
 
+def test_a_text_with_a_nul_leaves_the_others_their_result():
+    source = "T(x:) :- t(x:);\nP(x:) :- T(x:), x != \"a\0b\";\n@Assert(P, a: '∀ x, P x → x ≠ \"c\"', b: '∀ x, P x → x = x');"
+    found = on("duckdb", "CREATE TABLE t (x VARCHAR)", source)
+    assert len(found) == 2 and all(a["status"] in ("holds", "error") for a in found), found
+
+
 def test_a_wrong_proof_is_said_to_be_one(monkeypatch):
     wrong = {"proved": True, "given": [], "assuming": ["t.x holds text without a collation"], "types": [("text", [("t", "x")])], "detail": None}
     monkeypatch.setattr(verifying, "prove", lambda *args, **options: wrong)

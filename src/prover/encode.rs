@@ -518,12 +518,10 @@ impl Encoder<'_> {
     /// A number or text the rules write, in a class only compared.
     fn literal(&mut self, class: Class, text: &str) -> Int {
         let class = self.program.class_of(class);
-        self.literals
-            .entry(class)
-            .or_default()
-            .entry(text.to_string())
-            .or_insert_with(|| Int::new_const(format!("literal {class} {text}")))
-            .clone()
+        let literals = self.literals.entry(class).or_default();
+        // Numbered: Z3's names hold no NUL, which a text may.
+        let next = literals.len();
+        literals.entry(text.to_string()).or_insert_with(|| Int::new_const(format!("literal {class} {next}"))).clone()
     }
 
     /// How the literals of each class compare with each other.

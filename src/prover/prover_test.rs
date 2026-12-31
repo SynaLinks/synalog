@@ -68,3 +68,9 @@ fn a_counterexample_shows_its_values() {
         assert!(detail.starts_with(&format!("the rules allow a counterexample, for example with {shown}:")), "{detail}");
     }
 }
+
+#[test]
+fn a_text_of_any_characters_is_followed() {
+    let rules = "P(x:) :- t(x:), x in [\"a\0b\", \"c\"];";
+    assert!(proof(rules, "∀ x, P x → x ≠ \"d\"", "duckdb").proved);
+}
