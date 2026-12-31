@@ -269,6 +269,8 @@ PublicOrders(order_id:, customer_id:, amount:, status:) :- public.orders(order_i
   order_id ~ Required(Int), customer_id ~ Int, amount ~ Decimal(12, 2), status ~ Str;
 ```
 
+A table whose name is not all lowercase letters, digits and `_` is read in backticks, with its schema: `` `public.Order Items` ``. A predicate's name has only letters and digits, and begins with a letter: `2024_sales` is `Table2024Sales`, `now`, a name of Synalog's, is `NowTable`, and a number is added to the second of two tables of one name (`SkuCount2`). A table that no program can name (`a.b`) is listed.
+
 Run it again when the schema changes: the declarations are regenerated, and a file's front matter (its description, keywords, ...) is kept as written. A table the database no longer has keeps its file, since entities and relationships may import it, and is listed. It needs a project connected to its database: PostgreSQL, Trino, Presto, Databricks, BigQuery, ClickHouse, MySQL, or a DuckDB or SQLite file.
 
 The [types](language/index.md#tables) are those of the database's columns. A column is `Required` when the database refuses nulls in it. One whose type Synalog has none for (a JSON, an enumeration, an array of a fixed size, a MySQL `tinyint(1)`) is left without; a record is given the fields that have one (`{city: Str, ...}`).

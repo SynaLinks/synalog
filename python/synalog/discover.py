@@ -29,10 +29,12 @@ without an information schema (legacy ``hive_metastore``, plain Spark).
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections.abc import Mapping
 from pathlib import Path
 from typing import NamedTuple
 
+from ._synalog import is_table_name, reserved_predicates
 from .runners import DUCKDB_PROJECT, LOADS_TABLE, RunnerUnavailable, _require_connection, run_sql
 
 # Engines whose catalog `information_schema.columns` covers directly, mapped to
@@ -325,12 +327,50 @@ def declared_type(stored: str) -> str | None:
 
 _PLAIN = re.compile(r"[a-z_][a-z0-9_]*")  # usable verbatim as a Synalog field/var
 _IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")  # usable as an explicit field name
+RESERVED = frozenset(reserved_predicates())
 _WORD_BOUNDARY = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
 
 
 def _pascal(name: str) -> str:
-    parts = re.split(r"[^0-9A-Za-z]+", name)
+    # `été` is `Ete`; a letter that has none of these in it is left out.
+    parts = re.split(r"[^0-9A-Za-z]+", re.sub(r"[\u0300-\u036f]", "", unicodedata.normalize("NFKD", name)))
     return "".join(p[:1].upper() + p[1:] for p in parts if p)
+
+
+def _predicate(schema: str, table: str) -> str:
+    """The predicate of a table, ``Schema`` + ``Table``: with ``Table`` where
+    its name gives none (`名前`), or one that is no predicate's (`2024_sales` →
+    ``Table2024Sales``) or is Synalog's (`now` → ``NowTable``)."""
+    name = _pascal(schema) + (_pascal(table) or "Table")
+    if name[0].isdigit():
+        name = f"Table{name}"
+    return f"{name}Table" if name in RESERVED else name
+
+
+def _table(schema: str, table: str) -> str | None:
+    """A table as a program names it, in backticks unless it is all lowercase:
+    ``Orders`` is a predicate, and a database may tell it from ``orders``. None
+    for one that no program can name."""
+    parts = [part for part in (schema, table) if part]
+    name = ".".join(parts)
+    if all(_PLAIN.fullmatch(part) for part in parts):
+        return name
+    return f"`{name}`" if not any("." in part for part in parts) and is_table_name(f"`{name}`") else None
+
+
+def _distinct(names: list[str]) -> list[str]:
+    """The names, numbered where the file of one would be that of another."""
+    files = {file_name(name) for name in names}
+    given: set[str] = set()
+    found = []
+    for name in names:
+        n, distinct = 1, name
+        while file_name(distinct) in (given if n == 1 else files | given):
+            n += 1
+            distinct = f"{name}{n}"
+        given.add(file_name(distinct))
+        found.append(distinct)
+    return found
 
 
 def file_name(predicate: str) -> str:
@@ -397,7 +437,7 @@ def tables(rows: list[tuple]) -> tuple[list[Table], list[str]]:
 
     Rows are assumed grouped by table in column order, as the discovery
     queries return them. Predicate names are ``Schema`` + ``Table`` in PascalCase,
-    de-duplicated with a numeric suffix on the rare collision.
+    with a numeric suffix on the rare collision, of the names or of their files.
     """
     columns_of: dict[tuple[str, str], list[str]] = {}
     types: dict[tuple[str, str], dict[str, str]] = {}
@@ -406,10 +446,14 @@ def tables(rows: list[tuple]) -> tuple[list[Table], list[str]]:
         if stored and (type_ := declared_type(stored[0])):
             types.setdefault((str(schema), str(table)), {})[str(column)] = type_ if stored[1] else f"Required({type_})"
 
-    used: dict[str, int] = {}
     found: list[Table] = []
     skipped: list[str] = []
-    for (schema, table), columns in columns_of.items():
+    names = _distinct([_predicate(*of) for of in columns_of])
+    for name, ((schema, table), columns) in zip(names, columns_of.items()):
+        source = _table(schema, table)
+        if source is None:
+            skipped.append(f"# {schema}.{table}: no program can name this table, omitted: read it through a view with a name of letters, digits and _")
+            continue
         fields = _fields(columns)
         dropped = [column for column in columns if column not in fields]
         if dropped:
@@ -420,14 +464,7 @@ def tables(rows: list[tuple]) -> tuple[list[Table], list[str]]:
         if not fields:
             skipped.append(f"# {schema}.{table}: no representable columns, omitted.")
             continue
-        name = _pascal(schema) + _pascal(table)
-        if name in used:
-            used[name] += 1
-            name = f"{name}{used[name]}"
-        else:
-            used[name] = 1
         head, body = (", ".join(side) for side in zip(*fields.values()))
-        source = f"{schema}.{table}" if schema else table
         typed = [
             f"{variable.partition(':')[2].strip() or column} ~ {types[schema, table][column]}"
             for column, (_, variable) in fields.items()
