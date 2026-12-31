@@ -252,7 +252,7 @@ To use a DuckDB or SQLite database you already have, connect it: `synalog connec
 
 ### Discover
 
-`synalog discover` reads the database's schema and writes the project's `tables/`: one file per table, `tables/<Schema><Table>.l`, mapping the table to a predicate ordered by its first column, with a description made from the table's name (`public.order_items` → "Order items.") until someone writes a better one.
+`synalog discover` reads the database's schema and writes the project's `tables/`: one file per table, named after its schema and its own name in snake_case (`tables/public_order_items.l`), mapping the table to a predicate ordered by its first column, with a description made from the table's name (`public.order_items` → "Order items.") until someone writes a better one.
 
 ```console
 $ synalog discover
@@ -271,6 +271,6 @@ PublicOrders(order_id:, customer_id:, amount:, status:) :- public.orders(order_i
 
 Run it again when the schema changes: the declarations are regenerated, and a file's front matter (its description, keywords, ...) is kept as written. A table the database no longer has keeps its file, since entities and relationships may import it, and is listed. It needs a project connected to its database: PostgreSQL, Trino, Presto, Databricks, BigQuery, ClickHouse, MySQL, or a DuckDB or SQLite file.
 
-The [types](language/index.md#tables) are those of the database's columns. A column is `Required` when the database refuses nulls in it. One whose type Synalog has none for (a record, a JSON, an enumeration, a MySQL `tinyint(1)`) is left without.
+The [types](language/index.md#tables) are those of the database's columns. A column is `Required` when the database refuses nulls in it. One whose type Synalog has none for (a JSON, an enumeration, an array of a fixed size, a MySQL `tinyint(1)`) is left without; a record is given the fields that have one (`{city: Str, ...}`).
 
 SQLite types values, not columns: there, a column's type is that of its values.

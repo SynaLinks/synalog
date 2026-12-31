@@ -17,6 +17,7 @@ from collections.abc import Mapping
 from pathlib import Path
 
 from .column_types import types_held
+from .discover import SCALAR
 from . import _synalog
 from . import project as projects
 from .runners import Session, run_plan, session
@@ -194,7 +195,8 @@ def _types_held(table: str, column: str, s: Session) -> set[str]:
 
 def _kind(type_: str, engine: str) -> str:
     """What a database type holds, as far as a proof tells them apart."""
-    word = re.match(r"\w*", type_)[0]
+    scalar = SCALAR.fullmatch(type_)
+    word = scalar[1] if scalar else ""  # a list of numbers is no number
     if word in ("bool", "boolean"):
         return "boolean"
     if word in _FLOATS:

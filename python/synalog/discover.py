@@ -200,9 +200,16 @@ def _psql_rows(fetch) -> list[tuple]:
     ):
         fields.setdefault(record, []).append((name, type_))
 
+    # An enumeration or a domain may have the name of a type of another engine
+    # (`string`, `long`): quoted, it is none that is known.
+    own = {name for (name,) in fetch("SELECT format_type(oid, NULL) FROM pg_type WHERE typtype <> 'c'"
+                                     " AND typcategory <> 'A' AND typnamespace <> 'pg_catalog'::regnamespace")}  # fmt: skip
+
     def written(type_: str) -> str:
         """A type with the fields of the records in it; none holds itself."""
         base = type_.rstrip("[]")
+        if base in own:
+            return f'"{base}"{type_[len(base) :]}'
         if base not in fields:
             return type_
         inside = ", ".join(f'"{name}" {written(of)}' for name, of in fields[base])
@@ -231,11 +238,19 @@ _LARGER = "hugeint uhugeint int128 int256 uint128 uint256".split()
 _FLOATS = "float double real float4 float8 float16 float32 float64 bfloat16".split()
 _DECIMALS = "decimal numeric bignumeric bigdecimal".split()
 _TEXTS = "text varchar char character string bpchar fixedstring nvarchar nchar tinytext mediumtext longtext".split()
-_TIMES = "date date32 datetime datetime64 time timetz".split()
+_TIMES = (
+    "date date32 datetime datetime64 time timetz time_ns time64 timestamp timestamptz timestamp_s timestamp_ms"
+    " timestamp_us timestamp_ns timestamptz_ns timestamp_ntz timestamp_ltz"
+).split()
+#: The whole of a type that holds no other: its name, its size, then what an
+#: engine adds (`int(10) unsigned zerofill`, `timestamp(6) with time zone`).
+SCALAR = re.compile(
+    r"(\w+)(?: varying| precision)?(?:\s*\(([^()]*)\))?(?: unsigned)?(?: zerofill)?(?: with(?:out)? time zone)?(?: collate \w+)?"
+)
 _ELEMENT = re.compile(r"array\s*\((.*)\)|array\s*<(.*)>|(.*)\[\]|_(\w+)")
 _RECORD = re.compile(r"(?:struct|row|tuple)\s*(?:\((.*)\)|<(.*)>)")
 #: A field of a record: `a BIGINT`, `a:bigint`, `"a" bigint`, `` `a` Int64 ``.
-_RECORD_FIELD = re.compile(r"""(["`]?)([a-z_]\w*)\1(?:\s*:\s*|\s+)(.+)""")
+_RECORD_FIELD = re.compile(r"""(["`]?)([a-z_]\w*)\1(?:\s*:\s*|\s+)(.+?)(?: not null)?(?: comment '.*')?""")
 
 
 def split_fields(text: str) -> list[str]:
@@ -259,7 +274,8 @@ def declared_type(stored: str) -> str | None:
     """The type Synalog declares of a column the database says is ``stored``
     (``DECIMAL(12,2)``, ``character varying``, ``Nullable(Int64)``); None
     without one (a JSON, an enumeration, a MySQL ``tinyint(1)``, which is a
-    number or a boolean). A record whose field has no such type, or a name that
+    number or a boolean, an array of a fixed size), or that is not known here: a
+    proof takes the type for granted. A record whose field has no such type, or a name that
     is not one here, has others: ``{a: Int, ...}``."""
     # The names of fields too: a program writes them so. ClickHouse describes a
     # record on several lines.
@@ -281,9 +297,10 @@ def declared_type(stored: str) -> str | None:
         return f"{{{', '.join([f'{field}: {type_}' for field, type_ in types.items()] + others)}}}"
     if len(held := set(name.split(" and "))) > 1 and held <= {"integer", "real", "text", "blob"}:  # SQLite's values
         return "Float" if held == {"integer", "real"} else None
-    word = re.match(r"\w*", name)[0]
-    if name == "tinyint(1)":
+    scalar = SCALAR.fullmatch(name)
+    if not scalar or name == "tinyint(1)":
         return None
+    word, size = scalar.groups()
     if word in _LARGER:
         return "Num"
     if word in _INTEGERS:
@@ -291,15 +308,13 @@ def declared_type(stored: str) -> str | None:
     if word in _FLOATS:
         return "Float"
     if word in _DECIMALS:
-        size = re.search(r"\((\d+)(?:\s*,\s*(-?\d+))?\)", name)
-        if size and 0 <= int(size[2] or 0) <= int(size[1]):
-            return f"Decimal({int(size[1])}, {int(size[2] or 0)})"
-        return "Num"
+        digits, places = [*map(int, size.split(",")), 0][:2] if size else (0, 0)
+        return f"Decimal({digits}, {places})" if digits and 0 <= places <= digits else "Num"
     if word in _TEXTS:
         return "Str"
     if word in ("bool", "boolean"):
         return "Bool"
-    if word in _TIMES or word.startswith("timestamp"):
+    if word in _TIMES:
         return "Time"
     return None
 
