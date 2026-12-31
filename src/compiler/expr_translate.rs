@@ -1235,7 +1235,7 @@ impl<'a> ExprTranslator<'a> {
                             let template = if pred_name == "is" {
                                 self.dialect.equal_values(&ty)
                             } else {
-                                self.dialect.distinct_values()
+                                self.dialect.distinct_values(&ty)
                             };
                             let template = self.keys_with_one_zero(pred_name, template, sides[0], sides[1]);
                             tasks.push(Task::Combine(CK::NullSafe(pred_name == "is", template), 2));
@@ -1258,7 +1258,10 @@ impl<'a> ExprTranslator<'a> {
                             let tmpl = &self.compared_with_nan(pred_name, sides[0], sides[1])
                                 .map_or_else(|| self.keys_with_one_zero(pred_name, &self.built_in_infix_operators[pred_name], sides[0], sides[1]), str::to_string);
                             // A list sought in a list of lists.
-                            let tmpl = &match self.dialect.as_element(&self.value_type(sides[0])) {
+                            let sought = self.value_type(sides[0]);
+                            let nested = (pred_name == "in" && is_nested(&sought)).then(|| self.dialect.of_nested("in", &sought, None)).flatten();
+                            let tmpl = &match self.dialect.as_element(&sought) {
+                                _ if nested.is_some() => nested.unwrap_or_default(),
                                 Some(element) if pred_name == "in" && self.dialect.name() == "psql" => tmpl.replace("{0}", element),
                                 _ => tmpl.clone(),
                             };
@@ -2224,7 +2227,7 @@ impl<'a> ExprTranslator<'a> {
                 return Ok(format!("{} + 0", self.convert_to_sql(expression)?));
             }
         }
-        self.convert_to_sql(expression)
+        Ok(self.dialect.group_key(&self.value_type(expression), &self.convert_to_sql(expression)?))
     }
 
     fn is_analytic_function(name: &str) -> bool {
@@ -2636,7 +2639,7 @@ impl<'a> ExprTranslator<'a> {
     /// one of them, or a list of them.
     fn of_nested(&self, function: &str, argument: &Json) -> Option<String> {
         let ty = match (function, self.value_type(argument)) {
-            ("List" | "Set" | "Max" | "Min", ty) => ty,
+            ("List" | "Set" | "Max" | "Min" | "Count", ty) => ty,
             ("Sort" | "Unique" | "Element", Type::List(inner)) => *inner,
             _ => return None,
         };

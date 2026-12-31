@@ -368,7 +368,7 @@ pub trait Dialect {
 
     /// `left != right` of two values either of which may be null: the
     /// negation of `equal_values`.
-    fn distinct_values(&self) -> &'static str {
+    fn distinct_values(&self, _ty: &Type) -> &'static str {
         "{0} IS DISTINCT FROM {1}"
     }
 
@@ -743,6 +743,11 @@ pub trait Dialect {
     /// lists and records by what they hold, one after the other, a null in
     /// them the greatest.
     fn comparable(&self, _ty: &Type, sql: &str) -> String {
+        sql.to_string()
+    }
+
+    /// `sql`, of type `ty`, as what GROUP BY tells values apart by.
+    fn group_key(&self, _ty: &Type, sql: &str) -> String {
         sql.to_string()
     }
 
@@ -1155,6 +1160,8 @@ impl Dialect for SqLiteDialect {
             "Min" => "MIN({0} COLLATE SYNALOG_JSON)",
             "Sort" => "SYNALOG_SORTED({0}, 0)",
             "Unique" => "SYNALOG_SORTED({0}, 1)",
+            "Count" => "COUNT(DISTINCT {0} COLLATE SYNALOG_JSON)",
+            "in" => "(CASE WHEN {0} IS NOT NULL AND {1} IS NOT NULL THEN EXISTS (SELECT 1 FROM JSON_EACH({1}) AS synalog_e WHERE synalog_e.value COLLATE SYNALOG_JSON = {0}) END)",
             _ => return None,
         }.to_string())
     }
@@ -1193,11 +1200,12 @@ impl Dialect for SqLiteDialect {
     }
     fn nulls_first_by_default(&self, descending: bool) -> bool { !descending }
     fn name(&self) -> &'static str { "sqlite" }
-    fn equal_values(&self, _ty: &Type) -> &'static str {
-        "{0} IS {1}"
+    // A list or a record is JSON text here: the collation compares what it holds.
+    fn equal_values(&self, ty: &Type) -> &'static str {
+        if is_nested(ty) { "{0} COLLATE SYNALOG_JSON IS {1}" } else { "{0} IS {1}" }
     }
-    fn distinct_values(&self) -> &'static str {
-        "{0} IS NOT {1}"
+    fn distinct_values(&self, ty: &Type) -> &'static str {
+        if is_nested(ty) { "{0} COLLATE SYNALOG_JSON IS NOT {1}" } else { "{0} IS NOT {1}" }
     }
     fn today_relation_sql(&self) -> String {
         "(SELECT date('now') AS date)".to_string()
@@ -1206,6 +1214,10 @@ impl Dialect for SqLiteDialect {
         "(SELECT datetime('now') AS timestamp)".to_string()
     }
 
+    fn equal_nested(&self, ty: &Type) -> Option<String> {
+        Some(format!("{} = {{1}}", self.comparable(ty, "{0}")))
+    }
+    fn group_key(&self, ty: &Type, sql: &str) -> String { self.comparable(ty, sql) }
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
         // A value ArgMin and ArgMax order or keep.
@@ -2315,7 +2327,7 @@ impl Dialect for DatabricksDialect {
     fn equal_values(&self, _ty: &Type) -> &'static str {
         "{0} <=> {1}"
     }
-    fn distinct_values(&self) -> &'static str {
+    fn distinct_values(&self, _ty: &Type) -> &'static str {
         "NOT ({0} <=> {1})"
     }
     fn string_cast(&self, expr: &str) -> String { format!("CAST({} AS STRING)", expr) }
@@ -3376,7 +3388,7 @@ impl Dialect for MySqlDialect {
     }
     fn order_by_reads_tables(&self) -> bool { true }
     fn equal_values(&self, _ty: &Type) -> &'static str { "{0} <=> {1}" }
-    fn distinct_values(&self) -> &'static str { "NOT ({0} <=> {1})" }
+    fn distinct_values(&self, _ty: &Type) -> &'static str { "NOT ({0} <=> {1})" }
     fn greatest_skips_nulls(&self) -> bool { false }
     fn format_uses_concat(&self) -> bool { true }
     // LENGTH counts bytes here.
