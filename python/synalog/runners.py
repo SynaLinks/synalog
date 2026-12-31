@@ -36,8 +36,8 @@ installs without it; a missing driver raises ``RunnerUnavailable`` with the
 
 from __future__ import annotations
 
+import codecs
 import contextlib
-import csv
 import datetime
 import decimal
 import json
@@ -56,14 +56,9 @@ Result = tuple[list[str], list[tuple]]
 # File formats accepted by the `loads` argument of run_sql.
 LOAD_EXTENSIONS = {".csv", ".tsv", ".json", ".jsonl", ".ndjson", ".parquet"}
 
-_DUCKDB_READERS = {
-    ".csv": "read_csv",
-    ".tsv": "read_csv",
-    ".json": "read_json",
-    ".jsonl": "read_json",
-    ".ndjson": "read_json",
-    ".parquet": "read_parquet",
-}
+#: How DuckDB reads a csv: every line of it is data, but for the names of the
+#: columns, and a column's type is that of all its values, not of the first ones.
+_CSV = "read_csv(?, skip = 0, comment = '', sample_size = -1{})"
 
 #: Where a project's database says which file each table was loaded from.
 LOADS_TABLE = "_synalog_loads"
@@ -91,17 +86,6 @@ def _extension(path: str) -> str:
     return ext
 
 
-def _coerce_csv_value(text: str):
-    if text == "":
-        return None
-    for cast in (int, float):
-        try:
-            return cast(text)
-        except ValueError:
-            pass
-    return text
-
-
 def _scalar(value):
     """A value as SQLite holds it: a decimal in a float, a time in a text."""
     if isinstance(value, (dict, list)):
@@ -111,48 +95,90 @@ def _scalar(value):
     return value if value is None or isinstance(value, (bool, int, float, str, bytes)) else str(value)
 
 
-def _file_records(path: str) -> Result:
-    """Read a data file into (columns, rows) for engines without file readers."""
+def _refuse_json_mark(path: str) -> None:
+    """DuckDB reads a JSON that starts with a byte order mark as one text."""
+    with open(path, "rb") as f:
+        if f.read(len(codecs.BOM_UTF8)) == codecs.BOM_UTF8:
+            raise ValueError(f"cannot load '{path}': it starts with a byte order mark, which JSON does not have: save it as UTF-8 without one")
+
+
+def _duckdb_reader(conn, path: str) -> str:
+    """The table function that reads a data file at ``?`` on DuckDB. Raises
+    ValueError for a csv whose lines have more cells than others: DuckDB makes
+    one column of them, or leaves lines out."""
     ext = _extension(path)
-    if ext in (".csv", ".tsv"):
-        with open(path, newline="", encoding="utf-8") as f:
-            reader = csv.reader(f, delimiter="\t" if ext == ".tsv" else ",")
-            header = next(reader, None)
-            if not header:
-                raise ValueError(f"cannot load '{path}': no header row; name the columns on its first line")
-            width = len(header)
-            rows = [
-                tuple(([_coerce_csv_value(v) for v in row] + [None] * width)[:width])
-                for row in reader
-            ]
-            return header, rows
-    if ext in (".json", ".jsonl", ".ndjson"):
-        with open(path, encoding="utf-8") as f:
-            if ext == ".json":
-                records = json.load(f)
-            else:
-                records = [json.loads(line) for line in f if line.strip()]
-        if not isinstance(records, list) or not all(
-            isinstance(r, dict) for r in records
-        ):
-            raise ValueError(f"cannot load '{path}': expected an array of JSON objects: write [{{\"column\": value}}, ...]")
-        columns: dict[str, None] = {}
-        for record in records:
-            for key in record:
-                columns.setdefault(key, None)
-        if not columns:
-            raise ValueError(f"cannot load '{path}': no records; it needs at least one, whose keys are the columns")
-        names = list(columns)
-        return names, [tuple(_scalar(r.get(c)) for c in names) for r in records]
-    import duckdb  # the one reader of parquet here
+    if ext == ".parquet":
+        return "read_parquet(?)"
+    if ext not in (".csv", ".tsv"):
+        _refuse_json_mark(path)
+        return "read_json(?)"
+    if not os.path.getsize(path):
+        raise ValueError(f"cannot load '{path}': no header row; name the columns on its first line")
+    import duckdb
+
+    reader = _CSV.format("")
+    try:
+        names = [name for name, *_ in conn.execute(f"DESCRIBE SELECT * FROM {reader}", [path]).fetchall()]
+        if len(names) == 1:  # is it a name that holds a separator, or lines that do not agree?
+            for separator in (c for c in ",;|\t" if c in names[0]):
+                conn.execute(f"DESCRIBE SELECT * FROM {_CSV.format(', delim = ?')}", [path, separator])
+    except duckdb.InvalidInputException as e:
+        raise ValueError(
+            f"cannot load '{path}': its lines are not UTF-8 text with as many cells each as there are columns:"
+            f" save it as UTF-8, complete the short lines, and quote a cell that holds a separator ({str(e).splitlines()[0]})"
+        ) from e
+    return reader
+
+
+def _duckdb_records(path: str) -> Result:
+    """The columns and rows of a csv or a parquet file, for SQLite. Its dates
+    and times are texts: those of a csv stay as written."""
+    import duckdb
 
     with duckdb.connect() as conn:
-        cur = conn.execute("SELECT * FROM read_parquet(?)", [path])
+        reader = _duckdb_reader(conn, path)
+        if reader.startswith("read_csv"):
+            described = conn.execute(f"DESCRIBE SELECT * FROM {reader}", [path]).fetchall()
+            texts = [name.replace("'", "''") for name, type_, *_ in described if type_.startswith(("DATE", "TIME"))]
+            if texts:
+                reader = _CSV.format(f", types = {{{', '.join(f"'{name}': 'VARCHAR'" for name in texts)}}}")
+        cur = conn.execute(f"SELECT * FROM {reader}", [path])
         return [col[0] for col in cur.description], [tuple(map(_scalar, row)) for row in cur.fetchall()]
 
 
+def _json_records(path: str) -> Result:
+    """The columns and rows of a JSON file: an array of objects, or one a line."""
+    _refuse_json_mark(path)
+    with open(path, encoding="utf-8") as f:
+        records = json.load(f) if _extension(path) == ".json" else [json.loads(line) for line in f if line.strip()]
+    if not isinstance(records, list) or not all(
+        isinstance(r, dict) for r in records
+    ):
+        raise ValueError(f"cannot load '{path}': expected an array of JSON objects: write [{{\"column\": value}}, ...]")
+    columns: dict[str, None] = {}
+    for record in records:
+        for key in record:
+            columns.setdefault(key, None)
+    if not columns:
+        raise ValueError(f"cannot load '{path}': no records; it needs at least one, whose keys are the columns")
+    names = list(columns)
+    return names, [tuple(_scalar(r.get(c)) for c in names) for r in records]
+
+
 def _load_sqlite(conn: sqlite3.Connection, table: str, path: str) -> None:
-    columns, rows = _file_records(path)
+    columns, rows = _duckdb_records(path) if _extension(path) in (".csv", ".tsv", ".parquet") else _json_records(path)
+    for row in rows:
+        for column, value in zip(columns, row):
+            if isinstance(value, float) and math.isnan(value):
+                raise ValueError(
+                    f"cannot load '{path}': its column '{column}' holds a NaN, which SQLite does not have:"
+                    " leave the cell empty for a null, or use the engine duckdb"
+                )
+            if isinstance(value, int) and not -(2**63) <= value < 2**63:
+                raise ValueError(
+                    f"cannot load '{path}': {value} in its column '{column}' is past the 64 bits of SQLite's integers:"
+                    " put a letter before it for a text, or use the engine duckdb"
+                )
     column_list = ", ".join(_quote(c) for c in columns)
     placeholders = ", ".join("?" * len(columns))
     conn.execute(f"DROP TABLE IF EXISTS {_quote(table)}")
@@ -602,11 +628,7 @@ class DuckDbSession(Session):
         # Temporary: the session's own, never stored in the database.
         self.conn.execute("CREATE TEMP MACRO ARRAY_CONCAT_AGG(x) AS flatten(list(x))")
         for table, path in loads:
-            reader = _DUCKDB_READERS[_extension(path)]
-            self.conn.execute(
-                f"CREATE OR REPLACE TABLE {_quote(table)} AS SELECT * FROM {reader}(?)",
-                [path],
-            )
+            self.conn.execute(f"CREATE OR REPLACE TABLE {_quote(table)} AS SELECT * FROM {_duckdb_reader(self.conn, path)}", [path])
         # The files to load are loaded: from here a program reads only tables.
         # DuckDB otherwise opens the file a table name designates (`secret.csv`,
         # `"secret"."parquet"`), installs the extension that reads it, or takes

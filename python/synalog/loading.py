@@ -20,7 +20,7 @@ from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import NamedTuple
 
-from .runners import _DUCKDB_READERS, LOADS_TABLE, Session, _extension, _load_sqlite, _quote
+from .runners import LOADS_TABLE, Session, _duckdb_reader, _extension, _load_sqlite, _quote
 
 _TABLE = re.compile(r"[a-z][a-z0-9_]*")  # as a program writes one
 
@@ -113,7 +113,7 @@ def _load(conn, database: Path, engine: str, source: Source) -> int:
     if engine == "sqlite":
         _load_sqlite(conn, table, str(path))
     else:
-        conn.execute(f"CREATE OR REPLACE TABLE {_quote(table)} AS SELECT * FROM {_DUCKDB_READERS[_extension(str(path))]}(?)", [str(path)])
+        conn.execute(f"CREATE OR REPLACE TABLE {_quote(table)} AS SELECT * FROM {_duckdb_reader(conn, str(path))}", [str(path)])
     try:  # as a program reads it, without quotes
         rows = conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
     except Exception as e:  # noqa: BLE001 - each driver has its own

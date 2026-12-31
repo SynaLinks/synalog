@@ -241,6 +241,8 @@ Wrote tables/customers.l
 It reads csv, tsv, json, jsonl, ndjson and parquet, and `data/*.csv` loads them all. The database is a file at the project's root, `data.duckdb`, or `data.sqlite` with `--engine sqlite`. The first load creates it, connects the project to it in `synalog.toml` and keeps it out of git. From then on `run`, `verify` and the Python API read it like any other database, and never write to it.
 
 - **Names.** A table has the name of its file. One that cannot name a table (`Orders 2024.csv`, `order.csv`), or that two files share, is an error: name the table yourself, `synalog load orders_2024='data/Orders 2024.csv'`.
+- **Values.** A column has one type, that of all its values, the same on both engines: `01234` stays a text, and a number in a column of texts too. SQLite holds a date or a time as its text, and refuses what it cannot hold, a NaN or an integer past 64 bits.
+- **A csv** names its columns on its first line, and has as many cells on every other: a line with more, or fewer, is an error.
 - **Loading again** replaces the table of that file. A command that reads the database warns when a file was modified since it was loaded. It does not load it by itself.
 - **All or none.** When one file cannot be loaded, the database stays as it was.
 - **`tables/`.** Each new table gets its file there, with the [types](language/index.md#tables) of its columns. A file that exists is kept as it is: run `synalog discover` when the columns change.
