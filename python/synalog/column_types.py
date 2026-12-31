@@ -38,9 +38,11 @@ _UNSIGNED = re.compile(r"\b(?:\w*int(?:\(\d+\))? unsigned(?: zerofill)?|U(?:TINY
 
 #: PostgreSQL's arrays of several dimensions, no lists of lists: read as such.
 #: `to_regclass` gives null of a name that is no table's, where a cast fails.
+#: A type of the user's may have the name of a type of another engine.
 _GRIDS = (
     "SELECT attname, repeat('_', attndims - 1) || typname FROM pg_attribute JOIN pg_type ON pg_type.oid = atttypid"
     " WHERE attrelid = to_regclass('{}') AND attnum > 0 AND attndims > 1"
+    " AND typnamespace = 'pg_catalog'::regnamespace"
 )
 
 
