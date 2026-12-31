@@ -95,6 +95,12 @@ Requires `pip install logica`. Neither script overwrites a golden: many are Syna
 
 Where Synalog deviates on purpose, `SYNALOG_BLESS=duckdb,psql cargo test --test compiler_tests` writes its SQL instead (a comma list of engines, or `all`), and `SYNALOG_BLESS=parser cargo test --test parser_tests` the JSON of syntax Logica does not have. Such a golden proves nothing by itself: review the diff, give the program to `tests/programs` with rows worked out by hand, and run the e2e suite. Logica has no ClickHouse or MySQL dialect: their goldens are all written this way.
 
+A program or a fixture that reads a table says what the table holds, and the tests fill it on each engine:
+
+```
+# Table: orders(id: Int, amount: Decimal(12, 2)) = [(1, "2.50"), (2, None)]
+```
+
 ## Project structure
 
 ```
