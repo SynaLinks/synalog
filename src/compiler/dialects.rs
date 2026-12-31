@@ -27,6 +27,18 @@ pub(crate) fn quoted(s: &str, quote: impl Fn(&Vec<char>) -> Vec<char>) -> String
     quote(&s.chars().collect()).into_iter().collect()
 }
 
+/// `template` with each of `holes` replaced by the value of the same index, in
+/// one pass: a value may hold a program's text, `'{1}'`, which is no hole.
+/// Proved by `synalog_verified::template`.
+pub(crate) fn fill<S: AsRef<str>>(template: &str, holes: &[impl AsRef<str>], values: &[S]) -> String {
+    let chars = |s: &str| s.chars().collect::<Vec<char>>();
+    synalog_verified::template::fill(
+        &chars(template),
+        &holes.iter().map(|h| chars(h.as_ref())).collect(),
+        &values.iter().map(|v| chars(v.as_ref())).collect(),
+    ).into_iter().collect()
+}
+
 /// A double-quoted string literal for engines whose literals take backslash
 /// escapes (Spark, BigQuery). A quote of the value is written `\u0022`, never
 /// `\"`: the literal then holds no quote but its own two, so whatever splits a

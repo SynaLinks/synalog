@@ -9,7 +9,7 @@ use indexmap::IndexMap;
 use crate::compiler::numbers::{Number, Numbers};
 use crate::parser::{Json, JsonObject};
 use crate::compiler::{CompileResult, CompileError};
-use crate::compiler::dialects::{fully_known, is_sql_keyword, sql_column, Dialect, GroupBySpec};
+use crate::compiler::dialects::{fill, fully_known, is_sql_keyword, sql_column, Dialect, GroupBySpec};
 use crate::compiler::expr_translate::{ExprTranslator, SubqueryTranslator};
 use crate::compiler::type_inference::Type;
 
@@ -834,10 +834,8 @@ impl RuleStructure {
                     format!("LATERAL (SELECT {} AS {{1}} FROM UNNEST({{0}}) AS synalog_u) AS pushkin_{{1}}", value.replace("{0}", "synalog_u"))
                 });
                 let phrase = of_element.as_deref()
-                    .unwrap_or(if holds_records { dialect.unnest_records_phrase() } else { dialect.unnest_phrase() })
-                    .replace("{0}", &list_sql)
-                    .replace("{1}", element_alias);
-                from_parts.push(phrase);
+                    .unwrap_or(if holds_records { dialect.unnest_records_phrase() } else { dialect.unnest_phrase() });
+                from_parts.push(fill(phrase, &["{0}", "{1}"], &[&list_sql, element_alias]));
             }
 
             if from_parts.is_empty() {
@@ -855,12 +853,7 @@ impl RuleStructure {
             } else {
                 from_parts.join(", ")
             };
-            // Indent the from_str (each line gets 2 spaces)
-            let indented_from: String = from_str.lines()
-                .map(|l| format!("  {}", l))
-                .collect::<Vec<_>>()
-                .join("\n");
-            sql.push_str(&format!("\nFROM\n{}", indented_from));
+            sql.push_str(&format!("\nFROM\n{}", indent2(&from_str)));
         }
 
         // WHERE clause

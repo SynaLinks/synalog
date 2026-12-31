@@ -71,12 +71,10 @@ pub fn format_sql(s: &str) -> String {
     format!("{};", s)
 }
 
-/// Indent every line of `s` by 2 spaces (Python's `Indent2`).
+/// Indent every line of `s` by 2 spaces (Python's `Indent2`), but those
+/// inside a string, which keeps its value.
 pub fn indent2(s: &str) -> String {
-    s.split('\n')
-        .map(|l| format!("  {}", l))
-        .collect::<Vec<_>>()
-        .join("\n")
+    synalog_verified::indent::indent(&s.chars().collect()).into_iter().collect()
 }
 
 /// Merge `source` RuleStructure fields into `target` (Python's `InjectStructure`).
@@ -1229,12 +1227,7 @@ impl SynalogProgram {
 
         let rules_sql: Vec<String> = rules_sql
             .iter()
-            .map(|r| {
-                r.split('\n')
-                    .map(|l| format!("  {}", l))
-                    .collect::<Vec<_>>()
-                    .join("\n")
-            })
+            .map(|r| indent2(r))
             .collect();
 
         let limit = self.annotations.limit_clause(name);

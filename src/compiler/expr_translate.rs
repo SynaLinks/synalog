@@ -4,7 +4,7 @@
 // Modifications: Copyright 2025-2026 Yoan Sallami (Synalinks Team), licensed under the Apache License, Version 2.0.
 
 use super::numbers::{body_variables, combine_value, is_null, numbers_of, Number, Numbers, Source, VariableTypes};
-use super::dialects::{clickhouse_checked, fully_known, CastType, Field, is_nested, OVERFLOW, ONE_ZERO};
+use super::dialects::{clickhouse_checked, fill, fully_known, CastType, Field, is_nested, OVERFLOW, ONE_ZERO};
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, OnceLock};
 use crate::parser::Json;
@@ -1538,7 +1538,7 @@ impl<'a> ExprTranslator<'a> {
                         CK::Arithmetic(arithmetic) => results.push(arithmetic.checked(&args, self.dialect)),
                         CK::TemplateParens(template) => {
                             let r = if template.contains("{left}") || template.contains("{right}") {
-                                template.replace("{left}", &args[0]).replace("{right}", &args[1])
+                                fill(&template, &["{left}", "{right}"], &args)
                             } else {
                                 apply_template(&template, &args)
                             };
@@ -1614,23 +1614,18 @@ impl<'a> ExprTranslator<'a> {
                             let template = template_src.trim_matches('\'').trim_matches('"');
                             // A quote of the template, doubled in its literal
                             // where the dialect escapes one so, is one quote.
-                            let mut result = if self.dialect.str_literal("'") == "''''" {
+                            let template = if self.dialect.str_literal("'") == "''''" {
                                 template.replace("''", "'")
                             } else {
                                 template.to_string()
                             };
-                            // Substitute positional args: {0}, {1}, ...
-                            // args layout: [template, positional..., named...]
-                            let positional_args = &args[1..1 + positional_count];
-                            for (i, arg) in positional_args.iter().enumerate() {
-                                result = result.replace(&format!("{{{}}}", i), arg);
-                            }
-                            // Substitute named args: {name}, ...
-                            let named_args = &args[1 + positional_count..];
-                            for (key, arg) in named_keys.iter().zip(named_args.iter()) {
-                                result = result.replace(&format!("{{{}}}", key), arg);
-                            }
-                            results.push(result);
+                            // {0}, {1}, ... then {name}, ...: the arguments'
+                            // layout, after the template.
+                            let holes: Vec<String> = (0..positional_count).map(|i| i.to_string())
+                                .chain(named_keys)
+                                .map(|key| format!("{{{key}}}"))
+                                .collect();
+                            results.push(fill(&template, &holes, &args[1..]));
                         }
                         CK::Cast(func) => {
                             if args.len() != 2 {
@@ -1679,11 +1674,7 @@ impl<'a> ExprTranslator<'a> {
                                 self.value_field, table, conditions.join(" AND ")));
                         }
                         CK::Analytic(template) => {
-                            let mut result = template.clone();
-                            for (i, arg) in args.iter().enumerate() {
-                                result = result.replace(&format!("{{{}}}", i), arg);
-                            }
-                            results.push(result);
+                            results.push(fill_numbered(&template, &args));
                         }
                         CK::JoinComma => {
                             results.push(args.join(", "));
@@ -2185,7 +2176,7 @@ impl<'a> ExprTranslator<'a> {
                 let (key, value) = if aggregate == "Array" { ("synalog_a", "synalog_b") } else { ("synalog_b", "synalog_a") };
                 // A NaN is the greatest number, equal to itself.
                 let comes = |i: &str, operator: &str, j: &str| match self.dialect.compared_with_nan(operator, true, true) {
-                    Some(template) => template.replace("{0}", i).replace("{1}", j),
+                    Some(template) => fill(template, &["{0}", "{1}"], &[i, j]),
                     None => format!("{} {} {}", i, operator, j),
                 };
                 // Trino and Presto compare no records nor lists that hold a
@@ -2342,11 +2333,7 @@ fn quantile_fraction(fraction: Option<&Json>) -> CompileResult<()> {
 
 fn apply_template(template: &str, args: &[String]) -> String {
     if template.contains("{0}") || template.contains("{1}") || template.contains("{2}") {
-        let mut result = template.to_string();
-        for (i, arg) in args.iter().enumerate() {
-            result = result.replace(&format!("{{{}}}", i), arg);
-        }
-        result
+        fill_numbered(template, args)
     } else {
         // %s substitution: like Python's `f % ', '.join(args_list)`
         // If there's exactly one %s, join all args with ", " (Python behavior).
@@ -2361,6 +2348,12 @@ fn apply_template(template: &str, args: &[String]) -> String {
             let mut chars = template.chars().peekable();
             while let Some(c) = chars.next() {
                 if c == '%' && chars.peek() == Some(&'s') {
+/// `template` with `{0}`, `{1}`, ... filled with `args`.
+fn fill_numbered(template: &str, args: &[String]) -> String {
+    let holes: Vec<String> = (0..args.len()).map(|i| format!("{{{i}}}")).collect();
+    fill(template, &holes, args)
+}
+
                     chars.next(); // consume 's'
                     if arg_idx < args.len() {
                         result.push_str(&args[arg_idx]);

@@ -24,6 +24,9 @@
 //!   * [`keys`]: a `distinct` rule that keeps a key has no duplicates to
 //!     remove;
 //!   * [`quote`]: text quoted into SQL, read back exactly as it was;
+//!   * [`template::fill`]: a SQL template filled in one pass, no argument read
+//!     as a part of it;
+//!   * [`indent::indent`]: SQL indented, the text in its quotes unchanged;
 //!   * [`cast::accepts`]: a `Cast` type name that cannot escape `CAST(...)`;
 //!   * [`home::writes_in_home`]: the statements a plan returns write in
 //!     `synalog_home` only;
@@ -56,7 +59,9 @@ use vstd::prelude::*;
 pub mod arity;
 pub mod cast;
 pub mod home;
+pub mod indent;
 pub mod keys;
+pub mod template;
 pub mod contradiction;
 pub mod convergence;
 pub mod membership;
