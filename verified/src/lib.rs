@@ -23,7 +23,12 @@
 //!   * [`page::page`]: the rows a page of a predicate keeps;
 //!   * [`keys`]: a `distinct` rule that keeps a key has no duplicates to
 //!     remove;
-//!   * [`quote`]: text quoted into SQL, read back exactly as it was;
+//!   * [`quote`]: text quoted into SQL or into a program of Clingo, read back
+//!     exactly as it was;
+//!   * [`aggregates`]: what a proof of an assertion is told of a sum, a count,
+//!     a least or a greatest value holds of every group;
+//!   * [`decimal::against`]: an integer compared with a decimal, as a test of
+//!     integers;
 //!   * [`cast::accepts`]: a `Cast` type name that cannot escape `CAST(...)`;
 //!   * [`home::writes_in_home`]: the statements a plan returns write in
 //!     `synalog_home` only;
@@ -53,12 +58,14 @@
 
 use vstd::prelude::*;
 
+pub mod aggregates;
 pub mod arity;
 pub mod cast;
 pub mod home;
 pub mod keys;
 pub mod contradiction;
 pub mod convergence;
+pub mod decimal;
 pub mod membership;
 pub mod notation;
 pub mod page;

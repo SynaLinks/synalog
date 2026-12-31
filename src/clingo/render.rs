@@ -97,9 +97,8 @@ fn predicate_name(name: &str) -> Rendered {
     Ok(format!("{PREFIX}{name}"))
 }
 
-/// Clingo's string literal, whose only escapes are these three.
 fn quoted(text: &str) -> String {
-    format!("\"{}\"", text.replace('\\', "\\\\").replace('\n', "\\n").replace('"', "\\\""))
+    crate::compiler::dialects::quoted(text, synalog_verified::quote::clingo)
 }
 
 struct Renderer<'a> {
