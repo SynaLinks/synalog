@@ -365,7 +365,8 @@ fn check_read_vars_bound(rule: &Json) -> Vec<SafetyError> {
 
 /// Run all safety checks on a single rule.
 pub fn check_rule_safety(rule: &Json) -> Vec<SafetyError> {
-    let mut errors = Vec::new();
+    // First: what it holds is not bound where the other checks look.
+    let mut errors = check_disjunctions_inside(&[rule]);
     errors.extend(check_read_vars_bound(rule));
     errors.extend(check_head_vars_bound(rule));
     errors.extend(check_compared_vars_bound(rule));
@@ -378,7 +379,6 @@ pub fn check_rule_safety(rule: &Json) -> Vec<SafetyError> {
 pub fn check_safety(rules: &[&Json]) -> Vec<SafetyError> {
     let mut errors: Vec<SafetyError> = rules.iter().flat_map(|r| check_rule_safety(r)).collect();
     errors.extend(check_functions_as_conditions(rules));
-    errors.extend(check_disjunctions_inside(rules));
     errors.extend(check_aggregates_outside(rules));
     errors
 }
