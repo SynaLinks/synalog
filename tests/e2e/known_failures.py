@@ -107,6 +107,7 @@ CLICKHOUSE: dict[str, str] = {
     'test_program_rows[analytics/rank_of_south_day_5-rows-0]': NON_EQUI_CORRELATION,
     'test_program_rows[combine4/rank_in_customer-rows-0]': NON_EQUI_CORRELATION,
     # NULL_LIST
+    'test_program_rows[arrays/null_list_stays_null-rows-0]': NULL_LIST,
     'test_matches_duckdb[2729_lists3_empty_strings_joined]': NULL_LIST,
     'test_matches_duckdb[2731_lists3_empty_strings_size]': NULL_LIST,
     'test_matches_duckdb[2747_lists3_null_list_joined]': NULL_LIST,

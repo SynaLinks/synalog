@@ -317,9 +317,9 @@ pub(crate) fn base_built_in_functions() -> HashMap<&'static str, &'static str> {
     m.insert("ILike", "(LOWER({0}) LIKE LOWER({1}) ESCAPE '\\')");
     m.insert("Range", "GENERATE_ARRAY(0, %s - 1)");
     m.insert("Size", "ARRAY_LENGTH(%s)");
-    m.insert("Sort", "ARRAY(SELECT x FROM UNNEST(%s) as x ORDER BY x)");
+    m.insert("Sort", "(SELECT CASE WHEN synalog_l IS NOT NULL THEN ARRAY(SELECT x FROM UNNEST(synalog_l) as x ORDER BY x) END FROM (SELECT {0} AS synalog_l) AS synalog_n)");
     m.insert("Split", "SPLIT({0}, {1})");
-    m.insert("Unique", "ARRAY(SELECT DISTINCT x FROM UNNEST(%s) as x ORDER BY x)");
+    m.insert("Unique", "(SELECT CASE WHEN synalog_l IS NOT NULL THEN ARRAY(SELECT DISTINCT x FROM UNNEST(synalog_l) as x ORDER BY x) END FROM (SELECT {0} AS synalog_l) AS synalog_n)");
     m.insert("ValueOfUnnested", "%s");
     m.insert("MagicalEntangle", "{0}");
     m.insert("Container", "%s");

@@ -262,6 +262,20 @@ const SQL_KEYWORDS: &[&str] = &[
     // PostgreSQL's own.
     "ANALYSE", "ANALYZE", "ASYMMETRIC", "DEFERRABLE", "INITIALLY", "PLACING", "RETURNING",
     "SYMMETRIC", "VARIADIC",
+    // Statements: where a name is expected, `writes_only_in_home` reads them as such.
+    "COPY", "DETACH", "REVOKE", "TRUNCATE",
+];
+
+/// SQLite's reserved words beyond `SQL_KEYWORDS`, lowercase.
+pub const SQLITE_RESERVED: &[&str] =
+    &["add", "autoincrement", "commit", "index", "isnull", "nothing", "notnull", "transaction"];
+
+/// BigQuery's reserved words beyond `SQL_KEYWORDS`, lowercase:
+/// https://cloud.google.com/bigquery/docs/reference/standard-sql/lexical#reserved_keywords
+pub const BIGQUERY_RESERVED: &[&str] = &[
+    "assert_rows_modified", "contains", "current", "define", "enum", "exclude", "following", "groups",
+    "hash", "if", "ignore", "lookup", "merge", "new", "no", "nulls", "of", "preceding", "proto",
+    "respect", "rollup", "struct", "tablesample", "treat", "unbounded", "within",
 ];
 
 /// MySQL 8.4's reserved words (lowercase), which a name must be quoted to be:
@@ -299,7 +313,7 @@ pub const MYSQL_RESERVED: &[&str] = &[
     "undo", "union", "unique", "unlock", "unsigned", "update", "usage", "use", "using", "utc_date",
     "utc_time", "utc_timestamp", "values", "varbinary", "varchar", "varcharacter", "varying",
     "virtual", "when", "where", "while", "window", "with", "write", "xor", "year_month",
-    "zerofill",
+    "zerofill", "tablesample",
 ];
 
 pub fn is_sql_keyword(name: &str) -> bool {
@@ -925,6 +939,16 @@ pub fn get(engine: &str) -> Result<Box<dyn Dialect>, CompileError> {
 pub struct BigQueryDialect;
 
 impl Dialect for BigQueryDialect {
+    fn cast_type<'n>(&self, name: &'n str) -> std::borrow::Cow<'n, str> {
+        std::borrow::Cow::Borrowed(match name.to_ascii_uppercase().as_str() {
+            "TEXT" | "VARCHAR" => "STRING",
+            "DOUBLE" | "FLOAT" | "REAL" | "DOUBLE PRECISION" => "FLOAT64",
+            _ => name,
+        })
+    }
+    fn reserves(&self, name: &str) -> bool {
+        BIGQUERY_RESERVED.iter().any(|w| w.eq_ignore_ascii_case(name))
+    }
     fn whole_division(&self) -> &'static str { "DIV({0}, NULLIF({1}, 0))" }
     fn try_cast(&self, to: CastType, sql_type: &str) -> String {
         match to {
@@ -1142,6 +1166,9 @@ pub(crate) fn sqlite_float_literal(text: &str) -> String {
 }
 
 impl Dialect for SqLiteDialect {
+    fn reserves(&self, name: &str) -> bool {
+        SQLITE_RESERVED.iter().any(|w| w.eq_ignore_ascii_case(name))
+    }
     fn try_cast(&self, _to: CastType, sql_type: &str) -> String {
         format!("SYNALOG_TRY_CAST({{0}}, {})", self.str_literal(sql_type))
     }
@@ -1236,7 +1263,8 @@ impl Dialect for SqLiteDialect {
         let mut m = HashMap::new();
         // A value ArgMin and ArgMax order or keep.
         m.insert("SynalogItem", "{0}");
-        m.insert("Unique", "(SELECT json_group_array(value) FROM (SELECT DISTINCT value FROM json_each({0}) ORDER BY value IS NULL, value))");
+        // A null list stays null: json_each has no row of one.
+        m.insert("Unique", "(SELECT CASE WHEN synalog_l IS NOT NULL THEN (SELECT json_group_array(value) FROM (SELECT DISTINCT value FROM json_each(synalog_l) ORDER BY value IS NULL, value)) END FROM (SELECT {0} AS synalog_l))");
         // The median, exact, between the two middle values for an even count.
         // Needs SQLite 3.44 (ORDER BY in an aggregate): before it, no single
         // expression orders a group's values, and an aggregate in a subquery is refused.
@@ -1270,6 +1298,8 @@ impl Dialect for SqLiteDialect {
             // grow exponentially (SQLite's parser overflows).
             "(SELECT CASE WHEN typeof(v) = 'real' THEN CAST(ROUND(v) AS INTEGER) ELSE CAST(v AS INTEGER) END FROM (SELECT {0} AS v))",
         );
+        // SQLite gives the text back when the part is empty, whatever replaces it.
+        m.insert("Replace", "(CASE WHEN {2} IS NOT NULL THEN REPLACE({0}, {1}, {2}) END)");
         m.insert("Set", "DistinctListAgg({0})");
         m.insert("Element", "(CASE WHEN {1} < 0 THEN NULL ELSE JSON_EXTRACT({0}, '$[' || {1} || ']') END)");
         m.insert("Range", "(select json_group_array(n) from (with recursive t as(select 0 as n union all select n + 1 as n from t where n + 1 < {0}) select n from t) where n < {0})");
@@ -1282,7 +1312,7 @@ impl Dialect for SqLiteDialect {
         m.insert("Join", "(CASE WHEN {0} IS NULL OR {1} IS NULL THEN NULL ELSE COALESCE((SELECT GROUP_CONCAT(value, {1}) FROM (SELECT value FROM JSON_EACH({0}) WHERE value IS NOT NULL ORDER BY key)), '') END)");
         m.insert("Count", "COUNT(DISTINCT {0})");
         m.insert("StringAgg", "GROUP_CONCAT(%s)");
-        m.insert("Sort", "(SELECT json_group_array(value) FROM (SELECT value FROM json_each({0}) ORDER BY value IS NULL, value))");
+        m.insert("Sort", "(SELECT CASE WHEN synalog_l IS NOT NULL THEN (SELECT json_group_array(value) FROM (SELECT value FROM json_each(synalog_l) ORDER BY value IS NULL, value)) END FROM (SELECT {0} AS synalog_l))");
         m.insert("MagicalEntangle", "MagicalEntangle({0}, {1})");
         m.insert("Format", "Printf(%s)");
         m.insert("Least", "MIN(%s)");
@@ -1343,7 +1373,7 @@ impl Dialect for SqLiteDialect {
         m.insert("%", "(({0}) - ({1}) * CAST(({0}) / NULLIF({1}, 0) AS INTEGER))");
         // A null in the list is no element (`!(1 in [2, null])` holds), a null
         // sought gives null: as on DuckDB.
-        m.insert("in", "IIF({0} IS NULL, null, IN_LIST({0}, {1}))");
+        m.insert("in", "IIF({0} IS NULL OR {1} IS NULL, null, IN_LIST({0}, {1}))");
         m
     }
 
@@ -1497,9 +1527,13 @@ impl Dialect for PostgreSqlDialect {
                 "(CASE WHEN COUNT(*) = 0 THEN NULL ELSE ARRAY(SELECT synalog_i FROM \
                  (SELECT DISTINCT UNNEST(ARRAY_AGG({item})) AS synalog_i) AS synalog_d ORDER BY {list}) END)"
             )),
-            "Sort" => Some(format!("ARRAY(SELECT synalog_i FROM (SELECT UNNEST({{0}}) AS synalog_i) AS synalog_d ORDER BY {list})")),
+            "Sort" => Some(format!(
+                "(SELECT CASE WHEN synalog_l IS NOT NULL THEN ARRAY(SELECT synalog_i FROM (SELECT UNNEST(synalog_l) AS synalog_i) \
+                 AS synalog_d ORDER BY {list}) END FROM (SELECT {{0}} AS synalog_l) AS synalog_n)"
+            )),
             "Unique" => Some(format!(
-                "ARRAY(SELECT synalog_i FROM (SELECT DISTINCT UNNEST({{0}}) AS synalog_i) AS synalog_d ORDER BY {list})"
+                "(SELECT CASE WHEN synalog_l IS NOT NULL THEN ARRAY(SELECT synalog_i FROM (SELECT DISTINCT UNNEST(synalog_l) AS synalog_i) \
+                 AS synalog_d ORDER BY {list}) END FROM (SELECT {{0}} AS synalog_l) AS synalog_n)"
             )),
             _ => None,
         }
@@ -1857,6 +1891,15 @@ fn trino_of_floats(function: &str) -> Option<&'static str> {
 }
 
 impl Dialect for TrinoDialect {
+    fn cast_type<'n>(&self, name: &'n str) -> std::borrow::Cow<'n, str> {
+        std::borrow::Cow::Borrowed(match name.to_ascii_uppercase().as_str() {
+            "TEXT" | "STRING" => "VARCHAR",
+            "INT64" => "BIGINT",
+            "FLOAT" | "FLOAT64" | "DOUBLE PRECISION" => "DOUBLE",
+            "BOOL" => "BOOLEAN",
+            _ => name,
+        })
+    }
     fn types_records(&self) -> bool { true }
     fn try_cast(&self, to: CastType, sql_type: &str) -> String {
         match to {
@@ -1932,8 +1975,8 @@ impl Dialect for TrinoDialect {
         // its state the second's matched flags then the first's matched characters.
         m.insert("Levenshtein", "levenshtein_distance({0}, {1})");
         m.insert("JaroWinkler", concat!(
-            "element_at(transform(ARRAY[CAST({0} AS VARCHAR)], synalog_a -> element_at(transform(ARRAY[CAST({1} ",
-            "AS VARCHAR)], synalog_b -> CASE WHEN synalog_a IS NULL OR synalog_b IS NULL THEN NULL WHEN ",
+            "element_at(zip_with(ARRAY[CAST({0} AS VARCHAR)], ARRAY[CAST({1} AS VARCHAR)], (synalog_a, ",
+            "synalog_b) -> CASE WHEN synalog_a IS NULL OR synalog_b IS NULL THEN NULL WHEN ",
             "length(synalog_a) = 0 AND length(synalog_b) = 0 THEN CAST(1 AS DOUBLE) WHEN length(synalog_a) = 0 OR ",
             "length(synalog_b) = 0 THEN CAST(0 AS DOUBLE) ELSE element_at(transform(ARRAY[reduce(sequence(1, ",
             "length(synalog_a)), rpad('', length(synalog_b), '0'), (synalog_s, i) -> ",
@@ -1955,7 +1998,7 @@ impl Dialect for TrinoDialect {
             "least(length(synalog_a), length(synalog_b)) >= 3 AND substr(synalog_a, 1, 3) = substr(synalog_b, 1, ",
             "3) THEN 1 ELSE 0 END + CASE WHEN least(length(synalog_a), length(synalog_b)) >= 4 AND ",
             "substr(synalog_a, 1, 4) = substr(synalog_b, 1, 4) THEN 1 ELSE 0 END) * (1 - synalog_j) / 10 ELSE ",
-            "synalog_j END), 1) END), 1) END), 1)), 1)",
+            "synalog_j END), 1) END), 1) END), 1)",
         ));
         // A date `{1}` days after `{0}`, as `YYYY-MM-DD`; the days from `{1}` to `{0}`.
         m.insert("DateAddDay", "CAST(date_add('day', {1}, CAST({0} AS DATE)) AS VARCHAR)");
@@ -2066,6 +2109,15 @@ Array(a) = SqlExpr(
 pub struct PrestoDialect;
 
 impl Dialect for PrestoDialect {
+    fn cast_type<'n>(&self, name: &'n str) -> std::borrow::Cow<'n, str> {
+        std::borrow::Cow::Borrowed(match name.to_ascii_uppercase().as_str() {
+            "TEXT" | "STRING" => "VARCHAR",
+            "INT64" => "BIGINT",
+            "FLOAT" | "FLOAT64" | "DOUBLE PRECISION" => "DOUBLE",
+            "BOOL" => "BOOLEAN",
+            _ => name,
+        })
+    }
     fn types_records(&self) -> bool { true }
     fn computes_keys_first(&self) -> bool { true }
     fn try_cast(&self, to: CastType, sql_type: &str) -> String {
@@ -2144,8 +2196,8 @@ impl Dialect for PrestoDialect {
         // its state the second's matched flags then the first's matched characters.
         m.insert("Levenshtein", "levenshtein_distance({0}, {1})");
         m.insert("JaroWinkler", concat!(
-            "element_at(transform(ARRAY[CAST({0} AS VARCHAR)], synalog_a -> element_at(transform(ARRAY[CAST({1} ",
-            "AS VARCHAR)], synalog_b -> CASE WHEN synalog_a IS NULL OR synalog_b IS NULL THEN NULL WHEN ",
+            "element_at(zip_with(ARRAY[CAST({0} AS VARCHAR)], ARRAY[CAST({1} AS VARCHAR)], (synalog_a, ",
+            "synalog_b) -> CASE WHEN synalog_a IS NULL OR synalog_b IS NULL THEN NULL WHEN ",
             "length(synalog_a) = 0 AND length(synalog_b) = 0 THEN CAST(1 AS DOUBLE) WHEN length(synalog_a) = 0 OR ",
             "length(synalog_b) = 0 THEN CAST(0 AS DOUBLE) ELSE element_at(transform(ARRAY[reduce(sequence(1, ",
             "length(synalog_a)), rpad('', length(synalog_b), '0'), (synalog_s, i) -> ",
@@ -2167,7 +2219,7 @@ impl Dialect for PrestoDialect {
             "least(length(synalog_a), length(synalog_b)) >= 3 AND substr(synalog_a, 1, 3) = substr(synalog_b, 1, ",
             "3) THEN 1 ELSE 0 END + CASE WHEN least(length(synalog_a), length(synalog_b)) >= 4 AND ",
             "substr(synalog_a, 1, 4) = substr(synalog_b, 1, 4) THEN 1 ELSE 0 END) * (1 - synalog_j) / 10 ELSE ",
-            "synalog_j END), 1) END), 1) END), 1)), 1)",
+            "synalog_j END), 1) END), 1) END), 1)",
         ));
         // A date `{1}` days after `{0}`, as `YYYY-MM-DD`; the days from `{1}` to `{0}`.
         m.insert("DateAddDay", "CAST(date_add('day', {1}, CAST({0} AS DATE)) AS VARCHAR)");
@@ -2275,6 +2327,15 @@ Array(a) = SqlExpr(
 pub struct DatabricksDialect;
 
 impl Dialect for DatabricksDialect {
+    fn cast_type<'n>(&self, name: &'n str) -> std::borrow::Cow<'n, str> {
+        std::borrow::Cow::Borrowed(match name.to_ascii_uppercase().as_str() {
+            "TEXT" | "VARCHAR" => "STRING",
+            "INT64" => "BIGINT",
+            "FLOAT64" | "DOUBLE PRECISION" => "DOUBLE",
+            "BOOL" => "BOOLEAN",
+            _ => name,
+        })
+    }
     fn whole_division(&self) -> &'static str { "({0}) DIV NULLIF({1}, 0)" }
     fn try_cast(&self, to: CastType, sql_type: &str) -> String {
         match to {
@@ -2374,7 +2435,7 @@ impl Dialect for DatabricksDialect {
         // its state the second's matched flags then the first's matched characters.
         m.insert("Levenshtein", "levenshtein({0}, {1})");
         m.insert("JaroWinkler", concat!(
-            "transform(array(CAST({0} AS STRING)), synalog_a -> transform(array(CAST({1} AS STRING)), synalog_b ",
+            "zip_with(array(CAST({0} AS STRING)), array(CAST({1} AS STRING)), (synalog_a, synalog_b) ",
             "-> (CASE WHEN synalog_a IS NULL OR synalog_b IS NULL THEN NULL WHEN length(synalog_a) = 0 AND ",
             "length(synalog_b) = 0 THEN CAST(1 AS DOUBLE) WHEN length(synalog_a) = 0 OR length(synalog_b) = 0 ",
             "THEN CAST(0 AS DOUBLE) ELSE transform(array(aggregate(sequence(1, length(synalog_a)), rpad('', ",
@@ -2396,7 +2457,7 @@ impl Dialect for DatabricksDialect {
             "least(length(synalog_a), length(synalog_b)) >= 3 AND substr(synalog_a, 1, 3) = substr(synalog_b, 1, ",
             "3) THEN 1 ELSE 0 END + CASE WHEN least(length(synalog_a), length(synalog_b)) >= 4 AND ",
             "substr(synalog_a, 1, 4) = substr(synalog_b, 1, 4) THEN 1 ELSE 0 END) * (1 - synalog_j) / 10 ELSE ",
-            "synalog_j END))[0] END))[0] END))[0])[0]",
+            "synalog_j END))[0] END))[0] END))[0]",
         ));
         // A date `{1}` days after `{0}`, as `YYYY-MM-DD`; the days from `{1}` to `{0}`.
         m.insert("DateAddDay", "CAST(DATE_ADD(CAST({0} AS DATE), {1}) AS STRING)");
@@ -2593,7 +2654,7 @@ impl Dialect for DuckDbDialect {
         m.insert("Range", "Range({0})");
         m.insert("ValueOfUnnested", "{0}.unnested_pod");
         m.insert("Size", "LEN({0})");
-        m.insert("Join", "ARRAY_TO_STRING({0}, {1})");
+        m.insert("Join", "(CASE WHEN {0} IS NOT NULL AND {1} IS NOT NULL THEN COALESCE(ARRAY_TO_STRING({0}, {1}), '') END)");
         m.insert("Count", "COUNT(DISTINCT {0})");
         m.insert("StringAgg", "GROUP_CONCAT(%s)");
         m.insert("Sort", "list_sort({0})");
@@ -2611,18 +2672,22 @@ impl Dialect for DuckDbDialect {
         // matched characters.
         // DuckDB before 2.0 folds only into the type of the list's elements: each
         // position is wrapped in that type (a list, a text) and unwrapped by name.
+        // DuckDB refuses a subquery in a lambda: both texts are in the list,
+        // outside every lambda.
         m.insert("Levenshtein", concat!(
-            "list_transform([{0}], lambda synalog_a: list_transform([{1}], lambda synalog_b: CASE WHEN synalog_a ",
+            "list_transform([[{0}, {1}]], lambda synalog_t: list_transform([synalog_t[1]], lambda synalog_a: ",
+            "list_transform([synalog_t[2]], lambda synalog_b: CASE WHEN synalog_a ",
             "IS NULL OR synalog_b IS NULL THEN NULL ELSE list_reduce(list_transform(range(1, length(synalog_a) + ",
             "1), lambda i: [i]), lambda synalog_p, synalog_i: list_transform([synalog_i[1]], lambda i: ",
             "list_reduce(list_transform(range(1, length(synalog_b) + 1), lambda j: [j]), lambda synalog_c, ",
             "synalog_j: list_transform([synalog_j[1]], lambda j: list_append(synalog_c, least(synalog_p[j + 1] + ",
             "1, synalog_c[j] + 1, synalog_p[j] + CASE WHEN substr(synalog_a, i, 1) = substr(synalog_b, j, 1) ",
             "THEN 0 ELSE 1 END)))[1], [i]))[1], range(0, length(synalog_b) + 1))[length(synalog_b) + 1] ",
-            "END)[1])[1]",
+            "END)[1])[1])[1]",
         ));
         m.insert("JaroWinkler", concat!(
-            "list_transform([{0}], lambda synalog_a: list_transform([{1}], lambda synalog_b: CASE WHEN synalog_a ",
+            "list_transform([[{0}, {1}]], lambda synalog_t: list_transform([synalog_t[1]], lambda synalog_a: ",
+            "list_transform([synalog_t[2]], lambda synalog_b: CASE WHEN synalog_a ",
             "IS NULL OR synalog_b IS NULL THEN NULL WHEN length(synalog_a) = 0 AND length(synalog_b) = 0 THEN ",
             "CAST(1 AS DOUBLE) WHEN length(synalog_a) = 0 OR length(synalog_b) = 0 THEN CAST(0 AS DOUBLE) ELSE ",
             "list_transform([list_reduce(list_transform(range(1, length(synalog_a) + 1), lambda i: CAST(i AS ",
@@ -2645,7 +2710,7 @@ impl Dialect for DuckDbDialect {
             "least(length(synalog_a), length(synalog_b)) >= 3 AND substr(synalog_a, 1, 3) = substr(synalog_b, 1, ",
             "3) THEN 1 ELSE 0 END + CASE WHEN least(length(synalog_a), length(synalog_b)) >= 4 AND ",
             "substr(synalog_a, 1, 4) = substr(synalog_b, 1, 4) THEN 1 ELSE 0 END) * (1 - synalog_j) / 10 ELSE ",
-            "synalog_j END)[1] END)[1] END)[1])[1]",
+            "synalog_j END)[1] END)[1] END)[1])[1])[1]",
         ));
         m.insert("Log", "LN(%s)");
         m.insert("Set", "ARRAY_AGG(DISTINCT {0} ORDER BY {0})");
@@ -2890,6 +2955,8 @@ impl Dialect for ClickHouseDialect {
             "Element" if matches!(ty, Type::List(_)) => {
                 "arrayElement({0}, if({1} < 0, length({0}) + 1, toInt64({1}) + 1))".to_string()
             }
+            // `has` finds no `[1]` among `[1.0]`; `=` compares them.
+            "in" => "if(isNull({0}), null, arrayExists(synalog_x -> ifNull(synalog_x = {0}, 0), {1}))".to_string(),
             "Sort" => format!("arraySort(synalog_x -> {key}, {{0}})"),
             "Unique" => format!("arraySort(synalog_x -> {key}, arrayDistinct({{0}}))"),
             "Set" => format!("arrayMap(synalog_x -> synalog_x.1, arraySort(synalog_x -> {of_item}, groupUniqArray(tuple({{0}}))))"),
@@ -3045,12 +3112,12 @@ impl Dialect for ClickHouseDialect {
         // characters (docs/language/functions.md), its state the second's matched
         // flags then the first's matched characters.
         m.insert("Levenshtein", concat!(
-            "arrayElement(arrayMap(synalog_a -> arrayElement(arrayMap(synalog_b -> multiIf(synalog_a IS NULL OR ",
+            "arrayElement(arrayMap((synalog_a, synalog_b) -> multiIf(synalog_a IS NULL OR ",
             "synalog_b IS NULL, NULL, synalog_a = '', lengthUTF8(synalog_b), synalog_b = '', ",
-            "lengthUTF8(synalog_a), editDistanceUTF8(synalog_a, synalog_b)), [{1}]), 1), [{0}]), 1)",
+            "lengthUTF8(synalog_a), editDistanceUTF8(synalog_a, synalog_b)), [{0}], [{1}]), 1)",
         ));
         m.insert("JaroWinkler", concat!(
-            "arrayElement(arrayMap(synalog_a -> arrayElement(arrayMap(synalog_b -> if(synalog_a IS NULL OR ",
+            "arrayElement(arrayMap((synalog_a, synalog_b) -> if(synalog_a IS NULL OR ",
             "synalog_b IS NULL, NULL, if(toInt64(lengthUTF8(assumeNotNull(synalog_a))) = 0 AND ",
             "toInt64(lengthUTF8(assumeNotNull(synalog_b))) = 0, CAST(1 AS Float64), ",
             "if(toInt64(lengthUTF8(assumeNotNull(synalog_a))) = 0 OR ",
@@ -3088,7 +3155,7 @@ impl Dialect for ClickHouseDialect {
             "AND substringUTF8(assumeNotNull(synalog_b), j, 1) = substringUTF8(assumeNotNull(synalog_a), i, 1), ",
             "range(1, toInt64(lengthUTF8(assumeNotNull(synalog_b))) + 1))]), 1), range(1, ",
             "toInt64(lengthUTF8(assumeNotNull(synalog_a))) + 1), repeat('0', ",
-            "toUInt64(toInt64(lengthUTF8(assumeNotNull(synalog_b))))))]), 1)))), [{1}]), 1), [{0}]), 1)",
+            "toUInt64(toInt64(lengthUTF8(assumeNotNull(synalog_b))))))]), 1)))), [{0}], [{1}]), 1)",
         ));
         // A date `{1}` days after `{0}`, as `YYYY-MM-DD`; the days from `{1}` to `{0}`.
         m.insert("DateAddDay", "toString(addDays(toDate({0}), {1}))");
@@ -3579,7 +3646,9 @@ impl Dialect for MySqlDialect {
         m.insert("Agg++", "(CASE WHEN COUNT({0}) > 0 THEN CAST(CONCAT('[', COALESCE(GROUP_CONCAT(NULLIF(SUBSTR(CAST({0} AS CHAR), 2, CHAR_LENGTH(CAST({0} AS CHAR)) - 2), '') SEPARATOR ','), ''), ']') AS JSON) END)");
         m.insert("ArrayConcat", "JSON_MERGE_PRESERVE({0}, {1})");
         m.insert("Range", "(SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(synalog_r.n - 1 ORDER BY synalog_r.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM JSON_TABLE(CONCAT('[', REPEAT('0,', GREATEST({0}, 0)), '0]'), '$[*]' COLUMNS (n FOR ORDINALITY)) AS synalog_r WHERE synalog_r.n <= {0})");
-        m.insert("Join", "(CASE WHEN {0} IS NULL OR {1} IS NULL THEN NULL ELSE COALESCE((SELECT GROUP_CONCAT(synalog_j.v ORDER BY synalog_j.i SEPARATOR {1}) FROM (SELECT {0} AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (i FOR ORDINALITY, v TEXT COLLATE utf8mb4_0900_bin PATH '$')) AS synalog_j), '') END)");
+        // SEPARATOR takes a literal alone: the separator is before each element,
+        // and the first one is cut.
+        m.insert("Join", "(CASE WHEN {0} IS NULL OR {1} IS NULL THEN NULL ELSE COALESCE((SELECT SUBSTRING(GROUP_CONCAT(CONCAT({1}, synalog_j.v) ORDER BY synalog_j.i SEPARATOR ''), CHAR_LENGTH({1}) + 1) FROM (SELECT {0} AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (i FOR ORDINALITY, v TEXT COLLATE utf8mb4_0900_bin PATH '$')) AS synalog_j), '') END)");
         // The text quoted as JSON, each separator the end of an element.
         m.insert("Split", "CAST(CONCAT('[', REPLACE(JSON_QUOTE({0}), SUBSTR(JSON_QUOTE({1}), 2, CHAR_LENGTH(JSON_QUOTE({1})) - 2), '\",\"'), ']') AS JSON)");
         // Null for a null list; values compared as JSON (numbers as numbers).
