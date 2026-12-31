@@ -4,7 +4,7 @@ execute the generated SQL on a real engine.
 Two layers:
   1. Execution — the SQL is valid for the dialect and runs without error.
   2. Cross-engine consistency — every engine returns the same rows as DuckDB
-     (the in-process reference engine), compared by `values.same`.
+     (the in-process reference engine), compared by `values.check`.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ import functools
 import pytest
 
 from conftest import ENGINES, fixture_names, plan_fixture, same_program_as_duckdb
-from values import in_order, same
+from values import check, in_order
 
 # ---------------------------------------------------------------------------
 # Layer 1: every fixture executes on its engine
@@ -73,7 +73,7 @@ def test_matches_duckdb(runner_for, engine, name):
     runner_for(engine)  # skips when the engine is unavailable
     unordered = name in UNORDERED_ARRAYS
     rows, expected = in_order(_engine_rows(engine, name), unordered), in_order(_reference_rows(name), unordered)
-    assert same(engine, rows, expected), f"{engine}: {rows}, duckdb: {expected}"
+    check(f"{name} on {engine}, against duckdb", engine, rows, expected)
 
 
 # ---------------------------------------------------------------------------

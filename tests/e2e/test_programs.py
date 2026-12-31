@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 from conftest import ENGINES, skip_if_sqlite_too_old, table_steps
-from values import same
+from values import check
 
 PROGRAMS = Path(__file__).resolve().parents[1] / "programs"
 EXPECT = re.compile(r"^#\s*Expect:\s*(rows|page|search)\s+(.*)$")
@@ -74,8 +74,7 @@ def test_program_rows(runner_for, engine, path, kind, rest):
     started = time.monotonic()
     got = runner.run_plan(table_steps(engine, source) + steps)
     elapsed = time.monotonic() - started
-    want = ast.literal_eval(literal)
-    assert same(engine, got, want), f"{predicate} on {engine}: got {got}, expected {want}"
+    check(f"{predicate} on {engine}", engine, got, ast.literal_eval(literal))
     if (within := WITHIN.search(source)) is not None:
         assert elapsed <= float(within.group(1)), f"{predicate} on {engine}: {elapsed:.1f}s, past {within.group(1)}s"
 

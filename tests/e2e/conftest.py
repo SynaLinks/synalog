@@ -31,7 +31,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).parents[1]))
 from runners import make_runner
-from known_failures import KNOWN_FAILURES, test_key
+from known_failures import KNOWN_FAILURES, KnownFailure, test_key
 from tables import statements
 
 E2E_DIR = Path(__file__).parent
@@ -262,9 +262,22 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker(pytest.mark.xdist_group(engine))
             # A test known to fail on the engine (known_failures.py) must
             # fail: one that passes is reported, and leaves the list.
-            reason = KNOWN_FAILURES.get(engine, {}).get(test_key(item.name))
-            if reason:
-                item.add_marker(pytest.mark.xfail(reason=reason, strict=True))
+            known = KNOWN_FAILURES.get(engine, {}).get(test_key(item.name))
+            if known:
+                item.add_marker(pytest.mark.xfail(reason=known.reason, raises=KnownFailure, strict=True))
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_call(item):
+    """A listed test that fails the way its entry states raises `KnownFailure`,
+    the one exception its xfail accepts."""
+    known = KNOWN_FAILURES.get(item_engine(item), {}).get(test_key(item.name))
+    try:
+        return (yield)
+    except Exception as error:
+        if known and known.failure(error):
+            raise KnownFailure(known.reason) from error
+        raise
 
 
 def pytest_runtest_logreport(report):

@@ -61,3 +61,15 @@ def in_order(rows, unordered_lists: bool = False) -> list:
     if unordered_lists:
         rows = [tuple(sorted(v, key=key) if isinstance(v, list) else v for v in map(_decoded, row)) for row in rows]
     return sorted(rows, key=key)
+
+
+class RowsDiffer(AssertionError):
+    def __init__(self, what: str, engine: str, got, want):
+        super().__init__(f"{what}: got {got}, expected {want}")
+        self.engine, self.got, self.want = engine, got, want
+
+
+def check(what: str, engine: str, got, want) -> None:
+    """Fail unless the rows `got` on an engine are the rows `want`."""
+    if not same(engine, got, want):
+        raise RowsDiffer(what, engine, got, want)
