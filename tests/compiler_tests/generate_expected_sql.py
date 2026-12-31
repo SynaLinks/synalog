@@ -23,6 +23,7 @@ Requires the logica package (GitHub main, see DEVIATIONS.md / project notes):
 import concurrent.futures
 import glob
 import os
+import re
 import signal
 import sys
 
@@ -115,9 +116,32 @@ def _rebrand(sql, engine=None):
         sql = sql.replace(a, b)
     if engine == "duckdb":
         # DuckDB deprecated the single-arrow lambda; emit `lambda x: body`.
-        import re as _re
-        sql = _re.sub(r"(\b\w+) -> ", r"lambda \1: ", sql)
+        sql = re.sub(r"(\b\w+) -> ", r"lambda \1: ", sql)
     return _HEADER + sql
+
+
+# What sets an engine up before the query, in upstream's words or synalog's.
+_SETUP = re.compile(r"--|drop type|create (schema|type|sequence)|set |DO \$\$", re.IGNORECASE)
+
+
+def _query(sql):
+    """The SQL without what synalog writes otherwise for every program: the
+    setup, the names of record types, the casts of lists, NULLS LAST, the
+    E'...' texts, the numbers of variables and the order of conditions."""
+    lines, in_do = [], False
+    for line in sql.splitlines():
+        text = line.strip()
+        in_do = in_do or text == "DO $$"
+        if not (in_do or _SETUP.match(text)):
+            lines.append(line)
+        in_do = in_do and text != "END $$;"
+    sql = "\n".join(lines).replace(" NULLS LAST", "")
+    sql = re.sub(r"\bE'", "'", sql)
+    sql = re.sub(r"::\w+\[\]", "", sql)
+    sql = re.sub(r"(::)?(synalog_home\.)?synalogrecord\d+", "rec", sql)
+    numbers = {}
+    sql = re.sub(r"\bx_\d+\b", lambda m: numbers.setdefault(m[0], f"x_{len(numbers)}"), sql)
+    return sorted(re.split(r"\s+AND\s+|\s+", sql))
 
 
 def generate_for_file(l_path, engine, timeout=30):
@@ -182,7 +206,7 @@ def process_engine(engine):
             with open(os.path.join(engine, f"{stem}.sql"), 'x') as f:
                 f.write(sql)
         except FileExistsError as existing:
-            same = open(existing.filename).read() == sql
+            same = _query(open(existing.filename).read()) == _query(sql)
             stats["same" if same else "kept"] += 1
             log.append(f"  {stem}... " + ("SAME" if same else "KEPT (upstream's SQL is another, see DEVIATIONS.md)"))
             continue
