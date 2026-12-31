@@ -40,6 +40,13 @@ carries it.
 
 ### Fixed
 
+- **Security:** a string of a program that held `{0}`, `{1}`, ... could become SQL: `Replace("{1}", " || (SELECT ...) || ", "x")` read a table the program did not name, and `check` said nothing. It could not write outside `synalog_home`. The same strings also gave wrong values (`x in ["{1}"]`) or a syntax error. Every version up to 3.0.0 has it.
+- A string keeps its line breaks as they are: in a nested rule spaces were added after them, so its length, and whether it equals another, were wrong.
+- A whole-number step past 64 bits is an error on SQLite and ClickHouse inside a calculation in floats too: `(a * b) * 0.5` went on with a wrong value.
+- Lists and records on SQLite: `[1] in [[1], [2]]` was always false, and `[1]` and `[1.0]` were two values in `==`, `is`, `distinct`, joins, negations and `Count=`.
+- A boolean is 1 or 0 in `ToInt64`, `ToFloat64`, and `Cast` or `TryCast` to a number, and `true` or `false` as a text, on every engine: `ToInt64(true)` was an error on DuckDB, `TryCast(true, "INTEGER")` null there, `Cast(true, "TEXT")` was `1` on SQLite.
+- A `Cast` type whose brackets do not match by kind (`"INT <) , 5 AS b, (3>"`) is refused.
+- Compiling a disjunction inside an aggregate says what `check` says, not a name of the compiler's own.
 - Presto: a `distinct` or an aggregation ran forever when a condition set one key to the value another was computed to be (`P(x:, y: 0) distinct :- T(x:), x == 0;`): Presto's optimizer never ended on it. The keys are computed in a subquery there.
 - Databricks: `ArgMax=` and `ArgMin=` over no rows are null, as on the other engines, not an error.
 - `synalog discover` keeps the columns whose names need quoting, such as `Order ID`, which it left out: the table's file reads them in backticks, ``Orders(order_id:) :- orders(`Order ID`: order_id);``. Two columns are never read into one variable.
