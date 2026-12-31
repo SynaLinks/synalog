@@ -10,9 +10,9 @@ maturin develop --release    # install into the active venv
 maturin build --release      # produce a wheel in target/wheels/
 ```
 
-### Z3
+### Z3 and Clingo
 
-[Proofs of assertions](assertions.md#proving-assertions) need Z3, which is built from source and linked into the package. The first build takes minutes, and needs CMake 3.26 or later, Python and a C++20 compiler with `<format>` (GCC 13, Clang 17, Xcode 15 or Visual Studio 2022). On macOS, set `MACOSX_DEPLOYMENT_TARGET=13.3` or later: `<format>` needs it.
+[Proofs of assertions](assertions.md#proving-assertions) need Z3, and [constrained search](language/constrained-search.md) needs Clingo: both are built from source and linked into the package. The first build takes minutes, and needs CMake 3.26 or later, Python and a C++20 compiler with `<format>` for Z3 (GCC 13, Clang 17, Xcode 15 or Visual Studio 2022). On macOS, set `MACOSX_DEPLOYMENT_TARGET=13.3` or later: `<format>` needs it.
 
 ```bash
 MACOSX_DEPLOYMENT_TARGET=13.3 maturin build --release                     # the variable is for macOS only

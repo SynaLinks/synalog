@@ -30,6 +30,6 @@ t_1_A AS (SELECT
 FROM
   t_4_N AS t_2_N)
 SELECT
-  JSON_EXTRACT(t_0_A.best, '$."s"') AS s
+  (JSON_UNQUOTE(NULLIF(JSON_EXTRACT(t_0_A.best, '$."s"'), CAST('null' AS JSON))) COLLATE utf8mb4_0900_bin) AS s
 FROM
   t_1_A AS t_0_A;

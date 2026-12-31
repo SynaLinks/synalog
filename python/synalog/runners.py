@@ -49,6 +49,8 @@ import time
 from collections.abc import Mapping
 from pathlib import Path
 
+from . import _synalog
+
 Result = tuple[list[str], list[tuple]]
 
 # File formats accepted by the `loads` argument of run_sql.
@@ -593,6 +595,7 @@ class DuckDbSession(Session):
             ) from None
         path = _project_file(connection, loads) if connection is not None else None
         # What a run computes is stored in memory, beside the project's file.
+        self.duckdb = duckdb
         self.conn = duckdb.connect(":memory:")
         if path is not None:
             self._attach(path)
@@ -644,6 +647,24 @@ class DuckDbSession(Session):
         if cur is None or cur.description is None:
             return None
         return [col[0] for col in cur.description], cur.fetchall()
+
+    def add_clingo(self, source: str, import_root: list[str] | None) -> None:
+        """The function `Clingo` of the program `source` (`_synalog.clingo`)."""
+        try:
+            import numpy  # noqa: F401 - DuckDB calls a Python function through it
+        except ImportError:
+            raise RunnerUnavailable("Clingo(...) on duckdb needs the 'numpy' package: pip install numpy") from None
+
+        def models(by, predicates, facts):
+            found = _synalog.clingo(source, by, predicates, facts, import_root=import_root)
+            return [{"model_id": i, "model": model} for i, model in enumerate(found)]
+
+        with contextlib.suppress(self.duckdb.InvalidInputException):
+            self.conn.remove_function("Clingo")  # of the program run before
+        fact = "STRUCT(predicate VARCHAR, args VARCHAR[])"
+        self.conn.create_function(
+            "Clingo", models, ["VARCHAR", "VARCHAR[]", f"{fact}[]"], f"STRUCT(model_id BIGINT, model {fact}[])[]"
+        )
 
     def close(self) -> None:
         self.conn.close()
@@ -1156,11 +1177,53 @@ def run_plan(steps: list[dict], s: Session) -> Result:
         return _run_steps(steps, s)
 
 
-def _run_steps(steps: list[dict], s: Session) -> Result:
+# Between the models' rows, a row's parts and its values (src/clingo/outside.rs).
+_ROWS, _PARTS, _VALUES = "\x1e", "\x1f", "\x1d"
+
+
+def _models(plan: dict, asked: str, given: str, by: str, s: Session, running: tuple[str, ...]) -> str:
+    """The models of a call of `Clingo`, as the text the plan reads them from.
+    `asked` and `given` are the predicates of what the call is given, `by`
+    the one whose rule makes it."""
+    if asked in running:
+        raise ValueError(
+            "A recursion goes through Clingo, which only duckdb runs: compute the facts given to Clingo without its models"
+        )
+    arguments = plan | {"limit": None, "offset": None, "pattern": None, "assertion": None}
+    names, facts = (
+        _run_steps(_synalog.plan(**arguments | {"predicate": p}), s, (*running, asked))[1] for p in (asked, given)
+    )
+    read = [
+        {"predicate": predicate, "args": args.split(_VALUES) if int(size) else []} for predicate, args, size in facts
+    ]
+    if any(len(fact["args"]) != int(size) for fact, (_, _, size) in zip(read, facts)):
+        raise ValueError(
+            "A fact given to Clingo holds a null or a control character (U+001D): leave the row out, or clean it (Coalesce, Replace)"
+        )
+    models = _synalog.clingo(plan["source"], by, [name for (name,) in names], read, import_root=plan["import_root"])
+    rows = [
+        (str(i), str(place), fact["predicate"], str(len(fact["args"])), _VALUES.join(fact["args"]))
+        for i, model in enumerate(models)
+        for place, fact in enumerate(model)
+    ]
+    if any(_ROWS in part or _PARTS in part for row in rows for part in row):
+        raise ValueError("A text given to Clingo holds a control character (U+001E or U+001F): remove it (Replace)")
+    if not all(models):
+        raise ValueError("Clingo found a model without any row, which only duckdb can give back: give it a predicate that always has one")
+    return _ROWS.join(_PARTS.join(row) for row in rows)
+
+
+def _run_steps(steps: list[dict], s: Session, running: tuple[str, ...] = ()) -> Result:
     result: Result = ([], [])
     try:
         for step in steps:
-            if step["kind"] in ("setup", "sql"):
+            if step["kind"] == "models":
+                plan = step["plan"]
+                found = {i: _models(plan, asked, given, by, s, running) for i, asked, given, by in step["calls"]}
+                result = _run_steps(_synalog.plan(**plan | {"models": (plan["models"] or {}) | found}), s, running)
+            elif step["kind"] == "clingo":
+                s.add_clingo(step["source"], step["import_root"])
+            elif step["kind"] in ("setup", "sql"):
                 if _has_code(step["sql"]):
                     result = s.run(step["sql"])
             else:

@@ -34,6 +34,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "clingox-sys"
+version = "508.2.0-beta.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a33ba5d3486254a19cfe3bb5e60f48f5089dbede73d2619a5de940285db33130"
+dependencies = [
+ "cmake",
+]
+
+[[package]]
 name = "cmake"
 version = "0.1.58"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -317,6 +326,7 @@ name = "synalog"
 version = "3.1.0"
 dependencies = [
  "anyhow",
+ "clingox-sys",
  "indexmap",
  "pyo3",
  "regex",

@@ -660,8 +660,9 @@ A program's text reaches SQL as literals and checked names only
 - `${flag}` is not substituted into the SQL text (upstream did, inside string
   literals too); `FlagValue("flag")` gives a flag as a string literal.
 - A program reaches no file, process or service: the library's `ReadFile`,
-  `ReadJson`, `WriteFile`, `PrintToConsole`, `Intelligence` and Clingo
-  functions are gone, and `@Ground(..., copy_to_file:)` is refused.
+  `ReadJson`, `WriteFile`, `PrintToConsole`, `Intelligence` and `RunClingo*`
+  (a text run as a program) functions are gone; `Clingo(predicates, facts)`
+  runs the program's own rules only, every text quoted, and `@Ground(..., copy_to_file:)` is refused.
 - Databricks quotes an identifier's backtick by doubling it (upstream wrote
   `` \` ``, which Spark does not read); BigQuery escapes a backslash in one.
 

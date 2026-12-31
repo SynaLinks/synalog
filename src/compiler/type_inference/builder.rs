@@ -83,11 +83,16 @@ impl TypesGraphBuilder {
 
     /// Get from cache or add expression.
     fn get_or_cache(&mut self, expr: Expression) -> Expression {
-        // A call is one vertex per use: its usage number is part of its key.
-        let key = match &expr {
-            Expression::PredicateAddressing { predicate_id, .. } => format!("{}#{}", expr, predicate_id),
-            _ => expr.to_string(),
-        };
+        // A call is one vertex per use: its usage number is part of its key,
+        // and of the key of its fields.
+        fn key_of(expr: &Expression) -> String {
+            match expr {
+                Expression::PredicateAddressing { predicate_id, .. } => format!("{}#{}", expr, predicate_id),
+                Expression::SubscriptAddressing { base, subscript_field, .. } => format!("{}.{}", key_of(base), subscript_field),
+                _ => expr.to_string(),
+            }
+        }
+        let key = key_of(&expr);
         if let Some(cached) = self.expressions_cache.get(&key) {
             cached.clone()
         } else {
@@ -535,11 +540,21 @@ impl TypesGraphBuilder {
                 }
             }
 
-            let result = Expression::list_literal(elements);
             let bounds = (
                 total_min.map(|m| m - 1).unwrap_or(0),
                 total_max.map(|m| m + 1).unwrap_or(0),
             );
+            let literal = Expression::list_literal(elements.clone());
+            // As a record's fields: what is learnt of an element later is
+            // learnt of the list.
+            if !elements.iter().any(|e| matches!(e, Expression::Variable { .. })) {
+                return (literal, bounds);
+            }
+            let result = self.unknown();
+            for element in elements {
+                graph.connect(Edge::equality_of_element(result.clone(), element, bounds));
+            }
+            graph.connect(Edge::equality(result.clone(), literal, bounds));
             return (result, bounds);
         }
 
@@ -567,6 +582,22 @@ impl TypesGraphBuilder {
         // A list collected (`List= x`, `Set= x`) is a list of its argument.
         if predicate_name == "List" || predicate_name == "Set" {
             let element = self.get_or_cache(Expression::predicate_addressing(&predicate_name, "col0", predicate_id));
+            graph.connect(Edge::equality_of_element(result.clone(), element, bounds));
+        }
+        // `a -> b` is {arg: a, value: b}.
+        if predicate_name == "->" {
+            for (field, side) in [("arg", "left"), ("value", "right")] {
+                let side = self.get_or_cache(Expression::predicate_addressing(&predicate_name, side, predicate_id));
+                let field = self.get_or_cache(Expression::subscript_addressing(result.clone(), field));
+                graph.connect(Edge::field_belonging(result.clone(), field.clone(), bounds));
+                graph.connect(Edge::equality(field, side, bounds));
+            }
+        }
+        // `Array= order -> x` is a list of x.
+        if predicate_name == "Array" {
+            let arrow = self.get_or_cache(Expression::predicate_addressing(&predicate_name, "col0", predicate_id));
+            let element = self.get_or_cache(Expression::subscript_addressing(arrow.clone(), "value"));
+            graph.connect(Edge::field_belonging(arrow, element.clone(), bounds));
             graph.connect(Edge::equality_of_element(result.clone(), element, bounds));
         }
 
@@ -668,11 +699,19 @@ impl TypesGraphBuilder {
             total_max = Some(max_ignoring_none(total_max, bounds.1));
         }
 
-        let result = Expression::record_literal(fields);
         let bounds = (
             total_min.map(|m| m - 1).unwrap_or(0),
             total_max.map(|m| m + 1).unwrap_or(0),
         );
+        // The literal holds its fields as they are known here: the record has
+        // a vertex of its own, tied to what is learnt of each field later.
+        let result = self.unknown();
+        for (name, value) in &fields {
+            let field = self.get_or_cache(Expression::subscript_addressing(result.clone(), name));
+            graph.connect(Edge::field_belonging(result.clone(), field.clone(), bounds));
+            graph.connect(Edge::equality(field, value.clone(), bounds));
+        }
+        graph.connect(Edge::equality(result.clone(), Expression::record_literal(fields), bounds));
         (result, bounds)
     }
 
@@ -813,6 +852,21 @@ mod tests {
         // Text against a number: refused here, not by the database at run time.
         assert!(!infers(&format!("{facts}\nOdd(scheme:) :- Card(scheme:), 1 <= scheme;")));
         assert!(!infers(&format!("{facts}\nOdd(bin:) :- Card(bin:, scheme:), bin < scheme;")));
+    }
+
+    /// The type of a value crosses the records and lists it is put in.
+    #[test]
+    fn test_a_type_crosses_records_and_ordered_lists() {
+        let parsed = crate::parser::parse_file(
+            "W(m:, l? Array= p -> {q:, a:}) distinct :- m in [0], p in [0], q in [\"A\"], a == Split(\"x,y\", \",\");\n\
+             V() Array= m -> {i: m, l:} :- W(m:, l:);", None, &[]).unwrap();
+        let rules = parsed.as_object()["rule"].as_array();
+        let mut inference = super::super::TypeInference::new(TypesGraphBuilder::new().run_rules(rules.iter()));
+        inference.infer().unwrap();
+        assert_eq!(
+            inference.get_type("V", "synalog_value").unwrap().to_string(),
+            "[{i: number, l: [{a: [string], q: string}]}]"
+        );
     }
 
     /// A built-in's argument of the wrong type is refused here, not by the

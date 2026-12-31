@@ -19,6 +19,7 @@ carries it.
 - `synalog discover` declares the types of the columns it reads, from the database's schema. Discovering a project again adds the types to its tables, so a rule that uses a column as another type is then refused.
 - `synalog verify` compares the declared types with the database's, and fails on one that does not match, or on a `Required` column with nulls (docs/cli.md).
 - Proofs: `synalog program.l verify` says which assertions hold on every database, by the rules alone or given other assertions, which only the data can confirm (`proved for every database where Order.positive holds`), and does not run those on the data. `synalog.prove` does the same in Python, and says why the others are not proved. Every engine has them but BigQuery. Z3 is part of the package: nothing else to install. On macOS the package now needs version 13.3 or later ([Proving assertions](docs/assertions.md#proving-assertions)).
+- `Clingo(predicates, facts)`, Logica's: the models of the rules marked `couldbe`, `cantbe` and `shouldbe`, on every engine, with `ClingoFact`, `ExtractClingoCall`, `RenderClingoModel` and `ISum` ([Constrained search](docs/language/constrained-search.md)). Clingo is part of the package: nothing else to install. The other engines get the models with the query: they run each call once, not per row, nor in a recursion. A predicate whose rule calls `Clingo` needs `@ConstrainedSearch(P, models_limit: 100)`, with `time_limit:` in seconds if wanted, in place of the settings Logica reads from `@Engine`. These names are now reserved. Building Synalog from source needs CMake and a C++ compiler.
 
 ### Removed
 
@@ -69,6 +70,8 @@ carries it.
 - MySQL: a whole number read out of a list keeps all its digits, where it is known to be one (a declared `[Int]`, a list written out): past 2^53 it was rounded.
 - An integer past 64 bits is an error on every engine, or exact in a larger type, never a wrong number. ClickHouse wrapped around (the sum of two positive integers could be negative) and SQLite went on with floats: the SQL of a calculation, and of a sum on ClickHouse, now checks for it. Such a query takes longer: about twice as long for one that only computes, 5% for a sum. On Databricks a connection sets `ANSI_MODE`, the default but for older accounts.
 - Databricks: an element past the end of a list is null, as on the other engines, not an error under `ANSI_MODE`. It needs Spark 3.3 or later.
+- The type of a value is known through the records and lists it is put in, an ordered list (`Array=`) and the parts of a `Split` included. PostgreSQL, Trino, Presto, Databricks and ClickHouse refused a program reading a list of records out of an ordered list; on MySQL, `Element` of an ordered list gave the JSON of a text (`"tea"`, quoted) or of a number rather than the value.
+- A function of the library that the engine does not have (`UniqueNumber()` on PostgreSQL) is an error when compiling. It was read as a table of that name, for the database to refuse.
 - MySQL: a recursion deeper than 1000 steps over a cycle in the data runs to its depth. MySQL stopped it with an error ("Recursive query aborted after 1001 iterations"): a program with a recursive query now sets `cte_max_recursion_depth` to its maximum in its preamble, its declared depth ending the query.
 
 ## 3.1.0 - 2026-12-23

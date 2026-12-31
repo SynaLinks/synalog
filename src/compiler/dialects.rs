@@ -2688,6 +2688,33 @@ MergeList(e) = SqlExpr("flatten(array_agg({e}))", {e:});
 ProverChoice(slot, options:) = options[i] :-
   i = NaturalHash("ProverChoice-" ++
                   ToString(UniqueNumber())) % Size(options);
+
+# The models of the program's rules for `predicates` (couldbe, cantbe,
+# shouldbe), given `facts`. Clingo is a function of the session that runs the plan.
+Clingo(predicates, facts) = SynalogClingoWithin(predicates, facts, "");
+
+# What a call becomes: `by` is the predicate whose rule makes it.
+SynalogClingoWithin(predicates, facts, by) = models :-
+  facts ~ [{predicate: Str, args: [Str]}],
+  models = SqlExpr("Clingo({by}, {predicates}, {facts})", {by:, predicates:, facts:}),
+  models ~ [{model_id: Num, model: [{predicate: Str, args: [Str]}]}];
+
+ClingoFact(predicate, args) = {predicate:, args:};
+
+ExtractClingoCall(a, b, c, d, e, f, g, h, predicate:, model_id:) = models :-
+  model in models,
+  model_id = model.model_id,
+  entry in model.model,
+  entry.predicate = predicate,
+  args = entry.args,
+  a = args[0], b = args[1], c = args[2], d = args[3],
+  e = args[4], f = args[5], g = args[6], h = args[7];
+
+RenderClingoModel(model, sep) = Coalesce(Join(
+    List{fact.predicate ++ "(" ++ Coalesce(Join(fact.args, ", "), "") ++ ")" :- fact in model}, sep), "");
+
+# `ISum{ id -> v :- ... }` adds v once per id. In Clingo `Sum{ v :- ... }` adds equal values once.
+ISum(a) = SqlExpr("SUM({value})", {value: a.value});
 "#
     }
 

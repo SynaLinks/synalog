@@ -75,4 +75,4 @@ FROM
   synalog_home.synalog_home.Place AS Place, synalog_home.synalog_home.Place AS t_0_Place
 WHERE
   (Place.name < t_0_Place.name) AND
-  (IF(t_0_Place.p IS NULL OR Place.p IS NULL, NULL, t_0_Place.p IS NOT DISTINCT FROM Place.p));
+  (IF(t_0_Place.p IS NULL, NULL, ROW(t_0_Place.p IS NULL, ROW(t_0_Place.p.city IS NULL, COALESCE(t_0_Place.p.city, '')), ROW(t_0_Place.p.dept IS NULL, COALESCE(t_0_Place.p.dept, '')))) = IF(Place.p IS NULL, NULL, ROW(Place.p IS NULL, ROW(Place.p.city IS NULL, COALESCE(Place.p.city, '')), ROW(Place.p.dept IS NULL, COALESCE(Place.p.dept, '')))));

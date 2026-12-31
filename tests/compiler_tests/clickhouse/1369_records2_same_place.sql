@@ -83,4 +83,4 @@ FROM
   synalog_home.Place AS Place, synalog_home.Place AS t_0_Place
 WHERE
   (Place.name < t_0_Place.name) AND
-  (IF(t_0_Place.p IS NULL OR Place.p IS NULL, NULL, t_0_Place.p IS NOT DISTINCT FROM Place.p));
+  (tuple(t_0_Place.p IS NULL, tuple(tupleElement(t_0_Place.p, 'city') IS NULL, COALESCE(tupleElement(t_0_Place.p, 'city'), '')), tuple(tupleElement(t_0_Place.p, 'dept') IS NULL, COALESCE(tupleElement(t_0_Place.p, 'dept'), ''))) = tuple(Place.p IS NULL, tuple(tupleElement(Place.p, 'city') IS NULL, COALESCE(tupleElement(Place.p, 'city'), '')), tuple(tupleElement(Place.p, 'dept') IS NULL, COALESCE(tupleElement(Place.p, 'dept'), ''))));

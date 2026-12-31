@@ -89,7 +89,7 @@ t_0_T AS (SELECT * FROM (
 SELECT * FROM (
 SELECT
   T.name AS name,
-  JSON_EXTRACT(T.r, '$."tag"') AS tag
+  (JSON_UNQUOTE(NULLIF(JSON_EXTRACT(T.r, '$."tag"'), CAST('null' AS JSON))) COLLATE utf8mb4_0900_bin) AS tag
 FROM
   t_0_T AS T
 ) AS UNUSED_TABLE_NAME ORDER BY name IS NULL, name, tag IS NULL, tag;

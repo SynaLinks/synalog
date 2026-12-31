@@ -80,7 +80,7 @@ FROM
 WHERE
   (B.author = 'dick'))
 SELECT
-  JSON_EXTRACT(L.best, '$."title"') AS title,
-  JSON_EXTRACT(L.best, '$."pages"') AS pages
+  (JSON_UNQUOTE(NULLIF(JSON_EXTRACT(L.best, '$."title"'), CAST('null' AS JSON))) COLLATE utf8mb4_0900_bin) AS title,
+  JSON_VALUE(JSON_EXTRACT(L.best, '$."pages"'), '$' RETURNING SIGNED ERROR ON ERROR) AS pages
 FROM
   t_0_L AS L;

@@ -10,6 +10,7 @@ use std::collections::{BTreeMap, HashMap};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
+use crate::clingo::{limits, limits_fix, with_callers, outside, render::render, solve::solve, Fact};
 use crate::compiler::annotations::{declared_engine as program_declared_engine, engine_for};
 use crate::compiler::dialects;
 use crate::compiler::universe::{SynalogProgram, Pagination, PlanStep};
@@ -54,7 +55,7 @@ fn check_engine(engine: Option<&str>) -> PyResult<()> {
 /// `@Engine` names, else for duckdb.
 fn build_program(parsed: &Json, engine: Option<&str>) -> PyResult<SynalogProgram> {
     SynalogProgram::new(
-        parsed,
+        &with_callers(parsed),
         HashMap::new(),
         HashMap::new(),
         &engine_for(parsed, engine),
@@ -66,7 +67,7 @@ type Types = HashMap<String, HashMap<String, Held>>;
 
 /// The type of a column, and of one that holds unsigned integers the SQL type
 /// it is read as: those of the language are all signed.
-#[derive(FromPyObject)]
+#[derive(Clone, FromPyObject, IntoPyObject)]
 enum Held {
     Type(String),
     Signed(String, String),
@@ -587,13 +588,20 @@ fn run_tag() -> String {
 /// again, at most `repetitions` times, until the `changed` query returns 0.
 /// `synalog.execute` runs plans; `compile` writes the loops out instead.
 ///
+/// A plan that calls `Clingo(...)` starts with `{"kind": "clingo", "source": ...,
+/// "import_root": ...}`: the function to have on the session, `_synalog.clingo`
+/// of that program. On another engine than duckdb, whose queries cannot call it,
+/// the plan is `{"kind": "models", "calls": [...], "plan": {...}}` alone: the
+/// calls to run first, and the arguments of this function to call again with
+/// their `models` (`synalog.runners` does both).
+///
 /// With `assertion`, the plan computes the counterexamples of the assertion of
 /// that name of `predicate`; with `pattern`, the predicate's rows matching it,
 /// as `search`. `limit`/`offset` paginate as in `compile`. `types` are those the
 /// database has of its tables' columns, as a program declares them (`{"orders":
 /// {"amount": "Float"}}`): a comparison of floats takes a NaN into account.
 #[pyfunction]
-#[pyo3(signature = (source, predicate, limit=None, offset=None, engine=None, import_root=None, pattern=None, assertion=None, types=None))]
+#[pyo3(signature = (source, predicate, limit=None, offset=None, engine=None, import_root=None, pattern=None, assertion=None, types=None, models=None))]
 #[allow(clippy::too_many_arguments)]
 fn plan(
     py: Python<'_>,
@@ -606,8 +614,9 @@ fn plan(
     pattern: Option<&str>,
     assertion: Option<&str>,
     types: Option<Types>,
+    models: Option<BTreeMap<usize, String>>,
 ) -> PyResult<Vec<Py<PyAny>>> {
-    let steps = py.detach(|| {
+    let (waiting, steps) = py.detach(|| {
         check_engine(engine)?;
         let (source, predicate) = match assertion {
             Some(name) => {
@@ -620,10 +629,18 @@ fn plan(
             }
             None => (source.to_string(), predicate.to_string()),
         };
-        let parsed = parse_source(&source, None, import_root)?;
+        let mut parsed = with_callers(&parse_source(&source, None, import_root.clone())?);
         let names = PredicateNames::of(&parsed);
+        if engine_for(&parsed, engine) != "duckdb" {
+            let rules = parsed.as_object_mut().get_mut("rule").expect("a program has rules").as_array_mut();
+            let models = models.clone().unwrap_or_default();
+            let waiting = outside::take_out(rules, &names.internal(&predicate), &models).map_err(written_err(&names))?;
+            if !waiting.is_empty() {
+                return Ok((waiting, vec![]));
+            }
+        }
         let mut program = build_program(&parsed, engine)?;
-        know_types(&mut program, types)?;
+        know_types(&mut program, types.clone())?;
         // The tables a plan computes are its run's: concurrent runs of programs
         // grounding the same predicate must not share them.
         program.annotations.session_tables = true;
@@ -632,8 +649,39 @@ fn plan(
         program
             .formatted_predicate_plan(&names.internal(&predicate), Some(&pagination), pattern)
             .map_err(written_err(&names))
+            .map(|steps| (vec![], steps))
     })?;
-    steps
+    if !waiting.is_empty() {
+        let arguments = pyo3::types::PyDict::new(py);
+        arguments.set_item("source", source)?;
+        arguments.set_item("predicate", predicate)?;
+        arguments.set_item("limit", limit)?;
+        arguments.set_item("offset", offset)?;
+        arguments.set_item("engine", engine)?;
+        arguments.set_item("import_root", import_root)?;
+        arguments.set_item("pattern", pattern)?;
+        arguments.set_item("assertion", assertion)?;
+        arguments.set_item("types", types)?;
+        arguments.set_item("models", models)?;
+        let dict = pyo3::types::PyDict::new(py);
+        dict.set_item("kind", "models")?;
+        dict.set_item("calls", waiting.iter().map(|(i, by)| (*i, outside::asked(*i), outside::given(*i), by)).collect::<Vec<_>>())?;
+        dict.set_item("plan", arguments)?;
+        return Ok(vec![dict.into_any().unbind()]);
+    }
+    let calls_clingo = |sql: &String| sql.contains("Clingo(");
+    let clingo = steps.iter().any(|step| match step {
+        PlanStep::Setup(sql) | PlanStep::Sql(sql) => calls_clingo(sql),
+        PlanStep::Loop { body, .. } => body.iter().any(calls_clingo),
+    });
+    let function = clingo.then(|| {
+        let dict = pyo3::types::PyDict::new(py);
+        dict.set_item("kind", "clingo")?;
+        dict.set_item("source", source)?;
+        dict.set_item("import_root", import_root)?;
+        Ok(dict.into_any().unbind())
+    });
+    let steps = steps
         .into_iter()
         .map(|step| {
             let dict = pyo3::types::PyDict::new(py);
@@ -654,8 +702,43 @@ fn plan(
                 }
             }
             Ok(dict.into_any().unbind())
-        })
-        .collect()
+        });
+    function.into_iter().chain(steps).collect()
+}
+
+/// The models of the program's rules for `predicates`, given `facts` (dicts of
+/// a `predicate` and its `args`, texts): what `Clingo(predicates, facts)` is
+/// in a query. Each model is a list of such facts, in the order found: with a
+/// `shouldbe` rule each is better than the one before. Raises ValueError on a
+/// rule Clingo cannot read, and past the limits the program sets for `by`, the
+/// predicate whose rule makes the call.
+#[pyfunction]
+#[pyo3(signature = (source, by, predicates, facts, import_root=None))]
+fn clingo(
+    py: Python<'_>,
+    source: &str,
+    by: &str,
+    predicates: Vec<String>,
+    facts: Vec<Fact>,
+    import_root: Option<Vec<String>>,
+) -> PyResult<Vec<Vec<Fact>>> {
+    py.detach(|| {
+        let parsed = parse_source(source, None, import_root)?;
+        let names = PredicateNames::of(&parsed);
+        let rules: Vec<&Json> = parsed.as_object()["rule"].as_array().iter().collect();
+        let predicates: Vec<String> = predicates.iter().map(|p| names.internal(p)).collect();
+        let facts: Vec<Fact> =
+            facts.into_iter().map(|f| Fact { predicate: names.internal(&f.predicate), ..f }).collect();
+        let program = render(&rules, &predicates, &facts).map_err(written_err(&names))?;
+        let limits = limits(&rules, by)
+            .ok_or_else(|| format!("'{by}' calls Clingo without a limit: {}", limits_fix(by)))
+            .map_err(written_err(&names))?;
+        let mut models = solve(&program, &limits).map_err(written_err(&names))?;
+        for fact in models.iter_mut().flatten() {
+            fact.predicate = names.written(&fact.predicate);
+        }
+        Ok(models)
+    })
 }
 
 /// Predicate names Synalog defines itself, sorted.
@@ -741,6 +824,7 @@ fn _synalog(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(counterexamples_all, m)?)?;
     m.add_function(wrap_pyfunction!(prove, m)?)?;
     m.add_function(wrap_pyfunction!(plan, m)?)?;
+    m.add_function(wrap_pyfunction!(clingo, m)?)?;
     m.add_function(wrap_pyfunction!(quote_value, m)?)?;
     m.add_function(wrap_pyfunction!(statement_text, m)?)?;
     m.add_function(wrap_pyfunction!(reserved_predicates, m)?)?;

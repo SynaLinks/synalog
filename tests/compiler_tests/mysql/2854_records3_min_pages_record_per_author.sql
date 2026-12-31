@@ -82,8 +82,8 @@ GROUP BY 1)
 SELECT * FROM (
 SELECT
   t_0_M.author AS author,
-  JSON_EXTRACT(t_0_M.m, '$."title"') AS title,
-  JSON_EXTRACT(t_0_M.m, '$."v"') AS v
+  (JSON_UNQUOTE(NULLIF(JSON_EXTRACT(t_0_M.m, '$."title"'), CAST('null' AS JSON))) COLLATE utf8mb4_0900_bin) AS title,
+  JSON_VALUE(JSON_EXTRACT(t_0_M.m, '$."v"'), '$' RETURNING SIGNED ERROR ON ERROR) AS v
 FROM
   t_1_M AS t_0_M
 ) AS UNUSED_TABLE_NAME ORDER BY author IS NULL, author, title IS NULL, title, v IS NULL, v;

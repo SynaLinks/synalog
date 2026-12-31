@@ -26,8 +26,8 @@ FROM
   t_3_V AS t_2_V)
 SELECT * FROM (
 SELECT
-  JSON_EXTRACT(NULLIF(x_1.value, CAST('null' AS JSON)), '$."n"') AS n,
-  JSON_EXTRACT(NULLIF(x_1.value, CAST('null' AS JSON)), '$."v"') AS v
+  (JSON_UNQUOTE(NULLIF(JSON_EXTRACT(NULLIF(x_1.value, CAST('null' AS JSON)), '$."n"'), CAST('null' AS JSON))) COLLATE utf8mb4_0900_bin) AS n,
+  JSON_VALUE(JSON_EXTRACT(NULLIF(x_1.value, CAST('null' AS JSON)), '$."v"'), '$' RETURNING SIGNED ERROR ON ERROR) AS v
 FROM
   t_1_L AS t_0_L, LATERAL (SELECT synalog_u.value FROM (SELECT t_0_L.l AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_1
 ) AS UNUSED_TABLE_NAME ORDER BY n IS NULL, n;
