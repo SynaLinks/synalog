@@ -12,6 +12,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use super::WITHIN;
 use crate::parser::{parse_file, Json};
+use crate::verifier::Reach;
 
 /// Between the rows of the models, the parts of a row, and its values
 /// (control characters, which a text to give Clingo may not hold).
@@ -77,10 +78,11 @@ pub fn take_out(rules: &mut Vec<Json>, predicate: &str, models: &BTreeMap<usize,
             rules.extend(models_rules(i, text));
         }
     }
-    let reads = read_by(rules);
+    let reads = read_by(rules.iter());
+    let reach = Reach::of(&reads);
     let model_calls = |from: &str| -> Vec<usize> {
-        let read = reached(from, &reads);
-        (0..calls.len()).filter(|i| read.contains(&format!("{MODELS}{i}"))).collect()
+        let read = reach.under(from);
+        (0..calls.len()).filter(|i| read.contains(format!("{MODELS}{i}").as_str())).collect()
     };
     for (made, functor) in functors(rules) {
         if !model_calls(&functor).is_empty() {
@@ -210,7 +212,7 @@ fn functors(rules: &[Json]) -> Vec<(String, String)> {
 }
 
 /// Every name each predicate's rules hold.
-fn read_by(rules: &[Json]) -> BTreeMap<String, BTreeSet<String>> {
+pub(super) fn read_by<'r>(rules: impl IntoIterator<Item = &'r Json>) -> BTreeMap<String, BTreeSet<String>> {
     let mut out: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     for rule in rules {
         let head = rule.as_object()["head"].as_object();
@@ -222,19 +224,6 @@ fn read_by(rules: &[Json]) -> BTreeMap<String, BTreeSet<String>> {
         }
         if let Some(body) = rule.as_object().get("body") {
             names(body, found);
-        }
-    }
-    out
-}
-
-fn reached(from: &str, reads: &BTreeMap<String, BTreeSet<String>>) -> BTreeSet<String> {
-    let mut out = BTreeSet::new();
-    let mut next = vec![from.to_string()];
-    while let Some(name) = next.pop() {
-        for read in reads.get(&name).into_iter().flatten() {
-            if out.insert(read.clone()) {
-                next.push(read.clone());
-            }
         }
     }
     out
