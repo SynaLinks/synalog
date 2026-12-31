@@ -96,11 +96,13 @@ def _load(conn, database: Path, engine: str, source: Source) -> int:
         if engine == "sqlite"
         else "SELECT table_name FROM information_schema.tables WHERE table_schema = 'main' AND table_catalog = current_database()"
     )
-    if table in {name for (name,) in conn.execute(tables).fetchall()}:
+    # Both engines ignore the case of a name: `orders` is the table `Orders`.
+    there = next((name for (name,) in conn.execute(tables).fetchall() if name.lower() == table), None)
+    if there is not None:
         loaded = conn.execute(f"SELECT path FROM {LOADS_TABLE} WHERE name = ?", [table]).fetchone()
         name_it = f"synalog load NAME={shlex.quote(os.path.relpath(path))}"
         if loaded is None:
-            raise ValueError(f"{database.name} has a table '{table}' that no file was loaded into: give this file another name, {name_it}")
+            raise ValueError(f"{database.name} has a table '{there}' that no file was loaded into: give this file another name, {name_it}")
         before = _absolute(database, loaded[0])
         if before != path and before.exists() and not named:
             raise ValueError(

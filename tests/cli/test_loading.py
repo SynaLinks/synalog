@@ -1,6 +1,7 @@
 """`synalog load`: the data files of a project, in a database of its own."""
 
 import os
+import sqlite3
 
 import duckdb
 import pytest
@@ -129,6 +130,21 @@ def test_a_database_the_project_already_had(shop):
     assert call("discover").exit_code == 0
     assert "id ~ Required(Int)" in (shop / "tables" / "sales_items.l").read_text()
     assert rows("SalesItems", (shop / "tables" / "sales_items.l").read_text()) == [(4,)]
+
+
+@on_both
+def test_a_table_whose_name_differs_by_case_is_kept(shop, engine):
+    connect = duckdb.connect if engine == "duckdb" else sqlite3.connect
+    conn = connect("mine.db")
+    conn.execute("CREATE TABLE Orders AS SELECT 42 AS precious")
+    conn.commit()
+    conn.close()
+    assert call("connect", engine, "path=mine.db").exit_code == 0
+    refused = call("load", "data/orders.csv")
+    assert refused.exit_code == 1 and "a table 'Orders' that no file was loaded into" in refused.output
+    conn = connect("mine.db")
+    assert conn.execute("SELECT * FROM orders").fetchall() == [(42,)]
+    conn.close()
 
 
 @on_both
