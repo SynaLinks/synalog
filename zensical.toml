@@ -1,6 +1,6 @@
 [project]
 site_name = "SynaLog"
-site_description = "Logic programming for AI agents: Datalog-family language compiling to optimized SQL"
+site_description = "Modern logic programming for AI agents: Formally verified Datalog-family language compiling to optimized SQL"
 site_author = "Synalinks"
 site_url = "https://synalinks.github.io/synalog/"
 repo_url = "https://github.com/synalinks/synalog"

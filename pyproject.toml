@@ -6,7 +6,7 @@ build-backend = "maturin"
 name = "synalog"
 # From Cargo.toml's [workspace.package]
 dynamic = ["version"]
-description = "Logic programming for AI agents: Datalog-family language compiling to optimized SQL"
+description = "Modern logic programming for AI agents: Formally verified Datalog-family language compiling to optimized SQL"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
