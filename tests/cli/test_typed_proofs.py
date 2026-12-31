@@ -25,7 +25,7 @@ def verify(tmp_path):
 def test_required_proves_it(verify):
     result = verify()
     assert result.exit_code == 0, result.output
-    assert "proved for every database where" in result.output and "t.id is never null" in result.output
+    assert "✓ P.itself proved\n" in result.output
 
 
 def test_a_null_where_none_is_declared(verify):

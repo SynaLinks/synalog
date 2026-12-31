@@ -19,7 +19,8 @@ import synalog
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = [ROOT / "README.md", *sorted((ROOT / "docs").rglob("*.md"))]
-BLOCK = re.compile(r"```synalog\n(.*?)```", re.S)
+# The README's blocks are "python synalog": GitHub has no colours for Synalog, and reads the first word.
+BLOCK = re.compile(r"```(?:python )?synalog\n(.*?)```", re.S)
 
 #: Errors that only say the excerpt leaves out what it refers to.
 EXCERPT = (

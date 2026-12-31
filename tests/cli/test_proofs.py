@@ -216,10 +216,8 @@ def test_verify_proves_from_what_the_data_confirms(tmp_path):
     assert [line.strip() for line in result.output.splitlines()] == [
         "✓ Order.positive holds",
         "✓ Order.small holds",
-        "✓ Revenue.positive holds",
-        "proved for every database where Order.positive holds and orders.amount holds 64-bit integers",
-        "✓ Small.positive holds",
-        "proved for every database where Order.positive holds and orders.amount holds 64-bit integers",
+        "✓ Revenue.positive proved",
+        "✓ Small.positive proved",
     ]
 
 
@@ -246,7 +244,7 @@ def test_what_is_proved_is_not_run_on_the_data(tmp_path, monkeypatch):
     assert ran == ["Order.positive", "Order.small"]
     # The axiom is run even when only what follows is asked for.
     ran.clear()
-    assert "✓ Revenue.positive holds" in verified(tmp_path, [3, 4], "Revenue").output
+    assert "✓ Revenue.positive proved" in verified(tmp_path, [3, 4], "Revenue").output
     assert ran == ["Order.positive"]
     # An axiom that is violated proves nothing: the counterexamples are looked for.
     ran.clear()
@@ -260,7 +258,7 @@ def test_text_is_proved_and_run_on_the_data(tmp_path, monkeypatch):
     path.write_text("s\na\nb\n")
     source = "T(s:) :- t(s:);\nP(s:) :- T(s:), s == \"a\";\n@Assert(P, a: '∀ s, P s → s = \"a\"');"
     result = CliRunner().invoke(main, ["-c", source, "verify", "--load", f"t={path}"])
-    assert "without a collation" in result.output and ran == ["P.a"], result.output
+    assert "✓ P.a holds" in result.output and ran == ["P.a"], result.output
 
 
 @pytest.mark.parametrize("engine", ENGINES)
@@ -273,11 +271,11 @@ def test_what_is_proved_of_a_missing_table_or_column_is_an_error(engine, table, 
     path.write_text("y\n1\n")
     for source in (source, bare) if table == "other" else (source,):
         result = CliRunner().invoke(main, ["-c", source, "--engine", engine, "verify", "--load", f"{table}={path}"])
-        assert result.exit_code == 1 and "holds" not in result.output, result.output
+        assert result.exit_code == 1 and "✓ P" not in result.output, result.output
 
 
 def test_a_proof_for_other_types_is_not_one_here(tmp_path):
-    assert "proved for every" not in verified(tmp_path, [3.5, 4.5]).output
+    assert "proved" not in verified(tmp_path, [3.5, 4.5]).output
 
 
 def test_verify_says_what_is_proved():
@@ -289,8 +287,10 @@ def test_verify_says_what_is_proved():
     result = CliRunner().invoke(main, ["-c", source, "verify"])
     assert result.exit_code == 0, result.output
     assert [line.strip() for line in result.output.splitlines()] == [
-        "✓ P.positive holds", "proved for every database", "✓ U.small holds", "proved for every database", "✓ Q.two holds",
-    ]  # fmt: skip
+        "✓ P.positive proved",
+        "✓ U.small proved",
+        "✓ Q.two holds",
+    ]
 
 
 # --- The oracle ------------------------------------------------------------

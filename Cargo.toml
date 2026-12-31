@@ -18,7 +18,7 @@ python = ["dep:pyo3", "prover", "solver"]
 # Runs `Clingo(...)`: Clingo built from source (needs CMake and a C++ compiler).
 solver = ["dep:clingox-sys"]
 
-# Proves assertions for every database with Z3 (`verify`, `synalog.prove`):
+# Proves assertions, whatever the data, with Z3 (`verify`, `synalog.prove`):
 # builds Z3 from source (needs CMake, Python and a C++20 compiler).
 prover = ["dep:z3"]
 
