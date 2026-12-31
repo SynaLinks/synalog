@@ -6,7 +6,7 @@
 use super::numbers::VariableTypes;
 use std::collections::{HashMap, HashSet};
 use indexmap::IndexMap;
-use crate::compiler::numbers::{Number, Numbers};
+use crate::compiler::numbers::{in_float, Numbers};
 use crate::parser::{Json, JsonObject};
 use crate::compiler::{CompileResult, CompileError};
 use crate::compiler::dialects::{fill, fully_known, is_sql_keyword, sql_column, Dialect, GroupBySpec};
@@ -768,7 +768,7 @@ impl RuleStructure {
             let numbers = subquery_translator.column_numbers(&self.this_predicate_name, field_name);
             let own_type = ql.value_type(expression);
             let ty = if fully_known(&column_type) { &column_type } else { &own_type };
-            if numbers.as_ref().and_then(Numbers::number).is_some_and(Number::in_float) {
+            if numbers.as_ref().and_then(Numbers::number).is_some_and(in_float) {
                 if let Some(template) = ql.in_floats(expression, ty) {
                     sql_expr = template.replace("{0}", &sql_expr);
                 }

@@ -28,6 +28,7 @@
 //!     as a part of it;
 //!   * [`indent::indent`]: SQL indented, the text in its quotes unchanged;
 //!   * [`reader::read`]: quoted text read back from SQL as the engine reads it;
+//!   * [`number::Number::with`]: which numbers a value that is one of two holds;
 //!   * [`cast::accepts`]: a `Cast` type name that cannot escape `CAST(...)`;
 //!   * [`home::writes_in_home`]: the statements a plan returns write in
 //!     `synalog_home` only;
@@ -62,6 +63,7 @@ pub mod cast;
 pub mod home;
 pub mod indent;
 pub mod keys;
+pub mod number;
 pub mod reader;
 pub mod template;
 pub mod contradiction;

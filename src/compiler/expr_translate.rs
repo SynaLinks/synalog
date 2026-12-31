@@ -3,7 +3,7 @@
 // Original work: Copyright 2020 Google LLC, licensed under the Apache License, Version 2.0.
 // Modifications: Copyright 2025-2026 Yoan Sallami (Synalinks Team), licensed under the Apache License, Version 2.0.
 
-use super::numbers::{body_variables, combine_value, is_null, numbers_of, Number, Numbers, Source, VariableTypes};
+use super::numbers::{body_variables, combine_value, in_float, is_null, numbers_of, Number, Numbers, Source, VariableTypes};
 use super::dialects::{clickhouse_checked, fill, fully_known, CastType, Step, Field, is_nested, OVERFLOW, ONE_ZERO};
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, OnceLock};
@@ -2608,7 +2608,7 @@ impl<'a> ExprTranslator<'a> {
         // A small literal goes with a float as it is.
         let small = e.as_object().get("literal").and_then(|l| l.as_object().get("the_number"))
             .is_some_and(|n| n.to_string_fmt(false).trim_matches('"').parse::<u32>().is_ok());
-        if small || is_null(e) || self.number(e).is_some_and(Number::in_float) {
+        if small || is_null(e) || self.number(e).is_some_and(in_float) {
             return None;
         }
         self.dialect.in_floats(ty)
@@ -2617,7 +2617,7 @@ impl<'a> ExprTranslator<'a> {
     /// The templates that write the values one expression takes in one type: in
     /// floats if one is a float, records with the numbers they all hold.
     fn in_one_type(&self, values: &[&Json]) -> Vec<Option<String>> {
-        let floats = values.iter().any(|e| self.number(e).is_some_and(Number::in_float));
+        let floats = values.iter().any(|e| self.number(e).is_some_and(in_float));
         let all = Numbers::of_all(values.iter().filter(|e| !is_null(e)).map(|e| self.numbers(e)));
         values.iter().map(|e| match floats {
             true => self.in_floats(e, &self.value_type(e)).map(str::to_string),

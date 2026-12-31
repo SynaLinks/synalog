@@ -12,32 +12,11 @@ use super::expr_translate::{call_of, is_whole_number_literal};
 use super::type_inference::Type;
 use crate::parser::{DeclaredType, Json};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Number {
-    Int,
-    /// Exact, with a fraction.
-    Decimal,
-    /// Floats that are never a NaN: those written out, and quotients.
-    Finite,
-    /// Floats, a NaN maybe among them.
-    Float,
-}
+pub use synalog_verified::number::Number;
 
-impl Number {
-    /// Of a value that is one of the two.
-    fn with(self, other: Self) -> Self {
-        match (self, other) {
-            (Self::Float, _) | (_, Self::Float) => Self::Float,
-            (Self::Finite, _) | (_, Self::Finite) => Self::Finite,
-            (Self::Int, Self::Int) => Self::Int,
-            _ => Self::Decimal,
-        }
-    }
-
-    /// Whether SQL holds it in a float.
-    pub fn in_float(self) -> bool {
-        matches!(self, Self::Finite | Self::Float)
-    }
+/// Whether SQL holds it in a float.
+pub fn in_float(number: Number) -> bool {
+    matches!(number, Number::Finite | Number::Float)
 }
 
 /// Which numbers a value holds, a list standing for its elements: a number's,
