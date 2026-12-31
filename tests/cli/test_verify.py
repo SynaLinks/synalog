@@ -85,3 +85,33 @@ def test_what_it_refuses():
         synalog.verify("P(x:) :- Q(x:);", open_session=Host())
     with pytest.raises(ValueError, match="No assertion for Orders: the predicates with one are Order, Paid"):
         synalog.verify(PROGRAM, ["Orders"], open_session=Host())
+
+
+@pytest.mark.parametrize("limit", [0, -1, -2, None, 1.5])
+def test_a_limit_that_shows_no_counterexample_is_refused(limit):
+    # -1 said that a violated assertion holds.
+    with pytest.raises(ValueError, match="limit must be a whole number, 1 or more"):
+        synalog.verify(PROGRAM, open_session=Host(-1), limit=limit)
+
+
+@pytest.mark.parametrize("seconds", [0, -1, float("nan"), float("inf"), 1e30, 5_000_000])
+def test_a_time_z3_cannot_be_given_is_refused(seconds):
+    for ask in (lambda: synalog.verify(PROGRAM, open_session=Host(1), seconds=seconds), lambda: synalog.prove(PROGRAM, "Paid", "large", seconds=seconds)):
+        with pytest.raises(ValueError, match="seconds must be a positive number, 4294967 at most"):
+            ask()
+
+
+def test_the_time_and_the_limit_are_those_given():
+    source = """O(id:, amount:) :- orders(id:, amount:);
+P(a:, b:, c:) :- O(id: a, amount: b), O(id: c), a > 1, b > 1, c > 1;
+@Assert(P, cubes: "∀ a b c, P a b c → a * a * a + b * b * b ≠ c * c * c");
+"""
+    [found] = synalog.verify(source, open_session=Host(1), seconds=0.2)["assertions"]
+    assert found["status"] == "holds" and "in 0.2 seconds" in found["detail"]
+    violated = by_name(synalog.verify(PROGRAM, open_session=Host(-1, -2, -3), limit=2))["Order.positive"]
+    assert (len(violated["rows"]), violated["more"]) == (2, True)
+
+
+def test_predicates_are_a_list():
+    with pytest.raises(ValueError, match=r"write \['Order'\]"):
+        synalog.verify(PROGRAM, "Order", open_session=Host())

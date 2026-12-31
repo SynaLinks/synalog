@@ -159,6 +159,17 @@ def test_verify_limits_the_counterexamples_shown(tmp_path):
     assert "at least 1 counterexample:" in result.stdout
 
 
+@pytest.mark.parametrize("limit, code", [("-1", 2), ("0", 1)])
+def test_verify_refuses_a_limit_that_shows_nothing(tmp_path, limit, code):
+    # `--limit -1` said that a violated assertion holds.
+    path = tmp_path / "p.l"
+    path.write_text('P(x: -1);\n@Assert(P, positive: "∀ x, P x → x > 0");\n')
+    result = synalog(str(path), "verify", "--limit", limit)
+    assert result.returncode == code and "holds" not in result.stdout
+    assert ("'--limit'" if code == 2 else "limit must be a whole number") in result.stderr
+    assert synalog(str(path), "run", "P", "--offset=-1").returncode == 2
+
+
 def test_an_assertion_never_checked_stops_every_command(tmp_path):
     path = tmp_path / "assertion.l"
     path.write_text(

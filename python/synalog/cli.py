@@ -487,8 +487,8 @@ def cmd_discover(args: tuple[str, ...], project_file: Path | None, engine: str |
     help="Target SQL dialect (default: the project's engine,"
     f" else {DEFAULT_ENGINE}).",
 )
-@click.option("--limit", type=int, help="Limit result rows.")
-@click.option("--offset", type=int, help="Skip result rows.")
+@click.option("--limit", type=click.IntRange(min=0), help="Limit result rows.")
+@click.option("--offset", type=click.IntRange(min=0), help="Skip result rows.")
 @click.option(
     "--csv",
     "as_csv",
@@ -654,6 +654,8 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, import_roo
 
     def verify(eng: str, open_session) -> bool:
         """Run the assertions against the database; False if any is violated."""
+        shown = verifying.LIMIT if limit is None else limit
+        verifying.check_limit(shown)
         selected = verifying.stated(source, eng, roots, predicates)
         connection = project_connection(eng, project_file)
         matching, wrong, unknown = column_types.compare(source, eng, open_session, connection, roots, predicates)
@@ -665,7 +667,6 @@ def main(args, inline, engine, limit, offset, as_csv, search_pattern, import_roo
         if matching:
             types = "type matches" if matching == 1 else "types match"
             out.print(f"✓ {matching} declared {types} the database", style="green", markup=False, highlight=False)
-        shown = verifying.LIMIT if limit is None else limit
         for found in verifying.results(source, eng, open_session, selected, not (wrong or unknown), roots, shown):
             label, status, detail = f"{found['predicate']}.{found['name']}", found["status"], found["detail"]
             if status in ("proved", "holds"):

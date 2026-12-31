@@ -206,7 +206,7 @@ class Mine(Session):
 synalog.verify(source, open_session=Mine())
 ```
 
-Z3 searches for `seconds` at most for each assertion, and other Python threads run meanwhile. Raises `ValueError` on an invalid program, and the driver's errors when there is no connection.
+Z3 searches for `seconds` at most for each assertion, and other Python threads run meanwhile. Raises `ValueError` on an invalid program, a `limit` below 1 or `seconds` that are not a positive number, and the driver's errors when there is no connection.
 
 ## `execute`
 
