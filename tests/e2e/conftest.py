@@ -252,6 +252,13 @@ def pytest_collection_modifyitems(config, items):
     once per worker, serve both layers. First: xdist reads the marker in its
     own hook of this name, to group the tests. With SYNALOG_E2E_ENGINES, the
     tests of other engines are deselected."""
+    # Without its engine, a test would be deselected by every CI job.
+    unnamed = [item.nodeid for item in items if item_engine(item) is None]
+    if unnamed:
+        raise pytest.UsageError(
+            "these tests name no engine: give them an `engine` parameter or `@pytest.mark.engine(name)`:\n  "
+            + "\n  ".join(unnamed)
+        )
     selected = selected_engines()
     shard, shards = selected_shard()
     if shards > 1:

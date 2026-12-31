@@ -11,11 +11,7 @@ from urllib.parse import urlparse
 
 import pytest
 
-from conftest import selected_engines
-
-pytestmark = pytest.mark.skipif(
-    bool(selected_engines()) and "psql" not in selected_engines(), reason="psql not selected"
-)
+pytestmark = pytest.mark.engine("psql")
 
 
 def _connection(user=None, password=None) -> dict:
