@@ -36,7 +36,7 @@ mod contradiction;
 mod dependencies;
 
 pub use vars::VarCollector;
-pub use safety::{SafetyError, check_rule_safety, check_safety};
+pub use safety::{SafetyError, check_rule_safety_in, check_safety};
 pub use stratification::{StratificationError, check_stratification};
 pub use arity::{ArityError, check_arity};
 pub use recursion::{RecursionError, check_recursion, check_unbounded_recursion};

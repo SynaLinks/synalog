@@ -149,8 +149,8 @@ pub enum VerifyError {
     UnboundComparedVar { var: String, rule: String },
 
     /// Variable whose value a unification reads (`s == x + 1`), bound by nothing.
-    #[error("Unbound variable '{var}': its value is read but never given in: {rule}; give it one with a predicate ('P(column: {var})') or 'in'")]
-    UnboundReadVar { var: String, rule: String },
+    #[error("Unbound variable '{var}': its value is read but never given in: {rule}; {hint}")]
+    UnboundReadVar { var: String, rule: String, hint: String },
 
     /// Variable only appears in negated context.
     #[error("Unsafe negation: variable '{var}' only appears negated in: {rule}; {hint}")]

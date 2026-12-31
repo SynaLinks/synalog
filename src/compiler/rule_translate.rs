@@ -353,7 +353,7 @@ impl RuleStructure {
                 let user_violators: Vec<_> = violators
                     .into_iter()
                     .filter(|v| !v.starts_with("x_"))
-                    .map(|v| v.split(" # disambiguated").next().unwrap_or(&v).to_string())
+                    .map(|v| written_name(&v))
                     .collect();
 
                 if !user_violators.is_empty() {
@@ -434,11 +434,7 @@ impl RuleStructure {
                                     all_mentioned_variables(r_expr, &mut s);
                                     s
                                 };
-                                let r_vars_incl_combines = {
-                                    let mut s = HashSet::new();
-                                    all_mentioned_variables_impl(r_expr, &mut s, true);
-                                    s
-                                };
+                                let r_vars_incl_combines = self.variables_behind(r_expr);
                                 if !r_vars_incl_combines.contains(&var_name)
                                     && (is_subset(&r_vars, &self.extracted_variables())
                                         || !var_name.starts_with("x_"))
@@ -500,11 +496,7 @@ impl RuleStructure {
                             if !is_subset(&r_vars, &self.extracted_variables()) {
                                 continue;
                             }
-                            let r_vars_incl_combines = {
-                                let mut s = HashSet::new();
-                                all_mentioned_variables_impl(r_expr, &mut s, true);
-                                s
-                            };
+                            let r_vars_incl_combines = self.variables_behind(r_expr);
                             assignments.push(collect_record_assignments(
                                 k_expr, r_expr, &variables, &r_vars_incl_combines,
                             ));
@@ -525,6 +517,19 @@ impl RuleStructure {
                 break;
             }
         }
+    }
+
+    /// The variables a value mentions, its combines included, and those the
+    /// lists its elements are taken from mention: none of them can be that
+    /// value (`x in [x, 2]`: the list is read before its element).
+    fn variables_behind(&self, value: &Json) -> HashSet<String> {
+        let mut vars = HashSet::new();
+        all_mentioned_variables_impl(value, &mut vars, true);
+        let mut lists: Vec<&(String, Json)> = self.unnestings.iter().collect();
+        while let Some(i) = lists.iter().position(|(element, _)| vars.contains(element)) {
+            all_mentioned_variables_impl(&lists.swap_remove(i).1, &mut vars, true);
+        }
+        vars
     }
 
     /// Expand record-to-record unifications into per-field unifications.
@@ -667,11 +672,10 @@ impl RuleStructure {
                 }
             }
             if !found {
-                // Circular dependency — keep remaining order.
-                // Note: Python raises RuleCompileException here, but Rust's unnesting
-                // variable tracking may differ slightly, so we keep silent for now.
-                ordered_indices.extend(remaining.iter());
-                break;
+                return Err(CompileError::new(
+                    "A variable takes its value with 'in' from a list that reads it; read the variable from a predicate, or write another name in the list".to_string(),
+                    &self.full_rule_text,
+                ));
             }
         }
 
@@ -1862,6 +1866,32 @@ fn disambiguate_combine_variables(rule: &mut Json, allocator: &mut NamesAllocato
     disambiguate_combines_recursive(rule, &top_variables, allocator);
 }
 
+/// What a combine's own variable is named, after the name the program writes.
+const DISAMBIGUATED: &str = " # disambiguated with ";
+
+/// The name the program writes for a variable.
+pub(crate) fn written_name(var: &str) -> String {
+    var.split(DISAMBIGUATED).next().unwrap_or(var).to_string()
+}
+
+/// A rule with the variable names the program writes, for its messages.
+pub(crate) fn with_written_names(rule: &Json) -> Json {
+    match rule {
+        Json::Object(o) => {
+            let mut out = o.clone();
+            for (key, v) in out.iter_mut() {
+                *v = match v {
+                    Json::Str(name) if key == "var_name" => Json::Str(written_name(name)),
+                    _ => with_written_names(v),
+                };
+            }
+            Json::Object(out)
+        }
+        Json::Array(items) => Json::Array(items.iter().map(with_written_names).collect()),
+        other => other.clone(),
+    }
+}
+
 /// Helper: recursively walk AST and disambiguate combines.
 fn disambiguate_combines_recursive(
     node: &mut Json,
@@ -1878,14 +1908,14 @@ fn disambiguate_combines_recursive(
 
                 // Variables introduced in this combine = combine_vars - outer_variables
                 let mut introduced: Vec<String> = combine_vars.difference(outer_variables)
-                    .filter(|v| !v.contains("# disambiguated with"))
+                    .filter(|v| !v.contains(DISAMBIGUATED))
                     .cloned()
                     .collect();
                 introduced.sort();
 
                 // Rename introduced variables ONLY within this combine subtree
                 for v in &introduced {
-                    let new_name = format!("{} # disambiguated with {}", v, allocator.alloc_var());
+                    let new_name = format!("{v}{DISAMBIGUATED}{}", allocator.alloc_var());
                     replace_variable(v, &make_var_expr(&new_name), combine_node);
                 }
 
