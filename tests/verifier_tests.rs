@@ -46,6 +46,7 @@ enum ExpectedError {
     MalformedAssertion,
     InvalidAssertion,
     DuplicateAssertion,
+    TableRead,
 }
 
 /// Parse expected error from file content.
@@ -80,6 +81,7 @@ fn parse_expected_error(content: &str) -> Option<ExpectedError> {
                 s if s.contains("malformedAssertion") => Some(ExpectedError::MalformedAssertion),
                 s if s.contains("invalidAssertion") => Some(ExpectedError::InvalidAssertion),
                 s if s.contains("duplicateAssertion") => Some(ExpectedError::DuplicateAssertion),
+                s if s.contains("tableRead") => Some(ExpectedError::TableRead),
                 _ => None,
             };
         }
@@ -116,6 +118,7 @@ fn error_matches(error: &CheckError, expected: &ExpectedError) -> bool {
         (CheckError::Assert(AssertionError::Malformed { .. }), ExpectedError::MalformedAssertion) => true,
         (CheckError::Assert(AssertionError::Statement { .. }), ExpectedError::InvalidAssertion) => true,
         (CheckError::Assert(AssertionError::DuplicateAssertion { .. }), ExpectedError::DuplicateAssertion) => true,
+        (CheckError::TableRead(_), ExpectedError::TableRead) => true,
         _ => false,
     }
 }
