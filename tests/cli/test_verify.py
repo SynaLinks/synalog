@@ -6,7 +6,8 @@ import duckdb
 import pytest
 
 import synalog
-from synalog.runners import Session
+from synalog import verifying
+from synalog.runners import Session, session as open_session
 
 PROGRAM = """Orders(id:, amount:) :- orders(id:, amount:), id ~ Int, amount ~ Int;
 @Assert(Order, positive: "∀ i a, Order i a → a > 0");
@@ -85,3 +86,23 @@ def test_what_it_refuses():
         synalog.verify("P(x:) :- Q(x:);", open_session=Host())
     with pytest.raises(ValueError, match="No assertion for Orders: the predicates with one are Order, Paid"):
         synalog.verify(PROGRAM, ["Orders"], open_session=Host())
+
+
+def on(engine: str, tables: str, source: str) -> list[dict]:
+    with open_session(engine) as s:
+        for statement in tables.split(";"):
+            s.run(statement)
+        return synalog.verify(source, engine=engine, open_session=s)["assertions"]
+
+
+def test_a_wrong_proof_is_said_to_be_one(monkeypatch):
+    wrong = {"proved": True, "given": [], "assuming": ["t.x holds text without a collation"], "types": [("text", [("t", "x")])], "detail": None}
+    monkeypatch.setattr(verifying, "prove", lambda *args, **options: wrong)
+    source = "P(x:) :- t(x:);\n@Assert(P, s: '∀ x, P x → x = \"a\"');"
+    (found,) = on("duckdb", "CREATE TABLE t AS SELECT 'b' AS x", source)
+    assert found["status"] == "violated"
+    assert "where t.x holds text" in found["detail"] and "the proof is wrong; report a wrong proof" in found["detail"]
+    assert "a column of text has a collation" in found["detail"]
+    wrong |= {"assuming": [], "types": []}
+    # Nothing it takes for granted is of the data: it is not run there.
+    assert on("duckdb", "CREATE TABLE t AS SELECT 'b' AS x", source)[0]["status"] == "proved"

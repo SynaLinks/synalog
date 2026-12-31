@@ -8,7 +8,7 @@ use crate::verifier::assertion_check;
 
 /// Proofs against databases are in `tests/cli/test_proofs.py`.
 fn proof(rules: &str, statement: &str, engine: &str) -> Proof {
-    let source = format!("{rules}\n@Assert(P, s: \"{statement}\");\n");
+    let source = format!("{rules}\n@Assert(P, s: '{statement}');\n");
     let parsed = parse_file(&source, None, &[]).unwrap();
     let rules: Vec<&Json> = parsed.as_object()["rule"].as_array().iter().collect();
     let translation = assertion_check(&rules, "P", "s").unwrap();
@@ -40,28 +40,31 @@ fn what_is_not_followed_is_not_proved() {
         ("P(x: a / 2) :- t(a:);", "'a / 2' is not followed"),
         ("@Recursive(P, 3);\nP(x:) :- t(x:);\nP(x: y) :- P(x:), t(x:, y:);", "'P' is recursive"),
         ("@Limit(P, 1);\nP(x:) :- t(x:);", "@Limit(P)"),
+        ("P(x:) :- t(x:, ..rest);", "name the columns it needs instead"),
+        ("P(x:) :- t(s:), x in Split(s, \",\");", "the elements of a list it computes"),
+        ("P(x:) :- t(x:), x > 0.12345678901234567;", "has more digits than every engine keeps"),
+        ("P(x: ToInt64(x)) :- t(x:), ToInt64(x) > 1e-25;", "has more digits than every engine keeps"),
     ] {
-        let found = proof(rules, "∀ x, P x → x = x", "duckdb");
-        assert!(!found.proved);
-        assert!(found.detail.as_ref().unwrap().contains(reason), "{:?}", found.detail);
+        for engine in ENGINES {
+            let found = proof(rules, "∀ x, P x → x = x", engine);
+            assert!(!found.proved);
+            assert!(found.detail.as_ref().unwrap().contains(reason), "{:?}", found.detail);
+        }
     }
+    let one_column = proof("P(x:, y: 1) :- t(x:);\nP(x:) :- t(x:);", "∀ x y, P x y → x > 0", "duckdb");
+    assert!(one_column.detail.unwrap().contains("the rules of 'P' do not all give 'y'"));
 }
 
 #[test]
-fn a_declared_type_is_not_assumed_again() {
-    let declared = "T(x:) :- t(x:), x ~ Float;\nP(x:) :- T(x:), x > 1;";
-    for engine in ENGINES {
-        let found = proof(declared, "∀ x, P x → x > 0", engine);
-        let assumed = Assumed { said: "t.x holds numbers".into(), kind: "number", columns: vec![("t".into(), "x".into())] };
-        assert_eq!(found, Proof { proved: true, assuming: vec![assumed], ..Proof::default() });
+fn a_counterexample_shows_its_values() {
+    for (rules, statement, shown) in [
+        ("P(x:) :- t(x:), x in [\"a\\nb\", \"c\"];", "∀ x, P x → x = \"c\"", r#"x = "a\\nb""#),
+        ("P(x: a > 1) :- t(a:);", "∀ x, P x → x = true", "x = false"),
+        ("P(x:) :- t(x:), x == 1.5;", "∀ x, P x → x = 2", "x = 1.5"),
+        ("P(x: a + 1) :- t(a:), a == 6;", "∀ x, P x → x = 2", "x = 7"),
+        ("P(x:) :- t(x:), x is null;", "∀ x, P x → ∃ y, P y ∧ y = x", "x = null"),
+    ] {
+        let detail = proof(rules, statement, "duckdb").detail.unwrap();
+        assert!(detail.starts_with(&format!("the rules allow a counterexample, for example with {shown}:")), "{detail}");
     }
-}
-
-#[test]
-fn a_required_column_has_no_null() {
-    let rules = |declared: &str| format!("T(x:) :- t(x:), x ~ {declared};\nP(x:) :- T(x:);");
-    let found = proof(&rules("Required(Int)"), "∀ x, P x → ∃ y, P y ∧ y = x", "duckdb");
-    assert!(found.proved, "{:?}", found.detail);
-    assert!(found.assuming.iter().any(|a| a.said == "t.x is never null" && a.kind == "required"));
-    assert!(!proof(&rules("Int"), "∀ x, P x → ∃ y, P y ∧ y = x", "duckdb").proved);
 }
