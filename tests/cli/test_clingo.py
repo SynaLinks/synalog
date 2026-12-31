@@ -388,3 +388,15 @@ def test_random_programs_have_the_models_of_every_subset():
         assert sorted(map(sorted, got)) == sorted(map(sorted, expected)), source
         several += 0 < len(expected) < len(subsets)
     assert several > 100  # neither every subset nor none
+
+
+@pytest.mark.parametrize("engine", ["duckdb", "sqlite"])
+def test_a_text_of_several_lines_is_kept(engine):
+    source = '''Kept(x: """one
+two
+  three""");
+    @ConstrainedSearch(M, models_limit: 5); M() = Clingo(["Kept"], []);
+    Read(x:, same: x == """one
+two
+  three""") :- ExtractClingoCall(x, predicate: "Kept") == M();'''
+    assert synalog.execute(source, "Read", engine=engine)[1] in ([("one\ntwo\n  three", True)], [("one\ntwo\n  three", 1)])

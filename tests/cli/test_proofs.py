@@ -336,6 +336,8 @@ class NoSuchDatabase(Exception):
 
 #: Texts a rule compares: a column may hold them in another case.
 TEXTS = ["x", "y", "X"]
+#: Texts of several lines, which a query writes at any depth.
+LINES = ["a\nb", "a\n  b"]
 #: The largest integers, and those a double starts to confuse.
 EDGES = [2**63 - 1, -(2**63), 2**53, 2**53 + 1, 2**24 + 1]
 
@@ -410,6 +412,10 @@ class Program:
             f"P0(k: Ifnull(s, {text()}), v: b) :- {body};",
             f"P0(k: s, v: b) distinct :- {body}, ~(T(s:, b: c), c > 0);",
         ])
+        if rng.random() < 0.3:  # the same text, written in a fact and in a condition
+            line, (operator, kept) = rng.choice(LINES), rng.choice([("==", "Kept x"), ("!=", "¬ Kept x")])
+            rules = [f'P0(k: s, v: b) :- T(a:, b:, s:), s {operator} """{line}""";', f'Kept(k: """{line}""");']
+            return rules, f"∀ x y, P0 x y → {kept}"
         return [rule], rng.choice([
             "∀ x y, P0 x y → ∃ z w, T z w x",
             "∀ z w x, T z w x → ∃ y, P0 x y",
@@ -624,7 +630,7 @@ def values(rng: random.Random, what: str, engine: str, types: set[str]) -> tuple
     exact = ("DECIMAL(18, 2)", [0.5, 1, 1.25, 2, 3, None])
     # Only a type said to be without a collation is.
     collation = " COLLATE NOCASE" if engine in ENGINES and what in ("anything", "any text") and rng.random() < 0.5 else ""
-    texts = (f"VARCHAR{collation}", [*TEXTS, *TEXTS, "Y", "", "1", None, None])
+    texts = (f"VARCHAR{collation}", [*TEXTS, *TEXTS, *LINES, "Y", "", "1", None, None])
     if what.startswith("64-bit integers"):
         return integers
     if what.startswith("numbers") and "no floats" in what:

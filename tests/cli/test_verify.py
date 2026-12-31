@@ -145,3 +145,15 @@ def test_a_wrong_proof_is_said_to_be_one(monkeypatch):
     wrong |= {"assuming": [], "types": []}
     # Nothing it takes for granted is of the data: it is not run there.
     assert on("duckdb", "CREATE TABLE t AS SELECT 'b' AS x", source)[0]["status"] == "proved"
+
+
+@pytest.mark.parametrize("engine", ["duckdb", "sqlite"])
+def test_a_text_of_several_lines_is_the_same_wherever_it_is_written(engine):
+    source = '''T(x:) :- t(x:);
+Line(x: """a
+b""");
+P(x:) :- T(x:), x == """a
+b""";
+@Assert(P, line: "∀ x, P x → Line x", some: "∃ x, P x");'''
+    found = on(engine, "CREATE TABLE t (x TEXT); INSERT INTO t VALUES ('a\nb')", source)
+    assert [a["status"] for a in found] == ["holds", "holds"], found
