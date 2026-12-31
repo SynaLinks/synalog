@@ -1,5 +1,6 @@
 # Verifier Test: A statement without a name.
 # Expected Error: AssertionError.malformedAssertion
+# Expected Message: Malformed @Assert: unexpected positional argument
 #
 # (from tests/programs/assertions/32_unnamed_statement.l)
 

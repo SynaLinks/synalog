@@ -1,5 +1,6 @@
 # Verifier Test: Negative Recursion Cycle
 # Expected Error: StratificationError
+# Expected Message: Negative recursion cycle: P -> Q
 #
 # P depends negatively on Q, and Q depends negatively on P.
 # This creates an unstratifiable negative cycle.

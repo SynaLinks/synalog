@@ -1,4 +1,5 @@
 # Test: The total weight of edges between reached nodes. (from tests/programs/recursion3/reach_then_aggregate_weights.l)
+# Expected Message (bigquery, trino, presto, databricks, clickhouse): This recursion takes more steps than a SQL script can hold
 
 E(a: 1, b: 2, w: 1);
 E(a: 2, b: 3, w: 2);

@@ -1,5 +1,6 @@
 # Verifier Test: Direct Self-Negation
 # Expected Error: StratificationError
+# Expected Message: Negative recursion cycle: P
 #
 # Predicate directly negates itself: P(x) :- Base(x), ~P(x)
 

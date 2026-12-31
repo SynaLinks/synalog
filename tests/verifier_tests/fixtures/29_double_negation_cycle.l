@@ -1,5 +1,6 @@
 # Verifier Test: Double Negation Through Intermediate
 # Expected Error: StratificationError
+# Expected Message: Negative recursion cycle: P -> Q -> R
 #
 # P negates Q, Q negates R, R negates P - forms a negative cycle.
 

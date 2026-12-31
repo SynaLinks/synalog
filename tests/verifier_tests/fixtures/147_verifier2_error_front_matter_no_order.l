@@ -4,6 +4,7 @@ description: numbers
 ---
 # Verifier Test: Refused: front matter no order.
 # Expected Error: OrderByError.missingOrderBy
+# Expected Message: Missing @OrderBy for 'Q', the predicate this file is about
 #
 # (from tests/programs/verifier2/error_front_matter_no_order.l)
 

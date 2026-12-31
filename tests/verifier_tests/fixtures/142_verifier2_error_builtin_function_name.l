@@ -1,5 +1,6 @@
 # Verifier Test: Refused: builtin function name.
 # Expected Error: ReservedError.reservedPredicate
+# Expected Message: Reserved predicate name 'Upper': it is a built-in function and cannot be redefined
 #
 # (from tests/programs/verifier2/error_builtin_function_name.l)
 

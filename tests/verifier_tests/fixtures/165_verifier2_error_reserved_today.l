@@ -1,5 +1,6 @@
 # Verifier Test: Refused: reserved today.
 # Expected Error: ReservedError.reservedPredicate
+# Expected Message: Reserved predicate name 'Today': it is a built-in library predicate and cannot be redefined
 #
 # (from tests/programs/verifier2/error_reserved_today.l)
 

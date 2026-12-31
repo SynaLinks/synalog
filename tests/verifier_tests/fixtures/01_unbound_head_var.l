@@ -1,5 +1,6 @@
 # Verifier Test: Unbound Head Variable
 # Expected Error: unboundHeadVar
+# Expected Message: Unbound variable 'y' in head of rule: Test(a, y) :- Source(a)
 #
 # The variable 'y' appears in the head but is not bound in the body.
 

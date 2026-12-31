@@ -1,5 +1,6 @@
 # Verifier Test: an undefined predicate inside a negation
 # Expected Error: UndefinedError.undefinedPredicate
+# Expected Message: Undefined predicate 'Edeg': not defined and not a built-in
 #
 # ~Edeg(...) is compiled as a subquery; the typo must still be reported.
 

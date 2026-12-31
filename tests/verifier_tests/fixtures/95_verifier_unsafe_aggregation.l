@@ -1,5 +1,6 @@
 # Verifier Test: v is aggregated but bound by nothing.
 # Expected Error: SafetyError.unsafeAggregation
+# Expected Message: Unsafe aggregation: variable 'v' not bound outside aggregate in: Total(t? += v) distinct :- Item(x:)
 #
 # (from tests/programs/verifier/04_unsafe_aggregation.l)
 

@@ -1,5 +1,6 @@
 # Verifier Test: Multiple Unbounded Recursive Predicates
 # Expected Error: RecursionError.unboundedRecursion
+# Expected Message: Recursive predicate 'Path' missing @Recursive annotation
 #
 # Two recursive predicates, neither has @Recursive annotation.
 

@@ -1,4 +1,5 @@
 # Compiler Test: Three Way Mutual Recursion (should fail)
+# Expected Message: was proven to be empty. Most likely initial base condition of recursion is missing
 # A->B->C->A cycle without base cases.
 
 

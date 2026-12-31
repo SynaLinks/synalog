@@ -1,5 +1,6 @@
 # Verifier Test: Unsafe SqlExpr escape hatch
 # Expected Error: unsafeSqlExpr
+# Expected Message: Unsafe SqlExpr in rule 'TenMinutesAgo': raw SQL bypasses verification and portability
 #
 # SqlExpr injects raw, unparsed, non-portable SQL into the compiled query,
 # bypassing verification. The dialect library may use it, but user programs

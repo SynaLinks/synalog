@@ -62,6 +62,13 @@ fn parser_feature_tests() {
         let stem = &l_name[..l_name.len() - 2]; // remove ".l"
 
         let json_path = dir.join(format!("{}.json", stem));
+        // A golden for syntax upstream does not have: synalog's own, to review.
+        let bless = !json_path.exists() && std::env::var("SYNALOG_BLESS").is_ok_and(|v| v == "parser");
+        if bless {
+            let source = std::fs::read_to_string(entry.path()).unwrap();
+            let parsed = parse_file(&source, None, &import_roots()).unwrap_or_else(|e| panic!("{stem}: {e}"));
+            std::fs::write(&json_path, normalize_json(&parsed.to_string_fmt(false)) + "\n").unwrap();
+        }
         if !json_path.exists() {
             missing_json.push(stem.to_string());
             continue;
@@ -118,14 +125,15 @@ fn parser_feature_tests() {
         eprintln!("[parser] missing JSON files: {:?}", missing_json);
     }
 
-    let failed = mismatched.len() + errored.len();
+    let failed = mismatched.len() + errored.len() + missing_json.len();
     assert!(
         failed == 0,
-        "[parser] {}/{} tests failed ({} mismatched, {} errors)",
+        "[parser] {} of {} fixtures failed ({} mismatched, {} errors, {} without a .json)",
         failed,
-        total,
+        entries.len(),
         mismatched.len(),
-        errored.len()
+        errored.len(),
+        missing_json.len()
     );
 
     assert!(total >= 25, "[parser] Expected at least 25 tests, found {}", total);

@@ -1,5 +1,6 @@
 # Verifier Test: Refused: undefined in combine.
 # Expected Error: UndefinedError.undefinedPredicate
+# Expected Message: Undefined predicate 'Nope': not defined and not a built-in
 #
 # (from tests/programs/verifier2/error_undefined_in_combine.l)
 

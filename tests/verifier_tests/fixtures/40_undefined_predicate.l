@@ -1,5 +1,6 @@
 # Verifier Test: Reference to an undefined predicate (typo)
 # Expected Error: undefinedPredicate
+# Expected Message: Undefined predicate 'Custmer': not defined and not a built-in
 #
 # A name in predicate position written in the concept convention (initial
 # uppercase) that is neither defined in the program, a built-in, nor a raw

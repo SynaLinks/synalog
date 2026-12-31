@@ -1,4 +1,5 @@
 # Compiler Test: Transitive No Base (should fail)
+# Expected Message: was proven to be empty. Most likely initial base condition of recursion is missing
 # Transitive closure without base case.
 
 

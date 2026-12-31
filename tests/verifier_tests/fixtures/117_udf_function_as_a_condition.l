@@ -1,5 +1,6 @@
 # Verifier Test: A function written as a condition holds whatever its value: refused.
 # Expected Error: SafetyError.functionAsCondition
+# Expected Message: 'IsEven' is a function: as a condition, IsEven(...) holds whatever its value
 #
 # (from tests/programs/udf/14_function_as_a_condition.l)
 

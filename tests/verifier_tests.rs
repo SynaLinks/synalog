@@ -1,12 +1,15 @@
 //! Verifier negative tests: these files should parse but fail verification.
 //!
 //! Each fixture in verifier_tests/fixtures/ has a header comment specifying
-//! the expected error type. Verification runs on the parse tree and is
+//! the expected error type, and the message. Verification runs on the parse tree and is
 //! engine-independent, so there is a single canonical fixture set.
+
+mod common;
 
 use std::path::PathBuf;
 
-use synalog::parser::parse_file;
+use common::expected_message;
+use synalog::parser::{parse_file, PredicateNames};
 use synalog::verifier::{validate, ArityError, AssertionError, CheckError, RecursionError, SafetyError};
 
 /// Path to the verifier fixtures directory.
@@ -92,7 +95,7 @@ fn error_matches(error: &CheckError, expected: &ExpectedError) -> bool {
         (CheckError::Safety(SafetyError::UnsafeAggregation { .. }), ExpectedError::UnsafeAggregation) => true,
         (CheckError::Safety(SafetyError::FunctionAsCondition { .. }), ExpectedError::FunctionAsCondition) => true,
         (CheckError::Stratification(_), ExpectedError::StratificationError) => true,
-        (CheckError::Arity(_), ExpectedError::ArityMismatch) => true,
+        (CheckError::Arity(ArityError::InconsistentDefinition { .. } | ArityError::Mismatch { .. } | ArityError::BuiltInArguments { .. }), ExpectedError::ArityMismatch) => true,
         (CheckError::Recursion(RecursionError::NoBaseCase { .. }), ExpectedError::NoBaseCase) => true,
         (CheckError::Recursion(RecursionError::TrivialLoop { .. }), ExpectedError::TrivialLoop) => true,
         (CheckError::Recursion(RecursionError::UnboundedRecursion { .. }), ExpectedError::UnboundedRecursion) => true,
@@ -148,7 +151,7 @@ fn verifier_tests() {
         let source = std::fs::read_to_string(entry.path()).unwrap();
 
         // Parse expected error from header
-        let Some(expected) = parse_expected_error(&source) else {
+        let (Some(expected), Some(message)) = (parse_expected_error(&source), expected_message(&source, "")) else {
             missing_expected.push(name.to_string());
             continue;
         };
@@ -162,22 +165,24 @@ fn verifier_tests() {
             }
         };
 
-        // Run verifier
+        // Run verifier; its messages are read with the names the program writes.
         let result = validate(&parsed);
+        let names = PredicateNames::of(&parsed);
+        let written = |e: &CheckError| names.written(&e.to_string());
 
         // Check if expected error was found
-        let found_expected = result.errors.iter().any(|e| error_matches(e, &expected));
+        let found_expected = result.errors.iter().any(|e| error_matches(e, &expected) && written(e).contains(message));
 
         if found_expected {
             passed += 1;
         } else {
-            let actual_errors: Vec<String> = result.errors.iter().map(|e| format!("{:?}", e)).collect();
-            failed.push((name.to_string(), expected.clone(), actual_errors));
+            let actual_errors: Vec<String> = result.errors.iter().map(written).collect();
+            failed.push((name.to_string(), format!("{expected:?}: {message}"), actual_errors));
         }
     }
 
     eprintln!(
-        "\n[verifier] {}/{} passed, {} failed, {} parse errors, {} missing expected-error header",
+        "\n[verifier] {}/{} passed, {} failed, {} parse errors, {} without an expected error or message",
         passed,
         passed + failed.len(),
         failed.len(),
@@ -188,7 +193,7 @@ fn verifier_tests() {
     if !failed.is_empty() {
         eprintln!("\nFailed tests:");
         for (name, expected, actual) in &failed {
-            eprintln!("  {} - expected {:?}, got: {:?}", name, expected, actual);
+            eprintln!("  {} - expected {}, got: {:?}", name, expected, actual);
         }
     }
 
@@ -201,7 +206,7 @@ fn verifier_tests() {
 
     assert!(
         failed.is_empty() && parse_errors.is_empty() && missing_expected.is_empty(),
-        "[verifier] {} failed, {} parse errors, {} missing expected-error header",
+        "[verifier] {} failed, {} parse errors, {} without an expected error or message",
         failed.len(),
         parse_errors.len(),
         missing_expected.len()
