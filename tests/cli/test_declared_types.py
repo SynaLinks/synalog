@@ -85,6 +85,7 @@ def test_a_proof_tells_the_kinds_of_the_columns_apart(every_type):
         "decimal": lambda v: isinstance(v, decimal.Decimal),
         "large decimal": lambda v: isinstance(v, decimal.Decimal),
         "boolean": lambda v: type(v) is bool,
+        "plain": lambda v: not isinstance(v, (int, float, decimal.Decimal, list, dict)),
         "text": lambda v: True,  # nothing is proved of it without the data
     }
     kinds = {type_: _kind(type_.lower(), "duckdb") for type_, _ in every_type}

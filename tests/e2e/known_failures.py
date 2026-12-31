@@ -46,9 +46,9 @@ class KnownFailure(Exception):
     """A test failed the way its entry states."""
 
 
-def refused(message: str):
-    """ClickHouse refuses the query with a message that holds this one."""
-    return lambda error: type(error).__name__ == "DatabaseError" and message in str(error)
+def refused(message: str, exception: str = "DatabaseError"):
+    """The engine refuses the query with a message that holds this one."""
+    return lambda error: type(error).__name__ == exception and message in str(error)
 
 
 def null_read_as(*values):
@@ -68,11 +68,17 @@ def null_read_as(*values):
     return lambda error: isinstance(error, RowsDiffer) and only(error.engine, error.got, error.want)
 
 
+def wrong_rows(*rows):
+    """The rows are these ones."""
+    return lambda error: isinstance(error, RowsDiffer) and same(error.engine, error.got, list(rows))
+
+
 NULL_LIST = Known(
     "ClickHouse: an array is never null (no Nullable(Array)): a null list is empty, its Size 0, "
     "and a List of no rows []",
     null_read_as([], 0, ""),
 )
+NULL_LIST_IS_EMPTY = Known(NULL_LIST.reason, wrong_rows((1, 0, 0, 0, 0), (2, 0, 0, 0, 0)))
 NESTED_CORRELATION = Known(
     "ClickHouse: a subquery that reads the outer row holds no other that does",
     refused("Correlated subqueries in aggregate function argument are not supported"),
@@ -82,7 +88,7 @@ CLICKHOUSE: dict[str, Known] = {
     # NESTED_CORRELATION
     'test_program_rows[per_row/nested-rows-0]': NESTED_CORRELATION,
     # NULL_LIST
-    'test_program_rows[arrays/null_list_stays_null-rows-0]': NULL_LIST,
+    'test_program_rows[arrays/null_list_stays_null-rows-0]': NULL_LIST_IS_EMPTY,
     'test_matches_duckdb[2729_lists3_empty_strings_joined]': NULL_LIST,
     'test_matches_duckdb[2731_lists3_empty_strings_size]': NULL_LIST,
     'test_matches_duckdb[2747_lists3_null_list_joined]': NULL_LIST,
@@ -173,22 +179,24 @@ CLICKHOUSE: dict[str, Known] = {
     'test_program_rows[typing/texts_null_at_2_direct-rows-0]': NULL_LIST,
     'test_program_rows[typing/texts_null_at_2_joined-rows-0]': NULL_LIST,
     'test_program_rows[typing/texts_null_at_2_through-rows-0]': NULL_LIST,
-    'test_matches_duckdb[4548_lists4_split_b_first]': NULL_LIST,
     'test_matches_duckdb[4550_lists4_split_b_size]': NULL_LIST,
-    'test_matches_duckdb[4554_lists4_split_comma_first]': NULL_LIST,
     'test_matches_duckdb[4556_lists4_split_comma_size]': NULL_LIST,
-    'test_matches_duckdb[4557_lists4_split_semicolon_first]': NULL_LIST,
     'test_matches_duckdb[4559_lists4_split_semicolon_size]': NULL_LIST,
     'test_matches_duckdb[793_arrays_size_of_null_empty_and_split]': NULL_LIST,
     'test_program_rows[arrays/31_size_of_null_empty_and_split-rows-0]': NULL_LIST,
-    'test_program_rows[lists4/split_b_first-rows-0]': NULL_LIST,
     'test_program_rows[lists4/split_b_size-rows-0]': NULL_LIST,
-    'test_program_rows[lists4/split_comma_first-rows-0]': NULL_LIST,
     'test_program_rows[lists4/split_comma_size-rows-0]': NULL_LIST,
-    'test_program_rows[lists4/split_semicolon_first-rows-0]': NULL_LIST,
     'test_program_rows[lists4/split_semicolon_size-rows-0]': NULL_LIST,
+}
+
+PRESTO: dict[str, Known] = {
+    'test_program_rows[per_row/nested-rows-0]': Known(
+        "Presto: a subquery that reads the outer row holds no other that does",
+        refused("Given correlated subquery is not supported", "PrestoUserError"),
+    ),
 }
 
 KNOWN_FAILURES: dict[str, dict[str, Known]] = {
     "clickhouse": CLICKHOUSE,
+    "presto": PRESTO,
 }

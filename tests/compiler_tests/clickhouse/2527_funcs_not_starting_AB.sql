@@ -53,13 +53,26 @@ WITH t_0_C AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  C.id AS id
+  synalog_computed.synalog_v0 AS id
 FROM
-  t_0_C AS C
+  (SELECT
+    *,
+    ((SELECT
+      MIN(1) AS synalog_value
+    FROM
+      (SELECT 'singleton' as s) as unused_singleton
+    WHERE
+      ifNull((SUBSTR(arrayElement(synalog_numbered.synalog_n1, 1), 1, LENGTH('AB')) = 'AB'), 0) AND
+      (synalog_numbered.synalog_row >= 0)) IS NULL) AS synalog_c0
+  FROM (
+    SELECT *, row_number() OVER () AS synalog_row, [synalog_v1] AS synalog_n1
+    FROM (
+      SELECT
+        C.id AS synalog_v0,
+        C.code AS synalog_v1
+      FROM
+        t_0_C AS C
+    ) AS synalog_read
+  ) AS synalog_numbered) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    (SELECT 'singleton' as s) as unused_singleton
-  WHERE
-    (SUBSTR(C.code, 1, LENGTH('AB')) = 'AB')) IS NULL) ORDER BY id;
+  synalog_computed.synalog_c0 ORDER BY id;

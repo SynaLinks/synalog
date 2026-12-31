@@ -956,7 +956,10 @@ whose rows it then counts once per outer row: a sum came out several times too
 large. synalog reads the rule's rows first, numbers them, and computes the
 subqueries on them, which read the number (`synalog_numbered`,
 `synalog_computed`). A subquery over a join, in an aggregate or in an ordering,
-which ClickHouse refused, runs too.
+which ClickHouse refused, runs too. ClickHouse also drops an outer row that
+holds a null, and all but one of several equalities with the outer row: a value
+that may match as a null is held in a list (`synalog_n0`), and one equality is
+the join's key, the others are written `ifNull(..., 0)`.
 
 ## Division on ClickHouse, lists on BigQuery
 

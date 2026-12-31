@@ -45,7 +45,7 @@ WITH t_1_U AS (SELECT * FROM (
       35 AS age
   
 ) AS UNUSED_TABLE_NAME  ),
-t_4_F AS (SELECT * FROM (
+t_3_F AS (SELECT * FROM (
   
     SELECT
       'ann' AS a,
@@ -90,19 +90,32 @@ t_4_F AS (SELECT * FROM (
 SELECT
   1 AS x
 FROM
-  t_1_U AS t_0_U
-WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_1_U AS t_3_U
-  WHERE
-    (t_3_U.age < t_0_U.age) AND
+  (SELECT
+    *,
     ((SELECT
       MIN(1) AS synalog_value
     FROM
-      t_4_F AS F
+      t_1_U AS t_2_U
     WHERE
-      (F.a = 'gus') AND
-      (F.b = t_3_U.u)) IS NULL)) IS NULL) AND
-  (t_0_U.u = 'gus');
+      ifNull((t_2_U.age < synalog_numbered.synalog_v0), 0) AND
+      ((SELECT
+        MIN(1) AS synalog_value
+      FROM
+        t_3_F AS F
+      WHERE
+        (F.a = 'gus') AND
+        (F.b = t_2_U.u)) IS NULL) AND
+      (synalog_numbered.synalog_row >= 0)) IS NULL) AS synalog_c0
+  FROM (
+    SELECT *, row_number() OVER () AS synalog_row
+    FROM (
+      SELECT
+        t_0_U.age AS synalog_v0
+      FROM
+        t_1_U AS t_0_U
+      WHERE
+        (t_0_U.u = 'gus')
+    ) AS synalog_read
+  ) AS synalog_numbered) AS synalog_computed
+WHERE
+  synalog_computed.synalog_c0;

@@ -89,7 +89,7 @@ pub fn refute(program: &Program, predicate: &str, columns: &[String], empty: &[&
 
     let solver = Solver::new();
     let mut params = Params::new();
-    params.set_u32("timeout", left.as_millis().max(1) as u32);
+    params.set_u32("timeout", left.as_millis().clamp(1, u32::MAX.into()) as u32);
     solver.set_params(&params).map_err(|e| e.to_string())?;
     solver.assert(&has_row);
     for fact in encoder.literal_facts()? {

@@ -26,7 +26,8 @@ HOSTILE = [
 PROGRAMS = [
     "Q(x: @ ++ @, y: @ == @, z: @ < @, i: @ is @, n: @ in [@, @]);",
     "Q(x:) :- x in [@, @], x != @;",
-    "Q(x: {a: @, b: [@]}, y: [[@], [@]], z: [@] in [[@], [@]]);",
+    "Q(x: {a: @, b: [@]}, y: [{a: [@]}, {a: [@]}]);",
+    "Q(y: [[@], [@]], z: [@] in [[@], [@]]);",
     "Q(x: (if @ == @ then @ else @));",
     "Q(x: Replace(@, @, @), y: Substr(@, 1, 2), z: Lpad(@, 5, @), l: Length(@), r: Repeat(@, 2));",
     "Q(x: StartsWith(@, @), y: EndsWith(@, @), z: Strpos(@, @), l: Like(@, @), g: Greatest(@, @));",
@@ -81,6 +82,8 @@ def compiled(program: str, strings: list[str], engine: str) -> str:
 @pytest.mark.parametrize("engine", ENGINES)
 @pytest.mark.parametrize("program", PROGRAMS)
 def test_the_sql_around_a_text_is_the_same(engine, program):
+    if engine == "bigquery" and "[[" in program:
+        pytest.skip("BigQuery has no list of lists")
     count = len(re.findall(r"@(?![A-Z])", program))
     plain = compiled(program, [f"text{i}" for i in range(count)], engine)
     rng = random.Random(program)

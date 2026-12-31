@@ -231,6 +231,17 @@ pub(crate) fn is_nested(ty: &Type) -> bool {
     matches!(ty, Type::List(_) | Type::Record { .. })
 }
 
+/// How a correlated subquery is given its outer rows (`Dialect::rows_of_correlated`).
+pub struct OuterRows {
+    /// A number for each row.
+    pub number: &'static str,
+    /// A value `{0}` that may be null, as one that is not; and read back.
+    pub held: &'static str,
+    pub read: &'static str,
+    /// A condition `{0}` that the engine does not take for a join's key.
+    pub no_key: &'static str,
+}
+
 /// How GROUP BY references columns.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum GroupBySpec {
@@ -696,12 +707,15 @@ pub trait Dialect {
         false
     }
 
-    /// The number of a row, where a correlated subquery takes the outer rows of
+    /// What tells its outer rows apart, where a correlated subquery takes the outer rows of
     /// equal values for one another: ClickHouse joins the subquery's rows to
     /// them once per equal row, so that a sum counts each several times. A rule
     /// that has one numbers its rows, and the subquery reads the number. The
-    /// rows are read first, in a subquery: ClickHouse correlates to no join.
-    fn row_number_of_correlated(&self) -> Option<&'static str> {
+    /// rows are read first, in a subquery: ClickHouse correlates to no join. It
+    /// joins no outer row that holds a null either: a value that the subquery
+    /// may take for a null (`k is x`) is held in a list. Of several equalities
+    /// with the outer row it forgets all but one: the others are no keys.
+    fn rows_of_correlated(&self) -> Option<OuterRows> {
         None
     }
 
@@ -3033,7 +3047,9 @@ impl Dialect for ClickHouseDialect {
     fn greatest_skips_nulls(&self) -> bool { true }
     fn correlated_count_may_be_null(&self) -> bool { true }
     fn negation_by_membership(&self) -> bool { true }
-    fn row_number_of_correlated(&self) -> Option<&'static str> { Some("row_number() OVER ()") }
+    fn rows_of_correlated(&self) -> Option<OuterRows> {
+        Some(OuterRows { number: "row_number() OVER ()", held: "[{0}]", read: "arrayElement({0}, 1)", no_key: "ifNull({0}, 0)" })
+    }
     // A comparison is a UInt8 here, whose text is 1 or 0.
     fn boolean_to_string(&self) -> Option<&'static str> {
         Some("(CASE WHEN {0} THEN 'true' WHEN NOT {0} THEN 'false' END)")

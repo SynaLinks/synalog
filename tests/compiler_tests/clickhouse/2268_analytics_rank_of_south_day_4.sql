@@ -104,7 +104,7 @@ FROM
     FROM
       t_0_S AS t_1_S
     WHERE
-      (t_1_S.v > synalog_numbered.synalog_v0) AND
+      ifNull((t_1_S.v > synalog_numbered.synalog_v0), 0) AND
       (t_1_S.r = 'south') AND
       (synalog_numbered.synalog_row >= 0)) AS synalog_c0
   FROM (

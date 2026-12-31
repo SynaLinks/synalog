@@ -112,7 +112,7 @@ FROM
     FROM
       t_1_Val AS Val
     WHERE
-      (Val.v > synalog_numbered.synalog_v1) AND
+      ifNull((Val.v > synalog_numbered.synalog_v1), 0) AND
       (synalog_numbered.synalog_row >= 0)) AS synalog_c0
   FROM (
     SELECT *, row_number() OVER () AS synalog_row

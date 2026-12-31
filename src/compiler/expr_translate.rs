@@ -1810,71 +1810,15 @@ impl<'a> ExprTranslator<'a> {
         if self.within_correlated || combine_aggregate(combine).as_deref() != Some("Min") {
             return Ok(None);
         }
-        let co = combine.as_object();
-        let Some(conjuncts) = co.get("body")
-            .and_then(|b| b.as_object().get("conjunction"))
-            .and_then(|c| c.as_object().get("conjunct")) else { return Ok(None) };
-        // A body of conditions only, on values of the outer row (`~IsNull(x)`):
-        // their negation, a condition that is null being false, as no row.
-        // A condition is a comparison: a function's name may be a predicate's.
-        const CONDITIONS: &[&str] = &["IsNull", "<", "<=", ">", ">=", "==", "!=", "is", "is not"];
-        let conditions: Option<Vec<Json>> = conjuncts.as_array().iter().map(|c| {
-            c.as_object().get("predicate")
-                .filter(|p| CONDITIONS.contains(&p.as_object()["predicate_name"].as_str()))
-                .map(|p| crate::json_obj! { "call" => p.clone() })
-        }).collect();
-        if let Some(conditions) = conditions.filter(|c| !c.is_empty()) {
+        // Their negation, a condition that is null being false, as no row.
+        if let Some(conditions) = conditions_alone(combine) {
             let sql: CompileResult<Vec<String>> = conditions.iter().map(|c| self.convert_to_sql(c)).collect();
             if let Ok(sql) = sql {
                 return Ok(Some(format!("NOT coalesce(({}), false)", sql.join(") AND ("))));
             }
         }
-        let outer = |e: &Json| -> Option<Json> { self.outer_value(e).then(|| e.clone()) };
-        // (inner expression, outer value, null-safe)
-        let mut keys: Vec<(Json, Json, bool)> = Vec::new();
-        let mut renamed: Vec<(Json, String)> = Vec::new();
-        let mut body: Vec<Json> = Vec::new();
-        for conjunct in conjuncts.as_array().iter() {
-            let pair = conjunct.as_object().get("predicate")
-                .filter(|p| matches!(p.as_object()["predicate_name"].as_str(), "is" | "=="))
-                .and_then(|p| {
-                    let fvs = p.as_object()["record"].as_object()["field_value"].as_array();
-                    let side = |i: usize| fvs.get(i).and_then(|fv| fv.as_object()["value"].as_object().get("expression")).cloned();
-                    Some((p.as_object()["predicate_name"].as_str() == "is", side(0)?, side(1)?))
-                });
-            if let Some((is, left, right)) = pair {
-                let found = match (outer(&left), outer(&right)) {
-                    (None, Some(v)) if !self.mentions_vocabulary(&left) => Some((left, v)),
-                    (Some(v), None) if !self.mentions_vocabulary(&right) => Some((right, v)),
-                    _ => None,
-                };
-                if let Some((inner, variable)) = found {
-                    keys.push((inner, variable, is));
-                    continue;
-                }
-            }
-            body.push(self.rename_vocabulary(conjunct, &mut renamed));
-        }
-        for (value, name) in &renamed {
-            let inner = crate::json_obj! { "variable" => crate::json_obj! { "var_name" => name.clone() } };
-            keys.push((inner, value.clone(), false));
-        }
-        if keys.is_empty() {
-            return Ok(None);
-        }
-        let fields: Vec<Json> = keys.iter().enumerate().map(|(i, (inner, _, _))| crate::json_obj! {
-            "field" => format!("synalog_k{}", i),
-            "value" => crate::json_obj! { "expression" => inner.clone() },
-        }).collect();
-        let mut rule = co.clone();
-        rule.insert("head".into(), crate::json_obj! {
-            "predicate_name" => "Combine",
-            "record" => crate::json_obj! { "field_value" => Json::Array(fields.into()) },
-        });
-        rule.insert("body".into(), crate::json_obj! {
-            "conjunction" => crate::json_obj! { "conjunct" => Json::Array(body.into()) },
-        });
-        let Ok(sql) = translator.translate_rule(&Json::Object(rule), &HashMap::new(), &self.variable_types, true) else {
+        let Some((rule, keys)) = self.membership(combine) else { return Ok(None) };
+        let Ok(sql) = translator.translate_rule(&rule, &HashMap::new(), &self.variable_types, true) else {
             return Ok(None);
         };
         let mut values: Vec<String> = Vec::new();
@@ -1901,6 +1845,69 @@ impl<'a> ExprTranslator<'a> {
         } else {
             format!("NOT ({} AND {})", guards.join(" AND "), member)
         }))
+    }
+
+    /// Whether a negation, `IsNull(combine Min= 1 :- body)`, is compiled as a
+    /// subquery that reads the outer row, where the dialect asks for a
+    /// membership: none is one of its rows.
+    pub fn negation_stays_correlated(&self, combine: &Json) -> CompileResult<bool> {
+        Ok(conditions_alone(combine).is_none() && self.membership(combine).is_none() && self.is_correlated(combine)?)
+    }
+
+    /// The rows of a negation's body and their keys, each its expression in
+    /// the body, the outer value it equals, and whether a null equals a null.
+    /// None when the body reads no outer value, or one it gives no value to.
+    fn membership(&self, combine: &Json) -> Option<(Json, Vec<(Json, Json, bool)>)> {
+        let co = combine.as_object();
+        let conjuncts = conjuncts_of(combine)?;
+        let outer = |e: &Json| -> Option<Json> { self.outer_value(e).then(|| e.clone()) };
+        // (inner expression, outer value, null-safe)
+        let mut keys: Vec<(Json, Json, bool)> = Vec::new();
+        let mut renamed: Vec<(Json, String)> = Vec::new();
+        let mut body: Vec<Json> = Vec::new();
+        for conjunct in conjuncts.iter() {
+            let pair = conjunct.as_object().get("predicate")
+                .filter(|p| matches!(p.as_object()["predicate_name"].as_str(), "is" | "=="))
+                .and_then(|p| {
+                    let fvs = p.as_object()["record"].as_object()["field_value"].as_array();
+                    let side = |i: usize| fvs.get(i).and_then(|fv| fv.as_object()["value"].as_object().get("expression")).cloned();
+                    Some((p.as_object()["predicate_name"].as_str() == "is", side(0)?, side(1)?))
+                });
+            if let Some((is, left, right)) = pair {
+                let found = match (outer(&left), outer(&right)) {
+                    (None, Some(v)) if !self.mentions_vocabulary(&left) => Some((left, v)),
+                    (Some(v), None) if !self.mentions_vocabulary(&right) => Some((right, v)),
+                    _ => None,
+                };
+                if let Some((inner, variable)) = found {
+                    keys.push((inner, variable, is));
+                    continue;
+                }
+            }
+            body.push(self.rename_vocabulary(conjunct, &mut renamed));
+        }
+        for (value, name) in &renamed {
+            let inner = crate::json_obj! { "variable" => crate::json_obj! { "var_name" => name.clone() } };
+            keys.push((inner, value.clone(), false));
+        }
+        if keys.is_empty() {
+            return None;
+        }
+        let fields: Vec<Json> = keys.iter().enumerate().map(|(i, (inner, _, _))| crate::json_obj! {
+            "field" => format!("synalog_k{}", i),
+            "value" => crate::json_obj! { "expression" => inner.clone() },
+        }).collect();
+        let mut rule = co.clone();
+        rule.insert("head".into(), crate::json_obj! {
+            "predicate_name" => "Combine",
+            "record" => crate::json_obj! { "field_value" => Json::Array(fields.into()) },
+        });
+        rule.insert("body".into(), crate::json_obj! {
+            "conjunction" => crate::json_obj! { "conjunct" => Json::Array(body.into()) },
+        });
+        let rule = Json::Object(rule);
+        let given = crate::verifier::VarCollector::positive_vars(&rule);
+        renamed.iter().all(|(_, name)| given.contains(name)).then_some((rule, keys))
     }
 
     /// Whether an expression is a value of the outer row: a variable of the
@@ -3246,6 +3253,26 @@ pub(crate) fn combine_aggregate(combine: &Json) -> Option<String> {
     let value = fields.first()?.as_object().get("value")?.as_object();
     let call = value.get("aggregation")?.as_object().get("expression")?.as_object().get("call")?;
     Some(call.as_object()["predicate_name"].as_str().to_string())
+}
+
+/// The conditions and the predicates of a combine's body.
+pub(crate) fn conjuncts_of(combine: &Json) -> Option<&crate::parser::JsonArray> {
+    combine.as_object().get("body")
+        .and_then(|b| b.as_object().get("conjunction"))
+        .and_then(|c| c.as_object().get("conjunct"))
+        .map(|c| c.as_array())
+}
+
+/// The body of a combine of conditions only, on values of the outer row
+/// (`~IsNull(x)`). A condition is a comparison: a function's name may be a
+/// predicate's.
+fn conditions_alone(combine: &Json) -> Option<Vec<Json>> {
+    const CONDITIONS: &[&str] = &["IsNull", "<", "<=", ">", ">=", "==", "!=", "is", "is not"];
+    conjuncts_of(combine)?.iter().map(|c| {
+        c.as_object().get("predicate")
+            .filter(|p| CONDITIONS.contains(&p.as_object()["predicate_name"].as_str()))
+            .map(|p| crate::json_obj! { "call" => p.clone() })
+    }).collect::<Option<Vec<Json>>>().filter(|c| !c.is_empty())
 }
 
 /// `combine_of_lists` on ClickHouse, which decorrelates no subquery that

@@ -63,7 +63,7 @@ FROM
     FROM
       t_0_O AS t_1_O
     WHERE
-      (t_1_O.amt > synalog_numbered.synalog_v2) AND
+      ifNull((t_1_O.amt > synalog_numbered.synalog_v2), 0) AND
       (t_1_O.c = synalog_numbered.synalog_v1) AND
       (synalog_numbered.synalog_row >= 0)) AS synalog_c0
   FROM (

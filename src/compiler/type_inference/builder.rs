@@ -428,7 +428,7 @@ impl TypesGraphBuilder {
         // `1 < name` is a number against text, which every engine but SQLite
         // refuses at run time. So are those of `=` where the parser keeps it a
         // predicate (`n = Count{...}`).
-        if matches!(predicate_name, "<" | ">" | "<=" | ">=" | "==" | "!=" | "=") {
+        if matches!(predicate_name, "<" | ">" | "<=" | ">=" | "==" | "!=" | "=" | "is" | "is not") {
             let side = |field| Expression::predicate_addressing(predicate_name, field, predicate_id);
             graph.connect(Edge::equality(side("left"), side("right"), bounds));
         }

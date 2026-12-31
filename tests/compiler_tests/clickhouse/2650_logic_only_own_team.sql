@@ -66,7 +66,7 @@ WITH t_0_Person AS (SELECT * FROM (
       false AS active
   
 ) AS UNUSED_TABLE_NAME  ),
-t_3_A AS (SELECT * FROM (
+t_1_A AS (SELECT * FROM (
   
     SELECT
       1 AS id,
@@ -116,7 +116,7 @@ t_3_A AS (SELECT * FROM (
       1 AS hours
   
 ) AS UNUSED_TABLE_NAME  ),
-t_4_Proj AS (SELECT * FROM (
+t_2_Proj AS (SELECT * FROM (
   
     SELECT
       10 AS pid,
@@ -149,15 +149,28 @@ t_4_Proj AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  Person.id AS id
+  synalog_computed.synalog_v0 AS id
 FROM
-  t_0_Person AS Person
+  (SELECT
+    *,
+    ((SELECT
+      MIN(1) AS synalog_value
+    FROM
+      t_1_A AS A, t_2_Proj AS Proj
+    WHERE
+      ifNull((Proj.team != synalog_numbered.synalog_v1), 0) AND
+      (A.id = synalog_numbered.synalog_v0) AND
+      (Proj.pid = A.pid) AND
+      (synalog_numbered.synalog_row >= 0)) IS NULL) AS synalog_c0
+  FROM (
+    SELECT *, row_number() OVER () AS synalog_row
+    FROM (
+      SELECT
+        Person.id AS synalog_v0,
+        Person.team AS synalog_v1
+      FROM
+        t_0_Person AS Person
+    ) AS synalog_read
+  ) AS synalog_numbered) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_3_A AS t_1_A, t_4_Proj AS t_2_Proj
-  WHERE
-    (t_2_Proj.team != Person.team) AND
-    (t_1_A.id = Person.id) AND
-    (t_2_Proj.pid = t_1_A.pid)) IS NULL) ORDER BY id;
+  synalog_computed.synalog_c0 ORDER BY id;
