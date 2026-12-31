@@ -334,15 +334,18 @@ class NoSuchDatabase(Exception):
     """The types declared are not those the proof assumes: `verify` says so."""
 
 
+#: Texts a rule compares: a column may hold them in another case.
+TEXTS = ["x", "y", "X"]
 #: The largest integers, and those a double starts to confuse.
 EDGES = [2**63 - 1, -(2**63), 2**53, 2**53 + 1, 2**24 + 1]
 
 
 class Program:
     """A random program: predicates over `t` and `u`, then over each other,
-    all of integer columns except `s`, and a statement about them."""
+    all of integer columns except `s`, and a statement about them. With
+    `stored`, some of them are tables of their own (`@Ground`)."""
 
-    def __init__(self, rng: random.Random):
+    def __init__(self, rng: random.Random, stored: bool = True):
         self.rng = rng
         self.columns: dict[str, list[str]] = {}
         shape = rng.random()
@@ -353,9 +356,15 @@ class Program:
             rules, statement = self.computed()
         elif shape < 0.55:
             rules, statement = self.aggregated()
+        elif shape < 0.65:
+            rules, statement = self.of_texts()
         else:
             rules = [self.predicate(f"P{i}") for i in range(rng.randint(1, 3))]
+            if rng.random() < 0.25:
+                rules.append(self.made())
             statement = self.statement()
+        if stored and rng.random() < 0.4:
+            rules += [f"@Ground({name});" for name in ["T", "U", *self.columns] if rng.random() < 0.4]
         self.source = read(rng) + "\n".join(rules) + f"\n@Assert({list(self.columns)[-1]}, s: '{statement}');"
         self.source += self.axioms
         if not self.axioms and rng.random() < 0.6:
@@ -388,6 +397,39 @@ class Program:
                 "∀ x y, P0 x y → ∃ z, U x z",
             ])
         return [rule], statement
+
+    def of_texts(self) -> tuple[list[str], str]:
+        """Rows by a text, which a column may hold in several cases."""
+        rng = self.rng
+        self.columns["P0"] = ["k", "v"]
+        text = lambda: '"' + rng.choice(TEXTS) + '"'  # noqa: E731
+        body = "T(a:, b:, s:)" + rng.choice(["", ", s is not null", ", s is not null", f", s != {text()}", f", s in [{text()}, {text()}]"])
+        rule = rng.choice([
+            f"P0(k: s, v: b) :- {body};",
+            f"P0(k: s, v? {rng.choice(['Max=', 'Min=', 'Count=', '+='])} b) distinct :- {body};",
+            f"P0(k: Ifnull(s, {text()}), v: b) :- {body};",
+            f"P0(k: s, v: b) distinct :- {body}, ~(T(s:, b: c), c > 0);",
+        ])
+        return [rule], rng.choice([
+            "∀ x y, P0 x y → ∃ z w, T z w x",
+            "∀ z w x, T z w x → ∃ y, P0 x y",
+            "∀ z w x, T z w x → w > 0 → ∃ y, P0 x y",
+            "∀ x y z, P0 x y → P0 x z → y = z",
+            f"∀ x y, P0 x y → x ≠ {text()}",
+            f"∀ x y, P0 x y → x ∈ {{{text()}, {text()}}}",
+        ])
+
+    def made(self) -> str:
+        """The last predicate, over other rows than those of T or U."""
+        rng = self.rng
+        table = rng.choice(list(TABLES))
+        fields = ", ".join(f"{c}:" for c in TABLES[table])
+        applied = list(self.columns)[-1]
+        self.columns["Made"] = self.columns[applied]
+        return (
+            f"Other({fields}) :- {table.upper()}({fields}), a {rng.choice(['>', '<', '!='])} {rng.randint(-1, 2)};\n"
+            f"Made := {applied}({table.upper()}: Other);"
+        )
 
     def axiom(self, i: int) -> str:
         """An assertion about a predicate the last one may read."""
@@ -581,15 +623,15 @@ def values(rng: random.Random, what: str, engine: str, types: set[str]) -> tuple
     floats = ("REAL", [0.5, 1.0, 1.5, 0.1, 2.0, 2.0**24, None])
     exact = ("DECIMAL(18, 2)", [0.5, 1, 1.25, 2, 3, None])
     # Only a type said to be without a collation is.
-    collation = " COLLATE NOCASE" if engine in ENGINES and what == "anything" and rng.random() < 0.5 else ""
-    texts = (f"VARCHAR{collation}", ["x", "y", "X", "Y", "", "1", None, None])
+    collation = " COLLATE NOCASE" if engine in ENGINES and what in ("anything", "any text") and rng.random() < 0.5 else ""
+    texts = (f"VARCHAR{collation}", [*TEXTS, *TEXTS, "Y", "", "1", None, None])
     if what.startswith("64-bit integers"):
         return integers
     if what.startswith("numbers") and "no floats" in what:
         return rng.choice([integers, exact])
     if what.startswith("numbers"):
         return rng.choice([integers, decimals, floats, exact])
-    if what.startswith("text"):
+    if what.startswith(("text", "any text")):
         return texts
     if "no floats" in what:
         return rng.choice([integers, exact, texts, texts])
@@ -606,7 +648,7 @@ def database(rng: random.Random, session, engine: str, assuming: list[str], decl
         types = []
         for column in columns:
             name = f"{table}.{column}"
-            group, what = holding.get(name, (name, "text without a collation" if column == "s" else "anything"))
+            group, what = holding.get(name, (name, "any text" if column == "s" else "anything"))
             types.append(groups.setdefault(group, None) or values(rng, what, engine, grouped.get(group, set())))
             groups[group] = types[-1]
         required = [declared.get(f"{table}.{c}", "").startswith("Required") for c in columns]
@@ -682,6 +724,25 @@ class Server:
         return self.session.run(";\n".join(statements))
 
 
+#: What stops a query over the largest integers, or `ToInt64` of a text: it has no answer then.
+STOPPED = re.compile(r"overflow|out of range|Could not convert|^ToInt64: |No function matches the given name and argument types 'round\(VARCHAR", re.I)
+
+
+def answer(session, sql: str) -> list[tuple] | None:
+    """The rows of a query, or none when a value it computes has no place."""
+    if isinstance(session, SqliteSession):  # each script that stores a predicate attaches this one
+        session.conn.commit()
+        if "synalog_home" in [name for _, name, _ in session.conn.execute("PRAGMA database_list")]:
+            session.conn.execute("DETACH DATABASE synalog_home")
+    try:
+        return session.run(sql)[1]
+    except Exception as e:  # noqa: BLE001 — each driver has its own
+        # Each server has its own words too.
+        if isinstance(session, Server) or STOPPED.search(str(e)):
+            return None
+        raise
+
+
 def counterexample(source: str, engine: str, session, assuming: list[str], rng: random.Random, databases: int, given=()):
     """A database, of those the proof speaks of, that violates the statement:
     only those where the axioms `given` hold are."""
@@ -697,11 +758,10 @@ def counterexample(source: str, engine: str, session, assuming: list[str], rng: 
             database(rng, session, engine, assuming, declared(source))
         except NoSuchDatabase:
             break
-        try:
-            if any(session.run(axiom)[1] for axiom in axioms):
-                continue
-            _, rows = session.run(sql)
-        except Exception:  # noqa: BLE001 — an overflow or a cast: no answer, so no counterexample
+        if any(answer(session, axiom) != [] for axiom in axioms):
+            continue
+        rows = answer(session, sql)
+        if rows is None:
             continue
         ran += 1
         if rows:
@@ -715,10 +775,12 @@ def counterexample(source: str, engine: str, session, assuming: list[str], rng: 
 def try_programs(seed: int, programs: int, databases: int, sessions: dict | None = None) -> dict:
     """Prove random programs, and look for counterexamples of each."""
     rng = random.Random(seed)
-    count = dict.fromkeys(["programs", "invalid", "proved", "violated", "undecided", "refused", "runs of proved", "from axioms", "runs of those"], 0)
+    count = dict.fromkeys(["programs", "invalid", "proved", "violated", "undecided", "refused", "stored", "made", "runs of proved", "from axioms", "runs of those"], 0)
+    # A server's tables are written into each query (`Server`): it stores none.
+    stored = sessions is None
     sessions = sessions or {engine: open_session() for engine, open_session in ENGINES.items()}
     while count["programs"] < programs:
-        source = Program(rng).source
+        source = Program(rng, stored).source
         try:
             if synalog.check(source, assertions=False)[0]:
                 raise ValueError
@@ -726,6 +788,8 @@ def try_programs(seed: int, programs: int, databases: int, sessions: dict | None
             count["invalid"] += 1
             continue
         count["programs"] += 1
+        count["stored"] += "@Ground(" in source
+        count["made"] += "Made := " in source
         for engine, session in sessions.items():
             predicate = re.search(r"@Assert\((\w+)", source).group(1)
             proof = synalog.prove(source, predicate, "s", engine=engine, seconds=2.0)
@@ -755,7 +819,7 @@ def test_nothing_proved_is_ever_violated():
     print(count)
     # The oracle says something only if some are proved, and some violated.
     assert count["proved"] > programs / 10 and count["violated"] > programs / 10, count
-    assert count["from axioms"] and count["runs of those"], count
+    assert count["from axioms"] and count["runs of those"] and count["stored"] and count["made"], count
 
 
 @pytest.mark.parametrize("type_, taken", [("DECIMAL(12, 2)", True), ("DECIMAL(38, 20)", False), ("DOUBLE", True)])
