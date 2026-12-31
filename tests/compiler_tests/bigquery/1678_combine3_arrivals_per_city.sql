@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Ship AS (SELECT * FROM (
   
     SELECT
@@ -109,4 +112,4 @@ FROM
 WHERE
   (Ship.dst = City.c)), 0) AS n
 FROM
-  t_1_City AS City ORDER BY c, n;
+  t_1_City AS City ORDER BY c NULLS LAST, n NULLS LAST;

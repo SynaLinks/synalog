@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Stock AS (SELECT * FROM (
   
     SELECT
@@ -59,4 +62,4 @@ SELECT
   MAX(Stock.qty) AS q
 FROM
   t_0_Stock AS Stock
-GROUP BY item ORDER BY item, q;
+GROUP BY item ORDER BY item NULLS LAST, q NULLS LAST;

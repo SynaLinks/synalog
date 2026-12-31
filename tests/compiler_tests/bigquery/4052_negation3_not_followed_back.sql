@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_F AS (SELECT * FROM (
   
     SELECT
@@ -52,4 +55,4 @@ WHERE
     t_0_F AS t_1_F
   WHERE
     (t_1_F.a = F.b) AND
-    (t_1_F.b = F.a)) IS NULL) ORDER BY a, b;
+    (t_1_F.b = F.a)) IS NULL) ORDER BY a NULLS LAST, b NULLS LAST;

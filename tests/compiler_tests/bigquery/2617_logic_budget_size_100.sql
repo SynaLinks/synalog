@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Proj AS (SELECT * FROM (
   
     SELECT
@@ -34,4 +37,4 @@ SELECT
   Proj.pid AS pid,
   CASE WHEN (Proj.budget > 100) THEN "big" ELSE "small" END AS size
 FROM
-  t_0_Proj AS Proj ORDER BY pid, size;
+  t_0_Proj AS Proj ORDER BY pid NULLS LAST, size NULLS LAST;

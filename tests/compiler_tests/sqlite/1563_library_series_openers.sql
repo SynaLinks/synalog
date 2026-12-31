@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Sequel AS (SELECT * FROM (
   
     SELECT
@@ -36,4 +39,4 @@ WHERE
     t_1_IsSequel AS IsSequel, JSON_EACH(JSON_ARRAY(0)) as x_4
   WHERE
     (IsSequel.book = Sequel.book)) IS NULL)
-GROUP BY Sequel.book ORDER BY book;
+GROUP BY Sequel.book ORDER BY book NULLS LAST;

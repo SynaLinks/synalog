@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Ship AS (SELECT * FROM (
   
     SELECT
@@ -91,4 +94,4 @@ WHERE
   FROM
     t_0_Ship AS t_1_Ship
   WHERE
-    (t_1_Ship.client = Ship.client))) ORDER BY id;
+    (t_1_Ship.client = Ship.client))) ORDER BY id NULLS LAST;

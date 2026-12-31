@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_ApproverOf AS (SELECT * FROM (
   
     SELECT
@@ -185,4 +188,4 @@ FROM
   t_0_Above AS Above
 WHERE
   (Above.requester = "bea")
-GROUP BY approver ORDER BY approver;
+GROUP BY approver ORDER BY approver NULLS LAST;

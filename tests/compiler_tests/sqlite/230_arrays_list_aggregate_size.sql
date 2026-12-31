@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_L AS (SELECT
   (CASE WHEN COUNT(*) = 0 THEN NULL ELSE JSON_GROUP_ARRAY(x_3.value) END) AS l
 FROM

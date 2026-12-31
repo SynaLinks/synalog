@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Entry AS (SELECT * FROM (
   
     SELECT
@@ -74,4 +77,4 @@ WHERE
   (t_0_Entry.account != 'cash') AND
   (Entry.account = 'cash') AND
   (t_0_Entry.txn = Entry.txn)
-GROUP BY t_0_Entry.account ORDER BY account;
+GROUP BY t_0_Entry.account ORDER BY account NULLS LAST;

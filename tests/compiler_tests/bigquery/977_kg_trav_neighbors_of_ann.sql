@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_6_Employees AS (SELECT * FROM (
   
     SELECT
@@ -154,4 +157,4 @@ SELECT
   N_MultBodyAggAux.type AS type
 FROM
   t_0_N_MultBodyAggAux AS N_MultBodyAggAux
-GROUP BY neighbor_id, type ORDER BY neighbor_id, type;
+GROUP BY neighbor_id, type ORDER BY neighbor_id NULLS LAST, type NULLS LAST;

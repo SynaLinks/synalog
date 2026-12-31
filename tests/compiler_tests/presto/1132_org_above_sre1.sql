@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.synalog_home.Under_sn_delta;
 CREATE TABLE synalog_home.synalog_home.Under_sn_delta AS WITH t_2_Manages AS (SELECT * FROM (
   

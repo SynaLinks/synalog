@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_10_W_MultBodyAggAux_recursive_head_f1 AS (SELECT * FROM (
   
     SELECT
@@ -103,4 +106,4 @@ SELECT
   W_MultBodyAggAux_recursive_head_f6.w AS w
 FROM
   t_0_W_MultBodyAggAux_recursive_head_f6 AS W_MultBodyAggAux_recursive_head_f6
-GROUP BY w ORDER BY w;
+GROUP BY w ORDER BY w NULLS LAST;

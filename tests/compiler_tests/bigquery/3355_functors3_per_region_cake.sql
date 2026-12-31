@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Sale AS (SELECT * FROM (
   
     SELECT
@@ -68,4 +71,4 @@ SELECT
   R.region AS region,
   R.t AS t
 FROM
-  t_0_R AS R ORDER BY region;
+  t_0_R AS R ORDER BY region NULLS LAST;

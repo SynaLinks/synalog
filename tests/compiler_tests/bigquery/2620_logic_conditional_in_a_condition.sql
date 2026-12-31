@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_A AS (SELECT * FROM (
   
     SELECT
@@ -54,4 +57,4 @@ FROM
   t_0_A AS A
 WHERE
   (CASE WHEN (A.hours < 5) THEN ((A.hours) * (2)) ELSE A.hours END >= 8)
-GROUP BY id ORDER BY id;
+GROUP BY id ORDER BY id NULLS LAST;

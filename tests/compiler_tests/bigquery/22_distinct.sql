@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Data AS (SELECT * FROM (
   
     SELECT
@@ -33,4 +36,4 @@ GROUP BY category)
 SELECT
   UniqueCategories.category AS category
 FROM
-  t_0_UniqueCategories AS UniqueCategories ORDER BY category;
+  t_0_UniqueCategories AS UniqueCategories ORDER BY category NULLS LAST;

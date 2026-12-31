@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Stock AS (SELECT * FROM (
   
     SELECT
@@ -59,4 +62,4 @@ SELECT
   SUM(1) AS n
 FROM
   t_0_Stock AS Stock
-GROUP BY Stock.item ORDER BY item, n;
+GROUP BY Stock.item ORDER BY item NULLS LAST, n NULLS LAST;

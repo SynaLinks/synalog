@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Person AS (SELECT * FROM (
   
     SELECT
@@ -117,4 +120,4 @@ WHERE
     t_1_A AS A
   WHERE
     (A.hours > 5) AND
-    (A.id = Person.id)) IS NULL) ORDER BY id;
+    (A.id = Person.id)) IS NULL) ORDER BY id NULLS LAST;

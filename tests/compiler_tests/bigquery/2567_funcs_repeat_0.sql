@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_C AS (SELECT * FROM (
   
     SELECT
@@ -47,4 +50,4 @@ SELECT
   REPEAT(C.zone, 0) AS s
 FROM
   t_0_C AS C
-GROUP BY zone, s ORDER BY zone, s;
+GROUP BY zone, s ORDER BY zone NULLS LAST, s NULLS LAST;

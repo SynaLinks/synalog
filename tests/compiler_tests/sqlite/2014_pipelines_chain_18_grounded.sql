@@ -1,10 +1,13 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 ATTACH DATABASE ':memory:' AS synalog_home;
 
 DROP TABLE IF EXISTS synalog_home.C0;
 CREATE TABLE synalog_home.C0 AS SELECT
-  x_39.value AS x
+  x_1.value AS x
 FROM
-  JSON_EACH(JSON_ARRAY(1, 2, 3, 4, 5, 6, 7, 8)) as x_39;
+  JSON_EACH(JSON_ARRAY(1, 2, 3, 4, 5, 6, 7, 8)) as x_1;
 
 -- Interacting with table synalog_home.C0
 

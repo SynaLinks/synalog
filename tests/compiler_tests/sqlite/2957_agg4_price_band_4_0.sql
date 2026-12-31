@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_S AS (SELECT * FROM (
   
     SELECT
@@ -87,4 +90,4 @@ SELECT
   SUM(CASE WHEN (S.price < 4.0) THEN 1 ELSE 0 END) AS low
 FROM
   t_0_S AS S
-GROUP BY S.shop ORDER BY shop, high, low;
+GROUP BY S.shop ORDER BY shop NULLS LAST, high NULLS LAST, low NULLS LAST;

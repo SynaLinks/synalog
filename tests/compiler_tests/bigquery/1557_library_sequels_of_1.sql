@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_21_Sequel AS (SELECT * FROM (
   
     SELECT
@@ -184,4 +187,4 @@ SELECT
 FROM
   t_0_After AS After
 WHERE
-  (After.book = 1) ORDER BY next;
+  (After.book = 1) ORDER BY next NULLS LAST;

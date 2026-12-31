@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_3_Assignments AS (SELECT * FROM VALUES
   (1, 1, 10, "lead"),
   (2, 2, 30, "dev")

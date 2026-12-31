@@ -1,16 +1,19 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.W;
 CREATE TABLE synalog_home.W AS WITH t_0_W_MultBodyAggAux AS (SELECT * FROM (
   
     SELECT
-      x_4 AS x
+      x_3 AS x
     FROM
-      UNNEST(ARRAY[0, 1]) as x_4
+      UNNEST(ARRAY[0, 1]) as x_3
    UNION ALL
   
     SELECT
-      x_6 AS x
+      x_5 AS x
     FROM
-      UNNEST(ARRAY[2, 3]) as x_6
+      UNNEST(ARRAY[2, 3]) as x_5
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

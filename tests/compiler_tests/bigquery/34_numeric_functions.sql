@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Numbers AS (SELECT * FROM (
   
     SELECT
@@ -29,4 +32,4 @@ SELECT
   Computed.abs_neg AS abs_neg,
   Computed.doubled AS doubled
 FROM
-  t_0_Computed AS Computed ORDER BY x;
+  t_0_Computed AS Computed ORDER BY x NULLS LAST;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Products AS (SELECT * FROM VALUES
   ("laptop", 1000, "electronics"),
   ("phone", 500, "electronics"),

@@ -1,2 +1,5 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
   ARRAY_SIZE(SPLIT("x.y.z", REGEXP_REPLACE(".", '([^a-zA-Z0-9])', '\\\\$1'))) AS n;

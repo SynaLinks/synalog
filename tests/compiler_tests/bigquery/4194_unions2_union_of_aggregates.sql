@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_A AS (SELECT * FROM (
   
     SELECT
@@ -72,4 +75,4 @@ SELECT
   S.src AS src,
   S.t AS t
 FROM
-  t_0_S AS S ORDER BY src;
+  t_0_S AS S ORDER BY src NULLS LAST;

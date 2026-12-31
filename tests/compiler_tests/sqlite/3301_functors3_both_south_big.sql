@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Sale AS (SELECT * FROM (
   
     SELECT
@@ -63,4 +66,4 @@ FROM
 WHERE
   (t_0_Sale.amount > 100) AND
   (t_0_Sale.id = Sale.id) AND
-  (Sale.region = 'south') ORDER BY id;
+  (Sale.region = 'south') ORDER BY id NULLS LAST;

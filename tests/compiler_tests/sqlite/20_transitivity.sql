@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Edge AS (SELECT * FROM (
   
     SELECT
@@ -29,4 +32,4 @@ SELECT
   Edge.col0 AS x,
   Edge.col1 AS y
 FROM
-  t_0_Edge AS Edge ORDER BY x, y;
+  t_0_Edge AS Edge ORDER BY x NULLS LAST, y NULLS LAST;

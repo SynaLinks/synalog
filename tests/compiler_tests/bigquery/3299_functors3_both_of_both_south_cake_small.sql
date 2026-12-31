@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_Sale AS (SELECT * FROM (
   
     SELECT
@@ -65,4 +68,4 @@ WHERE
   (t_1_Sale.id = t_0_Sale.id) AND
   (Sale.id = t_0_Sale.id) AND
   (t_0_Sale.region = "south") AND
-  (t_1_Sale.product = "cake") ORDER BY id;
+  (t_1_Sale.product = "cake") ORDER BY id NULLS LAST;

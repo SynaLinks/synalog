@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
   x_6 AS x,
   CASE WHEN (x_6 > 2) THEN "big" ELSE "small" END AS w

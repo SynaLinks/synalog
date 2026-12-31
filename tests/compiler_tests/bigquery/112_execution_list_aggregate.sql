@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_R AS (SELECT * FROM (
   
     SELECT
@@ -25,4 +28,4 @@ SELECT
   COUNT(DISTINCT R.v) AS n
 FROM
   t_0_R AS R
-GROUP BY k ORDER BY k;
+GROUP BY k ORDER BY k NULLS LAST;

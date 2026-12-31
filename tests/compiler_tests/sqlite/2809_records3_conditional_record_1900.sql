@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_B AS (SELECT * FROM (
   
     SELECT
@@ -68,4 +71,4 @@ SELECT
   CASE WHEN (B.year > 1900) THEN 'new' ELSE 'old' END AS tag,
   CASE WHEN (B.year > 1900) THEN true ELSE false END AS recent
 FROM
-  t_0_B AS B ORDER BY id, tag, recent;
+  t_0_B AS B ORDER BY id NULLS LAST, tag NULLS LAST, recent NULLS LAST;

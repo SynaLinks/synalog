@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_8_R_MultBodyAggAux_recursive_head_f1 AS (SELECT * FROM (
   
     SELECT

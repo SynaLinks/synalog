@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Ship AS (SELECT * FROM (
   
     SELECT
@@ -85,4 +88,4 @@ SELECT
   Ship.id AS id,
   CASE WHEN (Ship.kg >= 20) THEN "heavy" WHEN (Ship.kg >= 10) THEN "medium" ELSE "light" END AS band
 FROM
-  t_0_Ship AS Ship ORDER BY id, band;
+  t_0_Ship AS Ship ORDER BY id NULLS LAST, band NULLS LAST;

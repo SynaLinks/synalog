@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Sale AS (SELECT * FROM (
   
     SELECT
@@ -84,4 +87,4 @@ SELECT
   Sale.id AS id,
   ((Sale.qty) * (Sale.price)) AS revenue
 FROM
-  t_0_Sale AS Sale ORDER BY revenue desc, id;
+  t_0_Sale AS Sale ORDER BY revenue desc, id NULLS LAST;

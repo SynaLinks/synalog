@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_9_Uses AS (SELECT * FROM (
   
     SELECT
@@ -119,4 +122,4 @@ SELECT
   Down.component AS component
 FROM
   t_0_Down AS Down
-GROUP BY component ORDER BY component;
+GROUP BY component ORDER BY component NULLS LAST;

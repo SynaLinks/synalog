@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Reading AS (SELECT * FROM (
   
     SELECT
@@ -78,4 +81,4 @@ WHERE
   FROM
     t_1_Beaten AS Beaten, JSON_EACH(JSON_ARRAY(0)) as x_4
   WHERE
-    (Beaten.day = Reading.day)) IS NULL) ORDER BY day;
+    (Beaten.day = Reading.day)) IS NULL) ORDER BY day NULLS LAST;

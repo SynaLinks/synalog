@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_Node AS (SELECT * FROM (
   
     SELECT
@@ -454,4 +457,4 @@ SELECT
   SUM(1) AS size
 FROM
   t_0_Comp AS Comp
-GROUP BY c ORDER BY c, size;
+GROUP BY c ORDER BY c NULLS LAST, size NULLS LAST;

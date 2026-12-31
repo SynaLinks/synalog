@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_HasPhone AS (SELECT * FROM VALUES
   ("a1", "555-1"),
   ("a2", "555-1"),

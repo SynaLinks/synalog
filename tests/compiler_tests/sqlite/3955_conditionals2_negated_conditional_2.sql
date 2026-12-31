@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
@@ -47,4 +50,4 @@ WHERE
     t_0_V AS t_1_V, JSON_EACH(JSON_ARRAY(0)) as x_4
   WHERE
     (CASE WHEN (t_1_V.x > 2) THEN true ELSE false END = true) AND
-    (V.k = t_1_V.k)) IS NULL) ORDER BY k;
+    (V.k = t_1_V.k)) IS NULL) ORDER BY k NULLS LAST;

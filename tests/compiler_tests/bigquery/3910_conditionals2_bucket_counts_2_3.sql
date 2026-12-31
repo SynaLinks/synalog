@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
@@ -43,4 +46,4 @@ FROM
   t_0_V AS V
 WHERE
   (V.x IS NOT null)
-GROUP BY b ORDER BY b;
+GROUP BY b ORDER BY b NULLS LAST;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Follows AS (SELECT * FROM (
   
     SELECT
@@ -80,4 +83,4 @@ SELECT
   R_MultBodyAggAux.b AS b
 FROM
   t_0_R_MultBodyAggAux AS R_MultBodyAggAux
-GROUP BY b ORDER BY b;
+GROUP BY b ORDER BY b NULLS LAST;

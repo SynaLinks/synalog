@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Stock AS (SELECT * FROM (
   
     SELECT
@@ -93,4 +96,4 @@ SELECT
 FROM
   t_0_Total AS Total, t_2_Reorder AS Reorder
 WHERE
-  (Reorder.item = Total.item) ORDER BY item, status;
+  (Reorder.item = Total.item) ORDER BY item NULLS LAST, status NULLS LAST;

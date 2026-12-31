@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_O AS (SELECT * FROM (
   
     SELECT
@@ -54,4 +57,4 @@ WHERE
     t_0_O AS t_1_O
   WHERE
     (t_1_O.c = O.c)))
-GROUP BY c ORDER BY c;
+GROUP BY c ORDER BY c NULLS LAST;

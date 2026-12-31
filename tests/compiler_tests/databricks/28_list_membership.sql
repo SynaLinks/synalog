@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Items AS (SELECT * FROM VALUES
   ("apple", "fruit", 1.50E0),
   ("banana", "fruit", 0.75E0),

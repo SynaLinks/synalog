@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Loan AS (SELECT * FROM (
   
     SELECT
@@ -75,4 +78,4 @@ SELECT
   MIN(Loan.out) AS first
 FROM
   t_0_Loan AS Loan
-GROUP BY member ORDER BY member, first;
+GROUP BY member ORDER BY member NULLS LAST, first NULLS LAST;

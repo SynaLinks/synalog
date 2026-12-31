@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Sales AS (SELECT * FROM VALUES
   ("North", "A", 100),
   ("North", "B", 150),

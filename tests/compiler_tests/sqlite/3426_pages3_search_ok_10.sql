@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
@@ -84,4 +87,4 @@ SELECT
   V.id AS id,
   V.ok AS ok
 FROM
-  t_0_V AS V ORDER BY id;
+  t_0_V AS V ORDER BY id NULLS LAST;

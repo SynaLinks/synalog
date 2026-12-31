@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Number AS (SELECT * FROM (
   
     SELECT
@@ -46,4 +49,4 @@ SELECT
   Category.col0 AS col0,
   Category.col1 AS col1
 FROM
-  t_0_Category AS Category ORDER BY col0;
+  t_0_Category AS Category ORDER BY col0 NULLS LAST;

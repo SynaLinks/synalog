@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Orders AS (SELECT * FROM VALUES
   (1, 101, 50, "shipped"),
   (2, 102, 75, "pending"),

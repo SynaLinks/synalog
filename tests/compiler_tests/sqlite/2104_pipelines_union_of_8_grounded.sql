@@ -1,54 +1,57 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 ATTACH DATABASE ':memory:' AS synalog_home;
 
 DROP TABLE IF EXISTS synalog_home.W;
 CREATE TABLE synalog_home.W AS WITH t_0_W_MultBodyAggAux AS (SELECT * FROM (
   
     SELECT
-      x_4.value AS x
+      x_3.value AS x
     FROM
-      JSON_EACH(JSON_ARRAY(0, 1)) as x_4
+      JSON_EACH(JSON_ARRAY(0, 1)) as x_3
    UNION ALL
   
     SELECT
-      x_6.value AS x
+      x_5.value AS x
     FROM
-      JSON_EACH(JSON_ARRAY(2, 3)) as x_6
+      JSON_EACH(JSON_ARRAY(2, 3)) as x_5
    UNION ALL
   
     SELECT
-      x_8.value AS x
+      x_7.value AS x
     FROM
-      JSON_EACH(JSON_ARRAY(4, 5)) as x_8
+      JSON_EACH(JSON_ARRAY(4, 5)) as x_7
    UNION ALL
   
     SELECT
-      x_10.value AS x
+      x_9.value AS x
     FROM
-      JSON_EACH(JSON_ARRAY(6, 7)) as x_10
+      JSON_EACH(JSON_ARRAY(6, 7)) as x_9
    UNION ALL
   
     SELECT
-      x_12.value AS x
+      x_11.value AS x
     FROM
-      JSON_EACH(JSON_ARRAY(8, 9)) as x_12
+      JSON_EACH(JSON_ARRAY(8, 9)) as x_11
    UNION ALL
   
     SELECT
-      x_14.value AS x
+      x_13.value AS x
     FROM
-      JSON_EACH(JSON_ARRAY(10, 11)) as x_14
+      JSON_EACH(JSON_ARRAY(10, 11)) as x_13
    UNION ALL
   
     SELECT
-      x_16.value AS x
+      x_15.value AS x
     FROM
-      JSON_EACH(JSON_ARRAY(12, 13)) as x_16
+      JSON_EACH(JSON_ARRAY(12, 13)) as x_15
    UNION ALL
   
     SELECT
-      x_18.value AS x
+      x_17.value AS x
     FROM
-      JSON_EACH(JSON_ARRAY(14, 15)) as x_18
+      JSON_EACH(JSON_ARRAY(14, 15)) as x_17
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_27_Manages AS (SELECT * FROM (
   
     SELECT
@@ -264,4 +267,4 @@ WHERE
   WHERE
     (t_36_Under.boss = "cfo") AND
     (t_36_Under.report = Under.report)) IS NULL) AND
-  (Under.boss = "ceo") ORDER BY report;
+  (Under.boss = "ceo") ORDER BY report NULLS LAST;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.synalog_home.U;
 CREATE TABLE synalog_home.synalog_home.U AS WITH t_1_E AS (SELECT * FROM (
   

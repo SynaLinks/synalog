@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.ReachedBy_sn_delta;
 CREATE TABLE synalog_home.ReachedBy_sn_delta AS WITH t_1_HandedOver AS (SELECT * FROM VALUES
   ("a", "b", "2024-01-01", "2024-03-01"),

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Follows AS (SELECT * FROM (
   
     SELECT
@@ -79,4 +82,4 @@ SELECT
   SUM(D_MultBodyAggAux.following) AS following
 FROM
   t_0_D_MultBodyAggAux AS D_MultBodyAggAux
-GROUP BY u ORDER BY u, followers, following;
+GROUP BY u ORDER BY u NULLS LAST, followers NULLS LAST, following NULLS LAST;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_22_Sequel AS (SELECT * FROM (
   
     SELECT
@@ -201,4 +204,4 @@ SELECT
   C.book AS book,
   ((C.n) + (1)) AS n
 FROM
-  t_0_C AS C ORDER BY book, n;
+  t_0_C AS C ORDER BY book NULLS LAST, n NULLS LAST;

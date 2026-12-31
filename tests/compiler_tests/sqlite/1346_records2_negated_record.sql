@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Emp AS (SELECT * FROM (
   
     SELECT
@@ -68,4 +71,4 @@ WHERE
   WHERE
     (t_1_Emp.dept = 'eng') AND
     (t_1_Emp.city = 'paris') AND
-    (Emp.name = t_1_Emp.name)) IS NULL) ORDER BY name;
+    (Emp.name = t_1_Emp.name)) IS NULL) ORDER BY name NULLS LAST;

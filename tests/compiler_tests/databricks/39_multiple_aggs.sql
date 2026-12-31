@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Transactions AS (SELECT * FROM VALUES
   ("Alice", "purchase", 100),
   ("Alice", "purchase", 50),

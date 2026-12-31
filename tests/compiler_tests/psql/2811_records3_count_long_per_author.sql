@@ -1,21 +1,13 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing PostgreSQL environment.
 set client_min_messages to warning;
 DO $$ BEGIN if not exists (select 1 from pg_namespace where nspname = 'synalog_home') then create schema synalog_home; end if; END $$;
 -- Empty synalog type: synalogrecord893574736;
-DO $$ BEGIN if not exists (select 'I(am) :- I(think)' from pg_type where typname = 'synalogrecord893574736') then create type synalogrecord893574736 as (nirvana numeric); end if; END $$;
+DO $$ BEGIN if not exists (select 'I(am) :- I(think)' from pg_type where typname = 'synalogrecord893574736' and typnamespace = (select oid from pg_namespace where nspname = 'synalog_home')) then create type synalog_home.synalogrecord893574736 as (nirvana numeric); end if; END $$;
 
-
-DO $$
-BEGIN
--- Synalog type: synalogrecord481217614
-if not exists (select 'I(am) :- I(think)' from pg_type where typname = 'synalogrecord481217614') then create type synalogrecord481217614 as (r synalogrecord893574736); end if;
--- Synalog type: synalogrecord86796764
-if not exists (select 'I(am) :- I(think)' from pg_type where typname = 'synalogrecord86796764') then create type synalogrecord86796764 as (s text); end if;
--- Synalog type: synalogrecord636063531
-if not exists (select 'I(am) :- I(think)' from pg_type where typname = 'synalogrecord636063531') then create type synalogrecord636063531 as (long bool, pages numeric); end if;
--- Synalog type: synalogrecord984911454
-if not exists (select 'I(am) :- I(think)' from pg_type where typname = 'synalogrecord984911454') then create type synalogrecord984911454 as (author text, sf bool, size synalogrecord636063531, title text, year numeric); end if;
-END $$;
+DO $$ BEGIN if not exists (select 1 from pg_type where typname = 'synalogrecord9737174931217307284' and typnamespace = (select oid from pg_namespace where nspname = 'synalog_home')) then create type synalog_home.synalogrecord9737174931217307284 as ("long" boolean, "pages" numeric); end if; END $$;
 WITH t_0_B AS (SELECT * FROM (
   
     SELECT
@@ -83,7 +75,7 @@ WITH t_0_B AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   B.author AS author,
-  SUM(CASE WHEN (ROW((B.pages > 300), B.pages)::synalogrecord636063531).long THEN 1 ELSE 0 END) AS n
+  SUM(CASE WHEN (ROW((B.pages > 300), B.pages)::synalog_home.synalogrecord9737174931217307284).long THEN 1 ELSE 0 END) AS n
 FROM
   t_0_B AS B
 GROUP BY B.author ORDER BY author, n;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_P1 AS (SELECT
   (MOD(((x_2) * (17)), NULLIF(39, 0))) AS col0
 FROM

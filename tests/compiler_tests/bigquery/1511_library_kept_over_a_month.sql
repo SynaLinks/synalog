@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Loan AS (SELECT * FROM (
   
     SELECT
@@ -76,4 +79,4 @@ SELECT
 FROM
   t_0_Loan AS Loan
 WHERE
-  (Loan.back > ((SUBSTR(Loan.out, 1, 5) || CASE WHEN (SUBSTR(Loan.out, 6, 2) = "01") THEN "02" WHEN (SUBSTR(Loan.out, 6, 2) = "02") THEN "03" WHEN (SUBSTR(Loan.out, 6, 2) = "03") THEN "04" ELSE "05" END) || SUBSTR(Loan.out, 8, 3))) ORDER BY member, book;
+  (Loan.back > ((SUBSTR(Loan.out, 1, 5) || CASE WHEN (SUBSTR(Loan.out, 6, 2) = "01") THEN "02" WHEN (SUBSTR(Loan.out, 6, 2) = "02") THEN "03" WHEN (SUBSTR(Loan.out, 6, 2) = "03") THEN "04" ELSE "05" END) || SUBSTR(Loan.out, 8, 3))) ORDER BY member NULLS LAST, book NULLS LAST;

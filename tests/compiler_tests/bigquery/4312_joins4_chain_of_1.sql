@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_3_E AS (SELECT * FROM (
   
     SELECT
@@ -314,4 +317,4 @@ SELECT
 FROM
   t_0_Up AS Up, t_3_E AS E
 WHERE
-  (E.id = Up.id) ORDER BY n;
+  (E.id = Up.id) ORDER BY n NULLS LAST;

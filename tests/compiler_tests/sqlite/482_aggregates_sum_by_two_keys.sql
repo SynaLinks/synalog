@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
@@ -30,4 +33,4 @@ SELECT
   SUM(V.x) AS t
 FROM
   t_0_V AS V
-GROUP BY V.g, V.h ORDER BY g, h;
+GROUP BY V.g, V.h ORDER BY g NULLS LAST, h NULLS LAST;

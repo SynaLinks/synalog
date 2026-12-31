@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Follows AS (SELECT * FROM (
   
     SELECT
@@ -67,4 +70,4 @@ WHERE
     t_0_Follows AS t_1_Follows, JSON_EACH(JSON_ARRAY(0)) as x_7
   WHERE
     (t_1_Follows.a = Follows.b) AND
-    (t_1_Follows.b = Follows.a)) IS NULL) ORDER BY a, b;
+    (t_1_Follows.b = Follows.a)) IS NULL) ORDER BY a NULLS LAST, b NULLS LAST;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_21_Uses AS (SELECT * FROM (
   
     SELECT
@@ -219,4 +222,4 @@ FROM
   t_0_Contains AS Contains
 WHERE
   (Contains.part = "rim")
-GROUP BY component ORDER BY component;
+GROUP BY component ORDER BY component NULLS LAST;

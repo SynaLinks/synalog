@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_Sales AS (SELECT * FROM (
   
     SELECT
@@ -64,4 +67,4 @@ SELECT
   BestQuarter.col0 AS region,
   BestQuarter.best_quarter AS best_quarter
 FROM
-  t_0_BestQuarter AS BestQuarter ORDER BY region;
+  t_0_BestQuarter AS BestQuarter ORDER BY region NULLS LAST;

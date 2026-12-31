@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Readings AS (SELECT * FROM VALUES
   ("s1", "C", 20),
   ("s1", "C", 22),

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_24_Employees AS (SELECT * FROM (
   
     SELECT
@@ -247,4 +250,4 @@ SELECT
   SUM(1) AS n
 FROM
   t_0_Below AS Below
-GROUP BY manager_id ORDER BY manager_id;
+GROUP BY manager_id ORDER BY manager_id NULLS LAST;

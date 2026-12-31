@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_T AS (SELECT * FROM (
   
     SELECT
@@ -15,4 +18,4 @@ SELECT
 FROM
   t_0_T AS T, UNNEST(T.l) as x_1
 WHERE
-  (x_1.v > 1) ORDER BY n;
+  (x_1.v > 1) ORDER BY n NULLS LAST;

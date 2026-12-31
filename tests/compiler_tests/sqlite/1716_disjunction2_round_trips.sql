@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Ship AS (SELECT * FROM (
   
     SELECT
@@ -90,4 +93,4 @@ WHERE
   (Ship.src < Ship.dst) AND
   (t_0_Ship.src = Ship.dst) AND
   (t_0_Ship.dst = Ship.src)
-GROUP BY Ship.src, Ship.dst ORDER BY a, b;
+GROUP BY Ship.src, Ship.dst ORDER BY a NULLS LAST, b NULLS LAST;

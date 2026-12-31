@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_N AS (SELECT * FROM (
   
     SELECT
@@ -14,4 +17,4 @@ SELECT
   N.k AS k,
   JSON_EXTRACT(N.r, "$.a") AS a
 FROM
-  t_0_N AS N ORDER BY k;
+  t_0_N AS N ORDER BY k NULLS LAST;

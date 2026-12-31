@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_W AS (SELECT * FROM (
   
     SELECT
@@ -24,4 +27,4 @@ SELECT
   W.id AS id,
   JSON_ARRAY_LENGTH(SPLIT(W.s, ' ')) AS n
 FROM
-  t_0_W AS W ORDER BY id, n;
+  t_0_W AS W ORDER BY id NULLS LAST, n NULLS LAST;

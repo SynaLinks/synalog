@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_V AS (SELECT * FROM (
   
     SELECT
@@ -29,4 +32,4 @@ SELECT
   ARRAY_AGG(V.n order by [V.s][offset(0)], [V.n][offset(0)] limit 1)[OFFSET(0)] AS w
 FROM
   t_1_V AS V
-GROUP BY g ORDER BY g;
+GROUP BY g ORDER BY g NULLS LAST;

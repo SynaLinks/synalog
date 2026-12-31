@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Pr AS (SELECT * FROM (
   
     SELECT
@@ -52,4 +55,4 @@ FROM
   t_0_Pr AS Pr, t_1_D AS D
 WHERE
   (D.dept = Pr.dept) AND
-  (D.dname = "eng") ORDER BY pid;
+  (D.dname = "eng") ORDER BY pid NULLS LAST;

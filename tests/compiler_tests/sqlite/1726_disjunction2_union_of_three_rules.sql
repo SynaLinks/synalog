@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Ship AS (SELECT * FROM (
   
     SELECT
@@ -115,4 +118,4 @@ SELECT
   Q_MultBodyAggAux.carrier AS carrier
 FROM
   t_0_Q_MultBodyAggAux AS Q_MultBodyAggAux
-GROUP BY Q_MultBodyAggAux.client, Q_MultBodyAggAux.carrier ORDER BY client, carrier;
+GROUP BY Q_MultBodyAggAux.client, Q_MultBodyAggAux.carrier ORDER BY client NULLS LAST, carrier NULLS LAST;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Sale AS (SELECT * FROM (
   
     SELECT
@@ -39,4 +42,4 @@ FROM
   t_0_Sale AS Sale, t_1_Region AS Region
 WHERE
   (Region.c = Sale.c)
-GROUP BY Region.r ORDER BY r;
+GROUP BY Region.r ORDER BY r NULLS LAST;

@@ -1,64 +1,67 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.W;
 CREATE TABLE synalog_home.W AS WITH t_0_W_MultBodyAggAux AS (SELECT * FROM (
   
     SELECT
-      x_4 AS x
+      x_3 AS x
     FROM
-      UNNEST(ARRAY[0, 1]) as x_4
+      UNNEST(ARRAY[0, 1]) as x_3
    UNION ALL
   
     SELECT
-      x_6 AS x
+      x_5 AS x
     FROM
-      UNNEST(ARRAY[2, 3]) as x_6
+      UNNEST(ARRAY[2, 3]) as x_5
    UNION ALL
   
     SELECT
-      x_8 AS x
+      x_7 AS x
     FROM
-      UNNEST(ARRAY[4, 5]) as x_8
+      UNNEST(ARRAY[4, 5]) as x_7
    UNION ALL
   
     SELECT
-      x_10 AS x
+      x_9 AS x
     FROM
-      UNNEST(ARRAY[6, 7]) as x_10
+      UNNEST(ARRAY[6, 7]) as x_9
    UNION ALL
   
     SELECT
-      x_12 AS x
+      x_11 AS x
     FROM
-      UNNEST(ARRAY[8, 9]) as x_12
+      UNNEST(ARRAY[8, 9]) as x_11
    UNION ALL
   
     SELECT
-      x_14 AS x
+      x_13 AS x
     FROM
-      UNNEST(ARRAY[10, 11]) as x_14
+      UNNEST(ARRAY[10, 11]) as x_13
    UNION ALL
   
     SELECT
-      x_16 AS x
+      x_15 AS x
     FROM
-      UNNEST(ARRAY[12, 13]) as x_16
+      UNNEST(ARRAY[12, 13]) as x_15
    UNION ALL
   
     SELECT
-      x_18 AS x
+      x_17 AS x
     FROM
-      UNNEST(ARRAY[14, 15]) as x_18
+      UNNEST(ARRAY[14, 15]) as x_17
    UNION ALL
   
     SELECT
-      x_20 AS x
+      x_19 AS x
     FROM
-      UNNEST(ARRAY[16, 17]) as x_20
+      UNNEST(ARRAY[16, 17]) as x_19
    UNION ALL
   
     SELECT
-      x_22 AS x
+      x_21 AS x
     FROM
-      UNNEST(ARRAY[18, 19]) as x_22
+      UNNEST(ARRAY[18, 19]) as x_21
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

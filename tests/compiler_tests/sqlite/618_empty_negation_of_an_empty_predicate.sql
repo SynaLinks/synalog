@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
   x_3.value AS x
 FROM
@@ -9,4 +12,4 @@ WHERE
     JSON_EACH(JSON_ARRAY(0)) as x_6, JSON_EACH(JSON_ARRAY(1)) as x_8
   WHERE
     (x_8.value > 5) AND
-    (x_3.value = x_8.value)) IS NULL) ORDER BY x;
+    (x_3.value = x_8.value)) IS NULL) ORDER BY x NULLS LAST;

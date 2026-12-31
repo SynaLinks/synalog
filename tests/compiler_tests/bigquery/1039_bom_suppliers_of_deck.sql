@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_22_Uses AS (SELECT * FROM (
   
     SELECT
@@ -268,4 +271,4 @@ SELECT
   S_MultBodyAggAux.supplier AS supplier
 FROM
   t_0_S_MultBodyAggAux AS S_MultBodyAggAux
-GROUP BY supplier ORDER BY supplier;
+GROUP BY supplier ORDER BY supplier NULLS LAST;

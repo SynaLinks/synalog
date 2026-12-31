@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Proj AS (SELECT * FROM VALUES
   (10, "red", 300),
   (11, "red", 1200),
