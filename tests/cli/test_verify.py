@@ -6,7 +6,9 @@ import duckdb
 import pytest
 
 import synalog
-from synalog.runners import Session
+from synalog.column_types import compare
+from synalog.discover import discover
+from synalog.runners import Session, SqliteSession
 
 PROGRAM = """Orders(id:, amount:) :- orders(id:, amount:), id ~ Int, amount ~ Int;
 @Assert(Order, positive: "∀ i a, Order i a → a > 0");
@@ -115,3 +117,92 @@ P(a:, b:, c:) :- O(id: a, amount: b), O(id: c), a > 1, b > 1, c > 1;
 def test_predicates_are_a_list():
     with pytest.raises(ValueError, match=r"write \['Order'\]"):
         synalog.verify(PROGRAM, "Order", open_session=Host())
+
+
+class Tables(Host):
+    """A host's session on tables of its own."""
+
+    def __init__(self, *statements: str):
+        self.db = duckdb.connect()
+        for statement in statements:
+            self.db.execute(statement)
+
+
+class Lite(SqliteSession):
+    def __init__(self, *statements: str):
+        super().__init__()
+        self.ran = []
+        for statement in statements:
+            self.conn.execute(statement)
+
+    def execute(self, statement):
+        self.ran.append(statement)
+        return super().execute(statement)
+
+
+def test_a_table_that_cannot_be_read_leaves_the_others_their_result():
+    source = """Orders(id:) :- orders(id:), id ~ Required(Int);
+Fine(x: 1);
+@Assert(Orders, positive: "∀ i, Orders i → i > 0");
+@Assert(Fine, positive: "∀ x, Fine x → x > 0");
+"""
+    s = Tables("CREATE TABLE base (id BIGINT)", "CREATE VIEW orders AS SELECT * FROM base", "DROP TABLE base")
+    found = synalog.verify(source, open_session=s)
+    assert len(found["types"]["unknown"]) == 1 and "the table 'orders' cannot be read" in found["types"]["unknown"][0]
+    assert {label: a["status"] for label, a in by_name(found).items()} == {"Orders.positive": "error", "Fine.positive": "holds"}
+
+
+@pytest.mark.parametrize("name", ["orders", "Order Items"])
+def test_a_table_in_backticks_is_read_as_any_other(name):
+    program = """T(u:, s:) :- `{}`(u:, s:);
+P(d: u - 5, n: ToInt64(s)) :- T(u:, s:);
+Q(u:) :- T(u:), u > 1;
+@Assert(P, less: "∀ d n, P d n → d < n");
+@Assert(Q, positive: "∀ u, Q u → u > 0");
+""".format(name)
+    s = Tables(f'CREATE TABLE "{name}" AS SELECT 3::UTINYINT AS u, \'1.5\' AS s')
+    results = by_name(synalog.verify(program, open_session=s))
+    assert {label: a["status"] for label, a in results.items()} == {"P.less": "holds", "Q.positive": "proved"}, results
+
+
+def test_one_table_name_in_two_schemas():
+    # A table named without a schema is that of `main`.
+    s = Tables("CREATE TABLE orders (id BIGINT, amount BIGINT)", "CREATE SCHEMA old", "CREATE TABLE old.orders (id VARCHAR)")
+    assert synalog.verify(PROGRAM, open_session=s)["types"] == {"matching": 2, "wrong": [], "unknown": []}
+    [wrong] = synalog.verify("O(amount:) :- orders(amount:), amount ~ Str;", open_session=s)["types"]["wrong"]
+    assert "the database has BIGINT" in wrong
+    named = "O(id:) :- old.orders(id:), id ~ Str;\n@Assert(O, any: '∀ i, O i → i = i');"
+    assert synalog.verify(named, open_session=s)["types"]["matching"] == 1
+
+
+def test_the_schema_of_a_server_s_session_is_asked_when_it_matters():
+    class Server(Session):
+        engine = "psql"
+        asked: list = []
+
+        def run(self, script):
+            self.asked.append(script)
+            if "current_schema" in script:
+                return ["s"], [("shop",)]
+            if "information_schema.columns" in script:
+                return [], [("old", "orders", "id", "text", "YES"), ("shop", "orders", "id", "bigint", "YES")]
+            return [], []
+
+    assert compare("O(id:) :- orders(id:), id ~ Int;", "psql", Server()) == (1, [], [])
+    assert len([sql for sql in Server.asked if "current_schema" in sql]) == 1
+
+
+def test_sqlite_views_are_read_and_unrelated_tables_are_not():
+    source = PROGRAM.replace("orders(", "recent(")
+    s = Lite(
+        "CREATE TABLE orders (id, amount)", "INSERT INTO orders VALUES (1, 7)", "CREATE VIEW recent AS SELECT * FROM orders",
+        "CREATE TABLE huge (x)", "CREATE VIEW broken AS SELECT * FROM missing",
+    )  # fmt: skip
+    found = synalog.verify(source, open_session=s)
+    assert found["types"] == {"matching": 2, "wrong": [], "unknown": []}
+    assert by_name(found)["Paid.positive"]["status"] == "proved"
+    assert [sql for sql in s.ran if "recent" in sql] and not [sql for sql in s.ran if "huge" in sql]
+    # Discovery reads them all, but a view that reads nothing.
+    text = discover("sqlite", fetch=lambda sql: s.run(sql)[1])
+    assert "Recent(id:, amount:) :- recent(id:, amount:),\n  id ~ Int, amount ~ Int;" in text and "Huge(" in text
+    assert "broken" not in text.lower()

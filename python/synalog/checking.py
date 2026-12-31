@@ -174,6 +174,8 @@ def _types_held(table: str, column: str, s: Session) -> set[str]:
     """The types of a column, or those of SQLite's values."""
     quote = "`" if s.engine in ("mysql", "databricks") else '"'
     name = quote + column.replace(quote, quote * 2) + quote
+    if s.engine != "mysql":
+        table = _synalog.table_reference(table, s.engine)
     if s.engine == "duckdb":
         return {row[1].lower() for row in s.run(f"DESCRIBE SELECT {name} FROM {table}")[1]}
     if s.engine == "mysql":

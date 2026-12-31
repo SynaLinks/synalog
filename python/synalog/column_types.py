@@ -59,8 +59,8 @@ def types_held(source: str, engine: str, s: Session, import_root=None) -> dict[s
     the SQL type it is read as: the same, of signed ones."""
     held = {}
     for table in tables_read(source, engine, import_root):
-        name = table.strip("`")
         try:
+            name = _synalog.table_reference(table, engine)
             rows = s.run(_GRIDS.format(name.replace("'", "''")) if engine == "psql" else f"DESCRIBE {name}")[1]
         # Each driver has its own exceptions. A table that cannot be described
         # is read as declared; the query itself says what is wrong with it.
@@ -103,12 +103,32 @@ def _has_null(declared: dict, engine: str, s: Session) -> bool:
     return bool(s.run(_synalog.compile(source, "Nulls", limit=1, engine=engine))[1])
 
 
-def _in_catalog(table: str, rows: list[tuple], connection: Mapping | None) -> list[tuple]:
+#: The schema of a table named without one. A table of `main`, on DuckDB and
+#: SQLite, has none in the catalog; Presto and BigQuery have no such function.
+_CURRENT_SCHEMA = {
+    "psql": "SELECT current_schema()",
+    "databricks": "SELECT current_schema()",
+    "trino": "SELECT current_schema",
+    "mysql": "SELECT DATABASE()",
+    "clickhouse": "SELECT currentDatabase()",
+}
+
+
+def _bare(table: str) -> str:
+    """The name of a table, without its schema nor backticks."""
+    return table.strip("`").rpartition(".")[2]
+
+
+def _in_catalog(table: str, rows: list[tuple], connection: Mapping | None, s: Session) -> list[tuple]:
     """The catalog's rows of a table as a program names it, its schema given
     or not; none when there is no such table, or several."""
-    schema, _, name = table.strip("`").rpartition(".")
-    schema = schema.rpartition(".")[2] or (connection or {}).get("schema")
-    found = [row for row in rows if row[1] == name and (not schema or row[0] in (schema, ""))]
+    schema = table.strip("`").rpartition(".")[0].rpartition(".")[2] or (connection or {}).get("schema")
+    found = [row for row in rows if row[1] == _bare(table) and (not schema or (row[0] or "main") == schema)]
+    schemas = {row[0] for row in found}
+    if len(schemas) > 1 and not schema:
+        if "" not in schemas and s.engine in _CURRENT_SCHEMA:
+            [(schema,)] = s.run(_CURRENT_SCHEMA[s.engine])[1]
+        found = [row for row in found if row[0] == (schema or "")]
     return found if len({row[0] for row in found}) == 1 else []
 
 
@@ -131,7 +151,8 @@ def compare(
     if not declarations:
         return 0, [], []
     try:
-        rows = catalog(engine, connection, fetch=lambda sql: s.run(sql)[1])
+        rows = catalog(engine, connection, lambda sql: s.run(sql)[1], {_bare(d["table"]) for d in declarations})
+        held = {d["table"]: _in_catalog(d["table"], rows, connection, s) for d in declarations}
     # Each driver has its own exceptions. A user who may read the tables but not
     # the catalog still has the assertions checked.
     except Exception as e:  # noqa: BLE001
@@ -139,7 +160,7 @@ def compare(
     matching, wrong, unknown = 0, [], []
     for d in declarations:
         what = f"{d['predicate']}.{d['column']}"
-        columns = {row[2]: row[3:] for row in _in_catalog(d["table"], rows, connection)}
+        columns = {row[2]: row[3:] for row in held[d["table"]]}
         if not columns:
             unknown.append(f"{what} ~ {d['type']} is not compared: the database's catalog has no one table '{d['table']}'")
             continue
@@ -165,7 +186,14 @@ def compare(
             instead = declared_type(stored)
             fix = f"declare it {f'Required({instead})' if required else instead}, or change the column" if instead else "change the column"
             wrong.append(f"{what} is declared {declared}, and the database has {stored}: {fix}")
-        elif required and nullable and _has_null(d, engine, s):
+            continue
+        try:
+            nulls = required and nullable and _has_null(d, engine, s)
+        # A table that cannot be read leaves the others their answer.
+        except Exception as e:  # noqa: BLE001
+            unknown.append(f"{what} ~ {d['type']} is not compared: the table '{d['table']}' cannot be read ({e})")
+            continue
+        if nulls:
             wrong.append(f"{what} is declared Required, and has nulls: declare it {declared}, or remove them")
         elif not compared:
             unknown.append(f"{what} ~ {d['type']} is not compared with the database's type, {stored or 'unknown'}")

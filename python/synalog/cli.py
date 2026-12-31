@@ -399,7 +399,7 @@ def cmd_load(args: tuple[str, ...], project_file: Path | None, engine: str | Non
             name = Path(connection["path"]).name
             project.write(folder, engine, {"path": name})
             project.ensure_gitignore(folder, (f"{name}*",))
-        found, skipped = tables([row for row in catalog(engine, connection) if not row[0] and row[1] in rows])
+        found, skipped = tables([row for row in catalog(engine, connection, only=rows) if not row[0] and row[1] in rows])
         missing = [table for table in found if not (folder / "tables" / f"{file_name(table.name)}.l").exists()]
         write_tables(folder / "tables", missing)
     except (ValueError, RunnerUnavailable, OSError) as e:

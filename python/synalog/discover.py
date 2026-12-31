@@ -30,7 +30,8 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
+from functools import partial
 from pathlib import Path
 from typing import NamedTuple
 
@@ -179,16 +180,25 @@ def _duckdb_rows(fetch) -> list[tuple]:
     )
 
 
-def _sqlite_rows(fetch) -> list[tuple]:
-    # SQLite types values: a column's type is those of its values.
+def _sqlite_rows(fetch, only: Collection[str] | None = None) -> list[tuple]:
+    # SQLite types values: a column's type is those of its values, all read.
     rows = []
-    for table, column in fetch(
-        "SELECT m.name, c.name FROM sqlite_master m, pragma_table_info(m.name) c"
-        f" WHERE m.type = 'table' AND m.name NOT IN ('{LOADS_TABLE}', 'sqlite_sequence') ORDER BY m.name, c.cid"
+    for table, kind in fetch(
+        f"SELECT name, type FROM sqlite_master WHERE type IN ('table', 'view') AND name NOT IN ('{LOADS_TABLE}', 'sqlite_sequence') ORDER BY name"
     ):
-        quoted = ['"' + name.replace('"', '""') + '"' for name in (column, table)]
-        types = fetch("SELECT DISTINCT typeof({0}) FROM {1} WHERE {0} IS NOT NULL".format(*quoted))
-        rows.append(("", table, column, " and ".join(sorted(type_ for (type_,) in types)), True))
+        if only is not None and table not in only:
+            continue
+        name = '"' + table.replace('"', '""') + '"'
+        try:
+            for (column,) in fetch(f"SELECT name FROM pragma_table_info('{table.replace(chr(39), chr(39) * 2)}') ORDER BY cid"):
+                quoted = '"' + column.replace('"', '""') + '"'
+                types = fetch(f"SELECT DISTINCT typeof({quoted}) FROM {name} WHERE {quoted} IS NOT NULL")
+                rows.append(("", table, column, " and ".join(sorted(type_ for (type_,) in types)), True))
+        except Exception:  # noqa: BLE001 - each driver has its own
+            if kind == "table":
+                raise
+            # A view over a table that is gone has no column to tell.
+            rows = [row for row in rows if row[1] != table]
     return rows
 
 
@@ -220,8 +230,11 @@ def _psql_rows(fetch) -> list[tuple]:
     return [(*row[:3], written(row[3]), *row[4:]) for row in rows]
 
 
-def _catalog_rows(engine: str, fetch, connection: Mapping | None) -> list[tuple]:
-    read = {"databricks": _databricks_rows, "duckdb": _duckdb_rows, "sqlite": _sqlite_rows, "psql": _psql_rows}.get(engine)
+def _catalog_rows(engine: str, fetch, connection: Mapping | None, only: Collection[str] | None = None) -> list[tuple]:
+    if engine == "sqlite":
+        read = partial(_sqlite_rows, only=only)
+    else:
+        read = {"databricks": _databricks_rows, "duckdb": _duckdb_rows, "psql": _psql_rows}.get(engine)
     rows = read(fetch) if read else fetch(_discover_sql(engine, connection))
     # Whether a column takes nulls is YES or NO, or 1 or 0 (ClickHouse).
     return [(*row[:4], str(row[4]).upper() in ("YES", "TRUE", "1")) for row in rows]
@@ -550,14 +563,17 @@ def discover(engine: str, connection: Mapping | None = None, fetch=None) -> str:
     return predicates(engine, catalog(engine, connection, fetch))
 
 
-def catalog(engine: str, connection: Mapping | None = None, fetch=None) -> list[tuple]:
+def catalog(
+    engine: str, connection: Mapping | None = None, fetch=None, only: Collection[str] | None = None
+) -> list[tuple]:
     """Connect and read the catalog rows ``(schema, table, column, type,
     nullable)``.
 
     ``connection`` is the project's (``synalog.project.resolve``). ``fetch``
     is an optional ``sql -> rows`` executor; when omitted, queries run through
     :func:`synalog.runners.run_sql` on the connection. Tests inject one to
-    drive discovery against a runner of their choice.
+    drive discovery against a runner of their choice. ``only`` names the tables
+    that matter, if not all: SQLite reads the others' values for nothing.
     """
     if engine not in DISCOVERABLE and fetch is None:
         raise RunnerUnavailable(
@@ -570,4 +586,4 @@ def catalog(engine: str, connection: Mapping | None = None, fetch=None) -> list[
         def fetch(sql: str):
             return run_sql(engine, sql, connection)[1]
 
-    return _catalog_rows(engine, fetch, connection)
+    return _catalog_rows(engine, fetch, connection, only)
