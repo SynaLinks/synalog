@@ -534,7 +534,7 @@ impl<'a> ExprTranslator<'a> {
             /// Vec contains (positional_count, named_arg_keys) for substitution.
             SqlExpr { positional_count: usize, named_keys: Vec<String> },
             /// CAST(arg AS type) or TRY_CAST.
-            Cast(String),
+            Cast(String, bool),
             /// FlagValue lookup.
             FlagValue,
             /// Generic SQL function call: NAME(arg1, arg2, ...).
@@ -720,6 +720,18 @@ impl<'a> ExprTranslator<'a> {
                             });
                             if let Some(arg) = text {
                                 tasks.push(Task::Combine(CK::Template(self.dialect.number_of_text(pred_name == "ToFloat64")), 1));
+                                tasks.push(Task::Eval(arg));
+                                continue;
+                            }
+                        }
+
+                        // A boolean to a number: 1 or 0.
+                        if pred_name == "ToInt64" || pred_name == "ToFloat64" {
+                            let arg = co["record"].as_object()["field_value"].as_array().first()
+                                .and_then(|fv| fv.as_object()["value"].as_object().get("expression"));
+                            if let Some(arg) = arg.filter(|a| self.is_boolean(a)) {
+                                tasks.push(Task::Combine(CK::Template(self.built_in_functions[pred_name].to_string()), 1));
+                                tasks.push(Task::Combine(CK::Template(BOOLEAN_NUMBER.to_string()), 1));
                                 tasks.push(Task::Eval(arg));
                                 continue;
                             }
@@ -1071,7 +1083,8 @@ impl<'a> ExprTranslator<'a> {
                             }
                             continue;
                         } else if pred_name == "Cast" || pred_name == "TryCast" {
-                            tasks.push(Task::Combine(CK::Cast(pred_name.to_string()), num_args));
+                            let boolean = indexed.first().is_some_and(|(_, e)| self.is_boolean(e));
+                            tasks.push(Task::Combine(CK::Cast(pred_name.to_string(), boolean), num_args));
                         } else if pred_name == "FlagValue" {
                             // Validate: FlagValue argument must be a string literal.
                             if indexed.len() != 1 {
@@ -1245,7 +1258,7 @@ impl<'a> ExprTranslator<'a> {
                             results.push(self.dialect.integer_literal(&value.to_string()));
                             continue;
                         } else if let Some((arithmetic, operands)) =
-                            self.dialect.checks_overflow().then(|| Arithmetic::to_check(expr)).flatten()
+                            self.dialect.checks_overflow().then(|| Arithmetic::to_check(expr, |e| self.number(e))).flatten()
                         {
                             tasks.push(Task::Combine(CK::Arithmetic(arithmetic), operands.len()));
                             tasks.extend(operands.into_iter().rev().map(Task::Eval));
@@ -1538,7 +1551,7 @@ impl<'a> ExprTranslator<'a> {
                             };
                             results.push(format!("({})", r));
                         }
-                        CK::Arithmetic(arithmetic) => results.push(arithmetic.checked(&args, self.dialect)),
+                        CK::Arithmetic(arithmetic) => results.push(arithmetic.sql(&args, self.dialect)),
                         CK::TemplateParens(template) => {
                             let r = if template.contains("{left}") || template.contains("{right}") {
                                 fill(&template, &["{left}", "{right}"], &args)
@@ -1630,7 +1643,7 @@ impl<'a> ExprTranslator<'a> {
                                 .collect();
                             results.push(fill(&template, &holes, &args[1..]));
                         }
-                        CK::Cast(func) => {
+                        CK::Cast(func, boolean) => {
                             if args.len() != 2 {
                                 return Err(CompileError::new(
                                     format!("{func} requires 2 arguments: write '{func}(value, \"TYPE\")'"), ""));
@@ -1646,10 +1659,15 @@ impl<'a> ExprTranslator<'a> {
                             }
                             let to = CastType::of(type_name);
                             let type_name = self.dialect.cast_type(type_name);
+                            let value = match to {
+                                CastType::Int(..) | CastType::Decimal(..) | CastType::Float if boolean => BOOLEAN_NUMBER.replace("{0}", &args[0]),
+                                CastType::Text if boolean => self.dialect.boolean_to_string().unwrap_or("{0}").replace("{0}", &args[0]),
+                                _ => args[0].clone(),
+                            };
                             results.push(if func == "TryCast" {
-                                self.dialect.try_cast(to, &type_name).replace("{0}", &args[0])
+                                self.dialect.try_cast(to, &type_name).replace("{0}", &value)
                             } else {
-                                format!("CAST({} AS {})", args[0], type_name)
+                                format!("CAST({} AS {})", value, type_name)
                             });
                         }
                         // Validation in Eval phase checks arg is string literal.
@@ -2334,6 +2352,12 @@ fn quantile_fraction(fraction: Option<&Json>) -> CompileResult<()> {
     }
 }
 
+/// `template` with `{0}`, `{1}`, ... filled with `args`.
+fn fill_numbered(template: &str, args: &[String]) -> String {
+    let holes: Vec<String> = (0..args.len()).map(|i| format!("{{{i}}}")).collect();
+    fill(template, &holes, args)
+}
+
 fn apply_template(template: &str, args: &[String]) -> String {
     if template.contains("{0}") || template.contains("{1}") || template.contains("{2}") {
         fill_numbered(template, args)
@@ -2351,12 +2375,6 @@ fn apply_template(template: &str, args: &[String]) -> String {
             let mut chars = template.chars().peekable();
             while let Some(c) = chars.next() {
                 if c == '%' && chars.peek() == Some(&'s') {
-/// `template` with `{0}`, `{1}`, ... filled with `args`.
-fn fill_numbered(template: &str, args: &[String]) -> String {
-    let holes: Vec<String> = (0..args.len()).map(|i| format!("{{{i}}}")).collect();
-    fill(template, &holes, args)
-}
-
                     chars.next(); // consume 's'
                     if arg_idx < args.len() {
                         result.push_str(&args[arg_idx]);
@@ -2633,6 +2651,11 @@ impl<'a> ExprTranslator<'a> {
         let empty = literal.and_then(|l| l.as_object().get("the_list"))
             .is_some_and(|l| l.as_object().get("element").is_none_or(|e| e.as_array().is_empty()));
         Some(if empty { "CAST('[]' AS jsonb)" } else { template })
+    }
+
+    /// Whether an expression is a boolean, by its form or its type.
+    fn is_boolean(&self, expr: &Json) -> bool {
+        is_boolean_expression(expr) || self.value_type(expr) == Type::Bool
     }
 
     /// The template of `function` over lists or records, given by `argument`:
@@ -3098,10 +3121,19 @@ impl Arithmetic {
         }
     }
 
+}
+
+/// A calculation, with whether each of its operands is a whole number.
+struct Checked {
+    calculation: Arithmetic,
+    whole: Vec<Option<bool>>,
+}
+
+impl Checked {
     /// The calculation, an error when it overflows. An operand that holds a
     /// check itself is named: written again in each check around it, it would
     /// grow with every level.
-    fn checked(&self, operands: &[String], dialect: &dyn Dialect) -> String {
+    fn sql(&self, operands: &[String], dialect: &dyn Dialect) -> String {
         let nested: Vec<usize> = (0..operands.len()).filter(|i| operands[*i].contains(OVERFLOW)).collect();
         let mut named = operands.to_vec();
         for i in &nested {
@@ -3121,6 +3153,9 @@ impl Arithmetic {
     }
 }
 
+/// `{0}`, a boolean, as a number.
+const BOOLEAN_NUMBER: &str = "(CASE WHEN {0} THEN 1 WHEN NOT {0} THEN 0 END)";
+
 fn is_number_literal(expr: &Json) -> bool {
     expr.as_object().get("literal").is_some_and(|l| l.as_object().contains_key("the_number"))
 }
@@ -3128,15 +3163,6 @@ fn is_number_literal(expr: &Json) -> bool {
 /// Whether an expression is a float by its form.
 fn is_float(expr: &Json) -> bool {
     (is_number_literal(expr) && !is_whole_number_literal(expr))
-}
-
-/// A calculation, with whether each of its operands is a whole number.
-struct Checked {
-    calculation: Arithmetic,
-    whole: Vec<Option<bool>>,
-}
-
-impl Checked {
         || call_of(expr).is_some_and(|(name, _)| {
             matches!(name, "/" | "ToFloat64" | "Sqrt" | "Exp" | "Log" | "Sin" | "Cos" | "Tan" | "Asin" | "Acos" | "Atan"
                 | "Atan2" | "Pi" | "Avg")
