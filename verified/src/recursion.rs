@@ -9,20 +9,17 @@
 //!
 //!   * the count is enough — `ignition_steps + 2 * (repetitions - 1) >= depth`,
 //!     so the loop computes at least `depth` steps;
-//!   * the arithmetic does not overflow, given the compiler's depth cap.
+//!   * the arithmetic does not overflow, whatever the depth.
 
 use vstd::prelude::*;
 
 verus! {
 
 /// Repetitions of the two-step iteration to reach `depth`, given `ignition_steps`
-/// steps already precomputed. The compiler caps `depth` (an infinite recursion
-/// becomes `1_000_000_000`), well below the bound here, so the `i64` arithmetic
-/// cannot overflow.
+/// steps already precomputed.
 pub fn repetitions(depth: i64, ignition_steps: i64) -> (r: i64)
     requires
         1 <= ignition_steps <= depth,
-        depth <= 2_000_000_000,
     ensures
         r >= 1,
         ignition_steps + 2 * (r - 1) >= depth,
