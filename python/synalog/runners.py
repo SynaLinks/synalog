@@ -269,6 +269,13 @@ class Session:
         """Run one statement; its ``(columns, rows)`` if it returns rows."""
         raise NotImplementedError
 
+    def add_clingo(self, source: str, import_root: list[str] | None) -> None:
+        """Give the connection the function `Clingo`: asked of DuckDB's alone."""
+        raise RunnerUnavailable(
+            "Clingo(...) on duckdb is a function of the connection, which this session does not add:"
+            " make it a synalog.runners.DuckDbSession whose `conn` is your connection"
+        )
+
     def close(self) -> None:
         pass
 
@@ -482,11 +489,21 @@ def _saying(why: list, function):
 
 
 def sqlite_semantics(conn: sqlite3.Connection) -> list:
-    """Make SQLite's string functions behave as on the other engines: UPPER and
+    """Give a connection the functions synalog's SQL calls, Logica's among them,
+    and make SQLite's string functions behave as on the other engines: UPPER and
     LOWER convert every letter, not only ASCII ones (`Upper("café")`), LIKE
     tells upper from lower case, and Split of a null is null. Returns the list
     where a text that is no number leaves its error."""
+    try:
+        from logica.common import sqlite3_logica
+
+        sqlite3_logica.ExtendConnectionWithLogicaFunctions(conn)
+    except ImportError:
+        pass  # best effort: most programs only need plain sqlite3
     why: list = []
+    # `search` compiles to the REGEXP operator, which sqlite3 leaves undefined:
+    # `X REGEXP Y` calls `regexp(Y, X)`.
+    conn.create_function("REGEXP", 2, lambda pattern, value: value is not None and re.search(pattern, value) is not None)
     conn.create_function("UPPER", 1, lambda s: s.upper() if isinstance(s, str) else s, deterministic=True)
     conn.create_function("LOWER", 1, lambda s: s.lower() if isinstance(s, str) else s, deterministic=True)
     conn.execute("PRAGMA case_sensitive_like = ON")
@@ -564,22 +581,6 @@ class SqliteSession(Session):
         else:
             uri = Path(_project_file(connection, loads)).absolute().as_uri()
             self.conn = sqlite3.connect(f"{uri}?mode=ro", uri=True)
-        try:
-            from logica.common import sqlite3_logica
-
-            sqlite3_logica.ExtendConnectionWithLogicaFunctions(self.conn)
-        except ImportError:
-            pass  # best effort: most programs only need plain sqlite3
-
-        # `search` compiles to the SQLite REGEXP operator, which stdlib sqlite3
-        # leaves undefined. SQLite maps `X REGEXP Y` to `regexp(Y, X)`, so the
-        # function receives (pattern, value).
-        import re
-
-        def _regexp(pattern, value):
-            return value is not None and re.search(pattern, value) is not None
-
-        self.conn.create_function("REGEXP", 2, _regexp)
         self.why = sqlite_semantics(self.conn)
         for table, path in loads:
             _load_sqlite(self.conn, table, path)
@@ -609,6 +610,10 @@ class SqliteSession(Session):
         self.conn.close()
 
 
+#: `++=`. Temporary: the session's own, never stored in the database.
+DUCKDB_ARRAY_CONCAT_AGG = "CREATE TEMP MACRO IF NOT EXISTS ARRAY_CONCAT_AGG(x) AS flatten(list(x))"
+
+
 class DuckDbSession(Session):
     engine = "duckdb"
 
@@ -624,8 +629,7 @@ class DuckDbSession(Session):
         self.conn = duckdb.connect(":memory:")
         if path is not None:
             self._attach(path)
-        # Temporary: the session's own, never stored in the database.
-        self.conn.execute("CREATE TEMP MACRO ARRAY_CONCAT_AGG(x) AS flatten(list(x))")
+        self.conn.execute(DUCKDB_ARRAY_CONCAT_AGG)
         for table, path in loads:
             self.conn.execute(f"CREATE OR REPLACE TABLE {_quote(table)} AS SELECT * FROM {_duckdb_reader(self.conn, path)}", [path])
         # The files to load are loaded: from here a program reads only tables.

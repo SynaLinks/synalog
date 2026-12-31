@@ -201,10 +201,33 @@ class Mine(Session):
 
     def execute(self, statement):
         found = connection.execute(statement)
+        if found.description is None:
+            return None
         return [c[0] for c in found.description], found.fetchall()
 
 synalog.verify(source, open_session=Mine())
 ```
+
+Some programs call functions that Synalog's own sessions add to their connection. For a connection of your own:
+
+- **DuckDB**: subclass `synalog.runners.DuckDbSession` rather than `Session`, with your connection as its `conn`: `Clingo` is then there too, which needs a function on the connection.
+- **SQLite**: subclass `synalog.runners.SqliteSession`, with your connection as its `conn`, and `self.why = synalog.runners.sqlite_semantics(connection)`. It adds the functions, and makes `LIKE` tell upper from lower case on that connection.
+- **PostgreSQL**: `++=` needs an aggregate in the schema `synalog_home`. `connection.execute(synalog.runners.PSQL_ARRAY_CONCAT_AGG)` creates it once per database, if the user may.
+
+```python
+from synalog.runners import DuckDbSession, SqliteSession, sqlite_semantics
+
+class MyDuckDb(DuckDbSession):
+    def __init__(self, connection):
+        self.conn = connection
+
+class MySqlite(SqliteSession):
+    def __init__(self, connection):
+        self.conn = connection
+        self.why = sqlite_semantics(connection)
+```
+
+`loads` is refused with `open_session`: load the files in your own database. `verify` may run in several threads at once, each with a session of its own: two threads on one connection would read each other's rows.
 
 Z3 searches for `seconds` at most for each assertion, and other Python threads run meanwhile. Raises `ValueError` on an invalid program, a `limit` below 1 or `seconds` that are not a positive number, and the driver's errors when there is no connection.
 

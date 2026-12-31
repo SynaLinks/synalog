@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import sqlite3
+from concurrent.futures import ThreadPoolExecutor
+
 import duckdb
 import pytest
 
 import synalog
 from synalog.column_types import compare
 from synalog.discover import discover
-from synalog.runners import Session, SqliteSession
+from synalog.runners import DuckDbSession, Session, SqliteSession, sqlite_semantics
 
 PROGRAM = """Orders(id:, amount:) :- orders(id:, amount:), id ~ Int, amount ~ Int;
 @Assert(Order, positive: "∀ i a, Order i a → a > 0");
@@ -206,3 +209,59 @@ def test_sqlite_views_are_read_and_unrelated_tables_are_not():
     text = discover("sqlite", fetch=lambda sql: s.run(sql)[1])
     assert "Recent(id:, amount:) :- recent(id:, amount:),\n  id ~ Int, amount ~ Int;" in text and "Huge(" in text
     assert "broken" not in text.lower()
+
+
+class MyDuckDb(DuckDbSession):
+    """The sessions of docs/python-api.md, on a connection of the caller's."""
+
+    def __init__(self, connection):
+        self.conn = connection
+
+
+class MySqlite(SqliteSession):
+    def __init__(self, connection):
+        self.conn = connection
+        self.why = sqlite_semantics(connection)
+
+
+CLINGO = """@ConstrainedSearch(W, models_limit: 10);
+I(x: "a"); I(x: "b"); Pick(x:) couldbe :- I(x:);
+W() = Clingo(["I", "Pick"], []);
+Q(p:, n? Count= model_id) distinct :- ExtractClingoCall(p, predicate: "Pick", model_id:) == W();
+@Assert(Q, twice: "∀ p n, Q p n → n = 2");
+"""
+CONCAT = """T(k:, l:) :- t(k:, l:);
+L(k:, l? ++= [l]) distinct :- T(k:, l:);
+@Assert(L, keys: "∀ k l, L k l → k > 0");
+"""
+
+
+def test_a_connection_of_the_caller_has_what_a_program_calls():
+    tables = "CREATE TABLE t (k BIGINT, l VARCHAR); INSERT INTO t VALUES (1, 'x'), (1, 'y')"
+    host = Tables(*tables.split(";"))
+    assert by_name(synalog.verify(CONCAT, open_session=host))["L.keys"]["status"] == "holds"
+    refused = by_name(synalog.verify(CLINGO, open_session=host))["Q.twice"]
+    assert refused["status"] == "error" and "make it a synalog.runners.DuckDbSession" in refused["detail"]
+    duck, lite = duckdb.connect(), sqlite3.connect(":memory:")
+    duck.execute(tables)
+    lite.executescript(tables)
+    number = "T(l:) :- t(l:);\nN(n: ToInt64(Substr(l, 2, 1) ++ \"1\")) :- T(l:);\n@Assert(N, one: \"∀ n, N n → n = 1\");\n"
+    for s in (MyDuckDb(duck), MySqlite(lite)):
+        for source, label in ((CONCAT, "L.keys"), (CLINGO, "Q.twice"), (number, "N.one")):
+            assert by_name(synalog.verify(source, open_session=s))[label]["status"] == "holds", (s, label)
+        assert s.conn.execute("SELECT COUNT(*) FROM t").fetchone() == (2,)  # left open
+
+
+def test_files_to_load_are_not_for_the_callers_session():
+    with pytest.raises(ValueError, match="load them as tables of open_session yourself"):
+        synalog.verify(PROGRAM, open_session=Host(1), loads=[("orders", "orders.csv")])
+
+
+def test_threads_verify_at_once_each_on_its_session():
+    def verified(i: int) -> list[str]:
+        return [a["status"] for a in synalog.verify(PROGRAM, open_session=Host(7, i % 2 * 2 - 1))["assertions"]]
+
+    with ThreadPoolExecutor(8) as threads:
+        found = list(threads.map(verified, range(80)))
+    assert found[0] == ["violated"] * 3 and found[1] == ["holds", "proved", "violated"]
+    assert found == found[:2] * 40

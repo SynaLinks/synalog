@@ -16,7 +16,7 @@ from collections.abc import Collection, Iterator
 from . import column_types
 from ._synalog import assertions, check as check_program, check_seconds, plan, prove
 from .checking import refuted_types, resolve_connection
-from .runners import Session, run_plan, session
+from .runners import DUCKDB_ARRAY_CONCAT_AGG, Session, run_plan, session
 
 #: Counterexamples given of a violated assertion.
 LIMIT = 5
@@ -172,13 +172,16 @@ def verify(
     - ``pending`` or ``unsupported``, as `assertions` says.
 
     The database is found as `execute` finds it, or is that of
-    `open_session`, a `synalog.runners.Session` which is left open. Z3 takes
+    `open_session`, a `synalog.runners.Session` which is left open, and which
+    no other thread uses meanwhile; `loads` are for the former. Z3 takes
     `seconds` at most for each assertion. Raises ValueError on an invalid
     program, a `limit` below 1 or `seconds` that are no positive number, and
     the driver's errors when there is no connection.
     """
     check_limit(limit)
     check_seconds(seconds)
+    if open_session is not None and loads:
+        raise ValueError("loads are files for the session verify opens: load them as tables of open_session yourself, or leave open_session out")
     if open_session is None:
         resolved, connection = resolve_connection(source, engine, project, import_root)
     else:
@@ -191,6 +194,8 @@ def verify(
     if open_session is None:
         with session(resolved, connection, loads) as s:
             return _verified(source, resolved, s, connection, checked, import_root, predicates, limit, seconds)
+    if resolved == "duckdb":
+        open_session.run(DUCKDB_ARRAY_CONCAT_AGG)
     return _verified(source, resolved, open_session, connection, checked, import_root, predicates, limit, seconds)
 
 
