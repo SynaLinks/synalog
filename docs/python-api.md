@@ -1,6 +1,15 @@
 # Python API
 
-The `synalog` package exposes eleven functions that take a program (`parse`, `compile`, `search`, `compile_all`, `check`, `assertions`, `counterexamples`, `counterexamples_all`, `prove`, `plan`, `execute`) two that take nothing and return the names Synalog has already reserved (`reserved_predicates`, `builtin_functions`), and two that render text a report does not control (`quote_value`, `statement_text`). The program functions all accept an optional `engine` keyword, the SQL dialect to compile for (one of `sqlite`, `duckdb`, `bigquery`, `psql`, `presto`, `trino`, `databricks`; default `duckdb`) and an optional `import_root` keyword listing directories where `import` statements look up `.l` files (default: the current directory). They raise `ValueError` on syntax or compilation errors.
+The `synalog` package exposes functions that take a program:
+
+- [`parse`](#parse), [`check`](#check), [`dependencies`](#dependencies) and [`front_matter`](#front_matter) read it;
+- [`compile`](#compile), [`compile_many`](#compile_many), [`compile_all`](#compile_all) and [`search`](#search) give its SQL, and [`plan`](#plan) the steps to run;
+- [`assertions`](#assertions), [`counterexamples`](#counterexamples), [`counterexamples_all`](#counterexamples_all), [`prove`](#prove) and [`verify`](#verify) are about its assertions;
+- [`execute`](#execute) runs it.
+
+Two take nothing and return the names Synalog has already reserved (`reserved_predicates`, `builtin_functions`), and two render text a report does not control (`quote_value`, `statement_text`).
+
+Those that depend on the SQL dialect accept an optional `engine` keyword, one of `synalog.SUPPORTED_ENGINES` (`bigquery`, `clickhouse`, `databricks`, `duckdb`, `mysql`, `presto`, `psql`, `sqlite`, `trino`; default `duckdb`). All but `front_matter` accept an optional `import_root` keyword listing directories where `import` statements look up `.l` files (default: the current directory). They raise `ValueError` on syntax or compilation errors.
 
 ## `parse`
 
@@ -28,11 +37,23 @@ Compile a single predicate to SQL.
 sql = synalog.compile(source, "TopCustomers", limit=20, offset=40)
 ```
 
-Some SQL depends on the types of the columns it reads, such as an unsigned integer or a number stored as text. Inside a [project](cli.md) with a `[connection]`, `compile` asks the database for the types of the tables the program reads, as [`execute`](#execute) does, so both give the same SQL. It reads no data, and a program that reads no table connects to nothing. The project is the `synalog.toml` found from `project`, a folder (default: the current directory). A database that cannot be reached is an error; `types={}` compiles without it, and `types={"orders": {"amount": "Float"}}` gives the types yourself. `search`, `compile_all`, `counterexamples` and `counterexamples_all` do the same.
+Some SQL depends on the types of the columns it reads, such as an unsigned integer or a number stored as text. Inside a [project](cli.md) with a `[connection]`, `compile` asks the database for the types of the tables the program reads, as [`execute`](#execute) does, so both give the same SQL. It reads no data, and a program that reads no table connects to nothing. The project is the `synalog.toml` found from `project`, a folder (default: the current directory). A database that cannot be reached is an error; `types={}` compiles without it, and `types={"orders": {"amount": "Float"}}` gives the types yourself. `compile_many`, `search`, `compile_all`, `counterexamples` and `counterexamples_all` do the same.
 
 `limit` is combined with the [`@Limit` directive](language/directives.md#limit): the effective limit is `min(limit, @Limit)`. Use `limit`/`offset` for pagination, and make sure every predicate has an [`@OrderBy`](language/directives.md#orderby) so page boundaries are deterministic.
 
 The SQL is one script, for clients that run SQL themselves. On DuckDB, SQLite, PostgreSQL and MySQL a linear recursion is one recursive query, which stops by itself at any depth ([how recursion runs](language/recursion.md#how-recursion-runs)). A script cannot loop, so another deep recursion is written out step by step, up to the depth `@Recursive` declares, and one too deep to write out (thousands of steps) raises `ValueError`. [`execute`](#execute) runs it instead, stopping when it converges.
+
+## `compile_many`
+
+```python
+compile_many(source, predicates, limit=None, offset=None, engine=None, import_root=None, types=None, project=None) -> dict[str, str]
+```
+
+`compile` for several predicates, a list of names, the program built once for them all. Returns a mapping `predicate_name -> sql`, each exactly as `compile` gives it.
+
+```python
+sqls = synalog.compile_many(source, ["TopCustomers", "Revenue"], limit=20)
+```
 
 ## `search`
 
@@ -201,12 +222,35 @@ class Mine(Session):
 
     def execute(self, statement):
         found = connection.execute(statement)
+        if found.description is None:
+            return None
         return [c[0] for c in found.description], found.fetchall()
 
 synalog.verify(source, open_session=Mine())
 ```
 
-Z3 searches for `seconds` at most for each assertion, and other Python threads run meanwhile. Raises `ValueError` on an invalid program, and the driver's errors when there is no connection.
+Some programs call functions that Synalog's own sessions add to their connection. For a connection of your own:
+
+- **DuckDB**: subclass `synalog.runners.DuckDbSession` rather than `Session`, with your connection as its `conn`: `Clingo` is then there too, which needs a function on the connection.
+- **SQLite**: subclass `synalog.runners.SqliteSession`, with your connection as its `conn`, and `self.why = synalog.runners.sqlite_semantics(connection)`. It adds the functions, and makes `LIKE` tell upper from lower case on that connection.
+- **PostgreSQL**: `++=` needs an aggregate in the schema `synalog_home`. `connection.execute(synalog.runners.PSQL_ARRAY_CONCAT_AGG)` creates it once per database, if the user may.
+
+```python
+from synalog.runners import DuckDbSession, SqliteSession, sqlite_semantics
+
+class MyDuckDb(DuckDbSession):
+    def __init__(self, connection):
+        self.conn = connection
+
+class MySqlite(SqliteSession):
+    def __init__(self, connection):
+        self.conn = connection
+        self.why = sqlite_semantics(connection)
+```
+
+`loads` is refused with `open_session`: load the files in your own database. `verify` may run in several threads at once, each with a session of its own: two threads on one connection would read each other's rows.
+
+Z3 searches for `seconds` at most for each assertion, and other Python threads run meanwhile. Raises `ValueError` on an invalid program, a `limit` below 1 or `seconds` that are not a positive number, and the driver's errors when there is no connection.
 
 ## `execute`
 
@@ -229,7 +273,7 @@ columns, rows = synalog.execute(source, "TopCustomers", limit=20)
 ## `plan`
 
 ```python
-plan(source, predicate, limit=None, offset=None, engine=None, import_root=None, pattern=None, assertion=None, types=None) -> list[dict]
+plan(source, predicate, limit=None, offset=None, engine=None, import_root=None, pattern=None, assertion=None, types=None, models=None) -> list[dict]
 ```
 
 The steps that compute a predicate, for a host that runs them itself. Each step is a dict:
@@ -245,6 +289,8 @@ The steps that compute a predicate, for a host that runs them itself. Each step 
 All the steps run in one connection: the loops write tables the later steps read. They are the plan's own, so plans running at once never share them: on PostgreSQL the connection's temporary tables (`pg_temp`; run the steps in one transaction for them to read one snapshot), elsewhere tables whose names end with a tag unique to the plan (`synalog_home.Q_r…`, `synalog_home.synalog_home.Q_r…` on Trino and Presto). A host drops those tables when the plan ends; a table of the program's own [`@Ground`](language/directives.md#ground), named after its predicate with no tag, stays. `synalog.runners.run_plan(steps, session)` runs a plan in a [`synalog.runners.session`](cli.md#executing-locally).
 
 `types` are those the database has of its tables' columns, as a program [declares](language/index.md) them: `{"orders": {"amount": "Float"}}`. On ClickHouse, Trino, Presto, Databricks and MySQL the SQL that compares or counts floats takes a NaN or a -0.0 into account, and needs to know which columns they are; on PostgreSQL, a column of several dimensions (`int[][]`) is a list of lists, `[[Int]]`. A declared type wins. `synalog.column_types.types_held(source, engine, session)` reads them, as `execute` and the command line do.
+
+`models` are those of the calls of a `models` step, once run: `{i: text}`, by the number each of its `calls` begins with. Call `plan` again with the step's `plan` as arguments, and `models`; `run_plan` does it.
 
 ## `writes_outside_home`
 

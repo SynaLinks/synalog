@@ -17,6 +17,7 @@ from collections.abc import Mapping
 from pathlib import Path
 
 from .column_types import types_held
+from .discover import SCALAR
 from . import _synalog
 from . import project as projects
 from .runners import Session, run_plan, session
@@ -173,6 +174,8 @@ def _types_held(table: str, column: str, s: Session) -> set[str]:
     """The types of a column, or those of SQLite's values."""
     quote = "`" if s.engine in ("mysql", "databricks") else '"'
     name = quote + column.replace(quote, quote * 2) + quote
+    if s.engine != "mysql":
+        table = _synalog.table_reference(table, s.engine)
     if s.engine == "duckdb":
         return {row[1].lower() for row in s.run(f"DESCRIBE SELECT {name} FROM {table}")[1]}
     if s.engine == "mysql":
@@ -194,7 +197,8 @@ def _types_held(table: str, column: str, s: Session) -> set[str]:
 
 def _kind(type_: str, engine: str) -> str:
     """What a database type holds, as far as a proof tells them apart."""
-    word = re.match(r"\w*", type_)[0]
+    scalar = SCALAR.fullmatch(type_)
+    word = scalar[1] if scalar else ""  # a list of numbers is no number
     if word in ("bool", "boolean"):
         return "boolean"
     if word in _FLOATS:

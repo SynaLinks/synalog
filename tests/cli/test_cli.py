@@ -159,6 +159,17 @@ def test_verify_limits_the_counterexamples_shown(tmp_path):
     assert "at least 1 counterexample:" in result.stdout
 
 
+@pytest.mark.parametrize("limit, code", [("-1", 2), ("0", 1)])
+def test_verify_refuses_a_limit_that_shows_nothing(tmp_path, limit, code):
+    # `--limit -1` said that a violated assertion holds.
+    path = tmp_path / "p.l"
+    path.write_text('P(x: -1);\n@Assert(P, positive: "∀ x, P x → x > 0");\n')
+    result = synalog(str(path), "verify", "--limit", limit)
+    assert result.returncode == code and "holds" not in result.stdout
+    assert ("'--limit'" if code == 2 else "limit must be a whole number") in result.stderr
+    assert synalog(str(path), "run", "P", "--offset=-1").returncode == 2
+
+
 def test_an_assertion_never_checked_stops_every_command(tmp_path):
     path = tmp_path / "assertion.l"
     path.write_text(
@@ -1004,6 +1015,24 @@ def test_project_write_bigquery_key_and_clear(tmp_path):
     project.clear(tmp_path)
     assert "connection" not in tomllib.loads((tmp_path / "synalog.toml").read_text())
     assert not key.exists() and not (tmp_path / ".env").exists()
+
+
+def test_connect_clear_keeps_what_is_not_the_connection_s(tmp_path):
+    from synalog import project
+
+    project.write(tmp_path, "psql", {"host": "h", "database": "d", "user": "u", "password": "p"})
+    env, own, key = tmp_path / ".env", "# mine\nAPI_KEY=abc\nSYNALOG_MYSQL_PASSWORD=other\n", tmp_path / "bigquery-credentials.json"
+    env.write_text(own + env.read_text())
+    key.write_text("{}")
+    project.clear(tmp_path)
+    assert env.read_text() == own and key.exists()
+    project.clear(tmp_path)  # no connection: nothing to remove
+    assert env.read_text() == own
+    # One that cannot be read was said to be removed.
+    (tmp_path / "synalog.toml").write_text("[connection\n")
+    with pytest.raises(project.ProjectError, match="fix the TOML there"):
+        project.clear(tmp_path)
+    assert env.read_text() == own
 
 
 def test_run_reports_a_driver_error_without_traceback(tmp_path):

@@ -20,7 +20,7 @@ from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import NamedTuple
 
-from .runners import _DUCKDB_READERS, LOADS_TABLE, Session, _extension, _load_sqlite, _quote
+from .runners import LOADS_TABLE, Session, _duckdb_reader, _extension, _load_sqlite, _quote
 
 _TABLE = re.compile(r"[a-z][a-z0-9_]*")  # as a program writes one
 
@@ -96,11 +96,13 @@ def _load(conn, database: Path, engine: str, source: Source) -> int:
         if engine == "sqlite"
         else "SELECT table_name FROM information_schema.tables WHERE table_schema = 'main' AND table_catalog = current_database()"
     )
-    if table in {name for (name,) in conn.execute(tables).fetchall()}:
+    # Both engines ignore the case of a name: `orders` is the table `Orders`.
+    there = next((name for (name,) in conn.execute(tables).fetchall() if name.lower() == table), None)
+    if there is not None:
         loaded = conn.execute(f"SELECT path FROM {LOADS_TABLE} WHERE name = ?", [table]).fetchone()
         name_it = f"synalog load NAME={shlex.quote(os.path.relpath(path))}"
         if loaded is None:
-            raise ValueError(f"{database.name} has a table '{table}' that no file was loaded into: give this file another name, {name_it}")
+            raise ValueError(f"{database.name} has a table '{there}' that no file was loaded into: give this file another name, {name_it}")
         before = _absolute(database, loaded[0])
         if before != path and before.exists() and not named:
             raise ValueError(
@@ -111,7 +113,7 @@ def _load(conn, database: Path, engine: str, source: Source) -> int:
     if engine == "sqlite":
         _load_sqlite(conn, table, str(path))
     else:
-        conn.execute(f"CREATE OR REPLACE TABLE {_quote(table)} AS SELECT * FROM {_DUCKDB_READERS[_extension(str(path))]}(?)", [str(path)])
+        conn.execute(f"CREATE OR REPLACE TABLE {_quote(table)} AS SELECT * FROM {_duckdb_reader(conn, str(path))}", [str(path)])
     try:  # as a program reads it, without quotes
         rows = conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
     except Exception as e:  # noqa: BLE001 - each driver has its own

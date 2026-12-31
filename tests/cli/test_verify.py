@@ -2,11 +2,16 @@
 
 from __future__ import annotations
 
+import sqlite3
+from concurrent.futures import ThreadPoolExecutor
+
 import duckdb
 import pytest
 
 import synalog
-from synalog.runners import Session
+from synalog.column_types import compare
+from synalog.discover import discover
+from synalog.runners import DuckDbSession, Session, SqliteSession, sqlite_semantics
 
 PROGRAM = """Orders(id:, amount:) :- orders(id:, amount:), id ~ Int, amount ~ Int;
 @Assert(Order, positive: "∀ i a, Order i a → a > 0");
@@ -85,3 +90,178 @@ def test_what_it_refuses():
         synalog.verify("P(x:) :- Q(x:);", open_session=Host())
     with pytest.raises(ValueError, match="No assertion for Orders: the predicates with one are Order, Paid"):
         synalog.verify(PROGRAM, ["Orders"], open_session=Host())
+
+
+@pytest.mark.parametrize("limit", [0, -1, -2, None, 1.5])
+def test_a_limit_that_shows_no_counterexample_is_refused(limit):
+    # -1 said that a violated assertion holds.
+    with pytest.raises(ValueError, match="limit must be a whole number, 1 or more"):
+        synalog.verify(PROGRAM, open_session=Host(-1), limit=limit)
+
+
+@pytest.mark.parametrize("seconds", [0, -1, float("nan"), float("inf"), 1e30, 5_000_000])
+def test_a_time_z3_cannot_be_given_is_refused(seconds):
+    for ask in (lambda: synalog.verify(PROGRAM, open_session=Host(1), seconds=seconds), lambda: synalog.prove(PROGRAM, "Paid", "large", seconds=seconds)):
+        with pytest.raises(ValueError, match="seconds must be a positive number, 4294967 at most"):
+            ask()
+
+
+def test_the_time_and_the_limit_are_those_given():
+    source = """O(id:, amount:) :- orders(id:, amount:);
+P(a:, b:, c:) :- O(id: a, amount: b), O(id: c), a > 1, b > 1, c > 1;
+@Assert(P, cubes: "∀ a b c, P a b c → a * a * a + b * b * b ≠ c * c * c");
+"""
+    [found] = synalog.verify(source, open_session=Host(1), seconds=0.2)["assertions"]
+    assert found["status"] == "holds" and "in 0.2 seconds" in found["detail"]
+    violated = by_name(synalog.verify(PROGRAM, open_session=Host(-1, -2, -3), limit=2))["Order.positive"]
+    assert (len(violated["rows"]), violated["more"]) == (2, True)
+
+
+def test_predicates_are_a_list():
+    with pytest.raises(ValueError, match=r"write \['Order'\]"):
+        synalog.verify(PROGRAM, "Order", open_session=Host())
+
+
+class Tables(Host):
+    """A host's session on tables of its own."""
+
+    def __init__(self, *statements: str):
+        self.db = duckdb.connect()
+        for statement in statements:
+            self.db.execute(statement)
+
+
+class Lite(SqliteSession):
+    def __init__(self, *statements: str):
+        super().__init__()
+        self.ran = []
+        for statement in statements:
+            self.conn.execute(statement)
+
+    def execute(self, statement):
+        self.ran.append(statement)
+        return super().execute(statement)
+
+
+def test_a_table_that_cannot_be_read_leaves_the_others_their_result():
+    source = """Orders(id:) :- orders(id:), id ~ Required(Int);
+Fine(x: 1);
+@Assert(Orders, positive: "∀ i, Orders i → i > 0");
+@Assert(Fine, positive: "∀ x, Fine x → x > 0");
+"""
+    s = Tables("CREATE TABLE base (id BIGINT)", "CREATE VIEW orders AS SELECT * FROM base", "DROP TABLE base")
+    found = synalog.verify(source, open_session=s)
+    assert len(found["types"]["unknown"]) == 1 and "the table 'orders' cannot be read" in found["types"]["unknown"][0]
+    assert {label: a["status"] for label, a in by_name(found).items()} == {"Orders.positive": "error", "Fine.positive": "holds"}
+
+
+@pytest.mark.parametrize("name", ["orders", "Order Items"])
+def test_a_table_in_backticks_is_read_as_any_other(name):
+    program = """T(u:, s:) :- `{}`(u:, s:);
+P(d: u - 5, n: ToInt64(s)) :- T(u:, s:);
+Q(u:) :- T(u:), u > 1;
+@Assert(P, less: "∀ d n, P d n → d < n");
+@Assert(Q, positive: "∀ u, Q u → u > 0");
+""".format(name)
+    s = Tables(f'CREATE TABLE "{name}" AS SELECT 3::UTINYINT AS u, \'1.5\' AS s')
+    results = by_name(synalog.verify(program, open_session=s))
+    assert {label: a["status"] for label, a in results.items()} == {"P.less": "holds", "Q.positive": "proved"}, results
+
+
+def test_one_table_name_in_two_schemas():
+    # A table named without a schema is that of `main`.
+    s = Tables("CREATE TABLE orders (id BIGINT, amount BIGINT)", "CREATE SCHEMA old", "CREATE TABLE old.orders (id VARCHAR)")
+    assert synalog.verify(PROGRAM, open_session=s)["types"] == {"matching": 2, "wrong": [], "unknown": []}
+    [wrong] = synalog.verify("O(amount:) :- orders(amount:), amount ~ Str;", open_session=s)["types"]["wrong"]
+    assert "the database has BIGINT" in wrong
+    named = "O(id:) :- old.orders(id:), id ~ Str;\n@Assert(O, any: '∀ i, O i → i = i');"
+    assert synalog.verify(named, open_session=s)["types"]["matching"] == 1
+
+
+def test_the_schema_of_a_server_s_session_is_asked_when_it_matters():
+    class Server(Session):
+        engine = "psql"
+        asked: list = []
+
+        def run(self, script):
+            self.asked.append(script)
+            if "current_schema" in script:
+                return ["s"], [("shop",)]
+            if "information_schema.columns" in script:
+                return [], [("old", "orders", "id", "text", "YES"), ("shop", "orders", "id", "bigint", "YES")]
+            return [], []
+
+    assert compare("O(id:) :- orders(id:), id ~ Int;", "psql", Server()) == (1, [], [])
+    assert len([sql for sql in Server.asked if "current_schema" in sql]) == 1
+
+
+def test_sqlite_views_are_read_and_unrelated_tables_are_not():
+    source = PROGRAM.replace("orders(", "recent(")
+    s = Lite(
+        "CREATE TABLE orders (id, amount)", "INSERT INTO orders VALUES (1, 7)", "CREATE VIEW recent AS SELECT * FROM orders",
+        "CREATE TABLE huge (x)", "CREATE VIEW broken AS SELECT * FROM missing",
+    )  # fmt: skip
+    found = synalog.verify(source, open_session=s)
+    assert found["types"] == {"matching": 2, "wrong": [], "unknown": []}
+    assert by_name(found)["Paid.positive"]["status"] == "proved"
+    assert [sql for sql in s.ran if "recent" in sql] and not [sql for sql in s.ran if "huge" in sql]
+    # Discovery reads them all, but a view that reads nothing.
+    text = discover("sqlite", fetch=lambda sql: s.run(sql)[1])
+    assert "Recent(id:, amount:) :- recent(id:, amount:),\n  id ~ Int, amount ~ Int;" in text and "Huge(" in text
+    assert "broken" not in text.lower()
+
+
+class MyDuckDb(DuckDbSession):
+    """The sessions of docs/python-api.md, on a connection of the caller's."""
+
+    def __init__(self, connection):
+        self.conn = connection
+
+
+class MySqlite(SqliteSession):
+    def __init__(self, connection):
+        self.conn = connection
+        self.why = sqlite_semantics(connection)
+
+
+CLINGO = """@ConstrainedSearch(W, models_limit: 10);
+I(x: "a"); I(x: "b"); Pick(x:) couldbe :- I(x:);
+W() = Clingo(["I", "Pick"], []);
+Q(p:, n? Count= model_id) distinct :- ExtractClingoCall(p, predicate: "Pick", model_id:) == W();
+@Assert(Q, twice: "∀ p n, Q p n → n = 2");
+"""
+CONCAT = """T(k:, l:) :- t(k:, l:);
+L(k:, l? ++= [l]) distinct :- T(k:, l:);
+@Assert(L, keys: "∀ k l, L k l → k > 0");
+"""
+
+
+def test_a_connection_of_the_caller_has_what_a_program_calls():
+    tables = "CREATE TABLE t (k BIGINT, l VARCHAR); INSERT INTO t VALUES (1, 'x'), (1, 'y')"
+    host = Tables(*tables.split(";"))
+    assert by_name(synalog.verify(CONCAT, open_session=host))["L.keys"]["status"] == "holds"
+    refused = by_name(synalog.verify(CLINGO, open_session=host))["Q.twice"]
+    assert refused["status"] == "error" and "make it a synalog.runners.DuckDbSession" in refused["detail"]
+    duck, lite = duckdb.connect(), sqlite3.connect(":memory:")
+    duck.execute(tables)
+    lite.executescript(tables)
+    number = "T(l:) :- t(l:);\nN(n: ToInt64(Substr(l, 2, 1) ++ \"1\")) :- T(l:);\n@Assert(N, one: \"∀ n, N n → n = 1\");\n"
+    for s in (MyDuckDb(duck), MySqlite(lite)):
+        for source, label in ((CONCAT, "L.keys"), (CLINGO, "Q.twice"), (number, "N.one")):
+            assert by_name(synalog.verify(source, open_session=s))[label]["status"] == "holds", (s, label)
+        assert s.conn.execute("SELECT COUNT(*) FROM t").fetchone() == (2,)  # left open
+
+
+def test_files_to_load_are_not_for_the_callers_session():
+    with pytest.raises(ValueError, match="load them as tables of open_session yourself"):
+        synalog.verify(PROGRAM, open_session=Host(1), loads=[("orders", "orders.csv")])
+
+
+def test_threads_verify_at_once_each_on_its_session():
+    def verified(i: int) -> list[str]:
+        return [a["status"] for a in synalog.verify(PROGRAM, open_session=Host(7, i % 2 * 2 - 1))["assertions"]]
+
+    with ThreadPoolExecutor(8) as threads:
+        found = list(threads.map(verified, range(80)))
+    assert found[0] == ["violated"] * 3 and found[1] == ["holds", "proved", "violated"]
+    assert found == found[:2] * 40

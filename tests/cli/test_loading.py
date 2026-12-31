@@ -1,6 +1,7 @@
 """`synalog load`: the data files of a project, in a database of its own."""
 
 import os
+import sqlite3
 
 import duckdb
 import pytest
@@ -72,6 +73,97 @@ def test_every_format(shop, engine, extension):
     assert rows("Q", "Q(a:, b:) :- t(a:, b:);") == [(1, "x")]
 
 
+VALUES = """zip,code,ok,whole,part,day,mixed
+01234,1_000,true,1,1.5,2024-01-02T03:04:05Z,1
+00501,2_0,false,-2,2,2024-01-03T00:00:00Z,x
+"""
+
+
+def test_a_csv_has_the_same_values_on_both_engines(shop):
+    (shop / "data" / "v.csv").write_text(VALUES)
+    read = "Q(zip:, code:, ok:, whole:, part:, mixed:) :- v(zip:, code:, ok:, whole:, part:, mixed:);"
+    found = {}
+    for engine in ("duckdb", "sqlite"):
+        found[engine] = synalog.execute(read, "Q", engine=engine, project="/", loads=[("v", "data/v.csv")])[1]
+    expected = [("01234", "1_000", True, 1, 1.5, "1"), ("00501", "2_0", False, -2, 2.0, "x")]
+    assert found == {"duckdb": expected, "sqlite": expected}
+    # SQLite has no dates: theirs are their texts, as written.
+    assert synalog.execute("Q(day:) :- v(day:);", "Q", engine="sqlite", project="/", loads=[("v", "data/v.csv")])[1][0] == ("2024-01-02T03:04:05Z",)
+    assert call("--engine", "sqlite", "load", "data/v.csv").exit_code == 0
+    assert "zip ~ Str, code ~ Str, ok ~ Int, whole ~ Int, part ~ Float, day ~ Str, mixed ~ Str;" in (shop / "tables" / "v.l").read_text()
+
+
+@on_both
+def test_a_type_is_that_of_every_value_of_the_column(shop, engine):
+    # Past the lines DuckDB looks at by itself.
+    (shop / "data" / "v.csv").write_text("a\n" + "1\n" * 30_000 + "x\n")
+    assert call("--engine", engine, "load", "data/v.csv").exit_code == 0
+    assert "a ~ Str" in (shop / "tables" / "v.l").read_text()
+
+
+@on_both
+def test_a_byte_order_mark_is_no_part_of_a_name(shop, engine):
+    (shop / "data" / "v.csv").write_text("id,n\n1,a\n", encoding="utf-8-sig")
+    (shop / "data" / "w.json").write_text('[{"id": 1}]', encoding="utf-8-sig")
+    assert call("--engine", engine, "load", "data/v.csv").exit_code == 0
+    assert rows("Q", "Q(id:, n:) :- v(id:, n:);") == [(1, "a")]
+    refused = call("load", "data/w.json")
+    assert refused.exit_code == 1 and "save it as UTF-8 without one" in refused.output
+
+
+@on_both
+@pytest.mark.parametrize(
+    "text",
+    # DuckDB alone left the first two lines of the first one out, and made one column of the others.
+    ["id,n\n1,a\n2,b,EXTRA\n", "id,n\n1,a\n3\n", "id;n\n1;a\n2;b;EXTRA\n", "id,n\n1,a\n2,b,EXTRA\n3\n", "id,n\n" + "1,a\n" * 5000 + "2,b,c\n"],
+)
+def test_lines_that_do_not_agree_are_refused(shop, engine, text):
+    (shop / "data" / "v.csv").write_text(text)
+    refused = call("--engine", engine, "load", "data/v.csv")
+    assert refused.exit_code == 1 and "quote a cell that holds a separator" in refused.output, refused.output
+    assert not (shop / f"data.{engine}").exists()
+
+
+@on_both
+def test_a_separator_in_a_name_or_a_line_that_starts_with_a_sign(shop, engine):
+    (shop / "data" / "v.csv").write_text('"a,b"\n1\n2\n')
+    (shop / "data" / "w.csv").write_text("a,b\n1,x\n#2,y\n")
+    assert call("--engine", engine, "load", "data/v.csv", "data/w.csv").exit_code == 0
+    assert rows("Q", "Q(x:) :- v(`a,b`: x);") == [(1,), (2,)]
+    assert rows("Q", "Q(a:) :- w(a:);") == [("1",), ("#2",)]
+
+
+@on_both
+def test_an_empty_csv_is_refused(shop, engine):
+    (shop / "data" / "v.csv").write_text("")
+    refused = call("--engine", engine, "load", "data/v.csv")
+    assert refused.exit_code == 1 and "name the columns on its first line" in refused.output
+
+
+@pytest.mark.parametrize(
+    "name, text, said",
+    [
+        ("v.csv", "id,big\n1,12345678901234567890\n", "12345678901234567890 in its column 'big' is past the 64 bits"),
+        ("v.json", '[{"big": -12345678901234567890}]', "-12345678901234567890 in its column 'big' is past the 64 bits"),
+        ("v.csv", "id,share\n1,nan\n2,0.5\n", "its column 'share' holds a NaN"),
+    ],
+)
+def test_what_sqlite_cannot_hold_is_refused(shop, name, text, said):
+    (shop / "data" / name).write_text(text)
+    refused = call("--engine", "sqlite", "load", f"data/{name}")
+    assert refused.exit_code == 1 and said in refused.output and "use the engine duckdb" in refused.output
+    assert call("load", f"data/{name}").exit_code == 0
+
+
+@on_both
+def test_a_file_that_fails_leaves_the_tables_loaded_before(shop, engine):
+    call("--engine", engine, "load", "data/orders.csv")
+    (shop / "data" / "orders.csv").write_text("id,amount,name\n9,90,Zoe\n")
+    (shop / "data" / "bad.csv").write_text("")
+    assert call("load", "data/orders.csv", "data/bad.csv").exit_code == 1
+    assert rows("Q", "Q(id:) :- orders(id:);") == [(1,), (2,)]
+
+
 @on_both
 def test_columns_with_spaces(shop, engine):
     (shop / "data" / "sales.csv").write_text("Order ID,Total €\n1,2.5\n")
@@ -129,6 +221,21 @@ def test_a_database_the_project_already_had(shop):
     assert call("discover").exit_code == 0
     assert "id ~ Required(Int)" in (shop / "tables" / "sales_items.l").read_text()
     assert rows("SalesItems", (shop / "tables" / "sales_items.l").read_text()) == [(4,)]
+
+
+@on_both
+def test_a_table_whose_name_differs_by_case_is_kept(shop, engine):
+    connect = duckdb.connect if engine == "duckdb" else sqlite3.connect
+    conn = connect("mine.db")
+    conn.execute("CREATE TABLE Orders AS SELECT 42 AS precious")
+    conn.commit()
+    conn.close()
+    assert call("connect", engine, "path=mine.db").exit_code == 0
+    refused = call("load", "data/orders.csv")
+    assert refused.exit_code == 1 and "a table 'Orders' that no file was loaded into" in refused.output
+    conn = connect("mine.db")
+    assert conn.execute("SELECT * FROM orders").fetchall() == [(42,)]
+    conn.close()
 
 
 @on_both
