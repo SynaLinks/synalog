@@ -2,12 +2,16 @@ $ synalog.check('temporal_graph.l')
 No errors found.
 
 $ synalog.compile('temporal_graph.l', 'MemberOf')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_2_People AS (SELECT * FROM (
   
     SELECT
@@ -30,7 +34,7 @@ t_1_Person AS (SELECT
   People.name AS name
 FROM
   t_2_People AS People
-GROUP BY People.person_id, People.name ORDER BY person_id),
+GROUP BY People.person_id, People.name),
 t_4_Teams AS (SELECT * FROM (
   
     SELECT
@@ -49,7 +53,7 @@ t_3_Team AS (SELECT
   Teams.team_id AS team_id
 FROM
   t_4_Teams AS Teams
-GROUP BY Teams.team_id ORDER BY team_id),
+GROUP BY Teams.team_id),
 t_5_Assignments AS (SELECT * FROM (
   
     SELECT
@@ -85,7 +89,7 @@ FROM
 WHERE
   (t_8_Assignments.changed_at > t_7_Assignments.changed_at) AND
   (t_8_Assignments.person_id = t_7_Assignments.person_id)
-GROUP BY t_7_Assignments.person_id, t_7_Assignments.changed_at ORDER BY person_id, changed_at),
+GROUP BY t_7_Assignments.person_id, t_7_Assignments.changed_at),
 t_0_MemberOf_MultBodyAggAux AS (SELECT * FROM (
   
     SELECT
@@ -128,7 +132,8 @@ SELECT
   MemberOf_MultBodyAggAux.valid_to AS valid_to
 FROM
   t_0_MemberOf_MultBodyAggAux AS MemberOf_MultBodyAggAux
-GROUP BY MemberOf_MultBodyAggAux.person_id, MemberOf_MultBodyAggAux.team_id, MemberOf_MultBodyAggAux.valid_from, MemberOf_MultBodyAggAux.valid_to ORDER BY person_id, valid_from;
+GROUP BY MemberOf_MultBodyAggAux.person_id, MemberOf_MultBodyAggAux.team_id, MemberOf_MultBodyAggAux.valid_from, MemberOf_MultBodyAggAux.valid_to
+) AS _ordered ORDER BY person_id, valid_from;
 
 -- Executed on DuckDB:
 | person_id | team_id  | valid_from | valid_to   |
@@ -140,12 +145,16 @@ GROUP BY MemberOf_MultBodyAggAux.person_id, MemberOf_MultBodyAggAux.team_id, Mem
 (4 rows)
 
 $ synalog.compile('temporal_graph.l', 'ActiveMember')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_4_People AS (SELECT * FROM (
   
     SELECT
@@ -168,7 +177,7 @@ t_3_Person AS (SELECT
   People.name AS name
 FROM
   t_4_People AS People
-GROUP BY People.person_id, People.name ORDER BY person_id),
+GROUP BY People.person_id, People.name),
 t_6_Teams AS (SELECT * FROM (
   
     SELECT
@@ -187,7 +196,7 @@ t_5_Team AS (SELECT
   Teams.team_id AS team_id
 FROM
   t_6_Teams AS Teams
-GROUP BY Teams.team_id ORDER BY team_id),
+GROUP BY Teams.team_id),
 t_7_Assignments AS (SELECT * FROM (
   
     SELECT
@@ -223,7 +232,7 @@ FROM
 WHERE
   (t_10_Assignments.changed_at > t_9_Assignments.changed_at) AND
   (t_10_Assignments.person_id = t_9_Assignments.person_id)
-GROUP BY t_9_Assignments.person_id, t_9_Assignments.changed_at ORDER BY person_id, changed_at),
+GROUP BY t_9_Assignments.person_id, t_9_Assignments.changed_at),
 t_1_MemberOf_MultBodyAggAux AS (SELECT * FROM (
   
     SELECT
@@ -266,7 +275,7 @@ t_0_MemberOf AS (SELECT
   MemberOf_MultBodyAggAux.valid_to AS valid_to
 FROM
   t_1_MemberOf_MultBodyAggAux AS MemberOf_MultBodyAggAux
-GROUP BY MemberOf_MultBodyAggAux.person_id, MemberOf_MultBodyAggAux.team_id, MemberOf_MultBodyAggAux.valid_from, MemberOf_MultBodyAggAux.valid_to ORDER BY person_id, valid_from)
+GROUP BY MemberOf_MultBodyAggAux.person_id, MemberOf_MultBodyAggAux.team_id, MemberOf_MultBodyAggAux.valid_from, MemberOf_MultBodyAggAux.valid_to)
 SELECT
   MemberOf.person_id AS person_id,
   Person.name AS name,
@@ -277,7 +286,8 @@ WHERE
   (MemberOf.valid_from <= Today.date) AND
   (Today.date < MemberOf.valid_to) AND
   (Person.person_id = MemberOf.person_id)
-GROUP BY MemberOf.person_id, Person.name, MemberOf.team_id ORDER BY person_id;
+GROUP BY MemberOf.person_id, Person.name, MemberOf.team_id
+) AS _ordered ORDER BY person_id;
 
 -- Executed on DuckDB:
 | person_id | name  | team_id  |
@@ -288,12 +298,16 @@ GROUP BY MemberOf.person_id, Person.name, MemberOf.team_id ORDER BY person_id;
 (3 rows)
 
 $ synalog.compile('temporal_graph.l', 'Colleague')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_4_People AS (SELECT * FROM (
   
     SELECT
@@ -316,7 +330,7 @@ t_3_Person AS (SELECT
   People.name AS name
 FROM
   t_4_People AS People
-GROUP BY People.person_id, People.name ORDER BY person_id),
+GROUP BY People.person_id, People.name),
 t_6_Teams AS (SELECT * FROM (
   
     SELECT
@@ -335,7 +349,7 @@ t_5_Team AS (SELECT
   Teams.team_id AS team_id
 FROM
   t_6_Teams AS Teams
-GROUP BY Teams.team_id ORDER BY team_id),
+GROUP BY Teams.team_id),
 t_7_Assignments AS (SELECT * FROM (
   
     SELECT
@@ -371,7 +385,7 @@ FROM
 WHERE
   (t_10_Assignments.changed_at > t_9_Assignments.changed_at) AND
   (t_10_Assignments.person_id = t_9_Assignments.person_id)
-GROUP BY t_9_Assignments.person_id, t_9_Assignments.changed_at ORDER BY person_id, changed_at),
+GROUP BY t_9_Assignments.person_id, t_9_Assignments.changed_at),
 t_2_MemberOf_MultBodyAggAux AS (SELECT * FROM (
   
     SELECT
@@ -414,7 +428,7 @@ t_1_MemberOf AS (SELECT
   MemberOf_MultBodyAggAux.valid_to AS valid_to
 FROM
   t_2_MemberOf_MultBodyAggAux AS MemberOf_MultBodyAggAux
-GROUP BY MemberOf_MultBodyAggAux.person_id, MemberOf_MultBodyAggAux.team_id, MemberOf_MultBodyAggAux.valid_from, MemberOf_MultBodyAggAux.valid_to ORDER BY person_id, valid_from)
+GROUP BY MemberOf_MultBodyAggAux.person_id, MemberOf_MultBodyAggAux.team_id, MemberOf_MultBodyAggAux.valid_from, MemberOf_MultBodyAggAux.valid_to)
 SELECT
   MemberOf.person_id AS person_a,
   t_0_MemberOf.person_id AS person_b,
@@ -427,7 +441,8 @@ WHERE
   (MemberOf.person_id < t_0_MemberOf.person_id) AND
   (CASE WHEN (MemberOf.valid_from > t_0_MemberOf.valid_from) THEN MemberOf.valid_from ELSE t_0_MemberOf.valid_from END < CASE WHEN (MemberOf.valid_to < t_0_MemberOf.valid_to) THEN MemberOf.valid_to ELSE t_0_MemberOf.valid_to END) AND
   (t_0_MemberOf.team_id = MemberOf.team_id)
-GROUP BY MemberOf.person_id, t_0_MemberOf.person_id, MemberOf.team_id, CASE WHEN (MemberOf.valid_from > t_0_MemberOf.valid_from) THEN MemberOf.valid_from ELSE t_0_MemberOf.valid_from END, CASE WHEN (MemberOf.valid_to < t_0_MemberOf.valid_to) THEN MemberOf.valid_to ELSE t_0_MemberOf.valid_to END ORDER BY person_a, person_b;
+GROUP BY MemberOf.person_id, t_0_MemberOf.person_id, MemberOf.team_id, CASE WHEN (MemberOf.valid_from > t_0_MemberOf.valid_from) THEN MemberOf.valid_from ELSE t_0_MemberOf.valid_from END, CASE WHEN (MemberOf.valid_to < t_0_MemberOf.valid_to) THEN MemberOf.valid_to ELSE t_0_MemberOf.valid_to END
+) AS _ordered ORDER BY person_a, person_b;
 
 -- Executed on DuckDB:
 | person_a | person_b | team_id  | valid_from | valid_to   |
@@ -437,13 +452,17 @@ GROUP BY MemberOf.person_id, t_0_MemberOf.person_id, MemberOf.team_id, CASE WHEN
 (2 rows)
 
 $ synalog.compile('temporal_graph.l', 'ReachedBy')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
-WITH t_4_Teams AS (SELECT * FROM (
+SELECT * FROM (
+WITH RECURSIVE t_4_Teams AS (SELECT * FROM (
   
     SELECT
       'core' AS team_id
@@ -461,7 +480,7 @@ t_3_Team AS (SELECT
   Teams.team_id AS team_id
 FROM
   t_4_Teams AS Teams
-GROUP BY Teams.team_id ORDER BY team_id),
+GROUP BY Teams.team_id),
 t_6_Handovers AS (SELECT * FROM (
   
     SELECT
@@ -495,336 +514,286 @@ FROM
 WHERE
   (Handovers.source = Team.team_id) AND
   (Handovers.target = t_2_Team.team_id)
-GROUP BY Team.team_id, t_2_Team.team_id, Handovers.valid_from, Handovers.valid_to ORDER BY source, valid_from),
-t_48_ReachedBy_MultBodyAggAux_recursive_head_f1 AS (SELECT * FROM (
-  
-    SELECT
-      t_49_HandedOver.source AS source,
-      t_49_HandedOver.target AS target,
-      t_49_HandedOver.valid_from AS valid_from,
-      t_49_HandedOver.valid_to AS valid_to
-    FROM
-      t_1_HandedOver AS t_49_HandedOver
-  
-) AS UNUSED_TABLE_NAME  ),
-t_47_ReachedBy_r0 AS (SELECT
-  ReachedBy_MultBodyAggAux_recursive_head_f1.source AS source,
-  ReachedBy_MultBodyAggAux_recursive_head_f1.target AS target,
-  ReachedBy_MultBodyAggAux_recursive_head_f1.valid_from AS valid_from,
-  ReachedBy_MultBodyAggAux_recursive_head_f1.valid_to AS valid_to
-FROM
-  t_48_ReachedBy_MultBodyAggAux_recursive_head_f1 AS ReachedBy_MultBodyAggAux_recursive_head_f1
-GROUP BY ReachedBy_MultBodyAggAux_recursive_head_f1.source, ReachedBy_MultBodyAggAux_recursive_head_f1.target, ReachedBy_MultBodyAggAux_recursive_head_f1.valid_from, ReachedBy_MultBodyAggAux_recursive_head_f1.valid_to),
-t_44_ReachedBy_MultBodyAggAux_recursive_head_f2 AS (SELECT * FROM (
-  
-    SELECT
-      t_45_HandedOver.source AS source,
-      t_45_HandedOver.target AS target,
-      t_45_HandedOver.valid_from AS valid_from,
-      t_45_HandedOver.valid_to AS valid_to
-    FROM
-      t_1_HandedOver AS t_45_HandedOver
-   UNION ALL
-  
-    SELECT
-      ReachedBy_r0.source AS source,
-      t_46_HandedOver.target AS target,
-      CASE WHEN (ReachedBy_r0.valid_from > t_46_HandedOver.valid_from) THEN ReachedBy_r0.valid_from ELSE t_46_HandedOver.valid_from END AS valid_from,
-      CASE WHEN (ReachedBy_r0.valid_to < t_46_HandedOver.valid_to) THEN ReachedBy_r0.valid_to ELSE t_46_HandedOver.valid_to END AS valid_to
-    FROM
-      t_47_ReachedBy_r0 AS ReachedBy_r0, t_1_HandedOver AS t_46_HandedOver
-    WHERE
-      (CASE WHEN (ReachedBy_r0.valid_from > t_46_HandedOver.valid_from) THEN ReachedBy_r0.valid_from ELSE t_46_HandedOver.valid_from END < CASE WHEN (ReachedBy_r0.valid_to < t_46_HandedOver.valid_to) THEN ReachedBy_r0.valid_to ELSE t_46_HandedOver.valid_to END) AND
-      (t_46_HandedOver.source = ReachedBy_r0.target)
-  
-) AS UNUSED_TABLE_NAME  ),
-t_43_ReachedBy_r1 AS (SELECT
-  ReachedBy_MultBodyAggAux_recursive_head_f2.source AS source,
-  ReachedBy_MultBodyAggAux_recursive_head_f2.target AS target,
-  ReachedBy_MultBodyAggAux_recursive_head_f2.valid_from AS valid_from,
-  ReachedBy_MultBodyAggAux_recursive_head_f2.valid_to AS valid_to
-FROM
-  t_44_ReachedBy_MultBodyAggAux_recursive_head_f2 AS ReachedBy_MultBodyAggAux_recursive_head_f2
-GROUP BY ReachedBy_MultBodyAggAux_recursive_head_f2.source, ReachedBy_MultBodyAggAux_recursive_head_f2.target, ReachedBy_MultBodyAggAux_recursive_head_f2.valid_from, ReachedBy_MultBodyAggAux_recursive_head_f2.valid_to),
-t_40_ReachedBy_MultBodyAggAux_recursive_head_f3 AS (SELECT * FROM (
-  
-    SELECT
-      t_41_HandedOver.source AS source,
-      t_41_HandedOver.target AS target,
-      t_41_HandedOver.valid_from AS valid_from,
-      t_41_HandedOver.valid_to AS valid_to
-    FROM
-      t_1_HandedOver AS t_41_HandedOver
-   UNION ALL
-  
-    SELECT
-      ReachedBy_r1.source AS source,
-      t_42_HandedOver.target AS target,
-      CASE WHEN (ReachedBy_r1.valid_from > t_42_HandedOver.valid_from) THEN ReachedBy_r1.valid_from ELSE t_42_HandedOver.valid_from END AS valid_from,
-      CASE WHEN (ReachedBy_r1.valid_to < t_42_HandedOver.valid_to) THEN ReachedBy_r1.valid_to ELSE t_42_HandedOver.valid_to END AS valid_to
-    FROM
-      t_43_ReachedBy_r1 AS ReachedBy_r1, t_1_HandedOver AS t_42_HandedOver
-    WHERE
-      (CASE WHEN (ReachedBy_r1.valid_from > t_42_HandedOver.valid_from) THEN ReachedBy_r1.valid_from ELSE t_42_HandedOver.valid_from END < CASE WHEN (ReachedBy_r1.valid_to < t_42_HandedOver.valid_to) THEN ReachedBy_r1.valid_to ELSE t_42_HandedOver.valid_to END) AND
-      (t_42_HandedOver.source = ReachedBy_r1.target)
-  
-) AS UNUSED_TABLE_NAME  ),
-t_39_ReachedBy_r2 AS (SELECT
-  ReachedBy_MultBodyAggAux_recursive_head_f3.source AS source,
-  ReachedBy_MultBodyAggAux_recursive_head_f3.target AS target,
-  ReachedBy_MultBodyAggAux_recursive_head_f3.valid_from AS valid_from,
-  ReachedBy_MultBodyAggAux_recursive_head_f3.valid_to AS valid_to
-FROM
-  t_40_ReachedBy_MultBodyAggAux_recursive_head_f3 AS ReachedBy_MultBodyAggAux_recursive_head_f3
-GROUP BY ReachedBy_MultBodyAggAux_recursive_head_f3.source, ReachedBy_MultBodyAggAux_recursive_head_f3.target, ReachedBy_MultBodyAggAux_recursive_head_f3.valid_from, ReachedBy_MultBodyAggAux_recursive_head_f3.valid_to),
-t_36_ReachedBy_MultBodyAggAux_recursive_head_f4 AS (SELECT * FROM (
-  
-    SELECT
-      t_37_HandedOver.source AS source,
-      t_37_HandedOver.target AS target,
-      t_37_HandedOver.valid_from AS valid_from,
-      t_37_HandedOver.valid_to AS valid_to
-    FROM
-      t_1_HandedOver AS t_37_HandedOver
-   UNION ALL
-  
-    SELECT
-      ReachedBy_r2.source AS source,
-      t_38_HandedOver.target AS target,
-      CASE WHEN (ReachedBy_r2.valid_from > t_38_HandedOver.valid_from) THEN ReachedBy_r2.valid_from ELSE t_38_HandedOver.valid_from END AS valid_from,
-      CASE WHEN (ReachedBy_r2.valid_to < t_38_HandedOver.valid_to) THEN ReachedBy_r2.valid_to ELSE t_38_HandedOver.valid_to END AS valid_to
-    FROM
-      t_39_ReachedBy_r2 AS ReachedBy_r2, t_1_HandedOver AS t_38_HandedOver
-    WHERE
-      (CASE WHEN (ReachedBy_r2.valid_from > t_38_HandedOver.valid_from) THEN ReachedBy_r2.valid_from ELSE t_38_HandedOver.valid_from END < CASE WHEN (ReachedBy_r2.valid_to < t_38_HandedOver.valid_to) THEN ReachedBy_r2.valid_to ELSE t_38_HandedOver.valid_to END) AND
-      (t_38_HandedOver.source = ReachedBy_r2.target)
-  
-) AS UNUSED_TABLE_NAME  ),
-t_35_ReachedBy_r3 AS (SELECT
-  ReachedBy_MultBodyAggAux_recursive_head_f4.source AS source,
-  ReachedBy_MultBodyAggAux_recursive_head_f4.target AS target,
-  ReachedBy_MultBodyAggAux_recursive_head_f4.valid_from AS valid_from,
-  ReachedBy_MultBodyAggAux_recursive_head_f4.valid_to AS valid_to
-FROM
-  t_36_ReachedBy_MultBodyAggAux_recursive_head_f4 AS ReachedBy_MultBodyAggAux_recursive_head_f4
-GROUP BY ReachedBy_MultBodyAggAux_recursive_head_f4.source, ReachedBy_MultBodyAggAux_recursive_head_f4.target, ReachedBy_MultBodyAggAux_recursive_head_f4.valid_from, ReachedBy_MultBodyAggAux_recursive_head_f4.valid_to),
-t_32_ReachedBy_MultBodyAggAux_recursive_head_f5 AS (SELECT * FROM (
-  
-    SELECT
-      t_33_HandedOver.source AS source,
-      t_33_HandedOver.target AS target,
-      t_33_HandedOver.valid_from AS valid_from,
-      t_33_HandedOver.valid_to AS valid_to
-    FROM
-      t_1_HandedOver AS t_33_HandedOver
-   UNION ALL
-  
-    SELECT
-      ReachedBy_r3.source AS source,
-      t_34_HandedOver.target AS target,
-      CASE WHEN (ReachedBy_r3.valid_from > t_34_HandedOver.valid_from) THEN ReachedBy_r3.valid_from ELSE t_34_HandedOver.valid_from END AS valid_from,
-      CASE WHEN (ReachedBy_r3.valid_to < t_34_HandedOver.valid_to) THEN ReachedBy_r3.valid_to ELSE t_34_HandedOver.valid_to END AS valid_to
-    FROM
-      t_35_ReachedBy_r3 AS ReachedBy_r3, t_1_HandedOver AS t_34_HandedOver
-    WHERE
-      (CASE WHEN (ReachedBy_r3.valid_from > t_34_HandedOver.valid_from) THEN ReachedBy_r3.valid_from ELSE t_34_HandedOver.valid_from END < CASE WHEN (ReachedBy_r3.valid_to < t_34_HandedOver.valid_to) THEN ReachedBy_r3.valid_to ELSE t_34_HandedOver.valid_to END) AND
-      (t_34_HandedOver.source = ReachedBy_r3.target)
-  
-) AS UNUSED_TABLE_NAME  ),
-t_31_ReachedBy_r4 AS (SELECT
-  ReachedBy_MultBodyAggAux_recursive_head_f5.source AS source,
-  ReachedBy_MultBodyAggAux_recursive_head_f5.target AS target,
-  ReachedBy_MultBodyAggAux_recursive_head_f5.valid_from AS valid_from,
-  ReachedBy_MultBodyAggAux_recursive_head_f5.valid_to AS valid_to
-FROM
-  t_32_ReachedBy_MultBodyAggAux_recursive_head_f5 AS ReachedBy_MultBodyAggAux_recursive_head_f5
-GROUP BY ReachedBy_MultBodyAggAux_recursive_head_f5.source, ReachedBy_MultBodyAggAux_recursive_head_f5.target, ReachedBy_MultBodyAggAux_recursive_head_f5.valid_from, ReachedBy_MultBodyAggAux_recursive_head_f5.valid_to),
-t_28_ReachedBy_MultBodyAggAux_recursive_head_f6 AS (SELECT * FROM (
-  
-    SELECT
-      t_29_HandedOver.source AS source,
-      t_29_HandedOver.target AS target,
-      t_29_HandedOver.valid_from AS valid_from,
-      t_29_HandedOver.valid_to AS valid_to
-    FROM
-      t_1_HandedOver AS t_29_HandedOver
-   UNION ALL
-  
-    SELECT
-      ReachedBy_r4.source AS source,
-      t_30_HandedOver.target AS target,
-      CASE WHEN (ReachedBy_r4.valid_from > t_30_HandedOver.valid_from) THEN ReachedBy_r4.valid_from ELSE t_30_HandedOver.valid_from END AS valid_from,
-      CASE WHEN (ReachedBy_r4.valid_to < t_30_HandedOver.valid_to) THEN ReachedBy_r4.valid_to ELSE t_30_HandedOver.valid_to END AS valid_to
-    FROM
-      t_31_ReachedBy_r4 AS ReachedBy_r4, t_1_HandedOver AS t_30_HandedOver
-    WHERE
-      (CASE WHEN (ReachedBy_r4.valid_from > t_30_HandedOver.valid_from) THEN ReachedBy_r4.valid_from ELSE t_30_HandedOver.valid_from END < CASE WHEN (ReachedBy_r4.valid_to < t_30_HandedOver.valid_to) THEN ReachedBy_r4.valid_to ELSE t_30_HandedOver.valid_to END) AND
-      (t_30_HandedOver.source = ReachedBy_r4.target)
-  
-) AS UNUSED_TABLE_NAME  ),
-t_27_ReachedBy_r5 AS (SELECT
-  ReachedBy_MultBodyAggAux_recursive_head_f6.source AS source,
-  ReachedBy_MultBodyAggAux_recursive_head_f6.target AS target,
-  ReachedBy_MultBodyAggAux_recursive_head_f6.valid_from AS valid_from,
-  ReachedBy_MultBodyAggAux_recursive_head_f6.valid_to AS valid_to
-FROM
-  t_28_ReachedBy_MultBodyAggAux_recursive_head_f6 AS ReachedBy_MultBodyAggAux_recursive_head_f6
-GROUP BY ReachedBy_MultBodyAggAux_recursive_head_f6.source, ReachedBy_MultBodyAggAux_recursive_head_f6.target, ReachedBy_MultBodyAggAux_recursive_head_f6.valid_from, ReachedBy_MultBodyAggAux_recursive_head_f6.valid_to),
-t_24_ReachedBy_MultBodyAggAux_recursive_head_f7 AS (SELECT * FROM (
-  
-    SELECT
-      t_25_HandedOver.source AS source,
-      t_25_HandedOver.target AS target,
-      t_25_HandedOver.valid_from AS valid_from,
-      t_25_HandedOver.valid_to AS valid_to
-    FROM
-      t_1_HandedOver AS t_25_HandedOver
-   UNION ALL
-  
-    SELECT
-      ReachedBy_r5.source AS source,
-      t_26_HandedOver.target AS target,
-      CASE WHEN (ReachedBy_r5.valid_from > t_26_HandedOver.valid_from) THEN ReachedBy_r5.valid_from ELSE t_26_HandedOver.valid_from END AS valid_from,
-      CASE WHEN (ReachedBy_r5.valid_to < t_26_HandedOver.valid_to) THEN ReachedBy_r5.valid_to ELSE t_26_HandedOver.valid_to END AS valid_to
-    FROM
-      t_27_ReachedBy_r5 AS ReachedBy_r5, t_1_HandedOver AS t_26_HandedOver
-    WHERE
-      (CASE WHEN (ReachedBy_r5.valid_from > t_26_HandedOver.valid_from) THEN ReachedBy_r5.valid_from ELSE t_26_HandedOver.valid_from END < CASE WHEN (ReachedBy_r5.valid_to < t_26_HandedOver.valid_to) THEN ReachedBy_r5.valid_to ELSE t_26_HandedOver.valid_to END) AND
-      (t_26_HandedOver.source = ReachedBy_r5.target)
-  
-) AS UNUSED_TABLE_NAME  ),
-t_23_ReachedBy_r6 AS (SELECT
-  ReachedBy_MultBodyAggAux_recursive_head_f7.source AS source,
-  ReachedBy_MultBodyAggAux_recursive_head_f7.target AS target,
-  ReachedBy_MultBodyAggAux_recursive_head_f7.valid_from AS valid_from,
-  ReachedBy_MultBodyAggAux_recursive_head_f7.valid_to AS valid_to
-FROM
-  t_24_ReachedBy_MultBodyAggAux_recursive_head_f7 AS ReachedBy_MultBodyAggAux_recursive_head_f7
-GROUP BY ReachedBy_MultBodyAggAux_recursive_head_f7.source, ReachedBy_MultBodyAggAux_recursive_head_f7.target, ReachedBy_MultBodyAggAux_recursive_head_f7.valid_from, ReachedBy_MultBodyAggAux_recursive_head_f7.valid_to),
-t_20_ReachedBy_MultBodyAggAux_recursive_head_f8 AS (SELECT * FROM (
-  
-    SELECT
-      t_21_HandedOver.source AS source,
-      t_21_HandedOver.target AS target,
-      t_21_HandedOver.valid_from AS valid_from,
-      t_21_HandedOver.valid_to AS valid_to
-    FROM
-      t_1_HandedOver AS t_21_HandedOver
-   UNION ALL
-  
-    SELECT
-      ReachedBy_r6.source AS source,
-      t_22_HandedOver.target AS target,
-      CASE WHEN (ReachedBy_r6.valid_from > t_22_HandedOver.valid_from) THEN ReachedBy_r6.valid_from ELSE t_22_HandedOver.valid_from END AS valid_from,
-      CASE WHEN (ReachedBy_r6.valid_to < t_22_HandedOver.valid_to) THEN ReachedBy_r6.valid_to ELSE t_22_HandedOver.valid_to END AS valid_to
-    FROM
-      t_23_ReachedBy_r6 AS ReachedBy_r6, t_1_HandedOver AS t_22_HandedOver
-    WHERE
-      (CASE WHEN (ReachedBy_r6.valid_from > t_22_HandedOver.valid_from) THEN ReachedBy_r6.valid_from ELSE t_22_HandedOver.valid_from END < CASE WHEN (ReachedBy_r6.valid_to < t_22_HandedOver.valid_to) THEN ReachedBy_r6.valid_to ELSE t_22_HandedOver.valid_to END) AND
-      (t_22_HandedOver.source = ReachedBy_r6.target)
-  
-) AS UNUSED_TABLE_NAME  ),
-t_19_ReachedBy_r7 AS (SELECT
-  ReachedBy_MultBodyAggAux_recursive_head_f8.source AS source,
-  ReachedBy_MultBodyAggAux_recursive_head_f8.target AS target,
-  ReachedBy_MultBodyAggAux_recursive_head_f8.valid_from AS valid_from,
-  ReachedBy_MultBodyAggAux_recursive_head_f8.valid_to AS valid_to
-FROM
-  t_20_ReachedBy_MultBodyAggAux_recursive_head_f8 AS ReachedBy_MultBodyAggAux_recursive_head_f8
-GROUP BY ReachedBy_MultBodyAggAux_recursive_head_f8.source, ReachedBy_MultBodyAggAux_recursive_head_f8.target, ReachedBy_MultBodyAggAux_recursive_head_f8.valid_from, ReachedBy_MultBodyAggAux_recursive_head_f8.valid_to),
-t_16_ReachedBy_MultBodyAggAux_recursive_head_f9 AS (SELECT * FROM (
-  
-    SELECT
-      t_17_HandedOver.source AS source,
-      t_17_HandedOver.target AS target,
-      t_17_HandedOver.valid_from AS valid_from,
-      t_17_HandedOver.valid_to AS valid_to
-    FROM
-      t_1_HandedOver AS t_17_HandedOver
-   UNION ALL
-  
-    SELECT
-      ReachedBy_r7.source AS source,
-      t_18_HandedOver.target AS target,
-      CASE WHEN (ReachedBy_r7.valid_from > t_18_HandedOver.valid_from) THEN ReachedBy_r7.valid_from ELSE t_18_HandedOver.valid_from END AS valid_from,
-      CASE WHEN (ReachedBy_r7.valid_to < t_18_HandedOver.valid_to) THEN ReachedBy_r7.valid_to ELSE t_18_HandedOver.valid_to END AS valid_to
-    FROM
-      t_19_ReachedBy_r7 AS ReachedBy_r7, t_1_HandedOver AS t_18_HandedOver
-    WHERE
-      (CASE WHEN (ReachedBy_r7.valid_from > t_18_HandedOver.valid_from) THEN ReachedBy_r7.valid_from ELSE t_18_HandedOver.valid_from END < CASE WHEN (ReachedBy_r7.valid_to < t_18_HandedOver.valid_to) THEN ReachedBy_r7.valid_to ELSE t_18_HandedOver.valid_to END) AND
-      (t_18_HandedOver.source = ReachedBy_r7.target)
-  
-) AS UNUSED_TABLE_NAME  ),
-t_15_ReachedBy_r8 AS (SELECT
-  ReachedBy_MultBodyAggAux_recursive_head_f9.source AS source,
-  ReachedBy_MultBodyAggAux_recursive_head_f9.target AS target,
-  ReachedBy_MultBodyAggAux_recursive_head_f9.valid_from AS valid_from,
-  ReachedBy_MultBodyAggAux_recursive_head_f9.valid_to AS valid_to
-FROM
-  t_16_ReachedBy_MultBodyAggAux_recursive_head_f9 AS ReachedBy_MultBodyAggAux_recursive_head_f9
-GROUP BY ReachedBy_MultBodyAggAux_recursive_head_f9.source, ReachedBy_MultBodyAggAux_recursive_head_f9.target, ReachedBy_MultBodyAggAux_recursive_head_f9.valid_from, ReachedBy_MultBodyAggAux_recursive_head_f9.valid_to),
-t_9_ReachedBy_MultBodyAggAux_recursive_head_f10 AS (SELECT * FROM (
-  
-    SELECT
-      t_10_HandedOver.source AS source,
-      t_10_HandedOver.target AS target,
-      t_10_HandedOver.valid_from AS valid_from,
-      t_10_HandedOver.valid_to AS valid_to
-    FROM
-      t_1_HandedOver AS t_10_HandedOver
-   UNION ALL
-  
-    SELECT
-      ReachedBy_r8.source AS source,
-      t_14_HandedOver.target AS target,
-      CASE WHEN (ReachedBy_r8.valid_from > t_14_HandedOver.valid_from) THEN ReachedBy_r8.valid_from ELSE t_14_HandedOver.valid_from END AS valid_from,
-      CASE WHEN (ReachedBy_r8.valid_to < t_14_HandedOver.valid_to) THEN ReachedBy_r8.valid_to ELSE t_14_HandedOver.valid_to END AS valid_to
-    FROM
-      t_15_ReachedBy_r8 AS ReachedBy_r8, t_1_HandedOver AS t_14_HandedOver
-    WHERE
-      (CASE WHEN (ReachedBy_r8.valid_from > t_14_HandedOver.valid_from) THEN ReachedBy_r8.valid_from ELSE t_14_HandedOver.valid_from END < CASE WHEN (ReachedBy_r8.valid_to < t_14_HandedOver.valid_to) THEN ReachedBy_r8.valid_to ELSE t_14_HandedOver.valid_to END) AND
-      (t_14_HandedOver.source = ReachedBy_r8.target)
-  
-) AS UNUSED_TABLE_NAME  ),
-t_8_ReachedBy_r9 AS (SELECT
-  ReachedBy_MultBodyAggAux_recursive_head_f10.source AS source,
-  ReachedBy_MultBodyAggAux_recursive_head_f10.target AS target,
-  ReachedBy_MultBodyAggAux_recursive_head_f10.valid_from AS valid_from,
-  ReachedBy_MultBodyAggAux_recursive_head_f10.valid_to AS valid_to
-FROM
-  t_9_ReachedBy_MultBodyAggAux_recursive_head_f10 AS ReachedBy_MultBodyAggAux_recursive_head_f10
-GROUP BY ReachedBy_MultBodyAggAux_recursive_head_f10.source, ReachedBy_MultBodyAggAux_recursive_head_f10.target, ReachedBy_MultBodyAggAux_recursive_head_f10.valid_from, ReachedBy_MultBodyAggAux_recursive_head_f10.valid_to),
-t_0_ReachedBy_MultBodyAggAux_recursive_head_f11 AS (SELECT * FROM (
-  
-    SELECT
-      HandedOver.source AS source,
-      HandedOver.target AS target,
-      HandedOver.valid_from AS valid_from,
-      HandedOver.valid_to AS valid_to
-    FROM
-      t_1_HandedOver AS HandedOver
-   UNION ALL
-  
-    SELECT
-      ReachedBy_r9.source AS source,
-      t_7_HandedOver.target AS target,
-      CASE WHEN (ReachedBy_r9.valid_from > t_7_HandedOver.valid_from) THEN ReachedBy_r9.valid_from ELSE t_7_HandedOver.valid_from END AS valid_from,
-      CASE WHEN (ReachedBy_r9.valid_to < t_7_HandedOver.valid_to) THEN ReachedBy_r9.valid_to ELSE t_7_HandedOver.valid_to END AS valid_to
-    FROM
-      t_8_ReachedBy_r9 AS ReachedBy_r9, t_1_HandedOver AS t_7_HandedOver
-    WHERE
-      (CASE WHEN (ReachedBy_r9.valid_from > t_7_HandedOver.valid_from) THEN ReachedBy_r9.valid_from ELSE t_7_HandedOver.valid_from END < CASE WHEN (ReachedBy_r9.valid_to < t_7_HandedOver.valid_to) THEN ReachedBy_r9.valid_to ELSE t_7_HandedOver.valid_to END) AND
-      (t_7_HandedOver.source = ReachedBy_r9.target)
-  
-) AS UNUSED_TABLE_NAME  )
+GROUP BY Team.team_id, t_2_Team.team_id, Handovers.valid_from, Handovers.valid_to),
+t_0_ReachedBy_RecursiveCte AS (SELECT * FROM (
+  SELECT * FROM (
+    
+      SELECT
+        HandedOver.source AS source,
+        HandedOver.target AS target,
+        HandedOver.valid_from AS valid_from,
+        HandedOver.valid_to AS valid_to,
+        0 AS synalog_step
+      FROM
+        t_1_HandedOver AS HandedOver
+     UNION ALL
+    
+      SELECT
+        t_9_HandedOver.source AS source,
+        t_7_HandedOver.target AS target,
+        CASE WHEN (t_9_HandedOver.valid_from > t_7_HandedOver.valid_from) THEN t_9_HandedOver.valid_from ELSE t_7_HandedOver.valid_from END AS valid_from,
+        CASE WHEN (t_9_HandedOver.valid_to < t_7_HandedOver.valid_to) THEN t_9_HandedOver.valid_to ELSE t_7_HandedOver.valid_to END AS valid_to,
+        ((0) + (1)) AS synalog_step
+      FROM
+        t_1_HandedOver AS t_9_HandedOver, t_1_HandedOver AS t_7_HandedOver
+      WHERE
+        (CASE WHEN (t_9_HandedOver.valid_from > t_7_HandedOver.valid_from) THEN t_9_HandedOver.valid_from ELSE t_7_HandedOver.valid_from END < CASE WHEN (t_9_HandedOver.valid_to < t_7_HandedOver.valid_to) THEN t_9_HandedOver.valid_to ELSE t_7_HandedOver.valid_to END) AND
+        (0 < 10) AND
+        (1 = 0) AND
+        (t_7_HandedOver.source = t_9_HandedOver.target)
+     UNION ALL
+    
+      SELECT
+        t_18_HandedOver.source AS source,
+        t_14_HandedOver.target AS target,
+        CASE WHEN (CASE WHEN (t_18_HandedOver.valid_from > t_16_HandedOver.valid_from) THEN t_18_HandedOver.valid_from ELSE t_16_HandedOver.valid_from END > t_14_HandedOver.valid_from) THEN CASE WHEN (t_18_HandedOver.valid_from > t_16_HandedOver.valid_from) THEN t_18_HandedOver.valid_from ELSE t_16_HandedOver.valid_from END ELSE t_14_HandedOver.valid_from END AS valid_from,
+        CASE WHEN (CASE WHEN (t_18_HandedOver.valid_to < t_16_HandedOver.valid_to) THEN t_18_HandedOver.valid_to ELSE t_16_HandedOver.valid_to END < t_14_HandedOver.valid_to) THEN CASE WHEN (t_18_HandedOver.valid_to < t_16_HandedOver.valid_to) THEN t_18_HandedOver.valid_to ELSE t_16_HandedOver.valid_to END ELSE t_14_HandedOver.valid_to END AS valid_to,
+        ((((0) + (1))) + (1)) AS synalog_step
+      FROM
+        t_1_HandedOver AS t_18_HandedOver, t_1_HandedOver AS t_16_HandedOver, t_1_HandedOver AS t_14_HandedOver
+      WHERE
+        (CASE WHEN (CASE WHEN (t_18_HandedOver.valid_from > t_16_HandedOver.valid_from) THEN t_18_HandedOver.valid_from ELSE t_16_HandedOver.valid_from END > t_14_HandedOver.valid_from) THEN CASE WHEN (t_18_HandedOver.valid_from > t_16_HandedOver.valid_from) THEN t_18_HandedOver.valid_from ELSE t_16_HandedOver.valid_from END ELSE t_14_HandedOver.valid_from END < CASE WHEN (CASE WHEN (t_18_HandedOver.valid_to < t_16_HandedOver.valid_to) THEN t_18_HandedOver.valid_to ELSE t_16_HandedOver.valid_to END < t_14_HandedOver.valid_to) THEN CASE WHEN (t_18_HandedOver.valid_to < t_16_HandedOver.valid_to) THEN t_18_HandedOver.valid_to ELSE t_16_HandedOver.valid_to END ELSE t_14_HandedOver.valid_to END) AND
+        (((0) + (1)) < 10) AND
+        (CASE WHEN (t_18_HandedOver.valid_from > t_16_HandedOver.valid_from) THEN t_18_HandedOver.valid_from ELSE t_16_HandedOver.valid_from END < CASE WHEN (t_18_HandedOver.valid_to < t_16_HandedOver.valid_to) THEN t_18_HandedOver.valid_to ELSE t_16_HandedOver.valid_to END) AND
+        (0 < 10) AND
+        (1 = 0) AND
+        (t_14_HandedOver.source = t_16_HandedOver.target) AND
+        (t_16_HandedOver.source = t_18_HandedOver.target)
+     UNION ALL
+    
+      SELECT
+        t_26_HandedOver.source AS source,
+        t_20_HandedOver.target AS target,
+        CASE WHEN (CASE WHEN (CASE WHEN (t_26_HandedOver.valid_from > t_24_HandedOver.valid_from) THEN t_26_HandedOver.valid_from ELSE t_24_HandedOver.valid_from END > t_22_HandedOver.valid_from) THEN CASE WHEN (t_26_HandedOver.valid_from > t_24_HandedOver.valid_from) THEN t_26_HandedOver.valid_from ELSE t_24_HandedOver.valid_from END ELSE t_22_HandedOver.valid_from END > t_20_HandedOver.valid_from) THEN CASE WHEN (CASE WHEN (t_26_HandedOver.valid_from > t_24_HandedOver.valid_from) THEN t_26_HandedOver.valid_from ELSE t_24_HandedOver.valid_from END > t_22_HandedOver.valid_from) THEN CASE WHEN (t_26_HandedOver.valid_from > t_24_HandedOver.valid_from) THEN t_26_HandedOver.valid_from ELSE t_24_HandedOver.valid_from END ELSE t_22_HandedOver.valid_from END ELSE t_20_HandedOver.valid_from END AS valid_from,
+        CASE WHEN (CASE WHEN (CASE WHEN (t_26_HandedOver.valid_to < t_24_HandedOver.valid_to) THEN t_26_HandedOver.valid_to ELSE t_24_HandedOver.valid_to END < t_22_HandedOver.valid_to) THEN CASE WHEN (t_26_HandedOver.valid_to < t_24_HandedOver.valid_to) THEN t_26_HandedOver.valid_to ELSE t_24_HandedOver.valid_to END ELSE t_22_HandedOver.valid_to END < t_20_HandedOver.valid_to) THEN CASE WHEN (CASE WHEN (t_26_HandedOver.valid_to < t_24_HandedOver.valid_to) THEN t_26_HandedOver.valid_to ELSE t_24_HandedOver.valid_to END < t_22_HandedOver.valid_to) THEN CASE WHEN (t_26_HandedOver.valid_to < t_24_HandedOver.valid_to) THEN t_26_HandedOver.valid_to ELSE t_24_HandedOver.valid_to END ELSE t_22_HandedOver.valid_to END ELSE t_20_HandedOver.valid_to END AS valid_to,
+        ((((((0) + (1))) + (1))) + (1)) AS synalog_step
+      FROM
+        t_1_HandedOver AS t_26_HandedOver, t_1_HandedOver AS t_24_HandedOver, t_1_HandedOver AS t_22_HandedOver, t_1_HandedOver AS t_20_HandedOver
+      WHERE
+        (CASE WHEN (CASE WHEN (CASE WHEN (t_26_HandedOver.valid_from > t_24_HandedOver.valid_from) THEN t_26_HandedOver.valid_from ELSE t_24_HandedOver.valid_from END > t_22_HandedOver.valid_from) THEN CASE WHEN (t_26_HandedOver.valid_from > t_24_HandedOver.valid_from) THEN t_26_HandedOver.valid_from ELSE t_24_HandedOver.valid_from END ELSE t_22_HandedOver.valid_from END > t_20_HandedOver.valid_from) THEN CASE WHEN (CASE WHEN (t_26_HandedOver.valid_from > t_24_HandedOver.valid_from) THEN t_26_HandedOver.valid_from ELSE t_24_HandedOver.valid_from END > t_22_HandedOver.valid_from) THEN CASE WHEN (t_26_HandedOver.valid_from > t_24_HandedOver.valid_from) THEN t_26_HandedOver.valid_from ELSE t_24_HandedOver.valid_from END ELSE t_22_HandedOver.valid_from END ELSE t_20_HandedOver.valid_from END < CASE WHEN (CASE WHEN (CASE WHEN (t_26_HandedOver.valid_to < t_24_HandedOver.valid_to) THEN t_26_HandedOver.valid_to ELSE t_24_HandedOver.valid_to END < t_22_HandedOver.valid_to) THEN CASE WHEN (t_26_HandedOver.valid_to < t_24_HandedOver.valid_to) THEN t_26_HandedOver.valid_to ELSE t_24_HandedOver.valid_to END ELSE t_22_HandedOver.valid_to END < t_20_HandedOver.valid_to) THEN CASE WHEN (CASE WHEN (t_26_HandedOver.valid_to < t_24_HandedOver.valid_to) THEN t_26_HandedOver.valid_to ELSE t_24_HandedOver.valid_to END < t_22_HandedOver.valid_to) THEN CASE WHEN (t_26_HandedOver.valid_to < t_24_HandedOver.valid_to) THEN t_26_HandedOver.valid_to ELSE t_24_HandedOver.valid_to END ELSE t_22_HandedOver.valid_to END ELSE t_20_HandedOver.valid_to END) AND
+        (((((0) + (1))) + (1)) < 10) AND
+        (CASE WHEN (CASE WHEN (t_26_HandedOver.valid_from > t_24_HandedOver.valid_from) THEN t_26_HandedOver.valid_from ELSE t_24_HandedOver.valid_from END > t_22_HandedOver.valid_from) THEN CASE WHEN (t_26_HandedOver.valid_from > t_24_HandedOver.valid_from) THEN t_26_HandedOver.valid_from ELSE t_24_HandedOver.valid_from END ELSE t_22_HandedOver.valid_from END < CASE WHEN (CASE WHEN (t_26_HandedOver.valid_to < t_24_HandedOver.valid_to) THEN t_26_HandedOver.valid_to ELSE t_24_HandedOver.valid_to END < t_22_HandedOver.valid_to) THEN CASE WHEN (t_26_HandedOver.valid_to < t_24_HandedOver.valid_to) THEN t_26_HandedOver.valid_to ELSE t_24_HandedOver.valid_to END ELSE t_22_HandedOver.valid_to END) AND
+        (((0) + (1)) < 10) AND
+        (CASE WHEN (t_26_HandedOver.valid_from > t_24_HandedOver.valid_from) THEN t_26_HandedOver.valid_from ELSE t_24_HandedOver.valid_from END < CASE WHEN (t_26_HandedOver.valid_to < t_24_HandedOver.valid_to) THEN t_26_HandedOver.valid_to ELSE t_24_HandedOver.valid_to END) AND
+        (0 < 10) AND
+        (1 = 0) AND
+        (t_20_HandedOver.source = t_22_HandedOver.target) AND
+        (t_22_HandedOver.source = t_24_HandedOver.target) AND
+        (t_24_HandedOver.source = t_26_HandedOver.target)
+     UNION ALL
+    
+      SELECT
+        t_36_HandedOver.source AS source,
+        t_28_HandedOver.target AS target,
+        CASE WHEN (x_292.unnested_pod > t_28_HandedOver.valid_from) THEN x_292.unnested_pod ELSE t_28_HandedOver.valid_from END AS valid_from,
+        CASE WHEN (x_293.unnested_pod < t_28_HandedOver.valid_to) THEN x_293.unnested_pod ELSE t_28_HandedOver.valid_to END AS valid_to,
+        ((((((((0) + (1))) + (1))) + (1))) + (1)) AS synalog_step
+      FROM
+        t_1_HandedOver AS t_36_HandedOver, t_1_HandedOver AS t_34_HandedOver, t_1_HandedOver AS t_32_HandedOver, t_1_HandedOver AS t_30_HandedOver, t_1_HandedOver AS t_28_HandedOver, (select unnest([CASE WHEN (CASE WHEN (CASE WHEN (t_36_HandedOver.valid_from > t_34_HandedOver.valid_from) THEN t_36_HandedOver.valid_from ELSE t_34_HandedOver.valid_from END > t_32_HandedOver.valid_from) THEN CASE WHEN (t_36_HandedOver.valid_from > t_34_HandedOver.valid_from) THEN t_36_HandedOver.valid_from ELSE t_34_HandedOver.valid_from END ELSE t_32_HandedOver.valid_from END > t_30_HandedOver.valid_from) THEN CASE WHEN (CASE WHEN (t_36_HandedOver.valid_from > t_34_HandedOver.valid_from) THEN t_36_HandedOver.valid_from ELSE t_34_HandedOver.valid_from END > t_32_HandedOver.valid_from) THEN CASE WHEN (t_36_HandedOver.valid_from > t_34_HandedOver.valid_from) THEN t_36_HandedOver.valid_from ELSE t_34_HandedOver.valid_from END ELSE t_32_HandedOver.valid_from END ELSE t_30_HandedOver.valid_from END]) as unnested_pod) as x_292, (select unnest([CASE WHEN (CASE WHEN (CASE WHEN (t_36_HandedOver.valid_to < t_34_HandedOver.valid_to) THEN t_36_HandedOver.valid_to ELSE t_34_HandedOver.valid_to END < t_32_HandedOver.valid_to) THEN CASE WHEN (t_36_HandedOver.valid_to < t_34_HandedOver.valid_to) THEN t_36_HandedOver.valid_to ELSE t_34_HandedOver.valid_to END ELSE t_32_HandedOver.valid_to END < t_30_HandedOver.valid_to) THEN CASE WHEN (CASE WHEN (t_36_HandedOver.valid_to < t_34_HandedOver.valid_to) THEN t_36_HandedOver.valid_to ELSE t_34_HandedOver.valid_to END < t_32_HandedOver.valid_to) THEN CASE WHEN (t_36_HandedOver.valid_to < t_34_HandedOver.valid_to) THEN t_36_HandedOver.valid_to ELSE t_34_HandedOver.valid_to END ELSE t_32_HandedOver.valid_to END ELSE t_30_HandedOver.valid_to END]) as unnested_pod) as x_293
+      WHERE
+        (CASE WHEN (x_292.unnested_pod > t_28_HandedOver.valid_from) THEN x_292.unnested_pod ELSE t_28_HandedOver.valid_from END < CASE WHEN (x_293.unnested_pod < t_28_HandedOver.valid_to) THEN x_293.unnested_pod ELSE t_28_HandedOver.valid_to END) AND
+        (((((((0) + (1))) + (1))) + (1)) < 10) AND
+        (CASE WHEN (CASE WHEN (CASE WHEN (t_36_HandedOver.valid_from > t_34_HandedOver.valid_from) THEN t_36_HandedOver.valid_from ELSE t_34_HandedOver.valid_from END > t_32_HandedOver.valid_from) THEN CASE WHEN (t_36_HandedOver.valid_from > t_34_HandedOver.valid_from) THEN t_36_HandedOver.valid_from ELSE t_34_HandedOver.valid_from END ELSE t_32_HandedOver.valid_from END > t_30_HandedOver.valid_from) THEN CASE WHEN (CASE WHEN (t_36_HandedOver.valid_from > t_34_HandedOver.valid_from) THEN t_36_HandedOver.valid_from ELSE t_34_HandedOver.valid_from END > t_32_HandedOver.valid_from) THEN CASE WHEN (t_36_HandedOver.valid_from > t_34_HandedOver.valid_from) THEN t_36_HandedOver.valid_from ELSE t_34_HandedOver.valid_from END ELSE t_32_HandedOver.valid_from END ELSE t_30_HandedOver.valid_from END < CASE WHEN (CASE WHEN (CASE WHEN (t_36_HandedOver.valid_to < t_34_HandedOver.valid_to) THEN t_36_HandedOver.valid_to ELSE t_34_HandedOver.valid_to END < t_32_HandedOver.valid_to) THEN CASE WHEN (t_36_HandedOver.valid_to < t_34_HandedOver.valid_to) THEN t_36_HandedOver.valid_to ELSE t_34_HandedOver.valid_to END ELSE t_32_HandedOver.valid_to END < t_30_HandedOver.valid_to) THEN CASE WHEN (CASE WHEN (t_36_HandedOver.valid_to < t_34_HandedOver.valid_to) THEN t_36_HandedOver.valid_to ELSE t_34_HandedOver.valid_to END < t_32_HandedOver.valid_to) THEN CASE WHEN (t_36_HandedOver.valid_to < t_34_HandedOver.valid_to) THEN t_36_HandedOver.valid_to ELSE t_34_HandedOver.valid_to END ELSE t_32_HandedOver.valid_to END ELSE t_30_HandedOver.valid_to END) AND
+        (((((0) + (1))) + (1)) < 10) AND
+        (CASE WHEN (CASE WHEN (t_36_HandedOver.valid_from > t_34_HandedOver.valid_from) THEN t_36_HandedOver.valid_from ELSE t_34_HandedOver.valid_from END > t_32_HandedOver.valid_from) THEN CASE WHEN (t_36_HandedOver.valid_from > t_34_HandedOver.valid_from) THEN t_36_HandedOver.valid_from ELSE t_34_HandedOver.valid_from END ELSE t_32_HandedOver.valid_from END < CASE WHEN (CASE WHEN (t_36_HandedOver.valid_to < t_34_HandedOver.valid_to) THEN t_36_HandedOver.valid_to ELSE t_34_HandedOver.valid_to END < t_32_HandedOver.valid_to) THEN CASE WHEN (t_36_HandedOver.valid_to < t_34_HandedOver.valid_to) THEN t_36_HandedOver.valid_to ELSE t_34_HandedOver.valid_to END ELSE t_32_HandedOver.valid_to END) AND
+        (((0) + (1)) < 10) AND
+        (CASE WHEN (t_36_HandedOver.valid_from > t_34_HandedOver.valid_from) THEN t_36_HandedOver.valid_from ELSE t_34_HandedOver.valid_from END < CASE WHEN (t_36_HandedOver.valid_to < t_34_HandedOver.valid_to) THEN t_36_HandedOver.valid_to ELSE t_34_HandedOver.valid_to END) AND
+        (0 < 10) AND
+        (1 = 0) AND
+        (t_28_HandedOver.source = t_30_HandedOver.target) AND
+        (t_30_HandedOver.source = t_32_HandedOver.target) AND
+        (t_32_HandedOver.source = t_34_HandedOver.target) AND
+        (t_34_HandedOver.source = t_36_HandedOver.target)
+     UNION ALL
+    
+      SELECT
+        t_48_HandedOver.source AS source,
+        t_38_HandedOver.target AS target,
+        CASE WHEN (CASE WHEN (x_387.unnested_pod > t_40_HandedOver.valid_from) THEN x_387.unnested_pod ELSE t_40_HandedOver.valid_from END > t_38_HandedOver.valid_from) THEN CASE WHEN (x_387.unnested_pod > t_40_HandedOver.valid_from) THEN x_387.unnested_pod ELSE t_40_HandedOver.valid_from END ELSE t_38_HandedOver.valid_from END AS valid_from,
+        CASE WHEN (CASE WHEN (x_388.unnested_pod < t_40_HandedOver.valid_to) THEN x_388.unnested_pod ELSE t_40_HandedOver.valid_to END < t_38_HandedOver.valid_to) THEN CASE WHEN (x_388.unnested_pod < t_40_HandedOver.valid_to) THEN x_388.unnested_pod ELSE t_40_HandedOver.valid_to END ELSE t_38_HandedOver.valid_to END AS valid_to,
+        ((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1)) AS synalog_step
+      FROM
+        t_1_HandedOver AS t_48_HandedOver, t_1_HandedOver AS t_46_HandedOver, t_1_HandedOver AS t_44_HandedOver, t_1_HandedOver AS t_42_HandedOver, t_1_HandedOver AS t_40_HandedOver, t_1_HandedOver AS t_38_HandedOver, (select unnest([CASE WHEN (CASE WHEN (CASE WHEN (t_48_HandedOver.valid_from > t_46_HandedOver.valid_from) THEN t_48_HandedOver.valid_from ELSE t_46_HandedOver.valid_from END > t_44_HandedOver.valid_from) THEN CASE WHEN (t_48_HandedOver.valid_from > t_46_HandedOver.valid_from) THEN t_48_HandedOver.valid_from ELSE t_46_HandedOver.valid_from END ELSE t_44_HandedOver.valid_from END > t_42_HandedOver.valid_from) THEN CASE WHEN (CASE WHEN (t_48_HandedOver.valid_from > t_46_HandedOver.valid_from) THEN t_48_HandedOver.valid_from ELSE t_46_HandedOver.valid_from END > t_44_HandedOver.valid_from) THEN CASE WHEN (t_48_HandedOver.valid_from > t_46_HandedOver.valid_from) THEN t_48_HandedOver.valid_from ELSE t_46_HandedOver.valid_from END ELSE t_44_HandedOver.valid_from END ELSE t_42_HandedOver.valid_from END]) as unnested_pod) as x_387, (select unnest([CASE WHEN (CASE WHEN (CASE WHEN (t_48_HandedOver.valid_to < t_46_HandedOver.valid_to) THEN t_48_HandedOver.valid_to ELSE t_46_HandedOver.valid_to END < t_44_HandedOver.valid_to) THEN CASE WHEN (t_48_HandedOver.valid_to < t_46_HandedOver.valid_to) THEN t_48_HandedOver.valid_to ELSE t_46_HandedOver.valid_to END ELSE t_44_HandedOver.valid_to END < t_42_HandedOver.valid_to) THEN CASE WHEN (CASE WHEN (t_48_HandedOver.valid_to < t_46_HandedOver.valid_to) THEN t_48_HandedOver.valid_to ELSE t_46_HandedOver.valid_to END < t_44_HandedOver.valid_to) THEN CASE WHEN (t_48_HandedOver.valid_to < t_46_HandedOver.valid_to) THEN t_48_HandedOver.valid_to ELSE t_46_HandedOver.valid_to END ELSE t_44_HandedOver.valid_to END ELSE t_42_HandedOver.valid_to END]) as unnested_pod) as x_388
+      WHERE
+        (CASE WHEN (CASE WHEN (x_387.unnested_pod > t_40_HandedOver.valid_from) THEN x_387.unnested_pod ELSE t_40_HandedOver.valid_from END > t_38_HandedOver.valid_from) THEN CASE WHEN (x_387.unnested_pod > t_40_HandedOver.valid_from) THEN x_387.unnested_pod ELSE t_40_HandedOver.valid_from END ELSE t_38_HandedOver.valid_from END < CASE WHEN (CASE WHEN (x_388.unnested_pod < t_40_HandedOver.valid_to) THEN x_388.unnested_pod ELSE t_40_HandedOver.valid_to END < t_38_HandedOver.valid_to) THEN CASE WHEN (x_388.unnested_pod < t_40_HandedOver.valid_to) THEN x_388.unnested_pod ELSE t_40_HandedOver.valid_to END ELSE t_38_HandedOver.valid_to END) AND
+        (((((((((0) + (1))) + (1))) + (1))) + (1)) < 10) AND
+        (CASE WHEN (x_387.unnested_pod > t_40_HandedOver.valid_from) THEN x_387.unnested_pod ELSE t_40_HandedOver.valid_from END < CASE WHEN (x_388.unnested_pod < t_40_HandedOver.valid_to) THEN x_388.unnested_pod ELSE t_40_HandedOver.valid_to END) AND
+        (((((((0) + (1))) + (1))) + (1)) < 10) AND
+        (CASE WHEN (CASE WHEN (CASE WHEN (t_48_HandedOver.valid_from > t_46_HandedOver.valid_from) THEN t_48_HandedOver.valid_from ELSE t_46_HandedOver.valid_from END > t_44_HandedOver.valid_from) THEN CASE WHEN (t_48_HandedOver.valid_from > t_46_HandedOver.valid_from) THEN t_48_HandedOver.valid_from ELSE t_46_HandedOver.valid_from END ELSE t_44_HandedOver.valid_from END > t_42_HandedOver.valid_from) THEN CASE WHEN (CASE WHEN (t_48_HandedOver.valid_from > t_46_HandedOver.valid_from) THEN t_48_HandedOver.valid_from ELSE t_46_HandedOver.valid_from END > t_44_HandedOver.valid_from) THEN CASE WHEN (t_48_HandedOver.valid_from > t_46_HandedOver.valid_from) THEN t_48_HandedOver.valid_from ELSE t_46_HandedOver.valid_from END ELSE t_44_HandedOver.valid_from END ELSE t_42_HandedOver.valid_from END < CASE WHEN (CASE WHEN (CASE WHEN (t_48_HandedOver.valid_to < t_46_HandedOver.valid_to) THEN t_48_HandedOver.valid_to ELSE t_46_HandedOver.valid_to END < t_44_HandedOver.valid_to) THEN CASE WHEN (t_48_HandedOver.valid_to < t_46_HandedOver.valid_to) THEN t_48_HandedOver.valid_to ELSE t_46_HandedOver.valid_to END ELSE t_44_HandedOver.valid_to END < t_42_HandedOver.valid_to) THEN CASE WHEN (CASE WHEN (t_48_HandedOver.valid_to < t_46_HandedOver.valid_to) THEN t_48_HandedOver.valid_to ELSE t_46_HandedOver.valid_to END < t_44_HandedOver.valid_to) THEN CASE WHEN (t_48_HandedOver.valid_to < t_46_HandedOver.valid_to) THEN t_48_HandedOver.valid_to ELSE t_46_HandedOver.valid_to END ELSE t_44_HandedOver.valid_to END ELSE t_42_HandedOver.valid_to END) AND
+        (((((0) + (1))) + (1)) < 10) AND
+        (CASE WHEN (CASE WHEN (t_48_HandedOver.valid_from > t_46_HandedOver.valid_from) THEN t_48_HandedOver.valid_from ELSE t_46_HandedOver.valid_from END > t_44_HandedOver.valid_from) THEN CASE WHEN (t_48_HandedOver.valid_from > t_46_HandedOver.valid_from) THEN t_48_HandedOver.valid_from ELSE t_46_HandedOver.valid_from END ELSE t_44_HandedOver.valid_from END < CASE WHEN (CASE WHEN (t_48_HandedOver.valid_to < t_46_HandedOver.valid_to) THEN t_48_HandedOver.valid_to ELSE t_46_HandedOver.valid_to END < t_44_HandedOver.valid_to) THEN CASE WHEN (t_48_HandedOver.valid_to < t_46_HandedOver.valid_to) THEN t_48_HandedOver.valid_to ELSE t_46_HandedOver.valid_to END ELSE t_44_HandedOver.valid_to END) AND
+        (((0) + (1)) < 10) AND
+        (CASE WHEN (t_48_HandedOver.valid_from > t_46_HandedOver.valid_from) THEN t_48_HandedOver.valid_from ELSE t_46_HandedOver.valid_from END < CASE WHEN (t_48_HandedOver.valid_to < t_46_HandedOver.valid_to) THEN t_48_HandedOver.valid_to ELSE t_46_HandedOver.valid_to END) AND
+        (0 < 10) AND
+        (1 = 0) AND
+        (t_38_HandedOver.source = t_40_HandedOver.target) AND
+        (t_40_HandedOver.source = t_42_HandedOver.target) AND
+        (t_42_HandedOver.source = t_44_HandedOver.target) AND
+        (t_44_HandedOver.source = t_46_HandedOver.target) AND
+        (t_46_HandedOver.source = t_48_HandedOver.target)
+     UNION ALL
+    
+      SELECT
+        t_62_HandedOver.source AS source,
+        t_50_HandedOver.target AS target,
+        CASE WHEN (x_497.unnested_pod > t_50_HandedOver.valid_from) THEN x_497.unnested_pod ELSE t_50_HandedOver.valid_from END AS valid_from,
+        CASE WHEN (x_498.unnested_pod < t_50_HandedOver.valid_to) THEN x_498.unnested_pod ELSE t_50_HandedOver.valid_to END AS valid_to,
+        ((((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1))) + (1)) AS synalog_step
+      FROM
+        t_1_HandedOver AS t_62_HandedOver, t_1_HandedOver AS t_60_HandedOver, t_1_HandedOver AS t_58_HandedOver, t_1_HandedOver AS t_56_HandedOver, t_1_HandedOver AS t_54_HandedOver, t_1_HandedOver AS t_52_HandedOver, t_1_HandedOver AS t_50_HandedOver, (select unnest([CASE WHEN (CASE WHEN (CASE WHEN (t_62_HandedOver.valid_from > t_60_HandedOver.valid_from) THEN t_62_HandedOver.valid_from ELSE t_60_HandedOver.valid_from END > t_58_HandedOver.valid_from) THEN CASE WHEN (t_62_HandedOver.valid_from > t_60_HandedOver.valid_from) THEN t_62_HandedOver.valid_from ELSE t_60_HandedOver.valid_from END ELSE t_58_HandedOver.valid_from END > t_56_HandedOver.valid_from) THEN CASE WHEN (CASE WHEN (t_62_HandedOver.valid_from > t_60_HandedOver.valid_from) THEN t_62_HandedOver.valid_from ELSE t_60_HandedOver.valid_from END > t_58_HandedOver.valid_from) THEN CASE WHEN (t_62_HandedOver.valid_from > t_60_HandedOver.valid_from) THEN t_62_HandedOver.valid_from ELSE t_60_HandedOver.valid_from END ELSE t_58_HandedOver.valid_from END ELSE t_56_HandedOver.valid_from END]) as unnested_pod) as x_495, (select unnest([CASE WHEN (CASE WHEN (CASE WHEN (t_62_HandedOver.valid_to < t_60_HandedOver.valid_to) THEN t_62_HandedOver.valid_to ELSE t_60_HandedOver.valid_to END < t_58_HandedOver.valid_to) THEN CASE WHEN (t_62_HandedOver.valid_to < t_60_HandedOver.valid_to) THEN t_62_HandedOver.valid_to ELSE t_60_HandedOver.valid_to END ELSE t_58_HandedOver.valid_to END < t_56_HandedOver.valid_to) THEN CASE WHEN (CASE WHEN (t_62_HandedOver.valid_to < t_60_HandedOver.valid_to) THEN t_62_HandedOver.valid_to ELSE t_60_HandedOver.valid_to END < t_58_HandedOver.valid_to) THEN CASE WHEN (t_62_HandedOver.valid_to < t_60_HandedOver.valid_to) THEN t_62_HandedOver.valid_to ELSE t_60_HandedOver.valid_to END ELSE t_58_HandedOver.valid_to END ELSE t_56_HandedOver.valid_to END]) as unnested_pod) as x_496, (select unnest([CASE WHEN (CASE WHEN (x_495.unnested_pod > t_54_HandedOver.valid_from) THEN x_495.unnested_pod ELSE t_54_HandedOver.valid_from END > t_52_HandedOver.valid_from) THEN CASE WHEN (x_495.unnested_pod > t_54_HandedOver.valid_from) THEN x_495.unnested_pod ELSE t_54_HandedOver.valid_from END ELSE t_52_HandedOver.valid_from END]) as unnested_pod) as x_497, (select unnest([CASE WHEN (CASE WHEN (x_496.unnested_pod < t_54_HandedOver.valid_to) THEN x_496.unnested_pod ELSE t_54_HandedOver.valid_to END < t_52_HandedOver.valid_to) THEN CASE WHEN (x_496.unnested_pod < t_54_HandedOver.valid_to) THEN x_496.unnested_pod ELSE t_54_HandedOver.valid_to END ELSE t_52_HandedOver.valid_to END]) as unnested_pod) as x_498
+      WHERE
+        (CASE WHEN (x_497.unnested_pod > t_50_HandedOver.valid_from) THEN x_497.unnested_pod ELSE t_50_HandedOver.valid_from END < CASE WHEN (x_498.unnested_pod < t_50_HandedOver.valid_to) THEN x_498.unnested_pod ELSE t_50_HandedOver.valid_to END) AND
+        (((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1)) < 10) AND
+        (CASE WHEN (CASE WHEN (x_495.unnested_pod > t_54_HandedOver.valid_from) THEN x_495.unnested_pod ELSE t_54_HandedOver.valid_from END > t_52_HandedOver.valid_from) THEN CASE WHEN (x_495.unnested_pod > t_54_HandedOver.valid_from) THEN x_495.unnested_pod ELSE t_54_HandedOver.valid_from END ELSE t_52_HandedOver.valid_from END < CASE WHEN (CASE WHEN (x_496.unnested_pod < t_54_HandedOver.valid_to) THEN x_496.unnested_pod ELSE t_54_HandedOver.valid_to END < t_52_HandedOver.valid_to) THEN CASE WHEN (x_496.unnested_pod < t_54_HandedOver.valid_to) THEN x_496.unnested_pod ELSE t_54_HandedOver.valid_to END ELSE t_52_HandedOver.valid_to END) AND
+        (((((((((0) + (1))) + (1))) + (1))) + (1)) < 10) AND
+        (CASE WHEN (x_495.unnested_pod > t_54_HandedOver.valid_from) THEN x_495.unnested_pod ELSE t_54_HandedOver.valid_from END < CASE WHEN (x_496.unnested_pod < t_54_HandedOver.valid_to) THEN x_496.unnested_pod ELSE t_54_HandedOver.valid_to END) AND
+        (((((((0) + (1))) + (1))) + (1)) < 10) AND
+        (CASE WHEN (CASE WHEN (CASE WHEN (t_62_HandedOver.valid_from > t_60_HandedOver.valid_from) THEN t_62_HandedOver.valid_from ELSE t_60_HandedOver.valid_from END > t_58_HandedOver.valid_from) THEN CASE WHEN (t_62_HandedOver.valid_from > t_60_HandedOver.valid_from) THEN t_62_HandedOver.valid_from ELSE t_60_HandedOver.valid_from END ELSE t_58_HandedOver.valid_from END > t_56_HandedOver.valid_from) THEN CASE WHEN (CASE WHEN (t_62_HandedOver.valid_from > t_60_HandedOver.valid_from) THEN t_62_HandedOver.valid_from ELSE t_60_HandedOver.valid_from END > t_58_HandedOver.valid_from) THEN CASE WHEN (t_62_HandedOver.valid_from > t_60_HandedOver.valid_from) THEN t_62_HandedOver.valid_from ELSE t_60_HandedOver.valid_from END ELSE t_58_HandedOver.valid_from END ELSE t_56_HandedOver.valid_from END < CASE WHEN (CASE WHEN (CASE WHEN (t_62_HandedOver.valid_to < t_60_HandedOver.valid_to) THEN t_62_HandedOver.valid_to ELSE t_60_HandedOver.valid_to END < t_58_HandedOver.valid_to) THEN CASE WHEN (t_62_HandedOver.valid_to < t_60_HandedOver.valid_to) THEN t_62_HandedOver.valid_to ELSE t_60_HandedOver.valid_to END ELSE t_58_HandedOver.valid_to END < t_56_HandedOver.valid_to) THEN CASE WHEN (CASE WHEN (t_62_HandedOver.valid_to < t_60_HandedOver.valid_to) THEN t_62_HandedOver.valid_to ELSE t_60_HandedOver.valid_to END < t_58_HandedOver.valid_to) THEN CASE WHEN (t_62_HandedOver.valid_to < t_60_HandedOver.valid_to) THEN t_62_HandedOver.valid_to ELSE t_60_HandedOver.valid_to END ELSE t_58_HandedOver.valid_to END ELSE t_56_HandedOver.valid_to END) AND
+        (((((0) + (1))) + (1)) < 10) AND
+        (CASE WHEN (CASE WHEN (t_62_HandedOver.valid_from > t_60_HandedOver.valid_from) THEN t_62_HandedOver.valid_from ELSE t_60_HandedOver.valid_from END > t_58_HandedOver.valid_from) THEN CASE WHEN (t_62_HandedOver.valid_from > t_60_HandedOver.valid_from) THEN t_62_HandedOver.valid_from ELSE t_60_HandedOver.valid_from END ELSE t_58_HandedOver.valid_from END < CASE WHEN (CASE WHEN (t_62_HandedOver.valid_to < t_60_HandedOver.valid_to) THEN t_62_HandedOver.valid_to ELSE t_60_HandedOver.valid_to END < t_58_HandedOver.valid_to) THEN CASE WHEN (t_62_HandedOver.valid_to < t_60_HandedOver.valid_to) THEN t_62_HandedOver.valid_to ELSE t_60_HandedOver.valid_to END ELSE t_58_HandedOver.valid_to END) AND
+        (((0) + (1)) < 10) AND
+        (CASE WHEN (t_62_HandedOver.valid_from > t_60_HandedOver.valid_from) THEN t_62_HandedOver.valid_from ELSE t_60_HandedOver.valid_from END < CASE WHEN (t_62_HandedOver.valid_to < t_60_HandedOver.valid_to) THEN t_62_HandedOver.valid_to ELSE t_60_HandedOver.valid_to END) AND
+        (0 < 10) AND
+        (1 = 0) AND
+        (t_50_HandedOver.source = t_52_HandedOver.target) AND
+        (t_52_HandedOver.source = t_54_HandedOver.target) AND
+        (t_54_HandedOver.source = t_56_HandedOver.target) AND
+        (t_56_HandedOver.source = t_58_HandedOver.target) AND
+        (t_58_HandedOver.source = t_60_HandedOver.target) AND
+        (t_60_HandedOver.source = t_62_HandedOver.target)
+     UNION ALL
+    
+      SELECT
+        t_78_HandedOver.source AS source,
+        t_64_HandedOver.target AS target,
+        CASE WHEN (CASE WHEN (x_620.unnested_pod > t_66_HandedOver.valid_from) THEN x_620.unnested_pod ELSE t_66_HandedOver.valid_from END > t_64_HandedOver.valid_from) THEN CASE WHEN (x_620.unnested_pod > t_66_HandedOver.valid_from) THEN x_620.unnested_pod ELSE t_66_HandedOver.valid_from END ELSE t_64_HandedOver.valid_from END AS valid_from,
+        CASE WHEN (CASE WHEN (x_621.unnested_pod < t_66_HandedOver.valid_to) THEN x_621.unnested_pod ELSE t_66_HandedOver.valid_to END < t_64_HandedOver.valid_to) THEN CASE WHEN (x_621.unnested_pod < t_66_HandedOver.valid_to) THEN x_621.unnested_pod ELSE t_66_HandedOver.valid_to END ELSE t_64_HandedOver.valid_to END AS valid_to,
+        ((x_622.unnested_pod) + (1)) AS synalog_step
+      FROM
+        t_1_HandedOver AS t_78_HandedOver, t_1_HandedOver AS t_76_HandedOver, t_1_HandedOver AS t_74_HandedOver, t_1_HandedOver AS t_72_HandedOver, t_1_HandedOver AS t_70_HandedOver, t_1_HandedOver AS t_68_HandedOver, t_1_HandedOver AS t_66_HandedOver, t_1_HandedOver AS t_64_HandedOver, (select unnest([CASE WHEN (CASE WHEN (CASE WHEN (t_78_HandedOver.valid_from > t_76_HandedOver.valid_from) THEN t_78_HandedOver.valid_from ELSE t_76_HandedOver.valid_from END > t_74_HandedOver.valid_from) THEN CASE WHEN (t_78_HandedOver.valid_from > t_76_HandedOver.valid_from) THEN t_78_HandedOver.valid_from ELSE t_76_HandedOver.valid_from END ELSE t_74_HandedOver.valid_from END > t_72_HandedOver.valid_from) THEN CASE WHEN (CASE WHEN (t_78_HandedOver.valid_from > t_76_HandedOver.valid_from) THEN t_78_HandedOver.valid_from ELSE t_76_HandedOver.valid_from END > t_74_HandedOver.valid_from) THEN CASE WHEN (t_78_HandedOver.valid_from > t_76_HandedOver.valid_from) THEN t_78_HandedOver.valid_from ELSE t_76_HandedOver.valid_from END ELSE t_74_HandedOver.valid_from END ELSE t_72_HandedOver.valid_from END]) as unnested_pod) as x_618, (select unnest([CASE WHEN (CASE WHEN (CASE WHEN (t_78_HandedOver.valid_to < t_76_HandedOver.valid_to) THEN t_78_HandedOver.valid_to ELSE t_76_HandedOver.valid_to END < t_74_HandedOver.valid_to) THEN CASE WHEN (t_78_HandedOver.valid_to < t_76_HandedOver.valid_to) THEN t_78_HandedOver.valid_to ELSE t_76_HandedOver.valid_to END ELSE t_74_HandedOver.valid_to END < t_72_HandedOver.valid_to) THEN CASE WHEN (CASE WHEN (t_78_HandedOver.valid_to < t_76_HandedOver.valid_to) THEN t_78_HandedOver.valid_to ELSE t_76_HandedOver.valid_to END < t_74_HandedOver.valid_to) THEN CASE WHEN (t_78_HandedOver.valid_to < t_76_HandedOver.valid_to) THEN t_78_HandedOver.valid_to ELSE t_76_HandedOver.valid_to END ELSE t_74_HandedOver.valid_to END ELSE t_72_HandedOver.valid_to END]) as unnested_pod) as x_619, (select unnest([CASE WHEN (CASE WHEN (x_618.unnested_pod > t_70_HandedOver.valid_from) THEN x_618.unnested_pod ELSE t_70_HandedOver.valid_from END > t_68_HandedOver.valid_from) THEN CASE WHEN (x_618.unnested_pod > t_70_HandedOver.valid_from) THEN x_618.unnested_pod ELSE t_70_HandedOver.valid_from END ELSE t_68_HandedOver.valid_from END]) as unnested_pod) as x_620, (select unnest([CASE WHEN (CASE WHEN (x_619.unnested_pod < t_70_HandedOver.valid_to) THEN x_619.unnested_pod ELSE t_70_HandedOver.valid_to END < t_68_HandedOver.valid_to) THEN CASE WHEN (x_619.unnested_pod < t_70_HandedOver.valid_to) THEN x_619.unnested_pod ELSE t_70_HandedOver.valid_to END ELSE t_68_HandedOver.valid_to END]) as unnested_pod) as x_621, (select unnest([((((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1))) + (1))]) as unnested_pod) as x_622
+      WHERE
+        (CASE WHEN (CASE WHEN (x_620.unnested_pod > t_66_HandedOver.valid_from) THEN x_620.unnested_pod ELSE t_66_HandedOver.valid_from END > t_64_HandedOver.valid_from) THEN CASE WHEN (x_620.unnested_pod > t_66_HandedOver.valid_from) THEN x_620.unnested_pod ELSE t_66_HandedOver.valid_from END ELSE t_64_HandedOver.valid_from END < CASE WHEN (CASE WHEN (x_621.unnested_pod < t_66_HandedOver.valid_to) THEN x_621.unnested_pod ELSE t_66_HandedOver.valid_to END < t_64_HandedOver.valid_to) THEN CASE WHEN (x_621.unnested_pod < t_66_HandedOver.valid_to) THEN x_621.unnested_pod ELSE t_66_HandedOver.valid_to END ELSE t_64_HandedOver.valid_to END) AND
+        (x_622.unnested_pod < 10) AND
+        (CASE WHEN (x_620.unnested_pod > t_66_HandedOver.valid_from) THEN x_620.unnested_pod ELSE t_66_HandedOver.valid_from END < CASE WHEN (x_621.unnested_pod < t_66_HandedOver.valid_to) THEN x_621.unnested_pod ELSE t_66_HandedOver.valid_to END) AND
+        (((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1)) < 10) AND
+        (CASE WHEN (CASE WHEN (x_618.unnested_pod > t_70_HandedOver.valid_from) THEN x_618.unnested_pod ELSE t_70_HandedOver.valid_from END > t_68_HandedOver.valid_from) THEN CASE WHEN (x_618.unnested_pod > t_70_HandedOver.valid_from) THEN x_618.unnested_pod ELSE t_70_HandedOver.valid_from END ELSE t_68_HandedOver.valid_from END < CASE WHEN (CASE WHEN (x_619.unnested_pod < t_70_HandedOver.valid_to) THEN x_619.unnested_pod ELSE t_70_HandedOver.valid_to END < t_68_HandedOver.valid_to) THEN CASE WHEN (x_619.unnested_pod < t_70_HandedOver.valid_to) THEN x_619.unnested_pod ELSE t_70_HandedOver.valid_to END ELSE t_68_HandedOver.valid_to END) AND
+        (((((((((0) + (1))) + (1))) + (1))) + (1)) < 10) AND
+        (CASE WHEN (x_618.unnested_pod > t_70_HandedOver.valid_from) THEN x_618.unnested_pod ELSE t_70_HandedOver.valid_from END < CASE WHEN (x_619.unnested_pod < t_70_HandedOver.valid_to) THEN x_619.unnested_pod ELSE t_70_HandedOver.valid_to END) AND
+        (((((((0) + (1))) + (1))) + (1)) < 10) AND
+        (CASE WHEN (CASE WHEN (CASE WHEN (t_78_HandedOver.valid_from > t_76_HandedOver.valid_from) THEN t_78_HandedOver.valid_from ELSE t_76_HandedOver.valid_from END > t_74_HandedOver.valid_from) THEN CASE WHEN (t_78_HandedOver.valid_from > t_76_HandedOver.valid_from) THEN t_78_HandedOver.valid_from ELSE t_76_HandedOver.valid_from END ELSE t_74_HandedOver.valid_from END > t_72_HandedOver.valid_from) THEN CASE WHEN (CASE WHEN (t_78_HandedOver.valid_from > t_76_HandedOver.valid_from) THEN t_78_HandedOver.valid_from ELSE t_76_HandedOver.valid_from END > t_74_HandedOver.valid_from) THEN CASE WHEN (t_78_HandedOver.valid_from > t_76_HandedOver.valid_from) THEN t_78_HandedOver.valid_from ELSE t_76_HandedOver.valid_from END ELSE t_74_HandedOver.valid_from END ELSE t_72_HandedOver.valid_from END < CASE WHEN (CASE WHEN (CASE WHEN (t_78_HandedOver.valid_to < t_76_HandedOver.valid_to) THEN t_78_HandedOver.valid_to ELSE t_76_HandedOver.valid_to END < t_74_HandedOver.valid_to) THEN CASE WHEN (t_78_HandedOver.valid_to < t_76_HandedOver.valid_to) THEN t_78_HandedOver.valid_to ELSE t_76_HandedOver.valid_to END ELSE t_74_HandedOver.valid_to END < t_72_HandedOver.valid_to) THEN CASE WHEN (CASE WHEN (t_78_HandedOver.valid_to < t_76_HandedOver.valid_to) THEN t_78_HandedOver.valid_to ELSE t_76_HandedOver.valid_to END < t_74_HandedOver.valid_to) THEN CASE WHEN (t_78_HandedOver.valid_to < t_76_HandedOver.valid_to) THEN t_78_HandedOver.valid_to ELSE t_76_HandedOver.valid_to END ELSE t_74_HandedOver.valid_to END ELSE t_72_HandedOver.valid_to END) AND
+        (((((0) + (1))) + (1)) < 10) AND
+        (CASE WHEN (CASE WHEN (t_78_HandedOver.valid_from > t_76_HandedOver.valid_from) THEN t_78_HandedOver.valid_from ELSE t_76_HandedOver.valid_from END > t_74_HandedOver.valid_from) THEN CASE WHEN (t_78_HandedOver.valid_from > t_76_HandedOver.valid_from) THEN t_78_HandedOver.valid_from ELSE t_76_HandedOver.valid_from END ELSE t_74_HandedOver.valid_from END < CASE WHEN (CASE WHEN (t_78_HandedOver.valid_to < t_76_HandedOver.valid_to) THEN t_78_HandedOver.valid_to ELSE t_76_HandedOver.valid_to END < t_74_HandedOver.valid_to) THEN CASE WHEN (t_78_HandedOver.valid_to < t_76_HandedOver.valid_to) THEN t_78_HandedOver.valid_to ELSE t_76_HandedOver.valid_to END ELSE t_74_HandedOver.valid_to END) AND
+        (((0) + (1)) < 10) AND
+        (CASE WHEN (t_78_HandedOver.valid_from > t_76_HandedOver.valid_from) THEN t_78_HandedOver.valid_from ELSE t_76_HandedOver.valid_from END < CASE WHEN (t_78_HandedOver.valid_to < t_76_HandedOver.valid_to) THEN t_78_HandedOver.valid_to ELSE t_76_HandedOver.valid_to END) AND
+        (0 < 10) AND
+        (1 = 0) AND
+        (t_64_HandedOver.source = t_66_HandedOver.target) AND
+        (t_66_HandedOver.source = t_68_HandedOver.target) AND
+        (t_68_HandedOver.source = t_70_HandedOver.target) AND
+        (t_70_HandedOver.source = t_72_HandedOver.target) AND
+        (t_72_HandedOver.source = t_74_HandedOver.target) AND
+        (t_74_HandedOver.source = t_76_HandedOver.target) AND
+        (t_76_HandedOver.source = t_78_HandedOver.target)
+     UNION ALL
+    
+      SELECT
+        t_96_HandedOver.source AS source,
+        t_80_HandedOver.target AS target,
+        CASE WHEN (x_760.unnested_pod > t_80_HandedOver.valid_from) THEN x_760.unnested_pod ELSE t_80_HandedOver.valid_from END AS valid_from,
+        CASE WHEN (x_761.unnested_pod < t_80_HandedOver.valid_to) THEN x_761.unnested_pod ELSE t_80_HandedOver.valid_to END AS valid_to,
+        ((((x_759.unnested_pod) + (1))) + (1)) AS synalog_step
+      FROM
+        t_1_HandedOver AS t_96_HandedOver, t_1_HandedOver AS t_94_HandedOver, t_1_HandedOver AS t_92_HandedOver, t_1_HandedOver AS t_90_HandedOver, t_1_HandedOver AS t_88_HandedOver, t_1_HandedOver AS t_86_HandedOver, t_1_HandedOver AS t_84_HandedOver, t_1_HandedOver AS t_82_HandedOver, t_1_HandedOver AS t_80_HandedOver, (select unnest([CASE WHEN (CASE WHEN (CASE WHEN (t_96_HandedOver.valid_from > t_94_HandedOver.valid_from) THEN t_96_HandedOver.valid_from ELSE t_94_HandedOver.valid_from END > t_92_HandedOver.valid_from) THEN CASE WHEN (t_96_HandedOver.valid_from > t_94_HandedOver.valid_from) THEN t_96_HandedOver.valid_from ELSE t_94_HandedOver.valid_from END ELSE t_92_HandedOver.valid_from END > t_90_HandedOver.valid_from) THEN CASE WHEN (CASE WHEN (t_96_HandedOver.valid_from > t_94_HandedOver.valid_from) THEN t_96_HandedOver.valid_from ELSE t_94_HandedOver.valid_from END > t_92_HandedOver.valid_from) THEN CASE WHEN (t_96_HandedOver.valid_from > t_94_HandedOver.valid_from) THEN t_96_HandedOver.valid_from ELSE t_94_HandedOver.valid_from END ELSE t_92_HandedOver.valid_from END ELSE t_90_HandedOver.valid_from END]) as unnested_pod) as x_755, (select unnest([CASE WHEN (CASE WHEN (CASE WHEN (t_96_HandedOver.valid_to < t_94_HandedOver.valid_to) THEN t_96_HandedOver.valid_to ELSE t_94_HandedOver.valid_to END < t_92_HandedOver.valid_to) THEN CASE WHEN (t_96_HandedOver.valid_to < t_94_HandedOver.valid_to) THEN t_96_HandedOver.valid_to ELSE t_94_HandedOver.valid_to END ELSE t_92_HandedOver.valid_to END < t_90_HandedOver.valid_to) THEN CASE WHEN (CASE WHEN (t_96_HandedOver.valid_to < t_94_HandedOver.valid_to) THEN t_96_HandedOver.valid_to ELSE t_94_HandedOver.valid_to END < t_92_HandedOver.valid_to) THEN CASE WHEN (t_96_HandedOver.valid_to < t_94_HandedOver.valid_to) THEN t_96_HandedOver.valid_to ELSE t_94_HandedOver.valid_to END ELSE t_92_HandedOver.valid_to END ELSE t_90_HandedOver.valid_to END]) as unnested_pod) as x_756, (select unnest([CASE WHEN (CASE WHEN (x_755.unnested_pod > t_88_HandedOver.valid_from) THEN x_755.unnested_pod ELSE t_88_HandedOver.valid_from END > t_86_HandedOver.valid_from) THEN CASE WHEN (x_755.unnested_pod > t_88_HandedOver.valid_from) THEN x_755.unnested_pod ELSE t_88_HandedOver.valid_from END ELSE t_86_HandedOver.valid_from END]) as unnested_pod) as x_757, (select unnest([CASE WHEN (CASE WHEN (x_756.unnested_pod < t_88_HandedOver.valid_to) THEN x_756.unnested_pod ELSE t_88_HandedOver.valid_to END < t_86_HandedOver.valid_to) THEN CASE WHEN (x_756.unnested_pod < t_88_HandedOver.valid_to) THEN x_756.unnested_pod ELSE t_88_HandedOver.valid_to END ELSE t_86_HandedOver.valid_to END]) as unnested_pod) as x_758, (select unnest([((((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1))) + (1))]) as unnested_pod) as x_759, (select unnest([CASE WHEN (CASE WHEN (x_757.unnested_pod > t_84_HandedOver.valid_from) THEN x_757.unnested_pod ELSE t_84_HandedOver.valid_from END > t_82_HandedOver.valid_from) THEN CASE WHEN (x_757.unnested_pod > t_84_HandedOver.valid_from) THEN x_757.unnested_pod ELSE t_84_HandedOver.valid_from END ELSE t_82_HandedOver.valid_from END]) as unnested_pod) as x_760, (select unnest([CASE WHEN (CASE WHEN (x_758.unnested_pod < t_84_HandedOver.valid_to) THEN x_758.unnested_pod ELSE t_84_HandedOver.valid_to END < t_82_HandedOver.valid_to) THEN CASE WHEN (x_758.unnested_pod < t_84_HandedOver.valid_to) THEN x_758.unnested_pod ELSE t_84_HandedOver.valid_to END ELSE t_82_HandedOver.valid_to END]) as unnested_pod) as x_761
+      WHERE
+        (CASE WHEN (x_760.unnested_pod > t_80_HandedOver.valid_from) THEN x_760.unnested_pod ELSE t_80_HandedOver.valid_from END < CASE WHEN (x_761.unnested_pod < t_80_HandedOver.valid_to) THEN x_761.unnested_pod ELSE t_80_HandedOver.valid_to END) AND
+        (((x_759.unnested_pod) + (1)) < 10) AND
+        (CASE WHEN (CASE WHEN (x_757.unnested_pod > t_84_HandedOver.valid_from) THEN x_757.unnested_pod ELSE t_84_HandedOver.valid_from END > t_82_HandedOver.valid_from) THEN CASE WHEN (x_757.unnested_pod > t_84_HandedOver.valid_from) THEN x_757.unnested_pod ELSE t_84_HandedOver.valid_from END ELSE t_82_HandedOver.valid_from END < CASE WHEN (CASE WHEN (x_758.unnested_pod < t_84_HandedOver.valid_to) THEN x_758.unnested_pod ELSE t_84_HandedOver.valid_to END < t_82_HandedOver.valid_to) THEN CASE WHEN (x_758.unnested_pod < t_84_HandedOver.valid_to) THEN x_758.unnested_pod ELSE t_84_HandedOver.valid_to END ELSE t_82_HandedOver.valid_to END) AND
+        (x_759.unnested_pod < 10) AND
+        (CASE WHEN (x_757.unnested_pod > t_84_HandedOver.valid_from) THEN x_757.unnested_pod ELSE t_84_HandedOver.valid_from END < CASE WHEN (x_758.unnested_pod < t_84_HandedOver.valid_to) THEN x_758.unnested_pod ELSE t_84_HandedOver.valid_to END) AND
+        (((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1)) < 10) AND
+        (CASE WHEN (CASE WHEN (x_755.unnested_pod > t_88_HandedOver.valid_from) THEN x_755.unnested_pod ELSE t_88_HandedOver.valid_from END > t_86_HandedOver.valid_from) THEN CASE WHEN (x_755.unnested_pod > t_88_HandedOver.valid_from) THEN x_755.unnested_pod ELSE t_88_HandedOver.valid_from END ELSE t_86_HandedOver.valid_from END < CASE WHEN (CASE WHEN (x_756.unnested_pod < t_88_HandedOver.valid_to) THEN x_756.unnested_pod ELSE t_88_HandedOver.valid_to END < t_86_HandedOver.valid_to) THEN CASE WHEN (x_756.unnested_pod < t_88_HandedOver.valid_to) THEN x_756.unnested_pod ELSE t_88_HandedOver.valid_to END ELSE t_86_HandedOver.valid_to END) AND
+        (((((((((0) + (1))) + (1))) + (1))) + (1)) < 10) AND
+        (CASE WHEN (x_755.unnested_pod > t_88_HandedOver.valid_from) THEN x_755.unnested_pod ELSE t_88_HandedOver.valid_from END < CASE WHEN (x_756.unnested_pod < t_88_HandedOver.valid_to) THEN x_756.unnested_pod ELSE t_88_HandedOver.valid_to END) AND
+        (((((((0) + (1))) + (1))) + (1)) < 10) AND
+        (CASE WHEN (CASE WHEN (CASE WHEN (t_96_HandedOver.valid_from > t_94_HandedOver.valid_from) THEN t_96_HandedOver.valid_from ELSE t_94_HandedOver.valid_from END > t_92_HandedOver.valid_from) THEN CASE WHEN (t_96_HandedOver.valid_from > t_94_HandedOver.valid_from) THEN t_96_HandedOver.valid_from ELSE t_94_HandedOver.valid_from END ELSE t_92_HandedOver.valid_from END > t_90_HandedOver.valid_from) THEN CASE WHEN (CASE WHEN (t_96_HandedOver.valid_from > t_94_HandedOver.valid_from) THEN t_96_HandedOver.valid_from ELSE t_94_HandedOver.valid_from END > t_92_HandedOver.valid_from) THEN CASE WHEN (t_96_HandedOver.valid_from > t_94_HandedOver.valid_from) THEN t_96_HandedOver.valid_from ELSE t_94_HandedOver.valid_from END ELSE t_92_HandedOver.valid_from END ELSE t_90_HandedOver.valid_from END < CASE WHEN (CASE WHEN (CASE WHEN (t_96_HandedOver.valid_to < t_94_HandedOver.valid_to) THEN t_96_HandedOver.valid_to ELSE t_94_HandedOver.valid_to END < t_92_HandedOver.valid_to) THEN CASE WHEN (t_96_HandedOver.valid_to < t_94_HandedOver.valid_to) THEN t_96_HandedOver.valid_to ELSE t_94_HandedOver.valid_to END ELSE t_92_HandedOver.valid_to END < t_90_HandedOver.valid_to) THEN CASE WHEN (CASE WHEN (t_96_HandedOver.valid_to < t_94_HandedOver.valid_to) THEN t_96_HandedOver.valid_to ELSE t_94_HandedOver.valid_to END < t_92_HandedOver.valid_to) THEN CASE WHEN (t_96_HandedOver.valid_to < t_94_HandedOver.valid_to) THEN t_96_HandedOver.valid_to ELSE t_94_HandedOver.valid_to END ELSE t_92_HandedOver.valid_to END ELSE t_90_HandedOver.valid_to END) AND
+        (((((0) + (1))) + (1)) < 10) AND
+        (CASE WHEN (CASE WHEN (t_96_HandedOver.valid_from > t_94_HandedOver.valid_from) THEN t_96_HandedOver.valid_from ELSE t_94_HandedOver.valid_from END > t_92_HandedOver.valid_from) THEN CASE WHEN (t_96_HandedOver.valid_from > t_94_HandedOver.valid_from) THEN t_96_HandedOver.valid_from ELSE t_94_HandedOver.valid_from END ELSE t_92_HandedOver.valid_from END < CASE WHEN (CASE WHEN (t_96_HandedOver.valid_to < t_94_HandedOver.valid_to) THEN t_96_HandedOver.valid_to ELSE t_94_HandedOver.valid_to END < t_92_HandedOver.valid_to) THEN CASE WHEN (t_96_HandedOver.valid_to < t_94_HandedOver.valid_to) THEN t_96_HandedOver.valid_to ELSE t_94_HandedOver.valid_to END ELSE t_92_HandedOver.valid_to END) AND
+        (((0) + (1)) < 10) AND
+        (CASE WHEN (t_96_HandedOver.valid_from > t_94_HandedOver.valid_from) THEN t_96_HandedOver.valid_from ELSE t_94_HandedOver.valid_from END < CASE WHEN (t_96_HandedOver.valid_to < t_94_HandedOver.valid_to) THEN t_96_HandedOver.valid_to ELSE t_94_HandedOver.valid_to END) AND
+        (0 < 10) AND
+        (1 = 0) AND
+        (t_80_HandedOver.source = t_82_HandedOver.target) AND
+        (t_82_HandedOver.source = t_84_HandedOver.target) AND
+        (t_84_HandedOver.source = t_86_HandedOver.target) AND
+        (t_86_HandedOver.source = t_88_HandedOver.target) AND
+        (t_88_HandedOver.source = t_90_HandedOver.target) AND
+        (t_90_HandedOver.source = t_92_HandedOver.target) AND
+        (t_92_HandedOver.source = t_94_HandedOver.target) AND
+        (t_94_HandedOver.source = t_96_HandedOver.target)
+     UNION ALL
+    
+      SELECT
+        t_116_HandedOver.source AS source,
+        t_98_HandedOver.target AS target,
+        CASE WHEN (CASE WHEN (x_912.unnested_pod > t_100_HandedOver.valid_from) THEN x_912.unnested_pod ELSE t_100_HandedOver.valid_from END > t_98_HandedOver.valid_from) THEN CASE WHEN (x_912.unnested_pod > t_100_HandedOver.valid_from) THEN x_912.unnested_pod ELSE t_100_HandedOver.valid_from END ELSE t_98_HandedOver.valid_from END AS valid_from,
+        CASE WHEN (CASE WHEN (x_913.unnested_pod < t_100_HandedOver.valid_to) THEN x_913.unnested_pod ELSE t_100_HandedOver.valid_to END < t_98_HandedOver.valid_to) THEN CASE WHEN (x_913.unnested_pod < t_100_HandedOver.valid_to) THEN x_913.unnested_pod ELSE t_100_HandedOver.valid_to END ELSE t_98_HandedOver.valid_to END AS valid_to,
+        ((((((x_911.unnested_pod) + (1))) + (1))) + (1)) AS synalog_step
+      FROM
+        t_1_HandedOver AS t_116_HandedOver, t_1_HandedOver AS t_114_HandedOver, t_1_HandedOver AS t_112_HandedOver, t_1_HandedOver AS t_110_HandedOver, t_1_HandedOver AS t_108_HandedOver, t_1_HandedOver AS t_106_HandedOver, t_1_HandedOver AS t_104_HandedOver, t_1_HandedOver AS t_102_HandedOver, t_1_HandedOver AS t_100_HandedOver, t_1_HandedOver AS t_98_HandedOver, (select unnest([CASE WHEN (CASE WHEN (CASE WHEN (t_116_HandedOver.valid_from > t_114_HandedOver.valid_from) THEN t_116_HandedOver.valid_from ELSE t_114_HandedOver.valid_from END > t_112_HandedOver.valid_from) THEN CASE WHEN (t_116_HandedOver.valid_from > t_114_HandedOver.valid_from) THEN t_116_HandedOver.valid_from ELSE t_114_HandedOver.valid_from END ELSE t_112_HandedOver.valid_from END > t_110_HandedOver.valid_from) THEN CASE WHEN (CASE WHEN (t_116_HandedOver.valid_from > t_114_HandedOver.valid_from) THEN t_116_HandedOver.valid_from ELSE t_114_HandedOver.valid_from END > t_112_HandedOver.valid_from) THEN CASE WHEN (t_116_HandedOver.valid_from > t_114_HandedOver.valid_from) THEN t_116_HandedOver.valid_from ELSE t_114_HandedOver.valid_from END ELSE t_112_HandedOver.valid_from END ELSE t_110_HandedOver.valid_from END]) as unnested_pod) as x_907, (select unnest([CASE WHEN (CASE WHEN (CASE WHEN (t_116_HandedOver.valid_to < t_114_HandedOver.valid_to) THEN t_116_HandedOver.valid_to ELSE t_114_HandedOver.valid_to END < t_112_HandedOver.valid_to) THEN CASE WHEN (t_116_HandedOver.valid_to < t_114_HandedOver.valid_to) THEN t_116_HandedOver.valid_to ELSE t_114_HandedOver.valid_to END ELSE t_112_HandedOver.valid_to END < t_110_HandedOver.valid_to) THEN CASE WHEN (CASE WHEN (t_116_HandedOver.valid_to < t_114_HandedOver.valid_to) THEN t_116_HandedOver.valid_to ELSE t_114_HandedOver.valid_to END < t_112_HandedOver.valid_to) THEN CASE WHEN (t_116_HandedOver.valid_to < t_114_HandedOver.valid_to) THEN t_116_HandedOver.valid_to ELSE t_114_HandedOver.valid_to END ELSE t_112_HandedOver.valid_to END ELSE t_110_HandedOver.valid_to END]) as unnested_pod) as x_908, (select unnest([CASE WHEN (CASE WHEN (x_907.unnested_pod > t_108_HandedOver.valid_from) THEN x_907.unnested_pod ELSE t_108_HandedOver.valid_from END > t_106_HandedOver.valid_from) THEN CASE WHEN (x_907.unnested_pod > t_108_HandedOver.valid_from) THEN x_907.unnested_pod ELSE t_108_HandedOver.valid_from END ELSE t_106_HandedOver.valid_from END]) as unnested_pod) as x_909, (select unnest([CASE WHEN (CASE WHEN (x_908.unnested_pod < t_108_HandedOver.valid_to) THEN x_908.unnested_pod ELSE t_108_HandedOver.valid_to END < t_106_HandedOver.valid_to) THEN CASE WHEN (x_908.unnested_pod < t_108_HandedOver.valid_to) THEN x_908.unnested_pod ELSE t_108_HandedOver.valid_to END ELSE t_106_HandedOver.valid_to END]) as unnested_pod) as x_910, (select unnest([((((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1))) + (1))]) as unnested_pod) as x_911, (select unnest([CASE WHEN (CASE WHEN (x_909.unnested_pod > t_104_HandedOver.valid_from) THEN x_909.unnested_pod ELSE t_104_HandedOver.valid_from END > t_102_HandedOver.valid_from) THEN CASE WHEN (x_909.unnested_pod > t_104_HandedOver.valid_from) THEN x_909.unnested_pod ELSE t_104_HandedOver.valid_from END ELSE t_102_HandedOver.valid_from END]) as unnested_pod) as x_912, (select unnest([CASE WHEN (CASE WHEN (x_910.unnested_pod < t_104_HandedOver.valid_to) THEN x_910.unnested_pod ELSE t_104_HandedOver.valid_to END < t_102_HandedOver.valid_to) THEN CASE WHEN (x_910.unnested_pod < t_104_HandedOver.valid_to) THEN x_910.unnested_pod ELSE t_104_HandedOver.valid_to END ELSE t_102_HandedOver.valid_to END]) as unnested_pod) as x_913
+      WHERE
+        (CASE WHEN (CASE WHEN (x_912.unnested_pod > t_100_HandedOver.valid_from) THEN x_912.unnested_pod ELSE t_100_HandedOver.valid_from END > t_98_HandedOver.valid_from) THEN CASE WHEN (x_912.unnested_pod > t_100_HandedOver.valid_from) THEN x_912.unnested_pod ELSE t_100_HandedOver.valid_from END ELSE t_98_HandedOver.valid_from END < CASE WHEN (CASE WHEN (x_913.unnested_pod < t_100_HandedOver.valid_to) THEN x_913.unnested_pod ELSE t_100_HandedOver.valid_to END < t_98_HandedOver.valid_to) THEN CASE WHEN (x_913.unnested_pod < t_100_HandedOver.valid_to) THEN x_913.unnested_pod ELSE t_100_HandedOver.valid_to END ELSE t_98_HandedOver.valid_to END) AND
+        (((((x_911.unnested_pod) + (1))) + (1)) < 10) AND
+        (CASE WHEN (x_912.unnested_pod > t_100_HandedOver.valid_from) THEN x_912.unnested_pod ELSE t_100_HandedOver.valid_from END < CASE WHEN (x_913.unnested_pod < t_100_HandedOver.valid_to) THEN x_913.unnested_pod ELSE t_100_HandedOver.valid_to END) AND
+        (((x_911.unnested_pod) + (1)) < 10) AND
+        (CASE WHEN (CASE WHEN (x_909.unnested_pod > t_104_HandedOver.valid_from) THEN x_909.unnested_pod ELSE t_104_HandedOver.valid_from END > t_102_HandedOver.valid_from) THEN CASE WHEN (x_909.unnested_pod > t_104_HandedOver.valid_from) THEN x_909.unnested_pod ELSE t_104_HandedOver.valid_from END ELSE t_102_HandedOver.valid_from END < CASE WHEN (CASE WHEN (x_910.unnested_pod < t_104_HandedOver.valid_to) THEN x_910.unnested_pod ELSE t_104_HandedOver.valid_to END < t_102_HandedOver.valid_to) THEN CASE WHEN (x_910.unnested_pod < t_104_HandedOver.valid_to) THEN x_910.unnested_pod ELSE t_104_HandedOver.valid_to END ELSE t_102_HandedOver.valid_to END) AND
+        (x_911.unnested_pod < 10) AND
+        (CASE WHEN (x_909.unnested_pod > t_104_HandedOver.valid_from) THEN x_909.unnested_pod ELSE t_104_HandedOver.valid_from END < CASE WHEN (x_910.unnested_pod < t_104_HandedOver.valid_to) THEN x_910.unnested_pod ELSE t_104_HandedOver.valid_to END) AND
+        (((((((((((0) + (1))) + (1))) + (1))) + (1))) + (1)) < 10) AND
+        (CASE WHEN (CASE WHEN (x_907.unnested_pod > t_108_HandedOver.valid_from) THEN x_907.unnested_pod ELSE t_108_HandedOver.valid_from END > t_106_HandedOver.valid_from) THEN CASE WHEN (x_907.unnested_pod > t_108_HandedOver.valid_from) THEN x_907.unnested_pod ELSE t_108_HandedOver.valid_from END ELSE t_106_HandedOver.valid_from END < CASE WHEN (CASE WHEN (x_908.unnested_pod < t_108_HandedOver.valid_to) THEN x_908.unnested_pod ELSE t_108_HandedOver.valid_to END < t_106_HandedOver.valid_to) THEN CASE WHEN (x_908.unnested_pod < t_108_HandedOver.valid_to) THEN x_908.unnested_pod ELSE t_108_HandedOver.valid_to END ELSE t_106_HandedOver.valid_to END) AND
+        (((((((((0) + (1))) + (1))) + (1))) + (1)) < 10) AND
+        (CASE WHEN (x_907.unnested_pod > t_108_HandedOver.valid_from) THEN x_907.unnested_pod ELSE t_108_HandedOver.valid_from END < CASE WHEN (x_908.unnested_pod < t_108_HandedOver.valid_to) THEN x_908.unnested_pod ELSE t_108_HandedOver.valid_to END) AND
+        (((((((0) + (1))) + (1))) + (1)) < 10) AND
+        (CASE WHEN (CASE WHEN (CASE WHEN (t_116_HandedOver.valid_from > t_114_HandedOver.valid_from) THEN t_116_HandedOver.valid_from ELSE t_114_HandedOver.valid_from END > t_112_HandedOver.valid_from) THEN CASE WHEN (t_116_HandedOver.valid_from > t_114_HandedOver.valid_from) THEN t_116_HandedOver.valid_from ELSE t_114_HandedOver.valid_from END ELSE t_112_HandedOver.valid_from END > t_110_HandedOver.valid_from) THEN CASE WHEN (CASE WHEN (t_116_HandedOver.valid_from > t_114_HandedOver.valid_from) THEN t_116_HandedOver.valid_from ELSE t_114_HandedOver.valid_from END > t_112_HandedOver.valid_from) THEN CASE WHEN (t_116_HandedOver.valid_from > t_114_HandedOver.valid_from) THEN t_116_HandedOver.valid_from ELSE t_114_HandedOver.valid_from END ELSE t_112_HandedOver.valid_from END ELSE t_110_HandedOver.valid_from END < CASE WHEN (CASE WHEN (CASE WHEN (t_116_HandedOver.valid_to < t_114_HandedOver.valid_to) THEN t_116_HandedOver.valid_to ELSE t_114_HandedOver.valid_to END < t_112_HandedOver.valid_to) THEN CASE WHEN (t_116_HandedOver.valid_to < t_114_HandedOver.valid_to) THEN t_116_HandedOver.valid_to ELSE t_114_HandedOver.valid_to END ELSE t_112_HandedOver.valid_to END < t_110_HandedOver.valid_to) THEN CASE WHEN (CASE WHEN (t_116_HandedOver.valid_to < t_114_HandedOver.valid_to) THEN t_116_HandedOver.valid_to ELSE t_114_HandedOver.valid_to END < t_112_HandedOver.valid_to) THEN CASE WHEN (t_116_HandedOver.valid_to < t_114_HandedOver.valid_to) THEN t_116_HandedOver.valid_to ELSE t_114_HandedOver.valid_to END ELSE t_112_HandedOver.valid_to END ELSE t_110_HandedOver.valid_to END) AND
+        (((((0) + (1))) + (1)) < 10) AND
+        (CASE WHEN (CASE WHEN (t_116_HandedOver.valid_from > t_114_HandedOver.valid_from) THEN t_116_HandedOver.valid_from ELSE t_114_HandedOver.valid_from END > t_112_HandedOver.valid_from) THEN CASE WHEN (t_116_HandedOver.valid_from > t_114_HandedOver.valid_from) THEN t_116_HandedOver.valid_from ELSE t_114_HandedOver.valid_from END ELSE t_112_HandedOver.valid_from END < CASE WHEN (CASE WHEN (t_116_HandedOver.valid_to < t_114_HandedOver.valid_to) THEN t_116_HandedOver.valid_to ELSE t_114_HandedOver.valid_to END < t_112_HandedOver.valid_to) THEN CASE WHEN (t_116_HandedOver.valid_to < t_114_HandedOver.valid_to) THEN t_116_HandedOver.valid_to ELSE t_114_HandedOver.valid_to END ELSE t_112_HandedOver.valid_to END) AND
+        (((0) + (1)) < 10) AND
+        (CASE WHEN (t_116_HandedOver.valid_from > t_114_HandedOver.valid_from) THEN t_116_HandedOver.valid_from ELSE t_114_HandedOver.valid_from END < CASE WHEN (t_116_HandedOver.valid_to < t_114_HandedOver.valid_to) THEN t_116_HandedOver.valid_to ELSE t_114_HandedOver.valid_to END) AND
+        (0 < 10) AND
+        (1 = 0) AND
+        (t_98_HandedOver.source = t_100_HandedOver.target) AND
+        (t_100_HandedOver.source = t_102_HandedOver.target) AND
+        (t_102_HandedOver.source = t_104_HandedOver.target) AND
+        (t_104_HandedOver.source = t_106_HandedOver.target) AND
+        (t_106_HandedOver.source = t_108_HandedOver.target) AND
+        (t_108_HandedOver.source = t_110_HandedOver.target) AND
+        (t_110_HandedOver.source = t_112_HandedOver.target) AND
+        (t_112_HandedOver.source = t_114_HandedOver.target) AND
+        (t_114_HandedOver.source = t_116_HandedOver.target)
+    
+  ) AS UNUSED_TABLE_NAME  
+) AS UNUSED_TABLE_NAME
+UNION
 SELECT
-  ReachedBy_MultBodyAggAux_recursive_head_f11.source AS source,
-  ReachedBy_MultBodyAggAux_recursive_head_f11.target AS target,
-  ReachedBy_MultBodyAggAux_recursive_head_f11.valid_from AS valid_from,
-  ReachedBy_MultBodyAggAux_recursive_head_f11.valid_to AS valid_to
+  t_117_ReachedBy_RecursiveCte.source AS source,
+  t_118_HandedOver.target AS target,
+  CASE WHEN (t_117_ReachedBy_RecursiveCte.valid_from > t_118_HandedOver.valid_from) THEN t_117_ReachedBy_RecursiveCte.valid_from ELSE t_118_HandedOver.valid_from END AS valid_from,
+  CASE WHEN (t_117_ReachedBy_RecursiveCte.valid_to < t_118_HandedOver.valid_to) THEN t_117_ReachedBy_RecursiveCte.valid_to ELSE t_118_HandedOver.valid_to END AS valid_to,
+  ((t_117_ReachedBy_RecursiveCte.synalog_step) + (1)) AS synalog_step
 FROM
-  t_0_ReachedBy_MultBodyAggAux_recursive_head_f11 AS ReachedBy_MultBodyAggAux_recursive_head_f11
-GROUP BY ReachedBy_MultBodyAggAux_recursive_head_f11.source, ReachedBy_MultBodyAggAux_recursive_head_f11.target, ReachedBy_MultBodyAggAux_recursive_head_f11.valid_from, ReachedBy_MultBodyAggAux_recursive_head_f11.valid_to ORDER BY source, target;
+  t_0_ReachedBy_RecursiveCte AS t_117_ReachedBy_RecursiveCte, t_1_HandedOver AS t_118_HandedOver
+WHERE
+  (CASE WHEN (t_117_ReachedBy_RecursiveCte.valid_from > t_118_HandedOver.valid_from) THEN t_117_ReachedBy_RecursiveCte.valid_from ELSE t_118_HandedOver.valid_from END < CASE WHEN (t_117_ReachedBy_RecursiveCte.valid_to < t_118_HandedOver.valid_to) THEN t_117_ReachedBy_RecursiveCte.valid_to ELSE t_118_HandedOver.valid_to END) AND
+  (t_117_ReachedBy_RecursiveCte.synalog_step < 10) AND
+  (t_118_HandedOver.source = t_117_ReachedBy_RecursiveCte.target))
+SELECT
+  ReachedBy_RecursiveCte.source AS source,
+  ReachedBy_RecursiveCte.target AS target,
+  ReachedBy_RecursiveCte.valid_from AS valid_from,
+  ReachedBy_RecursiveCte.valid_to AS valid_to
+FROM
+  t_0_ReachedBy_RecursiveCte AS ReachedBy_RecursiveCte
+GROUP BY ReachedBy_RecursiveCte.source, ReachedBy_RecursiveCte.target, ReachedBy_RecursiveCte.valid_from, ReachedBy_RecursiveCte.valid_to
+) AS _ordered ORDER BY source, target;
 
 -- Executed on DuckDB:
 | source   | target   | valid_from | valid_to   |

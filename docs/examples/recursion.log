@@ -2,12 +2,16 @@ $ synalog.check('recursion.l')
 No errors found.
 
 $ synalog.compile('recursion.l', 'AllManagers')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_41_Employees AS (SELECT * FROM (
   
     SELECT
@@ -460,7 +464,8 @@ SELECT * FROM (
     WHERE
       (Employees.manager_id IS NOT null)
   
-) AS UNUSED_TABLE_NAME  ORDER BY employee_id, manager_id ;
+) AS UNUSED_TABLE_NAME  
+) AS _ordered ORDER BY employee_id, manager_id;
 
 -- Executed on DuckDB:
 | employee_id | manager_id |
@@ -473,12 +478,16 @@ SELECT * FROM (
 (5 rows)
 
 $ synalog.compile('recursion.l', 'ShippingCost')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_1_ShippingRoutes AS (SELECT * FROM (
   
     SELECT
@@ -721,7 +730,8 @@ SELECT
   MIN(RouteCost.cost) AS total
 FROM
   t_0_RouteCost AS RouteCost
-GROUP BY RouteCost.destination ORDER BY destination;
+GROUP BY RouteCost.destination
+) AS _ordered ORDER BY destination;
 
 -- Executed on DuckDB:
 | destination | total |
