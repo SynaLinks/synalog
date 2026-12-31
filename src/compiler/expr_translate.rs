@@ -4,7 +4,7 @@
 // Modifications: Copyright 2025-2026 Yoan Sallami (Synalinks Team), licensed under the Apache License, Version 2.0.
 
 use super::numbers::{body_variables, combine_value, is_null, numbers_of, Number, Numbers, Source, VariableTypes};
-use super::dialects::{clickhouse_checked, fill, fully_known, CastType, Field, is_nested, OVERFLOW, ONE_ZERO};
+use super::dialects::{clickhouse_checked, fill, fully_known, CastType, Step, Field, is_nested, OVERFLOW, ONE_ZERO};
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, OnceLock};
 use crate::parser::Json;
@@ -514,7 +514,7 @@ impl<'a> ExprTranslator<'a> {
             TemplateParens(String),
             /// A calculation in whole numbers, of its operands
             /// (`Dialect::checked_arithmetic`).
-            Arithmetic(Arithmetic),
+            Arithmetic(Checked),
             /// `is` (true) or `is not` (false) of two values, by the dialect's
             /// null-safe template of `{0}` and `{1}`; of a side that is `null`,
             /// SQL's null test.
@@ -3009,15 +3009,16 @@ enum Arithmetic {
 }
 
 impl Arithmetic {
-    /// The calculation `expr` is and its operands, when it may overflow: in
-    /// whole numbers, unless all are written out and fit.
-    fn to_check(expr: &Json) -> Option<(Arithmetic, Vec<&Json>)> {
+    /// The calculation `expr` is and its operands, when it may overflow: a
+    /// step in whole numbers, unless all are written out and fit.
+    fn to_check(expr: &Json, number: impl Fn(&Json) -> Option<Number>) -> Option<(Checked, Vec<&Json>)> {
         let mut operands = Vec::new();
         let read = Self::read(expr, &mut operands);
-        let overflows = !matches!(read, Self::Operand(_))
-            && read.in_integers(&operands).1
-            && read.value(&operands).is_none();
-        overflows.then_some((read, operands))
+        let whole: Vec<Option<bool>> = operands.iter()
+            .map(|o| if is_float(o) { Some(false) } else if is_whole_number_literal(o) { Some(true) } else { number(o).map(|n| n == Number::Int) })
+            .collect();
+        let overflows = !read.steps(&whole).is_empty() && read.value(&operands).is_none();
+        overflows.then_some((Checked { calculation: read, whole }, operands))
     }
 
     /// The result of a calculation of whole numbers written out.
@@ -3061,19 +3062,31 @@ impl Arithmetic {
         }
     }
 
-    /// Whether the result may be a whole number, and whether that of any
-    /// step may: a step in floats does not overflow.
-    fn in_integers(&self, operands: &[&Json]) -> (bool, bool) {
+    /// The operands, by their places.
+    fn operands(&self) -> Vec<usize> {
         match self {
-            Self::Operand(i) => (!is_float(operands[*i]), false),
-            Self::Negated(value) => {
-                let (whole, step) = value.in_integers(operands);
-                (whole, whole || step)
-            }
-            Self::Of(_, left, right) => {
-                let ((left, a), (right, b)) = (left.in_integers(operands), right.in_integers(operands));
-                (left && right, (left && right) || a || b)
-            }
+            Self::Operand(i) => vec![*i],
+            Self::Negated(value) => value.operands(),
+            Self::Of(_, left, right) => [left.operands(), right.operands()].concat(),
+        }
+    }
+
+    /// The steps to check, given whether each operand is a whole number (None:
+    /// not known). A step overflows in whole numbers only, and shows in what is
+    /// computed of it when all of that is in whole numbers: a float hides it.
+    fn steps(&self, whole: &[Option<bool>]) -> Vec<&Self> {
+        let within = match self {
+            Self::Operand(_) => return vec![],
+            Self::Negated(value) => value.steps(whole),
+            Self::Of(_, left, right) => [left.steps(whole), right.steps(whole)].concat(),
+        };
+        let operands = self.operands();
+        if operands.iter().all(|i| whole[*i] == Some(true)) {
+            vec![self]
+        } else if operands.iter().any(|i| whole[*i] == Some(false)) {
+            within
+        } else {
+            [vec![self], within].concat()
         }
     }
 
@@ -3095,7 +3108,14 @@ impl Arithmetic {
             named[*i] = format!("synalog_o{i}");
         }
         let floats: Vec<String> = named.iter().map(|o| format!("toFloat64({o})")).collect();
-        let checked = dialect.checked_arithmetic(&self.write(&named), &self.write(&floats), &named);
+        let steps: Vec<Step> = self.calculation.steps(&self.whole).iter()
+            .map(|step| Step {
+                exact: step.write(&named),
+                float: step.write(&floats),
+                operands: step.operands().into_iter().map(|i| named[i].clone()).collect(),
+            })
+            .collect();
+        let checked = dialect.checked_arithmetic(&self.calculation.write(&named), &steps);
         let bound: Vec<(&str, &str)> = nested.iter().map(|i| (named[*i].as_str(), operands[*i].as_str())).collect();
         if bound.is_empty() { checked } else { dialect.bind_values(&bound, &checked) }
     }
@@ -3108,6 +3128,15 @@ fn is_number_literal(expr: &Json) -> bool {
 /// Whether an expression is a float by its form.
 fn is_float(expr: &Json) -> bool {
     (is_number_literal(expr) && !is_whole_number_literal(expr))
+}
+
+/// A calculation, with whether each of its operands is a whole number.
+struct Checked {
+    calculation: Arithmetic,
+    whole: Vec<Option<bool>>,
+}
+
+impl Checked {
         || call_of(expr).is_some_and(|(name, _)| {
             matches!(name, "/" | "ToFloat64" | "Sqrt" | "Exp" | "Log" | "Sin" | "Cos" | "Tan" | "Asin" | "Acos" | "Atan"
                 | "Atan2" | "Pi" | "Avg")

@@ -480,9 +480,9 @@ pub trait Dialect {
         false
     }
 
-    /// `exact`, a calculation of the `operands`, or an error ([`OVERFLOW`])
-    /// when it is past 64 bits. `float` is the same calculation in floats.
-    fn checked_arithmetic(&self, exact: &str, _float: &str, _operands: &[String]) -> String {
+    /// `exact`, a calculation, or an error ([`OVERFLOW`]) when one of its
+    /// `steps` is past 64 bits.
+    fn checked_arithmetic(&self, exact: &str, _steps: &[Step]) -> String {
         exact.to_string()
     }
 
@@ -1169,15 +1169,22 @@ impl Dialect for SqLiteDialect {
     // Past 64 bits SQLite goes on with floats: whole numbers gave a real.
     // ABS of the least integer is an error, `integer overflow`.
     fn checks_overflow(&self) -> bool { true }
-    fn checked_arithmetic(&self, exact: &str, _float: &str, operands: &[String]) -> String {
-        let whole: Vec<String> = operands.iter()
-            .filter(|o| o.parse::<i64>().is_err())
-            .map(|o| format!(" AND TYPEOF({o}) = 'integer'"))
-            .collect();
-        format!(
-            "(CASE WHEN TYPEOF({exact}) = 'real'{} THEN {OVERFLOW_SQLITE} ELSE {exact} END)",
-            whole.concat()
-        )
+    fn checked_arithmetic(&self, exact: &str, steps: &[Step]) -> String {
+        let past: Vec<String> = steps.iter().map(|step| {
+            let whole = step.operands.iter()
+                .filter(|o| o.parse::<i64>().is_err())
+                .map(|o| format!("TYPEOF({o}) = 'integer'"));
+            // The whole calculation is a real already.
+            let real = (step.exact != exact).then(|| format!("TYPEOF({}) = 'real'", step.exact));
+            real.into_iter().chain(whole).collect::<Vec<_>>().join(" AND ")
+        }).collect();
+        let past = match past.as_slice() {
+            // Of numbers written out alone.
+            [none] if none.is_empty() => String::new(),
+            [one] => format!(" AND {one}"),
+            _ => format!(" AND (({}))", past.join(") OR (")),
+        };
+        format!("(CASE WHEN TYPEOF({exact}) = 'real'{past} THEN {OVERFLOW_SQLITE} ELSE {exact} END)")
     }
     fn bind_values(&self, named: &[(&str, &str)], body: &str) -> String {
         let named: Vec<String> = named.iter().map(|(name, value)| format!("{value} AS {name}")).collect();
@@ -1207,6 +1214,10 @@ impl Dialect for SqLiteDialect {
     fn distinct_values(&self, ty: &Type) -> &'static str {
         if is_nested(ty) { "{0} COLLATE SYNALOG_JSON IS NOT {1}" } else { "{0} IS NOT {1}" }
     }
+    fn equal_nested(&self, ty: &Type) -> Option<String> {
+        Some(format!("{} = {{1}}", self.comparable(ty, "{0}")))
+    }
+    fn group_key(&self, ty: &Type, sql: &str) -> String { self.comparable(ty, sql) }
     fn today_relation_sql(&self) -> String {
         "(SELECT date('now') AS date)".to_string()
     }
@@ -1214,10 +1225,6 @@ impl Dialect for SqLiteDialect {
         "(SELECT datetime('now') AS timestamp)".to_string()
     }
 
-    fn equal_nested(&self, ty: &Type) -> Option<String> {
-        Some(format!("{} = {{1}}", self.comparable(ty, "{0}")))
-    }
-    fn group_key(&self, ty: &Type, sql: &str) -> String { self.comparable(ty, sql) }
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
         // A value ArgMin and ArgMax order or keep.
@@ -2766,6 +2773,14 @@ ISum(a) = SqlExpr("SUM({value})", {value: a.value});
 
 pub struct ClickHouseDialect;
 
+/// A step of a calculation that may be past 64 bits: the calculation, the
+/// same in floats, and its operands.
+pub struct Step {
+    pub exact: String,
+    pub float: String,
+    pub operands: Vec<String>,
+}
+
 /// What the SQL of a check for an overflow holds, on any engine that has one.
 pub(crate) const OVERFLOW: &str = "/* overflow */";
 /// An error, `integer overflow`: SQLite has no other to raise in a query.
@@ -2776,11 +2791,17 @@ const OVERFLOW_SQLITE: &str = "ABS(-9223372036854775807 - 1) /* overflow */";
 /// number is signed whatever it is computed from: those written out are not
 /// here, and an unsigned one has no common type with a signed one.
 pub(crate) fn clickhouse_checked(exact: &str, float: &str) -> String {
-    let exact = format!("({exact}) * toInt8(1)");
-    format!(
-        "(({exact}) + throwIf(ifNull(abs(toFloat64({exact})) < 3.7e19 AND abs(toFloat64({exact}) - ({float})) > 4.6e18, 0), \
-         'integer overflow') {OVERFLOW})"
-    )
+    clickhouse_checks(exact, [(exact, float)])
+}
+
+/// `exact`, or an error when one of its steps, each with the same in floats,
+/// wrapped around.
+fn clickhouse_checks<'a>(exact: &str, steps: impl IntoIterator<Item = (&'a str, &'a str)>) -> String {
+    let wrapped: Vec<String> = steps.into_iter().map(|(exact, float)| {
+        let exact = format!("({exact}) * toInt8(1)");
+        format!("ifNull(abs(toFloat64({exact})) < 3.7e19 AND abs(toFloat64({exact}) - ({float})) > 4.6e18, 0)")
+    }).collect();
+    format!("((({exact}) * toInt8(1)) + throwIf({}, 'integer overflow') {OVERFLOW})", wrapped.join(" OR "))
 }
 
 impl Dialect for ClickHouseDialect {
@@ -2902,8 +2923,8 @@ impl Dialect for ClickHouseDialect {
     }
     // Whole numbers wrap around here, silently.
     fn checks_overflow(&self) -> bool { true }
-    fn checked_arithmetic(&self, exact: &str, float: &str, _operands: &[String]) -> String {
-        clickhouse_checked(exact, float)
+    fn checked_arithmetic(&self, exact: &str, steps: &[Step]) -> String {
+        clickhouse_checks(exact, steps.iter().map(|s| (s.exact.as_str(), s.float.as_str())))
     }
     fn bind_values(&self, named: &[(&str, &str)], body: &str) -> String {
         let (names, values): (Vec<&str>, Vec<String>) = named.iter().map(|(n, v)| (*n, format!("[{v}]"))).unzip();

@@ -85,3 +85,12 @@ def test_a_list_keeps_every_digit(engine, runner_for):
     # MySQL reads the numbers of a list as floats, unless told they are whole.
     steps = synalog.plan(f"Q(x:) :- x in [{2**53 + 1}, {MOST}];", "Q", engine=engine)
     assert {int(x) for x, in runner_for(engine).run_plan(steps)} == {2**53 + 1, MOST}
+
+
+@on(ENGINES)
+@pytest.mark.parametrize("expression", ["(a * b) * c", "(a * b) * 0.1", "c + a * b"])
+def test_a_float_does_not_hide_a_step(engine, expression, runner_for):
+    # The step in whole numbers is past 64 bits, whatever it is multiplied by.
+    plan = synalog.plan(V.format(MOST, 4) + f"Q(x: {expression}) :- V(a:, b:, c:);", "Q", engine=engine)
+    with pytest.raises(Exception, match="(?i)overflow|out of range"):
+        runner_for(engine).run_plan(plan)
