@@ -23,7 +23,12 @@
 //!   * [`page::page`]: the rows a page of a predicate keeps;
 //!   * [`keys`]: a `distinct` rule that keeps a key has no duplicates to
 //!     remove;
-//!   * [`quote`]: text quoted into SQL, read back exactly as it was;
+//!   * [`quote`]: text quoted into SQL or into a program of Clingo, read back
+//!     exactly as it was;
+//!   * [`aggregates`]: what a proof of an assertion is told of a sum, a count,
+//!     a least or a greatest value holds of every group;
+//!   * [`decimal::against`]: an integer compared with a decimal, as a test of
+//!     integers;
 //!   * [`template::fill`]: a SQL template filled in one pass, no argument read
 //!     as a part of it;
 //!   * [`indent::indent`]: SQL indented, the text in its quotes unchanged;
@@ -58,6 +63,7 @@
 
 use vstd::prelude::*;
 
+pub mod aggregates;
 pub mod arity;
 pub mod cast;
 pub mod home;
@@ -68,6 +74,7 @@ pub mod reader;
 pub mod template;
 pub mod contradiction;
 pub mod convergence;
+pub mod decimal;
 pub mod membership;
 pub mod notation;
 pub mod page;

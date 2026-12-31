@@ -756,7 +756,7 @@ fn clingo(
         let predicates: Vec<String> = predicates.iter().map(|p| names.internal(p)).collect();
         let facts: Vec<Fact> =
             facts.into_iter().map(|f| Fact { predicate: names.internal(&f.predicate), ..f }).collect();
-        let program = render(&rules, &predicates, &facts).map_err(written_err(&names))?;
+        let program = render(&rules, &names, by, &predicates, &facts).map_err(written_err(&names))?;
         let limits = limits(&rules, by)
             .ok_or_else(|| format!("'{by}' calls Clingo without a limit: {}", limits_fix(by)))
             .map_err(written_err(&names))?;

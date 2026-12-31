@@ -39,7 +39,7 @@ The solver runs on your machine, not in the database: run the program with [`syn
 
 ## Give the rows of a table
 
-The solver sees the rules, not the database. Give it rows as facts. They are added to those its rules give; a rule the solver cannot read, of a table, is left to the facts given for its predicate.
+The solver sees the rules, not the database. Give it rows as facts. They are added to those its rules give. A rule the solver cannot read is left to the facts of its predicate, when it reads a table (or a predicate not in the list), or when the facts are read from the predicate itself, as here; otherwise it is an error. A table without rows gives no fact, and that is no error.
 
 ```synalog
 Task(name: "paint"); Task(name: "sand");
@@ -55,7 +55,7 @@ Jobs() List= ClingoFact("Job", [name]) :- Job(name:);
 Order(name:) distinct :- ExtractClingoCall(name, predicate: "First") == Clingo(["Job", "First", "One"], Jobs());
 ```
 
-A fact's values are texts, and so are all values that come back: convert a number with `ToInt64(ToFloat64(x))`. A text of the data is always a value for the solver, never a rule.
+A fact has one text for each column of its predicate, in the order its first rule declares them, and no null. All values that come back are texts too: convert a number with `ToInt64(ToFloat64(x))`. A text of the data is always a value for the solver, never a rule. See [Numbers of a table](#numbers-of-a-table).
 
 ## The best answer
 
@@ -79,9 +79,24 @@ Last(id? Max= m.model_id) distinct :- m in Bags();
 Bag(name:) :- ExtractClingoCall(name, predicate: "Pick", model_id: id) == Bags(), Last(id:);
 ```
 
+## Numbers of a table
+
+The solver reads a fact's text as the type the rules give its column. Where they use it as a number (`weight > 5`, `weight * 2`, `ISum`, or a join with a number), the text must be a whole one:
+
+```synalog
+Item(name:, weight:) :- items(name:, weight:);
+Items() List= ClingoFact("Item", [name, ToString(weight)]) :- Item(name:, weight:);
+
+Pick(name:) couldbe :- Item(name:, weight:), weight < 20;
+Heavy() cantbe :- ISum{ name -> w :- Pick(name:), Item(name:, weight: w) } > 50;
+```
+
+Elsewhere it is a text. To order values the rules say nothing else of (`a < b`, `Max{ a :- ... }`), declare which they are, in the same rule or where the table is read: `a ~ Int` or `a ~ Str`. An identifier past 2147483647 has to be a text: compare it with no number.
+
 !!! warning "The solver counts differently"
     - `Sum{ v :- ... }` adds equal values **once**: write `ISum{ id -> v :- ... }`, which adds `v` once per `id`.
-    - Numbers are whole, and past 2147483647 a sum wraps around **without an error**: count in thousands if totals may come near. `/` drops the remainder.
+    - Numbers are whole, and past 2147483647 a sum wraps around **without an error**: count in thousands if totals may come near. `/` drops the remainder. Dividing by 0 is an error.
+    - The `Sum` or `ISum` of no rows is 0, where SQL has a null. The `Max` or `Min` of none is, as in SQL, neither less nor greater than anything.
 
 ## What the solver reads
 
@@ -95,4 +110,4 @@ The number of models can explode: `couldbe` over 30 rows without a `cantbe` has 
 @ConstrainedSearch(Models, models_limit: 1000, time_limit: 10);
 ```
 
-Past `models_limit`, the run fails: it never goes on with part of the models. `time_limit`, in seconds, is optional, and depends on the machine: a run that passes on one may fail on another.
+Past `models_limit`, the run fails: it never goes on with part of the models. `time_limit`, in seconds, is optional, and depends on the machine: a run that passes on one may fail on another. It covers what comes before the search too, when the solver lists every row the rules may give: a recursion without an end (`N(n: n + 1) :- N(n:);`) only stops there. It is looked at each time a row is made, so a join of large predicates that gives no row may run past it.

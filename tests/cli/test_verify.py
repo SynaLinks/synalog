@@ -9,9 +9,10 @@ import duckdb
 import pytest
 
 import synalog
+from synalog import verifying
 from synalog.column_types import compare
 from synalog.discover import discover
-from synalog.runners import DuckDbSession, Session, SqliteSession, sqlite_semantics
+from synalog.runners import DuckDbSession, Session, SqliteSession, session as open_session, sqlite_semantics
 
 PROGRAM = """Orders(id:, amount:) :- orders(id:, amount:), id ~ Int, amount ~ Int;
 @Assert(Order, positive: "∀ i a, Order i a → a > 0");
@@ -265,3 +266,74 @@ def test_threads_verify_at_once_each_on_its_session():
         found = list(threads.map(verified, range(80)))
     assert found[0] == ["violated"] * 3 and found[1] == ["holds", "proved", "violated"]
     assert found == found[:2] * 40
+
+
+def on(engine: str, tables: str, source: str) -> list[dict]:
+    with open_session(engine) as s:
+        for statement in tables.split(";"):
+            s.run(statement)
+        return synalog.verify(source, engine=engine, open_session=s)["assertions"]
+
+
+ANN = "CREATE TABLE orders (customer TEXT COLLATE NOCASE, amount INT); INSERT INTO orders VALUES ('Ann', 1), ('ann', 2)"
+REVENUE = """Rows(customer:, amount:) :- orders(customer:, amount:);
+Orders(customer:, amount:) :- Rows(customer:, amount:), customer is not null;
+@Ground(Revenue);
+Revenue(customer:, total? += amount) distinct :- Orders(customer:, amount:);
+@Assert(Revenue, every: "∀ c a, Orders c a → ∃ t, Revenue c t");
+"""
+
+
+@pytest.mark.parametrize("engine,status", [("duckdb", "holds"), ("sqlite", "violated")])
+def test_values_compared_are_run_on_the_data_when_they_are_text(engine, status):
+    # SQLite's stored table has no collation: 'ann' is then no row of Revenue.
+    (found,) = on(engine, ANN, REVENUE)
+    assert found["status"] == status, found
+    plain = ANN.replace(" COLLATE NOCASE", "")
+    (found,) = on(engine, plain, REVENUE)
+    assert (found["status"], found["detail"]) == ("holds", "the proof compares texts, and their collation is not known")
+    # Other values have no collation.
+    numbers = "CREATE TABLE orders (customer INT, amount INT); INSERT INTO orders VALUES (1, 1), (1, 2)"
+    assert on(engine, numbers, REVENUE)[0]["status"] == "proved"
+
+
+@pytest.mark.parametrize("type_,status", [
+    ("DATE", "proved"), ("TIMESTAMP", "proved"), ("TIMESTAMP WITH TIME ZONE", "proved"), ("UUID", "proved"), ("DOUBLE", "proved"),
+    ("UNION(n INT, s VARCHAR)", "violated"), ("INT[]", "holds"),
+])
+def test_only_types_that_compare_as_they_are_are_proved(type_, status):
+    source = "T(x:) :- t(x:);\nP(x:) :- T(x:), x is not null;\n@Assert(P, same: '∀ x, P x → ∃ y, P y ∧ y = x');"
+    value = "union_value(n := NULL::INT)" if "UNION" in type_ else "NULL"
+    (found,) = on("duckdb", f"CREATE TABLE t (x {type_}); INSERT INTO t VALUES ({value})", source)
+    assert found["status"] == status, found
+
+
+def test_a_text_with_a_nul_leaves_the_others_their_result():
+    source = "T(x:) :- t(x:);\nP(x:) :- T(x:), x != \"a\0b\";\n@Assert(P, a: '∀ x, P x → x ≠ \"c\"', b: '∀ x, P x → x = x');"
+    found = on("duckdb", "CREATE TABLE t (x VARCHAR)", source)
+    assert len(found) == 2 and all(a["status"] in ("holds", "error") for a in found), found
+
+
+def test_a_wrong_proof_is_said_to_be_one(monkeypatch):
+    wrong = {"proved": True, "given": [], "assuming": ["t.x holds text without a collation"], "types": [("text", [("t", "x")])], "detail": None}
+    monkeypatch.setattr(verifying, "prove", lambda *args, **options: wrong)
+    source = "P(x:) :- t(x:);\n@Assert(P, s: '∀ x, P x → x = \"a\"');"
+    (found,) = on("duckdb", "CREATE TABLE t AS SELECT 'b' AS x", source)
+    assert found["status"] == "violated"
+    assert "where t.x holds text" in found["detail"] and "the proof is wrong; report a wrong proof" in found["detail"]
+    assert "a column of text has a collation" in found["detail"]
+    wrong |= {"assuming": [], "types": []}
+    # Nothing it takes for granted is of the data: it is not run there.
+    assert on("duckdb", "CREATE TABLE t AS SELECT 'b' AS x", source)[0]["status"] == "proved"
+
+
+@pytest.mark.parametrize("engine", ["duckdb", "sqlite"])
+def test_a_text_of_several_lines_is_the_same_wherever_it_is_written(engine):
+    source = '''T(x:) :- t(x:);
+Line(x: """a
+b""");
+P(x:) :- T(x:), x == """a
+b""";
+@Assert(P, line: "∀ x, P x → Line x", some: "∃ x, P x");'''
+    found = on(engine, "CREATE TABLE t (x TEXT); INSERT INTO t VALUES ('a\nb')", source)
+    assert [a["status"] for a in found] == ["holds", "holds"], found

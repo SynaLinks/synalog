@@ -689,7 +689,8 @@ class DuckDbSession(Session):
             if call in failed:
                 raise ValueError(failed[call])
             try:
-                found = _synalog.clingo(source, by, predicates, facts, import_root=import_root)
+                # A `List=` of no rows is null.
+                found = _synalog.clingo(source, by, predicates or [], facts or [], import_root=import_root)
             except ValueError as e:
                 failed[call] = str(e)
                 raise
@@ -701,7 +702,11 @@ class DuckDbSession(Session):
             self.conn.remove_function("Clingo")  # of the program run before
         fact = "STRUCT(predicate VARCHAR, args VARCHAR[])"
         self.conn.create_function(
-            "Clingo", models, ["VARCHAR", "VARCHAR[]", f"{fact}[]"], f"STRUCT(model_id BIGINT, model {fact}[])[]"
+            "Clingo",
+            models,
+            ["VARCHAR", "VARCHAR[]", f"{fact}[]"],
+            f"STRUCT(model_id BIGINT, model {fact}[])[]",
+            null_handling="special",
         )
 
     def close(self) -> None:

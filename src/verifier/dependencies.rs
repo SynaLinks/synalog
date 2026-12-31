@@ -14,7 +14,7 @@
 //! (`<Name>_MultBodyAggAux`) are their predicate's. Built-in predicates and
 //! functions are left out, and so is the predicate itself.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use crate::parser::Json;
 
@@ -41,19 +41,39 @@ pub fn dependencies(rules: &[&Json]) -> BTreeMap<String, BTreeSet<String>> {
     found
 }
 
-/// What `name` depends on, through any number of rules.
-#[cfg(feature = "prover")]
-fn under<'a>(reads: &'a BTreeMap<String, BTreeSet<String>>, name: &'a str) -> BTreeSet<&'a str> {
-    let mut seen = BTreeSet::new();
-    let mut next = vec![name];
-    while let Some(name) = next.pop() {
-        for read in reads.get(name).into_iter().flatten() {
-            if seen.insert(read.as_str()) {
-                next.push(read);
-            }
-        }
+/// What each name reads, through any number of rules. Both what is reached and
+/// what is on a cycle are proved by `synalog_verified`.
+pub(crate) struct Reach<'a> {
+    names: Vec<&'a str>,
+    index: HashMap<&'a str, usize>,
+    successors: Vec<Vec<usize>>,
+    reach: Vec<Vec<bool>>,
+}
+
+impl<'a> Reach<'a> {
+    pub(crate) fn of(reads: &'a BTreeMap<String, BTreeSet<String>>) -> Self {
+        let every: BTreeSet<&str> = reads.iter().flat_map(|(name, read)| std::iter::once(name).chain(read)).map(String::as_str).collect();
+        let names: Vec<&str> = every.into_iter().collect();
+        let index: HashMap<&str, usize> = names.iter().enumerate().map(|(i, name)| (*name, i)).collect();
+        let read_by = |name: &&str| reads.get(*name).into_iter().flatten().map(|read| index[read.as_str()]).collect();
+        let successors: Vec<Vec<usize>> = names.iter().map(read_by).collect();
+        let reach = synalog_verified::reachability(&successors);
+        Reach { names, index, successors, reach }
     }
-    seen
+
+    /// What `name` depends on: itself only when it is recursive.
+    pub(crate) fn under(&self, name: &str) -> BTreeSet<&'a str> {
+        let Some(&from) = self.index.get(name) else { return BTreeSet::new() };
+        let reached = |v: &usize| self.successors[from].iter().any(|read| self.reach[*read][*v]);
+        (0..self.names.len()).filter(reached).map(|v| self.names[v]).collect()
+    }
+
+    /// The recursive names.
+    #[cfg(feature = "prover")]
+    fn recursive(&self) -> BTreeSet<&'a str> {
+        let on_cycle = synalog_verified::cycles(&self.successors, &self.reach);
+        self.names.iter().zip(on_cycle).filter(|(_, on_cycle)| *on_cycle).map(|(name, _)| *name).collect()
+    }
 }
 
 /// The assertions a proof of `name` of `predicate` may take as axioms: those
@@ -62,12 +82,13 @@ fn under<'a>(reads: &'a BTreeMap<String, BTreeSet<String>>, name: &'a str) -> BT
 #[cfg(feature = "prover")]
 pub(crate) fn assertions_before(rules: &[&Json], predicate: &str, name: &str) -> Vec<(String, String)> {
     let reads = reads(rules);
+    let reach = Reach::of(&reads);
     let (assertions, _) = super::assertions::check_assertions(rules);
     let about: Vec<BTreeSet<&str>> = assertions
         .iter()
         .map(|a| {
             let named: Vec<&str> = std::iter::once(&a.predicate).chain(&a.predicates).map(String::as_str).collect();
-            let below = named.iter().flat_map(|p| under(&reads, p)).filter(|p| reads.contains_key(*p));
+            let below = named.iter().flat_map(|p| reach.under(p)).filter(|p| reads.contains_key(*p));
             below.chain(named.iter().copied()).collect()
         })
         .collect();
@@ -86,7 +107,8 @@ pub(crate) fn assertions_before(rules: &[&Json], predicate: &str, name: &str) ->
 #[cfg(feature = "prover")]
 pub(crate) fn recursion_under(rules: &[&Json], from: &str) -> Option<String> {
     let reads = reads(rules);
-    under(&reads, from).into_iter().find(|name| under(&reads, name).contains(name)).map(String::from)
+    let reach = Reach::of(&reads);
+    reach.under(from).intersection(&reach.recursive()).next().map(|name| name.to_string())
 }
 
 /// What the rules of each predicate read, itself and built-ins included.

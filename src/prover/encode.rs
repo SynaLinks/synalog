@@ -11,11 +11,13 @@
 //! A table is a relation about which nothing is said. A predicate is written
 //! out wherever it is read, a row of its own each time.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::time::Duration;
 
 use z3::ast::{exists_const, Ast, Bool, Dynamic, Int};
 use z3::{FuncDecl, Params, SatResult, Solver, Sort};
+
+use synalog_verified::decimal::{self, Comparison, Test};
 
 use super::read::{Aggregate, Class, Cond, Kind, Program, Rule, Term};
 
@@ -32,6 +34,10 @@ const DECIMAL_DIGITS: usize = f64::DIGITS as usize;
 
 /// The column of the counterexamples of a statement without variables.
 const NO_VARIABLE: &str = "violated";
+
+/// What a proof knows a part of, and the part it knows.
+const OF_AGGREGATES: &str = "of an aggregate, a proof knows that it is null, or bounds the values, and not what it is";
+const OF_TO_INT64: &str = "of 'ToInt64', a proof knows that the same value gives the same integer, and not which";
 
 /// What is said of a search that `seconds` were not enough for.
 pub fn undecided(seconds: f64) -> String {
@@ -66,6 +72,7 @@ pub fn refute(program: &Program, predicate: &str, columns: &[String], empty: &[&
         telling: true,
         reads: 0,
         fresh: 0,
+        partly: BTreeSet::new(),
         literals: BTreeMap::new(),
     };
     let mut row = Row::new();
@@ -115,8 +122,14 @@ pub fn refute(program: &Program, predicate: &str, columns: &[String], empty: &[&
                 })
                 .collect();
             let example = if shown.is_empty() { String::new() } else { format!(", for example with {}", shown.join(", ")) };
+            let partly: Vec<&str> = encoder.partly.iter().copied().collect();
+            let found = if partly.is_empty() {
+                format!("the rules allow a counterexample{example}")
+            } else {
+                format!("the rules, as far as a proof follows them, allow a counterexample{example}, and there may be none ({})", partly.join("; "))
+            };
             Err(format!(
-                "the rules allow a counterexample{example}: rule it out with a condition in a rule, in a premise of the \
+                "{found}: rule it out with a condition in a rule, in a premise of the \
                  statement ('… → …'), or by an assertion about a predicate it reads"
             ))
         }
@@ -131,6 +144,8 @@ struct Encoder<'a> {
     telling: bool,
     reads: usize,
     fresh: usize,
+    /// What it says a part of: a counterexample may then not exist.
+    partly: BTreeSet<&'static str>,
     /// The numbers and texts written in the rules, by class.
     literals: BTreeMap<Class, BTreeMap<String, Int>>,
 }
@@ -243,6 +258,9 @@ impl Encoder<'_> {
         let mut results = Vec::new();
         let mut shown = Vec::new();
         for (column, aggregate, _) in &rule.aggregates {
+            if row.contains_key(column) {
+                self.partly.insert(OF_AGGREGATES);
+            }
             let result = Value {
                 null: match aggregate {
                     Aggregate::Count => Bool::from_bool(false),
@@ -300,7 +318,8 @@ impl Encoder<'_> {
         Ok((parts, env, Bool::and(&all)))
     }
 
-    /// What is known of an aggregate's `result`, `env` being a row of its group.
+    /// What is known of an aggregate's `result`, `env` being a row of its
+    /// group: proved of every group in `synalog_verified::aggregates`.
     fn aggregate_facts(
         &mut self,
         rule: &Rule,
@@ -425,6 +444,7 @@ impl Encoder<'_> {
                 let argument = [Dynamic::from_ast(&value.value)];
                 let rounded = apply(&format!("integer {class}"), &argument, &Sort::int()).as_int().unwrap();
                 // One of 64 bits, whatever the function gives.
+                self.partly.insert(OF_TO_INT64);
                 let rounded = in_64_bits(&rounded).ite(&rounded, &Int::from_i64(0));
                 let integer = if self.program.kind(class) == Kind::Integer {
                     let kept = Bool::and(&[
@@ -489,11 +509,11 @@ impl Encoder<'_> {
                     // An integer against a decimal: against the integers around it.
                     if let Some(bound) = decimal(right)? {
                         let left = self.term(left, env)?;
-                        return Ok(known(&left.null, against_decimal(operator, &left.value, bound)));
+                        return Ok(known(&left.null, against_decimal(comparison(operator), &left.value, bound)));
                     }
                     if let Some(bound) = decimal(left)? {
                         let right = self.term(right, env)?;
-                        return Ok(known(&right.null, against_decimal(mirrored(operator), &right.value, bound)));
+                        return Ok(known(&right.null, against_decimal(decimal::mirrored(comparison(operator)), &right.value, bound)));
                     }
                 }
                 let left = self.term(left, env)?;
@@ -515,12 +535,10 @@ impl Encoder<'_> {
     /// A number or text the rules write, in a class only compared.
     fn literal(&mut self, class: Class, text: &str) -> Int {
         let class = self.program.class_of(class);
-        self.literals
-            .entry(class)
-            .or_default()
-            .entry(text.to_string())
-            .or_insert_with(|| Int::new_const(format!("literal {class} {text}")))
-            .clone()
+        let literals = self.literals.entry(class).or_default();
+        // Numbered: Z3's names hold no NUL, which a text may.
+        let next = literals.len();
+        literals.entry(text.to_string()).or_insert_with(|| Int::new_const(format!("literal {class} {next}"))).clone()
     }
 
     /// How the literals of each class compare with each other.
@@ -605,12 +623,30 @@ fn same(a: &Value, b: &Value) -> Bool {
     Bool::and(&[a.null.iff(&b.null), Bool::or(&[a.null.clone(), a.value.eq(&b.value)])])
 }
 
-/// The value of a literal that is not a 64-bit integer, compared with integers.
-fn decimal(term: &Term) -> Result<Option<f64>> {
-    match term {
-        Term::Number(text, _) if text.parse::<i64>().is_err() => number(text).map(Some),
-        _ => Ok(None),
+/// The value of a literal that is not a 64-bit integer, compared with
+/// integers: an integer over a power of ten.
+fn decimal(term: &Term) -> Result<Option<(i64, i64)>> {
+    let Term::Number(text, _) = term else { return Ok(None) };
+    if text.parse::<i64>().is_ok() {
+        return Ok(None);
     }
+    number(text)?;
+    let exact = over_power_of_ten(text).filter(|(digits, _)| digits.abs() <= EXACT_IN_DOUBLE);
+    exact.map(Some).ok_or_else(|| too_long(text))
+}
+
+/// `1.5` as 15 over 10, `2e3` as 2000 over 1, where 64 bits hold both.
+fn over_power_of_ten(text: &str) -> Option<(i64, i64)> {
+    let (mantissa, exponent) = text.split_once(['e', 'E']).unwrap_or((text, "0"));
+    let (whole, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));
+    let digits: i64 = format!("{whole}{fraction}").parse().ok()?;
+    let places = exponent.parse::<i64>().ok()?.checked_sub(i64::try_from(fraction.len()).ok()?)?;
+    let power = 10i64.checked_pow(u32::try_from(places.unsigned_abs()).ok()?)?;
+    if places < 0 { Some((digits, power)) } else { Some((digits.checked_mul(power)?, 1)) }
+}
+
+fn too_long(text: &str) -> String {
+    format!("the number {text} has more digits than every engine keeps: write a shorter one")
 }
 
 /// A number written with decimals, the same read as a decimal or as a double.
@@ -618,7 +654,7 @@ fn number(text: &str) -> Result<f64> {
     let digits = text.split(['e', 'E']).next().unwrap().chars().filter(char::is_ascii_digit).count();
     match text.parse::<f64>() {
         Ok(value) if digits <= DECIMAL_DIGITS && value.abs() < EXACT_IN_DOUBLE as f64 => Ok(value),
-        _ => Err(format!("the number {text} has more digits than every engine keeps: write a shorter one")),
+        _ => Err(too_long(text)),
     }
 }
 
@@ -631,26 +667,28 @@ fn in_floats(text: &str) -> Result<f32> {
     Ok(value as f32)
 }
 
-fn against_decimal(operator: &str, integer: &Int, bound: f64) -> Bool {
-    let below = Int::from_i64(bound.floor() as i64);
-    let above = Int::from_i64(bound.ceil() as i64);
-    match operator {
-        "==" => Bool::and(&[integer.eq(&below), integer.eq(&above)]),
-        "!=" => Bool::or(&[integer.eq(&below).not(), integer.eq(&above).not()]),
-        "<" => integer.lt(&above),
-        "<=" => integer.le(&below),
-        ">" => integer.gt(&below),
-        _ => integer.ge(&above),
+/// An integer compared with a decimal, as the test of integers that Verus
+/// proves it is.
+fn against_decimal(comparison: Comparison, integer: &Int, (digits, scale): (i64, i64)) -> Bool {
+    let at = |bound: i64| Int::from_i64(bound);
+    match decimal::against(comparison, digits, scale) {
+        Test::Is(n) => integer.eq(at(n)),
+        Test::IsNot(n) => integer.eq(at(n)).not(),
+        Test::AtMost(n) => integer.le(at(n)),
+        Test::AtLeast(n) => integer.ge(at(n)),
+        Test::Always => Bool::from_bool(true),
+        Test::Never => Bool::from_bool(false),
     }
 }
 
-fn mirrored(operator: &str) -> &str {
+fn comparison(operator: &str) -> Comparison {
     match operator {
-        "<" => ">",
-        "<=" => ">=",
-        ">" => "<",
-        ">=" => "<=",
-        same => same,
+        "==" => Comparison::Equal,
+        "!=" => Comparison::NotEqual,
+        "<" => Comparison::Less,
+        "<=" => Comparison::AtMost,
+        ">" => Comparison::Greater,
+        _ => Comparison::AtLeast,
     }
 }
 
@@ -658,4 +696,19 @@ fn mirrored(operator: &str) -> &str {
 /// digits, whatever their case.
 fn folded(text: &str) -> String {
     text.chars().filter(char::is_ascii_alphanumeric).map(|c| c.to_ascii_lowercase()).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_decimal_is_an_integer_over_a_power_of_ten() {
+        for (text, exact) in [
+            ("1.5", Some((15, 10))), ("-0.25", Some((-25, 100))), (".5", Some((5, 10))), ("150.0", Some((1500, 10))),
+            ("1.5e2", Some((150, 1))), ("2E+3", Some((2000, 1))), ("15e-1", Some((15, 10))), ("0e400", None), ("1e-19", None), ("1e19", None),
+        ] {
+            assert_eq!(over_power_of_ten(text), exact, "{text}");
+        }
+    }
 }
