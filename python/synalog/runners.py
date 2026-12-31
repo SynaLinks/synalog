@@ -572,6 +572,10 @@ def _project_file(connection: Mapping, loads) -> str:
     return path
 
 
+#: How a program that stores a predicate begins, comments apart.
+_ATTACH_MEMORY = re.compile(r"(?:\s*--[^\n]*\n)*\s*ATTACH DATABASE ':memory:' AS (\w+)\s*;?\s*")
+
+
 class SqliteSession(Session):
     engine = "sqlite"
 
@@ -596,6 +600,10 @@ class SqliteSession(Session):
         return columns, rows
 
     def execute(self, statement: str) -> Result | None:
+        # The program run before has attached it: SQLite refuses a second time.
+        attached = _ATTACH_MEMORY.fullmatch(statement)
+        if attached and attached[1] in [name for _, name, _ in self.conn.execute("PRAGMA database_list")]:
+            return None
         try:
             cur = self.conn.execute(statement)
             if cur.description is None:

@@ -8,7 +8,7 @@ This matters most for AI agents: it prevents producing programs that parse corre
 
 | Check | What it detects |
 |-------|-----------------|
-| **Safety** | Head variables not bound in the body, and variables only tested (`x > 2`, `!flag`, `Like(s, "a%")`) but never given a value |
+| **Safety** | Head variables not bound in the body, and variables only tested (`x > 2`, `!flag`, `Like(s, "a%")`) but never given a value, also inside braces (`Sum{y :- P(x:)}`) |
 | **Safe negation** | Negated variables without a positive occurrence; a variable a negation binds and uses again (`~(A(id:, h:), h > 10)`) is the negation's own |
 | **Safe aggregation** | Aggregated variables not bound outside the aggregate |
 | **Stratification** | Negative recursion cycles |
@@ -130,7 +130,9 @@ The algorithms where a mistake would go unseen, in the verifier and in the compi
 | **Templates** | The holes of a SQL template are filled in one pass: what fills one is copied as it is, never read as a hole, so a string holding `{1}` stays that string |
 | **Indentation** | Indenting SQL adds spaces outside quotes only: a string keeps its line breaks |
 | **Reading SQL back** | The check of where a plan writes ends each string and quoted name exactly where the engine does, so no statement hides in one |
-| **Quoting** | A string or an identifier quoted for any engine is read back by the engine's lexer exactly, ending at its closing quote whatever SQL follows: doubled quotes (`'it''s'`), backslash escapes (BigQuery, Spark), PostgreSQL's `E'...'` read alike whatever `standard_conforming_strings` says; on BigQuery and Spark a string holds no quote but its own two, and on Spark no `$` |
+| **Quoting** | A string or an identifier quoted for any engine is read back by the engine's lexer exactly, ending at its closing quote whatever SQL follows: doubled quotes (`'it''s'`), backslash escapes (BigQuery, Spark), PostgreSQL's `E'...'` read alike whatever `standard_conforming_strings` says; on BigQuery and Spark a string holds no quote but its own two, and on Spark no `$`; a text given to Clingo is read back by its lexer the same way |
+| **Aggregates in a proof** | What a proof takes for granted of `Count=`, `Max=`, `Min=` and a sum holds of every group, whatever its rows, repeated or null |
+| **Decimals in a proof** | A whole number compared with a decimal (`x > 1.5`) is replaced by a test of whole numbers that holds of the same ones |
 
 The type inference's intersection of two types runs too often to convert its types for a proved version: Verus proves a reference intersection the greatest common refinement of two types (it refines both, every type refining both refines it, and when there is none no type refines both), and a test checks the type inference agrees with it on 20,000 random pairs of types (`cargo test --test type_intersection`).
 

@@ -337,3 +337,13 @@ b""";
 @Assert(P, line: "∀ x, P x → Line x", some: "∃ x, P x");'''
     found = on(engine, "CREATE TABLE t (x TEXT); INSERT INTO t VALUES ('a\nb')", source)
     assert [a["status"] for a in found] == ["holds", "holds"], found
+
+
+@pytest.mark.parametrize("engine", ["duckdb", "sqlite"])
+def test_two_assertions_read_a_stored_predicate(engine):
+    source = """T(x:) :- t(x:);
+@Ground(P);
+P(x:, n? += 1) distinct :- T(x:);
+@Assert(P, one: "∀ x n, P x n → x * n < 5", two: "∀ x n, P x n → x + n < 5", never: "∀ x n, P x n → x > 1");"""
+    found = on(engine, "CREATE TABLE t AS SELECT 1 AS x UNION ALL SELECT 2", source)
+    assert [a["status"] for a in found] == ["holds", "holds", "violated"], found
