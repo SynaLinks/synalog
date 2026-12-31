@@ -1998,6 +1998,13 @@ impl<'a> ExprTranslator<'a> {
         }
     }
 
+    /// Whether a combine is compiled as a subquery that reads the outer row.
+    pub fn is_correlated(&self, combine: &Json) -> CompileResult<bool> {
+        let mut read = std::collections::HashSet::new();
+        crate::compiler::rule_translate::all_mentioned_variables_impl(combine, &mut read, true);
+        Ok(read.iter().any(|v| self.vocabulary.contains_key(v)) && self.combine_of_lists(combine)?.is_none())
+    }
+
     /// A combine over the elements of lists of the enclosing rule's row
     /// (`combine Max= y :- y in l, y > 1`), on Trino, Presto and Spark: a
     /// subquery unnesting a column of the outer query and filtering it is not
@@ -3214,7 +3221,7 @@ fn is_text_expression(expr: &Json) -> bool {
 }
 
 /// The aggregate of a combine's single value (`combine Count= x :- ...`).
-fn combine_aggregate(combine: &Json) -> Option<String> {
+pub(crate) fn combine_aggregate(combine: &Json) -> Option<String> {
     let head = combine.as_object().get("head")?.as_object();
     let fields = head.get("record")?.as_object().get("field_value")?.as_array();
     let value = fields.first()?.as_object().get("value")?.as_object();

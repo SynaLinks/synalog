@@ -124,6 +124,59 @@ impl NamesAllocator {
 /// The subquery that computes the keys of a rule before it groups by them.
 const KEYED: &str = "synalog_keyed";
 
+/// The rows a rule reads, numbered; and those rows with its subqueries computed.
+const NUMBERED: &str = "synalog_numbered";
+const COMPUTED: &str = "synalog_computed";
+/// The outer row's number in the vocabulary of a subquery: no variable has a space.
+const ROW_NUMBER: &str = "row number";
+
+/// A rule whose correlated subqueries are computed before the rest of it.
+struct SubqueriesFirst {
+    /// The rows read, with a column per variable and per subquery.
+    from: String,
+    select: IndexMap<String, Json>,
+    constraints: Vec<Json>,
+    /// The variables, and one per subquery, in the columns of `from`.
+    names: Vec<(String, String)>,
+    /// The subquery each added variable stands for.
+    subqueries: Vec<(String, Json)>,
+}
+
+/// `expression` with a variable for each correlated subquery, added to `found`.
+/// A negation is none: equal rows change nothing to it.
+fn take_subqueries(expression: &Json, ql: &ExprTranslator, found: &mut Vec<(String, Json)>) -> CompileResult<Json> {
+    Ok(match expression {
+        Json::Object(o) => {
+            if o.get("combine").map(|c| ql.is_correlated(c)).transpose()? == Some(true) {
+                let name = format!("synalog_c{}", found.len());
+                found.push((name.clone(), expression.clone()));
+                return Ok(make_var_expr(&name));
+            }
+            if o.get("call").is_some_and(is_negation) {
+                return Ok(expression.clone());
+            }
+            let mut taken = crate::parser::JsonObject::new();
+            for (key, value) in o.iter() {
+                taken.insert(key.clone(), take_subqueries(value, ql, found)?);
+            }
+            Json::Object(taken)
+        }
+        Json::Array(items) => Json::Array(items.iter().map(|i| take_subqueries(i, ql, found)).collect::<CompileResult<_>>()?),
+        other => other.clone(),
+    })
+}
+
+/// Whether a call is a negation, `IsNull(combine Min= 1 :- body)`.
+fn is_negation(call: &Json) -> bool {
+    let call = call.as_object();
+    call["predicate_name"].as_str() == "IsNull"
+        && call["record"].as_object()["field_value"].as_array().first()
+            .and_then(|fv| fv.as_object()["value"].as_object().get("expression"))
+            .and_then(|e| e.as_object().get("combine"))
+            .and_then(crate::compiler::expr_translate::combine_aggregate)
+            .is_some_and(|aggregate| aggregate == "Min")
+}
+
 /// Represents a single compiled rule ready for SQL generation.
 pub struct RuleStructure {
     pub this_predicate_name: String,
@@ -216,7 +269,6 @@ impl RuleStructure {
         Json::Object(result)
     }
 
-    /// Build the variable vocabulary: var_name → "table.column" SQL expression.
     /// The variables aggregated, when the rule's keys are computed before it
     /// groups by them: there are several, and one is no plain variable.
     fn computed_first(&self, ql: &ExprTranslator, dialect: &dyn Dialect) -> Option<Vec<String>> {
@@ -234,6 +286,82 @@ impl RuleStructure {
         (!self.select.contains_key("*") && !variables.iter().any(|v| ql.vocabulary[v].ends_with('*'))).then_some(variables)
     }
 
+    /// The rule with its correlated subqueries computed over its numbered rows
+    /// (`Dialect::row_number_of_correlated`), if it has any. Not in a subquery
+    /// that itself reads an outer row: the dialect refuses those nested.
+    fn subqueries_first(
+        &self,
+        ql: &ExprTranslator,
+        subquery_translator: &dyn SubqueryTranslator,
+        dialect: &dyn Dialect,
+        flag_values: &HashMap<String, String>,
+    ) -> CompileResult<Option<SubqueriesFirst>> {
+        let Some(row_number) = dialect.row_number_of_correlated() else { return Ok(None) };
+        let mut read = HashSet::new();
+        for expression in self.select.values().chain(&self.constraints).chain(self.unnestings.iter().map(|(_, list)| list)) {
+            all_mentioned_variables_impl(expression, &mut read, true);
+        }
+        if self.external_vocabulary.iter().flat_map(|v| v.keys()).any(|v| read.contains(v)) {
+            return Ok(None);
+        }
+        let mut subqueries = Vec::new();
+        let mut select = IndexMap::with_capacity(self.select.len());
+        for (field, expression) in &self.select {
+            select.insert(field.clone(), take_subqueries(expression, ql, &mut subqueries)?);
+        }
+        let (mut constraints, mut of_the_rows) = (Vec::new(), Vec::new());
+        for constraint in &self.constraints {
+            let before = subqueries.len();
+            let taken = take_subqueries(constraint, ql, &mut subqueries)?;
+            if subqueries.len() > before { &mut constraints } else { &mut of_the_rows }.push(taken);
+        }
+        if subqueries.is_empty() {
+            return Ok(None);
+        }
+        let mut read = HashSet::new();
+        for expression in self.select.values().chain(&constraints).chain(subqueries.iter().map(|(_, combine)| combine)) {
+            all_mentioned_variables_impl(expression, &mut read, true);
+        }
+        let mut variables: Vec<String> = read.into_iter().filter(|v| ql.vocabulary.contains_key(v)).collect();
+        variables.sort();
+        if variables.iter().any(|v| ql.vocabulary[v].ends_with('*')) {
+            return Err(CompileError::new(
+                format!("A rule that aggregates per row cannot read '..rest' on {}: name the columns it reads", dialect.name()),
+                &self.full_rule_text,
+            ));
+        }
+        let rows = RuleStructure {
+            this_predicate_name: self.this_predicate_name.clone(),
+            tables: self.tables.clone(),
+            inv_vars_map: self.inv_vars_map.clone(),
+            unnestings: self.unnestings.clone(),
+            constraints: of_the_rows,
+            select: variables.iter().enumerate().map(|(i, v)| (format!("synalog_v{i}"), make_var_expr(v))).collect(),
+            full_rule_text: self.full_rule_text.clone(),
+            external_types: self.external_types.clone(),
+            ..RuleStructure::new()
+        }.as_sql(subquery_translator, dialect, flag_values)?;
+        let columns_of = |table: &str| -> Vec<(String, String)> {
+            variables.iter().enumerate().map(|(i, v)| (v.clone(), format!("{table}.synalog_v{i}"))).collect()
+        };
+        let mut outer = columns_of(NUMBERED);
+        outer.push((ROW_NUMBER.to_string(), format!("{NUMBERED}.synalog_row")));
+        let of_a_row = ql.scoped(&outer);
+        let mut columns = vec!["*".to_string()];
+        for (name, combine) in &subqueries {
+            columns.push(format!("{} AS {name}", of_a_row.convert_to_sql(combine)?));
+        }
+        let mut names = columns_of(COMPUTED);
+        names.extend(subqueries.iter().map(|(name, _)| (name.clone(), format!("{COMPUTED}.{name}"))));
+        // Numbered over a subquery: a number is of a row before its `ARRAY JOIN`.
+        let from = format!(
+            "(SELECT\n{}\nFROM (\n  SELECT *, {row_number} AS synalog_row\n  FROM (\n{}\n  ) AS synalog_read\n) AS {NUMBERED}) AS {COMPUTED}",
+            indent2(&columns.join(",\n")), indent2(&indent2(&rows)),
+        );
+        Ok(Some(SubqueriesFirst { from, select, constraints, names, subqueries }))
+    }
+
+    /// Build the variable vocabulary: var_name → "table.column" SQL expression.
     pub fn vars_vocabulary(&self, dialect: &dyn Dialect) -> HashMap<String, String> {
         let mut vocab = HashMap::new();
         // Include external vocabulary first (from outer combine scope)
@@ -749,6 +877,23 @@ impl RuleStructure {
             }
         }
 
+        // The outer row's number is read here, and by no subquery below.
+        let outer_row = ql.vocabulary.remove(ROW_NUMBER);
+        let computed = self.subqueries_first(&ql, subquery_translator, dialect, flag_values)?;
+        if let Some(computed) = &computed {
+            for (name, combine) in &computed.subqueries {
+                let (ty, numbers) = (ql.value_type(combine), ql.numbers(combine));
+                ql.variable_types.insert(name.clone(), ty);
+                if let Some(numbers) = numbers {
+                    ql.variable_types.numbers.insert(name.clone(), numbers);
+                }
+            }
+            ql = ql.scoped(&computed.names);
+            unsigned.clear();
+        }
+        let select = computed.as_ref().map_or(&self.select, |c| &c.select);
+        let constraints = computed.as_ref().map_or(&self.constraints, |c| &c.constraints);
+
         let first = self.computed_first(&ql, dialect);
         let renamed: Vec<(String, String)> = first.iter().flatten().enumerate()
             .map(|(i, var)| (var.clone(), format!("{KEYED}.synalog_v{i}")))
@@ -758,7 +903,7 @@ impl RuleStructure {
         // SELECT clause
         let mut fields = Vec::with_capacity(self.select.len());
         let mut before = Vec::new();
-        for (field_name, expression) in &self.select {
+        for (field_name, expression) in select {
             let column_type = subquery_translator.column_type(&self.this_predicate_name, field_name).unwrap_or(Type::Any);
             let is_key = self.distinct_vars.contains(field_name);
             let mut sql_expr = if is_key { &ql } else { &of_groups }.convert_to_sql_expecting(expression, &column_type)?;
@@ -794,14 +939,14 @@ impl RuleStructure {
             }
         }
 
-        let select = |fields: &[String]| {
+        let written = |fields: &[String]| {
             format!("SELECT\n{}", fields.iter().map(|f| format!("  {f}")).collect::<Vec<_>>().join(",\n"))
         };
-        let of_the_groups = select(&fields);
+        let of_the_groups = written(&fields);
         let mut sql = match &first {
             Some(variables) => {
                 before.extend(variables.iter().enumerate().map(|(i, var)| format!("{} AS synalog_v{i}", ql.vocabulary[var])));
-                select(&before)
+                written(&before)
             }
             None => of_the_groups.clone(),
         };
@@ -809,7 +954,9 @@ impl RuleStructure {
         // FROM clause
         let has_from = !self.tables.is_empty() || !self.unnestings.is_empty()
             || !self.constraints.is_empty() || self.distinct_denoted;
-        if has_from {
+        if let Some(computed) = &computed {
+            sql.push_str(&format!("\nFROM\n{}", indent2(&computed.from)));
+        } else if has_from {
             let mut from_parts = Vec::new();
 
             for (table_alias, predicate_name) in &self.tables {
@@ -864,7 +1011,7 @@ impl RuleStructure {
         let mut all_where: Vec<String> = Vec::new();
         // Unsigned columns compare as they are stored: an index finds them.
         let as_stored = ql.scoped(&unsigned);
-        for c in &self.constraints {
+        for c in constraints {
             // Skip ephemeral predicates (type inference)
             if let Some(call) = c.as_object().get("call") {
                 if call.as_object()["predicate_name"].as_str() == "~" {
@@ -872,6 +1019,10 @@ impl RuleStructure {
                 }
             }
             all_where.push(if is_plain_comparison(c) { &as_stored } else { &ql }.convert_to_sql(c)?);
+        }
+
+        if let Some(row) = outer_row {
+            all_where.push(format!("({row} >= 0)"));
         }
 
         if !all_where.is_empty() {
@@ -1062,7 +1213,7 @@ pub(crate) fn all_mentioned_variables(expr: &Json, vars: &mut HashSet<String>) {
     all_mentioned_variables_full(expr, vars, false, false);
 }
 
-fn all_mentioned_variables_impl(expr: &Json, vars: &mut HashSet<String>, dive_in_combines: bool) {
+pub(crate) fn all_mentioned_variables_impl(expr: &Json, vars: &mut HashSet<String>, dive_in_combines: bool) {
     all_mentioned_variables_full(expr, vars, dive_in_combines, false);
 }
 

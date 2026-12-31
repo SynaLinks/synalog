@@ -696,6 +696,15 @@ pub trait Dialect {
         false
     }
 
+    /// The number of a row, where a correlated subquery takes the outer rows of
+    /// equal values for one another: ClickHouse joins the subquery's rows to
+    /// them once per equal row, so that a sum counts each several times. A rule
+    /// that has one numbers its rows, and the subquery reads the number. The
+    /// rows are read first, in a subquery: ClickHouse correlates to no join.
+    fn row_number_of_correlated(&self) -> Option<&'static str> {
+        None
+    }
+
     /// Whether an unnesting is a clause that follows the tables of the FROM
     /// list (ClickHouse's `ARRAY JOIN`), instead of an item of the list.
     fn unnest_is_clause(&self) -> bool {
@@ -3014,6 +3023,7 @@ impl Dialect for ClickHouseDialect {
     fn greatest_skips_nulls(&self) -> bool { true }
     fn correlated_count_may_be_null(&self) -> bool { true }
     fn negation_by_membership(&self) -> bool { true }
+    fn row_number_of_correlated(&self) -> Option<&'static str> { Some("row_number() OVER ()") }
     // A comparison is a UInt8 here, whose text is 1 or 0.
     fn boolean_to_string(&self) -> Option<&'static str> {
         Some("(CASE WHEN {0} THEN 'true' WHEN NOT {0} THEN 'false' END)")
