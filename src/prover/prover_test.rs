@@ -42,6 +42,7 @@ fn what_is_not_followed_is_not_proved() {
         ("@Limit(P, 1);\nP(x:) :- t(x:);", "@Limit(P)"),
         ("P(x:) :- t(x:, ..rest);", "name the columns it needs instead"),
         ("P(x:) :- t(s:), x in Split(s, \",\");", "the elements of a list it computes"),
+        ("P(x:) :- x in [9007199254740993, 1.5];", "a list holds a whole number that a float does not keep"),
         ("P(x:) :- t(x:), x > 0.12345678901234567;", "has more digits than every engine keeps"),
         ("P(x: ToInt64(x)) :- t(x:), ToInt64(x) > 1e-25;", "has more digits than every engine keeps"),
     ] {

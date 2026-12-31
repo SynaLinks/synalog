@@ -397,7 +397,7 @@ mod tests {
     #[test]
     fn test_each_rule_types_its_own_comparison() {
         // The same text at the same place: the second's number was not read.
-        let rule = "P(x:) :- t(x:), x < 5;";
+        let rule = "P(y:) :- t(x:, y:), x < 5;";
         assert_eq!(untyped(&format!("{rule}\n{rule}")), Vec::<String>::new());
     }
 
