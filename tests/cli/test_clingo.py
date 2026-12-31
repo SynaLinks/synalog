@@ -3,13 +3,18 @@
 """`Clingo(predicates, facts)`: Logica's programs, their columns named, give
 Logica's models."""
 
+import itertools
+import operator
+import random
 import re
+import time
 from pathlib import Path
 
 import pytest
 
 import synalog
 from synalog import _synalog
+from synalog.runners import run_plan, session
 
 
 PROPOSALS = """
@@ -229,3 +234,157 @@ def test_the_types_of_the_database_stay_for_the_query():
     # Off duckdb the plan is made again once the models are known.
     (step,) = _synalog.plan(READ, "HappyIn", engine="sqlite", types={"t": {"x": "Float", "n": ("Int", "BIGINT")}})
     assert step["plan"]["types"] == {"t": {"x": "Float", "n": ("Int", "BIGINT")}}
+
+
+# --- The rows of tables ------------------------------------------------------
+
+BAG = """
+Item(name:, weight:) :- items(name:, weight:);
+Items() List= ClingoFact("Item", [name, ToString(weight)]) :- Item(name:, weight:);
+Pick(name:) couldbe :- Item(name:);
+Light(name:) :- Item(name:, weight:), weight < 5;
+Double(name:) :- Item(name:, weight:), weight * 2 > 10;
+Ten(name:) :- Item(name:, weight:), Known(weight:);
+Known(weight: 10);
+Total(total:) :- total == ISum{ name -> w :- Pick(name:), Item(name:, weight: w) };
+Heavy() cantbe :- Total(total:), total > 12;
+@ConstrainedSearch(Bags, models_limit: 100);
+Bags() = Clingo(["Item", "Pick", "Light", "Double", "Ten", "Known", "Total", "Heavy"], Items());
+Bag(models? Count= m.model_id) distinct :- m in Bags();
+@OrderBy(In, "p", "name");
+In(p:, name:) distinct :- p in ["Light", "Double", "Ten"], ExtractClingoCall(name, predicate: p) == Bags();
+"""
+
+
+def on_table(engine: str, table: str, source: str, *predicates: str):
+    with session(engine) as s:
+        for statement in table.split(";"):
+            s.run(statement)
+        return [run_plan(synalog.plan(source, p, engine=engine), s)[1] for p in predicates]
+
+
+@pytest.mark.parametrize("engine", ["duckdb", "sqlite"])
+def test_a_number_of_a_table_is_compared_as_one(engine):
+    # As texts, "10" is less than "5", and no text has a double or a sum.
+    table = "CREATE TABLE items AS SELECT 'tent' AS name, 10 AS weight UNION ALL SELECT 'rope', 3 UNION ALL SELECT 'food', 6"
+    models, rows = on_table(engine, table, BAG, "Bag", "In")
+    assert models == [(5,)]  # of the 8 bags, those of 13, 16 and 19 are too heavy
+    assert rows == [("Double", "food"), ("Double", "tent"), ("Light", "rope"), ("Ten", "tent")]
+
+
+@pytest.mark.parametrize("engine", ["duckdb", "sqlite"])
+def test_a_table_without_a_row_has_its_models(engine):
+    table = "CREATE TABLE edges (a TEXT, b TEXT)"
+    coloring = """
+    Node(n: "x"); Node(n: "y"); Color(c: "red"); Color(c: "blue");
+    Edge(a:, b:) :- edges(a:, b:);
+    Edges() List= ClingoFact("Edge", [a, b]) :- Edge(a:, b:);
+    Paint(n:, c:) couldbe :- Node(n:), Color(c:);
+    Bad() cantbe :- Node(n:), Count{ c :- Paint(n:, c:) } != 1 | Edge(a:, b:), Paint(n: a, c:), Paint(n: b, c:);
+    @ConstrainedSearch(Worlds, models_limit: 100);
+    Worlds() = Clingo(["Node", "Color", "Edge", "Paint", "Bad"], Edges());
+    N(n? Count= m.model_id) distinct :- m in Worlds();
+    """
+    assert on_table(engine, table, coloring, "N") == [[(4,)]]
+    assert on_table(engine, f"{table}; INSERT INTO edges VALUES ('x', 'y')", coloring, "N") == [[(2,)]]
+
+
+@pytest.mark.parametrize("engine", ["duckdb", "sqlite"])
+def test_a_table_whose_facts_are_not_given_is_an_error(engine):
+    with pytest.raises(Exception, match="Clingo cannot read 'items'"):
+        on_table(engine, "CREATE TABLE items (name TEXT, weight INT)", BAG.replace('"Heavy"], Items()', '"Heavy"], []'), "Bag")
+
+
+@pytest.mark.parametrize("engine", ["duckdb", "sqlite"])
+@pytest.mark.parametrize("row,said", [
+    ("NULL, 3", "holds a null"),
+    ("'tent', 2.5", "which the rules use as a number"),
+    ("'tent', 3000000000", "whole numbers up to 2147483647"),
+])
+def test_a_fact_that_is_not_of_the_rules_types_is_an_error(engine, row, said):
+    with pytest.raises(Exception, match=said):
+        on_table(engine, f"CREATE TABLE items AS SELECT {row.replace(',', ' AS name,')} AS weight", BAG, "Bag")
+
+
+@pytest.mark.parametrize("source,facts,said", [
+    ("I(x:) :- t(x:);", [("J", "a")], "'J', which is not in the list given to Clingo"),
+    ("I(x:) :- t(x:);", [("I", ("a", "b"))], r'ClingoFact\("I", \["a", "b"\]\) has 2 values, and \'I\' has 1 columns \(x\)'),
+    ("I(x:) :- t(x:); P(x:) couldbe :- I(x:), x in Split(x, \",\");", [("I", "a")], "'in' of a list written out"),
+    ("I(x:) :- t(x:); P(x:) couldbe :- I(x:), ~(I(x: y), y != x);", [("I", "a")], "can only deny one predicate"),
+    ("I(x:) :- t(x:); P() = Count{ x :- I(x:) } shouldbe;", [("I", "a")], "is a 'Min' or a 'Max', not a 'Count'"),
+    ("I(x: 0); P(y:) :- I(x:), y == 1 / x;", [], "could not compute a value"),
+])
+def test_what_clingo_is_not_given_right_is_an_error(source, facts, said):
+    with pytest.raises(ValueError, match=said):
+        clingo(source, ["I", *(["P"] if "P(" in source else [])], [{"predicate": p, "args": list(args)} for p, args in facts])
+
+
+def test_a_model_without_a_row_is_refused_off_duckdb():
+    source = """@ConstrainedSearch(M, models_limit: 5); P(x: 1) couldbe; M() = Clingo(["P"], []);
+    N(n? Count= m.model_id) distinct :- m in M();"""
+    assert synalog.execute(source, "N", engine="duckdb")[1] == [(2,)]
+    with pytest.raises(ValueError, match="a model without any row"):
+        synalog.execute(source, "N", engine="sqlite")
+
+
+@pytest.mark.parametrize("engine", ["duckdb", "sqlite"])
+def test_a_search_without_end_stops_in_time(engine):
+    source = """N(n: 0); N(n: n + 1) :- N(n:); @Recursive(N, 5);
+    @ConstrainedSearch(M, models_limit: 5, time_limit: 0.5); M() = Clingo(["N"], []); C(n? Count= m.model_id) distinct :- m in M();"""
+    started = time.monotonic()
+    with pytest.raises(Exception, match="within 0.5 seconds, listing the rows"):
+        synalog.execute(source, "C", engine=engine)
+    assert time.monotonic() - started < 10
+
+
+# --- Against every subset, by hand -------------------------------------------
+
+COMPARE = {"<": operator.lt, "<=": operator.le, ">": operator.gt, ">=": operator.ge, "==": operator.eq, "!=": operator.ne}
+#: A total of the pairs (name, weight) picked: as Clingo adds, equal values once in `Sum`; none of no row.
+TOTALS = {
+    "Count{ n :- Pick(n:), Item(n:, w:) }": lambda rows: len({n for n, _ in rows}),
+    "ISum{ n -> w :- Pick(n:), Item(n:, w:) }": lambda rows: sum(w for _, w in rows),
+    "Sum{ w :- Pick(n:), Item(n:, w:) }": lambda rows: sum({w for _, w in rows}),
+    "Max{ w :- Pick(n:), Item(n:, w:) }": lambda rows: max((w for _, w in rows), default=None),
+    "Min{ w :- Pick(n:), Item(n:, w:) }": lambda rows: min((w for _, w in rows), default=None),
+}
+
+
+def test_random_programs_have_the_models_of_every_subset():
+    rng = random.Random(0)
+    several = 0
+    for _ in range(400):
+        items = sorted({(rng.choice("abcd"), rng.randint(-2, 12)) for _ in range(rng.randint(0, 5))})
+        names = sorted({n for n, _ in items})
+        rules, denied = [], []
+        for i in range(rng.randint(1, 3)):
+            sign, bound = rng.choice(list(COMPARE)), rng.randint(-3, 15)
+            holds = lambda v, sign=sign, bound=bound: v is not None and COMPARE[sign](v, bound)  # noqa: E731
+            kind = rng.randrange(5)
+            if kind < 2:
+                total, value = rng.choice(list(TOTALS.items()))
+                left = f"{total} {sign} {bound}" if kind else f"t == {total}, t {sign} {bound}"
+                rules.append(left)
+                denied.append(lambda rows, holds=holds, value=value: holds(value(rows)))
+            elif kind == 2:
+                rules.append(f"Pick(n:), Item(n:, w:), w * 2 - 1 {sign} {bound}")
+                denied.append(lambda rows, holds=holds: any(holds(w * 2 - 1) for _, w in rows))
+            elif kind == 3:
+                rules.append(f"Item(n:, w:), ~Pick(n:), w {sign} {bound}")
+                denied.append(lambda rows, holds=holds: any(holds(w) for n, w in items if n not in {m for m, _ in rows}))
+            else:
+                rules.append(f"Pick(n: a), Pick(n: b), a < b, Item(n: a, w: x), Item(n: b, w: y), x + y {sign} {bound}")
+                denied.append(lambda rows, holds=holds: any(holds(x + y) for a, x in rows for b, y in rows if a < b))
+        as_facts = [item for item in items if rng.random() < 0.7]
+        source = "Item(n:, w:) :- items(n:, w:);\nPick(n:) couldbe :- Item(n:);\n"
+        source += "".join(f'Item(n: "{n}", w: {w});\n' for n, w in items if (n, w) not in as_facts)
+        source += "".join(f"Bad() cantbe :- {rule};\n" for rule in rules)
+        # Facts stand for the table's rows: one is given, even where the table has none.
+        source += 'F() List= ClingoFact("Item", [n, ToString(w)]) :- Item(n:, w:);\nM() = Clingo(["Item"], F());'
+        found = clingo(source, ["Item", "Pick", "Bad"], [{"predicate": "Item", "args": [n, str(w)]} for n, w in as_facts])
+        subsets = [set(c) for size in range(len(names) + 1) for c in itertools.combinations(names, size)]
+        expected = [s for s in subsets if not any(deny([(n, w) for n, w in items if n in s]) for deny in denied)]
+        got = [{f["args"][0] for f in model if f["predicate"] == "Pick"} for model in found]
+        assert sorted(map(sorted, got)) == sorted(map(sorted, expected)), source
+        several += 0 < len(expected) < len(subsets)
+    assert several > 100  # neither every subset nor none

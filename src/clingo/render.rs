@@ -5,11 +5,15 @@
 //! Only names and numbers are written as they are; a text is always a quoted,
 //! escaped literal, so neither the program nor the data can add a rule.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 
+use super::outside::read_by;
 use super::{Fact, Limits};
+use crate::assertion::report::quote_value;
 use crate::assertion::{schema, Schema};
-use crate::parser::Json;
+use crate::compiler::type_inference::{Type, TypeInference, TypesGraphBuilder};
+use crate::parser::{Json, PredicateNames};
+use crate::verifier::{builtin_function_names, reserved_predicate_names, string_literal, Reach};
 
 /// Before a predicate's name: Clingo's names start in lower case.
 pub const PREFIX: &str = "p_";
@@ -18,25 +22,28 @@ const AUX_SUFFIX: &str = "_MultBodyAggAux";
 
 type Rendered = Result<String, String>;
 
-/// The program of `predicates`, given `facts`, added to what the rules give. A
-/// rule Clingo cannot read (of a table) is an error, unless facts are given
-/// for its predicate: they stand for its rows.
-pub fn render(rules: &[&Json], predicates: &[String], facts: &[Fact]) -> Rendered {
+/// The program of `predicates`, given `facts`, added to what the rules give, as
+/// the rule of `by` calls it. A rule Clingo cannot read is an error, unless
+/// facts stand for its rows ([`stand_for`]).
+pub fn render(rules: &[&Json], names: &PredicateNames, by: &str, predicates: &[String], facts: &[Fact]) -> Rendered {
     let schema = schema(rules);
     let head = |r: &Json| r.as_object()["head"].as_object()["predicate_name"].as_str().to_string();
     let asked: BTreeSet<&str> = predicates.iter().map(String::as_str).collect();
     if let Some(unknown) = predicates.iter().find(|p| !rules.iter().any(|r| head(r) == **p)) {
         return Err(format!("'{unknown}' has no rule: define it, or fix its name in the list given to Clingo"));
     }
+    let types = types(rules, &asked)?;
     let given: BTreeSet<&str> = facts.iter().map(|f| f.predicate.as_str()).collect();
     if let Some(unasked) = given.iter().find(|p| !asked.contains(*p)) {
         return Err(format!("Facts are given for '{unasked}', which is not in the list given to Clingo: add it"));
     }
     let mut out = String::new();
     for f in facts {
-        let args: Vec<String> = f.args.iter().map(|a| quoted(a)).collect();
-        out += &format!("{}({}).\n", predicate_name(&f.predicate)?, args.join(","));
+        out += &fact(f, &schema, &types)?;
     }
+    let reads = read_by(rules.iter().copied());
+    let reach = Reach::of(&reads);
+    let stand_for = stand_for(rules, names, by, &reach);
     for rule in rules {
         let name = head(rule);
         let written = name.strip_suffix(AUX_SUFFIX).unwrap_or(&name);
@@ -47,11 +54,106 @@ pub fn render(rules: &[&Json], predicates: &[String], facts: &[Fact]) -> Rendere
         let text = rule.as_object().get("full_text").map_or("", |t| t.as_str());
         match r.rule(rule) {
             Ok(rendered) => out += &(rendered + "\n"),
-            Err(_) if given.contains(written) => {}
-            Err(e) => return Err(format!("{e}, in: {text}")),
+            Err(e) => {
+                let makers = stand_for.get(written);
+                if makers.is_none() && !given.contains(written) {
+                    return Err(format!("{e}, in: {text}"));
+                }
+                // The rows of a rule reading what Clingo is not given come from
+                // outside, as the facts; those of any other are its own.
+                let from_outside = read_by([*rule]).values().flatten().any(|name| {
+                    !asked.contains(name.as_str()) && !builtin_function_names().contains(name) && !reserved_predicate_names().contains(name)
+                });
+                let read_back = makers.is_some_and(|m| m.iter().any(|maker| reach.under(maker).contains(written)));
+                if !from_outside && !read_back {
+                    return Err(format!(
+                        "{e}; the facts given for '{written}' do not stand for this rule, as they are not read from \
+                         '{written}': 'ClingoFact(\"{written}\", [...]) :- {written}(...)', in: {text}"
+                    ));
+                }
+            }
         }
     }
     Ok(out)
+}
+
+/// The predicates whose rows the call of `by` is given as facts, with those
+/// that make the facts (`Jobs() List= ClingoFact("Job", [name]) :- Job(name:);`).
+/// Read from the rules: a table without a row gives no fact at all.
+fn stand_for(rules: &[&Json], names: &PredicateNames, by: &str, reach: &Reach) -> HashMap<String, Vec<String>> {
+    fn facts_of(json: &Json, out: &mut Vec<String>) {
+        match json {
+            Json::Object(o) => {
+                if super::is_call(o, "ClingoFact") {
+                    let first = o.get("record").and_then(|r| record_fields(r).first()).and_then(expression);
+                    out.extend(first.and_then(string_literal));
+                }
+                o.values().for_each(|v| facts_of(v, out));
+            }
+            Json::Array(items) => items.iter().for_each(|i| facts_of(i, out)),
+            _ => {}
+        }
+    }
+    let under = reach.under(by);
+    let mut out: HashMap<String, Vec<String>> = HashMap::new();
+    for rule in rules {
+        let maker = rule.as_object()["head"].as_object()["predicate_name"].as_str();
+        if maker != by && !under.contains(maker) {
+            continue;
+        }
+        let mut made = Vec::new();
+        facts_of(rule, &mut made);
+        made.iter().for_each(|p| out.entry(names.internal(p)).or_default().push(maker.to_string()));
+    }
+    out
+}
+
+type Types = HashMap<String, HashMap<String, Type>>;
+
+/// The types the program's rules give the columns. Facts are texts: Clingo
+/// orders a number and a text, so a comparison of values of no known type is
+/// an error.
+fn types(rules: &[&Json], asked: &BTreeSet<&str>) -> Result<Types, String> {
+    let mut inference = TypeInference::new(TypesGraphBuilder::new().run_rules(rules.iter().copied()));
+    inference.infer().map_err(|e| e.to_string())?;
+    let is_asked = |p: &str| asked.contains(p.strip_suffix(AUX_SUFFIX).unwrap_or(p));
+    if let Some((_, value, rule)) = inference.untyped_arguments(is_asked, &["<", "<=", ">", ">=", "Min", "Max"]).first() {
+        return Err(format!(
+            "Clingo is not told whether {} is a number or a text, which it orders differently: declare it, with '~ Int' or \
+             '~ Str', in this rule or where the value is read, in: {rule}",
+            value.describe()
+        ));
+    }
+    Ok(inference.all_predicate_types())
+}
+
+/// A fact as Clingo reads it: a number where the rules say the column holds
+/// numbers, and else a text.
+fn fact(f: &Fact, schema: &Schema, types: &Types) -> Rendered {
+    let name = &f.predicate;
+    let columns = schema.get(name).ok_or_else(|| format!("'{name}' has no named columns: name them, '{name}(column:)'"))?;
+    if f.args.len() != columns.len() {
+        return Err(format!(
+            "The fact ClingoFact(\"{name}\", [{}]) has {} values, and '{name}' has {} columns ({}): give one value for each, in \
+             this order",
+            f.args.iter().map(|a| quote_value(a)).collect::<Vec<_>>().join(", "), f.args.len(), columns.len(), columns.join(", ")
+        ));
+    }
+    let is_number = |column: &String| types.get(name).and_then(|t| t.get(column)) == Some(&Type::Number);
+    let args = columns.iter().zip(&f.args).map(|(column, value)| {
+        if !is_number(column) {
+            return Ok(quoted(value));
+        }
+        let number = value.parse::<f64>().ok().filter(|n| n.fract() == 0.0 && n.abs() <= f64::from(i32::MAX));
+        number.map(|n| format!("({n:.0})")).ok_or_else(|| {
+            format!(
+                "The fact given for '{name}' has {} as its '{column}', which the rules use as a number, and Clingo counts in \
+                 whole numbers up to {}: round it (ToInt64), or count in another unit",
+                quote_value(value), i32::MAX
+            )
+        })
+    });
+    Ok(format!("{}({}).\n", predicate_name(name)?, args.collect::<Result<Vec<_>, String>>()?.join(",")))
 }
 
 /// The limits [`super::DIRECTIVE`] sets for `predicate`, if it does.
@@ -92,13 +194,26 @@ fn is_name(s: &str) -> bool {
 
 fn predicate_name(name: &str) -> Rendered {
     if !is_name(name) {
-        return Err(format!("{} cannot be the name of a predicate: use letters, digits and '_'", crate::assertion::report::quote_value(name)));
+        return Err(format!("{} cannot be the name of a predicate: use letters, digits and '_'", quote_value(name)));
     }
     Ok(format!("{PREFIX}{name}"))
 }
 
 fn quoted(text: &str) -> String {
     crate::compiler::dialects::quoted(text, synalog_verified::quote::clingo)
+}
+
+/// What keeps a total from being that of no value, before it and after it. The
+/// greatest of none is below every value to Clingo, and the least above: in
+/// SQL it is null, for which no comparison holds.
+fn of_some(total: &str) -> (&'static str, &'static str) {
+    if total.starts_with("#max") {
+        ("#inf < ", " > #inf")
+    } else if total.starts_with("#min") {
+        ("#sup > ", " < #sup")
+    } else {
+        ("", "")
+    }
 }
 
 struct Renderer<'a> {
@@ -161,7 +276,11 @@ impl Renderer<'_> {
     }
 
     fn comparison(&self, op: &str, left: &Json, right: &Json) -> Rendered {
-        Ok(format!("{} {op} {}", self.side(left)?, self.side(right)?))
+        let (left, right) = (self.side(left)?, self.side(right)?);
+        if left.starts_with('#') && right.starts_with('#') {
+            return Err("Clingo compares a total with a value, not with a total: give one of the two a rule of its own".into());
+        }
+        Ok(format!("{}{left} {op} {right}{}", of_some(&left).0, of_some(&right).1))
     }
 
     /// A side of a comparison, the only place Clingo takes a total.
@@ -279,7 +398,7 @@ mod tests {
     fn rendered(source: &str, predicates: &[&str], facts: &[Fact]) -> Rendered {
         let parsed = parse_file(source, None, &[]).unwrap();
         let rules: Vec<&Json> = parsed.as_object()["rule"].as_array().iter().collect();
-        render(&rules, &predicates.iter().map(|p| p.to_string()).collect::<Vec<_>>(), facts)
+        render(&rules, &PredicateNames::of(&parsed), "M", &predicates.iter().map(|p| p.to_string()).collect::<Vec<_>>(), facts)
     }
 
     #[test]
@@ -302,8 +421,8 @@ Best() = Max{ w :- Load(w:) } shouldbe;"#;
         let fact = |p: &str, a: &str| Fact { predicate: p.into(), args: vec![a.into()] };
         let evil = "a\"). #script (python) x \\\n";
         assert_eq!(
-            rendered("E(x: 1);", &["E"], &[fact("E", evil)]).unwrap(),
-            "p_E(\"a\\\"). #script (python) x \\\\\\n\").\np_E((1)).\n"
+            rendered("E(x: \"1\");", &["E"], &[fact("E", evil)]).unwrap(),
+            "p_E(\"a\\\"). #script (python) x \\\\\\n\").\np_E(\"1\").\n"
         );
         assert!(rendered("E(x: 1);", &["e(1). q"], &[fact("e(1). q", "a")]).unwrap_err().contains("has no rule"));
     }
@@ -322,5 +441,81 @@ Best() = Max{ w :- Load(w:) } shouldbe;"#;
             assert!(error.contains(said), "{source}: {error}");
         }
         assert!(rendered("P(x: 1);", &["Z"], &[]).unwrap_err().contains("'Z' has no rule"));
+    }
+
+    fn given(source: &str, predicates: &[&str], args: &[&str]) -> Rendered {
+        let fact = Fact { predicate: "I".into(), args: args.iter().map(|a| a.to_string()).collect() };
+        rendered(source, predicates, &[fact])
+    }
+
+    #[test]
+    fn test_a_fact_has_the_types_of_the_rules() {
+        let table = "I(n:, w:) :- items(n:, w:);";
+        for uses in [
+            "P(n:) :- I(n:, w:), w > 5;",
+            "P(n:) :- I(n:, w:), w * 2 > 10;",
+            "P(t:) :- t == ISum{ n -> w :- I(n:, w:) };",
+            "P(n:) :- I(n:, w:), J(w:);\nJ(w: 3);",
+        ] {
+            let source = format!("{table}\n{uses}");
+            let predicates: &[&str] = if uses.contains("J(") { &["I", "P", "J"] } else { &["I", "P"] };
+            let facts = |w: &str| given(&source, predicates, &["tent", w]);
+            assert!(facts("3.0").unwrap().contains("p_I(\"tent\",(3)).\n"), "{uses}");
+            for bad in ["heavy", "1.5", "3000000000", "nan", "inf", ""] {
+                assert!(facts(bad).unwrap_err().contains("which the rules use as a number"), "{uses} {bad}");
+            }
+        }
+        // Text stays text, and so does a value only passed on or matched.
+        assert!(given("I(x:) :- items(x:); P(x:) :- I(x:), x < \"b\";", &["I", "P"], &["3"]).unwrap().contains("p_I(\"3\")"));
+        assert!(given("I(x:) :- items(x:); P(x:) :- I(x:);", &["I", "P"], &["3"]).unwrap().contains("p_I(\"3\")"));
+    }
+
+    #[test]
+    fn test_values_of_no_known_type_are_not_ordered() {
+        for uses in ["I(x: y), x < y", "x == Max{ y :- I(x: y) }", "x == Min{ y :- I(x: y) }"] {
+            let source = |declared: &str| format!("I(x:) :- items(x:); P(x:) :- I(x:), {uses}{declared};");
+            let error = given(&source(""), &["I", "P"], &["3"]).unwrap_err();
+            assert!(error.contains("declare it, with '~ Int' or '~ Str'"), "{error}");
+            assert!(given(&source(", x ~ Int"), &["I", "P"], &["3"]).unwrap().contains("p_I((3))"));
+            assert!(given(&source(", x ~ Str"), &["I", "P"], &["3"]).unwrap().contains("p_I(\"3\")"));
+        }
+    }
+
+    #[test]
+    fn test_a_fact_has_a_value_for_each_column() {
+        for args in [&["tent"][..], &["tent", "3", "4"], &[]] {
+            let error = given("I(n:, w:) :- items(n:, w:);", &["I"], args).unwrap_err();
+            assert!(error.contains("has 2 columns (n, w)"), "{error}");
+        }
+    }
+
+    #[test]
+    fn test_the_greatest_of_no_value_is_compared_with_nothing() {
+        let source = "Q(x: 1); P() :- Max{ x :- Q(x:) } < 5; R(m:) :- m == Min{ x :- Q(x:) };";
+        let program = rendered(source, &["Q", "P", "R"], &[]).unwrap();
+        assert!(program.contains("#inf < #max { Vx : p_Q(Vx) } < (5)."), "{program}");
+        assert!(program.contains("Vm = #min { Vx : p_Q(Vx) } < #sup."), "{program}");
+        let two = "Q(x: 1); P() :- Max{ x :- Q(x:) } < Count{ x :- Q(x:) };";
+        assert!(rendered(two, &["Q", "P"], &[]).unwrap_err().contains("give one of the two a rule of its own"));
+    }
+
+    #[test]
+    fn test_facts_stand_for_a_table_even_without_a_row() {
+        let read = "I(x:) :- items(x:);";
+        assert!(rendered(read, &["I"], &[]).unwrap_err().contains("as facts"));
+        let made = |fact: &str| format!("{read} M() = Clingo([\"I\"], F()); F() List= {fact} :- I(x:);");
+        assert_eq!(rendered(&made("ClingoFact(\"I\", [x])"), &["I"], &[]).unwrap(), "");
+        // Facts another call is given, or of another predicate, say nothing of it.
+        assert!(rendered(&made("ClingoFact(\"J\", [x])"), &["I"], &[]).unwrap_err().contains("as facts"));
+        let elsewhere = made("ClingoFact(\"I\", [x])").replace("M()", "N()");
+        assert!(rendered(&elsewhere, &["I"], &[]).unwrap_err().contains("as facts"));
+    }
+
+    #[test]
+    fn test_facts_do_not_hide_a_rule() {
+        let source = |fact: &str| format!("I(x: Upper(\"a\")); M() = Clingo([\"I\"], F()); F() List= ClingoFact(\"I\", [x]) :- {fact};");
+        let error = given(&source("items(x:)"), &["I"], &["b"]).unwrap_err();
+        assert!(error.contains("Clingo has no 'Upper'") && error.contains("not read from 'I'"), "{error}");
+        assert_eq!(given(&source("I(x:)"), &["I"], &["A"]).unwrap(), "p_I(\"A\").\n");
     }
 }
