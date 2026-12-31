@@ -11,7 +11,7 @@
 //! A table is a relation about which nothing is said. A predicate is written
 //! out wherever it is read, a row of its own each time.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::time::Duration;
 
 use z3::ast::{exists_const, Ast, Bool, Dynamic, Int};
@@ -34,6 +34,10 @@ const DECIMAL_DIGITS: usize = f64::DIGITS as usize;
 
 /// The column of the counterexamples of a statement without variables.
 const NO_VARIABLE: &str = "violated";
+
+/// What a proof knows a part of, and the part it knows.
+const OF_AGGREGATES: &str = "of an aggregate, a proof knows that it is null, or bounds the values, and not what it is";
+const OF_TO_INT64: &str = "of 'ToInt64', a proof knows that the same value gives the same integer, and not which";
 
 /// What is said of a search that `seconds` were not enough for.
 pub fn undecided(seconds: f64) -> String {
@@ -68,6 +72,7 @@ pub fn refute(program: &Program, predicate: &str, columns: &[String], empty: &[&
         telling: true,
         reads: 0,
         fresh: 0,
+        partly: BTreeSet::new(),
         literals: BTreeMap::new(),
     };
     let mut row = Row::new();
@@ -117,8 +122,14 @@ pub fn refute(program: &Program, predicate: &str, columns: &[String], empty: &[&
                 })
                 .collect();
             let example = if shown.is_empty() { String::new() } else { format!(", for example with {}", shown.join(", ")) };
+            let partly: Vec<&str> = encoder.partly.iter().copied().collect();
+            let found = if partly.is_empty() {
+                format!("the rules allow a counterexample{example}")
+            } else {
+                format!("the rules, as far as a proof follows them, allow a counterexample{example}, and there may be none ({})", partly.join("; "))
+            };
             Err(format!(
-                "the rules allow a counterexample{example}: rule it out with a condition in a rule, in a premise of the \
+                "{found}: rule it out with a condition in a rule, in a premise of the \
                  statement ('… → …'), or by an assertion about a predicate it reads"
             ))
         }
@@ -133,6 +144,8 @@ struct Encoder<'a> {
     telling: bool,
     reads: usize,
     fresh: usize,
+    /// What it says a part of: a counterexample may then not exist.
+    partly: BTreeSet<&'static str>,
     /// The numbers and texts written in the rules, by class.
     literals: BTreeMap<Class, BTreeMap<String, Int>>,
 }
@@ -245,6 +258,9 @@ impl Encoder<'_> {
         let mut results = Vec::new();
         let mut shown = Vec::new();
         for (column, aggregate, _) in &rule.aggregates {
+            if row.contains_key(column) {
+                self.partly.insert(OF_AGGREGATES);
+            }
             let result = Value {
                 null: match aggregate {
                     Aggregate::Count => Bool::from_bool(false),
@@ -428,6 +444,7 @@ impl Encoder<'_> {
                 let argument = [Dynamic::from_ast(&value.value)];
                 let rounded = apply(&format!("integer {class}"), &argument, &Sort::int()).as_int().unwrap();
                 // One of 64 bits, whatever the function gives.
+                self.partly.insert(OF_TO_INT64);
                 let rounded = in_64_bits(&rounded).ite(&rounded, &Int::from_i64(0));
                 let integer = if self.program.kind(class) == Kind::Integer {
                     let kept = Bool::and(&[

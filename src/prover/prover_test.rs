@@ -70,6 +70,18 @@ fn a_counterexample_shows_its_values() {
 }
 
 #[test]
+fn a_counterexample_that_may_not_exist_says_so() {
+    let of_aggregate = "P(x:) :- t(x:);\nM(m? Max= x) distinct :- P(x:);";
+    for (rules, statement, partly) in [
+        (of_aggregate, "∀ x m, P x → M m → x ≤ m", "of an aggregate, a proof knows"),
+        ("P(x: ToInt64(a)) :- t(a:), a == 2;", "∀ x, P x → x = 2", "of 'ToInt64', a proof knows"),
+    ] {
+        let detail = proof(rules, statement, "duckdb").detail.unwrap();
+        assert!(detail.contains("there may be none") && detail.contains(partly), "{detail}");
+    }
+}
+
+#[test]
 fn a_text_of_any_characters_is_followed() {
     let rules = "P(x:) :- t(x:), x in [\"a\0b\", \"c\"];";
     assert!(proof(rules, "∀ x, P x → x ≠ \"d\"", "duckdb").proved);
