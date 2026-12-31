@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  (CASE WHEN 1 < 0 OR 1 >= length(splitByString(',', ifNull('', ''))) THEN NULL ELSE arrayElement(splitByString(',', ifNull('', '')), toInt64(1) + 1) END) AS e;
+  (CASE WHEN 1 < 0 OR 1 >= length(if(isNull(''), [], splitByString(',', ifNull('', '')))) THEN NULL ELSE arrayElement(if(isNull(''), [], splitByString(',', ifNull('', ''))), toInt64(1) + 1) END) AS e;

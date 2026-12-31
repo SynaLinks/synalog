@@ -1,7 +1,7 @@
 -- Compiled by SynaLog: logic programming for AI agents
 -- SPDX-License-Identifier: Apache-2.0
 
-WITH t_21_Uses AS (SELECT * FROM (
+WITH t_22_Uses AS (SELECT * FROM (
   
     SELECT
       "bike" AS part,
@@ -57,169 +57,169 @@ WITH t_21_Uses AS (SELECT * FROM (
       1 AS qty
   
 ) AS UNUSED_TABLE_NAME  ),
-t_18_Contains_MultBodyAggAux_recursive_head_f1 AS (SELECT * FROM (
+t_19_Contains_MultBodyAggAux_recursive_head_f1 AS (SELECT * FROM (
   
     SELECT
-      t_20_Uses.part AS part,
-      t_20_Uses.component AS component
+      t_21_Uses.part AS part,
+      t_21_Uses.component AS component
     FROM
-      t_21_Uses AS t_20_Uses
+      t_22_Uses AS t_21_Uses
   
 ) AS UNUSED_TABLE_NAME  ),
-t_17_Contains_r0 AS (SELECT
+t_18_Contains_r0 AS (SELECT
   Contains_MultBodyAggAux_recursive_head_f1.part AS part,
   Contains_MultBodyAggAux_recursive_head_f1.component AS component
 FROM
-  t_18_Contains_MultBodyAggAux_recursive_head_f1 AS Contains_MultBodyAggAux_recursive_head_f1
+  t_19_Contains_MultBodyAggAux_recursive_head_f1 AS Contains_MultBodyAggAux_recursive_head_f1
 GROUP BY part, component),
-t_15_Contains_MultBodyAggAux_recursive_head_f2 AS (SELECT * FROM (
+t_16_Contains_MultBodyAggAux_recursive_head_f2 AS (SELECT * FROM (
   
     SELECT
       Contains_r0.part AS part,
-      t_16_Uses.component AS component
+      t_17_Uses.component AS component
     FROM
-      t_17_Contains_r0 AS Contains_r0, t_21_Uses AS t_16_Uses
+      t_18_Contains_r0 AS Contains_r0, t_22_Uses AS t_17_Uses
     WHERE
-      (t_16_Uses.part = Contains_r0.component)
-   UNION ALL
-  
-    SELECT
-      t_22_Uses.part AS part,
-      t_22_Uses.component AS component
-    FROM
-      t_21_Uses AS t_22_Uses
-  
-) AS UNUSED_TABLE_NAME  ),
-t_14_Contains_r1 AS (SELECT
-  Contains_MultBodyAggAux_recursive_head_f2.part AS part,
-  Contains_MultBodyAggAux_recursive_head_f2.component AS component
-FROM
-  t_15_Contains_MultBodyAggAux_recursive_head_f2 AS Contains_MultBodyAggAux_recursive_head_f2
-GROUP BY part, component),
-t_12_Contains_MultBodyAggAux_recursive_head_f3 AS (SELECT * FROM (
-  
-    SELECT
-      Contains_r1.part AS part,
-      t_13_Uses.component AS component
-    FROM
-      t_14_Contains_r1 AS Contains_r1, t_21_Uses AS t_13_Uses
-    WHERE
-      (t_13_Uses.part = Contains_r1.component)
+      (t_17_Uses.part = Contains_r0.component)
    UNION ALL
   
     SELECT
       t_23_Uses.part AS part,
       t_23_Uses.component AS component
     FROM
-      t_21_Uses AS t_23_Uses
+      t_22_Uses AS t_23_Uses
   
 ) AS UNUSED_TABLE_NAME  ),
-t_11_Contains_r2 AS (SELECT
-  Contains_MultBodyAggAux_recursive_head_f3.part AS part,
-  Contains_MultBodyAggAux_recursive_head_f3.component AS component
+t_15_Contains_r1 AS (SELECT
+  Contains_MultBodyAggAux_recursive_head_f2.part AS part,
+  Contains_MultBodyAggAux_recursive_head_f2.component AS component
 FROM
-  t_12_Contains_MultBodyAggAux_recursive_head_f3 AS Contains_MultBodyAggAux_recursive_head_f3
+  t_16_Contains_MultBodyAggAux_recursive_head_f2 AS Contains_MultBodyAggAux_recursive_head_f2
 GROUP BY part, component),
-t_9_Contains_MultBodyAggAux_recursive_head_f4 AS (SELECT * FROM (
+t_13_Contains_MultBodyAggAux_recursive_head_f3 AS (SELECT * FROM (
   
     SELECT
-      Contains_r2.part AS part,
-      t_10_Uses.component AS component
+      Contains_r1.part AS part,
+      t_14_Uses.component AS component
     FROM
-      t_11_Contains_r2 AS Contains_r2, t_21_Uses AS t_10_Uses
+      t_15_Contains_r1 AS Contains_r1, t_22_Uses AS t_14_Uses
     WHERE
-      (t_10_Uses.part = Contains_r2.component)
+      (t_14_Uses.part = Contains_r1.component)
    UNION ALL
   
     SELECT
       t_24_Uses.part AS part,
       t_24_Uses.component AS component
     FROM
-      t_21_Uses AS t_24_Uses
+      t_22_Uses AS t_24_Uses
   
 ) AS UNUSED_TABLE_NAME  ),
-t_8_Contains_r3 AS (SELECT
-  Contains_MultBodyAggAux_recursive_head_f4.part AS part,
-  Contains_MultBodyAggAux_recursive_head_f4.component AS component
+t_12_Contains_r2 AS (SELECT
+  Contains_MultBodyAggAux_recursive_head_f3.part AS part,
+  Contains_MultBodyAggAux_recursive_head_f3.component AS component
 FROM
-  t_9_Contains_MultBodyAggAux_recursive_head_f4 AS Contains_MultBodyAggAux_recursive_head_f4
+  t_13_Contains_MultBodyAggAux_recursive_head_f3 AS Contains_MultBodyAggAux_recursive_head_f3
 GROUP BY part, component),
-t_6_Contains_MultBodyAggAux_recursive_head_f5 AS (SELECT * FROM (
+t_10_Contains_MultBodyAggAux_recursive_head_f4 AS (SELECT * FROM (
   
     SELECT
-      Contains_r3.part AS part,
-      t_7_Uses.component AS component
+      Contains_r2.part AS part,
+      t_11_Uses.component AS component
     FROM
-      t_8_Contains_r3 AS Contains_r3, t_21_Uses AS t_7_Uses
+      t_12_Contains_r2 AS Contains_r2, t_22_Uses AS t_11_Uses
     WHERE
-      (t_7_Uses.part = Contains_r3.component)
+      (t_11_Uses.part = Contains_r2.component)
    UNION ALL
   
     SELECT
       t_25_Uses.part AS part,
       t_25_Uses.component AS component
     FROM
-      t_21_Uses AS t_25_Uses
+      t_22_Uses AS t_25_Uses
   
 ) AS UNUSED_TABLE_NAME  ),
-t_5_Contains_r4 AS (SELECT
-  Contains_MultBodyAggAux_recursive_head_f5.part AS part,
-  Contains_MultBodyAggAux_recursive_head_f5.component AS component
+t_9_Contains_r3 AS (SELECT
+  Contains_MultBodyAggAux_recursive_head_f4.part AS part,
+  Contains_MultBodyAggAux_recursive_head_f4.component AS component
 FROM
-  t_6_Contains_MultBodyAggAux_recursive_head_f5 AS Contains_MultBodyAggAux_recursive_head_f5
+  t_10_Contains_MultBodyAggAux_recursive_head_f4 AS Contains_MultBodyAggAux_recursive_head_f4
 GROUP BY part, component),
-t_3_Contains_MultBodyAggAux_recursive_head_f6 AS (SELECT * FROM (
+t_7_Contains_MultBodyAggAux_recursive_head_f5 AS (SELECT * FROM (
   
     SELECT
-      Contains_r4.part AS part,
-      t_4_Uses.component AS component
+      Contains_r3.part AS part,
+      t_8_Uses.component AS component
     FROM
-      t_5_Contains_r4 AS Contains_r4, t_21_Uses AS t_4_Uses
+      t_9_Contains_r3 AS Contains_r3, t_22_Uses AS t_8_Uses
     WHERE
-      (t_4_Uses.part = Contains_r4.component)
+      (t_8_Uses.part = Contains_r3.component)
    UNION ALL
   
     SELECT
       t_26_Uses.part AS part,
       t_26_Uses.component AS component
     FROM
-      t_21_Uses AS t_26_Uses
+      t_22_Uses AS t_26_Uses
   
 ) AS UNUSED_TABLE_NAME  ),
-t_2_Contains_r5 AS (SELECT
-  Contains_MultBodyAggAux_recursive_head_f6.part AS part,
-  Contains_MultBodyAggAux_recursive_head_f6.component AS component
+t_6_Contains_r4 AS (SELECT
+  Contains_MultBodyAggAux_recursive_head_f5.part AS part,
+  Contains_MultBodyAggAux_recursive_head_f5.component AS component
 FROM
-  t_3_Contains_MultBodyAggAux_recursive_head_f6 AS Contains_MultBodyAggAux_recursive_head_f6
+  t_7_Contains_MultBodyAggAux_recursive_head_f5 AS Contains_MultBodyAggAux_recursive_head_f5
 GROUP BY part, component),
-t_1_Contains_MultBodyAggAux_recursive_head_f7 AS (SELECT * FROM (
+t_4_Contains_MultBodyAggAux_recursive_head_f6 AS (SELECT * FROM (
   
     SELECT
-      Contains_r5.part AS part,
-      Uses.component AS component
+      Contains_r4.part AS part,
+      t_5_Uses.component AS component
     FROM
-      t_2_Contains_r5 AS Contains_r5, t_21_Uses AS Uses
+      t_6_Contains_r4 AS Contains_r4, t_22_Uses AS t_5_Uses
     WHERE
-      (Uses.part = Contains_r5.component)
+      (t_5_Uses.part = Contains_r4.component)
    UNION ALL
   
     SELECT
       t_27_Uses.part AS part,
       t_27_Uses.component AS component
     FROM
-      t_21_Uses AS t_27_Uses
+      t_22_Uses AS t_27_Uses
   
 ) AS UNUSED_TABLE_NAME  ),
-t_0_Contains AS (SELECT
+t_3_Contains_r5 AS (SELECT
+  Contains_MultBodyAggAux_recursive_head_f6.part AS part,
+  Contains_MultBodyAggAux_recursive_head_f6.component AS component
+FROM
+  t_4_Contains_MultBodyAggAux_recursive_head_f6 AS Contains_MultBodyAggAux_recursive_head_f6
+GROUP BY part, component),
+t_2_Contains_MultBodyAggAux_recursive_head_f7 AS (SELECT * FROM (
+  
+    SELECT
+      Contains_r5.part AS part,
+      Uses.component AS component
+    FROM
+      t_3_Contains_r5 AS Contains_r5, t_22_Uses AS Uses
+    WHERE
+      (Uses.part = Contains_r5.component)
+   UNION ALL
+  
+    SELECT
+      t_28_Uses.part AS part,
+      t_28_Uses.component AS component
+    FROM
+      t_22_Uses AS t_28_Uses
+  
+) AS UNUSED_TABLE_NAME  ),
+t_1_Contains AS (SELECT
   Contains_MultBodyAggAux_recursive_head_f7.part AS part,
   Contains_MultBodyAggAux_recursive_head_f7.component AS component
 FROM
-  t_1_Contains_MultBodyAggAux_recursive_head_f7 AS Contains_MultBodyAggAux_recursive_head_f7
+  t_2_Contains_MultBodyAggAux_recursive_head_f7 AS Contains_MultBodyAggAux_recursive_head_f7
 GROUP BY part, component)
 SELECT
-  Contains.component AS component
+  t_0_Contains.component AS component
 FROM
-  t_0_Contains AS Contains
+  t_1_Contains AS t_0_Contains
 WHERE
-  (Contains.part = "wheel")
+  (t_0_Contains.part = "wheel")
 GROUP BY component ORDER BY component NULLS LAST;

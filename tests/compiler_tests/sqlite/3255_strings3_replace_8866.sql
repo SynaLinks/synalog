@@ -2,4 +2,4 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  REPLACE('50%', '%', ' percent') AS s;
+  (CASE WHEN ' percent' IS NOT NULL THEN REPLACE('50%', '%', ' percent') END) AS s;

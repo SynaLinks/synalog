@@ -8,7 +8,21 @@ SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
-WITH t_1_E AS (SELECT * FROM (
+WITH t_1_G AS (SELECT * FROM (
+  
+    SELECT
+      'a' AS g
+   UNION ALL
+  
+    SELECT
+      'b' AS g
+   UNION ALL
+  
+    SELECT
+      'c' AS g
+  
+) AS UNUSED_TABLE_NAME  ),
+t_2_E AS (SELECT * FROM (
   
     SELECT
       1 AS id,
@@ -33,28 +47,26 @@ WITH t_1_E AS (SELECT * FROM (
       null AS g,
       5 AS v
   
-) AS UNUSED_TABLE_NAME  ),
-t_2_G AS (SELECT * FROM (
-  
-    SELECT
-      'a' AS g
-   UNION ALL
-  
-    SELECT
-      'b' AS g
-   UNION ALL
-  
-    SELECT
-      'c' AS g
-  
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  t_0_G.g AS g,
+  synalog_computed.synalog_v0 AS g,
+  synalog_computed.synalog_c0 AS m
+FROM
   (SELECT
-  MAX(E.v) AS synalog_value
-FROM
-  t_1_E AS E
-WHERE
-  (E.g = t_0_G.g)) AS m
-FROM
-  t_2_G AS t_0_G ORDER BY g;
+    *,
+    (SELECT
+      MAX(E.v) AS synalog_value
+    FROM
+      t_2_E AS E
+    WHERE
+      (E.g = synalog_numbered.synalog_v0) AND
+      (synalog_numbered.synalog_row >= 0)) AS synalog_c0
+  FROM (
+    SELECT *, row_number() OVER () AS synalog_row
+    FROM (
+      SELECT
+        t_0_G.g AS synalog_v0
+      FROM
+        t_1_G AS t_0_G
+    ) AS synalog_read
+  ) AS synalog_numbered) AS synalog_computed ORDER BY g;

@@ -916,6 +916,7 @@ impl RuleStructure {
             }
             let numbers = subquery_translator.column_numbers(&self.this_predicate_name, field_name);
             let own_type = ql.value_type(expression);
+            ql.refuse_list_of_lists(&own_type)?;
             let ty = if fully_known(&column_type) { &column_type } else { &own_type };
             if numbers.as_ref().and_then(Numbers::number).is_some_and(in_float) {
                 if let Some(template) = ql.in_floats(expression, ty) {
@@ -1716,7 +1717,7 @@ fn extract_conjunct(conjunct: &Json, s: &mut RuleStructure) -> CompileResult<()>
         extract_inclusion(incl, s)?;
     } else if co.contains_key("disjunction") {
         return Err(CompileError::new(
-            "Disjunction is disallowed inside of aggregation and negation: write the alternatives as rules of a predicate of their own, and use it there.".to_string(),
+            "A disjunction inside a negation or a combine is not supported: write the alternatives as rules of a predicate of their own and use it there".to_string(),
             &s.full_rule_text));
     }
 

@@ -8,7 +8,25 @@ SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
-WITH t_2_O AS (SELECT * FROM (
+WITH t_2_C AS (SELECT * FROM (
+  
+    SELECT
+      'ann' AS c
+   UNION ALL
+  
+    SELECT
+      'bob' AS c
+   UNION ALL
+  
+    SELECT
+      'cid' AS c
+   UNION ALL
+  
+    SELECT
+      'dee' AS c
+  
+) AS UNUSED_TABLE_NAME  ),
+t_3_O AS (SELECT * FROM (
   
     SELECT
       1 AS id,
@@ -51,32 +69,26 @@ WITH t_2_O AS (SELECT * FROM (
       'bob' AS c,
       5 AS amt
   
-) AS UNUSED_TABLE_NAME  ),
-t_3_C AS (SELECT * FROM (
-  
-    SELECT
-      'ann' AS c
-   UNION ALL
-  
-    SELECT
-      'bob' AS c
-   UNION ALL
-  
-    SELECT
-      'cid' AS c
-   UNION ALL
-  
-    SELECT
-      'dee' AS c
-  
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   (SELECT
-  MAX((SELECT
-  (((SUM(O.amt)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(O.amt)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(O.amt)) * toInt8(1)) - (SUM(toFloat64(O.amt)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS synalog_value
+  MAX(synalog_computed.synalog_c0) AS synalog_value
 FROM
-  t_2_O AS O
-WHERE
-  (O.c = t_1_C.c))) AS synalog_value
-FROM
-  t_3_C AS t_1_C) AS m;
+  (SELECT
+    *,
+    (SELECT
+      (((SUM(O.amt)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(O.amt)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(O.amt)) * toInt8(1)) - (SUM(toFloat64(O.amt)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS synalog_value
+    FROM
+      t_3_O AS O
+    WHERE
+      (O.c = synalog_numbered.synalog_v0) AND
+      (synalog_numbered.synalog_row >= 0)) AS synalog_c0
+  FROM (
+    SELECT *, row_number() OVER () AS synalog_row
+    FROM (
+      SELECT
+        t_1_C.c AS synalog_v0
+      FROM
+        t_2_C AS t_1_C
+    ) AS synalog_read
+  ) AS synalog_numbered) AS synalog_computed) AS m;

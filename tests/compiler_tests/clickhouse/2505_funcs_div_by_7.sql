@@ -54,6 +54,6 @@ WITH t_0_C AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   C.id AS id,
-  if(7 = 0, NULL, toInt64(trunc(((((C.id) * (7)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C.id) * (7)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C.id) * (7)) * toInt8(1)) - ((toFloat64(C.id)) * (toFloat64(7)))) > 4.6e18, 0), 'integer overflow') /* overflow */) / if(7 = 0, 1, 7)))) AS q
+  if(7 = 0, NULL, toInt64(intDiv(((((C.id) * (7)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C.id) * (7)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C.id) * (7)) * toInt8(1)) - ((toFloat64(C.id)) * (toFloat64(7)))) > 4.6e18, 0), 'integer overflow') /* overflow */), if(7 = 0, 1, 7)))) AS q
 FROM
   t_0_C AS C ORDER BY id, q;

@@ -10,7 +10,7 @@ SET transform_null_in = 1;
 
 SELECT
   x_3 AS x,
-  (CAST(x_3 AS Nullable(Float64)) / NULLIF(2, 0)) AS h
+  (toFloat64(CAST(x_3 AS Nullable(Float64))) / NULLIF(2, 0)) AS h
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN [1, 3] AS x_3 ORDER BY x;

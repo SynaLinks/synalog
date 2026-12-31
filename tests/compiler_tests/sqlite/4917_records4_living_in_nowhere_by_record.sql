@@ -33,4 +33,4 @@ SELECT
 FROM
   t_0_P AS P
 WHERE
-  (JSON_EXTRACT(P.r, "$.home") = JSON_OBJECT('city', 'nowhere')) ORDER BY n NULLS LAST;
+  (JSON_EXTRACT(P.r, "$.home") COLLATE SYNALOG_JSON = JSON_OBJECT('city', 'nowhere')) ORDER BY n NULLS LAST;

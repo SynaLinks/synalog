@@ -68,6 +68,6 @@ WITH t_0_R AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   R.k AS k,
-  (R.x / NULLIF(2, 0)) AS h
+  (toFloat64(R.x) / NULLIF(2, 0)) AS h
 FROM
   t_0_R AS R ORDER BY h desc, k;

@@ -52,6 +52,6 @@ WITH t_1_X AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_X.k AS k,
-  (sign(t_0_X.x) * floor(abs(t_0_X.x) + 0.5) + 0) AS v
+  t_0_X.x AS v
 FROM
   t_1_X AS t_0_X ORDER BY k;

@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  CASE WHEN (120 >= 100) THEN (((((4) * (30)) * (0.9)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((4) * (30)) * (0.9)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((4) * (30)) * (0.9)) * toInt8(1)) - (((toFloat64(4)) * (toFloat64(30))) * (toFloat64(0.9)))) > 4.6e18, 0), 'integer overflow') /* overflow */) ELSE toFloat64(120) END AS t;
+  CASE WHEN (120 >= 100) THEN (((((4) * (30)) * (0.9)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((4) * (30)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((4) * (30)) * toInt8(1)) - ((toFloat64(4)) * (toFloat64(30)))) > 4.6e18, 0), 'integer overflow') /* overflow */) ELSE toFloat64(120) END AS t;

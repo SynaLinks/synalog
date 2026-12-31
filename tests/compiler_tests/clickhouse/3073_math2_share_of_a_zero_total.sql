@@ -39,7 +39,7 @@ FROM
 GROUP BY 1)
 SELECT
   t_0_M.g AS g,
-  (t_0_M.m / NULLIF(S.t, 0)) AS share
+  (toFloat64(t_0_M.m) / NULLIF(S.t, 0)) AS share
 FROM
   t_1_M AS t_0_M, t_4_S AS S
 WHERE

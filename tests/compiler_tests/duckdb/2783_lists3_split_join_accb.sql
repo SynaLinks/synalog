@@ -9,4 +9,4 @@ create sequence if not exists synalog_home.eternal_logical_sequence;
 
 SELECT
   LEN(SPLIT('a,,b', ',')) AS n,
-  ARRAY_TO_STRING(SPLIT('a,,b', ','), ',') AS s;
+  (CASE WHEN SPLIT('a,,b', ',') IS NOT NULL AND ',' IS NOT NULL THEN COALESCE(ARRAY_TO_STRING(SPLIT('a,,b', ','), ','), '') END) AS s;

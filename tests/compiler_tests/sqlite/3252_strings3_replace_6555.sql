@@ -2,4 +2,4 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  REPLACE('a$b', '$', 'S') AS s;
+  (CASE WHEN 'S' IS NOT NULL THEN REPLACE('a$b', '$', 'S') END) AS s;

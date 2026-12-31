@@ -8,4 +8,4 @@ drop type if exists synalog_home.synalogrecord893574736 cascade; create type syn
 create sequence if not exists synalog_home.eternal_logical_sequence;
 
 SELECT
-  ARRAY_TO_STRING(['b', 'a', 'c'], '/') AS s;
+  (CASE WHEN ['b', 'a', 'c'] IS NOT NULL AND '/' IS NOT NULL THEN COALESCE(ARRAY_TO_STRING(['b', 'a', 'c'], '/'), '') END) AS s;

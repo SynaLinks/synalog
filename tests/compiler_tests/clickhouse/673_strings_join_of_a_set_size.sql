@@ -12,7 +12,7 @@ WITH t_0_C AS (SELECT
   arraySort(arrayMap(t -> t.1, groupUniqArray(tuple(x_3)))) AS s
 FROM
   (SELECT 'singleton' as s) as unused_singleton
-  ARRAY JOIN splitByString(' ', ifNull('a b a', '')) AS x_3)
+  ARRAY JOIN if(isNull('a b a'), [], splitByString(' ', ifNull('a b a', ''))) AS x_3)
 SELECT
   toInt64(length(C.s)) AS n
 FROM

@@ -81,6 +81,6 @@ t_0_J AS (SELECT
 FROM
   t_5_L AS t_4_L, (select unnest(Range(LEN(t_4_L.l))) as unnested_pod) as x_12)
 SELECT
-  ARRAY_TO_STRING(J.s, ', ') AS s
+  (CASE WHEN J.s IS NOT NULL AND ', ' IS NOT NULL THEN COALESCE(ARRAY_TO_STRING(J.s, ', '), '') END) AS s
 FROM
   t_0_J AS J;

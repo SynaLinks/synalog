@@ -52,6 +52,6 @@ WITH t_0_C AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  MAX(CAST((CASE WHEN ((((C.id) * (10))) < 0) <> ((3) < 0) THEN CEIL(CAST(((C.id) * (10)) AS double precision) / NULLIF(3, 0)) ELSE FLOOR(CAST(((C.id) * (10)) AS double precision) / NULLIF(3, 0)) END) AS BIGINT)) AS m
+  MAX(CAST(DIV(CAST(((C.id) * (10)) AS numeric), NULLIF(3, 0)) AS BIGINT)) AS m
 FROM
   t_0_C AS C;

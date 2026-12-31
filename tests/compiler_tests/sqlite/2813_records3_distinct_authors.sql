@@ -70,7 +70,7 @@ t_0_A AS (SELECT
   JSON_OBJECT('author', B.author) AS r
 FROM
   t_1_B AS B
-GROUP BY JSON_OBJECT('author', B.author))
+GROUP BY JSON_OBJECT('author', B.author) COLLATE SYNALOG_JSON)
 SELECT
   SUM(1) AS n
 FROM

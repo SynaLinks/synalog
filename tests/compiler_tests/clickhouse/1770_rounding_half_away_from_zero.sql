@@ -9,6 +9,6 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  (sign((5 / NULLIF(2, 0))) * floor(abs((5 / NULLIF(2, 0))) + 0.5) + 0) AS a,
-  (sign(- (5 / NULLIF(2, 0))) * floor(abs(- (5 / NULLIF(2, 0))) + 0.5) + 0) AS b,
-  (sign((7 / NULLIF(2, 0))) * floor(abs((7 / NULLIF(2, 0))) + 0.5) + 0) AS c;
+  (sign((toFloat64(5) / NULLIF(2, 0))) * floor(abs((toFloat64(5) / NULLIF(2, 0))) + 0.5) + 0) AS a,
+  (sign(- (toFloat64(5) / NULLIF(2, 0))) * floor(abs(- (toFloat64(5) / NULLIF(2, 0))) + 0.5) + 0) AS b,
+  (sign((toFloat64(7) / NULLIF(2, 0))) * floor(abs((toFloat64(7) / NULLIF(2, 0))) + 0.5) + 0) AS c;

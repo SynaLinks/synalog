@@ -2002,7 +2002,7 @@ fn parse_file_internal(
         let mut p = format!("{}_", capitalize(parts[idx as usize]));
         while existing.contains(&p) {
             idx -= 1;
-            if idx <= 0 {
+            if idx < 0 {
                 return Err(ParsingException::new(
                     "Import paths equal modulo _ and /: rename one of the files.",
                     SpanString::new(p),

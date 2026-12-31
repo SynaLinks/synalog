@@ -26,6 +26,6 @@ WITH t_1_R AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_R.id AS id,
-  ARRAY_TO_STRING(t_0_R.r.tags, '+') AS s
+  (CASE WHEN t_0_R.r.tags IS NOT NULL AND '+' IS NOT NULL THEN COALESCE(ARRAY_TO_STRING(t_0_R.r.tags, '+'), '') END) AS s
 FROM
   t_1_R AS t_0_R ORDER BY id, s;

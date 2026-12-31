@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  (9 / NULLIF(4, 0)) AS r;
+  (toFloat64(9) / NULLIF(4, 0)) AS r;

@@ -71,4 +71,4 @@ SELECT
 FROM
   t_0_B AS B
 WHERE
-  (JSON_OBJECT('author', 'dick', 'title', 'Ubik') = JSON_OBJECT('author', B.author, 'title', B.title));
+  (JSON_OBJECT('author', 'dick', 'title', 'Ubik') COLLATE SYNALOG_JSON = JSON_OBJECT('author', B.author, 'title', B.title));

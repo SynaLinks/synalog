@@ -12,5 +12,5 @@ SELECT
   x_1 AS part
 FROM
   (SELECT 'singleton' as s) as unused_singleton
-  ARRAY JOIN splitByString(',', ifNull('', '')) AS x_1
+  ARRAY JOIN if(isNull(''), [], splitByString(',', ifNull('', ''))) AS x_1
 GROUP BY 1;

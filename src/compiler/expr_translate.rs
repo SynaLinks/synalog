@@ -642,6 +642,7 @@ impl<'a> ExprTranslator<'a> {
                             if let Some(elements) = list.as_object().get("element").filter(|e| !e.as_array().is_empty()) {
                                 let elems = elements.as_array();
                                 let n = elems.len();
+                                self.refuse_list_of_lists(&self.value_type(expr))?;
                                 tasks.push(Task::Combine(CK::ArrayLiteral(self.dialect.array_phrase().to_string()), n));
                                 let in_floats = self.in_one_type(&elems.iter().collect::<Vec<_>>());
                                 for (e, in_floats) in elems.iter().zip(in_floats).rev() {
@@ -1996,6 +1997,24 @@ impl<'a> ExprTranslator<'a> {
             value_field: self.value_field,
             within_correlated: self.within_correlated,
         }
+    }
+
+    /// An error if a type has a list of lists the dialect has no type for.
+    pub fn refuse_list_of_lists(&self, ty: &Type) -> CompileResult<()> {
+        fn has_one(ty: &Type) -> bool {
+            match ty {
+                Type::List(inner) => matches!(**inner, Type::List(_)) || has_one(inner),
+                Type::Record { fields, .. } => fields.values().any(has_one),
+                _ => false,
+            }
+        }
+        if self.dialect.has_lists_of_lists() || !has_one(ty) {
+            return Ok(());
+        }
+        Err(CompileError::new(
+            format!("A list of lists is not supported on {}: put each inner list in a record, '[{{l: [1, 2]}}, {{l: [3]}}]'", self.dialect.name()),
+            "",
+        ))
     }
 
     /// Whether a combine is compiled as a subquery that reads the outer row.

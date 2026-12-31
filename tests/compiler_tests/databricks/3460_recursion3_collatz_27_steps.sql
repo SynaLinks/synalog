@@ -34,7 +34,7 @@ CREATE TABLE synalog_home.C_sn_t1 AS WITH t_1_C_MultBodyAggAux_f3 AS (SELECT * F
   
     SELECT
       ((C_sn_t0.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_t0.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_t0.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_t0.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_t0.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_t0.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_t0.x, NULLIF(2, 0))) = 0) THEN (C_sn_t0.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_t0.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_t0 AS C_sn_t0
     WHERE
@@ -67,7 +67,7 @@ CREATE TABLE synalog_home.C_sn_t2 AS WITH t_1_C_MultBodyAggAux_f4 AS (SELECT * F
   
     SELECT
       ((C_sn_t1.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_t1.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_t1.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_t1.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_t1.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_t1.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_t1.x, NULLIF(2, 0))) = 0) THEN (C_sn_t1.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_t1.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_t1 AS C_sn_t1
     WHERE
@@ -100,7 +100,7 @@ CREATE TABLE synalog_home.C_sn_t3 AS WITH t_1_C_MultBodyAggAux_f5 AS (SELECT * F
   
     SELECT
       ((C_sn_t2.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_t2.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_t2.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_t2.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_t2.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_t2.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_t2.x, NULLIF(2, 0))) = 0) THEN (C_sn_t2.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_t2.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_t2 AS C_sn_t2
     WHERE
@@ -133,7 +133,7 @@ CREATE TABLE synalog_home.C_sn_t4 AS WITH t_1_C_MultBodyAggAux_f6 AS (SELECT * F
   
     SELECT
       ((C_sn_t3.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_t3.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_t3.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_t3.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_t3.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_t3.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_t3.x, NULLIF(2, 0))) = 0) THEN (C_sn_t3.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_t3.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_t3 AS C_sn_t3
     WHERE
@@ -166,7 +166,7 @@ CREATE TABLE synalog_home.C_sn_t5 AS WITH t_1_C_MultBodyAggAux_f7 AS (SELECT * F
   
     SELECT
       ((C_sn_t4.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_t4.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_t4.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_t4.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_t4.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_t4.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_t4.x, NULLIF(2, 0))) = 0) THEN (C_sn_t4.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_t4.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_t4 AS C_sn_t4
     WHERE
@@ -247,7 +247,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -287,7 +287,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -327,7 +327,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -367,7 +367,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -407,7 +407,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -447,7 +447,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -487,7 +487,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -527,7 +527,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -567,7 +567,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -607,7 +607,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -647,7 +647,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -687,7 +687,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -727,7 +727,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -767,7 +767,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -807,7 +807,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -847,7 +847,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -887,7 +887,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -927,7 +927,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -967,7 +967,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -1007,7 +1007,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -1047,7 +1047,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -1087,7 +1087,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -1127,7 +1127,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -1167,7 +1167,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -1207,7 +1207,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -1247,7 +1247,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -1287,7 +1287,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -1327,7 +1327,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -1367,7 +1367,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -1407,7 +1407,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -1447,7 +1447,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -1487,7 +1487,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -1527,7 +1527,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -1567,7 +1567,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -1607,7 +1607,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -1647,7 +1647,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -1687,7 +1687,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -1727,7 +1727,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -1767,7 +1767,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -1807,7 +1807,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -1847,7 +1847,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -1887,7 +1887,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -1927,7 +1927,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -1967,7 +1967,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -2007,7 +2007,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -2047,7 +2047,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -2087,7 +2087,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -2127,7 +2127,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -2167,7 +2167,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -2207,7 +2207,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -2247,7 +2247,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -2287,7 +2287,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -2327,7 +2327,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -2367,7 +2367,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -2407,7 +2407,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -2447,7 +2447,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -2487,7 +2487,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -2527,7 +2527,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -2567,7 +2567,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -2607,7 +2607,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -2647,7 +2647,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -2687,7 +2687,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -2727,7 +2727,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -2767,7 +2767,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -2807,7 +2807,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -2847,7 +2847,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -2887,7 +2887,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -2927,7 +2927,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -2967,7 +2967,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -3007,7 +3007,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -3047,7 +3047,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -3087,7 +3087,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -3127,7 +3127,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -3167,7 +3167,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -3207,7 +3207,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -3247,7 +3247,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -3287,7 +3287,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -3327,7 +3327,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -3367,7 +3367,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -3407,7 +3407,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -3447,7 +3447,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -3487,7 +3487,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -3527,7 +3527,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -3567,7 +3567,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -3607,7 +3607,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -3647,7 +3647,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -3687,7 +3687,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -3727,7 +3727,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -3767,7 +3767,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -3807,7 +3807,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -3847,7 +3847,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -3887,7 +3887,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -3927,7 +3927,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -3967,7 +3967,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -4007,7 +4007,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -4047,7 +4047,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -4087,7 +4087,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -4127,7 +4127,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -4167,7 +4167,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -4207,7 +4207,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -4247,7 +4247,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -4287,7 +4287,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -4327,7 +4327,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -4367,7 +4367,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -4407,7 +4407,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -4447,7 +4447,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -4487,7 +4487,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -4527,7 +4527,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -4567,7 +4567,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -4607,7 +4607,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -4647,7 +4647,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -4687,7 +4687,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -4727,7 +4727,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -4767,7 +4767,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -4807,7 +4807,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -4847,7 +4847,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -4887,7 +4887,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -4927,7 +4927,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -4967,7 +4967,7 @@ CREATE TABLE synalog_home.C_sn_new AS WITH t_1_C_MultBodyAggAux_f8 AS (SELECT * 
   
     SELECT
       ((C_sn_delta.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_delta.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_delta.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_delta.x, NULLIF(2, 0))) = 0) THEN (C_sn_delta.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_delta.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -5007,7 +5007,7 @@ CREATE TABLE synalog_home.C_sn_delta AS WITH t_1_C_MultBodyAggAux_f1 AS (SELECT 
   
     SELECT
       ((C_sn_new.i) + (1)) AS i,
-      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN CAST((CASE WHEN ((C_sn_new.x) < 0) <> ((2) < 0) THEN CEIL(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(C_sn_new.x AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
+      CASE WHEN ((MOD(C_sn_new.x, NULLIF(2, 0))) = 0) THEN (C_sn_new.x) DIV NULLIF(2, 0) ELSE ((((3) * (C_sn_new.x))) + (1)) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE

@@ -8,7 +8,7 @@ SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
-WITH t_0_Ship AS (SELECT * FROM (
+WITH t_2_Ship AS (SELECT * FROM (
   
     SELECT
       1 AS id,
@@ -91,32 +91,44 @@ WITH t_0_Ship AS (SELECT * FROM (
       'dhl' AS carrier
   
 ) AS UNUSED_TABLE_NAME  ),
-t_2_City_MultBodyAggAux AS (SELECT * FROM (
+t_1_City_MultBodyAggAux AS (SELECT * FROM (
   
     SELECT
-      t_3_Ship.src AS c
+      Ship.src AS c
     FROM
-      t_0_Ship AS t_3_Ship
+      t_2_Ship AS Ship
    UNION ALL
   
     SELECT
-      t_4_Ship.dst AS c
+      t_3_Ship.dst AS c
     FROM
-      t_0_Ship AS t_4_Ship
+      t_2_Ship AS t_3_Ship
   
 ) AS UNUSED_TABLE_NAME  ),
-t_1_City AS (SELECT
+t_0_City AS (SELECT
   City_MultBodyAggAux.c AS c
 FROM
-  t_2_City_MultBodyAggAux AS City_MultBodyAggAux
+  t_1_City_MultBodyAggAux AS City_MultBodyAggAux
 GROUP BY 1)
 SELECT
-  City.c AS c,
-  COALESCE((SELECT
-  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS synalog_value
+  synalog_computed.synalog_v0 AS c,
+  COALESCE(synalog_computed.synalog_c0, 0) AS n
 FROM
-  t_0_Ship AS Ship
-WHERE
-  (Ship.src = City.c)), 0) AS n
-FROM
-  t_1_City AS City ORDER BY c, n;
+  (SELECT
+    *,
+    (SELECT
+      (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS synalog_value
+    FROM
+      t_2_Ship AS t_4_Ship
+    WHERE
+      (t_4_Ship.src = synalog_numbered.synalog_v0) AND
+      (synalog_numbered.synalog_row >= 0)) AS synalog_c0
+  FROM (
+    SELECT *, row_number() OVER () AS synalog_row
+    FROM (
+      SELECT
+        City.c AS synalog_v0
+      FROM
+        t_0_City AS City
+    ) AS synalog_read
+  ) AS synalog_numbered) AS synalog_computed ORDER BY c, n;

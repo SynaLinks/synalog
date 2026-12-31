@@ -8,4 +8,4 @@ drop type if exists synalog_home.synalogrecord893574736 cascade; create type syn
 create sequence if not exists synalog_home.eternal_logical_sequence;
 
 SELECT
-  FLOOR(7) AS v;
+  7 AS v;

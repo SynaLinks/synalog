@@ -8,4 +8,4 @@ DO $$ BEGIN if not exists (select 1 from pg_namespace where nspname = 'synalog_h
 DO $$ BEGIN if not exists (select 'I(am) :- I(think)' from pg_type where typname = 'synalogrecord893574736' and typnamespace = (select oid from pg_namespace where nspname = 'synalog_home')) then create type synalog_home.synalogrecord893574736 as (nirvana numeric); end if; END $$;
 
 SELECT
-  CAST((CASE WHEN ((-7) < 0) <> ((2) < 0) THEN CEIL(CAST(-7 AS double precision) / NULLIF(2, 0)) ELSE FLOOR(CAST(-7 AS double precision) / NULLIF(2, 0)) END) AS BIGINT) AS v;
+  CAST(DIV(CAST(-7 AS numeric), NULLIF(2, 0)) AS BIGINT) AS v;

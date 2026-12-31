@@ -117,15 +117,16 @@ fn is_fact(rule: &Json) -> bool {
 }
 
 /// The variables of `vars` that `allowed` does not bind — the safety
-/// violations, in the order they appear in `vars`, with the wildcard `_`
-/// skipped.
+/// violations, by name so that a message is the same from run to run, with
+/// the wildcard `_` skipped.
 ///
 /// The decision is `synalog_verified::safety::unbound`, proved with Verus to
 /// report *exactly* the required-but-unbound variables (nothing safe flagged,
 /// nothing unsafe missed). Names are interned to `u64` symbols for the kernel,
 /// with `_` as the wildcard id `0`.
-fn unbound_vars<'a>(vars: &'a [String], allowed: &'a HashSet<String>) -> Vec<String> {
-    use std::collections::HashMap;
+fn unbound_vars<'a>(vars: &'a HashSet<String>, allowed: &'a HashSet<String>) -> Vec<String> {
+    let mut vars: Vec<&'a String> = vars.iter().collect();
+    vars.sort();
 
     // Intern a name to its symbol, minting a fresh id the first time. A name in
     // both `allowed` and `vars` interns to the same id, so the kernel's
@@ -186,8 +187,7 @@ fn check_head_vars_bound(rule: &Json, given: &HashSet<String>) -> Vec<SafetyErro
         return vec![];
     }
     let text = rule_text(rule);
-    let head: Vec<String> = VarCollector::head_vars(rule).into_iter().collect();
-    unbound_vars(&head, &positive_vars(rule, given))
+    unbound_vars(&VarCollector::head_vars(rule), &positive_vars(rule, given))
         .into_iter()
         .map(|var| {
             let hint = unbound_head_hint(rule, &var);
@@ -308,8 +308,7 @@ fn check_safe_negation(rule: &Json, given: &HashSet<String>) -> Vec<SafetyError>
     }
     let text = rule_text(rule);
     let positive = positive_vars(rule, given);
-    let negated: Vec<String> = VarCollector::negated_vars(rule, &positive).into_iter().collect();
-    unbound_vars(&negated, &positive)
+    unbound_vars(&VarCollector::negated_vars(rule, &positive), &positive)
         .into_iter()
         .map(|var| {
             let hint = match negated_column(rule, &var) {
@@ -330,8 +329,7 @@ fn check_safe_aggregation(rule: &Json, given: &HashSet<String>) -> Vec<SafetyErr
         return vec![];
     }
     let text = rule_text(rule);
-    let agg: Vec<String> = VarCollector::aggregation_vars(rule).into_iter().collect();
-    unbound_vars(&agg, &positive_vars(rule, given))
+    unbound_vars(&VarCollector::aggregation_vars(rule), &positive_vars(rule, given))
         .into_iter()
         .map(|var| {
             let hint = named_again_hint(rule, &var).unwrap_or_else(|| format!(
@@ -353,9 +351,7 @@ fn check_compared_vars_bound(rule: &Json, given: &HashSet<String>) -> Vec<Safety
     let text = rule_text(rule);
     let mut allowed = positive_vars(rule, given);
     allowed.extend(VarCollector::head_vars(rule));
-    let mut compared: Vec<String> = VarCollector::compared_vars(rule).into_iter().collect();
-    compared.sort();
-    unbound_vars(&compared, &allowed)
+    unbound_vars(&VarCollector::compared_vars(rule), &allowed)
         .into_iter()
         .map(|var| SafetyError::UnboundComparedVar { rule: text.clone(), var })
         .collect()
@@ -371,11 +367,7 @@ fn check_read_vars_bound(rule: &Json, given: &HashSet<String>) -> Vec<SafetyErro
     }
     let text = rule_text(rule);
     let positive = positive_vars(rule, given);
-    let unbound = |vars: HashSet<String>| {
-        let mut vars: Vec<String> = vars.into_iter().collect();
-        vars.sort();
-        unbound_vars(&vars, &positive)
-    };
+    let unbound = |vars: HashSet<String>| unbound_vars(&vars, &positive);
     let (read, targets) = VarCollector::read_vars(rule);
     let mut unread = unbound(read.difference(&targets).cloned().collect());
     if unread.is_empty() {

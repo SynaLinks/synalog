@@ -2,4 +2,4 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  FLOOR(7) AS v;
+  7 AS v;

@@ -44,6 +44,6 @@ SELECT
   arrayMap(t -> t.2, arraySort(t -> t.1, groupArray(tuple(x_4, x_4)))) AS a
 FROM
   t_2_T AS T
-  ARRAY JOIN splitByString(',', ifNull(T.s, '')) AS x_4
+  ARRAY JOIN if(isNull(T.s), [], splitByString(',', ifNull(T.s, ''))) AS x_4
 WHERE
   (T.k = 3);

@@ -8,4 +8,4 @@ drop type if exists synalog_home.synalogrecord893574736 cascade; create type syn
 create sequence if not exists synalog_home.eternal_logical_sequence;
 
 SELECT
-  ARRAY_TO_STRING(SPLIT('1|2|3', '|'), '|') AS s;
+  (CASE WHEN SPLIT('1|2|3', '|') IS NOT NULL AND '|' IS NOT NULL THEN COALESCE(ARRAY_TO_STRING(SPLIT('1|2|3', '|'), '|'), '') END) AS s;

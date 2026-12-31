@@ -98,6 +98,6 @@ FROM
 GROUP BY I."order")
 SELECT
   A."order" AS "order",
-  ARRAY_TO_STRING(A.l, ';') AS s
+  (CASE WHEN A.l IS NOT NULL AND ';' IS NOT NULL THEN COALESCE(ARRAY_TO_STRING(A.l, ';'), '') END) AS s
 FROM
   t_0_A AS A ORDER BY "order", s;

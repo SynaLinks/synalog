@@ -61,7 +61,7 @@ WITH t_0_Person AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   SUM(CASE WHEN Person.active THEN 1 ELSE 0 END) AS yes,
-  SUM(CASE WHEN NOT Person.active THEN 1 ELSE 0 END) AS no,
+  SUM(CASE WHEN NOT Person.active THEN 1 ELSE 0 END) AS `no`,
   SUM(CASE WHEN (Person.active IS null) THEN 1 ELSE 0 END) AS unknown
 FROM
   t_0_Person AS Person;

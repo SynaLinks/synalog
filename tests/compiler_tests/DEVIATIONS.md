@@ -948,3 +948,18 @@ goldens of `ArgMax`, `ArgMin`, `ArgMaxK`, `ArgMinK`, `Array`, `Set`, `Sort`,
 `Unique`, of `Max` and `Min` of lists or records, and of every record (its
 fields are written by name) are synalog's own on every engine. A list in a
 list is `jsonb` on PostgreSQL, whose arrays hold no arrays.
+
+## A subquery per row on ClickHouse
+
+Outer rows of equal values are one row to a correlated subquery of ClickHouse,
+whose rows it then counts once per outer row: a sum came out several times too
+large. synalog reads the rule's rows first, numbers them, and computes the
+subqueries on them, which read the number (`synalog_numbered`,
+`synalog_computed`). A subquery over a join, in an aggregate or in an ordering,
+which ClickHouse refused, runs too.
+
+## Division on ClickHouse, lists on BigQuery
+
+ClickHouse divides a decimal at its own scale (`10.25 / 2` is 5.12): `/` divides
+in floats. BigQuery has no `=` of arrays: lists and records are compared by
+their JSON text; it has no list of lists either, which `compile` refuses.

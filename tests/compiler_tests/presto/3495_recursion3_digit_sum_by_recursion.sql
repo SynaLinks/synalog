@@ -33,7 +33,7 @@ DROP TABLE IF EXISTS synalog_home.synalog_home.S_sn_t1;
 CREATE TABLE synalog_home.synalog_home.S_sn_t1 AS WITH t_1_S_MultBodyAggAux_f3 AS (SELECT * FROM (
   
     SELECT
-      CAST((CASE WHEN ((S_sn_t0.rest) < 0) <> ((10) < 0) THEN CEIL(CAST(S_sn_t0.rest AS DOUBLE) / NULLIF(10, 0)) ELSE FLOOR(CAST(S_sn_t0.rest AS DOUBLE) / NULLIF(10, 0)) END) AS BIGINT) AS rest,
+      (S_sn_t0.rest) / NULLIF(10, 0) AS rest,
       ((S_sn_t0.sum) + ((MOD(S_sn_t0.rest, NULLIF(10, 0))))) AS sum
     FROM
       synalog_home.synalog_home.S_sn_t0 AS S_sn_t0
@@ -66,7 +66,7 @@ DROP TABLE IF EXISTS synalog_home.synalog_home.S_sn_t2;
 CREATE TABLE synalog_home.synalog_home.S_sn_t2 AS WITH t_1_S_MultBodyAggAux_f4 AS (SELECT * FROM (
   
     SELECT
-      CAST((CASE WHEN ((S_sn_t1.rest) < 0) <> ((10) < 0) THEN CEIL(CAST(S_sn_t1.rest AS DOUBLE) / NULLIF(10, 0)) ELSE FLOOR(CAST(S_sn_t1.rest AS DOUBLE) / NULLIF(10, 0)) END) AS BIGINT) AS rest,
+      (S_sn_t1.rest) / NULLIF(10, 0) AS rest,
       ((S_sn_t1.sum) + ((MOD(S_sn_t1.rest, NULLIF(10, 0))))) AS sum
     FROM
       synalog_home.synalog_home.S_sn_t1 AS S_sn_t1
@@ -99,7 +99,7 @@ DROP TABLE IF EXISTS synalog_home.synalog_home.S_sn_t3;
 CREATE TABLE synalog_home.synalog_home.S_sn_t3 AS WITH t_1_S_MultBodyAggAux_f5 AS (SELECT * FROM (
   
     SELECT
-      CAST((CASE WHEN ((S_sn_t2.rest) < 0) <> ((10) < 0) THEN CEIL(CAST(S_sn_t2.rest AS DOUBLE) / NULLIF(10, 0)) ELSE FLOOR(CAST(S_sn_t2.rest AS DOUBLE) / NULLIF(10, 0)) END) AS BIGINT) AS rest,
+      (S_sn_t2.rest) / NULLIF(10, 0) AS rest,
       ((S_sn_t2.sum) + ((MOD(S_sn_t2.rest, NULLIF(10, 0))))) AS sum
     FROM
       synalog_home.synalog_home.S_sn_t2 AS S_sn_t2
@@ -132,7 +132,7 @@ DROP TABLE IF EXISTS synalog_home.synalog_home.S_sn_t4;
 CREATE TABLE synalog_home.synalog_home.S_sn_t4 AS WITH t_1_S_MultBodyAggAux_f6 AS (SELECT * FROM (
   
     SELECT
-      CAST((CASE WHEN ((S_sn_t3.rest) < 0) <> ((10) < 0) THEN CEIL(CAST(S_sn_t3.rest AS DOUBLE) / NULLIF(10, 0)) ELSE FLOOR(CAST(S_sn_t3.rest AS DOUBLE) / NULLIF(10, 0)) END) AS BIGINT) AS rest,
+      (S_sn_t3.rest) / NULLIF(10, 0) AS rest,
       ((S_sn_t3.sum) + ((MOD(S_sn_t3.rest, NULLIF(10, 0))))) AS sum
     FROM
       synalog_home.synalog_home.S_sn_t3 AS S_sn_t3
@@ -165,7 +165,7 @@ DROP TABLE IF EXISTS synalog_home.synalog_home.S_sn_t5;
 CREATE TABLE synalog_home.synalog_home.S_sn_t5 AS WITH t_1_S_MultBodyAggAux_f7 AS (SELECT * FROM (
   
     SELECT
-      CAST((CASE WHEN ((S_sn_t4.rest) < 0) <> ((10) < 0) THEN CEIL(CAST(S_sn_t4.rest AS DOUBLE) / NULLIF(10, 0)) ELSE FLOOR(CAST(S_sn_t4.rest AS DOUBLE) / NULLIF(10, 0)) END) AS BIGINT) AS rest,
+      (S_sn_t4.rest) / NULLIF(10, 0) AS rest,
       ((S_sn_t4.sum) + ((MOD(S_sn_t4.rest, NULLIF(10, 0))))) AS sum
     FROM
       synalog_home.synalog_home.S_sn_t4 AS S_sn_t4
@@ -246,7 +246,7 @@ DROP TABLE IF EXISTS synalog_home.synalog_home.S_sn_new;
 CREATE TABLE synalog_home.synalog_home.S_sn_new AS WITH t_1_S_MultBodyAggAux_f8 AS (SELECT * FROM (
   
     SELECT
-      CAST((CASE WHEN ((S_sn_delta.rest) < 0) <> ((10) < 0) THEN CEIL(CAST(S_sn_delta.rest AS DOUBLE) / NULLIF(10, 0)) ELSE FLOOR(CAST(S_sn_delta.rest AS DOUBLE) / NULLIF(10, 0)) END) AS BIGINT) AS rest,
+      (S_sn_delta.rest) / NULLIF(10, 0) AS rest,
       ((S_sn_delta.sum) + ((MOD(S_sn_delta.rest, NULLIF(10, 0))))) AS sum
     FROM
       synalog_home.synalog_home.S_sn_delta AS S_sn_delta
@@ -286,7 +286,7 @@ DROP TABLE IF EXISTS synalog_home.synalog_home.S_sn_delta;
 CREATE TABLE synalog_home.synalog_home.S_sn_delta AS WITH t_1_S_MultBodyAggAux_f1 AS (SELECT * FROM (
   
     SELECT
-      CAST((CASE WHEN ((S_sn_new.rest) < 0) <> ((10) < 0) THEN CEIL(CAST(S_sn_new.rest AS DOUBLE) / NULLIF(10, 0)) ELSE FLOOR(CAST(S_sn_new.rest AS DOUBLE) / NULLIF(10, 0)) END) AS BIGINT) AS rest,
+      (S_sn_new.rest) / NULLIF(10, 0) AS rest,
       ((S_sn_new.sum) + ((MOD(S_sn_new.rest, NULLIF(10, 0))))) AS sum
     FROM
       synalog_home.synalog_home.S_sn_new AS S_sn_new
@@ -326,7 +326,7 @@ DROP TABLE IF EXISTS synalog_home.synalog_home.S_sn_new;
 CREATE TABLE synalog_home.synalog_home.S_sn_new AS WITH t_1_S_MultBodyAggAux_f8 AS (SELECT * FROM (
   
     SELECT
-      CAST((CASE WHEN ((S_sn_delta.rest) < 0) <> ((10) < 0) THEN CEIL(CAST(S_sn_delta.rest AS DOUBLE) / NULLIF(10, 0)) ELSE FLOOR(CAST(S_sn_delta.rest AS DOUBLE) / NULLIF(10, 0)) END) AS BIGINT) AS rest,
+      (S_sn_delta.rest) / NULLIF(10, 0) AS rest,
       ((S_sn_delta.sum) + ((MOD(S_sn_delta.rest, NULLIF(10, 0))))) AS sum
     FROM
       synalog_home.synalog_home.S_sn_delta AS S_sn_delta
@@ -366,7 +366,7 @@ DROP TABLE IF EXISTS synalog_home.synalog_home.S_sn_delta;
 CREATE TABLE synalog_home.synalog_home.S_sn_delta AS WITH t_1_S_MultBodyAggAux_f1 AS (SELECT * FROM (
   
     SELECT
-      CAST((CASE WHEN ((S_sn_new.rest) < 0) <> ((10) < 0) THEN CEIL(CAST(S_sn_new.rest AS DOUBLE) / NULLIF(10, 0)) ELSE FLOOR(CAST(S_sn_new.rest AS DOUBLE) / NULLIF(10, 0)) END) AS BIGINT) AS rest,
+      (S_sn_new.rest) / NULLIF(10, 0) AS rest,
       ((S_sn_new.sum) + ((MOD(S_sn_new.rest, NULLIF(10, 0))))) AS sum
     FROM
       synalog_home.synalog_home.S_sn_new AS S_sn_new
@@ -406,7 +406,7 @@ DROP TABLE IF EXISTS synalog_home.synalog_home.S_sn_new;
 CREATE TABLE synalog_home.synalog_home.S_sn_new AS WITH t_1_S_MultBodyAggAux_f8 AS (SELECT * FROM (
   
     SELECT
-      CAST((CASE WHEN ((S_sn_delta.rest) < 0) <> ((10) < 0) THEN CEIL(CAST(S_sn_delta.rest AS DOUBLE) / NULLIF(10, 0)) ELSE FLOOR(CAST(S_sn_delta.rest AS DOUBLE) / NULLIF(10, 0)) END) AS BIGINT) AS rest,
+      (S_sn_delta.rest) / NULLIF(10, 0) AS rest,
       ((S_sn_delta.sum) + ((MOD(S_sn_delta.rest, NULLIF(10, 0))))) AS sum
     FROM
       synalog_home.synalog_home.S_sn_delta AS S_sn_delta
@@ -446,7 +446,7 @@ DROP TABLE IF EXISTS synalog_home.synalog_home.S_sn_delta;
 CREATE TABLE synalog_home.synalog_home.S_sn_delta AS WITH t_1_S_MultBodyAggAux_f1 AS (SELECT * FROM (
   
     SELECT
-      CAST((CASE WHEN ((S_sn_new.rest) < 0) <> ((10) < 0) THEN CEIL(CAST(S_sn_new.rest AS DOUBLE) / NULLIF(10, 0)) ELSE FLOOR(CAST(S_sn_new.rest AS DOUBLE) / NULLIF(10, 0)) END) AS BIGINT) AS rest,
+      (S_sn_new.rest) / NULLIF(10, 0) AS rest,
       ((S_sn_new.sum) + ((MOD(S_sn_new.rest, NULLIF(10, 0))))) AS sum
     FROM
       synalog_home.synalog_home.S_sn_new AS S_sn_new
@@ -486,7 +486,7 @@ DROP TABLE IF EXISTS synalog_home.synalog_home.S_sn_new;
 CREATE TABLE synalog_home.synalog_home.S_sn_new AS WITH t_1_S_MultBodyAggAux_f8 AS (SELECT * FROM (
   
     SELECT
-      CAST((CASE WHEN ((S_sn_delta.rest) < 0) <> ((10) < 0) THEN CEIL(CAST(S_sn_delta.rest AS DOUBLE) / NULLIF(10, 0)) ELSE FLOOR(CAST(S_sn_delta.rest AS DOUBLE) / NULLIF(10, 0)) END) AS BIGINT) AS rest,
+      (S_sn_delta.rest) / NULLIF(10, 0) AS rest,
       ((S_sn_delta.sum) + ((MOD(S_sn_delta.rest, NULLIF(10, 0))))) AS sum
     FROM
       synalog_home.synalog_home.S_sn_delta AS S_sn_delta
@@ -526,7 +526,7 @@ DROP TABLE IF EXISTS synalog_home.synalog_home.S_sn_delta;
 CREATE TABLE synalog_home.synalog_home.S_sn_delta AS WITH t_1_S_MultBodyAggAux_f1 AS (SELECT * FROM (
   
     SELECT
-      CAST((CASE WHEN ((S_sn_new.rest) < 0) <> ((10) < 0) THEN CEIL(CAST(S_sn_new.rest AS DOUBLE) / NULLIF(10, 0)) ELSE FLOOR(CAST(S_sn_new.rest AS DOUBLE) / NULLIF(10, 0)) END) AS BIGINT) AS rest,
+      (S_sn_new.rest) / NULLIF(10, 0) AS rest,
       ((S_sn_new.sum) + ((MOD(S_sn_new.rest, NULLIF(10, 0))))) AS sum
     FROM
       synalog_home.synalog_home.S_sn_new AS S_sn_new
@@ -566,7 +566,7 @@ DROP TABLE IF EXISTS synalog_home.synalog_home.S_sn_new;
 CREATE TABLE synalog_home.synalog_home.S_sn_new AS WITH t_1_S_MultBodyAggAux_f8 AS (SELECT * FROM (
   
     SELECT
-      CAST((CASE WHEN ((S_sn_delta.rest) < 0) <> ((10) < 0) THEN CEIL(CAST(S_sn_delta.rest AS DOUBLE) / NULLIF(10, 0)) ELSE FLOOR(CAST(S_sn_delta.rest AS DOUBLE) / NULLIF(10, 0)) END) AS BIGINT) AS rest,
+      (S_sn_delta.rest) / NULLIF(10, 0) AS rest,
       ((S_sn_delta.sum) + ((MOD(S_sn_delta.rest, NULLIF(10, 0))))) AS sum
     FROM
       synalog_home.synalog_home.S_sn_delta AS S_sn_delta
@@ -606,7 +606,7 @@ DROP TABLE IF EXISTS synalog_home.synalog_home.S_sn_delta;
 CREATE TABLE synalog_home.synalog_home.S_sn_delta AS WITH t_1_S_MultBodyAggAux_f1 AS (SELECT * FROM (
   
     SELECT
-      CAST((CASE WHEN ((S_sn_new.rest) < 0) <> ((10) < 0) THEN CEIL(CAST(S_sn_new.rest AS DOUBLE) / NULLIF(10, 0)) ELSE FLOOR(CAST(S_sn_new.rest AS DOUBLE) / NULLIF(10, 0)) END) AS BIGINT) AS rest,
+      (S_sn_new.rest) / NULLIF(10, 0) AS rest,
       ((S_sn_new.sum) + ((MOD(S_sn_new.rest, NULLIF(10, 0))))) AS sum
     FROM
       synalog_home.synalog_home.S_sn_new AS S_sn_new

@@ -2,4 +2,4 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  REPLACE('a.b.c', '.', '-') AS s;
+  (CASE WHEN '-' IS NOT NULL THEN REPLACE('a.b.c', '.', '-') END) AS s;

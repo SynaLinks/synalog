@@ -62,6 +62,6 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_V.id AS id,
-  (sign((t_0_V.x / NULLIF(2, 0))) * floor(abs((t_0_V.x / NULLIF(2, 0))) + 0.5) + 0) AS v
+  (sign((toFloat64(t_0_V.x) / NULLIF(2, 0))) * floor(abs((toFloat64(t_0_V.x) / NULLIF(2, 0))) + 0.5) + 0) AS v
 FROM
   t_1_V AS t_0_V ORDER BY id;

@@ -71,13 +71,25 @@ t_2_O AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  t_0_C.c AS c
+  synalog_computed.synalog_v0 AS c
 FROM
-  t_1_C AS t_0_C
+  (SELECT
+    *,
+    (SELECT
+      MIN(O.amt) AS synalog_value
+    FROM
+      t_2_O AS O
+    WHERE
+      (O.c = synalog_numbered.synalog_v0) AND
+      (synalog_numbered.synalog_row >= 0)) AS synalog_c0
+  FROM (
+    SELECT *, row_number() OVER () AS synalog_row
+    FROM (
+      SELECT
+        t_0_C.c AS synalog_v0
+      FROM
+        t_1_C AS t_0_C
+    ) AS synalog_read
+  ) AS synalog_numbered) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(O.amt) AS synalog_value
-  FROM
-    t_2_O AS O
-  WHERE
-    (O.c = t_0_C.c)) > 30) ORDER BY c;
+  (synalog_computed.synalog_c0 > 30) ORDER BY c;

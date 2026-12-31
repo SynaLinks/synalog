@@ -10,7 +10,7 @@ WITH RECURSIVE t_1_C_RecursiveCte AS (SELECT * FROM (
 UNION
 SELECT
   (CASE WHEN TYPEOF((t_2_C_RecursiveCte.i) + (1)) = 'real' AND TYPEOF(t_2_C_RecursiveCte.i) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_2_C_RecursiveCte.i) + (1) END) AS i,
-  CASE WHEN ((((t_2_C_RecursiveCte.x) - (2) * CAST((t_2_C_RecursiveCte.x) / NULLIF(2, 0) AS INTEGER))) = 0) THEN CAST((CASE WHEN ((t_2_C_RecursiveCte.x) < 0) <> ((2) < 0) THEN CEIL(CAST(t_2_C_RecursiveCte.x AS REAL) / NULLIF(2, 0)) ELSE FLOOR(CAST(t_2_C_RecursiveCte.x AS REAL) / NULLIF(2, 0)) END) AS INTEGER) ELSE (CASE WHEN TYPEOF(((3) * (t_2_C_RecursiveCte.x)) + (1)) = 'real' AND TYPEOF(t_2_C_RecursiveCte.x) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE ((3) * (t_2_C_RecursiveCte.x)) + (1) END) END AS x,
+  CASE WHEN ((((t_2_C_RecursiveCte.x) - (2) * CAST((t_2_C_RecursiveCte.x) / NULLIF(2, 0) AS INTEGER))) = 0) THEN (t_2_C_RecursiveCte.x) / NULLIF(2, 0) ELSE (CASE WHEN TYPEOF(((3) * (t_2_C_RecursiveCte.x)) + (1)) = 'real' AND TYPEOF(t_2_C_RecursiveCte.x) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE ((3) * (t_2_C_RecursiveCte.x)) + (1) END) END AS x,
   (CASE WHEN TYPEOF((t_2_C_RecursiveCte.synalog_step) + (1)) = 'real' AND TYPEOF(t_2_C_RecursiveCte.synalog_step) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_2_C_RecursiveCte.synalog_step) + (1) END) AS synalog_step
 FROM
   t_1_C_RecursiveCte AS t_2_C_RecursiveCte

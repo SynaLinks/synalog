@@ -47,6 +47,6 @@ WITH t_0_C AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   C.id AS id,
-  CAST((CASE WHEN ((((C.id) * (7))) < 0) <> ((7) < 0) THEN CEIL(CAST(((C.id) * (7)) AS DOUBLE) / NULLIF(7, 0)) ELSE FLOOR(CAST(((C.id) * (7)) AS DOUBLE) / NULLIF(7, 0)) END) AS BIGINT) AS q
+  (((C.id) * (7))) / NULLIF(7, 0) AS q
 FROM
   t_0_C AS C ORDER BY id, q;

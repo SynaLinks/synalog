@@ -42,6 +42,6 @@ WITH t_0_T AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   T.k AS k,
-  (CASE WHEN 2 < 0 OR 2 >= length(splitByString(',', ifNull(T.s, ''))) THEN NULL ELSE arrayElement(splitByString(',', ifNull(T.s, '')), toInt64(2) + 1) END) AS v
+  (CASE WHEN 2 < 0 OR 2 >= length(if(isNull(T.s), [], splitByString(',', ifNull(T.s, '')))) THEN NULL ELSE arrayElement(if(isNull(T.s), [], splitByString(',', ifNull(T.s, ''))), toInt64(2) + 1) END) AS v
 FROM
   t_0_T AS T ORDER BY k;

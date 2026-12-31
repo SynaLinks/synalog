@@ -103,6 +103,6 @@ FROM
   t_3_S AS t_5_S)
 SELECT
   t_0_U.shop AS shop,
-  (t_0_U.u / NULLIF(t_1_T.t, 0)) AS share
+  (toFloat64(t_0_U.u) / NULLIF(t_1_T.t, 0)) AS share
 FROM
   t_2_U AS t_0_U, t_4_T AS t_1_T ORDER BY shop, share;

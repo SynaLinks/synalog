@@ -17,7 +17,7 @@ GROUP BY rest, sum),
 t_20_S_MultBodyAggAux_recursive_head_f2 AS (SELECT * FROM (
   
     SELECT
-      CAST((CASE WHEN ((S_r0.rest) < 0) <> ((10) < 0) THEN CEIL(CAST(S_r0.rest AS FLOAT64) / NULLIF(10, 0)) ELSE FLOOR(CAST(S_r0.rest AS FLOAT64) / NULLIF(10, 0)) END) AS INT64) AS rest,
+      DIV(S_r0.rest, NULLIF(10, 0)) AS rest,
       ((S_r0.sum) + ((MOD(S_r0.rest, NULLIF(10, 0))))) AS sum
     FROM
       t_21_S_r0 AS S_r0
@@ -39,7 +39,7 @@ GROUP BY rest, sum),
 t_18_S_MultBodyAggAux_recursive_head_f3 AS (SELECT * FROM (
   
     SELECT
-      CAST((CASE WHEN ((S_r1.rest) < 0) <> ((10) < 0) THEN CEIL(CAST(S_r1.rest AS FLOAT64) / NULLIF(10, 0)) ELSE FLOOR(CAST(S_r1.rest AS FLOAT64) / NULLIF(10, 0)) END) AS INT64) AS rest,
+      DIV(S_r1.rest, NULLIF(10, 0)) AS rest,
       ((S_r1.sum) + ((MOD(S_r1.rest, NULLIF(10, 0))))) AS sum
     FROM
       t_19_S_r1 AS S_r1
@@ -61,7 +61,7 @@ GROUP BY rest, sum),
 t_16_S_MultBodyAggAux_recursive_head_f4 AS (SELECT * FROM (
   
     SELECT
-      CAST((CASE WHEN ((S_r2.rest) < 0) <> ((10) < 0) THEN CEIL(CAST(S_r2.rest AS FLOAT64) / NULLIF(10, 0)) ELSE FLOOR(CAST(S_r2.rest AS FLOAT64) / NULLIF(10, 0)) END) AS INT64) AS rest,
+      DIV(S_r2.rest, NULLIF(10, 0)) AS rest,
       ((S_r2.sum) + ((MOD(S_r2.rest, NULLIF(10, 0))))) AS sum
     FROM
       t_17_S_r2 AS S_r2
@@ -83,7 +83,7 @@ GROUP BY rest, sum),
 t_14_S_MultBodyAggAux_recursive_head_f5 AS (SELECT * FROM (
   
     SELECT
-      CAST((CASE WHEN ((S_r3.rest) < 0) <> ((10) < 0) THEN CEIL(CAST(S_r3.rest AS FLOAT64) / NULLIF(10, 0)) ELSE FLOOR(CAST(S_r3.rest AS FLOAT64) / NULLIF(10, 0)) END) AS INT64) AS rest,
+      DIV(S_r3.rest, NULLIF(10, 0)) AS rest,
       ((S_r3.sum) + ((MOD(S_r3.rest, NULLIF(10, 0))))) AS sum
     FROM
       t_15_S_r3 AS S_r3
@@ -105,7 +105,7 @@ GROUP BY rest, sum),
 t_12_S_MultBodyAggAux_recursive_head_f6 AS (SELECT * FROM (
   
     SELECT
-      CAST((CASE WHEN ((S_r4.rest) < 0) <> ((10) < 0) THEN CEIL(CAST(S_r4.rest AS FLOAT64) / NULLIF(10, 0)) ELSE FLOOR(CAST(S_r4.rest AS FLOAT64) / NULLIF(10, 0)) END) AS INT64) AS rest,
+      DIV(S_r4.rest, NULLIF(10, 0)) AS rest,
       ((S_r4.sum) + ((MOD(S_r4.rest, NULLIF(10, 0))))) AS sum
     FROM
       t_13_S_r4 AS S_r4
@@ -127,7 +127,7 @@ GROUP BY rest, sum),
 t_10_S_MultBodyAggAux_recursive_head_f7 AS (SELECT * FROM (
   
     SELECT
-      CAST((CASE WHEN ((S_r5.rest) < 0) <> ((10) < 0) THEN CEIL(CAST(S_r5.rest AS FLOAT64) / NULLIF(10, 0)) ELSE FLOOR(CAST(S_r5.rest AS FLOAT64) / NULLIF(10, 0)) END) AS INT64) AS rest,
+      DIV(S_r5.rest, NULLIF(10, 0)) AS rest,
       ((S_r5.sum) + ((MOD(S_r5.rest, NULLIF(10, 0))))) AS sum
     FROM
       t_11_S_r5 AS S_r5
@@ -149,7 +149,7 @@ GROUP BY rest, sum),
 t_8_S_MultBodyAggAux_recursive_head_f8 AS (SELECT * FROM (
   
     SELECT
-      CAST((CASE WHEN ((S_r6.rest) < 0) <> ((10) < 0) THEN CEIL(CAST(S_r6.rest AS FLOAT64) / NULLIF(10, 0)) ELSE FLOOR(CAST(S_r6.rest AS FLOAT64) / NULLIF(10, 0)) END) AS INT64) AS rest,
+      DIV(S_r6.rest, NULLIF(10, 0)) AS rest,
       ((S_r6.sum) + ((MOD(S_r6.rest, NULLIF(10, 0))))) AS sum
     FROM
       t_9_S_r6 AS S_r6
@@ -171,7 +171,7 @@ GROUP BY rest, sum),
 t_6_S_MultBodyAggAux_recursive_head_f9 AS (SELECT * FROM (
   
     SELECT
-      CAST((CASE WHEN ((S_r7.rest) < 0) <> ((10) < 0) THEN CEIL(CAST(S_r7.rest AS FLOAT64) / NULLIF(10, 0)) ELSE FLOOR(CAST(S_r7.rest AS FLOAT64) / NULLIF(10, 0)) END) AS INT64) AS rest,
+      DIV(S_r7.rest, NULLIF(10, 0)) AS rest,
       ((S_r7.sum) + ((MOD(S_r7.rest, NULLIF(10, 0))))) AS sum
     FROM
       t_7_S_r7 AS S_r7
@@ -193,7 +193,7 @@ GROUP BY rest, sum),
 t_4_S_MultBodyAggAux_recursive_head_f10 AS (SELECT * FROM (
   
     SELECT
-      CAST((CASE WHEN ((S_r8.rest) < 0) <> ((10) < 0) THEN CEIL(CAST(S_r8.rest AS FLOAT64) / NULLIF(10, 0)) ELSE FLOOR(CAST(S_r8.rest AS FLOAT64) / NULLIF(10, 0)) END) AS INT64) AS rest,
+      DIV(S_r8.rest, NULLIF(10, 0)) AS rest,
       ((S_r8.sum) + ((MOD(S_r8.rest, NULLIF(10, 0))))) AS sum
     FROM
       t_5_S_r8 AS S_r8
@@ -215,7 +215,7 @@ GROUP BY rest, sum),
 t_2_S_MultBodyAggAux_recursive_head_f11 AS (SELECT * FROM (
   
     SELECT
-      CAST((CASE WHEN ((S_r9.rest) < 0) <> ((10) < 0) THEN CEIL(CAST(S_r9.rest AS FLOAT64) / NULLIF(10, 0)) ELSE FLOOR(CAST(S_r9.rest AS FLOAT64) / NULLIF(10, 0)) END) AS INT64) AS rest,
+      DIV(S_r9.rest, NULLIF(10, 0)) AS rest,
       ((S_r9.sum) + ((MOD(S_r9.rest, NULLIF(10, 0))))) AS sum
     FROM
       t_3_S_r9 AS S_r9

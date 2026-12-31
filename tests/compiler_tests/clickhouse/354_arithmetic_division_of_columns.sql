@@ -11,4 +11,4 @@ SET transform_null_in = 1;
 SELECT
   1 AS a,
   4 AS b,
-  (1 / NULLIF(4, 0)) AS q;
+  (toFloat64(1) / NULLIF(4, 0)) AS q;

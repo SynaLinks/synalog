@@ -11,6 +11,6 @@ WITH t_0_C AS (SELECT * FROM VALUES
 AS UNUSED_TABLE_NAME(id, code, zone, x))
 SELECT
   C.id AS id,
-  CAST((CASE WHEN ((((C.id) * (7))) < 0) <> ((2) < 0) THEN CEIL(CAST(((C.id) * (7)) AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(((C.id) * (7)) AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) AS q
+  (((C.id) * (7))) DIV NULLIF(2, 0) AS q
 FROM
   t_0_C AS C ORDER BY id NULLS LAST, q NULLS LAST;

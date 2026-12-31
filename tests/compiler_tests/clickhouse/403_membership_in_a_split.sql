@@ -12,4 +12,4 @@ SELECT
   x_1 AS p
 FROM
   (SELECT 'singleton' as s) as unused_singleton
-  ARRAY JOIN splitByString(',', ifNull('c,a,b', '')) AS x_1 ORDER BY p;
+  ARRAY JOIN if(isNull('c,a,b'), [], splitByString(',', ifNull('c,a,b', ''))) AS x_1 ORDER BY p;

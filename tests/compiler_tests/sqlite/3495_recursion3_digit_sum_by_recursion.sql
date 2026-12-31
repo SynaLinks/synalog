@@ -9,7 +9,7 @@ WITH RECURSIVE t_2_S_RecursiveCte AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME
 UNION
 SELECT
-  CAST((CASE WHEN ((t_3_S_RecursiveCte.rest) < 0) <> ((10) < 0) THEN CEIL(CAST(t_3_S_RecursiveCte.rest AS REAL) / NULLIF(10, 0)) ELSE FLOOR(CAST(t_3_S_RecursiveCte.rest AS REAL) / NULLIF(10, 0)) END) AS INTEGER) AS rest,
+  (t_3_S_RecursiveCte.rest) / NULLIF(10, 0) AS rest,
   (CASE WHEN TYPEOF((t_3_S_RecursiveCte.sum) + ((((t_3_S_RecursiveCte.rest) - (10) * CAST((t_3_S_RecursiveCte.rest) / NULLIF(10, 0) AS INTEGER))))) = 'real' AND TYPEOF(t_3_S_RecursiveCte.sum) = 'integer' AND TYPEOF((((t_3_S_RecursiveCte.rest) - (10) * CAST((t_3_S_RecursiveCte.rest) / NULLIF(10, 0) AS INTEGER)))) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_3_S_RecursiveCte.sum) + ((((t_3_S_RecursiveCte.rest) - (10) * CAST((t_3_S_RecursiveCte.rest) / NULLIF(10, 0) AS INTEGER)))) END) AS sum,
   (CASE WHEN TYPEOF((t_3_S_RecursiveCte.synalog_step) + (1)) = 'real' AND TYPEOF(t_3_S_RecursiveCte.synalog_step) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_3_S_RecursiveCte.synalog_step) + (1) END) AS synalog_step
 FROM

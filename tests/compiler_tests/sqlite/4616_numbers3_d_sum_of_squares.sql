@@ -44,6 +44,6 @@ WITH t_1_X AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM((CASE WHEN TYPEOF((t_0_X.x) * (t_0_X.x)) = 'real' AND TYPEOF(t_0_X.x) = 'integer' AND TYPEOF(t_0_X.x) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_0_X.x) * (t_0_X.x) END)) AS s
+  SUM(((t_0_X.x) * (t_0_X.x))) AS s
 FROM
   t_1_X AS t_0_X;

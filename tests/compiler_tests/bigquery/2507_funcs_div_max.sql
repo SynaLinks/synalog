@@ -46,6 +46,6 @@ WITH t_0_C AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  MAX(CAST((CASE WHEN ((((C.id) * (10))) < 0) <> ((3) < 0) THEN CEIL(CAST(((C.id) * (10)) AS FLOAT64) / NULLIF(3, 0)) ELSE FLOOR(CAST(((C.id) * (10)) AS FLOAT64) / NULLIF(3, 0)) END) AS INT64)) AS m
+  MAX(DIV(((C.id) * (10)), NULLIF(3, 0))) AS m
 FROM
   t_0_C AS C;

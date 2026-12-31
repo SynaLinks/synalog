@@ -42,7 +42,7 @@ CREATE TABLE synalog_home.C_sn_t1 ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_f
   
     SELECT
       ((((C_sn_t0.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_t0.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_t0.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_t0.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_t0.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_t0.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_t0.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_t0.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_t0.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_t0.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_t0.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_t0.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_t0.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_t0.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_t0.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_t0.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_t0 AS C_sn_t0
     WHERE
@@ -75,7 +75,7 @@ CREATE TABLE synalog_home.C_sn_t2 ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_f
   
     SELECT
       ((((C_sn_t1.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_t1.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_t1.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_t1.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_t1.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_t1.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_t1.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_t1.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_t1.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_t1.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_t1.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_t1.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_t1.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_t1.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_t1.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_t1.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_t1 AS C_sn_t1
     WHERE
@@ -108,7 +108,7 @@ CREATE TABLE synalog_home.C_sn_t3 ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_f
   
     SELECT
       ((((C_sn_t2.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_t2.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_t2.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_t2.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_t2.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_t2.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_t2.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_t2.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_t2.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_t2.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_t2.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_t2.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_t2.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_t2.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_t2.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_t2.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_t2 AS C_sn_t2
     WHERE
@@ -141,7 +141,7 @@ CREATE TABLE synalog_home.C_sn_t4 ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_f
   
     SELECT
       ((((C_sn_t3.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_t3.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_t3.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_t3.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_t3.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_t3.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_t3.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_t3.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_t3.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_t3.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_t3.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_t3.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_t3.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_t3.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_t3.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_t3.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_t3 AS C_sn_t3
     WHERE
@@ -174,7 +174,7 @@ CREATE TABLE synalog_home.C_sn_t5 ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_f
   
     SELECT
       ((((C_sn_t4.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_t4.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_t4.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_t4.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_t4.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_t4.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_t4.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_t4.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_t4.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_t4.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_t4.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_t4.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_t4.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_t4.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_t4.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_t4.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_t4 AS C_sn_t4
     WHERE
@@ -255,7 +255,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -294,7 +294,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -333,7 +333,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -372,7 +372,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -411,7 +411,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -450,7 +450,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -489,7 +489,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -528,7 +528,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -567,7 +567,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -606,7 +606,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -645,7 +645,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -684,7 +684,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -723,7 +723,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -762,7 +762,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -801,7 +801,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -840,7 +840,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -879,7 +879,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -918,7 +918,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -957,7 +957,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -996,7 +996,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -1035,7 +1035,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -1074,7 +1074,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -1113,7 +1113,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -1152,7 +1152,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -1191,7 +1191,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -1230,7 +1230,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -1269,7 +1269,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -1308,7 +1308,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -1347,7 +1347,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -1386,7 +1386,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -1425,7 +1425,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -1464,7 +1464,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -1503,7 +1503,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -1542,7 +1542,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -1581,7 +1581,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -1620,7 +1620,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -1659,7 +1659,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -1698,7 +1698,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -1737,7 +1737,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -1776,7 +1776,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -1815,7 +1815,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -1854,7 +1854,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -1893,7 +1893,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -1932,7 +1932,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -1971,7 +1971,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -2010,7 +2010,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -2049,7 +2049,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -2088,7 +2088,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -2127,7 +2127,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -2166,7 +2166,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -2205,7 +2205,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -2244,7 +2244,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -2283,7 +2283,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -2322,7 +2322,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -2361,7 +2361,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -2400,7 +2400,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -2439,7 +2439,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -2478,7 +2478,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -2517,7 +2517,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -2556,7 +2556,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -2595,7 +2595,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -2634,7 +2634,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -2673,7 +2673,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -2712,7 +2712,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -2751,7 +2751,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -2790,7 +2790,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -2829,7 +2829,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -2868,7 +2868,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -2907,7 +2907,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -2946,7 +2946,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -2985,7 +2985,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -3024,7 +3024,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -3063,7 +3063,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -3102,7 +3102,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -3141,7 +3141,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -3180,7 +3180,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -3219,7 +3219,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -3258,7 +3258,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -3297,7 +3297,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -3336,7 +3336,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -3375,7 +3375,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -3414,7 +3414,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -3453,7 +3453,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -3492,7 +3492,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -3531,7 +3531,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -3570,7 +3570,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -3609,7 +3609,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -3648,7 +3648,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -3687,7 +3687,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -3726,7 +3726,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -3765,7 +3765,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -3804,7 +3804,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -3843,7 +3843,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -3882,7 +3882,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -3921,7 +3921,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -3960,7 +3960,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -3999,7 +3999,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -4038,7 +4038,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -4077,7 +4077,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -4116,7 +4116,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -4155,7 +4155,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -4194,7 +4194,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -4233,7 +4233,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -4272,7 +4272,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -4311,7 +4311,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -4350,7 +4350,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -4389,7 +4389,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -4428,7 +4428,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -4467,7 +4467,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -4506,7 +4506,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -4545,7 +4545,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -4584,7 +4584,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -4623,7 +4623,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -4662,7 +4662,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -4701,7 +4701,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -4740,7 +4740,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -4779,7 +4779,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -4818,7 +4818,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE
@@ -4857,7 +4857,7 @@ CREATE TABLE synalog_home.C_sn_new ENGINE = Memory AS WITH t_1_C_MultBodyAggAux_
   
     SELECT
       ((((C_sn_delta.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_delta.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_delta.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_delta.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_delta.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_delta.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_delta AS C_sn_delta
     WHERE
@@ -4896,7 +4896,7 @@ CREATE TABLE synalog_home.C_sn_delta ENGINE = Memory AS WITH t_1_C_MultBodyAggAu
   
     SELECT
       ((((C_sn_new.i) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.i) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.i)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS i,
-      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(trunc(C_sn_new.x / if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
+      CASE WHEN (((C_sn_new.x) % NULLIF(2, 0)) = 0) THEN if(2 = 0, NULL, toInt64(intDiv(C_sn_new.x, if(2 = 0, 1, 2)))) ELSE (((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((3) * (C_sn_new.x)) + (1)) * toInt8(1)) - (((toFloat64(3)) * (toFloat64(C_sn_new.x))) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) END AS x
     FROM
       synalog_home.C_sn_new AS C_sn_new
     WHERE

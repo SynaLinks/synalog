@@ -10,7 +10,7 @@ SET transform_null_in = 1;
 
 SELECT
   x_3 AS t,
-  toInt64(length(splitByString(' ', ifNull(x_3, '')))) AS n
+  toInt64(length(if(isNull(x_3), [], splitByString(' ', ifNull(x_3, ''))))) AS n
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN ['hello', 'a b c'] AS x_3 ORDER BY t;

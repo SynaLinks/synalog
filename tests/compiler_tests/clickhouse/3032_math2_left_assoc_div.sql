@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  ((64 / NULLIF(4, 0)) / NULLIF(2, 0)) AS v;
+  (toFloat64((toFloat64(64) / NULLIF(4, 0))) / NULLIF(2, 0)) AS v;

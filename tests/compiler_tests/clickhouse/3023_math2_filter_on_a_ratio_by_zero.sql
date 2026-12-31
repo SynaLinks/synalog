@@ -39,4 +39,4 @@ SELECT
 FROM
   t_0_V AS V
 WHERE
-  (((V.x / NULLIF(V.z, 0)) > 1 OR /* NaN */ ((V.x / NULLIF(V.z, 0)) <> (V.x / NULLIF(V.z, 0)) AND 1 = 1)));
+  (((toFloat64(V.x) / NULLIF(V.z, 0)) > 1 OR /* NaN */ ((toFloat64(V.x) / NULLIF(V.z, 0)) <> (toFloat64(V.x) / NULLIF(V.z, 0)) AND 1 = 1)));

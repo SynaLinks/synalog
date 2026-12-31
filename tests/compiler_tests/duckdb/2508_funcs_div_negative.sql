@@ -8,4 +8,4 @@ drop type if exists synalog_home.synalogrecord893574736 cascade; create type syn
 create sequence if not exists synalog_home.eternal_logical_sequence;
 
 SELECT
-  CAST((CASE WHEN ((-7) < 0) <> ((2) < 0) THEN CEIL(CAST(-7 AS DOUBLE) / NULLIF(2, 0)) ELSE FLOOR(CAST(-7 AS DOUBLE) / NULLIF(2, 0)) END) AS BIGINT) AS q;
+  (-7) // NULLIF(2, 0) AS q;

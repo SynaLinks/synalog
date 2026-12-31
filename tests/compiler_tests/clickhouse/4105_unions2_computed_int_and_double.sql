@@ -60,7 +60,7 @@ t_0_U AS (SELECT * FROM (
   
     SELECT
       A.x AS x,
-      (A.x / NULLIF(2, 0)) AS v
+      (toFloat64(A.x) / NULLIF(2, 0)) AS v
     FROM
       t_1_A AS A
    UNION ALL

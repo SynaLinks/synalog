@@ -21,7 +21,7 @@ WITH t_0_Value AS (SELECT * FROM (
 SELECT
   Value.id AS id,
   Value.x AS x,
-  CASE WHEN (IIF(Value.x IS NULL, null, IN_LIST(Value.x, JSON_ARRAY(2, null)))) THEN 1 ELSE 0 END AS found,
-  CASE WHEN NOT (IIF(Value.x IS NULL, null, IN_LIST(Value.x, JSON_ARRAY(2, null)))) THEN 1 ELSE 0 END AS missing
+  CASE WHEN (IIF(Value.x IS NULL OR JSON_ARRAY(2, null) IS NULL, null, IN_LIST(Value.x, JSON_ARRAY(2, null)))) THEN 1 ELSE 0 END AS found,
+  CASE WHEN NOT (IIF(Value.x IS NULL OR JSON_ARRAY(2, null) IS NULL, null, IN_LIST(Value.x, JSON_ARRAY(2, null)))) THEN 1 ELSE 0 END AS missing
 FROM
   t_0_Value AS Value ORDER BY id NULLS LAST;

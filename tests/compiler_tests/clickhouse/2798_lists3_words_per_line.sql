@@ -32,6 +32,6 @@ WITH t_0_W AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   W.id AS id,
-  toInt64(length(splitByString(' ', ifNull(W.s, '')))) AS n
+  toInt64(length(if(isNull(W.s), [], splitByString(' ', ifNull(W.s, ''))))) AS n
 FROM
   t_0_W AS W ORDER BY id, n;

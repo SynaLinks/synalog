@@ -29,6 +29,6 @@ t_1_L AS (SELECT
 FROM
   t_5_V AS t_2_V)
 SELECT
-  ARRAY_TO_STRING(t_0_L.l, '-') AS s
+  (CASE WHEN t_0_L.l IS NOT NULL AND '-' IS NOT NULL THEN COALESCE(ARRAY_TO_STRING(t_0_L.l, '-'), '') END) AS s
 FROM
   t_1_L AS t_0_L;

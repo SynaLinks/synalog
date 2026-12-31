@@ -52,6 +52,6 @@ WITH t_1_X AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_X.k AS k,
-  (t_0_X.x / NULLIF(-4, 0)) AS v
+  (toFloat64(t_0_X.x) / NULLIF(-4, 0)) AS v
 FROM
   t_1_X AS t_0_X ORDER BY k;

@@ -775,6 +775,11 @@ pub trait Dialect {
         sql.to_string()
     }
 
+    /// Whether a list can hold lists.
+    fn has_lists_of_lists(&self) -> bool {
+        true
+    }
+
     /// `sql`, of type `ty`, as what GROUP BY tells values apart by.
     fn group_key(&self, _ty: &Type, sql: &str) -> String {
         sql.to_string()
@@ -972,6 +977,11 @@ impl Dialect for BigQueryDialect {
     fn comparable(&self, ty: &Type, sql: &str) -> String {
         if is_nested(ty) { format!("TO_JSON_STRING({sql})") } else { sql.to_string() }
     }
+    // It has no `=` of arrays. The JSON text of a null is 'null'.
+    fn equal_nested(&self, ty: &Type) -> Option<String> {
+        Some(format!("IF({{0}} IS NULL, NULL, {}) = IF({{1}} IS NULL, NULL, {})", self.comparable(ty, "{0}"), self.comparable(ty, "{1}")))
+    }
+    fn has_lists_of_lists(&self) -> bool { false }
     fn bind_value(&self) -> &'static str { "(SELECT {body} FROM UNNEST([{0}]) AS synalog_v)" }
     fn double_type(&self) -> &'static str { "FLOAT64" }
     fn number_to_string(&self) -> Option<&'static str> {
@@ -3207,7 +3217,8 @@ impl Dialect for ClickHouseDialect {
         m.insert("Range", "arrayMap(x -> toInt64(x), range(toUInt64(greatest({0}, 0))))");
         m.insert("Join", "arrayStringConcat({0}, {1})");
         // An array is never null here (splitByString of a nullable text fails).
-        m.insert("Split", "splitByString({1}, ifNull({0}, ''))");
+        // That of a null text is the null list, which is empty.
+        m.insert("Split", "if(isNull({0}), [], splitByString({1}, ifNull({0}, '')))");
         m.insert("ArrayConcat", "arrayConcat({0}, {1})");
         // groupArray skips nulls: the values are collected in tuples.
         m.insert("List", "arrayMap(t -> t.1, groupArray(tuple(%s)))");
@@ -3232,7 +3243,8 @@ impl Dialect for ClickHouseDialect {
 
     fn infix_operators(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
-        m.insert("/", "{0} / NULLIF({1}, 0)");
+        // In floats: a decimal divided keeps its scale here (10.25 / 2 is 5.12).
+        m.insert("/", "toFloat64({0}) / NULLIF({1}, 0)");
         m.insert("%", "({0}) % NULLIF({1}, 0)");
         m.insert("++", "concat(%s, %s)");
         // A null in the list is no element (`!(1 in [2, null])` holds), a null
