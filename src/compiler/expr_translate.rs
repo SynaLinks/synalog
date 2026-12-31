@@ -1305,7 +1305,13 @@ impl<'a> ExprTranslator<'a> {
                                 continue;
                             }
                             let floats = indexed.first().is_some_and(|(_, e)| self.is_float_value(e));
-                            let tmpl = floats.then(|| self.dialect.of_floats(pred_name)).flatten().unwrap_or(tmpl);
+                            let whole = indexed.iter().all(|(_, e)| self.number(e) == Some(Number::Int));
+                            let tmpl = match (pred_name, indexed.len()) {
+                                ("Div", 2) if whole => self.dialect.whole_division(),
+                                // As it is: the engine's own may go through a float.
+                                ("Floor" | "Ceil" | "Ceiling" | "Trunc" | "Round", 1) if whole => "{0}",
+                                _ => floats.then(|| self.dialect.of_floats(pred_name)).flatten().unwrap_or(tmpl),
+                            };
                             let tmpl = match indexed.first() {
                                 Some((_, e)) if self.dialect.zeros_apart(pred_name) => {
                                     tmpl.replace("%s", "{0}").replace("{0}", &self.one_zero(pred_name, e, "{0}"))

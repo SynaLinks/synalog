@@ -467,6 +467,12 @@ pub trait Dialect {
         None
     }
 
+    /// `Div` of whole numbers, exact: through a float, one past 2^53 loses
+    /// digits. Toward zero, and null by zero.
+    fn whole_division(&self) -> &'static str {
+        "({0}) / NULLIF({1}, 0)"
+    }
+
     /// The template of a built-in whose first argument holds floats, where
     /// the engine's own function does not take a NaN as the others do: it is
     /// the greatest number, and what is computed of one is one.
@@ -919,6 +925,7 @@ pub fn get(engine: &str) -> Result<Box<dyn Dialect>, CompileError> {
 pub struct BigQueryDialect;
 
 impl Dialect for BigQueryDialect {
+    fn whole_division(&self) -> &'static str { "DIV({0}, NULLIF({1}, 0))" }
     fn try_cast(&self, to: CastType, sql_type: &str) -> String {
         match to {
             CastType::Int(..) => format!("SAFE_CAST(ROUND(SAFE_CAST(TRIM(CAST({{0}} AS STRING)) AS BIGNUMERIC)) AS {sql_type})"),
@@ -1412,6 +1419,7 @@ Char(code) = SqlExpr("CHAR({code})", {code:});
 pub struct PostgreSqlDialect;
 
 impl Dialect for PostgreSqlDialect {
+    fn whole_division(&self) -> &'static str { "CAST(DIV(CAST({0} AS numeric), NULLIF({1}, 0)) AS BIGINT)" }
     fn try_cast(&self, to: CastType, sql_type: &str) -> String {
         // OFFSET 0 keeps the planner from computing the cast of a constant
         // before its test.
@@ -2267,6 +2275,7 @@ Array(a) = SqlExpr(
 pub struct DatabricksDialect;
 
 impl Dialect for DatabricksDialect {
+    fn whole_division(&self) -> &'static str { "({0}) DIV NULLIF({1}, 0)" }
     fn try_cast(&self, to: CastType, sql_type: &str) -> String {
         match to {
             CastType::Int(..) => format!("TRY_CAST(ROUND(TRY_CAST(CAST({{0}} AS STRING) AS DECIMAL(38,18))) AS {sql_type})"),
@@ -2520,6 +2529,7 @@ Array(a) = SqlExpr(
 pub struct DuckDbDialect;
 
 impl Dialect for DuckDbDialect {
+    fn whole_division(&self) -> &'static str { "({0}) // NULLIF({1}, 0)" }
     fn number_of_text(&self, float: bool) -> String {
         if float { "CAST({0} AS DOUBLE)" } else { "CAST({0} AS BIGINT)" }.to_string()
     }
@@ -2805,6 +2815,7 @@ fn clickhouse_checks<'a>(exact: &str, steps: impl IntoIterator<Item = (&'a str, 
 }
 
 impl Dialect for ClickHouseDialect {
+    fn whole_division(&self) -> &'static str { "if({1} = 0, NULL, toInt64(intDiv({0}, if({1} = 0, 1, {1}))))" }
     fn types_records(&self) -> bool { true }
     fn integer_literal(&self, text: &str) -> String {
         // Unsigned here: of 32 bits it still has a type with a signed one.
@@ -3275,6 +3286,7 @@ fn mysql_scalar_key(v: &str) -> String {
 }
 
 impl Dialect for MySqlDialect {
+    fn whole_division(&self) -> &'static str { "({0}) DIV NULLIF({1}, 0)" }
     fn number_of_text(&self, float: bool) -> String {
         // CAST reads what it can of any text ('12abc' is 12), and keeps the
         // largest integer of a larger one. UUID_TO_BIN is what fails in a query,
