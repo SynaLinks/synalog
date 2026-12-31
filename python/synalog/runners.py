@@ -621,7 +621,6 @@ class DuckDbSession(Session):
             ) from None
         path = _project_file(connection, loads) if connection is not None else None
         # What a run computes is stored in memory, beside the project's file.
-        self.duckdb = duckdb
         self.conn = duckdb.connect(":memory:")
         if path is not None:
             self._attach(path)
@@ -677,11 +676,24 @@ class DuckDbSession(Session):
         except ImportError:
             raise RunnerUnavailable("Clingo(...) on duckdb needs the 'numpy' package: pip install numpy") from None
 
+        failed: dict[str, str] = {}
+
         def models(by, predicates, facts):
-            found = _synalog.clingo(source, by, predicates, facts, import_root=import_root)
+            # DuckDB calls a function that fails again and again: a search out
+            # of time would take its time each time.
+            call = json.dumps([by, predicates, facts])
+            if call in failed:
+                raise ValueError(failed[call])
+            try:
+                found = _synalog.clingo(source, by, predicates, facts, import_root=import_root)
+            except ValueError as e:
+                failed[call] = str(e)
+                raise
             return [{"model_id": i, "model": model} for i, model in enumerate(found)]
 
-        with contextlib.suppress(self.duckdb.InvalidInputException):
+        import duckdb
+
+        with contextlib.suppress(duckdb.InvalidInputException):
             self.conn.remove_function("Clingo")  # of the program run before
         fact = "STRUCT(predicate VARCHAR, args VARCHAR[])"
         self.conn.create_function(

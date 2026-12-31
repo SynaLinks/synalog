@@ -229,3 +229,21 @@ def test_the_types_of_the_database_stay_for_the_query():
     # Off duckdb the plan is made again once the models are known.
     (step,) = _synalog.plan(READ, "HappyIn", engine="sqlite", types={"t": {"x": "Float", "n": ("Int", "BIGINT")}})
     assert step["plan"]["types"] == {"t": {"x": "Float", "n": ("Int", "BIGINT")}}
+
+
+@pytest.mark.parametrize("engine", ["duckdb", "sqlite"])
+def test_a_search_that_fails_is_run_once(engine, monkeypatch):
+    # DuckDB calls a function that fails several times: each took the time limit.
+    calls = []
+    search = _synalog.clingo
+    monkeypatch.setattr(_synalog, "clingo", lambda *args, **options: (calls.append(args), search(*args, **options))[1])
+    source = """@ConstrainedSearch(W, models_limit: 1, time_limit: 0.2);
+    Pigeon(p:) :- p in Range(12); Hole(h:) :- h in Range(11);
+    In(p:, h:) couldbe :- Pigeon(p:), Hole(h:);
+    Out() cantbe :- Pigeon(p:), Count{ h :- In(p:, h:) } != 1;
+    Shared() cantbe :- In(p: a, h:), In(p: b, h:), a < b;
+    W() = Clingo(["Pigeon", "Hole", "In", "Out", "Shared"], []);
+    Q(n: Size(w)) :- w == W();"""
+    with pytest.raises(Exception, match="did not finish within 0.2 seconds"):  # DuckDB has its own exception
+        synalog.execute(source, "Q", engine=engine)
+    assert len(calls) == 1
