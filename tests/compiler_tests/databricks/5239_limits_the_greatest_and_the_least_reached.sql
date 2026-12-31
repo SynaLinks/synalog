@@ -1,0 +1,7 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
+SELECT
+  ((CAST(ROUND(9223372036854775806) AS BIGINT)) + (CAST(ROUND(1) AS BIGINT))) AS sum,
+  ((- CAST(ROUND(9223372036854775806) AS BIGINT)) - (CAST(ROUND(1) AS BIGINT))) AS difference,
+  ((CAST(ROUND(1317624576693539401) AS BIGINT)) * (CAST(ROUND(7) AS BIGINT))) AS product;

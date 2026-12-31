@@ -1,0 +1,356 @@
+{
+  "rule": [
+    {
+      "body": {
+        "conjunction": {
+          "conjunct": [
+            {
+              "predicate": {
+                "predicate_name": "orders",
+                "record": {
+                  "field_value": [
+                    {
+                      "field": "id",
+                      "value": {
+                        "expression": {
+                          "variable": {
+                            "var_name": "id"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "field": "amount",
+                      "value": {
+                        "expression": {
+                          "variable": {
+                            "var_name": "amount"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "field": "weight",
+                      "value": {
+                        "expression": {
+                          "variable": {
+                            "var_name": "weight"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "field": "name",
+                      "value": {
+                        "expression": {
+                          "variable": {
+                            "var_name": "name"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "field": "paid",
+                      "value": {
+                        "expression": {
+                          "variable": {
+                            "var_name": "paid"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "field": "at",
+                      "value": {
+                        "expression": {
+                          "variable": {
+                            "var_name": "at"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "field": "tags",
+                      "value": {
+                        "expression": {
+                          "variable": {
+                            "var_name": "tags"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "field": "address",
+                      "value": {
+                        "expression": {
+                          "variable": {
+                            "var_name": "address"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "field": "extra",
+                      "value": {
+                        "expression": {
+                          "variable": {
+                            "var_name": "extra"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "full_text": "Orders(id:, amount:, weight:, name:, paid:, at:, tags:, address:, extra:) :-\n  orders(id:, amount:, weight:, name:, paid:, at:, tags:, address:, extra:),\n  id ~ Required(Int), amount ~ Decimal(12, 2), weight ~ Float, name ~ Str, paid ~ Bool, at ~ Time,\n  tags ~ [Required(Str)], address ~ {city: Str, zips: [Int]}, extra ~ {a: Num, ...}",
+      "head": {
+        "predicate_name": "Orders",
+        "record": {
+          "field_value": [
+            {
+              "field": "id",
+              "value": {
+                "expression": {
+                  "variable": {
+                    "var_name": "id"
+                  }
+                }
+              }
+            },
+            {
+              "field": "amount",
+              "value": {
+                "expression": {
+                  "variable": {
+                    "var_name": "amount"
+                  }
+                }
+              }
+            },
+            {
+              "field": "weight",
+              "value": {
+                "expression": {
+                  "variable": {
+                    "var_name": "weight"
+                  }
+                }
+              }
+            },
+            {
+              "field": "name",
+              "value": {
+                "expression": {
+                  "variable": {
+                    "var_name": "name"
+                  }
+                }
+              }
+            },
+            {
+              "field": "paid",
+              "value": {
+                "expression": {
+                  "variable": {
+                    "var_name": "paid"
+                  }
+                }
+              }
+            },
+            {
+              "field": "at",
+              "value": {
+                "expression": {
+                  "variable": {
+                    "var_name": "at"
+                  }
+                }
+              }
+            },
+            {
+              "field": "tags",
+              "value": {
+                "expression": {
+                  "variable": {
+                    "var_name": "tags"
+                  }
+                }
+              }
+            },
+            {
+              "field": "address",
+              "value": {
+                "expression": {
+                  "variable": {
+                    "var_name": "address"
+                  }
+                }
+              }
+            },
+            {
+              "field": "extra",
+              "value": {
+                "expression": {
+                  "variable": {
+                    "var_name": "extra"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "typing": [
+        {
+          "expression": {
+            "variable": {
+              "var_name": "id"
+            }
+          },
+          "type": "Required(Int)"
+        },
+        {
+          "expression": {
+            "variable": {
+              "var_name": "amount"
+            }
+          },
+          "type": "Decimal(12, 2)"
+        },
+        {
+          "expression": {
+            "variable": {
+              "var_name": "weight"
+            }
+          },
+          "type": "Float"
+        },
+        {
+          "expression": {
+            "variable": {
+              "var_name": "name"
+            }
+          },
+          "type": "Str"
+        },
+        {
+          "expression": {
+            "variable": {
+              "var_name": "paid"
+            }
+          },
+          "type": "Bool"
+        },
+        {
+          "expression": {
+            "variable": {
+              "var_name": "at"
+            }
+          },
+          "type": "Time"
+        },
+        {
+          "expression": {
+            "variable": {
+              "var_name": "tags"
+            }
+          },
+          "type": "[Required(Str)]"
+        },
+        {
+          "expression": {
+            "variable": {
+              "var_name": "address"
+            }
+          },
+          "type": "{city: Str, zips: [Int]}"
+        },
+        {
+          "expression": {
+            "variable": {
+              "var_name": "extra"
+            }
+          },
+          "type": "{a: Num, ...}"
+        }
+      ]
+    },
+    {
+      "body": {
+        "conjunction": {
+          "conjunct": [
+            {
+              "predicate": {
+                "predicate_name": "Orders",
+                "record": {
+                  "field_value": [
+                    {
+                      "field": "id",
+                      "value": {
+                        "expression": {
+                          "variable": {
+                            "var_name": "id"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "field": "name",
+                      "value": {
+                        "expression": {
+                          "variable": {
+                            "var_name": "name"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "full_text": "Q(id:) :- Orders(id:, name:), id ~ Num, name ~ Str",
+      "head": {
+        "predicate_name": "Q",
+        "record": {
+          "field_value": [
+            {
+              "field": "id",
+              "value": {
+                "expression": {
+                  "variable": {
+                    "var_name": "id"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "typing": [
+        {
+          "expression": {
+            "variable": {
+              "var_name": "id"
+            }
+          },
+          "type": "Num"
+        },
+        {
+          "expression": {
+            "variable": {
+              "var_name": "name"
+            }
+          },
+          "type": "Str"
+        }
+      ]
+    }
+  ]
+}
