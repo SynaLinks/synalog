@@ -189,14 +189,27 @@ CLICKHOUSE: dict[str, Known] = {
     'test_program_rows[lists4/split_semicolon_size-rows-0]': NULL_LIST,
 }
 
+NESTED_ON_PRESTO = Known(
+    "Presto: a subquery that reads the outer row holds no other that does",
+    refused("Given correlated subquery is not supported", "PrestoUserError"),
+)
+AGGREGATE_OF_BOTH = "an aggregate in a subquery is not of a value computed of both the outer row and its own"
+
 PRESTO: dict[str, Known] = {
-    'test_program_rows[per_row/nested-rows-0]': Known(
-        "Presto: a subquery that reads the outer row holds no other that does",
-        refused("Given correlated subquery is not supported", "PrestoUserError"),
+    'test_program_rows[per_row/nested-rows-0]': NESTED_ON_PRESTO,
+    'test_program_rows[per_row/null_in_the_sum-rows-0]': Known(
+        f"Presto: {AGGREGATE_OF_BOTH}", refused("Given correlated subquery is not supported", "PrestoUserError")
+    ),
+}
+
+DATABRICKS: dict[str, Known] = {
+    'test_program_rows[per_row/null_in_the_sum-rows-0]': Known(
+        f"Spark: {AGGREGATE_OF_BOTH}", refused("AGGREGATE_FUNCTION_MIXED_OUTER_LOCAL_REFERENCES", "OperationalError")
     ),
 }
 
 KNOWN_FAILURES: dict[str, dict[str, Known]] = {
     "clickhouse": CLICKHOUSE,
     "presto": PRESTO,
+    "databricks": DATABRICKS,
 }
