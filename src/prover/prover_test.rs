@@ -86,3 +86,36 @@ fn a_text_of_any_characters_is_followed() {
     let rules = "P(x:) :- t(x:), x in [\"a\0b\", \"c\"];";
     assert!(proof(rules, "∀ x, P x → x ≠ \"d\"", "duckdb").proved);
 }
+
+/// Of values only compared, so of any type: whether that type, and its
+/// collation, are as the proof takes them, only the data tells.
+#[test]
+fn values_that_are_compared_are_assumed_to_compare_as_they_are() {
+    let rules = "O(c:) :- t(c:);\nP(c:, n? Count= 1) distinct :- O(c:);";
+    for engine in ENGINES {
+        let found = proof(rules, "∀ c n, P c n → O c", engine);
+        assert_eq!((found.proved, found.assuming.len()), (false, 0), "a null is in no O");
+        let found = proof(&rules.replace("O(c:) :- t(c:)", "O(c:) :- t(c:), c is not null"), "∀ c n, P c n → O c", engine);
+        assert!(found.proved && found.assuming[0].said.starts_with("t.c holds values without a collation"), "{found:?}");
+        assert_eq!(found.assuming[0].kind, "value");
+    }
+}
+
+#[test]
+fn a_declared_type_is_not_assumed_again() {
+    let declared = "T(x:) :- t(x:), x ~ Float;\nP(x:) :- T(x:), x > 1;";
+    for engine in ENGINES {
+        let found = proof(declared, "∀ x, P x → x > 0", engine);
+        let assumed = Assumed { said: "t.x holds numbers".into(), kind: "number", columns: vec![("t".into(), "x".into())] };
+        assert_eq!(found, Proof { proved: true, assuming: vec![assumed], ..Proof::default() });
+    }
+}
+
+#[test]
+fn a_required_column_has_no_null() {
+    let rules = |declared: &str| format!("T(x:) :- t(x:), x ~ {declared};\nP(x:) :- T(x:);");
+    let found = proof(&rules("Required(Int)"), "∀ x, P x → ∃ y, P y ∧ y = x", "duckdb");
+    assert!(found.proved, "{:?}", found.detail);
+    assert!(found.assuming.iter().any(|a| a.said == "t.x is never null" && a.kind == "required"));
+    assert!(!proof(&rules("Int"), "∀ x, P x → ∃ y, P y ∧ y = x", "duckdb").proved);
+}

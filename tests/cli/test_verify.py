@@ -95,6 +95,39 @@ def on(engine: str, tables: str, source: str) -> list[dict]:
         return synalog.verify(source, engine=engine, open_session=s)["assertions"]
 
 
+ANN = "CREATE TABLE orders (customer TEXT COLLATE NOCASE, amount INT); INSERT INTO orders VALUES ('Ann', 1), ('ann', 2)"
+REVENUE = """Rows(customer:, amount:) :- orders(customer:, amount:);
+Orders(customer:, amount:) :- Rows(customer:, amount:), customer is not null;
+@Ground(Revenue);
+Revenue(customer:, total? += amount) distinct :- Orders(customer:, amount:);
+@Assert(Revenue, every: "∀ c a, Orders c a → ∃ t, Revenue c t");
+"""
+
+
+@pytest.mark.parametrize("engine,status", [("duckdb", "holds"), ("sqlite", "violated")])
+def test_values_compared_are_run_on_the_data_when_they_are_text(engine, status):
+    # SQLite's stored table has no collation: 'ann' is then no row of Revenue.
+    (found,) = on(engine, ANN, REVENUE)
+    assert found["status"] == status, found
+    plain = ANN.replace(" COLLATE NOCASE", "")
+    (found,) = on(engine, plain, REVENUE)
+    assert (found["status"], found["detail"]) == ("holds", "the proof compares texts, and their collation is not known")
+    # Other values have no collation.
+    numbers = "CREATE TABLE orders (customer INT, amount INT); INSERT INTO orders VALUES (1, 1), (1, 2)"
+    assert on(engine, numbers, REVENUE)[0]["status"] == "proved"
+
+
+@pytest.mark.parametrize("type_,status", [
+    ("DATE", "proved"), ("TIMESTAMP", "proved"), ("TIMESTAMP WITH TIME ZONE", "proved"), ("UUID", "proved"), ("DOUBLE", "proved"),
+    ("UNION(n INT, s VARCHAR)", "violated"), ("INT[]", "holds"),
+])
+def test_only_types_that_compare_as_they_are_are_proved(type_, status):
+    source = "T(x:) :- t(x:);\nP(x:) :- T(x:), x is not null;\n@Assert(P, same: '∀ x, P x → ∃ y, P y ∧ y = x');"
+    value = "union_value(n := NULL::INT)" if "UNION" in type_ else "NULL"
+    (found,) = on("duckdb", f"CREATE TABLE t (x {type_}); INSERT INTO t VALUES ({value})", source)
+    assert found["status"] == status, found
+
+
 def test_a_text_with_a_nul_leaves_the_others_their_result():
     source = "T(x:) :- t(x:);\nP(x:) :- T(x:), x != \"a\0b\";\n@Assert(P, a: '∀ x, P x → x ≠ \"c\"', b: '∀ x, P x → x = x');"
     found = on("duckdb", "CREATE TABLE t (x VARCHAR)", source)

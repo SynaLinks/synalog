@@ -64,7 +64,8 @@ PROVED = {
     "large integers in a list": ("P(x: x + 1) :- x in [9007199254740993, 5];", "∀ x, P x → x > 5", []),
     "facts": ("P(x: 1);\nP(x: 2);", "∀ x, P x → x ∈ {1, 2}", []),
     "texts": ('P(s:) :- t(s:), s in ["paid", "due"];', '∀ s, P s → s ≠ "lost"', ["t.s holds text without a collation"]),
-    "nulls ruled out": ("P(x:) :- t(x:), x is not null;", "∀ x, P x → ∃ y, P y ∧ y = x", []),
+    "nulls ruled out": ("P(x:) :- t(x:), x is not null;", "∀ x, P x → ∃ y, P y ∧ y = x",
+        ["t.x holds values without a collation"]),
     "no row at all": ("P(x:) :- t(x:), x > 1, x < 1;", "∀ x, P x → False", ["t.x holds numbers"]),
     "an equation": ("P(a:, b: ToInt64(a) + 1) :- t(a: a), ToInt64(a) == a, a < 5, a > 0;", "∀ a b, P a b → b = a + 1", None),
     "a computed text": (
@@ -138,6 +139,16 @@ def test_a_search_out_of_time_is_not_a_proof():
     assert "in 0.2 seconds" in found["detail"]
     with pytest.raises(ValueError, match="seconds must be a positive number"):
         synalog.prove(source, "P", "s", seconds=0)
+
+
+def test_a_formula_too_long_is_not_searched():
+    # Written out, each predicate reads the table twice as often as the one before.
+    def doubling(n: int) -> str:
+        steps = "\n".join(f"P{i}(x:) :- P{i - 1}(x:), P{i - 1}(x: x + 1);" for i in range(1, n + 1))
+        return f"P0(x:) :- t(x:), x > 0;\n{steps}\nP(x:) :- P{n}(x:);"
+
+    assert "read more than 1000 predicates" in prove(doubling(10), "∀ x, P x → x > 0")["detail"]
+    assert prove(doubling(2), "∀ x, P x → x > 0")["proved"]
 
 
 def test_other_engines_are_refused():
