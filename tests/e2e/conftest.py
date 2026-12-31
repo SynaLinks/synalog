@@ -29,8 +29,10 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parents[1]))
 from runners import make_runner
 from known_failures import KNOWN_FAILURES, test_key
+from tables import statements
 
 E2E_DIR = Path(__file__).parent
 FIXTURES_DIR = E2E_DIR.parent / "compiler_tests"
@@ -45,29 +47,12 @@ ENGINES = ["sqlite", "duckdb", "psql", "trino", "presto", "databricks", "clickho
 # resolve through `import_root`, see plan_fixture).
 SKIP_COMPILE: set[str] = set()
 
-# The database tables a fixture reads, created and filled before it runs (a
-# fixture otherwise defines the facts it reads): table -> (columns, rows).
-FIXTURE_TABLES: dict[str, dict[str, tuple[str, list[tuple]]]] = {
-    # A table has no rules, which is what the fixture is about: facts would.
-    "5212_negation_of_a_database_table": {
-        "providers": ("npi INTEGER, scheme VARCHAR(20)", [(1, "upcoding"), (2, "referral_ring"), (3, "upcoding")]),
-        "ground_truth": ("npi INTEGER, scheme VARCHAR(20)", [(1, "upcoding")]),
-    },
-}
 
-
-def _table_steps(name: str) -> list[dict]:
-    """The steps that create a fixture's tables: the customer's data, created
-    by the administrator before synalog's user runs the plan."""
-    steps = []
-    for table, (columns, rows) in FIXTURE_TABLES.get(name, {}).items():
-        values = ", ".join("(" + ", ".join(repr(v) for v in row) + ")" for row in rows)
-        steps += [
-            {"kind": "sql", "sql": f"DROP TABLE IF EXISTS {table}", "admin": True},
-            {"kind": "sql", "sql": f"CREATE TABLE {table} ({columns})", "admin": True},
-            {"kind": "sql", "sql": f"INSERT INTO {table} VALUES {values}", "admin": True},
-        ]
-    return steps
+def table_steps(engine: str, source: str) -> list[dict]:
+    """The steps that create the tables `source` reads (`# Table:`, see
+    tables.py): the customer's data, created by the administrator before
+    synalog's user runs the plan."""
+    return [{"kind": "sql", "sql": sql, "admin": True} for sql in statements(engine, source)]
 
 
 def fixture_path(engine: str, name: str) -> Path:
@@ -162,7 +147,7 @@ def plan_fixture(engine: str, name: str) -> list[dict]:
     source = path.read_text()
     skip_if_sqlite_too_old(engine, source)
     import_root = [str(FIXTURES_DIR)]
-    return _table_steps(name) + synalog.plan(
+    return table_steps(engine, source) + synalog.plan(
         source, last_predicate(source, import_root), engine=engine, import_root=import_root
     )
 

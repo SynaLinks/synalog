@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from conftest import ENGINES
-from test_e2e import _normalize_value
+from values import same
 
 PAGE = Path(__file__).resolve().parents[2] / "docs/language/constrained-search.md"
 EXAMPLES = dict(zip(("Painted", "Order", "Bag"), re.findall(r"```synalog\n(.*?)```", PAGE.read_text(), re.S)))
@@ -32,6 +32,6 @@ def test_example(runner_for, engine, predicate):
 
     source = EXAMPLES[predicate]
     steps = synalog.plan(source, predicate, engine=engine)
-    got = [_normalize_value(tuple(row)) for row in runner_for(engine).run_plan(steps)]
-    expected = [_normalize_value(row) for row in synalog.execute(source, predicate, engine="duckdb")[1]]
-    assert got and got == expected
+    got = runner_for(engine).run_plan(steps)
+    expected = synalog.execute(source, predicate, engine="duckdb")[1]
+    assert got and same(engine, got, expected), f"{engine}: {got}, duckdb: {expected}"

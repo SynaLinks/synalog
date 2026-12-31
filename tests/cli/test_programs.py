@@ -20,6 +20,7 @@ DuckDB and SQLite with the facts it defines itself, executed by synalog
     # Expect: compile-error <Pred> <text>  compile() refuses <Pred> with an error containing <text>
     # Expect: run-error <Pred> <text>      running <Pred> fails on every engine with an error containing <text>
     # Expect: within <seconds>             each `rows` expectation runs within <seconds> on each engine
+    # Table: <name>(<column>: <Type>, ...) = <rows>    a table the program reads, made first (tables.py)
     # Requires: sqlite <version>           SQLite runs it from that version: older, the program runs on DuckDB only
 
 Run with: python -m pytest tests/cli/test_programs.py
@@ -28,15 +29,20 @@ Run with: python -m pytest tests/cli/test_programs.py
 from __future__ import annotations
 
 import ast
-import json
-import math
+import contextlib
 import re
+import sys
+import tempfile
 import time
 from pathlib import Path
 
 import pytest
 
 import synalog
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tables import statements  # noqa: E402
+from values import in_order, same  # noqa: E402
 
 PROGRAMS = Path(__file__).resolve().parents[1] / "programs"
 ENGINES = ("duckdb", "sqlite")
@@ -74,29 +80,6 @@ def check(source: str, root: str) -> tuple[list[str], list[str]]:
         return [str(e)], []
 
 
-def decoded(value):
-    """SQLite returns a list as JSON text: the list itself."""
-    if isinstance(value, str) and value.startswith("["):
-        try:
-            return json.loads(value)
-        except ValueError:
-            return value
-    return value
-
-
-def same(actual, expected) -> bool:
-    """Rows equal, floats up to 1e-9, lists whatever their representation."""
-    actual, expected = decoded(actual), decoded(expected)
-    if isinstance(actual, (list, tuple)) and isinstance(expected, (list, tuple)):
-        return len(actual) == len(expected) and all(same(a, e) for a, e in zip(actual, expected))
-    if isinstance(actual, float) or isinstance(expected, float):
-        try:
-            return math.isclose(float(actual), float(expected), rel_tol=1e-9, abs_tol=1e-9)
-        except (TypeError, ValueError):
-            return False
-    return actual == expected
-
-
 def assertion(source: str, root: str, ref: str) -> dict:
     predicate, name = ref.split(".", 1)
     for a in synalog.assertions(source, import_root=[root]):
@@ -105,18 +88,35 @@ def assertion(source: str, root: str, ref: str) -> dict:
     raise AssertionError(f"no assertion {ref} in the program")
 
 
+def execute(source: str, root: str, engine: str, predicate: str, **options):
+    """`synalog.execute`, on a database of its own that holds the program's tables."""
+    if not (made := statements(engine, source)):
+        return synalog.execute(source, predicate, engine=engine, import_root=[root], **options)
+    import sqlite3
+
+    import duckdb
+
+    with tempfile.TemporaryDirectory() as project:
+        with contextlib.closing({"duckdb": duckdb, "sqlite": sqlite3}[engine].connect(f"{project}/data.db")) as db:
+            for statement in made:
+                db.execute(statement)
+            db.commit()
+        Path(project, "synalog.toml").write_text(f'[connection]\nengine = "{engine}"\npath = "data.db"\n')
+        return synalog.execute(source, predicate, engine=engine, project=project, import_root=[root], **options)
+
+
 def rows(source: str, root: str, predicate: str, **options) -> list[tuple]:
     """The rows of ``predicate``, executed by synalog (``options`` as
     ``synalog.execute``'s), the same on every engine."""
     found = {}
     run_on = engines(source)
     for engine in run_on:
-        result = synalog.execute(source, predicate, engine=engine, import_root=[root], **options)
+        result = execute(source, root, engine, predicate, **options)
         found[engine] = [tuple(row) for row in result[1]]
     first, *others = run_on
     for engine in others:
         # Engines agree on the rows; their order is the expectation's to check.
-        assert same(sorted(found[engine], key=repr), sorted(found[first], key=repr)), (
+        assert same(engine, in_order(found[engine]), in_order(found[first])), (
             f"{predicate}: {engine} {found[engine]} != {first} {found[first]}"
         )
     return found[first]
@@ -127,11 +127,11 @@ def counterexamples(source: str, root: str, ref: str) -> list[tuple]:
     predicate, name = ref.split(".", 1)
     found = {}
     for engine in ENGINES:
-        result = synalog.execute(source, predicate, engine=engine, import_root=[root], assertion=name)
-        found[engine] = sorted(tuple(row) for row in result[1])
+        result = execute(source, root, engine, predicate, assertion=name)
+        found[engine] = in_order(result[1])
     first, *others = ENGINES
     for engine in others:
-        assert same(found[engine], found[first]), f"{ref}: {engine} {found[engine]} != {first} {found[first]}"
+        assert same(engine, found[engine], found[first]), f"{ref}: {engine} {found[engine]} != {first} {found[first]}"
     return found[first]
 
 
@@ -159,7 +159,7 @@ def test_program(path: Path):
             got = rows(source, root, predicate)
             elapsed = time.monotonic() - started
             want = [tuple(row) for row in ast.literal_eval(literal)]
-            assert same(got, want), f"{predicate}: got {got}, expected {want}"
+            assert same(ENGINES[0], got, want), f"{predicate}: got {got}, expected {want}"
             if within is not None:
                 # `rows` runs the predicate on every engine.
                 assert elapsed <= within * len(ENGINES), f"{predicate}: {elapsed:.1f}s, past {within}s per engine"
@@ -179,22 +179,22 @@ def test_program(path: Path):
             ref, literal = (part.strip() for part in rest.split("=", 1))
             assert errors == [], f"the program does not verify: {errors}"
             found = counterexamples(source, root, ref)
-            want = sorted(tuple(row) for row in ast.literal_eval(literal))
-            assert same(found, want), f"{ref}: got {found}, expected {want}"
+            want = in_order(ast.literal_eval(literal))
+            assert same(ENGINES[0], found, want), f"{ref}: got {found}, expected {want}"
         elif kind == "page":
             spec, literal = (part.strip() for part in rest.split("=", 1))
             predicate, limit, offset = spec.split()
             assert errors == [], f"the program does not verify: {errors}"
             got = rows(source, root, predicate, limit=int(limit), offset=int(offset))
             want = [tuple(row) for row in ast.literal_eval(literal)]
-            assert same(got, want), f"{spec}: got {got}, expected {want}"
+            assert same(ENGINES[0], got, want), f"{spec}: got {got}, expected {want}"
         elif kind == "search":
             spec, literal = (part.strip() for part in rest.split("=", 1))
             predicate, pattern = spec.split(" ", 1)
             assert errors == [], f"the program does not verify: {errors}"
             got = rows(source, root, predicate, pattern=pattern)
             want = [tuple(row) for row in ast.literal_eval(literal)]
-            assert same(got, want), f"{spec}: got {got}, expected {want}"
+            assert same(ENGINES[0], got, want), f"{spec}: got {got}, expected {want}"
         elif kind == "compile-error":
             predicate, text = rest.split(" ", 1)
             with pytest.raises(ValueError) as refused:
@@ -204,7 +204,7 @@ def test_program(path: Path):
             predicate, text = rest.split(" ", 1)
             for engine in ENGINES:
                 with pytest.raises(Exception) as failed:  # noqa: B017, PT011 — each engine has its own error
-                    synalog.execute(source, predicate, engine=engine, import_root=[root])
+                    execute(source, root, engine, predicate)
                 assert text in str(failed.value), f"{engine}: {failed.value}"
         elif kind == "same-sql":
             bare = "\n".join(line for line in source.splitlines() if not line.lstrip().startswith("@Assert"))
