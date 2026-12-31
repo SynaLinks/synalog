@@ -140,7 +140,7 @@ A release number says what an upgrade can break. Synalog's surface is the langua
 
 The SQL's text is not part of the surface, only its rows: a faster query giving the same rows is a minor or patch change. Rows come in the order `@OrderBy` gives, nowhere else, so the order of rows SQL leaves unordered is not part of it either.
 
-A change is described where it is made: each pull request adds its lines to [`CHANGELOG.md`](../CHANGELOG.md), under `## Unreleased`, in the heading that fits: `### Breaking`, `### Added`, `### Changed`, `### Fixed`. The headings it has set the release's number: `Breaking`, a major; `Added`, a minor; otherwise a patch.
+A change is described where it is made: each pull request adds its lines to [`CHANGELOG.md`](https://github.com/synalinks/synalog/blob/main/CHANGELOG.md), under `## Unreleased`, in the heading that fits: `### Breaking`, `### Added`, `### Changed`, `### Fixed`. The headings it has set the release's number: `Breaking`, a major; `Added`, a minor; otherwise a patch.
 
 The version is written once, in `Cargo.toml`'s `[workspace.package]`: both crates inherit it, and maturin gives it to the Python package.
 
