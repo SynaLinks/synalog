@@ -299,13 +299,14 @@ def test_values_compared_are_run_on_the_data_when_they_are_text(engine, status):
 
 @pytest.mark.parametrize("type_,status", [
     ("DATE", "proved"), ("TIMESTAMP", "proved"), ("TIMESTAMP WITH TIME ZONE", "proved"), ("UUID", "proved"), ("DOUBLE", "proved"),
-    ("UNION(n INT, s VARCHAR)", "violated"), ("INT[]", "holds"),
+    # Whether two unions of a null are equal depends on DuckDB's version.
+    ("UNION(n INT, s VARCHAR)", ("violated", "holds")), ("INT[]", "holds"),
 ])
 def test_only_types_that_compare_as_they_are_are_proved(type_, status):
     source = "T(x:) :- t(x:);\nP(x:) :- T(x:), x is not null;\n@Assert(P, same: '∀ x, P x → ∃ y, P y ∧ y = x');"
     value = "union_value(n := NULL::INT)" if "UNION" in type_ else "NULL"
     (found,) = on("duckdb", f"CREATE TABLE t (x {type_}); INSERT INTO t VALUES ({value})", source)
-    assert found["status"] == status, found
+    assert found["status"] in ((status,) if isinstance(status, str) else status), found
 
 
 def test_a_text_with_a_nul_leaves_the_others_their_result():

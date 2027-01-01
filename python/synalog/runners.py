@@ -118,7 +118,8 @@ def _duckdb_reader(conn, path: str) -> str:
 
     reader = _CSV.format("")
     try:
-        names = [name for name, *_ in conn.execute(f"DESCRIBE SELECT * FROM {reader}", [path]).fetchall()]
+        described = conn.execute(f"DESCRIBE SELECT * FROM {reader}", [path]).fetchall()
+        names = [name for name, *_ in described]
         if len(names) == 1:  # is it a name that holds a separator, or lines that do not agree?
             for separator in (c for c in ",;|\t" if c in names[0]):
                 conn.execute(f"DESCRIBE SELECT * FROM {_CSV.format(', delim = ?')}", [path, separator])
@@ -127,7 +128,23 @@ def _duckdb_reader(conn, path: str) -> str:
             f"cannot load '{path}': its lines are not UTF-8 text with as many cells each as there are columns:"
             f" save it as UTF-8, complete the short lines, and quote a cell that holds a separator ({str(e).splitlines()[0]})"
         ) from e
+    # DuckDB 1 reads a whole number past 64 bits as a float, and loses its digits.
+    floats = [name for name, type_, *_ in described if type_ == "DOUBLE"]
+    if floats:
+        texts = _typed_csv(dict.fromkeys(floats, "VARCHAR"))
+        columns = ['"' + name.replace('"', '""') + '"' for name in floats]
+        whole = ", ".join(
+            f"bool_and(regexp_full_match(trim({c}), '[+-]?[0-9]+') AND TRY_CAST({c} AS HUGEINT) IS NOT NULL)" for c in columns
+        )
+        (found,) = conn.execute(f"SELECT {whole} FROM {texts}", [path]).fetchall()
+        reader = _typed_csv({name: "HUGEINT" for name, is_whole in zip(floats, found) if is_whole})
     return reader
+
+
+def _typed_csv(types: Mapping[str, str]) -> str:
+    """`_CSV` with the types of some of its columns."""
+    listed = ", ".join("'" + name.replace("'", "''") + f"': '{type_}'" for name, type_ in types.items())
+    return _CSV.format(f", types = {{{listed}}}" if types else "")
 
 
 def _duckdb_records(path: str) -> Result:
@@ -139,10 +156,11 @@ def _duckdb_records(path: str) -> Result:
         reader = _duckdb_reader(conn, path)
         if reader.startswith("read_csv"):
             described = conn.execute(f"DESCRIBE SELECT * FROM {reader}", [path]).fetchall()
-            texts = [name.replace("'", "''") for name, type_, *_ in described if type_.startswith(("DATE", "TIME"))]
-            if texts:
-                types = ", ".join(f"'{name}': 'VARCHAR'" for name in texts)
-                reader = _CSV.format(f", types = {{{types}}}")
+            reader = _typed_csv({
+                name: "HUGEINT" if type_ == "HUGEINT" else "VARCHAR"
+                for name, type_, *_ in described
+                if type_.startswith(("DATE", "TIME", "HUGEINT"))
+            })
         cur = conn.execute(f"SELECT * FROM {reader}", [path])
         return [col[0] for col in cur.description], [tuple(map(_scalar, row)) for row in cur.fetchall()]
 

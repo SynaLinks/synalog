@@ -315,7 +315,7 @@ def test_a_table_whose_facts_are_not_given_is_an_error(engine):
 
 @pytest.mark.parametrize("engine", ["duckdb", "sqlite"])
 @pytest.mark.parametrize("row,said", [
-    ("NULL, 3", "holds a null"),
+    ("CAST(NULL AS VARCHAR), 3", "holds a null"),
     ("'tent', 2.5", "which the rules use as a number"),
     ("'tent', 3000000000", "whole numbers up to 2147483647"),
 ])

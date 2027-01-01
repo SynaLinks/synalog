@@ -259,3 +259,16 @@ def test_what_load_refuses(shop, monkeypatch):
     assert "connected to mysql" in call("load", "data/orders.csv").output
     monkeypatch.chdir("/")
     assert "synalog init" in call("load", shop / "data" / "orders.csv").output
+
+
+def test_a_csv_keeps_the_digits_of_a_large_whole_number(tmp_path):
+    """DuckDB 1 takes them for floats."""
+    import duckdb
+    from synalog import runners
+
+    path = tmp_path / "v.csv"
+    path.write_text('"it\'s ""big""",part,day\n12345678901234567890,1.5,2024-01-01\n7,2,2024-01-02\n')
+    with duckdb.connect() as conn:
+        read = conn.execute(f"SELECT * FROM {runners._duckdb_reader(conn, str(path))}", [str(path)]).fetchall()
+    assert [row[:2] for row in read] == [(12345678901234567890, 1.5), (7, 2.0)]
+    assert runners._duckdb_records(str(path))[1] == [(12345678901234567890, 1.5, "2024-01-01"), (7, 2.0, "2024-01-02")]

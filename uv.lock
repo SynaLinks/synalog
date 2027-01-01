@@ -3291,6 +3291,7 @@ dependencies = [
     { name = "numpy", version = "2.5.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' and platform_machine in 'x86_64 AMD64 arm64 aarch64' and platform_python_implementation == 'CPython'" },
     { name = "psycopg" },
     { name = "psycopg", extra = ["binary"], marker = "platform_machine in 'x86_64 AMD64 arm64 aarch64' and platform_python_implementation == 'CPython'" },
+    { name = "pytz", marker = "python_full_version < '3.11'" },
     { name = "rich" },
     { name = "tomli", marker = "python_full_version < '3.11'" },
 ]
@@ -3360,6 +3361,7 @@ requires-dist = [
     { name = "psycopg", extras = ["binary"], marker = "platform_machine in 'x86_64 AMD64 arm64 aarch64' and platform_python_implementation == 'CPython'", specifier = ">=3.1" },
     { name = "pymysql", marker = "extra == 'all-engines'" },
     { name = "pymysql", marker = "extra == 'mysql'" },
+    { name = "pytz", marker = "python_full_version < '3.11'" },
     { name = "rich", specifier = ">=13" },
     { name = "tomli", marker = "python_full_version < '3.11'", specifier = ">=1.1" },
     { name = "trino", marker = "extra == 'all-engines'" },
