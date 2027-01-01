@@ -101,18 +101,6 @@ impl TypesGraphBuilder {
         }
     }
 
-    /// Build type graphs from a parsed program.
-    /// Returns a map from predicate name to its type graph.
-    pub fn run(&mut self, parsed_program: &Json) -> HashMap<String, TypesGraph> {
-        match parsed_program.as_object().get("rule") {
-            Some(rules) => self.run_rules(rules.as_array().iter()),
-            None => {
-                self.reset();
-                HashMap::new()
-            }
-        }
-    }
-
     /// The type graphs of the predicates the rules define.
     pub fn run_rules<'r>(&mut self, rules: impl IntoIterator<Item = &'r Json>) -> HashMap<String, TypesGraph> {
         self.reset();
@@ -864,7 +852,7 @@ mod tests {
         let mut inference = super::super::TypeInference::new(TypesGraphBuilder::new().run_rules(rules.iter()));
         inference.infer().unwrap();
         assert_eq!(
-            inference.get_type("V", "synalog_value").unwrap().to_string(),
+            inference.all_predicate_types()["V"]["synalog_value"].to_string(),
             "[{i: number, l: [{a: [string], q: string}]}]"
         );
     }

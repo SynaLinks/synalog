@@ -145,14 +145,6 @@ impl Expression {
         }
     }
 
-    /// Get predicate name if this is a PredicateAddressing.
-    pub fn predicate_name(&self) -> Option<&str> {
-        match self {
-            Expression::PredicateAddressing { predicate_name, .. } => Some(predicate_name),
-            _ => None,
-        }
-    }
-
     /// Get field name if this is a PredicateAddressing or SubscriptAddressing.
     pub fn field(&self) -> Option<&str> {
         match self {

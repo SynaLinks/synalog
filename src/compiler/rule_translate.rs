@@ -15,29 +15,6 @@ use crate::compiler::type_inference::Type;
 
 use crate::compiler::universe::indent2;
 
-/// Tracks variable origin for error reporting.
-/// Matches Python's LogicalVariable namedtuple.
-#[derive(Debug, Clone)]
-pub struct LogicalVariable {
-    /// Name of user or generated variable.
-    pub variable_name: String,
-    /// Name of predicate in rule for which the variable is used.
-    pub predicate_name: String,
-    /// Whether this is a user variable (vs generated one like x_0).
-    pub is_user_variable: bool,
-}
-
-impl LogicalVariable {
-    pub fn new(variable_name: &str, predicate_name: &str) -> Self {
-        let is_user_variable = !variable_name.starts_with("x_");
-        Self {
-            variable_name: variable_name.to_string(),
-            predicate_name: predicate_name.to_string(),
-            is_user_variable,
-        }
-    }
-}
-
 /// Allocates unique names for tables and variables.
 #[derive(Clone, Default)]
 pub struct NamesAllocator {
@@ -51,31 +28,11 @@ pub struct NamesAllocator {
     /// The functions the program defines (`F(x) = ...`): a call of one in a
     /// value is the program's, even where a built-in has the name.
     pub defined_functions: HashSet<String>,
-    /// Custom UDF format strings: function_name -> format string (e.g., "my_func({col0}, {col1})")
-    pub custom_udfs: HashMap<String, String>,
 }
 
 impl NamesAllocator {
     pub fn new() -> Self {
         Self::default()
-    }
-
-    /// Create allocator with custom UDFs.
-    pub fn with_custom_udfs(custom_udfs: HashMap<String, String>) -> Self {
-        Self {
-            custom_udfs,
-            ..Self::default()
-        }
-    }
-
-    /// Check if a function exists as a custom UDF.
-    pub fn function_exists(&self, name: &str) -> bool {
-        self.custom_udfs.contains_key(name)
-    }
-
-    /// Get the format string for a custom UDF.
-    pub fn get_udf_format(&self, name: &str) -> Option<&str> {
-        self.custom_udfs.get(name).map(|s| s.as_str())
     }
 
     /// Allocate a table alias, using the hint if it's unique and valid.
@@ -148,9 +105,6 @@ pub struct RuleStructure {
     pub distinct_denoted: bool,
     /// Fields that are aggregated (needed for GROUP BY setup during finalization)
     pub aggregated_fields: Vec<String>,
-    /// Tracks variable synonyms for error reporting.
-    /// Maps variable name to list of LogicalVariables it was unified with.
-    pub synonym_log: HashMap<String, Vec<LogicalVariable>>,
     /// External vocabulary for combine sub-rules (variables from outer scope)
     pub external_vocabulary: Option<HashMap<String, String>>,
     /// The types of the outer scope's variables, for a combine sub-rule.
@@ -175,45 +129,10 @@ impl RuleStructure {
             full_rule_text: String::new(),
             distinct_denoted: false,
             aggregated_fields: Vec::new(),
-            synonym_log: HashMap::<String, Vec<LogicalVariable>>::new(),
             external_vocabulary: None,
             external_types: VariableTypes::default(),
             except_info: HashMap::new(),
         }
-    }
-
-    /// Convert the select map into a record expression (JSON AST).
-    /// Matches Python's SelectAsRecord() method.
-    pub fn select_as_record(&self) -> Json {
-        let mut field_values = Vec::new();
-        let mut items: Vec<(&String, &Json)> = self.select.iter().collect();
-        // Sort by StrIntKey-style: integer-like keys get zero-padded for sorting
-        items.sort_by(|(a, _), (b, _)| {
-            let ka = if a.chars().all(|c| c.is_ascii_digit()) {
-                format!("{:03}", a)
-            } else {
-                a.to_string()
-            };
-            let kb = if b.chars().all(|c| c.is_ascii_digit()) {
-                format!("{:03}", b)
-            } else {
-                b.to_string()
-            };
-            ka.cmp(&kb)
-        });
-        for (k, v) in items {
-            let mut fv = crate::parser::JsonObject::new();
-            fv.insert("field".into(), Json::Str(k.clone()));
-            let mut val = crate::parser::JsonObject::new();
-            val.insert("expression".into(), v.clone());
-            fv.insert("value".into(), Json::Object(val));
-            field_values.push(Json::Object(fv));
-        }
-        let mut rec = crate::parser::JsonObject::new();
-        rec.insert("field_value".into(), Json::Array(field_values));
-        let mut result = crate::parser::JsonObject::new();
-        result.insert("record".into(), Json::Object(rec));
-        Json::Object(result)
     }
 
     /// Build the variable vocabulary: var_name → "table.column" SQL expression.
@@ -310,89 +229,12 @@ impl RuleStructure {
     /// When `unfold_records` is true (default), Phase 2 record field unwrapping is applied.
     /// Set to false for injection contexts where record structure must be preserved.
     pub fn eliminate_internal_variables(&mut self) {
-        self.eliminate_internal_variables_ext(true, false).ok();
+        self.eliminate_internal_variables_impl(true);
     }
 
     /// Like `eliminate_internal_variables` but without record unwrapping (Phase 2).
     pub fn eliminate_internal_variables_no_unfold(&mut self) {
-        self.eliminate_internal_variables_ext(false, false).ok();
-    }
-
-    /// Eliminate internal variables with full error checking.
-    /// If `assert_full_ellimination` is true, returns an error if any variables remain.
-    pub fn eliminate_internal_variables_full(&mut self) -> CompileResult<()> {
-        self.eliminate_internal_variables_ext(true, true)
-    }
-
-    /// Internal implementation with all options.
-    fn eliminate_internal_variables_ext(
-        &mut self,
-        unfold_records: bool,
-        assert_full_ellimination: bool,
-    ) -> CompileResult<()> {
-        self.eliminate_internal_variables_impl(unfold_records);
-
-        if assert_full_ellimination {
-            let remaining = self.internal_variables();
-            if !remaining.is_empty() {
-                // Collect user-visible variable names via synonym_log
-                let mut violators = HashSet::new();
-                for v in &remaining {
-                    // Check synonym_log for user variables that led to this internal var
-                    if let Some(synonyms) = self.synonym_log.get(v) {
-                        for syn in synonyms {
-                            if syn.predicate_name == self.this_predicate_name {
-                                violators.insert(syn.variable_name.clone());
-                            }
-                        }
-                    }
-                    violators.insert(v.clone());
-                }
-
-                // Filter to user variables only (not x_* generated ones)
-                let user_violators: Vec<_> = violators
-                    .into_iter()
-                    .filter(|v| !v.starts_with("x_"))
-                    .map(|v| v.split(" # disambiguated").next().unwrap_or(&v).to_string())
-                    .collect();
-
-                if !user_violators.is_empty() {
-                    return Err(CompileError::new(
-                        format!(
-                            "Found no way to assign variables: {}; give each a value in the body, with a predicate ('P(column: x)') or 'in'",
-                            user_violators.join(", ")
-                        ),
-                        &self.full_rule_text,
-                    ));
-                }
-
-                // If only internal variables remain, report with more context
-                if !remaining.is_empty() {
-                    let user_vars: Vec<_> = remaining
-                        .iter()
-                        .flat_map(|v| self.synonym_log.get(v).into_iter().flatten())
-                        .filter(|lv| lv.is_user_variable)
-                        .collect();
-
-                    if !user_vars.is_empty() {
-                        let unassigned: Vec<_> = user_vars
-                            .iter()
-                            .map(|lv| format!("{} in rule for {}", lv.variable_name, lv.predicate_name))
-                            .collect();
-                        return Err(CompileError::new(
-                            format!(
-                                "While compiling predicate {} there was found no way to assign variables: {}; give each a value in the body, with a predicate ('P(column: x)') or 'in'",
-                                self.this_predicate_name,
-                                unassigned.join(", ")
-                            ),
-                            &self.full_rule_text,
-                        ));
-                    }
-                }
-            }
-        }
-
-        Ok(())
+        self.eliminate_internal_variables_impl(false);
     }
 
     /// Variable elimination matching Python's `ElliminateInternalVariables` exactly.
@@ -552,8 +394,6 @@ impl RuleStructure {
         }
     }
 
-    /// Replace all occurrences of a variable with the given expression.
-    /// Updates synonym_log to track variable substitutions for error reporting.
     /// How many times a variable is written in the rule: its unifications,
     /// conditions, columns and unnested lists.
     fn variable_uses(&self, var_name: &str) -> usize {
@@ -567,29 +407,8 @@ impl RuleStructure {
             + self.unnestings.iter().map(|(_, l)| count_variable(l, var_name)).sum::<usize>()
     }
 
+    /// Replace all occurrences of a variable with the given expression.
     fn replace_variable_everywhere(&mut self, var_name: &str, replacement: &Json) {
-        // Update synonym_log if replacement is a variable
-        if let Some(repl_var) = replacement.as_object().get("variable") {
-            if let Some(repl_var_name) = repl_var.as_object().get("var_name") {
-                let repl_var_str = repl_var_name.as_str();
-
-                // Create LogicalVariable for the replaced variable
-                let logical_var = LogicalVariable::new(var_name, &self.this_predicate_name);
-
-                // Copy existing synonyms from var_name first (to avoid borrow conflict)
-                let existing = self.synonym_log.get(var_name).cloned();
-
-                // Get or create the list for the replacement variable
-                let entry = self.synonym_log.entry(repl_var_str.to_string()).or_default();
-                entry.push(logical_var);
-
-                // Extend with existing synonyms if any
-                if let Some(existing) = existing {
-                    entry.extend(existing);
-                }
-            }
-        }
-
         // Replace in select
         for (_, expr) in self.select.iter_mut() {
             replace_variable(var_name, replacement, expr);
@@ -2142,23 +1961,6 @@ fn make_equality(left: &Json, right: &Json) -> Json {
             )
         )
     )
-}
-
-/// Whether a structure involves a Combine predicate.
-/// Matches Python's HasCombine(r).
-pub fn has_combine(r: &Json) -> bool {
-    match r {
-        Json::Object(o) => {
-            if let Some(pn) = o.get("predicate_name") {
-                if pn.as_str() == "Combine" {
-                    return true;
-                }
-            }
-            o.values().any(|v| has_combine(v))
-        }
-        Json::Array(a) => a.iter().any(|v| has_combine(v)),
-        _ => false,
-    }
 }
 
 /// Get all field names from a record's field_value array.

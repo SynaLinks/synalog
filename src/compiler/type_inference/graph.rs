@@ -107,11 +107,6 @@ impl TypesGraph {
         self.rules.get(i).and_then(|r| r.as_ref())
     }
 
-    /// Get all edges in the graph.
-    pub fn to_edges_vec(&self) -> Vec<Edge> {
-        self.edges.clone()
-    }
-
     /// The edges in the graph, in the order they were connected.
     pub fn edges(&self) -> &[Edge] {
         &self.edges
@@ -159,7 +154,7 @@ mod tests {
         let edge = Edge::equality(expr1, expr2, (0, 10));
         graph.connect(edge);
 
-        let edges = graph.to_edges_vec();
+        let edges = graph.edges();
         assert_eq!(edges.len(), 1);
     }
 
@@ -174,7 +169,7 @@ mod tests {
         graph.connect(edge1);
         graph.connect(edge2);
 
-        let edges = graph.to_edges_vec();
+        let edges = graph.edges();
         assert_eq!(edges.len(), 1);
     }
 
@@ -195,6 +190,6 @@ mod tests {
         ));
 
         graph1 |= graph2;
-        assert_eq!(graph1.to_edges_vec().len(), 2);
+        assert_eq!(graph1.edges().len(), 2);
     }
 }

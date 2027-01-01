@@ -8,7 +8,6 @@
 //! Ported from Python: type_inference/type_inference_service.py
 
 use super::edge::Edge;
-use crate::compiler::type_inference::Bounds;
 use super::expression::Expression;
 use super::graph::TypesGraph;
 use super::intersection::{intersect, intersect_list_element, TypeInferenceError};
@@ -127,7 +126,7 @@ impl TypeInference {
                     let id = match ids.get(&k) {
                         Some(&id) => {
                             let elsewhere = store[id].clone();
-                            store[id] = intersect(elsewhere.clone(), t.clone(), (0, 0)).map_err(|e| {
+                            store[id] = intersect(elsewhere.clone(), t.clone()).map_err(|e| {
                                 let rule = self.rules[i].as_deref().map(|r| format!(" in: {}", r)).unwrap_or_default();
                                 e.with_context(format!(
                                     "{} is {} in one use and {} in another{}; give it one type, or convert it with 'Cast(value, \"TYPE\")'",
@@ -149,15 +148,15 @@ impl TypeInference {
         }
         // What each edge says, read once: the loop needs no copy of its vertices.
         enum Kind {
-            Equality(Bounds),
-            EqualityOfElement(Bounds),
-            FieldBelonging(Bounds, Option<String>),
+            Equality,
+            EqualityOfElement,
+            FieldBelonging(Option<String>),
             PredicateArgument,
         }
         let kinds: Vec<Kind> = self.all_edges.iter().map(|(_, edge)| match edge {
-            Edge::Equality { bounds, .. } => Kind::Equality(*bounds),
-            Edge::EqualityOfElement { bounds, .. } => Kind::EqualityOfElement(*bounds),
-            Edge::FieldBelonging { field, bounds, .. } => Kind::FieldBelonging(*bounds, field.field().map(|f| f.to_string())),
+            Edge::Equality { .. } => Kind::Equality,
+            Edge::EqualityOfElement { .. } => Kind::EqualityOfElement,
+            Edge::FieldBelonging { field, .. } => Kind::FieldBelonging(field.field().map(|f| f.to_string())),
             Edge::PredicateArgument { .. } => Kind::PredicateArgument,
         }).collect();
         let current = |edges: &[(String, Edge)], store: &[Type], i: usize, side: usize| -> Type {
@@ -198,26 +197,26 @@ impl TypeInference {
             iterations += 1;
             for i in 0..self.all_edges.len() {
                 match &kinds[i] {
-                    Kind::Equality(bounds) => {
+                    Kind::Equality => {
                         let (a, b) = (current(&self.all_edges, &store, i, 0), current(&self.all_edges, &store, i, 1));
-                        let r = intersect(a.clone(), b.clone(), *bounds)
+                        let r = intersect(a.clone(), b.clone())
                             .map_err(|e| e.with_context(mismatch(&self.all_edges, &self.rules, i, &a, &b)))?;
                         changed |= assign(&mut self.all_edges, &mut store, i, 0, &r);
                         changed |= assign(&mut self.all_edges, &mut store, i, 1, &r);
                     }
-                    Kind::EqualityOfElement(bounds) => {
+                    Kind::EqualityOfElement => {
                         let list_type = current(&self.all_edges, &store, i, 0);
                         if list_type.is_any() {
                             changed |= assign(&mut self.all_edges, &mut store, i, 0, &Type::list(Type::Any));
                             continue;
                         }
                         let element = current(&self.all_edges, &store, i, 1);
-                        let r = intersect_list_element(&list_type, element.clone(), *bounds)
+                        let r = intersect_list_element(&list_type, element.clone())
                             .map_err(|e| e.with_context(mismatch(&self.all_edges, &self.rules, i, &list_type, &element)))?;
                         changed |= assign(&mut self.all_edges, &mut store, i, 1, &r);
                         changed |= assign(&mut self.all_edges, &mut store, i, 0, &Type::list(r));
                     }
-                    Kind::FieldBelonging(bounds, name) => {
+                    Kind::FieldBelonging(name) => {
                         let parent_type = current(&self.all_edges, &store, i, 0);
                         if parent_type.is_any() {
                             changed |= assign(&mut self.all_edges, &mut store, i, 0, &Type::opened_record());
@@ -227,7 +226,7 @@ impl TypeInference {
                         if let Type::Record { fields, is_opened } = &parent_type {
                             let field_type = current(&self.all_edges, &store, i, 1);
                             let r = match fields.get(name) {
-                                Some(existing) => intersect(field_type.clone(), existing.clone(), *bounds)
+                                Some(existing) => intersect(field_type.clone(), existing.clone())
                                     .map_err(|e| e.with_context(mismatch(&self.all_edges, &self.rules, i, &parent_type, &field_type)))?,
                                 None => field_type,
                             };
@@ -254,28 +253,6 @@ impl TypeInference {
         Ok(())
     }
 
-    /// Get the inferred type for a predicate field.
-    pub fn get_type(&self, predicate_name: &str, field: &str) -> Option<Type> {
-        let key = format!("PredicateAddressing({}.{})", predicate_name, field);
-
-        for (_, edge) in &self.all_edges {
-            let (v1, v2) = edge.vertices();
-            if v1.to_string() == key {
-                return Some(v1.get_type().clone());
-            }
-            if v2.to_string() == key {
-                return Some(v2.get_type().clone());
-            }
-        }
-
-        None
-    }
-
-    /// Get all inferred types for a predicate.
-    pub fn get_predicate_types(&self, predicate_name: &str) -> HashMap<String, Type> {
-        self.all_predicate_types().remove(predicate_name).unwrap_or_default()
-    }
-
     /// The inferred column types of every predicate, in one pass over the
     /// edges.
     pub fn all_predicate_types(&self) -> HashMap<String, HashMap<String, Type>> {
@@ -293,7 +270,7 @@ impl TypeInference {
                 let new = v.get_type();
                 let merged = match types.get(field) {
                     None => new.clone(),
-                    Some(old) => match intersect(old.clone(), new.clone(), (0, 0)) {
+                    Some(old) => match intersect(old.clone(), new.clone()) {
                         Ok(t) => t,
                         Err(_) => {
                             let rank = |t: &Type| match t {

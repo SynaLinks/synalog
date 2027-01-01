@@ -29,10 +29,6 @@ impl Json {
         matches!(self, Json::Int(_))
     }
 
-    pub fn is_bool(&self) -> bool {
-        matches!(self, Json::Bool(_))
-    }
-
     pub fn is_array(&self) -> bool {
         matches!(self, Json::Array(_))
     }

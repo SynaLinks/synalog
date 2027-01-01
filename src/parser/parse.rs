@@ -1526,29 +1526,23 @@ fn grab_denotation(
     Ok((head.clone(), false, None))
 }
 
-fn parse_function_rule_impl(s: &SpanString) -> ParseResult<Option<(Json, Json)>> {
+fn parse_function_rule_impl(s: &SpanString) -> ParseResult<Option<Json>> {
     let parts = split_raw(s, "-->")?;
     if parts.len() != 2 {
         return Ok(None);
     }
-    let this_call = parse_call(&parts[0], false)?;
-    let this_call = match this_call {
-        Some(c) => c,
-        None => {
-            return Err(ParsingException::new(
-                "Left hand side of function definition must be a predicate call: write 'Name(x) --> value;'.",
-                parts[0].clone(),
-            ));
-        }
-    };
-    let pred_name = this_call.as_object()["predicate_name"].as_str();
-    let annotation_rule = parse_rule(&SpanString::new(format!("@CompileAsUdf({})", pred_name)))?;
-    let rule = parse_rule(&SpanString::new(format!(
+    if parse_call(&parts[0], false)?.is_none() {
+        return Err(ParsingException::new(
+            "Left hand side of function definition must be a predicate call: write 'Name(x) --> value;'.",
+            parts[0].clone(),
+        ));
+    }
+    parse_rule(&SpanString::new(format!(
         "{} = {}",
         parts[0].to_string(),
         parts[1].to_string()
-    )))?;
-    Ok(Some((annotation_rule, rule)))
+    )))
+    .map(Some)
 }
 
 pub fn parse_rule(s: &SpanString) -> ParseResult<Json> {
@@ -1922,11 +1916,7 @@ fn parse_file_internal(
         // Reset heritage to statement text
         let statement = SpanString::new(st.to_string());
 
-        let mut rule = None;
-        if let Some(ann) = parse_function_rule_impl(&statement)? {
-            rules.push(ann.0);
-            rule = Some(ann.1);
-        }
+        let mut rule = parse_function_rule_impl(&statement)?;
         if rule.is_none() {
             rule = parse_functor_rule(&statement)?;
         }

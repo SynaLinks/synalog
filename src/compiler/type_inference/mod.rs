@@ -18,11 +18,11 @@
 //! use synalog::compiler::type_inference::{TypesGraphBuilder, TypeInference};
 //!
 //! let mut builder = TypesGraphBuilder::new();
-//! let graphs = builder.run(&parsed_program);
+//! let graphs = builder.run_rules(rules);
 //! let mut inference = TypeInference::new(graphs);
 //! inference.infer()?;
 //!
-//! let predicate_types = inference.get_predicate_types("MyPredicate");
+//! let predicate_types = inference.all_predicate_types();
 //! ```
 
 mod built_in;
@@ -35,9 +35,6 @@ mod intersection;
 mod types;
 
 pub use builder::TypesGraphBuilder;
-pub use edge::{Bounds, Edge};
-pub use expression::Expression;
-pub use graph::TypesGraph;
 pub use inference::TypeInference;
-pub use intersection::{intersect, TypeInferenceError};
+pub use intersection::intersect;
 pub use types::Type;

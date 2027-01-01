@@ -12,12 +12,12 @@ use crate::compiler::type_inference::Type;
 use crate::compiler::universe::IterationDef;
 use crate::compiler::home_schema;
 
-/// Known annotating predicates (matches Python's ANNOTATING_PREDICATES).
+/// Known annotating predicates. Upstream's `@Flag`, `@CompileAsUdf`,
+/// `@CompileAsTvf` and `@BareAggregation` have no effect here, so are refused.
 const ANNOTATING_PREDICATES: &[&str] = &[
-    "@Limit", "@OrderBy", "@Ground", "@Flag", "@DefineFlag",
-    "@NoInject", "@Make", "@CompileAsTvf", "@With", "@NoWith",
-    "@CompileAsUdf", "@ResetFlagValue",
-    "@Recursive", "@Iteration", "@BareAggregation",
+    "@Limit", "@OrderBy", "@Ground", "@DefineFlag",
+    "@NoInject", "@Make", "@With", "@NoWith",
+    "@ResetFlagValue", "@Recursive", "@Iteration",
     "@Assert", "@Key", crate::clingo::DIRECTIVE,
 ];
 
@@ -30,12 +30,6 @@ pub struct Annotations {
     pub flag_values: HashMap<String, String>,
     /// The engine the program compiles for, given by the caller.
     pub engine: String,
-    /// @CompileAsUdf predicate names.
-    pub compile_as_udf: HashSet<String>,
-    /// @CompileAsTvf entries: predicate_name → list of argument names.
-    pub compile_as_tvf: HashMap<String, Vec<String>>,
-    /// @BareAggregation entries: predicate_name → semigroup name.
-    pub bare_aggregation: HashMap<String, String>,
     /// The options of a deprecated `@Engine` (motherduck, threads), which
     /// still apply until it is removed. Its `type_checking` never turned
     /// type checking off, so nothing reads it.
@@ -210,9 +204,6 @@ impl Annotations {
         // ── Pass 2: Extract all other annotations ──
 
         let mut per_predicate: HashMap<String, HashMap<String, Json>> = HashMap::new();
-        let mut compile_as_udf: HashSet<String> = HashSet::new();
-        let mut compile_as_tvf: HashMap<String, Vec<String>> = HashMap::new();
-        let mut bare_aggregation: HashMap<String, String> = HashMap::new();
 
         for (_pred_name, rule) in rules {
             let ro = rule.as_object();
@@ -318,38 +309,8 @@ impl Annotations {
                         entry.insert("no_inject".into(), Json::Bool(true));
                     }
                 }
-                "CompileAsUdf" => {
-                    if let Some(target) = Self::predicate_name_from_field(&fvs, "0") {
-                        compile_as_udf.insert(target);
-                    }
-                }
-                "CompileAsTvf" => {
-                    if let Some(target) = Self::predicate_name_from_field(&fvs, "0") {
-                        // Second arg is a list of argument predicate names
-                        let mut args = Vec::new();
-                        if let Some((_, list_val)) = fvs.iter().find(|(k, _)| k == "1") {
-                            if list_val.is_array() {
-                                for item in list_val.as_array() {
-                                    if let Some(pname) = Self::extract_predicate_name(item) {
-                                        args.push(pname);
-                                    }
-                                }
-                            }
-                        }
-                        compile_as_tvf.insert(target, args);
-                    }
-                }
-                "BareAggregation" => {
-                    if let Some(target) = Self::predicate_name_from_field(&fvs, "0") {
-                        if let Some((_, sg_val)) = fvs.iter().find(|(k, _)| k == "semigroup") {
-                            if let Some(sg_name) = Self::extract_predicate_name(sg_val) {
-                                bare_aggregation.insert(target, sg_name);
-                            }
-                        }
-                    }
-                }
                 "Iteration" => {
-                    // @Iteration(name, predicates: [...], repetitions: N, stop_signal: Pred)
+                    // @Iteration(name, predicates: [...], repetitions: N)
                     if let Some(target) = Self::predicate_name_from_field(&fvs, "0") {
                         let entry = per_predicate.entry(format!("@Iteration_{}", target)).or_default();
                         for (k, v) in &fvs {
@@ -360,7 +321,6 @@ impl Annotations {
                     }
                 }
                 // @Make, @Recursive are handled by functors.rs directly from raw rules
-                // @Flag is just a marker
                 // @Assert is read by the verifier and does not affect the SQL
                 _ => {}
             }
@@ -370,9 +330,6 @@ impl Annotations {
             annotations: per_predicate,
             flag_values,
             engine: engine.to_string(),
-            compile_as_udf,
-            compile_as_tvf,
-            bare_aggregation,
             engine_options,
             session_tables: false,
             run_tag: None,
@@ -855,15 +812,6 @@ impl Annotations {
             .unwrap_or(false)
     }
 
-    /// Get all raw rules for a given annotation name (e.g. "@Recursive", "@Make").
-    /// Returns None if the annotation doesn't exist.
-    pub fn get_annotation_rules(&self, _annotation: &str) -> Option<Vec<Json>> {
-        // This method is called from functors, but the Annotations struct
-        // doesn't store raw rules anymore. We need to provide this differently.
-        // For now, return None - the caller should use alternative methods.
-        None
-    }
-
     /// Get iteration definitions from @Iteration annotations.
     /// Get iteration definitions from @Iteration annotations.
     /// Matches Python's Annotations.Iterations().
@@ -919,9 +867,6 @@ impl Annotations {
                 }
             };
 
-            // Extract optional stop_signal
-            let stop_signal = annot.get("stop_signal").and_then(extract_string_literal);
-
             // Semi-naive evaluation's accumulated table (see IterationDef).
             let accumulate = annot.get("accumulate").and_then(|v| {
                 let l = literal(v)?;
@@ -932,7 +877,6 @@ impl Annotations {
             result.insert(iteration_name, IterationDef {
                 predicates,
                 repetitions,
-                stop_signal,
                 accumulate,
             });
         }

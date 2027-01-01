@@ -35,32 +35,31 @@ mod assertions;
 mod contradiction;
 mod dependencies;
 
-pub use vars::VarCollector;
-pub use safety::{SafetyError, check_rule_safety, check_safety};
-pub use stratification::{StratificationError, check_stratification};
-pub use arity::{ArityError, check_arity};
-pub use recursion::{RecursionError, check_recursion, check_unbounded_recursion};
-pub use reserved::{ReservedError, check_reserved, reserved_predicate_names};
+pub use safety::{SafetyError, check_rule_safety};
+pub use stratification::StratificationError;
+pub use arity::ArityError;
+pub use recursion::RecursionError;
+pub use reserved::{ReservedError, reserved_predicate_names};
 pub use sqlexpr::{SqlExprError, check_sqlexpr};
-pub use cast::{CastError, check_cast};
-pub use typing::{ColumnType, TypingError, check_typing, column_types};
-pub use positional::{PositionalError, check_positional};
+pub use cast::CastError;
+pub use typing::{TypingError, column_types};
+pub use positional::PositionalError;
 pub(crate) use undefined::collect_named;
-pub use undefined::{TableReadError, UndefinedError, builtin_function_names, check_table_reads, check_undefined};
-pub use orderby::{OrderByError, check_order_by};
-pub use front_matter::{DescriptionError, NameError, check_description, check_name};
-pub use functors::{FunctorError, check_functors};
-pub use directives::{DirectiveError, check_directives, recursion_depth_error};
+pub use undefined::{TableReadError, UndefinedError, builtin_function_names};
+pub use orderby::OrderByError;
+pub use front_matter::{DescriptionError, NameError};
+pub use functors::FunctorError;
+pub use directives::{DirectiveError, recursion_depth_error};
 pub use dependencies::dependencies;
 #[cfg(feature = "prover")]
 pub(crate) use dependencies::{assertions_before, recursion_under};
 pub use functors::functor_names;
 pub(crate) use assertions::{predicate_name, string_literal};
-pub use assertions::{AssertionError, AssertionReport, AssertionStatus, check_assertions, assertion_check};
+pub use assertions::{AssertionError, AssertionReport, AssertionStatus, assertion_check};
 
 use crate::compiler::annotations::{DEPRECATED_ENGINE_DIRECTIVE, ENGINE_DIRECTIVE_DEPRECATION};
 use crate::parser::Json;
-use crate::errors::{VerifyError, VerifyResult};
+use crate::errors::VerifyError;
 
 /// All validation errors.
 #[derive(Debug, Clone)]
@@ -147,36 +146,6 @@ pub struct CheckResult {
     pub warnings: Vec<String>,
     /// Every `@Assert` of the program and where it stands.
     pub assertions: Vec<AssertionReport>,
-}
-
-impl CheckResult {
-    pub fn is_valid(&self) -> bool {
-        self.errors.is_empty()
-    }
-
-    pub fn merge(&mut self, other: CheckResult) {
-        self.errors.extend(other.errors);
-        self.warnings.extend(other.warnings);
-        self.assertions.extend(other.assertions);
-    }
-
-    /// Convert to the unified VerifyResult type.
-    pub fn to_verify_result(self) -> VerifyResult {
-        let mut result = VerifyResult::ok();
-        for err in self.errors {
-            result.add_error(err.into());
-        }
-        for warn in self.warnings {
-            result.add_warning(warn);
-        }
-        result
-    }
-}
-
-impl From<CheckResult> for VerifyResult {
-    fn from(r: CheckResult) -> Self {
-        r.to_verify_result()
-    }
 }
 
 /// Run all structural validations on parsed rules.

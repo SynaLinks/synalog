@@ -105,38 +105,6 @@ fn test_duckdb_decorate_combine() {
     assert!(d.decorate_combine_rule());
 }
 
-// ── is_postgresqlish ──
-
-#[test]
-fn test_duckdb_postgresqlish() {
-    let d = get("duckdb").unwrap();
-    assert!(d.is_postgresqlish());
-}
-
-#[test]
-fn test_psql_postgresqlish() {
-    let d = get("psql").unwrap();
-    assert!(d.is_postgresqlish());
-}
-
-#[test]
-fn test_bigquery_not_postgresqlish() {
-    let d = get("bigquery").unwrap();
-    assert!(!d.is_postgresqlish());
-}
-
-#[test]
-fn test_sqlite_not_postgresqlish() {
-    let d = get("sqlite").unwrap();
-    assert!(!d.is_postgresqlish());
-}
-
-#[test]
-fn test_trino_not_postgresqlish() {
-    let d = get("trino").unwrap();
-    assert!(!d.is_postgresqlish());
-}
-
 // ── cascading_deletion_word ──
 
 #[test]
@@ -497,12 +465,6 @@ fn test_presto_library_parseable() {
 }
 
 #[test]
-fn test_presto_not_postgresqlish() {
-    let d = get("presto").unwrap();
-    assert!(!d.is_postgresqlish());
-}
-
-#[test]
 fn test_presto_cascading_deletion() {
     let d = get("presto").unwrap();
     assert_eq!(d.cascading_deletion_word(), "");
@@ -545,12 +507,6 @@ fn test_databricks_library_parseable() {
     assert!(!lib.is_empty());
     let result = crate::parser::parse_file(lib, None, &[]);
     assert!(result.is_ok(), "Databricks library should parse: {:?}", result.err());
-}
-
-#[test]
-fn test_databricks_not_postgresqlish() {
-    let d = get("databricks").unwrap();
-    assert!(!d.is_postgresqlish());
 }
 
 #[test]

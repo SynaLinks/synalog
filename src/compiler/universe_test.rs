@@ -31,53 +31,6 @@ fn test_indent2_empty() {
     assert_eq!(indent2(""), "  ");
 }
 
-// ── field_values_as_list ──
-
-#[test]
-fn test_field_values_as_list() {
-    let mut m = HashMap::new();
-    m.insert("1".to_string(), Json::Str("a".to_string()));
-    m.insert("2".to_string(), Json::Str("b".to_string()));
-    let result = field_values_as_list(&m).unwrap();
-    assert_eq!(result.len(), 2);
-}
-
-#[test]
-fn test_field_values_as_list_non_contiguous() {
-    let mut m = HashMap::new();
-    m.insert("1".to_string(), Json::Str("a".to_string()));
-    m.insert("3".to_string(), Json::Str("c".to_string()));
-    assert!(field_values_as_list(&m).is_none());
-}
-
-#[test]
-fn test_field_values_as_list_empty() {
-    let m = HashMap::new();
-    let result = field_values_as_list(&m).unwrap();
-    assert!(result.is_empty());
-}
-
-#[test]
-fn test_field_values_as_list_with_rule_text() {
-    let mut m = HashMap::new();
-    m.insert("__rule_text".to_string(), Json::Str("ignored".to_string()));
-    m.insert("1".to_string(), Json::Str("a".to_string()));
-    let result = field_values_as_list(&m).unwrap();
-    assert_eq!(result.len(), 1);
-}
-
-#[test]
-fn test_field_values_as_list_ordering() {
-    let mut m = HashMap::new();
-    m.insert("1".to_string(), Json::Str("first".to_string()));
-    m.insert("2".to_string(), Json::Str("second".to_string()));
-    m.insert("3".to_string(), Json::Str("third".to_string()));
-    let result = field_values_as_list(&m).unwrap();
-    assert_eq!(result[0].as_str(), "first");
-    assert_eq!(result[1].as_str(), "second");
-    assert_eq!(result[2].as_str(), "third");
-}
-
 // ── table_reference ──
 
 #[test]
@@ -174,16 +127,12 @@ fn test_inject_structure() {
     source.vars_map.insert(("t_0".to_string(), "col0".to_string()), "v_0".to_string());
     source.inv_vars_map.insert("v_0".to_string(), ("t_0".to_string(), "col0".to_string()));
     source.constraints.push(Json::Str("constraint".to_string()));
-    source.synonym_log.insert("a".to_string(), vec![
-        crate::compiler::rule_translate::LogicalVariable::new("b", "TestPredicate")
-    ]);
 
     inject_structure(&mut target, &source);
 
     assert!(target.vars_map.contains_key(&("t_0".to_string(), "col0".to_string())));
     assert!(target.inv_vars_map.contains_key("v_0"));
     assert_eq!(target.constraints.len(), 1);
-    assert!(target.synonym_log.contains_key("a"));
 }
 
 #[test]
@@ -204,55 +153,14 @@ fn test_inject_structure_merges() {
 #[test]
 fn test_execution_new() {
     let l = Execution::new();
-    assert!(l.defines.is_empty());
-    assert!(!l.compiling_udf);
+    assert!(l.defines_and_exports.is_empty());
     assert!(l.annotations.is_none());
-}
-
-#[test]
-fn test_execution_default() {
-    let l = Execution::default();
-    assert!(l.defines.is_empty());
-}
-
-#[test]
-fn test_execution_add_define() {
-    let mut l = Execution::new();
-    l.add_define("DEFINE TABLE t AS (SELECT 1)".to_string());
-    assert_eq!(l.defines.len(), 1);
-    assert!(l.defines[0].contains("DEFINE TABLE"));
-}
-
-#[test]
-fn test_execution_full_preamble() {
-    let mut l = Execution::new();
-    l.flags_comment = "-- flags".to_string();
-    l.preamble = "SET x = 1;".to_string();
-    l.defines.push("DEFINE TABLE t AS (SELECT 1)".to_string());
-    let full = l.full_preamble();
-    assert!(full.contains("-- flags"));
-    assert!(full.contains("SET x = 1"));
-    assert!(full.contains("DEFINE TABLE"));
-}
-
-#[test]
-fn test_execution_full_preamble_empty() {
-    let l = Execution::new();
-    let full = l.full_preamble();
-    assert!(full.trim().is_empty() || full.contains('\n'));
 }
 
 #[test]
 fn test_execution_with_for_default() {
     let l = Execution::new();
     assert!(l.with_for("T"));
-}
-
-#[test]
-fn test_execution_with_for_udf() {
-    let mut l = Execution::new();
-    l.compiling_udf = true;
-    assert!(!l.with_for("T"));
 }
 
 #[test]
@@ -264,18 +172,6 @@ fn test_execution_with_for_with_annotations() {
     ann.annotations.insert("T".to_string(), pred_anns);
     l.annotations = Some(ann);
     assert!(!l.with_for("T"));
-}
-
-#[test]
-fn test_execution_predicate_specific_preamble_empty() {
-    let l = Execution::new();
-    assert_eq!(l.predicate_specific_preamble("T"), "");
-}
-
-#[test]
-fn test_execution_needed_udf_definitions_empty() {
-    let l = Execution::new();
-    assert!(l.needed_udf_definitions().is_empty());
 }
 
 // ── SynalogProgram (universe version) ──
@@ -547,28 +443,6 @@ fn test_user_flags_default() {
     assert_eq!(program.flag_values.get("my_flag"), Some(&"default_val".to_string()));
 }
 
-// ── Execution with UDFs ──
-
-#[test]
-fn test_execution_predicate_specific_preamble_with_udfs() {
-    let mut l = Execution::new();
-    l.custom_udf_definitions.insert("my_func".to_string(), "CREATE FUNCTION my_func() RETURNS INT".to_string());
-    l.used_predicates.push("my_func".to_string());
-    let preamble = l.predicate_specific_preamble("T");
-    // preamble depends on whether "T" uses my_func
-    let _ = preamble; // at minimum, shouldn't panic
-}
-
-#[test]
-fn test_execution_needed_udf_definitions_with_entries() {
-    let mut l = Execution::new();
-    l.custom_udf_definitions.insert("func1".to_string(), "CREATE FUNCTION func1()".to_string());
-    l.custom_udfs.insert("func1".to_string(), "FUNC1(%s)".to_string());
-    let defs = l.needed_udf_definitions();
-    // Should contain the UDF definitions
-    let _ = defs; // shouldn't panic
-}
-
 // ── predicate_sql with number fact ──
 
 #[test]
@@ -595,81 +469,10 @@ fn test_engine_default_duckdb() {
 // ── Execution struct methods ──
 
 #[test]
-fn test_execution_predicate_specific_preamble_no_deps() {
-    let exec = Execution::new();
-    assert_eq!(exec.predicate_specific_preamble("T"), "");
-}
-
-#[test]
-fn test_execution_predicate_specific_preamble_with_udf() {
-    let mut exec = Execution::new();
-    let mut deps = std::collections::HashSet::new();
-    deps.insert("my_func".to_string());
-    exec.dependencies_of.insert("T".to_string(), deps);
-    exec.custom_udf_definitions.insert("my_func".to_string(), "CREATE FUNCTION my_func() RETURNS INT".to_string());
-    let preamble = exec.predicate_specific_preamble("T");
-    assert!(preamble.contains("my_func"), "Got: {}", preamble);
-}
-
-#[test]
-fn test_execution_predicate_specific_preamble_with_semigroup() {
-    let mut exec = Execution::new();
-    let mut deps = std::collections::HashSet::new();
-    deps.insert("my_agg".to_string());
-    exec.dependencies_of.insert("T".to_string(), deps);
-    exec.custom_udf_definitions.insert("my_agg".to_string(), "CREATE AGG".to_string());
-    exec.custom_udf_definitions.insert("my_sg".to_string(), "CREATE SG".to_string());
-    exec.custom_aggregation_semigroup.insert("my_agg".to_string(), "my_sg".to_string());
-    let preamble = exec.predicate_specific_preamble("T");
-    assert!(preamble.contains("CREATE SG"), "Got: {}", preamble);
-}
-
-#[test]
-fn test_execution_needed_udf_definitions() {
-    let mut exec = Execution::new();
-    exec.used_predicates = vec!["f1".to_string(), "f2".to_string()];
-    exec.custom_udf_definitions.insert("f1".to_string(), "DEF1".to_string());
-    exec.custom_udf_definitions.insert("f2".to_string(), "DEF2".to_string());
-    let defs = exec.needed_udf_definitions();
-    assert!(defs.contains(&"DEF1".to_string()));
-    assert!(defs.contains(&"DEF2".to_string()));
-}
-
-#[test]
-fn test_execution_needed_udf_definitions_with_semigroup() {
-    let mut exec = Execution::new();
-    exec.used_predicates = vec!["my_agg".to_string()];
-    exec.custom_udf_definitions.insert("my_agg".to_string(), "AGG_DEF".to_string());
-    exec.custom_udf_definitions.insert("my_sg".to_string(), "SG_DEF".to_string());
-    exec.custom_aggregation_semigroup.insert("my_agg".to_string(), "my_sg".to_string());
-    let defs = exec.needed_udf_definitions();
-    assert!(defs.contains(&"SG_DEF".to_string()));
-}
-
-#[test]
-fn test_execution_full_preamble_with_defines() {
-    let mut exec = Execution::new();
-    exec.flags_comment = "-- flags".to_string();
-    exec.preamble = "-- preamble".to_string();
-    exec.add_define("-- define1".to_string());
-    let fp = exec.full_preamble();
-    assert!(fp.contains("-- flags"), "Got: {}", fp);
-    assert!(fp.contains("-- preamble"), "Got: {}", fp);
-    assert!(fp.contains("-- define1"), "Got: {}", fp);
-}
-
-#[test]
 fn test_execution_with_for_default_true() {
     let exec = Execution::new();
     // No annotations set, default is true
     assert!(exec.with_for("T"));
-}
-
-#[test]
-fn test_execution_with_for_compiling_udf() {
-    let mut exec = Execution::new();
-    exec.compiling_udf = true;
-    assert!(!exec.with_for("T"));
 }
 
 // ── Dollar text ──
@@ -939,7 +742,7 @@ fn test_formatted_sql_with_chain_cte() {
     assert!(sql.contains("SELECT"), "SQL: {}", sql);
 }
 
-// ── formatted_predicate_sql with flags_comment and preamble ──
+// ── formatted_predicate_sql with a flag ──
 
 #[test]
 fn test_formatted_sql_flag_substitution() {
@@ -1094,17 +897,6 @@ fn test_predicate_sql_named_fields() {
     let sql = compile_predicate(&program, "T").unwrap();
     assert!(sql.contains("SELECT"), "SQL: {}", sql);
     assert!(sql.contains("hello"), "SQL: {}", sql);
-}
-
-// ── field_values_as_list with zero-based returns None ──
-
-#[test]
-fn test_field_values_as_list_zero_based_fails() {
-    let mut m = HashMap::new();
-    m.insert("0".to_string(), Json::Str("a".to_string()));
-    // 0-based keys are invalid (expects 1-based), should return None
-    let result = field_values_as_list(&m);
-    assert!(result.is_none(), "0-based keys should fail");
 }
 
 // ── inject_structure preserves unnesting vars ──

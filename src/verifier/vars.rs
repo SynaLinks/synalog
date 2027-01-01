@@ -18,13 +18,6 @@ const AGGREGATION_FNS: &[&str] = &["Sum", "Count", "Min", "Max", "Avg", "List", 
 pub struct VarCollector;
 
 impl VarCollector {
-    /// Collect all variables in an expression.
-    pub fn expr_vars(expr: &Json) -> HashSet<String> {
-        let mut vars = HashSet::new();
-        Self::collect_expr_vars(expr, &mut vars);
-        vars
-    }
-
     fn collect_expr_vars(expr: &Json, vars: &mut HashSet<String>) {
         let obj = expr.as_object();
 
@@ -218,22 +211,8 @@ impl VarCollector {
         vars
     }
 
-    /// Get variables appearing in rule body.
-    pub fn body_vars(rule: &Json) -> HashSet<String> {
-        let mut vars = HashSet::new();
-        if let Some(body) = rule.as_object().get("body") {
-            Self::collect_conjunction_vars(body, &mut vars);
-        }
-        vars
-    }
-
-    /// Get variables bound positively (safe to use in head/negation).
-    pub fn positive_vars(rule: &Json) -> HashSet<String> {
-        Self::positive_vars_from(rule, HashSet::new())
-    }
-
     /// The variables a rule's body gives a value, `given` included (the
-    /// caller binds those): `positive_vars` with variables bound elsewhere.
+    /// caller binds those).
     pub fn positive_vars_from(rule: &Json, given: HashSet<String>) -> HashSet<String> {
         let mut vars = given;
         if let Some(body) = rule.as_object().get("body") {
@@ -616,7 +595,8 @@ mod tests {
     #[test]
     fn test_collect_expr_vars_int_var_name() {
         let expr = json_obj!("variable" => json_obj!("var_name" => Json::Int(0)));
-        let vars = VarCollector::expr_vars(&expr);
+        let mut vars = HashSet::new();
+        VarCollector::collect_expr_vars(&expr, &mut vars);
         assert!(vars.contains("0"), "int var_name should collect as \"0\": {vars:?}");
     }
 
