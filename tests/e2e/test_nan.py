@@ -21,8 +21,9 @@ NAN = math.nan
 VALUES = [None, NAN, 1.0, 2.0]
 PAIRS = list(itertools.product(VALUES, VALUES))
 WRITTEN = {None: "null", 1.0: "1.0", 2.0: "2.0"}
+NAN_WRITTEN = 'ToFloat64("NaN")'
 V = "".join(
-    f"V(i: {i}, a: {WRITTEN.get(a, 'ToFloat64(\"NaN\")')}, b: {WRITTEN.get(b, 'ToFloat64(\"NaN\")')});\n"
+    f"V(i: {i}, a: {WRITTEN.get(a, NAN_WRITTEN)}, b: {WRITTEN.get(b, NAN_WRITTEN)});\n"
     for i, (a, b) in enumerate(PAIRS)
 )
 WITH_NAN = [e for e in ENGINES if e not in ("sqlite", "mysql")]

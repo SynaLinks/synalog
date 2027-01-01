@@ -46,7 +46,8 @@ def admin(runner_for):
 
 def test_concurrent_plans_take_turns_on_a_grounded_table(admin):
     """Two runs grounding the same predicate write the same table: the second
-    waits for the first to end, and each reads its own rows."""
+    waits for the first to end, and each reads its own rows. Also when the
+    table does not exist yet."""
     import synalog
     from synalog.runners import PsqlSession, run_plan
 
@@ -79,6 +80,7 @@ def test_concurrent_plans_take_turns_on_a_grounded_table(admin):
         except Exception as e:  # noqa: BLE001 - reported by the assertion
             answers[name] = e
 
+    admin.execute("DROP TABLE IF EXISTS synalog_home.Q")
     threads = {name: threading.Thread(target=query, args=(name,)) for name in sources}
     threads["A"].start()
     assert ready["A"].wait(30), answers
@@ -90,6 +92,30 @@ def test_concurrent_plans_take_turns_on_a_grounded_table(admin):
     release["B"].set()
     threads["B"].join(30)
     assert answers == {"A": [(1,)], "B": [(2,)]}
+
+
+def test_a_new_record_type_is_created_once(admin):
+    """A run that creates a type does not hold up, nor fail, another that
+    needs the same one."""
+    import synalog
+    from synalog.runners import PsqlSession, run_plan
+
+    plan = synalog.plan(f"Q(r: {{f_{uuid.uuid4().hex[:8]}: 1}});", "Q", engine="psql")
+    answers = []
+
+    class NestedSession(PsqlSession):
+        """Another run of the plan goes from start to end within this one."""
+
+        def run(self, script):
+            if script.lstrip().startswith("SELECT"):
+                with PsqlSession(_connection()) as other:
+                    other.cur.execute("SET lock_timeout = '10s'")
+                    answers.append(run_plan(plan, other)[1])
+            return super().run(script)
+
+    with NestedSession(_connection()) as s:
+        answers.append(run_plan(plan, s)[1])
+    assert len(answers) == 2 and answers[0] == answers[1]
 
 
 def test_plan_reads_one_snapshot(admin):

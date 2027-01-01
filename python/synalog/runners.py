@@ -141,7 +141,8 @@ def _duckdb_records(path: str) -> Result:
             described = conn.execute(f"DESCRIBE SELECT * FROM {reader}", [path]).fetchall()
             texts = [name.replace("'", "''") for name, type_, *_ in described if type_.startswith(("DATE", "TIME"))]
             if texts:
-                reader = _CSV.format(f", types = {{{', '.join(f"'{name}': 'VARCHAR'" for name in texts)}}}")
+                types = ", ".join(f"'{name}': 'VARCHAR'" for name in texts)
+                reader = _CSV.format(f", types = {{{types}}}")
         cur = conn.execute(f"SELECT * FROM {reader}", [path])
         return [col[0] for col in cur.description], [tuple(map(_scalar, row)) for row in cur.fetchall()]
 
@@ -283,6 +284,12 @@ class Session:
         """A context in which the statements of a plan read one state of the
         database (a transaction, on an engine that has them)."""
         return contextlib.nullcontext()
+
+    def set_up(self, steps: list[dict]) -> None:
+        """Before the snapshot: what a plan creates and leaves for the others."""
+
+    def take_turns(self, steps: list[dict]) -> None:
+        """Wait for the runs that write the lasting tables of this plan."""
 
     def savepoint(self):
         """A context whose failure leaves the snapshot usable."""
@@ -800,6 +807,25 @@ class PsqlSession(Session):
     def snapshot(self):
         return self.conn.transaction()
 
+    # Two transactions that create one schema, type or table: the second waits
+    # for the first, then fails, as `IF NOT EXISTS` was true when it looked.
+    def set_up(self, steps: list[dict]) -> None:
+        # Committed at once, or the others would wait for the whole plan.
+        with self.conn.transaction():
+            self._lock("synalog_home")
+            for step in steps:
+                if step["kind"] == "setup" and _has_code(step["sql"]):
+                    self.run(step["sql"])
+
+    def take_turns(self, steps: list[dict]) -> None:
+        # In one order, so that no two runs wait for each other.
+        for table in sorted({t for step in steps for text in _texts(step) for t in _PSQL_LASTING_TABLE.findall(text)}):
+            self._lock(table)
+
+    def _lock(self, name: str) -> None:
+        """Hold a name until the transaction ends."""
+        self.cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (name,))
+
     def savepoint(self):
         # Within the snapshot's transaction, a nested one is a savepoint.
         return self.conn.transaction() if self.conn.info.transaction_status else contextlib.nullcontext()
@@ -1224,6 +1250,7 @@ def run_plan(steps: list[dict], s: Session) -> Result:
     sweep_stale_tables(steps, s, getattr(s, "engine", ""))
     # A duck-typed session of the caller's has no snapshot: its statements
     # run as they come.
+    getattr(s, "set_up", lambda _: None)(steps)
     with getattr(s, "snapshot", contextlib.nullcontext)():
         return _run_steps(steps, s)
 
@@ -1267,6 +1294,7 @@ def _models(plan: dict, asked: str, given: str, by: str, s: Session, running: tu
 def _run_steps(steps: list[dict], s: Session, running: tuple[str, ...] = ()) -> Result:
     result: Result = ([], [])
     try:
+        getattr(s, "take_turns", lambda _: None)(steps)
         for step in steps:
             if step["kind"] == "models":
                 plan = step["plan"]
@@ -1303,6 +1331,9 @@ def _run_steps(steps: list[dict], s: Session, running: tuple[str, ...] = ()) -> 
 # name): the steps of a recursion, grounded predicates.
 _WORKING_TABLE = re.compile(r"CREATE TABLE ((?:synalog_home\.)?(?:synalog_home|pg_temp)\.\w+)", re.IGNORECASE)
 
+
+# A table that stays on PostgreSQL: a grounded predicate's.
+_PSQL_LASTING_TABLE = re.compile(r'CREATE TABLE (synalog_home\.(?:\w+|"(?:[^"]|"")+"))', re.IGNORECASE)
 
 # A table of a run, in a schema every session shares: its name ends with the
 # run's tag, `_r`, the time the run started (Unix seconds, 7 digits in base

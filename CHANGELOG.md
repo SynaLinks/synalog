@@ -98,6 +98,7 @@ carries it.
 - MySQL: a recursion deeper than 1000 steps over a cycle in the data runs to its depth. MySQL stopped it with an error ("Recursive query aborted after 1001 iterations"): a program with a recursive query now sets `cte_max_recursion_depth` to its maximum in its preamble, its declared depth ending the query.
 - ClickHouse: a sum or a count per row (`Sum{ v :- P(k:, v:) }`) was too large when several rows had the same key and the key could be null, had another integer type, or was compared by `<=`. A subquery tied to its row by two equalities (`P(a: k, b: g, v:)`) could forget one of them, and one that compares a null of its row by `is` found nothing. The same over a join, in an aggregate or in `@OrderBy` was refused, and works.
 - PostgreSQL: `is` against a column of nulls only was a type error.
+- PostgreSQL: of two runs that wrote the same grounded table, or needed the same new record type, for the first time at once, one failed with `duplicate key value`. They take turns.
 - ClickHouse: a decimal divided was cut to its scale (`10.25 / 2` gave 5.12), and `Size(Split(null, ","))` was 1; it is the size of a null list there, 0.
 - BigQuery: `==` compares lists; a list of lists, which BigQuery does not have, is refused by `compile` with what to write instead.
 - Two files of the same name in two folders can be imported together (`import north.sales.P; import south.sales.S;`).
