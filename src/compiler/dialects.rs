@@ -1258,28 +1258,20 @@ impl Dialect for BigQueryDialect {
     }
     fn picked(&self, ty: &Type, _number: Option<Number>) -> String { self.unnested(ty).unwrap_or("{0}").to_string() }
     // A query holds a null in an array, but returns and stores none: each
-    // element that may be one is in a record, `synalog_v`, as a list in a list
-    // is in `synalog_l`.
+    // element that may be one is in a record, `synalog_v`. It returns and
+    // stores a null array as an empty one: one that may be null is in a
+    // record, `synalog_l`, null with it.
     fn held(&self, ty: &Type, nulls: &Nulls, sql: &str, reading: bool) -> Option<String> {
         match ty {
             Type::List(inner) => {
-                let element = format!("synalog_e{}", sql.matches("synalog_e").count());
-                let within = nulls.element();
-                let (holder, apart) = match **inner {
-                    Type::List(_) => ("synalog_l", true),
-                    _ => ("synalog_v", within.itself),
-                };
-                let value = if apart && (reading || holder == "synalog_l") { format!("{element}.{holder}") } else { element.clone() };
-                let changed = self.held(inner, &within, &value, reading);
-                if changed.is_none() && (holder == "synalog_l" || !apart) {
-                    return None;
+                let list = if nulls.null_list && reading { format!("{sql}.synalog_l") } else { sql.to_string() };
+                let elements = held_elements(self, inner, &nulls.element(), &list, reading);
+                if !nulls.null_list || reading && elements.is_none() {
+                    return elements.or(nulls.null_list.then_some(list));
                 }
-                let value = changed.unwrap_or(value);
-                let written = match apart && (!reading || holder == "synalog_l") {
-                    true => format!("AS STRUCT {value} AS {holder}"),
-                    false => value,
-                };
-                Some(format!("ARRAY(SELECT {written} FROM UNNEST({sql}) AS {element} WITH OFFSET AS synalog_o ORDER BY synalog_o)"))
+                let list = elements.unwrap_or(list);
+                let list = if reading { list } else { format!("STRUCT({list} AS synalog_l)") };
+                Some(format!("IF({sql} IS NULL, NULL, {list})"))
             }
             Type::Record { .. } => {
                 let fields: Vec<String> = fields_in_order(ty).into_iter()
@@ -1545,6 +1537,27 @@ Array(a) = SynalogHeld(a.value, SqlExpr(
 /// -0.0.
 fn bigquery_key(dialect: &BigQueryDialect, ty: &Type, sql: &str) -> String {
     if is_nested(ty) && !holds_number(ty) { format!("TO_JSON_STRING({sql})") } else { dialect.comparable(ty, sql) }
+}
+
+/// `list`, of `inner`s that hold `nulls`, as `Dialect::held` writes its
+/// elements. In a query, a list in it is in a record of its own, `synalog_l`.
+fn held_elements(dialect: &BigQueryDialect, inner: &Type, nulls: &Nulls, list: &str, reading: bool) -> Option<String> {
+    let element = format!("synalog_e{}", list.matches("synalog_e").count());
+    let of_lists = matches!(inner, Type::List(_));
+    let apart = if of_lists { nulls.null_list } else { nulls.itself };
+    let own = if of_lists { format!("{element}.synalog_l") } else { element.clone() };
+    let value = if apart && reading { format!("{element}.synalog_v") } else { own };
+    let changed = dialect.held(inner, nulls, &value, reading);
+    if changed.is_none() && !apart {
+        return None;
+    }
+    let value = changed.unwrap_or(value);
+    let written = match (apart && !reading, of_lists) {
+        (true, _) => format!("AS STRUCT {value} AS synalog_v"),
+        (false, true) => format!("AS STRUCT {value} AS synalog_l"),
+        (false, false) => value,
+    };
+    Some(format!("ARRAY(SELECT {written} FROM UNNEST({list}) AS {element} WITH OFFSET AS synalog_o ORDER BY synalog_o)"))
 }
 
 /// What a value has where, for `synalog_order`: 'n' a number, 't' a text or a

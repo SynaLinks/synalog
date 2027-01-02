@@ -1,6 +1,8 @@
 -- Compiled by SynaLog: logic programming for AI agents
 -- SPDX-License-Identifier: Apache-2.0
 
+SELECT * EXCEPT(synalog_row) REPLACE(IF(v IS NULL, NULL, STRUCT(v AS synalog_l)) AS v) FROM (
+SELECT *, ROW_NUMBER() OVER (ORDER BY k NULLS LAST) AS synalog_row FROM (
 WITH t_3_L AS (SELECT * FROM (
   
     SELECT
@@ -35,4 +37,7 @@ SELECT
 FROM
   UNNEST(t_0_L.l) as x_6) AS v
 FROM
-  t_3_L AS t_0_L ORDER BY k NULLS LAST;
+  t_3_L AS t_0_L ORDER BY k NULLS LAST
+) AS _numbered
+) AS synalog_rows
+ORDER BY synalog_row;

@@ -1181,7 +1181,7 @@ def _bigquery_type(field) -> str:
     if of in ("RECORD", "STRUCT"):
         fields = list(field.fields)
         # A list in a list: see `_inner_lists`.
-        inner = [f.name for f in fields] == ["synalog_l"]
+        inner = field.mode == "REPEATED" and [f.name for f in fields] == ["synalog_l"]
         of = _bigquery_type(fields[0]) if inner else "STRUCT<" + ", ".join(f"{f.name} {_bigquery_type(f)}" for f in fields) + ">"
     elif field.precision:
         of = f"{of}({field.precision}, {field.scale or 0})"
@@ -1190,7 +1190,8 @@ def _bigquery_type(field) -> str:
 
 def _inner_lists(value):
     """A value of BigQuery, where a list in a list is in a record of its own,
-    as are the elements of a list that may hold a null."""
+    as are the elements of a list that may hold a null, and a list that may be
+    null."""
     if isinstance(value, dict):
         fields = {name: _inner_lists(v) for name, v in value.items()}
         return next(iter(fields.values())) if list(fields) in (["synalog_l"], ["synalog_v"]) else fields
