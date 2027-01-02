@@ -18,13 +18,25 @@ WHERE
   (t_4_R.v > 5)
 GROUP BY 1)
 SELECT
-  t_0_K.k AS k
+  synalog_computed.synalog_v0 AS k
 FROM
-  t_1_K AS t_0_K
+  (WITH synalog_read0 AS (
+    SELECT
+      t_0_K.k AS synalog_v0
+    FROM
+      t_1_K AS t_0_K
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, t_3_Loud AS Loud
+    WHERE
+      (Loud.k = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_3_Loud AS Loud
-  WHERE
-    (Loud.k = t_0_K.k)) IS NULL) ORDER BY k NULLS LAST;
+  (synalog_computed.synalog_c0 IS NULL) ORDER BY k NULLS LAST;

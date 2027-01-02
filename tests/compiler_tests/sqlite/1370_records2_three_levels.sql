@@ -61,8 +61,8 @@ WITH t_0_Emp AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Emp.name AS name,
-  JSON_EXTRACT(JSON_EXTRACT(JSON_OBJECT('b', JSON_OBJECT('c', Emp.salary)), "$.b"), "$.c") AS c
+  JSON_EXTRACT(JSON_EXTRACT(JSON_OBJECT('b', JSON(JSON_OBJECT('c', Emp.salary))), "$.b"), "$.c") AS c
 FROM
   t_0_Emp AS Emp
 WHERE
-  (JSON_EXTRACT(JSON_EXTRACT(JSON_OBJECT('b', JSON_OBJECT('c', Emp.salary)), "$.b"), "$.c") > 6000) ORDER BY name NULLS LAST, c NULLS LAST;
+  (JSON_EXTRACT(JSON_EXTRACT(JSON_OBJECT('b', JSON(JSON_OBJECT('c', Emp.salary))), "$.b"), "$.c") > 6000) ORDER BY name NULLS LAST, c NULLS LAST;

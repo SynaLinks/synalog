@@ -10,7 +10,7 @@ WITH t_1_V AS (SELECT * FROM (
   
     SELECT
       2 AS k,
-      null AS v
+      CAST(null AS STRUCT<x INT64, y STRING>) AS v
    UNION ALL
   
     SELECT

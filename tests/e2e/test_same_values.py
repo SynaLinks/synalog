@@ -9,7 +9,7 @@ import pytest
 
 import synalog
 
-ENGINES = ("duckdb", "sqlite", "psql", "mysql", "clickhouse", "trino", "presto", "databricks")
+ENGINES = ("duckdb", "sqlite", "psql", "mysql", "clickhouse", "trino", "presto", "databricks", "bigquery")
 on = pytest.mark.parametrize("engine", [pytest.param(e, marks=pytest.mark.engine(e)) for e in ENGINES])
 
 FACTS = """F(i: 1, x: 1.0, t: "a", b: true);

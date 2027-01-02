@@ -8,4 +8,4 @@ drop type if exists synalog_home.synalogrecord893574736 cascade; create type syn
 create sequence if not exists synalog_home.eternal_logical_sequence;
 
 SELECT
-  LEN(ARRAY_CONCAT(Range(2), Range(3))) AS v;
+  LEN((Range(2) || Range(3))) AS v;

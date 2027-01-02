@@ -18,13 +18,26 @@ t_2_E AS (SELECT * FROM VALUES
   (8, "hal", 7, 30, 2500)
 AS UNUSED_TABLE_NAME(id, n, boss, d, pay))
 SELECT
-  t_0_D.dn AS dn
+  synalog_computed.synalog_v1 AS dn
 FROM
-  t_1_D AS t_0_D
+  (WITH synalog_read0 AS (
+    SELECT
+      t_0_D.d AS synalog_v0,
+      t_0_D.dn AS synalog_v1
+    FROM
+      t_1_D AS t_0_D
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, t_2_E AS E
+    WHERE
+      (E.d = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_2_E AS E
-  WHERE
-    (E.d = t_0_D.d)) IS NULL) ORDER BY dn NULLS LAST;
+  (synalog_computed.synalog_c0 IS NULL) ORDER BY dn NULLS LAST;

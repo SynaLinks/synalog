@@ -4,7 +4,7 @@
 WITH t_1_V AS (SELECT * FROM (
   
     SELECT
-      null AS v
+      CAST(null AS INT64) AS v
    UNION ALL
   
     SELECT

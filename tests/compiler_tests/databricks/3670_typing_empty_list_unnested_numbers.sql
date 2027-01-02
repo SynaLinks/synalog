@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 WITH t_0_V AS (SELECT * FROM VALUES
-  (ARRAY()),
+  (CAST(ARRAY() AS ARRAY<BIGINT>)),
   (ARRAY(1, 2))
 AS UNUSED_TABLE_NAME(l))
 SELECT

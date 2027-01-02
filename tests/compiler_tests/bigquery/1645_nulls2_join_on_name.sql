@@ -12,7 +12,7 @@ WITH t_1_Person AS (SELECT * FROM (
     SELECT
       2 AS id,
       "bob" AS name,
-      null AS age
+      CAST(null AS INT64) AS age
    UNION ALL
   
     SELECT
@@ -23,14 +23,14 @@ WITH t_1_Person AS (SELECT * FROM (
   
     SELECT
       4 AS id,
-      null AS name,
+      CAST(null AS STRING) AS name,
       40 AS age
    UNION ALL
   
     SELECT
       5 AS id,
       "eve" AS name,
-      null AS age
+      CAST(null AS INT64) AS age
   
 ) AS UNUSED_TABLE_NAME  ),
 t_2_Role AS (SELECT * FROM (
@@ -46,7 +46,7 @@ t_2_Role AS (SELECT * FROM (
    UNION ALL
   
     SELECT
-      null AS name,
+      CAST(null AS STRING) AS name,
       "ghost" AS role
   
 ) AS UNUSED_TABLE_NAME  )

@@ -17,7 +17,7 @@ WITH t_0_T AS (SELECT * FROM (
   
     SELECT
       2 AS k,
-      '{}' AS l
+      CAST('{}' AS synalog_home.synalogrecord1627638053154733253[]) AS l
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

@@ -43,7 +43,7 @@ SELECT
 FROM
   LATERAL (SELECT synalog_u.value FROM (SELECT t_0_L.l AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_4
 WHERE
-  (JSON_VALUE(x_4.value, '$' RETURNING DOUBLE) > 4)) AS v
+  (JSON_VALUE(x_4.value, '$' RETURNING SIGNED ERROR ON ERROR) > 4)) AS v
 FROM
   t_1_L AS t_0_L
 ) AS UNUSED_TABLE_NAME ORDER BY k IS NULL, k;

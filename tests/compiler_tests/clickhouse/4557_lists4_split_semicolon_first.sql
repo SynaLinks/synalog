@@ -6,7 +6,10 @@ SET join_use_nulls = 1;
 SET allow_experimental_correlated_subqueries = 1;
 SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
+SET allow_experimental_nullable_tuple_type = 1;
 SET transform_null_in = 1;
+SET allow_suspicious_types_in_group_by = 1;
+SET allow_suspicious_types_in_order_by = 1;
 
 WITH t_0_T AS (SELECT * FROM (
   
@@ -42,6 +45,6 @@ WITH t_0_T AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   T.k AS k,
-  (CASE WHEN 0 < 0 OR 0 >= length(if(isNull(T.s), [], splitByString(';', ifNull(T.s, '')))) THEN NULL ELSE arrayElement(if(isNull(T.s), [], splitByString(';', ifNull(T.s, ''))), toInt64(0) + 1) END) AS v
+  arrayElement(arrayMap((synalog_l0) -> if(isNull(synalog_l0), NULL, (CASE WHEN 0 < 0 OR 0 >= length(arrayConcat(synalog_l0)) THEN NULL ELSE arrayElement(arrayConcat(synalog_l0), toInt64(0) + 1) END)), [if(isNull(T.s), NULL, splitByString(';', ifNull(T.s, '')))]), 1) AS v
 FROM
   t_0_T AS T ORDER BY k;

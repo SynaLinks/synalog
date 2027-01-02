@@ -95,14 +95,26 @@ GROUP BY 1;
 -- Interacting with table synalog_home.synalog_home.L
 
 SELECT
-  t_0_L."order" AS "order"
+  synalog_computed.synalog_v0 AS "order"
 FROM
-  synalog_home.synalog_home.L AS t_0_L
+  (WITH synalog_read0 AS (
+    SELECT
+      t_0_L."order" AS synalog_v0
+    FROM
+      synalog_home.synalog_home.L AS t_0_L
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.L AS t_1_L, UNNEST(TRANSFORM(t_1_L.l, synalog_e -> ROW(synalog_e))) as pushkin(x_6)
+    WHERE
+      ('ink' = x_6) AND
+      (synalog_outer.synalog_k0 = t_1_L."order")
+    GROUP BY synalog_outer.synalog_h0
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.L AS t_1_L, UNNEST(TRANSFORM(t_1_L.l, synalog_e -> ROW(synalog_e))) as pushkin(x_6)
-  WHERE
-    ('ink' = x_6) AND
-    (t_0_L."order" = t_1_L."order")) IS NULL) ORDER BY "order";
+  (synalog_computed.synalog_c0 IS NULL) ORDER BY "order";

@@ -5,7 +5,7 @@ WITH t_0_Gv AS (SELECT * FROM (
   
     SELECT
       1 AS a,
-      null AS b
+      CAST(null AS INT64) AS b
    UNION ALL
   
     SELECT

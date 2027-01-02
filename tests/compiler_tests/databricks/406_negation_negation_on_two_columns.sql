@@ -6,15 +6,29 @@ WITH t_0_P AS (SELECT * FROM VALUES
   (1, 2)
 AS UNUSED_TABLE_NAME(a, b))
 SELECT
-  P.a AS a,
-  P.b AS b
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b
 FROM
-  t_0_P AS P
+  (WITH synalog_read0 AS (
+    SELECT
+      P.a AS synalog_v0,
+      P.b AS synalog_v1
+    FROM
+      t_0_P AS P
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1 FROM synalog_read0) AS synalog_outer
+    WHERE
+      (synalog_outer.synalog_k0 = 1) AND
+      (synalog_outer.synalog_k1 = 1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    (SELECT 'singleton' as s) as unused_singleton
-  WHERE
-    (P.a = 1) AND
-    (P.b = 1)) IS NULL);
+  (synalog_computed.synalog_c0 IS NULL);

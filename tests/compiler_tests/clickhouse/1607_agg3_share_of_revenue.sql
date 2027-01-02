@@ -6,7 +6,10 @@ SET join_use_nulls = 1;
 SET allow_experimental_correlated_subqueries = 1;
 SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
+SET allow_experimental_nullable_tuple_type = 1;
 SET transform_null_in = 1;
+SET allow_suspicious_types_in_group_by = 1;
+SET allow_suspicious_types_in_order_by = 1;
 CREATE DATABASE IF NOT EXISTS synalog_home;
 
 DROP TABLE IF EXISTS synalog_home.R;
@@ -105,8 +108,10 @@ WITH t_0_T AS (SELECT
   (((SUM(t_1_R.revenue)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(t_1_R.revenue)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(t_1_R.revenue)) * toInt8(1)) - (SUM(toFloat64(t_1_R.revenue)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS total
 FROM
   synalog_home.R AS t_1_R)
+SELECT * FROM (
 SELECT
   R.region AS region,
   arrayElement(arrayMap(synalog_v -> (CASE WHEN synalog_v IS NULL OR 6 IS NULL THEN NULL WHEN CAST(synalog_v AS Float64) = 0 THEN CAST(synalog_v AS Float64) WHEN FLOOR(LOG10(ABS(CAST(synalog_v AS Float64)))) - 14 + 6 >= 0 THEN (CASE WHEN CAST(synalog_v AS Float64) < 0 THEN -1 ELSE 1 END) * FLOOR(ABS(CAST(synalog_v AS Float64)) / POWER(10, FLOOR(LOG10(ABS(CAST(synalog_v AS Float64)))) - 14) + 0.5) * POWER(10, FLOOR(LOG10(ABS(CAST(synalog_v AS Float64)))) - 14) + 0 ELSE (CASE WHEN CAST(synalog_v AS Float64) < 0 THEN -1 ELSE 1 END) * FLOOR(ABS(CAST(synalog_v AS Float64)) * POWER(10, 6) + 0.5 + 0.5 * POWER(10, FLOOR(LOG10(ABS(CAST(synalog_v AS Float64)))) - 14 + 6)) / POWER(10, 6) + 0 END), [((100) * ((toFloat64(R.revenue) / NULLIF(T.total, 0))))]), 1) AS pct
 FROM
-  synalog_home.R AS R, t_0_T AS T ORDER BY region, pct;
+  synalog_home.R AS R, t_0_T AS T
+) AS UNUSED_TABLE_NAME ORDER BY region, COALESCE(pct = pct, FALSE) DESC, pct;

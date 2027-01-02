@@ -26,6 +26,6 @@ WITH t_0_F AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   F.k AS k,
-  CARDINALITY(F.l || ARRAY[9]) AS n
+  CARDINALITY((SELECT synalog_a || synalog_b FROM (SELECT F.l AS synalog_a, ARRAY[9] AS synalog_b) AS synalog_n WHERE synalog_a IS NOT NULL AND synalog_b IS NOT NULL)) AS n
 FROM
   t_0_F AS F ORDER BY k;

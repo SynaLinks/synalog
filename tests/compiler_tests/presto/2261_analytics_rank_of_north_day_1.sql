@@ -1,7 +1,7 @@
 -- Compiled by SynaLog: logic programming for AI agents
 -- SPDX-License-Identifier: Apache-2.0
 
-WITH t_1_S AS (SELECT * FROM (
+WITH t_0_S AS (SELECT * FROM (
   
     SELECT
       'north' AS r,
@@ -88,15 +88,27 @@ WITH t_1_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  ((1) + (COALESCE((SELECT
-  SUM(1) AS synalog_value
+  ((1) + (COALESCE(synalog_computed.synalog_c0, 0))) AS rank
 FROM
-  t_1_S AS t_0_S
-WHERE
-  (t_0_S.v > S.v) AND
-  (t_0_S.r = 'north')), 0))) AS rank
-FROM
-  t_1_S AS S
-WHERE
-  (S.r = 'north') AND
-  (S.d = 1);
+  (WITH synalog_read0 AS (
+    SELECT
+      S.v AS synalog_v0
+    FROM
+      t_0_S AS S
+    WHERE
+      (S.r = 'north') AND
+      (S.d = 1)
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      SUM(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, t_0_S AS t_1_S
+    WHERE
+      (t_1_S.v > synalog_outer.synalog_k0) AND
+      (t_1_S.r = 'north')
+    GROUP BY synalog_outer.synalog_h0
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON))) AS synalog_computed;

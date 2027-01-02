@@ -43,8 +43,8 @@ FROM
   t_4_L_MultBodyAggAux AS L_MultBodyAggAux
 GROUP BY 1),
 t_7_M AS (SELECT * FROM VALUES
-  ("a", ARRAY()),
-  ("b", ARRAY())
+  ("a", CAST(ARRAY() AS ARRAY<DOUBLE>)),
+  ("b", CAST(ARRAY() AS ARRAY<DOUBLE>))
 AS UNUSED_TABLE_NAME(src, l)),
 t_1_All AS (SELECT * FROM (
   
@@ -56,17 +56,30 @@ t_1_All AS (SELECT * FROM (
    UNION ALL
   
     SELECT
-      M.src AS src,
-      M.l AS l
+      synalog_computed.synalog_v0 AS src,
+      synalog_computed.synalog_v1 AS l
     FROM
-      t_7_M AS M
+      (WITH synalog_read0 AS (
+        SELECT
+          M.src AS synalog_v0,
+          M.l AS synalog_v1
+        FROM
+          t_7_M AS M
+      )
+      SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+      FROM synalog_read0
+      LEFT JOIN (
+        SELECT
+          MIN(1) AS synalog_value,
+          synalog_outer.synalog_k0 AS synalog_k0
+        FROM
+          (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, t_3_L AS t_8_L
+        WHERE
+          (t_8_L.src = synalog_outer.synalog_k0)
+        GROUP BY synalog_outer.synalog_k0
+      ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
     WHERE
-      ((SELECT
-        MIN(1) AS synalog_value
-      FROM
-        t_3_L AS t_8_L
-      WHERE
-        (t_8_L.src = M.src)) IS NULL)
+      (synalog_computed.synalog_c0 IS NULL)
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

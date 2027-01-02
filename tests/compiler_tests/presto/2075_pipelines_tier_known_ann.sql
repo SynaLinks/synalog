@@ -210,16 +210,28 @@ FROM
 -- Interacting with table synalog_home.synalog_home.Tier
 
 WITH t_0_NoTier AS (SELECT
-  t_1_Person.who AS who
+  synalog_computed.synalog_v0 AS who
 FROM
-  synalog_home.synalog_home.Person AS t_1_Person
+  (WITH synalog_read0 AS (
+    SELECT
+      t_1_Person.who AS synalog_v0
+    FROM
+      synalog_home.synalog_home.Person AS t_1_Person
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[synalog_v0] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Tier AS t_2_Tier
+    WHERE
+      (t_2_Tier.who = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_h0
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[synalog_read0.synalog_v0] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Tier AS t_2_Tier
-  WHERE
-    (t_2_Tier.who = t_1_Person.who)) IS NULL))
+  (synalog_computed.synalog_c0 IS NULL))
 SELECT
   1 AS ok
 FROM

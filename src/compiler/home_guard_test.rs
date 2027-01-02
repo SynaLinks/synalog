@@ -123,6 +123,9 @@ fn bigquery_temporary_javascript_functions_only() {
     for (_, definition) in bigquery.function_definitions() {
         assert!(ok(definition, "bigquery"), "{definition}");
         assert!(!ok(definition, "duckdb"), "{definition}");
+        // One in SQL reads what it is given, and only as the compiler writes it.
+        let other = definition.replace("UNNEST(l)", "orders");
+        assert!(definition.contains("LANGUAGE js") || other != *definition && !ok(&other, "bigquery"), "{definition}");
     }
     for sql in [
         "CREATE FUNCTION f(a STRING) RETURNS INT64 LANGUAGE js AS \"return 1;\"",

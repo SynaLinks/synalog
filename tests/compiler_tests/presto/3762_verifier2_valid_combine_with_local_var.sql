@@ -1,19 +1,7 @@
 -- Compiled by SynaLog: logic programming for AI agents
 -- SPDX-License-Identifier: Apache-2.0
 
-WITH t_1_E AS (SELECT * FROM (
-  
-    SELECT
-      1 AS a,
-      2 AS b
-   UNION ALL
-  
-    SELECT
-      2 AS a,
-      3 AS b
-  
-) AS UNUSED_TABLE_NAME  ),
-t_2_N AS (SELECT * FROM (
+WITH t_1_N AS (SELECT * FROM (
   
     SELECT
       1 AS n,
@@ -29,14 +17,38 @@ t_2_N AS (SELECT * FROM (
       3 AS n,
       'z' AS s
   
+) AS UNUSED_TABLE_NAME  ),
+t_2_E AS (SELECT * FROM (
+  
+    SELECT
+      1 AS a,
+      2 AS b
+   UNION ALL
+  
+    SELECT
+      2 AS a,
+      3 AS b
+  
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  t_0_N.n AS n,
-  (SELECT
-  MAX(E.b) AS synalog_value
+  synalog_computed.synalog_v0 AS n,
+  synalog_computed.synalog_c0 AS m
 FROM
-  t_1_E AS E
-WHERE
-  (E.a = t_0_N.n)) AS m
-FROM
-  t_2_N AS t_0_N ORDER BY n;
+  (WITH synalog_read0 AS (
+    SELECT
+      t_0_N.n AS synalog_v0
+    FROM
+      t_1_N AS t_0_N
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MAX(E.b) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, t_2_E AS E
+    WHERE
+      (E.a = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_h0
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON))) AS synalog_computed ORDER BY n;

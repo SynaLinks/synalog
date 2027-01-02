@@ -10,7 +10,7 @@ WITH t_1_Data AS (SELECT * FROM (
   
     SELECT
       2 AS id,
-      null AS value
+      CAST(null AS INT64) AS value
    UNION ALL
   
     SELECT

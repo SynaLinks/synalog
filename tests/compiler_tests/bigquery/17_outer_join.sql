@@ -30,14 +30,14 @@ t_1_ContactInfo_MultBodyAggAux AS (SELECT * FROM (
     SELECT
       t_2_Phones.person AS person,
       ARRAY[t_2_Phones.phone] AS phones,
-      ARRAY[] AS emails
+      CAST(ARRAY[] AS ARRAY<STRING>) AS emails
     FROM
       t_3_Phones AS t_2_Phones
    UNION ALL
   
     SELECT
       t_4_Emails.person AS person,
-      ARRAY[] AS phones,
+      CAST(ARRAY[] AS ARRAY<STRING>) AS phones,
       ARRAY[t_4_Emails.email] AS emails
     FROM
       t_5_Emails AS t_4_Emails

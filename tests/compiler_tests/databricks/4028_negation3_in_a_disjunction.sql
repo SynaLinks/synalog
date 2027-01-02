@@ -23,16 +23,28 @@ AS UNUSED_TABLE_NAME(a, b)),
 t_0_Q_MultBodyAggAux AS (SELECT * FROM (
   
     SELECT
-      t_1_U.u AS u
+      synalog_computed.synalog_v0 AS u
     FROM
-      t_2_U AS t_1_U
+      (WITH synalog_read0 AS (
+        SELECT
+          t_1_U.u AS synalog_v0
+        FROM
+          t_2_U AS t_1_U
+      )
+      SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+      FROM synalog_read0
+      LEFT JOIN (
+        SELECT
+          MIN(1) AS synalog_value,
+          synalog_outer.synalog_k0 AS synalog_k0
+        FROM
+          (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, t_3_F AS F
+        WHERE
+          (F.b = synalog_outer.synalog_k0)
+        GROUP BY synalog_outer.synalog_k0
+      ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
     WHERE
-      ((SELECT
-        MIN(1) AS synalog_value
-      FROM
-        t_3_F AS F
-      WHERE
-        (F.b = t_1_U.u)) IS NULL)
+      (synalog_computed.synalog_c0 IS NULL)
    UNION ALL
   
     SELECT

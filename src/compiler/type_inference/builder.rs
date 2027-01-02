@@ -538,8 +538,9 @@ impl TypesGraphBuilder {
             );
             let literal = Expression::list_literal(elements.clone());
             // As a record's fields: what is learnt of an element later is
-            // learnt of the list.
-            if !elements.iter().any(|e| matches!(e, Expression::Variable { .. })) {
+            // learnt of the list; elements of two types are told there.
+            let of_one_type = Expression::element_type(&elements).is_some();
+            if of_one_type && !elements.iter().any(|e| matches!(e, Expression::Variable { .. })) {
                 return (literal, bounds);
             }
             let result = self.unknown();

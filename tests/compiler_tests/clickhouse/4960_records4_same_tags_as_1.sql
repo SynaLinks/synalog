@@ -6,33 +6,36 @@ SET join_use_nulls = 1;
 SET allow_experimental_correlated_subqueries = 1;
 SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
+SET allow_experimental_nullable_tuple_type = 1;
 SET transform_null_in = 1;
+SET allow_suspicious_types_in_group_by = 1;
+SET allow_suspicious_types_in_order_by = 1;
 
 WITH t_1_P AS (SELECT * FROM (
   
     SELECT
       1 AS id,
-      CAST(CAST(tuple(31, CAST(tuple('paris') AS Tuple(city Nullable(String))), 'ann', ['a', 'b']) AS Tuple(age Nullable(Int64), home Tuple(city Nullable(String)), name Nullable(String), tags Array(Nullable(String)))) AS Tuple(age Nullable(Float64), home Tuple(city Nullable(String)), name Nullable(String), tags Array(Nullable(String)))) AS r
+      CAST(tuple(31, CAST(tuple('paris') AS Tuple(city Nullable(String))), 'ann', arrayElement(arrayMap(synalog_c -> if(isNull(synalog_c), NULL, CAST(ifNull(synalog_c, []) AS Array(Nullable(String)))), [['a', 'b']]), 1)) AS Tuple(age Nullable(Int64), home Nullable(Tuple(city Nullable(String))), name Nullable(String), tags Variant(Array(Nullable(String))))) AS r
    UNION ALL
   
     SELECT
       2 AS id,
-      CAST(tuple(null, CAST(tuple('oslo') AS Tuple(city Nullable(String))), 'bob', CAST([] AS Array(Nullable(String)))) AS Tuple(age Nullable(Float64), home Tuple(city Nullable(String)), name Nullable(String), tags Array(Nullable(String)))) AS r
+      CAST(arrayElement(arrayMap(synalog_c -> if(isNull(synalog_c), NULL, CAST(tuple(tupleElement(synalog_c, 'age'), tupleElement(synalog_c, 'home'), tupleElement(synalog_c, 'name'), arrayElement(arrayMap(synalog_c -> if(isNull(synalog_c), NULL, CAST(ifNull(synalog_c, []) AS Array(Nullable(String)))), [tupleElement(synalog_c, 'tags')]), 1)) AS Tuple(age Nullable(Int64), home Nullable(Tuple(city Nullable(String))), name Nullable(String), tags Variant(Array(Nullable(String)))))), [CAST(tuple(null, CAST(tuple('oslo') AS Tuple(city Nullable(String))), 'bob', arrayElement(arrayMap(synalog_c -> if(isNull(synalog_c), NULL, CAST(ifNull(synalog_c, []) AS Array(Nullable(String)))), [CAST([] AS Array(Nullable(String)))]), 1)) AS Tuple(age Nullable(Float64), home Nullable(Tuple(city Nullable(String))), name Nullable(String), tags Variant(Array(Nullable(String)))))]), 1) AS Nullable(Tuple(age Nullable(Int64), home Nullable(Tuple(city Nullable(String))), name Nullable(String), tags Variant(Array(Nullable(String)))))) AS r
    UNION ALL
   
     SELECT
       3 AS id,
-      CAST(CAST(tuple(45, CAST(tuple('paris') AS Tuple(city Nullable(String))), 'cid', ['c']) AS Tuple(age Nullable(Int64), home Tuple(city Nullable(String)), name Nullable(String), tags Array(Nullable(String)))) AS Tuple(age Nullable(Float64), home Tuple(city Nullable(String)), name Nullable(String), tags Array(Nullable(String)))) AS r
+      CAST(tuple(45, CAST(tuple('paris') AS Tuple(city Nullable(String))), 'cid', arrayElement(arrayMap(synalog_c -> if(isNull(synalog_c), NULL, CAST(ifNull(synalog_c, []) AS Array(Nullable(String)))), [['c']]), 1)) AS Tuple(age Nullable(Int64), home Nullable(Tuple(city Nullable(String))), name Nullable(String), tags Variant(Array(Nullable(String))))) AS r
    UNION ALL
   
     SELECT
       4 AS id,
-      CAST(CAST(tuple(22, CAST(tuple(null) AS Tuple(city Nullable(String))), 'dee', ['a']) AS Tuple(age Nullable(Int64), home Tuple(city Nullable(String)), name Nullable(String), tags Array(Nullable(String)))) AS Tuple(age Nullable(Float64), home Tuple(city Nullable(String)), name Nullable(String), tags Array(Nullable(String)))) AS r
+      CAST(tuple(22, CAST(tuple(null) AS Tuple(city Nullable(String))), 'dee', arrayElement(arrayMap(synalog_c -> if(isNull(synalog_c), NULL, CAST(ifNull(synalog_c, []) AS Array(Nullable(String)))), [['a']]), 1)) AS Tuple(age Nullable(Int64), home Nullable(Tuple(city Nullable(String))), name Nullable(String), tags Variant(Array(Nullable(String))))) AS r
    UNION ALL
   
     SELECT
       5 AS id,
-      CAST(CAST(tuple(38, CAST(tuple('rome') AS Tuple(city Nullable(String))), 'eve', ['b', 'c', 'd']) AS Tuple(age Nullable(Int64), home Tuple(city Nullable(String)), name Nullable(String), tags Array(Nullable(String)))) AS Tuple(age Nullable(Float64), home Tuple(city Nullable(String)), name Nullable(String), tags Array(Nullable(String)))) AS r
+      CAST(tuple(38, CAST(tuple('rome') AS Tuple(city Nullable(String))), 'eve', arrayElement(arrayMap(synalog_c -> if(isNull(synalog_c), NULL, CAST(ifNull(synalog_c, []) AS Array(Nullable(String)))), [['b', 'c', 'd']]), 1)) AS Tuple(age Nullable(Int64), home Nullable(Tuple(city Nullable(String))), name Nullable(String), tags Variant(Array(Nullable(String))))) AS r
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
@@ -42,4 +45,4 @@ FROM
 WHERE
   (t_0_P.id != 1) AND
   (P.id = 1) AND
-  (tupleElement(t_0_P.r, 'tags') = tupleElement(P.r, 'tags')) ORDER BY id;
+  (arrayElement(arrayMap((synalog_l0, synalog_l1) -> if(isNull(synalog_l0) OR isNull(synalog_l1), NULL, arrayConcat(synalog_l0) = arrayConcat(synalog_l1)), [CAST(arrayElement(arrayMap(synalog_c -> if(isNull(synalog_c), NULL, CAST(ifNull(synalog_c, []) AS Array(Nullable(String)))), [tupleElement(t_0_P.r, 'tags')]), 1) AS Variant(Array(Nullable(String))))], [CAST(arrayElement(arrayMap(synalog_c -> if(isNull(synalog_c), NULL, CAST(ifNull(synalog_c, []) AS Array(Nullable(String)))), [tupleElement(P.r, 'tags')]), 1) AS Variant(Array(Nullable(String))))]), 1)) ORDER BY id;

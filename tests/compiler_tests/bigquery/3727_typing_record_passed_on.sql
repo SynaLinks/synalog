@@ -10,7 +10,7 @@ WITH t_0_P AS (SELECT * FROM (
   
     SELECT
       2 AS id,
-      STRUCT("b" AS name, null AS score, ARRAY[] AS tags) AS r
+      IF(STRUCT("b" AS name, CAST(null AS INT64) AS score, CAST(ARRAY[] AS ARRAY<STRING>) AS tags) IS NULL, NULL, STRUCT<name STRING, score FLOAT64, tags ARRAY<STRING>>(CAST(STRUCT("b" AS name, CAST(null AS INT64) AS score, CAST(ARRAY[] AS ARRAY<STRING>) AS tags).name AS STRING), CAST(STRUCT("b" AS name, CAST(null AS INT64) AS score, CAST(ARRAY[] AS ARRAY<STRING>) AS tags).score AS FLOAT64), IF(STRUCT("b" AS name, CAST(null AS INT64) AS score, CAST(ARRAY[] AS ARRAY<STRING>) AS tags).tags IS NULL, NULL, ARRAY(SELECT CAST(synalog_e0 AS STRING) FROM UNNEST(STRUCT("b" AS name, CAST(null AS INT64) AS score, CAST(ARRAY[] AS ARRAY<STRING>) AS tags).tags) AS synalog_e0 WITH OFFSET AS synalog_o ORDER BY synalog_o)))) AS r
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

@@ -6,6 +6,8 @@ use super::*;
 use crate::parser::parse_file;
 use crate::verifier::assertion_check;
 
+const ENGINES: &[&str] = &["duckdb", "sqlite", "psql", "mysql", "clickhouse", "trino", "presto", "databricks", "bigquery"];
+
 /// Proofs against databases are in `tests/cli/test_proofs.py`.
 fn proof(rules: &str, statement: &str, engine: &str) -> Proof {
     let source = format!("{rules}\n@Assert(P, s: '{statement}');\n");

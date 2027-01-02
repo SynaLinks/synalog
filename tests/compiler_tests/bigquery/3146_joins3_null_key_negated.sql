@@ -11,4 +11,4 @@ WHERE
   FROM
     (SELECT 'singleton' as s) as unused_singleton
   WHERE
-    (null = null)) IS NULL);
+    (CAST(null AS INT64) = CAST(null AS INT64))) IS NULL);

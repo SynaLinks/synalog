@@ -17,7 +17,7 @@ OrderWithTax(order_id:, total:) :-
   total == amount * 1.10;
 
 # Disjunction (|) with null tests: email when available, otherwise phone.
-@OrderBy(ContactableCustomer, "customer_id");
+@OrderBy(ContactableCustomer, "customer_id", "channel");
 ContactableCustomer(customer_id:, channel:) distinct :-
   Customers(customer_id:, email:), email is not null, channel == "email" |
   Customers(customer_id:, phone:), phone is not null, channel == "phone";

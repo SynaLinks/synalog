@@ -612,20 +612,36 @@ FROM
   t_1_Path_MultBodyAggAux_f10 AS Path_MultBodyAggAux_f10
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_step.a AS a,
-  Path_sn_step.b AS b,
-  Path_sn_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_step AS Path_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_step.a AS synalog_v0,
+      Path_sn_step.b AS synalog_v1,
+      Path_sn_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_step AS Path_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_new;
@@ -682,20 +698,36 @@ FROM
   t_1_Path_MultBodyAggAux_f1 AS Path_MultBodyAggAux_f1
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_back_step.a AS a,
-  Path_sn_back_step.b AS b,
-  Path_sn_back_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_back_step AS Path_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_back_step.a AS synalog_v0,
+      Path_sn_back_step.b AS synalog_v1,
+      Path_sn_back_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_back_step AS Path_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_back_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_back_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_back_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_delta;
@@ -752,20 +784,36 @@ FROM
   t_1_Path_MultBodyAggAux_f10 AS Path_MultBodyAggAux_f10
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_step.a AS a,
-  Path_sn_step.b AS b,
-  Path_sn_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_step AS Path_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_step.a AS synalog_v0,
+      Path_sn_step.b AS synalog_v1,
+      Path_sn_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_step AS Path_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_new;
@@ -822,20 +870,36 @@ FROM
   t_1_Path_MultBodyAggAux_f1 AS Path_MultBodyAggAux_f1
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_back_step.a AS a,
-  Path_sn_back_step.b AS b,
-  Path_sn_back_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_back_step AS Path_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_back_step.a AS synalog_v0,
+      Path_sn_back_step.b AS synalog_v1,
+      Path_sn_back_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_back_step AS Path_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_back_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_back_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_back_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_delta;
@@ -892,20 +956,36 @@ FROM
   t_1_Path_MultBodyAggAux_f10 AS Path_MultBodyAggAux_f10
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_step.a AS a,
-  Path_sn_step.b AS b,
-  Path_sn_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_step AS Path_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_step.a AS synalog_v0,
+      Path_sn_step.b AS synalog_v1,
+      Path_sn_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_step AS Path_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_new;
@@ -962,20 +1042,36 @@ FROM
   t_1_Path_MultBodyAggAux_f1 AS Path_MultBodyAggAux_f1
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_back_step.a AS a,
-  Path_sn_back_step.b AS b,
-  Path_sn_back_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_back_step AS Path_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_back_step.a AS synalog_v0,
+      Path_sn_back_step.b AS synalog_v1,
+      Path_sn_back_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_back_step AS Path_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_back_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_back_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_back_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_delta;
@@ -1032,20 +1128,36 @@ FROM
   t_1_Path_MultBodyAggAux_f10 AS Path_MultBodyAggAux_f10
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_step.a AS a,
-  Path_sn_step.b AS b,
-  Path_sn_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_step AS Path_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_step.a AS synalog_v0,
+      Path_sn_step.b AS synalog_v1,
+      Path_sn_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_step AS Path_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_new;
@@ -1102,20 +1214,36 @@ FROM
   t_1_Path_MultBodyAggAux_f1 AS Path_MultBodyAggAux_f1
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_back_step.a AS a,
-  Path_sn_back_step.b AS b,
-  Path_sn_back_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_back_step AS Path_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_back_step.a AS synalog_v0,
+      Path_sn_back_step.b AS synalog_v1,
+      Path_sn_back_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_back_step AS Path_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_back_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_back_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_back_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_delta;
@@ -1172,20 +1300,36 @@ FROM
   t_1_Path_MultBodyAggAux_f10 AS Path_MultBodyAggAux_f10
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_step.a AS a,
-  Path_sn_step.b AS b,
-  Path_sn_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_step AS Path_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_step.a AS synalog_v0,
+      Path_sn_step.b AS synalog_v1,
+      Path_sn_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_step AS Path_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_new;
@@ -1242,20 +1386,36 @@ FROM
   t_1_Path_MultBodyAggAux_f1 AS Path_MultBodyAggAux_f1
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_back_step.a AS a,
-  Path_sn_back_step.b AS b,
-  Path_sn_back_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_back_step AS Path_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_back_step.a AS synalog_v0,
+      Path_sn_back_step.b AS synalog_v1,
+      Path_sn_back_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_back_step AS Path_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_back_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_back_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_back_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_delta;
@@ -1312,20 +1472,36 @@ FROM
   t_1_Path_MultBodyAggAux_f10 AS Path_MultBodyAggAux_f10
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_step.a AS a,
-  Path_sn_step.b AS b,
-  Path_sn_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_step AS Path_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_step.a AS synalog_v0,
+      Path_sn_step.b AS synalog_v1,
+      Path_sn_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_step AS Path_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_new;
@@ -1382,20 +1558,36 @@ FROM
   t_1_Path_MultBodyAggAux_f1 AS Path_MultBodyAggAux_f1
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_back_step.a AS a,
-  Path_sn_back_step.b AS b,
-  Path_sn_back_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_back_step AS Path_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_back_step.a AS synalog_v0,
+      Path_sn_back_step.b AS synalog_v1,
+      Path_sn_back_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_back_step AS Path_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_back_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_back_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_back_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_delta;
@@ -1452,20 +1644,36 @@ FROM
   t_1_Path_MultBodyAggAux_f10 AS Path_MultBodyAggAux_f10
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_step.a AS a,
-  Path_sn_step.b AS b,
-  Path_sn_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_step AS Path_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_step.a AS synalog_v0,
+      Path_sn_step.b AS synalog_v1,
+      Path_sn_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_step AS Path_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_new;
@@ -1522,20 +1730,36 @@ FROM
   t_1_Path_MultBodyAggAux_f1 AS Path_MultBodyAggAux_f1
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_back_step.a AS a,
-  Path_sn_back_step.b AS b,
-  Path_sn_back_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_back_step AS Path_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_back_step.a AS synalog_v0,
+      Path_sn_back_step.b AS synalog_v1,
+      Path_sn_back_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_back_step AS Path_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_back_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_back_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_back_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_delta;
@@ -1592,20 +1816,36 @@ FROM
   t_1_Path_MultBodyAggAux_f10 AS Path_MultBodyAggAux_f10
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_step.a AS a,
-  Path_sn_step.b AS b,
-  Path_sn_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_step AS Path_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_step.a AS synalog_v0,
+      Path_sn_step.b AS synalog_v1,
+      Path_sn_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_step AS Path_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_new;
@@ -1662,20 +1902,36 @@ FROM
   t_1_Path_MultBodyAggAux_f1 AS Path_MultBodyAggAux_f1
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_back_step.a AS a,
-  Path_sn_back_step.b AS b,
-  Path_sn_back_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_back_step AS Path_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_back_step.a AS synalog_v0,
+      Path_sn_back_step.b AS synalog_v1,
+      Path_sn_back_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_back_step AS Path_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_back_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_back_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_back_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_delta;
@@ -1732,20 +1988,36 @@ FROM
   t_1_Path_MultBodyAggAux_f10 AS Path_MultBodyAggAux_f10
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_step.a AS a,
-  Path_sn_step.b AS b,
-  Path_sn_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_step AS Path_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_step.a AS synalog_v0,
+      Path_sn_step.b AS synalog_v1,
+      Path_sn_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_step AS Path_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_new;
@@ -1802,20 +2074,36 @@ FROM
   t_1_Path_MultBodyAggAux_f1 AS Path_MultBodyAggAux_f1
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_back_step.a AS a,
-  Path_sn_back_step.b AS b,
-  Path_sn_back_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_back_step AS Path_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_back_step.a AS synalog_v0,
+      Path_sn_back_step.b AS synalog_v1,
+      Path_sn_back_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_back_step AS Path_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_back_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_back_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_back_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_delta;
@@ -1872,20 +2160,36 @@ FROM
   t_1_Path_MultBodyAggAux_f10 AS Path_MultBodyAggAux_f10
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_step.a AS a,
-  Path_sn_step.b AS b,
-  Path_sn_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_step AS Path_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_step.a AS synalog_v0,
+      Path_sn_step.b AS synalog_v1,
+      Path_sn_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_step AS Path_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_new;
@@ -1942,20 +2246,36 @@ FROM
   t_1_Path_MultBodyAggAux_f1 AS Path_MultBodyAggAux_f1
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_back_step.a AS a,
-  Path_sn_back_step.b AS b,
-  Path_sn_back_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_back_step AS Path_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_back_step.a AS synalog_v0,
+      Path_sn_back_step.b AS synalog_v1,
+      Path_sn_back_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_back_step AS Path_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_back_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_back_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_back_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_delta;
@@ -2012,20 +2332,36 @@ FROM
   t_1_Path_MultBodyAggAux_f10 AS Path_MultBodyAggAux_f10
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_step.a AS a,
-  Path_sn_step.b AS b,
-  Path_sn_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_step AS Path_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_step.a AS synalog_v0,
+      Path_sn_step.b AS synalog_v1,
+      Path_sn_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_step AS Path_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_new;
@@ -2082,20 +2418,36 @@ FROM
   t_1_Path_MultBodyAggAux_f1 AS Path_MultBodyAggAux_f1
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_back_step.a AS a,
-  Path_sn_back_step.b AS b,
-  Path_sn_back_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_back_step AS Path_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_back_step.a AS synalog_v0,
+      Path_sn_back_step.b AS synalog_v1,
+      Path_sn_back_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_back_step AS Path_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_back_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_back_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_back_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_delta;
@@ -2152,20 +2504,36 @@ FROM
   t_1_Path_MultBodyAggAux_f10 AS Path_MultBodyAggAux_f10
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_step.a AS a,
-  Path_sn_step.b AS b,
-  Path_sn_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_step AS Path_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_step.a AS synalog_v0,
+      Path_sn_step.b AS synalog_v1,
+      Path_sn_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_step AS Path_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_new;
@@ -2222,20 +2590,36 @@ FROM
   t_1_Path_MultBodyAggAux_f1 AS Path_MultBodyAggAux_f1
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_back_step.a AS a,
-  Path_sn_back_step.b AS b,
-  Path_sn_back_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_back_step AS Path_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_back_step.a AS synalog_v0,
+      Path_sn_back_step.b AS synalog_v1,
+      Path_sn_back_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_back_step AS Path_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_back_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_back_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_back_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_delta;
@@ -2292,20 +2676,36 @@ FROM
   t_1_Path_MultBodyAggAux_f10 AS Path_MultBodyAggAux_f10
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_step.a AS a,
-  Path_sn_step.b AS b,
-  Path_sn_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_step AS Path_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_step.a AS synalog_v0,
+      Path_sn_step.b AS synalog_v1,
+      Path_sn_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_step AS Path_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_new;
@@ -2362,20 +2762,36 @@ FROM
   t_1_Path_MultBodyAggAux_f1 AS Path_MultBodyAggAux_f1
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_back_step.a AS a,
-  Path_sn_back_step.b AS b,
-  Path_sn_back_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_back_step AS Path_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_back_step.a AS synalog_v0,
+      Path_sn_back_step.b AS synalog_v1,
+      Path_sn_back_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_back_step AS Path_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_back_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_back_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_back_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_delta;
@@ -2432,20 +2848,36 @@ FROM
   t_1_Path_MultBodyAggAux_f10 AS Path_MultBodyAggAux_f10
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_step.a AS a,
-  Path_sn_step.b AS b,
-  Path_sn_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_step AS Path_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_step.a AS synalog_v0,
+      Path_sn_step.b AS synalog_v1,
+      Path_sn_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_step AS Path_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_new;
@@ -2502,20 +2934,36 @@ FROM
   t_1_Path_MultBodyAggAux_f1 AS Path_MultBodyAggAux_f1
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_back_step.a AS a,
-  Path_sn_back_step.b AS b,
-  Path_sn_back_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_back_step AS Path_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_back_step.a AS synalog_v0,
+      Path_sn_back_step.b AS synalog_v1,
+      Path_sn_back_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_back_step AS Path_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_back_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_back_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_back_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_delta;
@@ -2572,20 +3020,36 @@ FROM
   t_1_Path_MultBodyAggAux_f10 AS Path_MultBodyAggAux_f10
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_step.a AS a,
-  Path_sn_step.b AS b,
-  Path_sn_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_step AS Path_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_step.a AS synalog_v0,
+      Path_sn_step.b AS synalog_v1,
+      Path_sn_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_step AS Path_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_new;
@@ -2642,20 +3106,36 @@ FROM
   t_1_Path_MultBodyAggAux_f1 AS Path_MultBodyAggAux_f1
 GROUP BY 1, 2, 3)
 SELECT
-  Path_sn_back_step.a AS a,
-  Path_sn_back_step.b AS b,
-  Path_sn_back_step.n AS n
+  synalog_computed.synalog_v0 AS a,
+  synalog_computed.synalog_v1 AS b,
+  synalog_computed.synalog_v2 AS n
 FROM
-  t_0_Path_sn_back_step AS Path_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Path_sn_back_step.a AS synalog_v0,
+      Path_sn_back_step.b AS synalog_v1,
+      Path_sn_back_step.n AS synalog_v2
+    FROM
+      t_0_Path_sn_back_step AS Path_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[if(synalog_v2 = 0, abs(synalog_v2), synalog_v2)] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Path_sn_full AS Path_sn_full
+    WHERE
+      (Path_sn_full.a IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Path_sn_full.b IS NOT DISTINCT FROM synalog_outer.synalog_k1) AND
+      (Path_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k2)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v2 = 0, abs(synalog_read0.synalog_v2), synalog_read0.synalog_v2)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Path_sn_full AS Path_sn_full
-  WHERE
-    (Path_sn_full.a IS NOT DISTINCT FROM Path_sn_back_step.a) AND
-    (Path_sn_full.b IS NOT DISTINCT FROM Path_sn_back_step.b) AND
-    (Path_sn_full.n IS NOT DISTINCT FROM Path_sn_back_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3;
 
 INSERT INTO synalog_home.synalog_home.Path_sn_full SELECT * FROM synalog_home.synalog_home.Path_sn_delta;

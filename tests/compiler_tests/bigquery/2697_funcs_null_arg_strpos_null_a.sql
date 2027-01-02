@@ -2,4 +2,4 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  STRPOS(null, "a") AS v;
+  STRPOS(CAST(null AS STRING), "a") AS v;

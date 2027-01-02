@@ -47,16 +47,28 @@ t_0_Q_MultBodyAggAux AS (SELECT * FROM (
    UNION ALL
   
     SELECT
-      t_2_I.id AS id
+      synalog_computed.synalog_v0 AS id
     FROM
-      t_1_I AS t_2_I
+      (WITH synalog_read0 AS (
+        SELECT
+          t_2_I.id AS synalog_v0
+        FROM
+          t_1_I AS t_2_I
+      )
+      SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+      FROM synalog_read0
+      LEFT JOIN (
+        SELECT
+          MIN(1) AS synalog_value,
+          synalog_outer.synalog_k0 AS synalog_k0
+        FROM
+          (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, t_3_Paired AS Paired
+        WHERE
+          (Paired.x = synalog_outer.synalog_k0)
+        GROUP BY synalog_outer.synalog_k0
+      ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
     WHERE
-      ((SELECT
-        MIN(1) AS synalog_value
-      FROM
-        t_3_Paired AS Paired
-      WHERE
-        (Paired.x = t_2_I.id)) IS NULL)
+      (synalog_computed.synalog_c0 IS NULL)
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

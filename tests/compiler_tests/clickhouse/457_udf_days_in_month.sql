@@ -6,7 +6,10 @@ SET join_use_nulls = 1;
 SET allow_experimental_correlated_subqueries = 1;
 SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
+SET allow_experimental_nullable_tuple_type = 1;
 SET transform_null_in = 1;
+SET allow_suspicious_types_in_group_by = 1;
+SET allow_suspicious_types_in_order_by = 1;
 
 SELECT
   CASE WHEN (2 = 2) THEN ((((28) + (CASE WHEN ((((2024) % NULLIF(4, 0)) = 0) AND ((((2024) % NULLIF(100, 0)) != 0) OR (((2024) % NULLIF(400, 0)) = 0))) THEN 1 ELSE 0 END)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((28) + (CASE WHEN ((((2024) % NULLIF(4, 0)) = 0) AND ((((2024) % NULLIF(100, 0)) != 0) OR (((2024) % NULLIF(400, 0)) = 0))) THEN 1 ELSE 0 END)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((28) + (CASE WHEN ((((2024) % NULLIF(4, 0)) = 0) AND ((((2024) % NULLIF(100, 0)) != 0) OR (((2024) % NULLIF(400, 0)) = 0))) THEN 1 ELSE 0 END)) * toInt8(1)) - ((toFloat64(28)) + (toFloat64(CASE WHEN ((((2024) % NULLIF(4, 0)) = 0) AND ((((2024) % NULLIF(100, 0)) != 0) OR (((2024) % NULLIF(400, 0)) = 0))) THEN 1 ELSE 0 END)))) > 4.6e18, 0), 'integer overflow') /* overflow */) WHEN ((((2 = 4) OR (2 = 6)) OR (2 = 9)) OR (2 = 11)) THEN 30 ELSE 31 END AS a,

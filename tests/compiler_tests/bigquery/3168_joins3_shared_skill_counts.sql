@@ -44,7 +44,7 @@ t_3_E AS (SELECT * FROM (
       1 AS id,
       "ann" AS name,
       10 AS dept,
-      null AS boss
+      CAST(null AS INT64) AS boss
    UNION ALL
   
     SELECT
@@ -64,7 +64,7 @@ t_3_E AS (SELECT * FROM (
     SELECT
       4 AS id,
       "dee" AS name,
-      null AS dept,
+      CAST(null AS INT64) AS dept,
       2 AS boss
    UNION ALL
   
@@ -79,7 +79,7 @@ t_3_E AS (SELECT * FROM (
       6 AS id,
       "fay" AS name,
       20 AS dept,
-      null AS boss
+      CAST(null AS INT64) AS boss
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

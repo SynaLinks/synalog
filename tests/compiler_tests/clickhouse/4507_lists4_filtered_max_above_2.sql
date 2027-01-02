@@ -6,32 +6,35 @@ SET join_use_nulls = 1;
 SET allow_experimental_correlated_subqueries = 1;
 SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
+SET allow_experimental_nullable_tuple_type = 1;
 SET transform_null_in = 1;
+SET allow_suspicious_types_in_group_by = 1;
+SET allow_suspicious_types_in_order_by = 1;
 
 WITH t_1_L AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      [1, 2, 3] AS l
+      CAST(arrayElement(arrayMap(synalog_c -> if(isNull(synalog_c), NULL, CAST(ifNull(synalog_c, []) AS Array(Nullable(Int64)))), [[1, 2, 3]]), 1) AS Variant(Array(Nullable(Int64)))) AS l
    UNION ALL
   
     SELECT
       2 AS k,
-      CAST([] AS Array(Nullable(Float64))) AS l
+      CAST(arrayElement(arrayMap(synalog_c -> if(isNull(synalog_c), NULL, CAST(ifNull(synalog_c, []) AS Array(Nullable(Int64)))), [CAST([] AS Array(Nullable(Float64)))]), 1) AS Variant(Array(Nullable(Int64)))) AS l
    UNION ALL
   
     SELECT
       3 AS k,
-      [7] AS l
+      CAST(arrayElement(arrayMap(synalog_c -> if(isNull(synalog_c), NULL, CAST(ifNull(synalog_c, []) AS Array(Nullable(Int64)))), [[7]]), 1) AS Variant(Array(Nullable(Int64)))) AS l
    UNION ALL
   
     SELECT
       4 AS k,
-      [5, 5, 9, 1] AS l
+      CAST(arrayElement(arrayMap(synalog_c -> if(isNull(synalog_c), NULL, CAST(ifNull(synalog_c, []) AS Array(Nullable(Int64)))), [[5, 5, 9, 1]]), 1) AS Variant(Array(Nullable(Int64)))) AS l
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_L.k AS k,
-  arrayElement(arrayMap(synalog_a -> if(length(synalog_a) = 0, NULL, if(arrayExists(synalog_v -> synalog_v <> synalog_v, synalog_a), arrayFirst(synalog_v -> synalog_v <> synalog_v, synalog_a), arrayMax(synalog_a))), [arrayMap(synalog_v -> assumeNotNull(synalog_v), arrayFilter(synalog_v -> synalog_v IS NOT NULL, arrayMap(synalog_u0 -> synalog_u0, arrayFilter(synalog_u0 -> (synalog_u0 > 2), t_0_L.l))))]), 1) AS m
+  arrayElement(arrayMap(synalog_a -> if(length(synalog_a) = 0, NULL, if(arrayExists(synalog_v -> synalog_v <> synalog_v, synalog_a), arrayFirst(synalog_v -> synalog_v <> synalog_v, synalog_a), arrayMax(synalog_a))), [arrayMap(synalog_v -> assumeNotNull(synalog_v), arrayFilter(synalog_v -> synalog_v IS NOT NULL, arrayMap(synalog_u0 -> synalog_u0, arrayFilter(synalog_u0 -> (synalog_u0 > 2), arrayConcat(t_0_L.l)))))]), 1) AS m
 FROM
   t_1_L AS t_0_L ORDER BY k;

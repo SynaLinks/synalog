@@ -2,4 +2,4 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  ARRAY_LENGTH(null) AS n;
+  ARRAY_LENGTH(CAST(null AS ARRAY<STRING>)) AS n;

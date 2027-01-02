@@ -2,4 +2,4 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  (SUBSTR(null, 1, LENGTH("a")) = "a") AS v;
+  (SUBSTR(CAST(null AS STRING), 1, LENGTH("a")) = "a") AS v;

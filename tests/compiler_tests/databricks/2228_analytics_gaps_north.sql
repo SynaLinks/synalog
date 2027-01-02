@@ -31,14 +31,27 @@ FROM
   t_2_D AS t_1_D
 HAVING COUNT(*) >= 0)
 SELECT
-  x_3 AS d
+  synalog_computed.synalog_v0 AS d
 FROM
-  t_0_B AS B, LATERAL (SELECT explode(FILTER(SEQUENCE(0, CAST(((B.hi) + (1)) AS BIGINT)), x -> x < ((B.hi) + (1)))) AS x_3) AS pushkin
+  (WITH synalog_read0 AS (
+    SELECT
+      x_3 AS synalog_v0
+    FROM
+      t_0_B AS B, LATERAL (SELECT explode(FILTER(SEQUENCE(0, CAST(((B.hi) + (1)) AS BIGINT)), x -> x < ((B.hi) + (1)))) AS x_3) AS pushkin
+    WHERE
+      (x_3 > B.lo)
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, t_2_D AS t_4_D
+    WHERE
+      (t_4_D.d = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
 WHERE
-  (x_3 > B.lo) AND
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_2_D AS t_4_D
-  WHERE
-    (t_4_D.d = x_3)) IS NULL);
+  (synalog_computed.synalog_c0 IS NULL);

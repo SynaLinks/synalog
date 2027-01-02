@@ -13,6 +13,6 @@ WITH t_0_T AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   T.r.name AS name,
-  x_1.n AS item
+  IF(x_1 IS NULL, NULL, x_1.n) AS item
 FROM
   t_0_T AS T, UNNEST(TRANSFORM(T.r.items, synalog_e -> ROW(synalog_e))) as pushkin(x_1) ORDER BY name, item;

@@ -4,7 +4,7 @@
 WITH t_2_A AS (SELECT * FROM (
   
     SELECT
-      null AS k,
+      CAST(null AS INT64) AS k,
       1 AS a
    UNION ALL
   
@@ -14,14 +14,14 @@ WITH t_2_A AS (SELECT * FROM (
    UNION ALL
   
     SELECT
-      null AS k,
+      CAST(null AS INT64) AS k,
       3 AS a
   
 ) AS UNUSED_TABLE_NAME  ),
 t_3_B AS (SELECT * FROM (
   
     SELECT
-      null AS k,
+      CAST(null AS INT64) AS k,
       10 AS b
    UNION ALL
   

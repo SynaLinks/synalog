@@ -10,12 +10,12 @@ WITH t_0_N AS (SELECT * FROM (
   
     SELECT
       2 AS k,
-      STRUCT(null AS a, 2 AS b) AS r
+      STRUCT(CAST(null AS STRING) AS a, 2 AS b) AS r
    UNION ALL
   
     SELECT
       3 AS k,
-      STRUCT("z" AS a, null AS b) AS r
+      STRUCT("z" AS a, CAST(null AS INT64) AS b) AS r
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

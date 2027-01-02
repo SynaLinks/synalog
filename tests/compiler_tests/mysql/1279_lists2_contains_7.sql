@@ -35,5 +35,5 @@ SELECT
 FROM
   t_1_L AS t_0_L, LATERAL (SELECT synalog_u.value FROM (SELECT t_0_L.l AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_3
 WHERE
-  (7 = JSON_VALUE(x_3.value, '$' RETURNING DOUBLE))
+  (7 = JSON_VALUE(x_3.value, '$' RETURNING SIGNED ERROR ON ERROR))
 GROUP BY 1;

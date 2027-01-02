@@ -15,7 +15,7 @@ WITH t_2_S AS (SELECT * FROM (
       2 AS id,
       "north" AS r,
       "ax" AS p,
-      null AS q,
+      CAST(null AS INT64) AS q,
       10.0 AS pr
    UNION ALL
   
@@ -40,7 +40,7 @@ WITH t_2_S AS (SELECT * FROM (
       "south" AS r,
       "cy" AS p,
       7 AS q,
-      null AS pr
+      CAST(null AS INT64) AS pr
    UNION ALL
   
     SELECT
@@ -55,13 +55,13 @@ WITH t_2_S AS (SELECT * FROM (
       7 AS id,
       "east" AS r,
       "bo" AS p,
-      null AS q,
-      null AS pr
+      CAST(null AS INT64) AS q,
+      CAST(null AS INT64) AS pr
    UNION ALL
   
     SELECT
       8 AS id,
-      null AS r,
+      CAST(null AS STRING) AS r,
       "ax" AS p,
       4 AS q,
       9.0 AS pr
@@ -69,7 +69,7 @@ WITH t_2_S AS (SELECT * FROM (
   
     SELECT
       9 AS id,
-      null AS r,
+      CAST(null AS STRING) AS r,
       "dz" AS p,
       6 AS q,
       1.0 AS pr

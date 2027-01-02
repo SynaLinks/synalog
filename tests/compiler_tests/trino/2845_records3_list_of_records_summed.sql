@@ -15,7 +15,7 @@ WITH t_1_T AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_T.k AS k,
-  SUM(x_3.v) AS t
+  SUM(IF(x_3 IS NULL, NULL, x_3.v)) AS t
 FROM
   t_1_T AS t_0_T, UNNEST(TRANSFORM(t_0_T.l, synalog_e -> ROW(synalog_e))) as pushkin(x_3)
 GROUP BY 1 ORDER BY k;

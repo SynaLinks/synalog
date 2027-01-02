@@ -6,4 +6,4 @@ SELECT
 FROM
   (SELECT 'singleton' as s) as unused_singleton
 WHERE
-  (((7) / NULLIF(2, 0)) > 3);
+  ((CAST(7 AS FLOAT64) / NULLIF(2, 0)) > 3);

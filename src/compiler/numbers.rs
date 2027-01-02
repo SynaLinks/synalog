@@ -23,6 +23,8 @@ pub fn in_float(number: Number) -> bool {
 /// or those of each field of a record.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Numbers {
+    /// None: a null's, or a list's that holds no other value.
+    Nothing,
     Of(Number),
     Fields(BTreeMap<String, Option<Numbers>>),
 }
@@ -46,20 +48,30 @@ impl Numbers {
     pub fn number(&self) -> Option<Number> {
         match self {
             Self::Of(number) => Some(*number),
-            Self::Fields(_) => None,
+            Self::Nothing | Self::Fields(_) => None,
         }
     }
 
     pub fn field(&self, name: &str) -> Option<&Self> {
         match self {
-            Self::Of(_) => None,
+            Self::Nothing | Self::Of(_) => None,
             Self::Fields(fields) => fields.get(name)?.as_ref(),
+        }
+    }
+
+    /// Whether it holds a number that SQL holds in a float.
+    pub fn holds_float(&self) -> bool {
+        match self {
+            Self::Nothing => false,
+            Self::Of(number) => in_float(*number),
+            Self::Fields(fields) => fields.values().flatten().any(Self::holds_float),
         }
     }
 
     /// Of a value that is one of the two.
     fn with(self, other: Self) -> Option<Self> {
         match (self, other) {
+            (Self::Nothing, other) | (other, Self::Nothing) => Some(other),
             (Self::Of(a), Self::Of(b)) => Some(Self::Of(a.with(b))),
             (Self::Fields(a), Self::Fields(mut b)) => {
                 Some(Self::Fields(a.into_iter().map(|(name, a)| {
@@ -73,7 +85,7 @@ impl Numbers {
 
     /// Those of values that must all be known.
     pub fn of_all(numbers: impl IntoIterator<Item = Option<Self>>) -> Option<Self> {
-        numbers.into_iter().reduce(|a, b| a?.with(b?)).flatten()
+        numbers.into_iter().try_fold(Self::Nothing, |a, b| a.with(b?))
     }
 }
 
@@ -114,6 +126,9 @@ pub fn numbers_of(expr: &Json, variables: &HashMap<String, Numbers>, columns: Co
     };
     let object = expr.is_object().then(|| expr.as_object())?;
     if let Some(literal) = object.get("literal").map(|l| l.as_object()) {
+        if literal.contains_key("the_null") {
+            return Some(Numbers::Nothing);
+        }
         if literal.contains_key("the_number") {
             return Some(Numbers::Of(if is_whole_number_literal(expr) { Number::Int } else { Number::Finite }));
         }
@@ -121,7 +136,7 @@ pub fn numbers_of(expr: &Json, variables: &HashMap<String, Numbers>, columns: Co
             return Some(of_record(record));
         }
         let elements = literal.get("the_list")?.as_object().get("element")?.as_array();
-        return Numbers::of_all(elements.iter().filter(|e| !is_null(e)).map(|e| numbers_of(e, variables, columns)));
+        return Numbers::of_all(elements.iter().map(|e| numbers_of(e, variables, columns)));
     }
     if let Some(record) = object.get("record") {
         return Some(of_record(record));
@@ -131,7 +146,7 @@ pub fn numbers_of(expr: &Json, variables: &HashMap<String, Numbers>, columns: Co
     }
     if let Some(implication) = object.get("implication").map(|i| i.as_object()) {
         let branches = implication["if_then"].as_array().iter().map(|b| &b.as_object()["consequence"]);
-        let values = branches.chain(implication.get("otherwise")).filter(|e| !is_null(e));
+        let values = branches.chain(implication.get("otherwise"));
         return Numbers::of_all(values.map(|e| numbers_of(e, variables, columns)));
     }
     if let Some(aggregation) = object.get("aggregation") {
@@ -172,7 +187,7 @@ pub fn numbers_of(expr: &Json, variables: &HashMap<String, Numbers>, columns: Co
         Some(("->", parts)) => numbers_of(parts.get(i)?, variables, columns),
         _ => numbers_of(arguments.first()?, variables, columns)?.field(["arg", "value"][i]).cloned(),
     };
-    let of_arguments = || Numbers::of_all(arguments.iter().filter(|e| !is_null(e)).map(|e| numbers_of(e, variables, columns)));
+    let of_arguments = || Numbers::of_all(arguments.iter().map(|e| numbers_of(e, variables, columns)));
     // What is computed of whole numbers alone, or of decimals, is as said; of
     // others, floats may pass the largest, and infinity less infinity is a NaN.
     let computed = |of_integers: Number, of_decimals: Number| {
@@ -224,7 +239,10 @@ pub(crate) fn body_variables(combine: &Json) -> Vec<(String, Source<'_>)> {
         } else if let Some(unification) = conjunct.get("unification").map(|u| u.as_object()) {
             let value = &unification["right_hand_side"];
             found.extend(variable(&unification["left_hand_side"]).map(|v| (v, Source::Value(value))));
-        } else if let Some(predicate) = conjunct.get("predicate").map(|p| p.as_object()) {
+        } else if let Some(predicate) = conjunct.get("predicate").map(|p| p.as_object())
+            // A condition (`v < g`) reads its variables, and gives them nothing.
+            .filter(|p| !crate::compiler::rule_translate::built_in_function_names().contains(p["predicate_name"].as_str()))
+        {
             for field in predicate["record"].as_object()["field_value"].as_array().iter().map(|f| f.as_object()) {
                 let value = field["value"].as_object().get("expression").and_then(variable);
                 let column = if field["field"].is_int() { format!("col{}", field["field"].as_int()) } else { field["field"].as_str().to_string() };

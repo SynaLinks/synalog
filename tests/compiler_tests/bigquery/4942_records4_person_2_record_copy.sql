@@ -10,7 +10,7 @@ WITH t_1_P AS (SELECT * FROM (
   
     SELECT
       2 AS id,
-      STRUCT(null AS age, STRUCT("oslo" AS city) AS home, "bob" AS name, ARRAY[] AS tags) AS r
+      STRUCT(CAST(null AS INT64) AS age, STRUCT("oslo" AS city) AS home, "bob" AS name, CAST(ARRAY[] AS ARRAY<STRING>) AS tags) AS r
    UNION ALL
   
     SELECT
@@ -20,7 +20,7 @@ WITH t_1_P AS (SELECT * FROM (
   
     SELECT
       4 AS id,
-      STRUCT(22 AS age, STRUCT(null AS city) AS home, "dee" AS name, ARRAY["a"] AS tags) AS r
+      STRUCT(22 AS age, STRUCT(CAST(null AS STRING) AS city) AS home, "dee" AS name, ARRAY["a"] AS tags) AS r
    UNION ALL
   
     SELECT

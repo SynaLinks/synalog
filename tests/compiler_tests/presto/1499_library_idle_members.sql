@@ -97,13 +97,25 @@ FROM
   t_3_Loan AS Loan
 GROUP BY 1)
 SELECT
-  t_0_Member.name AS name
+  synalog_computed.synalog_v0 AS name
 FROM
-  t_1_Member AS t_0_Member
+  (WITH synalog_read0 AS (
+    SELECT
+      t_0_Member.name AS synalog_v0
+    FROM
+      t_1_Member AS t_0_Member
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[synalog_v0] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, t_2_Active AS Active
+    WHERE
+      (Active.name = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_h0
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[synalog_read0.synalog_v0] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_2_Active AS Active
-  WHERE
-    (Active.name = t_0_Member.name)) IS NULL);
+  (synalog_computed.synalog_c0 IS NULL);

@@ -85,13 +85,27 @@ WITH t_0_Ship AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  Ship.id AS id
+  synalog_computed.synalog_v0 AS id
 FROM
-  t_0_Ship AS Ship
+  (WITH synalog_read0 AS (
+    SELECT
+      Ship.id AS synalog_v0,
+      Ship.client AS synalog_v1,
+      Ship.kg AS synalog_v2
+    FROM
+      t_0_Ship AS Ship
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MAX(t_1_Ship.kg) AS synalog_value,
+      synalog_outer.synalog_h1 AS synalog_h1
+    FROM
+      (SELECT DISTINCT synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[synalog_v1] AS JSON)) AS synalog_h1 FROM synalog_read0) AS synalog_outer, t_0_Ship AS t_1_Ship
+    WHERE
+      (t_1_Ship.client = synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_h1
+  ) AS synalog_s0 ON synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[synalog_read0.synalog_v1] AS JSON))) AS synalog_computed
 WHERE
-  (Ship.kg = (SELECT
-    MAX(t_1_Ship.kg) AS synalog_value
-  FROM
-    t_0_Ship AS t_1_Ship
-  WHERE
-    (t_1_Ship.client = Ship.client))) ORDER BY id;
+  (synalog_computed.synalog_v2 = synalog_computed.synalog_c0) ORDER BY id;

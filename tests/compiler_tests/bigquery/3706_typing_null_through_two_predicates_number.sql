@@ -5,7 +5,7 @@ WITH t_0_B AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      null AS v
+      CAST(null AS INT64) AS v
    UNION ALL
   
     SELECT

@@ -28,7 +28,7 @@ t_1_All AS (SELECT * FROM (
   
     SELECT
       "b" AS src,
-      ARRAY[] AS l
+      CAST(ARRAY[] AS ARRAY<INT64>) AS l
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

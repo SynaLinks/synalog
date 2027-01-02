@@ -60,17 +60,30 @@ WITH t_1_Sale AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  Sale.id AS id
+  synalog_computed.synalog_v0 AS id
 FROM
-  t_1_Sale AS Sale, t_1_Sale AS t_0_Sale
+  (WITH synalog_read0 AS (
+    SELECT
+      Sale.id AS synalog_v0
+    FROM
+      t_1_Sale AS Sale, t_1_Sale AS t_0_Sale
+    WHERE
+      (t_0_Sale.id = Sale.id) AND
+      (Sale.region = 'south') AND
+      (t_0_Sale.product = 'cake')
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, t_1_Sale AS t_2_Sale
+    WHERE
+      (t_2_Sale.amount < 60) AND
+      (synalog_outer.synalog_k0 = t_2_Sale.id)
+    GROUP BY synalog_outer.synalog_h0
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_1_Sale AS t_2_Sale
-  WHERE
-    (t_2_Sale.amount < 60) AND
-    (Sale.id = t_2_Sale.id)) IS NULL) AND
-  (t_0_Sale.id = Sale.id) AND
-  (Sale.region = 'south') AND
-  (t_0_Sale.product = 'cake') ORDER BY id;
+  (synalog_computed.synalog_c0 IS NULL) ORDER BY id;

@@ -19,6 +19,6 @@ WITH t_1_Score AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  ARRAY_AGG(Score.name order by  [Score.s][offset(0)] desc, [Score.name][offset(0)] desc limit 1)[OFFSET(0)] AS name
+  ARRAY_AGG(Score.name order by Score.s != Score.s desc, [Score.s][offset(0)] desc, Score.name != Score.name desc, [Score.name][offset(0)] desc limit 1)[OFFSET(0)] AS name
 FROM
   t_1_Score AS Score;

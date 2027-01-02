@@ -27,7 +27,7 @@ from synalog.runners import DuckDbSession, SqliteSession
 
 ENGINES = {"duckdb": DuckDbSession, "sqlite": SqliteSession}
 #: A proof needs no server: these are tried for every engine that has proofs.
-PROVED_ON = [*ENGINES, "psql", "mysql", "clickhouse", "trino", "presto", "databricks"]
+PROVED_ON = [*ENGINES, "psql", "mysql", "clickhouse", "trino", "presto", "databricks", "bigquery"]
 
 
 def prove(rules: str, statement: str, engine: str = "duckdb", predicate: str = "P") -> dict:
@@ -116,7 +116,7 @@ def test_proved(name, engine):
         # Where a NaN is not equal to itself, what is compared is said to have none.
         said = [a.removesuffix(", no floats") for a in found["assuming"] if not a.endswith("values, no floats")]
         assert said == assuming
-        assert engine in ("clickhouse", "trino", "presto") or found["assuming"] == assuming
+        assert engine in ("clickhouse", "trino", "presto", "bigquery") or found["assuming"] == assuming
 
 
 @pytest.mark.parametrize("engine", PROVED_ON)
@@ -149,11 +149,6 @@ def test_a_formula_too_long_is_not_searched():
 
     assert "read more than 1000 predicates" in prove(doubling(10), "∀ x, P x → x > 0")["detail"]
     assert prove(doubling(2), "∀ x, P x → x > 0")["proved"]
-
-
-def test_other_engines_are_refused():
-    found = prove("P(x: 1);", "∀ x, P x → x = 1", "bigquery")
-    assert not found["proved"] and "--engine duckdb" in found["detail"]
 
 
 def test_any_number_but_zero_is_true_where_booleans_are_integers():
@@ -683,6 +678,10 @@ SERVER_TYPES = {
         "DECIMAL(18, 2)": "Nullable(Decimal(18, 2))", "VARCHAR": "Nullable(String)",
     },
     "databricks": {"VARCHAR": "STRING"},
+    "bigquery": {
+        "BIGINT": "INT64", "INTEGER": "INT64", "DOUBLE": "FLOAT64", "REAL": "FLOAT64", "DECIMAL(18, 2)": "NUMERIC(18, 2)",
+        "VARCHAR": "STRING",
+    },
 }  # fmt: skip
 
 

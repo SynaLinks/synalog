@@ -6,11 +6,14 @@ SET join_use_nulls = 1;
 SET allow_experimental_correlated_subqueries = 1;
 SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
+SET allow_experimental_nullable_tuple_type = 1;
 SET transform_null_in = 1;
+SET allow_suspicious_types_in_group_by = 1;
+SET allow_suspicious_types_in_order_by = 1;
 
 SELECT
   x_1 AS part
 FROM
   (SELECT 'singleton' as s) as unused_singleton
-  ARRAY JOIN if(isNull('a b  c'), [], splitByString(' ', ifNull('a b  c', ''))) AS x_1
+  ARRAY JOIN arrayConcat(if(isNull('a b  c'), NULL, splitByString(' ', ifNull('a b  c', '')))) AS x_1
 GROUP BY 1 ORDER BY part;

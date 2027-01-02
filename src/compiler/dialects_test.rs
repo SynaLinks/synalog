@@ -187,7 +187,8 @@ fn test_psql_subscript() {
 #[test]
 fn test_trino_subscript() {
     let d = get("trino").unwrap();
-    assert_eq!(d.subscript("r", "field", false), "r.field");
+    assert_eq!(d.subscript("r", "field", false), "IF(r IS NULL, NULL, r.field)");
+    assert_eq!(d.subscript("T.r", "field", false), "T.r.field");
 }
 
 #[test]
@@ -412,14 +413,14 @@ fn test_duckdb_built_in_functions() {
 fn test_bigquery_built_in_functions() {
     // BigQuery uses the base functions but Like and ILike, whose LIKE has no
     // ESCAPE clause (a backslash escapes already), Div, RegexpContains, and
-    // Median, Quantile, Mode, the day arithmetic and the string distances, which every
-    // engine writes its own way, and SynalogOrderKey, the key ArgMin/ArgMax order
-    // tied items by; Set gives its values in order.
+    // Median, Quantile, Mode, the day arithmetic and the string distances, which
+    // every engine writes its own way; Set, Sort and Unique put a NaN then a null
+    // last; the Synalog* ones are of its library (ArgMin, Array...).
     let d = get("bigquery").unwrap();
     let f = d.built_in_functions();
     let mut keys = f.keys().collect::<Vec<_>>();
     keys.sort();
-    assert_eq!(keys, vec![&"DateAddDay", &"DateDiffDay", &"Div", &"ILike", &"JaroWinkler", &"Levenshtein", &"Like", &"Median", &"Mode", &"Quantile", &"RegexpContains", &"Set", &"SynalogOrderKey"]);
+    assert_eq!(keys, vec![&"DateAddDay", &"DateDiffDay", &"Div", &"ILike", &"JaroWinkler", &"Levenshtein", &"Like", &"MagicalEntangle", &"Median", &"Mode", &"Quantile", &"RegexpContains", &"Set", &"Sort", &"SynalogAscending", &"SynalogDescending", &"SynalogHeld", &"SynalogItem", &"Unique"]);
     assert!(!f["Like"].contains("ESCAPE"));
     assert!(!f["ILike"].contains("ESCAPE"));
 }
@@ -623,7 +624,7 @@ fn test_bigquery_regex_match_condition() {
     let d = get("bigquery").unwrap();
     assert_eq!(
         d.regex_match_condition("CAST(name AS TEXT)", "foo.*bar"),
-        "REGEXP_LIKE(CAST(name AS TEXT), \"foo.*bar\")"
+        "REGEXP_CONTAINS(CAST(name AS TEXT), \"foo.*bar\")"
     );
 }
 
@@ -795,7 +796,7 @@ fn clickhouse_records_are_named_tuples() {
     // An array has no null: a null list is an empty one of its elements' type.
     assert_eq!(
         d.typed_array("null", &Type::Number).as_deref(),
-        Some("CAST([] AS Array(Nullable(Float64)))")
+        Some("CAST(null AS Variant(Array(Nullable(Float64))))")
     );
 }
 
@@ -849,5 +850,14 @@ fn every_engine_has_the_string_distances_naming_each_text_once() {
             assert_eq!(template.matches("{0}").count(), 1, "{engine} {name}");
             assert_eq!(template.matches("{1}").count(), 1, "{engine} {name}");
         }
+    }
+}
+
+#[test]
+fn test_a_line_break_stays_in_its_literal() {
+    // BigQuery's "..." and Spark's '...' end at a line break written as it is.
+    for engine in ["bigquery", "databricks"] {
+        let literal = get(engine).unwrap().str_literal("a\nb\rc");
+        assert_eq!(&literal[1..literal.len() - 1], r"a\nb\rc", "{engine}");
     }
 }

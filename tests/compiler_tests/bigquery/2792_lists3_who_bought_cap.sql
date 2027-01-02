@@ -1,6 +1,7 @@
 -- Compiled by SynaLog: logic programming for AI agents
 -- SPDX-License-Identifier: Apache-2.0
 
+CREATE TEMP FUNCTION IF NOT EXISTS synalog_set(l ANY TYPE) AS (IF(l IS NULL, NULL, ARRAY(SELECT x FROM UNNEST(l) AS x GROUP BY x ORDER BY x = x DESC, x)));
 WITH t_1_I AS (SELECT * FROM (
   
     SELECT
@@ -86,7 +87,7 @@ WITH t_1_I AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_S AS (SELECT
   I.customer AS customer,
-  ARRAY_AGG(DISTINCT I.item ORDER BY I.item) AS items
+  synalog_set(ARRAY_AGG(I.item)) AS items
 FROM
   t_1_I AS I
 GROUP BY customer)

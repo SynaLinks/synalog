@@ -52,8 +52,10 @@ pub fn built_in_restrictions(predicate_name: &str, field: &str) -> Option<Type> 
         ("Split", "synalog_value") => Some(Type::list(Type::String)),
         ("==" | "!=" | "&&" | "||" | "!" | "Like" | "IsNull" | "ILike" | "StartsWith" | "EndsWith"
             | "RegexpContains", "synalog_value") => Some(Type::Bool),
-        ("Strpos" | "Div" | "Trunc" | "Levenshtein" | "JaroWinkler", "synalog_value") => Some(Type::Number),
-        ("Lpad" | "Rpad" | "Repeat" | "Replace" | "Trim" | "RegexpExtract" | "RegexpReplace", "synalog_value") => Some(Type::String),
+        ("Strpos" | "Div" | "Trunc" | "Levenshtein" | "JaroWinkler" | "Ceiling" | "Sin" | "Cos" | "Tan" | "Asin" | "Acos" | "Atan"
+            | "Atan2" | "Sinh" | "Cosh" | "Tanh" | "Asinh" | "Acosh" | "Atanh" | "Countif" | "VarPop" | "VarSamp" | "StddevPop"
+            | "StddevSamp" | "DateDiffDay", "synalog_value") => Some(Type::Number),
+        ("Lpad" | "Rpad" | "Repeat" | "Replace" | "Reverse" | "DateAddDay" | "Trim" | "RegexpExtract" | "RegexpReplace", "synalog_value") => Some(Type::String),
 
         // Arguments whose type the function requires on every engine: the
         // database refuses anything else at run time (`Upper(4017)`,

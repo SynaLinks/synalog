@@ -82,14 +82,26 @@ WITH t_0_Management AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  Management.employee_id AS employee_id
+  synalog_computed.synalog_v0 AS employee_id
 FROM
-  t_0_Management AS Management
+  (WITH synalog_read0 AS (
+    SELECT
+      Management.employee_id AS synalog_v0
+    FROM
+      t_0_Management AS Management
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Person AS Person
+    WHERE
+      (Person.person_id = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_h0
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Person AS Person
-  WHERE
-    (Person.person_id = Management.employee_id)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1;

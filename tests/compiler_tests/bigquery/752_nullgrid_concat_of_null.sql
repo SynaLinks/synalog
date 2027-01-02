@@ -5,7 +5,7 @@ WITH t_1_V AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      null AS s
+      CAST(null AS STRING) AS s
    UNION ALL
   
     SELECT
@@ -15,6 +15,6 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_V.k AS k,
-  CASE WHEN (t_0_V.k = 1) THEN CASE WHEN ((t_0_V.s || "x") IS NULL) THEN null ELSE "bad" END ELSE "ok" END AS v
+  CASE WHEN (t_0_V.k = 1) THEN CASE WHEN ((t_0_V.s || "x") IS NULL) THEN CAST(null AS STRING) ELSE "bad" END ELSE "ok" END AS v
 FROM
   t_1_V AS t_0_V ORDER BY k NULLS LAST;

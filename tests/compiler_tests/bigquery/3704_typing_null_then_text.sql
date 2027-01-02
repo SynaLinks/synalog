@@ -5,7 +5,7 @@ WITH t_1_V AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      null AS v
+      CAST(null AS STRING) AS v
    UNION ALL
   
     SELECT

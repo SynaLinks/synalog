@@ -14,6 +14,7 @@ import functools
 import pytest
 
 from conftest import ENGINES, fixture_names, plan_fixture, same_program_as_duckdb
+from runners import BigQueryRunner
 from values import check, in_order
 
 # ---------------------------------------------------------------------------
@@ -25,9 +26,10 @@ def _params():
 
 
 @functools.cache
-def _engine_rows(engine: str, name: str) -> list[tuple]:
+def _engine_rows(engine: str, name: str, judging: bool) -> list[tuple]:
     """The rows of a fixture on an engine, run once per test process: both
-    layers read them (a fixture's script can be long on the JVM engines)."""
+    layers read them (a fixture's script can be long on the JVM engines).
+    `judging` (`BigQueryRunner.judging`) keeps those of Google's implementation apart."""
     from runners import make_runner
 
     return make_runner(engine).run_plan(plan_fixture(engine, name))
@@ -36,7 +38,7 @@ def _engine_rows(engine: str, name: str) -> list[tuple]:
 @pytest.mark.parametrize(("engine", "name"), _params())
 def test_fixture_executes(runner_for, engine, name):
     runner_for(engine)  # skips when the engine is unavailable
-    assert isinstance(_engine_rows(engine, name), list)
+    assert isinstance(_engine_rows(engine, name, BigQueryRunner.judging), list)
 
 
 # ---------------------------------------------------------------------------
@@ -72,7 +74,7 @@ def _cross_engine_params():
 def test_matches_duckdb(runner_for, engine, name):
     runner_for(engine)  # skips when the engine is unavailable
     unordered = name in UNORDERED_ARRAYS
-    rows, expected = in_order(_engine_rows(engine, name), unordered), in_order(_reference_rows(name), unordered)
+    rows, expected = in_order(_engine_rows(engine, name, BigQueryRunner.judging), unordered), in_order(_reference_rows(name), unordered)
     check(f"{name} on {engine}, against duckdb", engine, rows, expected)
 
 

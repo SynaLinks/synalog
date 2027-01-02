@@ -322,18 +322,32 @@ FROM
   t_1_Above_MultBodyAggAux_f8 AS Above_MultBodyAggAux_f8
 GROUP BY 1, 2)
 SELECT
-  Above_sn_step.approver AS approver,
-  Above_sn_step.requester AS requester
+  synalog_computed.synalog_v0 AS approver,
+  synalog_computed.synalog_v1 AS requester
 FROM
-  t_0_Above_sn_step AS Above_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Above_sn_step.approver AS synalog_v0,
+      Above_sn_step.requester AS synalog_v1
+    FROM
+      t_0_Above_sn_step AS Above_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1 FROM synalog_read0) AS synalog_outer, synalog_home.Above_sn_full AS Above_sn_full
+    WHERE
+      (Above_sn_full.approver <=> synalog_outer.synalog_k0) AND
+      (Above_sn_full.requester <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Above_sn_full AS Above_sn_full
-  WHERE
-    (Above_sn_full.approver <=> Above_sn_step.approver) AND
-    (Above_sn_full.requester <=> Above_sn_step.requester)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.Above_sn_full SELECT * FROM synalog_home.Above_sn_new;
@@ -370,18 +384,32 @@ FROM
   t_1_Above_MultBodyAggAux_f1 AS Above_MultBodyAggAux_f1
 GROUP BY 1, 2)
 SELECT
-  Above_sn_back_step.approver AS approver,
-  Above_sn_back_step.requester AS requester
+  synalog_computed.synalog_v0 AS approver,
+  synalog_computed.synalog_v1 AS requester
 FROM
-  t_0_Above_sn_back_step AS Above_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Above_sn_back_step.approver AS synalog_v0,
+      Above_sn_back_step.requester AS synalog_v1
+    FROM
+      t_0_Above_sn_back_step AS Above_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1 FROM synalog_read0) AS synalog_outer, synalog_home.Above_sn_full AS Above_sn_full
+    WHERE
+      (Above_sn_full.approver <=> synalog_outer.synalog_k0) AND
+      (Above_sn_full.requester <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Above_sn_full AS Above_sn_full
-  WHERE
-    (Above_sn_full.approver <=> Above_sn_back_step.approver) AND
-    (Above_sn_full.requester <=> Above_sn_back_step.requester)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.Above_sn_full SELECT * FROM synalog_home.Above_sn_delta;
@@ -418,18 +446,32 @@ FROM
   t_1_Above_MultBodyAggAux_f8 AS Above_MultBodyAggAux_f8
 GROUP BY 1, 2)
 SELECT
-  Above_sn_step.approver AS approver,
-  Above_sn_step.requester AS requester
+  synalog_computed.synalog_v0 AS approver,
+  synalog_computed.synalog_v1 AS requester
 FROM
-  t_0_Above_sn_step AS Above_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Above_sn_step.approver AS synalog_v0,
+      Above_sn_step.requester AS synalog_v1
+    FROM
+      t_0_Above_sn_step AS Above_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1 FROM synalog_read0) AS synalog_outer, synalog_home.Above_sn_full AS Above_sn_full
+    WHERE
+      (Above_sn_full.approver <=> synalog_outer.synalog_k0) AND
+      (Above_sn_full.requester <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Above_sn_full AS Above_sn_full
-  WHERE
-    (Above_sn_full.approver <=> Above_sn_step.approver) AND
-    (Above_sn_full.requester <=> Above_sn_step.requester)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.Above_sn_full SELECT * FROM synalog_home.Above_sn_new;
@@ -466,18 +508,32 @@ FROM
   t_1_Above_MultBodyAggAux_f1 AS Above_MultBodyAggAux_f1
 GROUP BY 1, 2)
 SELECT
-  Above_sn_back_step.approver AS approver,
-  Above_sn_back_step.requester AS requester
+  synalog_computed.synalog_v0 AS approver,
+  synalog_computed.synalog_v1 AS requester
 FROM
-  t_0_Above_sn_back_step AS Above_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Above_sn_back_step.approver AS synalog_v0,
+      Above_sn_back_step.requester AS synalog_v1
+    FROM
+      t_0_Above_sn_back_step AS Above_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1 FROM synalog_read0) AS synalog_outer, synalog_home.Above_sn_full AS Above_sn_full
+    WHERE
+      (Above_sn_full.approver <=> synalog_outer.synalog_k0) AND
+      (Above_sn_full.requester <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Above_sn_full AS Above_sn_full
-  WHERE
-    (Above_sn_full.approver <=> Above_sn_back_step.approver) AND
-    (Above_sn_full.requester <=> Above_sn_back_step.requester)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.Above_sn_full SELECT * FROM synalog_home.Above_sn_delta;
@@ -514,18 +570,32 @@ FROM
   t_1_Above_MultBodyAggAux_f8 AS Above_MultBodyAggAux_f8
 GROUP BY 1, 2)
 SELECT
-  Above_sn_step.approver AS approver,
-  Above_sn_step.requester AS requester
+  synalog_computed.synalog_v0 AS approver,
+  synalog_computed.synalog_v1 AS requester
 FROM
-  t_0_Above_sn_step AS Above_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Above_sn_step.approver AS synalog_v0,
+      Above_sn_step.requester AS synalog_v1
+    FROM
+      t_0_Above_sn_step AS Above_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1 FROM synalog_read0) AS synalog_outer, synalog_home.Above_sn_full AS Above_sn_full
+    WHERE
+      (Above_sn_full.approver <=> synalog_outer.synalog_k0) AND
+      (Above_sn_full.requester <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Above_sn_full AS Above_sn_full
-  WHERE
-    (Above_sn_full.approver <=> Above_sn_step.approver) AND
-    (Above_sn_full.requester <=> Above_sn_step.requester)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.Above_sn_full SELECT * FROM synalog_home.Above_sn_new;
@@ -562,18 +632,32 @@ FROM
   t_1_Above_MultBodyAggAux_f1 AS Above_MultBodyAggAux_f1
 GROUP BY 1, 2)
 SELECT
-  Above_sn_back_step.approver AS approver,
-  Above_sn_back_step.requester AS requester
+  synalog_computed.synalog_v0 AS approver,
+  synalog_computed.synalog_v1 AS requester
 FROM
-  t_0_Above_sn_back_step AS Above_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Above_sn_back_step.approver AS synalog_v0,
+      Above_sn_back_step.requester AS synalog_v1
+    FROM
+      t_0_Above_sn_back_step AS Above_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1 FROM synalog_read0) AS synalog_outer, synalog_home.Above_sn_full AS Above_sn_full
+    WHERE
+      (Above_sn_full.approver <=> synalog_outer.synalog_k0) AND
+      (Above_sn_full.requester <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Above_sn_full AS Above_sn_full
-  WHERE
-    (Above_sn_full.approver <=> Above_sn_back_step.approver) AND
-    (Above_sn_full.requester <=> Above_sn_back_step.requester)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.Above_sn_full SELECT * FROM synalog_home.Above_sn_delta;

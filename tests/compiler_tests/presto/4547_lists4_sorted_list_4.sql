@@ -10,7 +10,7 @@ WITH t_3_L AS (SELECT * FROM (
   
     SELECT
       2 AS k,
-      ARRAY[] AS l
+      CAST(ARRAY[] AS array(bigint)) AS l
    UNION ALL
   
     SELECT

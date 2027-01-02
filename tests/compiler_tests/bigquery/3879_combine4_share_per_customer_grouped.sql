@@ -47,7 +47,7 @@ WITH t_1_O AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   O.c AS c,
-  MAX(((O.amt) / NULLIF((SELECT
+  MAX((CAST(O.amt AS FLOAT64) / NULLIF((SELECT
   SUM(t_0_O.amt) AS synalog_value
 FROM
   t_1_O AS t_0_O

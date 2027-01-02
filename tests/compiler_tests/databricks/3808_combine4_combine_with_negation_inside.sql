@@ -12,13 +12,26 @@ WITH t_0_O AS (SELECT * FROM VALUES
 AS UNUSED_TABLE_NAME(id, c, amt))
 SELECT
   (SELECT
-  SUM(O.amt) AS synalog_value
+  SUM(synalog_computed.synalog_v1) AS synalog_value
 FROM
-  t_0_O AS O
+  (WITH synalog_read0 AS (
+    SELECT
+      O.c AS synalog_v0,
+      O.amt AS synalog_v1
+    FROM
+      t_0_O AS O
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer
+    WHERE
+      (synalog_outer.synalog_k0 = "ann")
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    (SELECT 'singleton' as s) as unused_singleton
-  WHERE
-    (O.c = "ann")) IS NULL)) AS t;
+  (synalog_computed.synalog_c0 IS NULL)) AS t;

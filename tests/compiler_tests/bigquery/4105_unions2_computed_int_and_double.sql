@@ -53,7 +53,7 @@ t_0_U AS (SELECT * FROM (
   
     SELECT
       A.x AS x,
-      ((A.x) / NULLIF(2, 0)) AS v
+      (CAST(A.x AS FLOAT64) / NULLIF(2, 0)) AS v
     FROM
       t_1_A AS A
    UNION ALL

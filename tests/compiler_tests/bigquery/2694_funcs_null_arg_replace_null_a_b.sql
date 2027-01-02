@@ -2,4 +2,4 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  REPLACE(null, "a", "b") AS v;
+  REPLACE(CAST(null AS STRING), "a", "b") AS v;

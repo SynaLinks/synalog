@@ -6,22 +6,25 @@ SET join_use_nulls = 1;
 SET allow_experimental_correlated_subqueries = 1;
 SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
+SET allow_experimental_nullable_tuple_type = 1;
 SET transform_null_in = 1;
+SET allow_suspicious_types_in_group_by = 1;
+SET allow_suspicious_types_in_order_by = 1;
 
 WITH t_1_R AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      CAST(tuple(['a']) AS Tuple(xs Array(Nullable(String)))) AS r
+      CAST(tuple(arrayElement(arrayMap(synalog_c -> if(isNull(synalog_c), NULL, CAST(ifNull(synalog_c, []) AS Array(Nullable(String)))), [['a']]), 1)) AS Tuple(xs Variant(Array(Nullable(String))))) AS r
    UNION ALL
   
     SELECT
       2 AS k,
-      CAST(tuple(CAST([] AS Array(Nullable(String)))) AS Tuple(xs Array(Nullable(String)))) AS r
+      CAST(tuple(arrayElement(arrayMap(synalog_c -> if(isNull(synalog_c), NULL, CAST(ifNull(synalog_c, []) AS Array(Nullable(String)))), [CAST(null AS Variant(Array(Nullable(String))))]), 1)) AS Tuple(xs Variant(Array(Nullable(String))))) AS r
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_R.k AS k,
-  toInt64(length(tupleElement(t_0_R.r, 'xs'))) AS n
+  arrayElement(arrayMap((synalog_l0) -> if(isNull(synalog_l0), NULL, toInt64(length(arrayConcat(synalog_l0)))), [tupleElement(t_0_R.r, 'xs')]), 1) AS n
 FROM
   t_1_R AS t_0_R ORDER BY k;

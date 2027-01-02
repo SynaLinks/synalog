@@ -1,7 +1,7 @@
 -- Compiled by SynaLog: logic programming for AI agents
 -- SPDX-License-Identifier: Apache-2.0
 
-WITH t_1_O AS (SELECT * FROM (
+WITH t_0_O AS (SELECT * FROM (
   
     SELECT
       1 AS id,
@@ -46,12 +46,26 @@ WITH t_1_O AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  O.id AS id,
-  (CAST(O.amt AS DOUBLE) / NULLIF((SELECT
-  SUM(t_0_O.amt) AS synalog_value
+  synalog_computed.synalog_v0 AS id,
+  (CAST(synalog_computed.synalog_v2 AS DOUBLE) / NULLIF(synalog_computed.synalog_c0, 0)) AS s
 FROM
-  t_1_O AS t_0_O
-WHERE
-  (t_0_O.c = O.c)), 0)) AS s
-FROM
-  t_1_O AS O ORDER BY id;
+  (WITH synalog_read0 AS (
+    SELECT
+      O.id AS synalog_v0,
+      O.c AS synalog_v1,
+      O.amt AS synalog_v2
+    FROM
+      t_0_O AS O
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      SUM(t_1_O.amt) AS synalog_value,
+      synalog_outer.synalog_h1 AS synalog_h1
+    FROM
+      (SELECT DISTINCT synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[synalog_v1] AS JSON)) AS synalog_h1 FROM synalog_read0) AS synalog_outer, t_0_O AS t_1_O
+    WHERE
+      (t_1_O.c = synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_h1
+  ) AS synalog_s0 ON synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[synalog_read0.synalog_v1] AS JSON))) AS synalog_computed ORDER BY id;

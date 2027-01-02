@@ -2,4 +2,4 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  CARDINALITY(null) AS n;
+  CARDINALITY(CAST(null AS array(varchar))) AS n;

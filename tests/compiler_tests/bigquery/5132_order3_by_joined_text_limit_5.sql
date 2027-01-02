@@ -12,7 +12,7 @@ WITH t_0_R AS (SELECT * FROM (
   
     SELECT
       2 AS k,
-      null AS x,
+      CAST(null AS INT64) AS x,
       "a" AS s,
       false AS b
    UNION ALL
@@ -20,7 +20,7 @@ WITH t_0_R AS (SELECT * FROM (
     SELECT
       3 AS k,
       2 AS x,
-      null AS s,
+      CAST(null AS STRING) AS s,
       true AS b
    UNION ALL
   
@@ -28,7 +28,7 @@ WITH t_0_R AS (SELECT * FROM (
       4 AS k,
       5 AS x,
       "c" AS s,
-      null AS b
+      CAST(null AS BOOL) AS b
    UNION ALL
   
     SELECT
@@ -47,8 +47,8 @@ WITH t_0_R AS (SELECT * FROM (
   
     SELECT
       7 AS k,
-      null AS x,
-      null AS s,
+      CAST(null AS INT64) AS x,
+      CAST(null AS STRING) AS s,
       false AS b
    UNION ALL
   
@@ -61,6 +61,6 @@ WITH t_0_R AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   R.k AS k,
-  ((R.s || "-") || (SELECT (CASE WHEN synalog_v IS NULL THEN NULL WHEN ABS(synalog_v) < 0.0000000000000005 THEN '0' WHEN synalog_v = FLOOR(synalog_v) AND ABS(synalog_v) < 1e18 THEN CAST(CAST(synalog_v AS INT64) AS STRING) WHEN ABS(synalog_v) >= 1e38 THEN CAST(synalog_v AS STRING) WHEN ABS(synalog_v) < 1 THEN CAST(ROUND(CAST(CAST(synalog_v AS STRING) AS BIGNUMERIC), 15) AS STRING) ELSE CAST(ROUND(CAST(CAST(synalog_v AS STRING) AS BIGNUMERIC), 15 - LENGTH(CAST(CAST(FLOOR(ABS(CAST(CAST(synalog_v AS STRING) AS BIGNUMERIC))) AS BIGNUMERIC) AS STRING))) AS STRING) END) FROM UNNEST([R.k]) AS synalog_v)) AS t
+  ((R.s || "-") || (SELECT (CASE WHEN synalog_v IS NULL THEN NULL WHEN synalog_v <> synalog_v THEN 'NaN' WHEN ABS(synalog_v) < 0.0000000000000005 THEN '0' WHEN synalog_v = FLOOR(synalog_v) AND ABS(synalog_v) < 1e18 THEN CAST(CAST(synalog_v AS INT64) AS STRING) WHEN ABS(synalog_v) >= 1e38 THEN REPLACE(CAST(synalog_v AS STRING), 'inf', 'Infinity') WHEN ABS(synalog_v) < 1 THEN CAST(ROUND(CAST(CAST(synalog_v AS STRING) AS BIGNUMERIC), 15) AS STRING) ELSE CAST(ROUND(CAST(CAST(synalog_v AS STRING) AS BIGNUMERIC), 15 - LENGTH(CAST(CAST(FLOOR(ABS(CAST(CAST(synalog_v AS STRING) AS BIGNUMERIC))) AS BIGNUMERIC) AS STRING))) AS STRING) END) FROM UNNEST([R.k]) AS synalog_v)) AS t
 FROM
   t_0_R AS R ORDER BY t NULLS LAST, k NULLS LAST LIMIT 5;

@@ -67,7 +67,7 @@ WITH t_4_B AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_L AS (SELECT
-  ARRAY_AGG(STRUCT(B.title AS title, B.year AS year) order by [B.year][offset(0)]) AS l
+  ARRAY_AGG(STRUCT(B.title AS title, B.year AS year) order by B.year = B.year desc, [B.year][offset(0)]) AS l
 FROM
   t_4_B AS B
 WHERE

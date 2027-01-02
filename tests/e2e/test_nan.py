@@ -88,6 +88,14 @@ def test_a_join(engine, runner_for):
     }
 
 
+# Presto's planner stops on a whole column beside a constant NaN.
+@on
+@pytest.mark.parametrize("op", COMPARISONS)
+def test_a_whole_column_against_a_nan(engine, op, runner_for):
+    got = [int(i) for i, in rows(engine, runner_for, f"W(w: 1); W(w: 2);\nQ(n? += 1) distinct :- W(w:), V(i:, a:, b: 1.0), w {op} a;") if i is not None]
+    assert sum(got) == sum(compared(op, w, a) is True for w in (1, 2) for a in VALUES)
+
+
 @on
 def test_in_a_list(engine, runner_for):
     got = {int(i) for i, in rows(engine, runner_for, "Q(i:) :- V(i:, a:, b:), a in [b, 1.0];")}
@@ -109,6 +117,24 @@ def test_the_greatest_and_the_least(engine, name, pick, runner_for):
 
 
 @on
+@pytest.mark.parametrize("descending", [False, True])
+@pytest.mark.parametrize("nulls_first", [False, True])
+def test_an_order(engine, descending, nulls_first, runner_for):
+    item = f"a{' desc' if descending else ''}{' nulls first' if nulls_first else ''}"
+    got = [a for a, in rows(engine, runner_for, f'@OrderBy(Q, "{item}");\nQ(a:) distinct :- V(a:);')]
+    numbers = [1.0, 2.0, NAN][:: -1 if descending else 1]
+    expected = [None, *numbers] if nulls_first else [*numbers, None]
+    assert len(got) == 4 and all(same(g, e) for g, e in zip(got, expected)), got
+
+
+@on
+def test_a_window(engine, runner_for):
+    rule = "W(a:) distinct :- V(a:);\nQ(a:, n: CumulativeSum(1, 1, a), alone: CumulativeSum(1, a, 1)) :- W(a:);"
+    got = {"null" if a is None else rank(float(a)): (int(n), int(alone)) for a, n, alone in rows(engine, runner_for, rule)}
+    assert got == {1.0: (1, 1), 2.0: (2, 1), math.inf: (3, 1), "null": (4, 1)}
+
+
+@on
 def test_aggregates(engine, runner_for):
     rule = (
         "Q(b:, most? Max= a, least? Min= a, argmost? ArgMax= i -> a, argleast? ArgMin= i -> a, n? Count= a) "
@@ -126,7 +152,7 @@ def test_a_table_without_declared_types(engine, runner_for):
     """What `run` and `verify` do: the types are those the database has."""
     runner = runner_for(engine)
     table = "synalog.nan_values" if engine == "clickhouse" else "nan_values"
-    float_ = {"psql": "DOUBLE PRECISION", "clickhouse": "Nullable(Float64)"}.get(engine, "DOUBLE")
+    float_ = {"psql": "DOUBLE PRECISION", "clickhouse": "Nullable(Float64)", "bigquery": "FLOAT64"}.get(engine, "DOUBLE")
     cell = lambda x: f"CAST({'NULL' if x is None else chr(39) + 'NaN' + chr(39) if x != x else x} AS {float_})"  # noqa: E731
     runner.setup(
         f"DROP TABLE IF EXISTS {table}",
@@ -175,6 +201,12 @@ def plain(value):
     if value is None or isinstance(value, str) and value != "NaN":
         return value
     return "NaN" if value == "NaN" or value != value else round(float(value), 9)
+
+
+@pytest.mark.parametrize("engine", [pytest.param(e, marks=pytest.mark.engine(e)) for e in ENGINES if e != "mysql"])
+def test_the_text_of_an_infinity(engine, runner_for):
+    for text in ("Infinity", "-Infinity"):
+        assert rows(engine, runner_for, f'Q(v: ToString(x)) :- F(x:);\nF(x: ToFloat64("{text}"));') == [(text,)]
 
 
 @pytest.mark.parametrize("engine", [pytest.param(e, marks=pytest.mark.engine(e)) for e in WITH_NAN if e != "duckdb"])

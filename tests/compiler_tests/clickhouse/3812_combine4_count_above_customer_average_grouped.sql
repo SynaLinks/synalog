@@ -6,7 +6,10 @@ SET join_use_nulls = 1;
 SET allow_experimental_correlated_subqueries = 1;
 SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
+SET allow_experimental_nullable_tuple_type = 1;
 SET transform_null_in = 1;
+SET allow_suspicious_types_in_group_by = 1;
+SET allow_suspicious_types_in_order_by = 1;
 
 WITH t_0_O AS (SELECT * FROM (
   
@@ -56,25 +59,25 @@ SELECT
   synalog_computed.synalog_v0 AS c,
   (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
-  (SELECT
-    *,
-    (SELECT
-      AVG(t_1_O.amt) AS synalog_value
+  (WITH synalog_read0 AS (
+    SELECT
+      O.c AS synalog_v0,
+      O.amt AS synalog_v1
     FROM
-      t_0_O AS t_1_O
+      t_0_O AS O
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      AVG(t_1_O.amt) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, t_0_O AS t_1_O
     WHERE
-      (t_1_O.c = synalog_numbered.synalog_v0) AND
-      (synalog_numbered.synalog_row >= 0)) AS synalog_c0
-  FROM (
-    SELECT *, row_number() OVER () AS synalog_row
-    FROM (
-      SELECT
-        O.c AS synalog_v0,
-        O.amt AS synalog_v1
-      FROM
-        t_0_O AS O
-    ) AS synalog_read
-  ) AS synalog_numbered) AS synalog_computed
+      (t_1_O.c = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
 WHERE
   (synalog_computed.synalog_v1 > synalog_computed.synalog_c0)
 GROUP BY 1 ORDER BY c;

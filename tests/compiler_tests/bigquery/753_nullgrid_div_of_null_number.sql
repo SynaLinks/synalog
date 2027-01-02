@@ -5,7 +5,7 @@ WITH t_0_V AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      null AS x
+      CAST(null AS INT64) AS x
    UNION ALL
   
     SELECT
@@ -15,6 +15,6 @@ WITH t_0_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   V.k AS k,
-  (((V.x) / NULLIF(2, 0)) IS NULL) AS n
+  ((CAST(V.x AS FLOAT64) / NULLIF(2, 0)) IS NULL) AS n
 FROM
   t_0_V AS V ORDER BY k NULLS LAST;

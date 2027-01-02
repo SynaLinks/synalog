@@ -15,7 +15,7 @@ WITH t_0_V AS (SELECT * FROM (
       2 AS id,
       "bob" AS name,
       75 AS score,
-      null AS x,
+      CAST(null AS INT64) AS x,
       false AS ok
    UNION ALL
   
@@ -30,7 +30,7 @@ WITH t_0_V AS (SELECT * FROM (
     SELECT
       4 AS id,
       "dee" AS name,
-      null AS score,
+      CAST(null AS INT64) AS score,
       1.25 AS x,
       false AS ok
    UNION ALL
@@ -48,7 +48,7 @@ WITH t_0_V AS (SELECT * FROM (
       "fay" AS name,
       75 AS score,
       0.5 AS x,
-      null AS ok
+      CAST(null AS BOOL) AS ok
    UNION ALL
   
     SELECT
@@ -62,8 +62,8 @@ WITH t_0_V AS (SELECT * FROM (
     SELECT
       8 AS id,
       "hal" AS name,
-      null AS score,
-      null AS x,
+      CAST(null AS INT64) AS score,
+      CAST(null AS INT64) AS x,
       true AS ok
    UNION ALL
   

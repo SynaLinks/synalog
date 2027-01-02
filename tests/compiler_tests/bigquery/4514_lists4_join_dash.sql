@@ -30,7 +30,7 @@ WITH t_0_T AS (SELECT * FROM (
   
     SELECT
       6 AS k,
-      null AS s
+      CAST(null AS STRING) AS s
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

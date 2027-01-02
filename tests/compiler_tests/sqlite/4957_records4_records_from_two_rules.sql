@@ -5,12 +5,12 @@ WITH t_1_R AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      JSON_OBJECT('a', 'x', 'l', JSON_ARRAY(1)) AS r
+      JSON_OBJECT('a', 'x', 'l', JSON(JSON_ARRAY(1))) AS r
    UNION ALL
   
     SELECT
       2 AS k,
-      JSON_OBJECT('a', null, 'l', JSON_ARRAY()) AS r
+      JSON_OBJECT('a', null, 'l', JSON(JSON_ARRAY())) AS r
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

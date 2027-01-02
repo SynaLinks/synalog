@@ -4,11 +4,11 @@
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
-      null AS g
+      CAST(null AS STRING) AS g
    UNION ALL
   
     SELECT
-      null AS g
+      CAST(null AS STRING) AS g
    UNION ALL
   
     SELECT

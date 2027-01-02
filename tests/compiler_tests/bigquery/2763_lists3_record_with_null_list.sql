@@ -10,7 +10,7 @@ WITH t_1_R AS (SELECT * FROM (
   
     SELECT
       2 AS k,
-      STRUCT(null AS xs) AS r
+      STRUCT(CAST(null AS ARRAY<STRING>) AS xs) AS r
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

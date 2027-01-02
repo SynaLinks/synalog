@@ -28,7 +28,7 @@ WITH t_0_S AS (SELECT * FROM (
 SELECT * FROM (
 SELECT
   (JSON_UNQUOTE(NULLIF(JSON_EXTRACT(S.r, '$."name"'), CAST('null' AS JSON))) COLLATE utf8mb4_0900_bin) AS name,
-  SUM(JSON_VALUE(x_1.value, '$' RETURNING DOUBLE)) AS t
+  SUM(JSON_VALUE(x_1.value, '$' RETURNING SIGNED ERROR ON ERROR)) AS t
 FROM
   t_0_S AS S, LATERAL (SELECT synalog_u.value FROM (SELECT NULLIF(JSON_EXTRACT(S.r, '$."xs"'), CAST('null' AS JSON)) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_1
 GROUP BY 1

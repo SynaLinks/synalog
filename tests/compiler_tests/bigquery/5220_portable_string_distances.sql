@@ -85,14 +85,14 @@ WITH t_0_P AS (SELECT * FROM (
   
     SELECT
       14 AS k,
-      null AS a,
+      CAST(null AS STRING) AS a,
       "a" AS b
    UNION ALL
   
     SELECT
       15 AS k,
       "a" AS a,
-      null AS b
+      CAST(null AS STRING) AS b
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

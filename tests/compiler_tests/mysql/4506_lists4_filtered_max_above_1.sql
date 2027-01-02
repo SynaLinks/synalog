@@ -34,11 +34,11 @@ SELECT * FROM (
 SELECT
   t_0_L.k AS k,
   (SELECT
-  MAX(JSON_VALUE(x_4.value, '$' RETURNING DOUBLE)) AS synalog_value
+  MAX(JSON_VALUE(x_4.value, '$' RETURNING SIGNED ERROR ON ERROR)) AS synalog_value
 FROM
   LATERAL (SELECT synalog_u.value FROM (SELECT t_0_L.l AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_4
 WHERE
-  (JSON_VALUE(x_4.value, '$' RETURNING DOUBLE) > 1)) AS m
+  (JSON_VALUE(x_4.value, '$' RETURNING SIGNED ERROR ON ERROR) > 1)) AS m
 FROM
   t_1_L AS t_0_L
 ) AS UNUSED_TABLE_NAME ORDER BY k IS NULL, k;

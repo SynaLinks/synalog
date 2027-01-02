@@ -55,7 +55,7 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_V.id AS id,
-  ((1) / NULLIF(t_0_V.x, 0)) AS v
+  (CAST(1 AS FLOAT64) / NULLIF(t_0_V.x, 0)) AS v
 FROM
   t_1_V AS t_0_V
 WHERE

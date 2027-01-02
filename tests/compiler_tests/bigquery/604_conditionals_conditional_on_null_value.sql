@@ -10,7 +10,7 @@ WITH t_0_V AS (SELECT * FROM (
   
     SELECT
       2 AS k,
-      null AS x
+      CAST(null AS INT64) AS x
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

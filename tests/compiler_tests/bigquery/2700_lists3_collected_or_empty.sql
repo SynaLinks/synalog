@@ -40,7 +40,7 @@ t_1_L AS (SELECT * FROM (
   
     SELECT
       t_4_G.g AS g,
-      ARRAY[] AS l
+      CAST(ARRAY[] AS ARRAY<INT64>) AS l
     FROM
       t_5_G AS t_4_G
     WHERE
