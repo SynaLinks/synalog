@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_C AS (SELECT
   DistinctListAgg(x_3.value) AS s
 FROM

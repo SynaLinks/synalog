@@ -1,5 +1,6 @@
 # Verifier Test: Refused: functor unused argument.
 # Expected Error: FunctorError.invalidFunctor
+# Expected Message: Functor Tot is applied to Other, which it does not depend on
 #
 # (from tests/programs/verifier2/error_functor_unused_argument.l)
 

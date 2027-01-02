@@ -1,4 +1,5 @@
 # Test: Shortest distances until they stop changing. (from tests/programs/recursion/39_shortest_path_until_convergence.l)
+# Expected Message: This recursion takes more steps than a SQL script can hold
 
 E(a: "a", b: "b");
 E(a: "b", b: "c");

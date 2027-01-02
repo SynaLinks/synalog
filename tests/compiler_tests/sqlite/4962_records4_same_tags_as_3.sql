@@ -35,4 +35,4 @@ FROM
 WHERE
   (t_0_P.id != 3) AND
   (P.id = 3) AND
-  (JSON_EXTRACT(t_0_P.r, "$.tags") = JSON_EXTRACT(P.r, "$.tags")) ORDER BY id NULLS LAST;
+  (JSON_EXTRACT(t_0_P.r, "$.tags") COLLATE SYNALOG_JSON = JSON_EXTRACT(P.r, "$.tags")) ORDER BY id NULLS LAST;

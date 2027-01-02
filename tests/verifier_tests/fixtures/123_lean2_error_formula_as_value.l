@@ -1,5 +1,6 @@
 # Verifier Test: A relation used as a number.
 # Expected Error: AssertionError.invalidAssertion
+# Expected Message: Invalid assertion 'Boss.value': 'Boss' is used as a value: it must be applied to 1 argument (its columns but the last: e, b), not 2
 #
 # (from tests/programs/lean2/error_formula_as_value.l)
 

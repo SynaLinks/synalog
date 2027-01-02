@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_S AS (SELECT * FROM (
   
     SELECT
@@ -102,4 +105,4 @@ WHERE
 FROM
   t_2_S AS S
 WHERE
-  (S.r = "east") ORDER BY d, rank;
+  (S.r = "east") ORDER BY d NULLS LAST, rank NULLS LAST;

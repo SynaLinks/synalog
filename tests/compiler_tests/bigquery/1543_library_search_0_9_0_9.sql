@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Book AS (SELECT * FROM (
   
     SELECT
@@ -74,4 +77,4 @@ SELECT
   Book.id AS id,
   Book.title AS title
 FROM
-  t_0_Book AS Book ORDER BY id;
+  t_0_Book AS Book ORDER BY id NULLS LAST;

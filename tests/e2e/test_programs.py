@@ -17,8 +17,8 @@ from pathlib import Path
 
 import pytest
 
-from conftest import ENGINES, skip_if_sqlite_too_old
-from test_e2e import _normalize_value
+from conftest import ENGINES, skip_if_sqlite_too_old, table_steps
+from values import check
 
 PROGRAMS = Path(__file__).resolve().parents[1] / "programs"
 EXPECT = re.compile(r"^#\s*Expect:\s*(rows|page|search)\s+(.*)$")
@@ -53,10 +53,6 @@ def _params():
     return params
 
 
-def _normalize(rows) -> list[tuple]:
-    return [_normalize_value(tuple(row)) for row in rows]
-
-
 @pytest.mark.parametrize(("engine", "path", "kind", "rest"), _params())
 def test_program_rows(runner_for, engine, path, kind, rest):
     import synalog
@@ -76,10 +72,9 @@ def test_program_rows(runner_for, engine, path, kind, rest):
         options = {"pattern": pattern}
     steps = synalog.plan(source, predicate, engine=engine, import_root=[str(path.parent)], **options)
     started = time.monotonic()
-    got = _normalize(runner.run_plan(steps))
+    got = runner.run_plan(table_steps(engine, source) + steps)
     elapsed = time.monotonic() - started
-    want = _normalize(ast.literal_eval(literal))
-    assert got == want, f"{predicate} on {engine}: got {got}, expected {want}"
+    check(f"{predicate} on {engine}", engine, got, ast.literal_eval(literal))
     if (within := WITHIN.search(source)) is not None:
         assert elapsed <= float(within.group(1)), f"{predicate} on {engine}: {elapsed:.1f}s, past {within.group(1)}s"
 

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Person AS (SELECT * FROM (
   
     SELECT
@@ -67,4 +70,4 @@ WHERE
     t_0_Person AS t_1_Person
   WHERE
     (t_1_Person.age > 100) AND
-    (Person.id = t_1_Person.id)) IS NULL) ORDER BY id;
+    (Person.id = t_1_Person.id)) IS NULL) ORDER BY id NULLS LAST;

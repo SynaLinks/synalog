@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_Influenced AS (SELECT * FROM (
   
     SELECT
@@ -257,4 +260,4 @@ FROM
   t_0_Down AS Down, t_28_Book AS Book
 WHERE
   (Down.a = "austen") AND
-  (Book.author = Down.b) ORDER BY title;
+  (Book.author = Down.b) ORDER BY title NULLS LAST;

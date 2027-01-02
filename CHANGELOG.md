@@ -40,6 +40,29 @@ carries it.
 
 ### Fixed
 
+- **Security:** a string of a program that held `{0}`, `{1}`, ... could become SQL: `Replace("{1}", " || (SELECT ...) || ", "x")` read a table the program did not name, and `check` said nothing. It could not write outside `synalog_home`. The same strings also gave wrong values (`x in ["{1}"]`) or a syntax error. Every version up to 3.0.0 has it.
+- A string keeps its line breaks as they are: in a nested rule spaces were added after them, so its length, and whether it equals another, were wrong.
+- A whole-number step past 64 bits is an error on SQLite and ClickHouse inside a calculation in floats too: `(a * b) * 0.5` went on with a wrong value.
+- Lists and records on SQLite: `[1] in [[1], [2]]` was always false, and `[1]` and `[1.0]` were two values in `==`, `is`, `distinct`, joins, negations and `Count=`.
+- A boolean is 1 or 0 in `ToInt64`, `ToFloat64`, and `Cast` or `TryCast` to a number, and `true` or `false` as a text, on every engine: `ToInt64(true)` was an error on DuckDB, `TryCast(true, "INTEGER")` null there, `Cast(true, "TEXT")` was `1` on SQLite.
+- A `Cast` type whose brackets do not match by kind (`"INT <) , 5 AS b, (3>"`) is refused.
+- Compiling a disjunction inside an aggregate says what `check` says, not a name of the compiler's own.
+- A variable that takes its value with `in` from a list that reads it is refused (`x in List{x + 1 :- x in l}`: the name in the braces is the same variable), and is a filter where it has a value already (`P(x:), x in [x, 2]`): one or the other failed on DuckDB and gave no row on SQLite. `check` now looks inside braces, as compiling did, and errors have the names of the program.
+- `Div`, `Floor`, `Ceil`, `Round` and `Trunc` of whole numbers keep every digit: past 2^53, `Div(9007199254740993, 3)` was one off on every engine.
+- A column named `nothing` or `index` on SQLite, `copy`, `detach`, `revoke` or `truncate` on every engine, `hash` or `new` on BigQuery, and a predicate named `Show`, `Similar`, `Pivot` or `Merge`, work. A relation named like a condition (`Like`) is refused by `check`.
+- `Sort`, `Unique` and `in` of a null list are null on SQLite and PostgreSQL, `Join` of nulls alone is an empty text on DuckDB, `Join` takes a column as its separator on MySQL, `Replace` by a null is null on SQLite, `Levenshtein` and `JaroWinkler` take a value computed in braces on DuckDB, and `[1] in [[1.0], [2]]` is true on ClickHouse.
+- `Cast` and `TryCast` to `TEXT`, `INT64` or `FLOAT64` work on Trino, Presto and Databricks, and to `VARCHAR` or `DOUBLE` on BigQuery.
+- Numbers given to Clingo as facts are compared, added and joined as numbers: `w * 2 > 10` was ignored. Values whose type the rules do not tell are not ordered without `~ Int` or `~ Str`.
+- An empty table gives Clingo no fact, and its models, on every engine. A fact with a missing, extra or null value is an error, and so is a value Clingo cannot compute (a division by 0), and a rule it cannot read that facts hid.
+- The `Max` or `Min` of no rows is neither less nor greater than anything in a Clingo search. `time_limit` covers the listing of the rows before it, and a search that fails takes it once.
+- `verify` said `proved` of an assertion that texts of a case-insensitive column violate: what compares texts, or values of a type it does not know, is run on the data. When a proof follows only part of an aggregate or of `ToInt64`, `detail` says that the counterexample may not exist.
+- `verify` refuses a limit below 1 (`-1` said that a violated assertion holds), `seconds` Z3 cannot count, and a text given as `predicates`. A text with a NUL no longer stops it, a table that cannot be read leaves the other results, and two assertions about stored predicates work on SQLite.
+- `verify` reads the types of tables in backticks, of SQLite views, and of one table name in two schemas. `++=` and Clingo work on a connection of the caller's ([verify](docs/python-api.md#verify)); `loads` with `open_session` is an error.
+- The same comparison in two rules of a predicate is typed in both.
+- `synalog load` no longer replaces a table whose name differs by case only.
+- A csv has the same values on SQLite as on DuckDB: `01234` and `1_000` stay text. Lines that do not agree, and values SQLite cannot hold, are errors.
+- `synalog discover` reads the whole of a type (`INTEGER[3]` is no `Int`), and writes files that run for tables with capitals, spaces, other letters, a leading digit or a reserved name, never two tables in one file.
+- `synalog connect clear` keeps the other lines of `.env`.
 - Presto: a `distinct` or an aggregation ran forever when a condition set one key to the value another was computed to be (`P(x:, y: 0) distinct :- T(x:), x == 0;`): Presto's optimizer never ended on it. The keys are computed in a subquery there.
 - Databricks: `ArgMax=` and `ArgMin=` over no rows are null, as on the other engines, not an error.
 - `synalog discover` keeps the columns whose names need quoting, such as `Order ID`, which it left out: the table's file reads them in backticks, ``Orders(order_id:) :- orders(`Order ID`: order_id);``. Two columns are never read into one variable.
@@ -73,6 +96,14 @@ carries it.
 - The type of a value is known through the records and lists it is put in, an ordered list (`Array=`) and the parts of a `Split` included. PostgreSQL, Trino, Presto, Databricks and ClickHouse refused a program reading a list of records out of an ordered list; on MySQL, `Element` of an ordered list gave the JSON of a text (`"tea"`, quoted) or of a number rather than the value.
 - A function of the library that the engine does not have (`UniqueNumber()` on PostgreSQL) is an error when compiling. It was read as a table of that name, for the database to refuse.
 - MySQL: a recursion deeper than 1000 steps over a cycle in the data runs to its depth. MySQL stopped it with an error ("Recursive query aborted after 1001 iterations"): a program with a recursive query now sets `cte_max_recursion_depth` to its maximum in its preamble, its declared depth ending the query.
+- ClickHouse: a sum or a count per row (`Sum{ v :- P(k:, v:) }`) was too large when several rows had the same key and the key could be null, had another integer type, or was compared by `<=`. A subquery tied to its row by two equalities (`P(a: k, b: g, v:)`) could forget one of them, and one that compares a null of its row by `is` found nothing. The same over a join, in an aggregate or in `@OrderBy` was refused, and works.
+- PostgreSQL: `is` against a column of nulls only was a type error.
+- Python 3.10, which has DuckDB 1: a csv's whole numbers past 64 bits lost their digits, and a time with a zone could not be read (`pytz` is now installed there).
+- PostgreSQL: of two runs that wrote the same grounded table, or needed the same new record type, for the first time at once, one failed with `duplicate key value`. They take turns.
+- ClickHouse: a decimal divided was cut to its scale (`10.25 / 2` gave 5.12), and `Size(Split(null, ","))` was 1; it is the size of a null list there, 0.
+- BigQuery: `==` compares lists; a list of lists, which BigQuery does not have, is refused by `compile` with what to write instead.
+- Two files of the same name in two folders can be imported together (`import north.sales.P; import south.sales.S;`).
+- An error about several variables or predicates names the same one at every run.
 
 ## 3.1.0 - 2026-12-23
 

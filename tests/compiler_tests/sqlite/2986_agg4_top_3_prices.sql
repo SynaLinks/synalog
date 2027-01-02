@@ -85,7 +85,7 @@ WITH t_3_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_T AS (SELECT
-  ArgMin(S.id, (CASE WHEN TYPEOF(- (S.price)) = 'real' AND TYPEOF(S.price) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE - (S.price) END), null) AS l
+  ArgMin(S.id, - S.price, null) AS l
 FROM
   t_3_S AS S)
 SELECT

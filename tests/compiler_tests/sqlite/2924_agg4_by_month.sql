@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_S AS (SELECT * FROM (
   
     SELECT
@@ -86,4 +89,4 @@ SELECT
   SUM(1) AS n
 FROM
   t_0_S AS S
-GROUP BY SUBSTR(S.day, 1, 7) ORDER BY month, n;
+GROUP BY SUBSTR(S.day, 1, 7) ORDER BY month NULLS LAST, n NULLS LAST;

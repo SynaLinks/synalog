@@ -45,6 +45,6 @@ SELECT
   x_4 AS x
 FROM
   t_0_T AS T
-  ARRAY JOIN splitByString(',', ifNull(T.s, '')) AS x_4
+  ARRAY JOIN if(isNull(T.s), [], splitByString(',', ifNull(T.s, ''))) AS x_4
 WHERE
   (x_4 != '') ORDER BY k, x;

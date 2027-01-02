@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Sales AS (SELECT * FROM (
   
     SELECT
@@ -37,4 +40,4 @@ SELECT
   CategorySummary.total AS total,
   CategorySummary.high_value_count AS high_value_count
 FROM
-  t_0_CategorySummary AS CategorySummary ORDER BY category;
+  t_0_CategorySummary AS CategorySummary ORDER BY category NULLS LAST;

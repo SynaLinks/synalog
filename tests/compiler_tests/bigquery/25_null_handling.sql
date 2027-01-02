@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Data AS (SELECT * FROM (
   
     SELECT
@@ -28,4 +31,4 @@ SELECT
   Data.col0 AS id,
   COALESCE(Data.col1, "Unknown") AS display_name
 FROM
-  t_0_Data AS Data ORDER BY id;
+  t_0_Data AS Data ORDER BY id NULLS LAST;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_V AS (SELECT * FROM (
   
     SELECT
@@ -12,7 +15,7 @@ t_0_D AS (SELECT
   V.r AS r
 FROM
   t_1_V AS V
-GROUP BY V.r)
+GROUP BY V.r COLLATE SYNALOG_JSON)
 SELECT
   SUM(1) AS n
 FROM

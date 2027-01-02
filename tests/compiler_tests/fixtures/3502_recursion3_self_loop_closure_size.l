@@ -1,4 +1,5 @@
 # Test: The size of the transitive closure of the self_loop graph. (from tests/programs/recursion3/self_loop_closure_size.l)
+# Expected Message (bigquery, trino, presto, databricks, clickhouse): This recursion takes more steps than a SQL script can hold
 
 E(a: 1, b: 1, w: 1);
 E(a: 1, b: 2, w: 3);

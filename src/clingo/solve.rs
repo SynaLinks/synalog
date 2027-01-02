@@ -4,6 +4,7 @@
 
 use std::ffi::{c_char, c_void, CStr, CString};
 use std::ptr;
+use std::time::Instant;
 
 use clingox_sys::*;
 
@@ -16,26 +17,45 @@ pub fn solve(program: &str, limits: &Limits) -> Result<Vec<Vec<Fact>>, String> {
     let program = CString::new(program).map_err(|_| "Clingo cannot read a text holding a NUL character: remove it")?;
     // One more than the limit, to tell reaching it from passing it.
     let asked = limits.models.map_or(0, |n| n.saturating_add(1));
+    let clock = Box::new(Clock { started: Instant::now(), seconds: limits.seconds });
     let mut s = Solver { control: ptr::null_mut(), handle: ptr::null_mut(), said: Box::default() };
     let models = CString::new(format!("--models={asked}")).expect("no NUL");
-    let (options, base) = ([models.as_ptr()], CString::from(c"base"));
+    // A predicate without a row is no mistake, and Clingo stops counting its
+    // messages at some number of them.
+    let (options, base) = ([models.as_ptr(), c"-Wno-atom-undefined".as_ptr()], CString::from(c"base"));
     // SAFETY: every pointer outlives the call it is given to, Clingo copies
     // what it keeps, and `s` closes what was opened, also on an early return.
     unsafe {
-        let said: *mut Vec<String> = &mut *s.said;
-        let created = clingo_control_new(options.as_ptr(), 1, Some(note), said.cast(), 20, &mut s.control);
+        let said: *mut Said = &mut *s.said;
+        let created = clingo_control_new(options.as_ptr(), options.len(), Some(note), said.cast(), 20, &mut s.control);
         s.checked(created)?;
         s.checked(clingo_control_add(s.control, base.as_ptr(), ptr::null(), 0, program.as_ptr()))?;
         let part = clingo_part_t { name: base.as_ptr(), params: ptr::null(), size: 0 };
-        s.checked(clingo_control_ground(s.control, &part, 1, None, ptr::null_mut()))?;
+        let watched = clingo_ground_program_observer { rule: Some(in_time), weight_rule: Some(weight_in_time), ..std::mem::zeroed() };
+        let watching = (&*clock as *const Clock).cast_mut().cast();
+        s.checked(clingo_control_register_observer(s.control, &watched, false, watching))?;
+        let grounded = clingo_control_ground(s.control, &part, 1, None, ptr::null_mut());
+        if !grounded && clock.left() == Some(0.0) {
+            return Err(format!(
+                "Clingo did not finish within {} seconds, listing the rows the rules may give: bound a recursion that \
+                 has no end ('n < 100'), give it fewer facts, or raise time_limit",
+                limits.seconds.unwrap_or_default(),
+            ));
+        }
+        s.checked(grounded)?;
+        if let Some(undefined) = s.said.undefined.first() {
+            return Err(format!(
+                "Clingo could not compute a value, and would leave its rows out: {undefined}; it computes with whole \
+                 numbers, and divides by none that is 0: leave those rows out in a rule outside"
+            ));
+        }
         let mode = clingo_solve_mode_async | clingo_solve_mode_yield;
-        let started = std::time::Instant::now();
         let solving = clingo_control_solve(s.control, mode, ptr::null(), 0, None, ptr::null_mut(), &mut s.handle);
         s.checked(solving)?;
         let mut found = Vec::new();
         loop {
             // A negative wait has no end.
-            let left = limits.seconds.map_or(-1.0, |t| (t - started.elapsed().as_secs_f64()).max(0.0));
+            let left = clock.left().unwrap_or(-1.0);
             let mut ready = false;
             clingo_solve_handle_wait(s.handle, left, &mut ready);
             if !ready {
@@ -69,14 +89,60 @@ struct Solver {
     control: *mut clingo_control_t,
     handle: *mut clingo_solve_handle_t,
     /// What Clingo said is wrong with the program.
-    said: Box<Vec<String>>,
+    said: Box<Said>,
+}
+
+#[derive(Default)]
+struct Said {
+    errors: Vec<String>,
+    /// The values it could not compute: it goes on without them.
+    undefined: Vec<String>,
+}
+
+/// The time a search takes, from its start.
+struct Clock {
+    started: Instant,
+    seconds: Option<f64>,
+}
+
+impl Clock {
+    /// The seconds left, if there is a limit.
+    fn left(&self) -> Option<f64> {
+        self.seconds.map(|t| (t - self.started.elapsed().as_secs_f64()).max(0.0))
+    }
+}
+
+/// Called with each rule Clingo writes out before it searches: false stops it.
+// shortcut: a join that gives no row is not stopped before its end; run Clingo
+// in a process of its own, and stop that, if such a join takes long.
+unsafe extern "C" fn in_time(
+    _: bool, _: *const clingo_atom_t, _: usize, _: *const clingo_literal_t, _: usize, clock: *mut c_void,
+) -> bool {
+    // SAFETY: the clock of the search calling, which only reads it.
+    unsafe { &*clock.cast::<Clock>() }.left() != Some(0.0)
+}
+
+/// As [`in_time`], for the rules of a total.
+unsafe extern "C" fn weight_in_time(
+    _: bool, _: *const clingo_atom_t, _: usize, _: clingo_weight_t, _: *const clingo_weighted_literal_t, _: usize,
+    clock: *mut c_void,
+) -> bool {
+    // SAFETY: as above.
+    unsafe { &*clock.cast::<Clock>() }.left() != Some(0.0)
 }
 
 unsafe extern "C" fn note(code: clingo_warning_t, message: *const c_char, data: *mut c_void) {
-    if code == clingo_warning_runtime_error as clingo_warning_t {
-        // SAFETY: `data` is the `said` of the solver calling, which nothing else uses meanwhile.
-        unsafe { (*data.cast::<Vec<String>>()).push(text(message)) };
-    }
+    // SAFETY: `data` is the `said` of the solver calling, which nothing else uses meanwhile.
+    let said = unsafe { &mut *data.cast::<Said>() };
+    let of_code = if code == clingo_warning_runtime_error as clingo_warning_t {
+        &mut said.errors
+    } else if code == clingo_warning_operation_undefined as clingo_warning_t {
+        &mut said.undefined
+    } else {
+        return;
+    };
+    // SAFETY: a C string.
+    of_code.push(unsafe { text(message) }.split_whitespace().collect::<Vec<_>>().join(" "));
 }
 
 /// # Safety
@@ -92,7 +158,7 @@ impl Solver {
         }
         // SAFETY: null or a C string, valid until the next call.
         let error = unsafe { text(clingo_error_message()) };
-        Err(format!("Clingo refused the rules: {}", [self.said.as_slice(), &[error]].concat().join("; ")))
+        Err(format!("Clingo refused the rules: {}", [self.said.errors.as_slice(), &[error]].concat().join("; ")))
     }
 
     /// # Safety
@@ -180,6 +246,25 @@ mod tests {
         assert!(models(7).unwrap_err().contains("more than 7 models"));
         let pigeons = "p(1..12). h(1..11). 1 { i(P,H) : h(H) } 1 :- p(P). :- i(P,H), i(Q,H), P < Q.";
         assert!(solve(pigeons, &Limits { seconds: Some(0.2), ..Limits::default() }).unwrap_err().contains("within 0.2 seconds"));
+    }
+
+    #[test]
+    fn test_the_time_limit_covers_what_comes_before_the_search() {
+        let limits = Limits { seconds: Some(0.2), ..Limits::default() };
+        for endless in ["p_N(0). p_N(N+1) :- p_N(N).", "{ p_N(0) }. p_N(N+1) :- p_N(N)."] {
+            let started = Instant::now();
+            assert!(solve(endless, &limits).unwrap_err().contains("within 0.2 seconds, listing the rows"));
+            assert!(started.elapsed().as_secs_f64() < 5.0);
+        }
+    }
+
+    #[test]
+    fn test_a_value_that_cannot_be_computed_is_an_error() {
+        // The predicates without a rule come first: they do not use up the messages.
+        let missing: String = (0..30).map(|i| format!("p_M{i} :- p_N{i}. ")).collect();
+        for source in ["p_Q(0). p_A(X) :- p_Q(Y), X = 1 / Y.", "p_Q(\"a\"). p_A :- p_Q(X), X * 2 > 3.", "p_Q(\"a\"). p_A(S) :- S = #sum { X : p_Q(X) }."] {
+            assert!(solve(&format!("{missing}{source}"), &Limits::default()).unwrap_err().contains("could not compute a value"), "{source}");
+        }
     }
 
     #[test]

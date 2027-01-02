@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Names AS (SELECT * FROM (
   
     SELECT
@@ -26,4 +29,4 @@ SELECT
   FormattedNames.upper_first AS upper_first,
   FormattedNames.len AS len
 FROM
-  t_0_FormattedNames AS FormattedNames ORDER BY first;
+  t_0_FormattedNames AS FormattedNames ORDER BY first NULLS LAST;

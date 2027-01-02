@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_4_B AS (SELECT * FROM (
   
     SELECT
@@ -70,4 +73,4 @@ FROM
   t_4_B AS t_2_B, t_4_B AS t_3_B
 WHERE
   (t_2_B.id < t_3_B.id) AND
-  (STRUCT(t_3_B.author AS author) = STRUCT(t_2_B.author AS author)) ORDER BY a NULLS LAST, b NULLS LAST;
+  (IF(STRUCT(t_3_B.author AS author) IS NULL, NULL, TO_JSON_STRING(STRUCT(t_3_B.author AS author))) = IF(STRUCT(t_2_B.author AS author) IS NULL, NULL, TO_JSON_STRING(STRUCT(t_2_B.author AS author)))) ORDER BY a NULLS LAST, b NULLS LAST;

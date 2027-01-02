@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_28_Manages AS (SELECT * FROM (
   
     SELECT
@@ -259,4 +262,4 @@ FROM
 WHERE
   (Under.report = "sre1") AND
   (t_0_Under.boss = Under.boss) AND
-  (t_0_Under.report = "sre2") ORDER BY boss;
+  (t_0_Under.report = "sre2") ORDER BY boss NULLS LAST;

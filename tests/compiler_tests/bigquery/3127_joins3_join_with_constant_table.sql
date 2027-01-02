@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_E AS (SELECT * FROM (
   
     SELECT
@@ -47,4 +50,4 @@ SELECT
 FROM
   t_0_E AS E, UNNEST(ARRAY[1, 2, 7]) as x_3
 WHERE
-  (E.id = x_3) ORDER BY name;
+  (E.id = x_3) ORDER BY name NULLS LAST;

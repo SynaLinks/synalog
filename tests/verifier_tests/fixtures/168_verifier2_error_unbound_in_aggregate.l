@@ -1,5 +1,6 @@
 # Verifier Test: Refused: unbound in aggregate.
 # Expected Error: SafetyError.unsafeAggregation
+# Expected Message: Unsafe aggregation: variable 'z' not bound outside aggregate in: Q(t? += z) distinct :- N(n:)
 #
 # (from tests/programs/verifier2/error_unbound_in_aggregate.l)
 

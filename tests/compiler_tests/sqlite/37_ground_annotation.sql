@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 ATTACH DATABASE ':memory:' AS synalog_home;
 
 DROP TABLE IF EXISTS synalog_home.QuarterTotals;
@@ -52,4 +55,4 @@ SELECT
   QuarterTotals.col0 AS quarter,
   QuarterTotals.total AS total
 FROM
-  synalog_home.QuarterTotals AS QuarterTotals ORDER BY quarter;
+  synalog_home.QuarterTotals AS QuarterTotals ORDER BY quarter NULLS LAST;

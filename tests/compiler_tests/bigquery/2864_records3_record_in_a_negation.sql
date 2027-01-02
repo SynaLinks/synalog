@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_B AS (SELECT * FROM (
   
     SELECT
@@ -71,8 +74,8 @@ WHERE
   ((SELECT
     MIN(1) AS synalog_value
   FROM
-    t_0_B AS t_1_B
+    t_0_B AS t_2_B
   WHERE
-    t_1_B.sf AND
-    (t_1_B.year > 1965) AND
-    (B.id = t_1_B.id)) IS NULL) ORDER BY id NULLS LAST;
+    t_2_B.sf AND
+    (t_2_B.year > 1965) AND
+    (B.id = t_2_B.id)) IS NULL) ORDER BY id NULLS LAST;

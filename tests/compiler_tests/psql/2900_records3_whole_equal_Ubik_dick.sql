@@ -1,19 +1,13 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing PostgreSQL environment.
 set client_min_messages to warning;
 DO $$ BEGIN if not exists (select 1 from pg_namespace where nspname = 'synalog_home') then create schema synalog_home; end if; END $$;
 -- Empty synalog type: synalogrecord893574736;
-DO $$ BEGIN if not exists (select 'I(am) :- I(think)' from pg_type where typname = 'synalogrecord893574736') then create type synalogrecord893574736 as (nirvana numeric); end if; END $$;
+DO $$ BEGIN if not exists (select 'I(am) :- I(think)' from pg_type where typname = 'synalogrecord893574736' and typnamespace = (select oid from pg_namespace where nspname = 'synalog_home')) then create type synalog_home.synalogrecord893574736 as (nirvana numeric); end if; END $$;
 
-
-DO $$
-BEGIN
--- Synalog type: synalogrecord481217614
-if not exists (select 'I(am) :- I(think)' from pg_type where typname = 'synalogrecord481217614') then create type synalogrecord481217614 as (r synalogrecord893574736); end if;
--- Synalog type: synalogrecord86796764
-if not exists (select 'I(am) :- I(think)' from pg_type where typname = 'synalogrecord86796764') then create type synalogrecord86796764 as (s text); end if;
--- Synalog type: synalogrecord941118412
-if not exists (select 'I(am) :- I(think)' from pg_type where typname = 'synalogrecord941118412') then create type synalogrecord941118412 as (author text, title text); end if;
-END $$;
+DO $$ BEGIN if not exists (select 1 from pg_type where typname = 'synalogrecord7463924598874225386' and typnamespace = (select oid from pg_namespace where nspname = 'synalog_home')) then create type synalog_home.synalogrecord7463924598874225386 as ("author" text, "title" text); end if; END $$;
 WITH t_0_B AS (SELECT * FROM (
   
     SELECT
@@ -84,4 +78,4 @@ SELECT
 FROM
   t_0_B AS B
 WHERE
-  (ROW('dick', 'Ubik')::synalogrecord941118412 = ROW(B.author, B.title)::synalogrecord941118412);
+  (ROW('dick', 'Ubik')::synalog_home.synalogrecord7463924598874225386 = ROW(B.author, B.title)::synalog_home.synalogrecord7463924598874225386);

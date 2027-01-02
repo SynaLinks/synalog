@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_E AS (SELECT * FROM (
   
     SELECT
@@ -93,4 +96,4 @@ SELECT * FROM (
         (D.dept = t_0_E.dept) AND
         (E.name = t_0_E.name)) IS NULL)
   
-) AS UNUSED_TABLE_NAME  ORDER BY name, dname ;
+) AS UNUSED_TABLE_NAME  ORDER BY name NULLS LAST, dname NULLS LAST ;

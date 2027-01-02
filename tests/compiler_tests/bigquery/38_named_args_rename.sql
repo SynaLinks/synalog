@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Orders AS (SELECT * FROM (
   
     SELECT
@@ -55,4 +58,4 @@ SELECT
 FROM
   t_0_Orders AS Orders, t_1_Customers AS Customers
 WHERE
-  (Customers.customer_id = Orders.customer_id) ORDER BY oid;
+  (Customers.customer_id = Orders.customer_id) ORDER BY oid NULLS LAST;

@@ -1,5 +1,6 @@
 # Verifier Test: Unbalanced parentheses.
 # Expected Error: AssertionError.invalidAssertion
+# Expected Message: Invalid assertion 'Pay.paren': expected ')', found the end of the statement
 #
 # (from tests/programs/lean/error_unbalanced.l)
 

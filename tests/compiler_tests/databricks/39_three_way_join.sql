@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Orders AS (SELECT * FROM VALUES
   (1, 101, "P1"),
   (2, 102, "P2"),

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Students AS (SELECT * FROM (
   
     SELECT
@@ -42,4 +45,4 @@ SELECT
   People.name AS name,
   People.role AS role
 FROM
-  t_0_People AS People ORDER BY name;
+  t_0_People AS People ORDER BY name NULLS LAST;

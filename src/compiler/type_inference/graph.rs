@@ -28,8 +28,8 @@ pub struct TypesGraph {
 }
 
 /// Key for deduplicating edges: two edges are one when they are of the same
-/// kind, have the same bounds, and connect the same two expressions, an
-/// expression being its text (its type and, for a column, its use apart).
+/// kind, have the same bounds, and connect the same two expressions, whatever
+/// their types. The `x > 5` of two rules are two: each has its own `x`.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 struct EdgeKey {
     vertices: (u128, u128),
@@ -37,7 +37,7 @@ struct EdgeKey {
     discriminant: std::mem::Discriminant<Edge>,
 }
 
-/// A 128-bit digest of an expression's text, written without allocating it.
+/// A 128-bit digest of an expression's text and use, written without allocating it.
 fn text_digest(expression: &Expression) -> u128 {
     use std::fmt::Write;
     use std::hash::Hasher;
@@ -52,7 +52,7 @@ fn text_digest(expression: &Expression) -> u128 {
     let mut second = std::collections::hash_map::DefaultHasher::new();
     second.write_u8(0x5a);
     let mut digest = Digest(std::collections::hash_map::DefaultHasher::new(), second);
-    let _ = write!(digest, "{}", expression);
+    let _ = expression.write_use(&mut digest);
     ((digest.0.finish() as u128) << 64) | digest.1.finish() as u128
 }
 

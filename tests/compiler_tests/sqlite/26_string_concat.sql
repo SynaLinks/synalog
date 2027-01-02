@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Person AS (SELECT * FROM (
   
     SELECT
@@ -20,4 +23,4 @@ SELECT
   Person.col1 AS last,
   ((((Person.col0) || (' '))) || (Person.col1)) AS full_name
 FROM
-  t_0_Person AS Person ORDER BY full_name;
+  t_0_Person AS Person ORDER BY full_name NULLS LAST;

@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  arrayStringConcat(splitByString('|', ifNull('1|2|3', '')), '|') AS s;
+  arrayStringConcat(if(isNull('1|2|3'), [], splitByString('|', ifNull('1|2|3', ''))), '|') AS s;

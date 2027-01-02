@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Name AS (SELECT * FROM VALUES
   (0, "even"),
   (1, "odd")

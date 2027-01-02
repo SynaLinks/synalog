@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_S AS (SELECT * FROM (
   
     SELECT
@@ -91,4 +94,4 @@ SELECT
   T.shop AS shop,
   x_4 AS id
 FROM
-  t_0_T AS T, UNNEST(T.l) as x_4 ORDER BY shop, id;
+  t_0_T AS T, UNNEST(T.l) as x_4 ORDER BY shop NULLS LAST, id NULLS LAST;

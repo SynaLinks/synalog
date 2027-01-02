@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Follows AS (SELECT * FROM (
   
     SELECT
@@ -70,4 +73,4 @@ WHERE
     (t_2_Follows.b = t_0_Follows.b)) IS NULL) AND
   (Follows.a = 'dan') AND
   (t_0_Follows.a = Follows.b)
-GROUP BY t_0_Follows.b ORDER BY c;
+GROUP BY t_0_Follows.b ORDER BY c NULLS LAST;

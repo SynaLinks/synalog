@@ -1,4 +1,5 @@
 # Test: Pairs connected by blue links, by a generic closure. (from tests/programs/functors3/reach_blue.l)
+# Expected Message (bigquery, trino, presto, databricks, clickhouse): This recursion takes more steps than a SQL script can hold
 
 Link(a: 1, b: 2, c: "red");
 Link(a: 2, b: 3, c: "red");

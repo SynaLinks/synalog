@@ -1,5 +1,6 @@
 # Verifier Test: Trivial Loop
 # Expected Error: trivialLoop
+# Expected Message: Trivial infinite loop: 'P' calls itself with same arguments in: P(x) :- P(x)
 #
 # P calls itself with exact same arguments (trivial infinite loop).
 

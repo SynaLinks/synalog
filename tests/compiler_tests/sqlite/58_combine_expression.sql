@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Sales AS (SELECT * FROM (
   
     SELECT
@@ -19,4 +22,4 @@ SELECT
   (SELECT
   SUM(MagicalEntangle(Sales.amount, x_6.value)) AS synalog_value
 FROM
-  t_0_Sales AS Sales, JSON_EACH(JSON_ARRAY(0)) as x_6) AS total ORDER BY total;
+  t_0_Sales AS Sales, JSON_EACH(JSON_ARRAY(0)) as x_6) AS total ORDER BY total NULLS LAST;

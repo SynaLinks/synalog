@@ -225,3 +225,50 @@ def test_a_description_that_plain_yaml_would_misread_is_quoted(tmp_path):
     discover.write_tables(tmp_path, [table])
     source = (tmp_path / "a.l").read_text()
     assert synalog.check(source, assertions=False) == ([], [])
+
+
+#: Tables of any name, with the predicate each is given.
+NAMES = {
+    "orders": "Orders", "Customers": "Customers", "order items": "OrderItems", "my-table": "MyTable",
+    "2024_sales": "Table2024Sales", "order": "Order", "num": "NumTable", "now": "NowTable", "été": "Ete", "名前": "Table",
+    # Two files of one name would be one table lost.
+    "SKUCount": "SKUCount", "sku_count": "SkuCount2",
+    "userRoles": "UserRoles", "user_roles": "UserRoles3", "user_roles2": "UserRoles2",
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("engine", ["duckdb", "sqlite"])
+def test_a_table_of_any_name_has_its_file_and_runs(engine, tmp_path, monkeypatch):
+    import sqlite3
+
+    import duckdb
+    import synalog
+    from click.testing import CliRunner
+    from synalog.cli import main
+
+    monkeypatch.chdir(tmp_path)
+    conn = (duckdb if engine == "duckdb" else sqlite3).connect("mine.db")
+    for i, name in enumerate([*NAMES, "a.b"]):
+        conn.execute(f'CREATE TABLE "{name}" AS SELECT {i} AS id')
+    conn.commit()
+    conn.close()
+    (tmp_path / "synalog.toml").write_text(f'[connection]\nengine = "{engine}"\npath = "mine.db"\n')
+    result = CliRunner().invoke(main, ["discover"])
+    assert result.exit_code == 0 and "a.b: no program can name this table" in result.output, result.output
+    files = {f"{discover.file_name(predicate)}.l": predicate for predicate in NAMES.values()}
+    assert {p.name for p in (tmp_path / "tables").glob("*.l")} == files.keys() and len(files) == len(NAMES)
+    for i, predicate in enumerate(NAMES.values()):
+        source = (tmp_path / "tables" / f"{discover.file_name(predicate)}.l").read_text()
+        assert synalog.check(source) == ([], [])
+        assert synalog.execute(source, predicate)[1] == [(i,)], source
+        verified = synalog.verify(source)["types"]
+        assert verified == {"matching": 1, "wrong": [], "unknown": []}, source
+
+
+def test_a_name_with_capitals_is_quoted_with_its_schema():
+    # `public.Customers` is the table `customers` on PostgreSQL.
+    import synalog
+
+    text = predicates("psql", [("public", "Customers", "id"), ("Shop", "orders", "id")])
+    assert "PublicCustomers(id:) :- `public.Customers`(id:);" in text and "ShopOrders(id:) :- `Shop.orders`(id:);" in text
+    assert '"public"."Customers"' in synalog.compile(text, "PublicCustomers", engine="psql")

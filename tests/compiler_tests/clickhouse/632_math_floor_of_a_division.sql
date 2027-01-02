@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  FLOOR((7 / NULLIF(2, 0))) AS v;
+  FLOOR((toFloat64(7) / NULLIF(2, 0))) AS v;

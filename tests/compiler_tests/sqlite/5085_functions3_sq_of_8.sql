@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
   ((8) * (8)) AS s,
   SQRT(((((8) * (8))) + (((4) * (4))))) AS h,

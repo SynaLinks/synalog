@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.synalog_home.T;
 CREATE TABLE synalog_home.synalog_home.T AS SELECT
   SUM(x_2) AS t

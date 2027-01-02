@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_15_Even_MultBodyAggAux_f1 AS (SELECT * FROM (
   
     SELECT
@@ -138,4 +141,4 @@ SELECT
   Even_MultBodyAggAux_f20.n AS n
 FROM
   t_0_Even_MultBodyAggAux_f20 AS Even_MultBodyAggAux_f20
-GROUP BY n ORDER BY n;
+GROUP BY n ORDER BY n NULLS LAST;

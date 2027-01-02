@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.D_ifr0;
 CREATE TABLE synalog_home.D_ifr0 AS WITH t_0_D_MultBodyAggAux_f1 AS (SELECT * FROM (
   

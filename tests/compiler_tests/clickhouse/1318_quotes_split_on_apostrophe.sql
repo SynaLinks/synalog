@@ -54,7 +54,7 @@ SELECT
   x_2 AS part
 FROM
   t_1_W AS t_0_W
-  ARRAY JOIN splitByString('''', ifNull(t_0_W.w, '')) AS x_2
+  ARRAY JOIN if(isNull(t_0_W.w), [], splitByString('''', ifNull(t_0_W.w, ''))) AS x_2
 WHERE
   (t_0_W.w LIKE '%''%')
 GROUP BY 1 ORDER BY part;

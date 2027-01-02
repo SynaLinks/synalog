@@ -33,4 +33,4 @@ SELECT
 FROM
   t_0_P AS P
 WHERE
-  (P.r.home = STRUCT("rome" AS city)) ORDER BY n NULLS LAST;
+  (IF(P.r.home IS NULL, NULL, TO_JSON_STRING(P.r.home)) = IF(STRUCT("rome" AS city) IS NULL, NULL, TO_JSON_STRING(STRUCT("rome" AS city)))) ORDER BY n NULLS LAST;

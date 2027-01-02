@@ -1,4 +1,5 @@
 # Test: A program the verifier accepts: recursion until convergence. (from tests/programs/verifier2/valid_recursion_until_convergence.l)
+# Expected Message (bigquery, trino, presto, databricks, clickhouse): This recursion takes more steps than a SQL script can hold
 
 E(a: 1, b: 2);
 E(a: 2, b: 3);

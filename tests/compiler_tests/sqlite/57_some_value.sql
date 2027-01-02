@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Readings AS (SELECT * FROM (
   
     SELECT
@@ -30,4 +33,4 @@ SELECT
   SensorUnit.unit AS unit,
   SensorUnit.total AS total
 FROM
-  t_0_SensorUnit AS SensorUnit ORDER BY sensor;
+  t_0_SensorUnit AS SensorUnit ORDER BY sensor NULLS LAST;

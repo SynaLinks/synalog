@@ -8,7 +8,7 @@ SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
-WITH t_1_O AS (SELECT * FROM (
+WITH t_0_O AS (SELECT * FROM (
   
     SELECT
       1 AS id,
@@ -53,13 +53,26 @@ WITH t_1_O AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  O.c AS c,
-  MAX((O.amt / NULLIF((SELECT
-  (((SUM(t_0_O.amt)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(t_0_O.amt)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(t_0_O.amt)) * toInt8(1)) - (SUM(toFloat64(t_0_O.amt)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS synalog_value
+  synalog_computed.synalog_v0 AS c,
+  MAX((toFloat64(synalog_computed.synalog_v1) / NULLIF(synalog_computed.synalog_c0, 0))) AS s
 FROM
-  t_1_O AS t_0_O
-WHERE
-  (t_0_O.c = O.c)), 0))) AS s
-FROM
-  t_1_O AS O
+  (SELECT
+    *,
+    (SELECT
+      (((SUM(t_1_O.amt)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(t_1_O.amt)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(t_1_O.amt)) * toInt8(1)) - (SUM(toFloat64(t_1_O.amt)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS synalog_value
+    FROM
+      t_0_O AS t_1_O
+    WHERE
+      (t_1_O.c = synalog_numbered.synalog_v0) AND
+      (synalog_numbered.synalog_row >= 0)) AS synalog_c0
+  FROM (
+    SELECT *, row_number() OVER () AS synalog_row
+    FROM (
+      SELECT
+        O.c AS synalog_v0,
+        O.amt AS synalog_v1
+      FROM
+        t_0_O AS O
+    ) AS synalog_read
+  ) AS synalog_numbered) AS synalog_computed
 GROUP BY 1 ORDER BY c;

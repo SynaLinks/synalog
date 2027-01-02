@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_E AS (SELECT * FROM (
   
     SELECT
@@ -72,4 +75,4 @@ FROM
 WHERE
   (E.id < t_0_E.id) AND
   (E.n LIKE "%u%") AND
-  (t_0_E.n LIKE "%u%") ORDER BY a, b;
+  (t_0_E.n LIKE "%u%") ORDER BY a NULLS LAST, b NULLS LAST;

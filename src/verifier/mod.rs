@@ -35,7 +35,8 @@ mod assertions;
 mod contradiction;
 mod dependencies;
 
-pub use safety::{SafetyError, check_rule_safety};
+pub(crate) use vars::VarCollector;
+pub use safety::{SafetyError, check_rule_safety_in};
 pub use stratification::StratificationError;
 pub use arity::ArityError;
 pub use recursion::RecursionError;
@@ -53,6 +54,7 @@ pub use directives::{DirectiveError, recursion_depth_error};
 pub use dependencies::dependencies;
 #[cfg(feature = "prover")]
 pub(crate) use dependencies::{assertions_before, recursion_under};
+pub(crate) use dependencies::Reach;
 pub use functors::functor_names;
 pub(crate) use assertions::{predicate_name, string_literal};
 pub use assertions::{AssertionError, AssertionReport, AssertionStatus, assertion_check};

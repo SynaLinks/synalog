@@ -1,5 +1,6 @@
 # Verifier Test: Refused: function as condition.
 # Expected Error: SafetyError.functionAsCondition
+# Expected Message: 'Big' is a function: as a condition, Big(...) holds whatever its value
 #
 # (from tests/programs/verifier2/error_function_as_condition.l)
 

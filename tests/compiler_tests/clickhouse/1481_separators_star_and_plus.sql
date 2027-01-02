@@ -9,6 +9,6 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  splitByString('*', ifNull('a*b', '')) AS a,
-  splitByString('+', ifNull('x+y', '')) AS b,
-  splitByString('|', ifNull('p|q', '')) AS c;
+  if(isNull('a*b'), [], splitByString('*', ifNull('a*b', ''))) AS a,
+  if(isNull('x+y'), [], splitByString('+', ifNull('x+y', ''))) AS b,
+  if(isNull('p|q'), [], splitByString('|', ifNull('p|q', ''))) AS c;

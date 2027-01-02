@@ -1,5 +1,6 @@
 # Verifier Test: Refused: assert twice.
 # Expected Error: AssertionError.duplicateAssertion
+# Expected Message: Duplicate assertion 'Q.a': it is stated more than once
 #
 # (from tests/programs/verifier2/error_assert_twice.l)
 

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Person AS (SELECT * FROM (
   
     SELECT
@@ -34,4 +37,4 @@ SELECT
   Person.id AS id,
   ((Person.name) || ('!')) AS s
 FROM
-  t_0_Person AS Person ORDER BY id, s;
+  t_0_Person AS Person ORDER BY id NULLS LAST, s NULLS LAST;

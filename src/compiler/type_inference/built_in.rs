@@ -45,7 +45,7 @@ pub fn built_in_restrictions(predicate_name: &str, field: &str) -> Option<Type> 
         // Results whose type the function fixes, whatever its arguments: a
         // number's text, for one, is written the same on every engine only
         // when the compiler knows it is a number.
-        ("-" | "*" | "/" | "%" | "^" | "Agg+" | "Avg" | "Count" | "Length" | "Size" | "ToInt64"
+        ("-" | "*" | "/" | "%" | "^" | "Agg+" | "Sum" | "ISum" | "Avg" | "Count" | "Length" | "Size" | "ToInt64"
             | "ToFloat64" | "Abs" | "Round" | "Floor" | "Ceil" | "Sqrt" | "Exp" | "Log" | "Pow"
             | "Quantile" | "Median" | "Sign", "synalog_value") => Some(Type::Number),
         ("ToString" | "Upper" | "Lower" | "Substr" | "Format" | "Join" | "StringAgg", "synalog_value") => Some(Type::String),

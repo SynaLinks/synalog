@@ -1,5 +1,6 @@
 # Verifier Test: A name stated twice.
 # Expected Error: AssertionError.duplicateAssertion
+# Expected Message: Duplicate assertion 'Pay.same': it is stated more than once
 #
 # (from tests/programs/lean/error_duplicate.l)
 

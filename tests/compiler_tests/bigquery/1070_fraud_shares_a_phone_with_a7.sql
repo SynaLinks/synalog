@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_HasPhone AS (SELECT * FROM (
   
     SELECT
@@ -55,4 +58,4 @@ FROM
   t_0_Shares AS Shares
 WHERE
   (Shares.a = "a7")
-GROUP BY b ORDER BY b;
+GROUP BY b ORDER BY b NULLS LAST;

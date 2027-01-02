@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Data AS (SELECT * FROM (
   
     SELECT
@@ -31,4 +34,4 @@ SELECT
   Filtered.a AS a,
   Filtered.b AS b
 FROM
-  t_0_Filtered AS Filtered ORDER BY a;
+  t_0_Filtered AS Filtered ORDER BY a NULLS LAST;

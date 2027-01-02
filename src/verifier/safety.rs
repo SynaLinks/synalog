@@ -33,6 +33,7 @@ pub enum SafetyError {
     UnboundReadVar {
         rule: String,
         var: String,
+        hint: String,
     },
     /// Variable only appears in negated context.
     UnsafeNegation {
@@ -78,8 +79,8 @@ impl From<SafetyError> for VerifyError {
             SafetyError::UnboundComparedVar { rule, var } => {
                 VerifyError::UnboundComparedVar { var, rule }
             }
-            SafetyError::UnboundReadVar { rule, var } => {
-                VerifyError::UnboundReadVar { var, rule }
+            SafetyError::UnboundReadVar { rule, var, hint } => {
+                VerifyError::UnboundReadVar { var, rule, hint }
             }
             SafetyError::UnsafeNegation { rule, var, hint } => {
                 VerifyError::UnsafeNegation { var, rule, hint }
@@ -116,15 +117,16 @@ fn is_fact(rule: &Json) -> bool {
 }
 
 /// The variables of `vars` that `allowed` does not bind — the safety
-/// violations, in the order they appear in `vars`, with the wildcard `_`
-/// skipped.
+/// violations, by name so that a message is the same from run to run, with
+/// the wildcard `_` skipped.
 ///
 /// The decision is `synalog_verified::safety::unbound`, proved with Verus to
 /// report *exactly* the required-but-unbound variables (nothing safe flagged,
 /// nothing unsafe missed). Names are interned to `u64` symbols for the kernel,
 /// with `_` as the wildcard id `0`.
-fn unbound_vars<'a>(vars: &'a [String], allowed: &'a HashSet<String>) -> Vec<String> {
-    use std::collections::HashMap;
+fn unbound_vars<'a>(vars: &'a HashSet<String>, allowed: &'a HashSet<String>) -> Vec<String> {
+    let mut vars: Vec<&'a String> = vars.iter().collect();
+    vars.sort();
 
     // Intern a name to its symbol, minting a fresh id the first time. A name in
     // both `allowed` and `vars` interns to the same id, so the kernel's
@@ -170,20 +172,22 @@ fn unbound_vars<'a>(vars: &'a [String], allowed: &'a HashSet<String>) -> Vec<Str
 
 /// The positively-bound variables of a rule: those a positive body literal
 /// binds, plus a value-function's input arguments (the caller binds those; the
-/// returned value still has to be body-bound).
-fn positive_vars(rule: &Json) -> HashSet<String> {
-    VarCollector::positive_vars_from(rule, VarCollector::function_input_vars(rule))
+/// returned value still has to be body-bound), and those `given` by the rule
+/// around it when the rule is a combine.
+fn positive_vars(rule: &Json, given: &HashSet<String>) -> HashSet<String> {
+    let mut bound = VarCollector::function_input_vars(rule);
+    bound.extend(given.iter().cloned());
+    VarCollector::positive_vars_from(rule, bound)
 }
 
 /// Check 1: All head variables must be positively bound in the body (range
 /// restriction).
-fn check_head_vars_bound(rule: &Json) -> Vec<SafetyError> {
+fn check_head_vars_bound(rule: &Json, given: &HashSet<String>) -> Vec<SafetyError> {
     if is_fact(rule) {
         return vec![];
     }
     let text = rule_text(rule);
-    let head: Vec<String> = VarCollector::head_vars(rule).into_iter().collect();
-    unbound_vars(&head, &positive_vars(rule))
+    unbound_vars(&VarCollector::head_vars(rule), &positive_vars(rule, given))
         .into_iter()
         .map(|var| {
             let hint = unbound_head_hint(rule, &var);
@@ -192,10 +196,21 @@ fn check_head_vars_bound(rule: &Json) -> Vec<SafetyError> {
         .collect()
 }
 
+/// What to write when a combine computes `var` and writes `var` itself.
+fn named_again_hint(rule: &Json, var: &str) -> Option<String> {
+    VarCollector::is_read_by_its_combine(rule, var).then(|| format!(
+        "the braces that compute '{var}' write '{var}' too, which is the same variable: \
+         write another name inside them."
+    ))
+}
+
 /// What to write for a head variable the body does not bind: when a body
 /// predicate reads the column of that name into another variable
 /// (`Measure(measure: ms)`), that variable; otherwise the ways to bind it.
 fn unbound_head_hint(rule: &Json, var: &str) -> String {
+    if let Some(hint) = named_again_hint(rule, var) {
+        return hint;
+    }
     match rule.as_object().get("body").and_then(|body| column_read_into(body, var)) {
         Some(other) => format!(
             "the body reads the column '{var}' into '{other}': write '{var}: {other}' in the head."
@@ -287,14 +302,13 @@ fn column_read_into(json: &Json, column: &str) -> Option<String> {
 }
 
 /// Check 2: Safe negation - negated variables must appear positively.
-fn check_safe_negation(rule: &Json) -> Vec<SafetyError> {
+fn check_safe_negation(rule: &Json, given: &HashSet<String>) -> Vec<SafetyError> {
     if is_fact(rule) {
         return vec![];
     }
     let text = rule_text(rule);
-    let positive = positive_vars(rule);
-    let negated: Vec<String> = VarCollector::negated_vars(rule, &positive).into_iter().collect();
-    unbound_vars(&negated, &positive)
+    let positive = positive_vars(rule, given);
+    unbound_vars(&VarCollector::negated_vars(rule, &positive), &positive)
         .into_iter()
         .map(|var| {
             let hint = match negated_column(rule, &var) {
@@ -310,19 +324,18 @@ fn check_safe_negation(rule: &Json) -> Vec<SafetyError> {
 }
 
 /// Check 3: Safe aggregation - aggregated variables must be bound outside.
-fn check_safe_aggregation(rule: &Json) -> Vec<SafetyError> {
+fn check_safe_aggregation(rule: &Json, given: &HashSet<String>) -> Vec<SafetyError> {
     if is_fact(rule) {
         return vec![];
     }
     let text = rule_text(rule);
-    let agg: Vec<String> = VarCollector::aggregation_vars(rule).into_iter().collect();
-    unbound_vars(&agg, &positive_vars(rule))
+    unbound_vars(&VarCollector::aggregation_vars(rule), &positive_vars(rule, given))
         .into_iter()
         .map(|var| {
-            let hint = format!(
+            let hint = named_again_hint(rule, &var).unwrap_or_else(|| format!(
                 "give '{var}' a value in the body ({}), or aggregate a variable the body gives",
                 read_into(rule, &var)
-            );
+            ));
             SafetyError::UnsafeAggregation { rule: text.clone(), var, hint }
         })
         .collect()
@@ -331,16 +344,14 @@ fn check_safe_aggregation(rule: &Json) -> Vec<SafetyError> {
 /// Check 4: a variable compared in the body (`x > 2`) must get its value from
 /// somewhere else in the body: a comparison filters, it does not bind. A head
 /// variable left unbound is already reported by check 1, so it is allowed here.
-fn check_compared_vars_bound(rule: &Json) -> Vec<SafetyError> {
+fn check_compared_vars_bound(rule: &Json, given: &HashSet<String>) -> Vec<SafetyError> {
     if is_fact(rule) {
         return vec![];
     }
     let text = rule_text(rule);
-    let mut allowed = positive_vars(rule);
+    let mut allowed = positive_vars(rule, given);
     allowed.extend(VarCollector::head_vars(rule));
-    let mut compared: Vec<String> = VarCollector::compared_vars(rule).into_iter().collect();
-    compared.sort();
-    unbound_vars(&compared, &allowed)
+    unbound_vars(&VarCollector::compared_vars(rule), &allowed)
         .into_iter()
         .map(|var| SafetyError::UnboundComparedVar { rule: text.clone(), var })
         .collect()
@@ -350,27 +361,52 @@ fn check_compared_vars_bound(rule: &Json) -> Vec<SafetyError> {
 /// get it from somewhere: a unification gives a value only from bound ones.
 /// Reported before check 1: a head variable it was to give a value is
 /// unbound because of it.
-fn check_read_vars_bound(rule: &Json) -> Vec<SafetyError> {
+fn check_read_vars_bound(rule: &Json, given: &HashSet<String>) -> Vec<SafetyError> {
     if is_fact(rule) {
         return vec![];
     }
     let text = rule_text(rule);
-    let mut read: Vec<String> = VarCollector::read_vars(rule).into_iter().collect();
-    read.sort();
-    unbound_vars(&read, &positive_vars(rule))
-        .into_iter()
-        .map(|var| SafetyError::UnboundReadVar { rule: text.clone(), var })
+    let positive = positive_vars(rule, given);
+    let unbound = |vars: HashSet<String>| unbound_vars(&vars, &positive);
+    let (read, targets) = VarCollector::read_vars(rule);
+    let mut unread = unbound(read.difference(&targets).cloned().collect());
+    if unread.is_empty() {
+        // Each would get its value from another, or from itself (`y in [y]`).
+        // Those of the head have their own check.
+        let of_head = &VarCollector::head_vars(rule) | &VarCollector::aggregation_vars(rule);
+        unread = unbound(&targets - &of_head);
+    }
+    unread.into_iter()
+        .map(|var| {
+            let hint = named_again_hint(rule, &var)
+                .unwrap_or_else(|| format!("give it one with a predicate ('P(column: {var})') or 'in'"));
+            SafetyError::UnboundReadVar { rule: text.clone(), var, hint }
+        })
         .collect()
 }
 
-/// Run all safety checks on a single rule.
+/// Run all safety checks on a single rule, and on the combines in it.
 pub fn check_rule_safety(rule: &Json) -> Vec<SafetyError> {
-    let mut errors = Vec::new();
-    errors.extend(check_read_vars_bound(rule));
-    errors.extend(check_head_vars_bound(rule));
-    errors.extend(check_compared_vars_bound(rule));
-    errors.extend(check_safe_negation(rule));
-    errors.extend(check_safe_aggregation(rule));
+    check_rule_safety_in(rule, &HashSet::new())
+}
+
+/// `check_rule_safety` of a rule inside another, a combine, which `given`
+/// variables reach from outside it.
+pub fn check_rule_safety_in(rule: &Json, given: &HashSet<String>) -> Vec<SafetyError> {
+    // First: what it holds is not bound where the other checks look.
+    let mut errors = check_disjunctions_inside(&[rule]);
+    errors.extend(check_read_vars_bound(rule, given));
+    errors.extend(check_head_vars_bound(rule, given));
+    errors.extend(check_compared_vars_bound(rule, given));
+    errors.extend(check_safe_negation(rule, given));
+    errors.extend(check_safe_aggregation(rule, given));
+    if errors.is_empty() {
+        let mut given = given.clone();
+        given.extend(VarCollector::written_vars(rule));
+        for combine in VarCollector::combines(rule) {
+            errors.extend(check_rule_safety_in(combine, &given));
+        }
+    }
     errors
 }
 
@@ -378,7 +414,6 @@ pub fn check_rule_safety(rule: &Json) -> Vec<SafetyError> {
 pub fn check_safety(rules: &[&Json]) -> Vec<SafetyError> {
     let mut errors: Vec<SafetyError> = rules.iter().flat_map(|r| check_rule_safety(r)).collect();
     errors.extend(check_functions_as_conditions(rules));
-    errors.extend(check_disjunctions_inside(rules));
     errors.extend(check_aggregates_outside(rules));
     errors
 }
@@ -681,6 +716,47 @@ mod tests {
         let errors = check_rule_safety(&parsed.as_object()["rule"].as_array()[0]);
         assert_eq!(errors.len(), 1, "{:?}", errors);
         assert!(matches!(&errors[0], SafetyError::UnboundComparedVar { var, .. } if var == "x"));
+    }
+
+    #[test]
+    fn test_a_variable_taken_from_a_list_that_reads_it_is_unbound() {
+        for (body, var) in [
+            ("Q(y:) :- y in [y, 1];", "y"),
+            ("Q(y:) :- V(x:), y in [x, y];", "y"),
+            ("Q(y:) :- y in Range(y);", "y"),
+            ("Q(y:) :- y in l, l == [y];", "y"),
+            ("Q(t: 1) :- V(x:), y in [y];", "y"),
+            ("Q(t: 1) :- V(x:), y == y + 1;", "y"),
+            ("Q(x:) :- V(x:), ~(y in [y]);", "y"),
+            ("Q(t: Sum{y :- y in [y, 1]}) :- V(x:);", "y"),
+            ("Q(l: [z]) :- V(x:);", "z"),
+        ] {
+            let errors = program_safety(&format!("V(x: 1);\n{body}"));
+            assert!(errors.iter().any(|e| e.contains(&format!("'{var}'"))), "{body} {errors:?}");
+        }
+        for body in [
+            "Q(x:) :- V(x:), x in [x, 2];",
+            "Q(y:) :- y in [z], z in [1, 2];",
+            "Q(x:) :- V(x:), x in List{x + 1 :- x in [0, 5]};",
+            "Q(a:) :- {a:} in [{a: 1}];",
+            "Q(m: Max{y :- y in List{z + 1 :- z in [x]}}) :- V(x:);",
+        ] {
+            let errors = program_safety(&format!("V(x: 1);\n{body}"));
+            assert!(errors.is_empty(), "{body} {errors:?}");
+        }
+    }
+
+    #[test]
+    fn test_what_is_inside_braces_is_checked() {
+        let errors = program_safety("V(x: 1);\nQ(t: Sum{y :- V(x:)});");
+        assert!(errors.iter().any(|e| e.contains("Unsafe aggregation: variable 'y'")), "{errors:?}");
+        let errors = program_safety("V(x: 1);\nQ(t:) :- t == Sum{x :- V(x:), x > z};");
+        assert!(errors.iter().any(|e| e.contains("Unbound variable 'z'")), "{errors:?}");
+        // The same name inside the braces is the same variable.
+        for rule in ["Q(x:) :- x in List{x + 1 :- x in [1, 2]};", "Q(m: Max{x :- x in List{x + 1 :- x in [1, 2]}});"] {
+            let errors = program_safety(rule);
+            assert!(errors.iter().any(|e| e.contains("write another name inside them")), "{rule} {errors:?}");
+        }
     }
 
     #[test]

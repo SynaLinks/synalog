@@ -55,11 +55,11 @@ WITH t_2_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_1_M AS (SELECT
   AVG(V.x) AS m,
-  AVG((CASE WHEN TYPEOF((V.x) * (V.x)) = 'real' AND TYPEOF(V.x) = 'integer' AND TYPEOF(V.x) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (V.x) * (V.x) END)) AS m2
+  AVG(((V.x) * (V.x))) AS m2
 FROM
   t_2_V AS V)
 SELECT
   t_0_M.m AS mean,
-  (CASE WHEN TYPEOF((t_0_M.m2) - ((POW(t_0_M.m, 2)))) = 'real' AND TYPEOF(t_0_M.m2) = 'integer' AND TYPEOF((POW(t_0_M.m, 2))) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_0_M.m2) - ((POW(t_0_M.m, 2))) END) AS var
+  ((t_0_M.m2) - ((POW(t_0_M.m, 2)))) AS var
 FROM
   t_1_M AS t_0_M;

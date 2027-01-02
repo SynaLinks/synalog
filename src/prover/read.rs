@@ -99,6 +99,10 @@ pub struct Program {
     /// taken, as an engine does: the compiler did not know which numbers they
     /// are, and wrote nothing for a NaN.
     numbers_unknown: BTreeSet<Class>,
+    /// The classes some of whose values are compared: their type and their
+    /// collation then matter. Those only grouped by are not compared with
+    /// anything the statement says.
+    compared: BTreeSet<Class>,
     /// The tables' columns declared without a null.
     pub required: BTreeSet<(String, String)>,
 }
@@ -149,15 +153,13 @@ impl Program {
             .filter_map(|(class, columns)| {
                 let (verb, one_type) = if columns.len() == 1 { ("holds", "") } else { ("hold", " of one type") };
                 // A NaN matters to a comparison alone.
+                let has = |classes: &BTreeSet<Class>| classes.iter().any(|c| self.class_of(*c) == class);
                 let apart = self.dialect.nan_apart
                     && matches!(self.kinds[class], Kind::Any | Kind::Number)
-                    && self.numbers_unknown.iter().any(|c| self.class_of(*c) == class);
+                    && has(&self.numbers_unknown);
                 let what = match self.kinds[class] {
                     Kind::Any if columns.len() > 1 => "values of one type and collation".to_string(),
-                    Kind::Any if self.computed.iter().any(|c| self.class_of(*c) == class) => {
-                        "values without a collation".to_string()
-                    }
-                    Kind::Any if apart => "values".to_string(),
+                    Kind::Any if has(&self.computed) || has(&self.compared) => "values without a collation".to_string(),
                     Kind::Any => return None,
                     Kind::Number => format!("numbers{one_type}"),
                     Kind::Integer => "64-bit integers".to_string(),
@@ -555,6 +557,7 @@ impl Reader<'_> {
                 let (left, class) = self.side(left, scope)?;
                 let (right, right_class) = self.side(right, scope)?;
                 self.read.unify(class, right_class)?;
+                self.read.compared.insert(class);
                 if !known {
                     self.read.numbers_unknown.insert(class);
                 }

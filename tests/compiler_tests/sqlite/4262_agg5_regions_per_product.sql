@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_S AS (SELECT * FROM (
   
     SELECT
@@ -101,4 +104,4 @@ SELECT
   COUNT(DISTINCT S.r) AS n
 FROM
   t_0_S AS S
-GROUP BY S.p ORDER BY p;
+GROUP BY S.p ORDER BY p NULLS LAST;

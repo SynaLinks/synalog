@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Emp AS (SELECT * FROM (
   
     SELECT
@@ -61,4 +64,4 @@ SELECT
 FROM
   t_0_Emp AS Emp
 WHERE
-  (STRUCT(Emp.salary AS base, ((Emp.salary) - (1000)) AS bonus).bonus > 5000) ORDER BY name;
+  (STRUCT(Emp.salary AS base, ((Emp.salary) - (1000)) AS bonus).bonus > 5000) ORDER BY name NULLS LAST;

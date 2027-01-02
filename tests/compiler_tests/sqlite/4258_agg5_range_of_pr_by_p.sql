@@ -113,7 +113,7 @@ FROM
 GROUP BY t_3_S.p)
 SELECT
   Hi.k AS k,
-  (CASE WHEN TYPEOF((Hi.v) - (Lo.v)) = 'real' AND TYPEOF(Hi.v) = 'integer' AND TYPEOF(Lo.v) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (Hi.v) - (Lo.v) END) AS v
+  ((Hi.v) - (Lo.v)) AS v
 FROM
   t_0_Hi AS Hi, t_2_Lo AS Lo
 WHERE

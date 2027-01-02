@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Follows AS (SELECT * FROM (
   
     SELECT
@@ -62,4 +65,4 @@ FROM
   t_1_Follows AS Follows, t_1_Follows AS t_0_Follows
 WHERE
   (t_0_Follows.a = Follows.b) AND
-  (t_0_Follows.b = Follows.a) ORDER BY a, b;
+  (t_0_Follows.b = Follows.a) ORDER BY a NULLS LAST, b NULLS LAST;

@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 from conftest import ENGINES
-from test_e2e import _normalize_rows
+from values import in_order, same
 
 PROGRAMS = Path(__file__).resolve().parents[1] / "programs"
 EXPECT = re.compile(r"^#\s*Expect:\s*(holds|violated|counterexamples)\s+(\S+)\s*(.*)$")
@@ -52,11 +52,11 @@ def test_assertion_counterexamples(runner_for, engine, path, ref, kind, rest):
     steps = synalog.plan(
         path.read_text(), predicate, engine=engine, import_root=[str(path.parent)], assertion=name
     )
-    found = _normalize_rows(runner.run_plan(steps))
+    found = in_order(runner.run_plan(steps))
     if kind == "holds":
         assert found == [], f"{ref} has counterexamples {found}"
     elif kind == "violated":
         assert len(found) == int(rest), f"{ref}: {len(found)} counterexamples {found}, expected {rest}"
     else:
-        want = _normalize_rows([tuple(row) for row in ast.literal_eval(rest.lstrip("= ").strip())])
-        assert found == want, f"{ref}: got {found}, expected {want}"
+        want = in_order(ast.literal_eval(rest.lstrip("= ").strip()))
+        assert same(engine, found, want), f"{ref}: got {found}, expected {want}"

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_24_Employees AS (SELECT * FROM (
   
     SELECT
@@ -248,4 +251,4 @@ FROM
   t_0_Chain AS Chain
 WHERE
   (Chain.employee_id = 3)
-GROUP BY manager_id ORDER BY manager_id;
+GROUP BY manager_id ORDER BY manager_id NULLS LAST;

@@ -7,16 +7,17 @@ the target engine, so synalog deviates and the golden files are generated
 from synalog itself (verified by the e2e suite against live engines —
 `tests/e2e`).
 
-When re-running `generate_expected_sql.py`, do not overwrite the fixtures
-listed here; regenerate their goldens with `synalog.compile` instead.
+`generate_expected_sql.py` never overwrites a golden: it writes the missing
+ones and says which of the others upstream compiles to another SQL. Those are
+synalog's own, for a reason given here; `SYNALOG_BLESS=<engines>` writes them.
 
 ## ClickHouse
 
 Upstream Logica has no ClickHouse dialect: every golden of `clickhouse/` is
 synalog's own, verified by the e2e suite on a ClickHouse server. Write them
 with `SYNALOG_BLESS=clickhouse cargo test --test compiler_tests`, which
-writes each golden that differs from what synalog compiles, and one for each
-fixture DuckDB has a golden of.
+writes each golden that differs from what synalog compiles, and the missing
+ones.
 
 ## MySQL
 
@@ -76,7 +77,7 @@ Spark/Databricks `COLLECT_LIST` (`ARRAY_AGG`) does not accept an in-aggregate
 the resulting array. Verified by executing every fixture against an Apache Spark
 Thrift Server (the open-source Databricks stand-in; see `tests/e2e`) and
 comparing results to DuckDB. Affected goldens are generated from synalog, not
-upstream (32 fixtures, listed in `generate_expected_sql.py:SYNALOG_GOLDENS`).
+upstream (32 fixtures).
 
 A field of a field (`r.pay.base`) fails in upstream's `databricks` dialect
 (`Subscript() takes 3 positional arguments but 4 were given`): the goldens of
@@ -103,8 +104,7 @@ elsewhere, not ISO's `2026-10-05T15:19:59.910`).
 `Now` is the most precise value; coarser parts (date, time, hour) are derived
 via the `Substr`/`ToInt64` pipeline rather than exposed as extra fields. Both
 names are reserved (the verifier rejects redefinition). The
-`52_today_now` golden on every engine is generated from synalog, not upstream
-(listed in `generate_expected_sql.py:SYNALOG_GOLDENS`).
+`52_today_now` golden on every engine is generated from synalog, not upstream.
 
 ## `SqlExpr` rejected in user programs (synalog-only verifier check)
 
@@ -151,7 +151,7 @@ short of `depth` — which silently **truncates the transitive closure** (e.g. a
 `horizontal` unrolling that every other engine already uses
 (`functors.rs`: `default_iterative = false`), which fully expands to `depth` at
 compile time and is correct. The `duckdb/35_recursive_annotated.sql` golden is
-generated from synalog (`generate_expected_sql.py:SYNALOG_GOLDENS`) and verified
+generated from synalog and verified
 end-to-end against live DuckDB, matching the other engines' results
 (`tests/e2e`). A linear recursion is now one recursive query instead (see "A
 recursion as one recursive query").
@@ -204,8 +204,7 @@ Fixtures numbered from 67 come from the self-checking programs of
 `tests/programs` (each names its source on its first line), where they also run
 on DuckDB and SQLite and their rows are checked. Their goldens are upstream's
 except for the reasons below and the deviations above (keywords, deep
-recursion, DuckDB recursion, Databricks, `x in arr` on Presto/Trino), all listed
-in `generate_expected_sql.py:SYNALOG_GOLDENS`.
+recursion, DuckDB recursion, Databricks, `x in arr` on Presto/Trino).
 
 - **`@Limit(P, 0)`.** Upstream treats a limit of 0 as no limit and returns every
   row; synalog emits `LIMIT 0` (`81_directives_limit_zero`).
@@ -244,11 +243,10 @@ them, the golden is synalog's, for a reason documented here: `17_outer_join`
 concatenates arrays (`ARRAY_CONCAT_AGG` exists only on BigQuery, see above;
 psql writes empty arrays `'{}'`, see PostgreSQL).
 
-`32_nested_records` (Presto, Trino, psql) and psql's `51_math_functions` were
-synalog goldens without being listed as such, so regenerating from upstream
-replaced them: upstream writes `STRUCT(...)`, which Presto and Trino do not
+`32_nested_records` (Presto, Trino, psql) and psql's `51_math_functions` are
+synalog goldens: upstream writes `STRUCT(...)`, which Presto and Trino do not
 have (synalog casts `ROW(...)`), and psql's `LOG` is base 10 where Logica's
-`Log` is natural (synalog emits `LN`). They are listed now.
+`Log` is natural (synalog emits `LN`).
 
 ## Columns named after SQL keywords
 
@@ -411,10 +409,9 @@ before. A functor applied to the recursion copies the query's steps with it
 
 The rows of every fixture and program this changes were compared with the
 unrolled compilation's on DuckDB, SQLite and PostgreSQL (720 programs, all
-equal). Their goldens on those engines are synalog's
-(`generate_expected_sql.py:SYNALOG_GOLDENS`). The fixtures `compile` refused
+equal). Their goldens on those engines are synalog's. The fixtures `compile` refused
 there (`*_until_convergence`, `recursion_depth_too_large`) now compile on
-those engines and stay fail fixtures of the others.
+those engines and are refused on the others (`# Expected Message (...)`).
 
 ## Division is exact
 
@@ -932,8 +929,7 @@ the others, and an item of unknown type, by themselves. Every golden of an
 Upstream leaves a whole number past 64 bits to the engine: ClickHouse wraps
 around and SQLite goes on with floats. There, synalog writes a check around a
 calculation in whole numbers (`+`, `-`, `*`), and around a sum on ClickHouse,
-which stops the query. Each holds the comment `/* overflow */`, by which
-`generate_expected_sql.py` knows the goldens it leaves alone.
+which stops the query. Each holds the comment `/* overflow */`.
 
 ## NaN
 
@@ -941,8 +937,7 @@ Upstream compares floats as the engine does: on Trino and ClickHouse a NaN is
 not equal to itself, nor greater than a number. There, and on Presto, whose
 versions differ, synalog adds the case of a NaN to a comparison, `in`,
 `Greatest`, `Least`, `Max` and `Min` of values it knows to be floats. Each
-holds the comment `/* NaN */`, by which `generate_expected_sql.py` knows the
-goldens it leaves alone.
+holds the comment `/* NaN */`.
 
 ## Values equal and in order on every engine
 
@@ -953,3 +948,21 @@ goldens of `ArgMax`, `ArgMin`, `ArgMaxK`, `ArgMinK`, `Array`, `Set`, `Sort`,
 `Unique`, of `Max` and `Min` of lists or records, and of every record (its
 fields are written by name) are synalog's own on every engine. A list in a
 list is `jsonb` on PostgreSQL, whose arrays hold no arrays.
+
+## A subquery per row on ClickHouse
+
+Outer rows of equal values are one row to a correlated subquery of ClickHouse,
+whose rows it then counts once per outer row: a sum came out several times too
+large. synalog reads the rule's rows first, numbers them, and computes the
+subqueries on them, which read the number (`synalog_numbered`,
+`synalog_computed`). A subquery over a join, in an aggregate or in an ordering,
+which ClickHouse refused, runs too. ClickHouse also drops an outer row that
+holds a null, and all but one of several equalities with the outer row: a value
+that may match as a null is held in a list (`synalog_n0`), and one equality is
+the join's key, the others are written `ifNull(..., 0)`.
+
+## Division on ClickHouse, lists on BigQuery
+
+ClickHouse divides a decimal at its own scale (`10.25 / 2` is 5.12): `/` divides
+in floats. BigQuery has no `=` of arrays: lists and records are compared by
+their JSON text; it has no list of lists either, which `compile` refuses.

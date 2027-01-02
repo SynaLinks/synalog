@@ -59,6 +59,6 @@ FROM
 SELECT
   Aggregated.total AS total,
   Aggregated.count AS count,
-  (Aggregated.total / NULLIF(Aggregated.count, 0)) AS avg
+  (toFloat64(Aggregated.total) / NULLIF(Aggregated.count, 0)) AS avg
 FROM
   synalog_home.Aggregated AS Aggregated ORDER BY total;

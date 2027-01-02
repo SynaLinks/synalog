@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_3_Employees AS (SELECT * FROM (
   
     SELECT
@@ -79,4 +82,4 @@ FROM
   t_0_Mentors AS Mentors
 WHERE
   (Mentors.mentor_id = 1)
-GROUP BY mentee_id ORDER BY mentee_id;
+GROUP BY mentee_id ORDER BY mentee_id NULLS LAST;

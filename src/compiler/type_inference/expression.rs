@@ -194,6 +194,19 @@ impl Expression {
             Expression::RecordLiteral { .. } => "a record".to_string(),
         }
     }
+
+    /// Write its text, each use of a predicate told apart from the others: a
+    /// call is a vertex per use, and so are its fields.
+    pub fn write_use(&self, f: &mut impl fmt::Write) -> fmt::Result {
+        match self {
+            Expression::PredicateAddressing { predicate_id, .. } => write!(f, "{}#{}", self, predicate_id),
+            Expression::SubscriptAddressing { base, subscript_field, .. } => {
+                base.write_use(f)?;
+                write!(f, ".{}", subscript_field)
+            }
+            _ => write!(f, "{}", self),
+        }
+    }
 }
 
 impl fmt::Display for Expression {

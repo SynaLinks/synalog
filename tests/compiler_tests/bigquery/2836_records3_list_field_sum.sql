@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_S AS (SELECT * FROM (
   
     SELECT
@@ -20,4 +23,4 @@ SELECT
   SUM(x_1) AS t
 FROM
   t_0_S AS S, UNNEST(S.r.xs) as x_1
-GROUP BY name ORDER BY name;
+GROUP BY name ORDER BY name NULLS LAST;

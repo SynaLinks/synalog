@@ -64,4 +64,4 @@ SELECT
 FROM
   t_0_Emp AS Emp
 WHERE
-  (STRUCT("paris" AS city, "eng" AS dept, 7000 AS salary) = STRUCT(Emp.city AS city, Emp.dept AS dept, Emp.salary AS salary));
+  (IF(STRUCT("paris" AS city, "eng" AS dept, 7000 AS salary) IS NULL, NULL, TO_JSON_STRING(STRUCT("paris" AS city, "eng" AS dept, 7000 AS salary))) = IF(STRUCT(Emp.city AS city, Emp.dept AS dept, Emp.salary AS salary) IS NULL, NULL, TO_JSON_STRING(STRUCT(Emp.city AS city, Emp.dept AS dept, Emp.salary AS salary))));

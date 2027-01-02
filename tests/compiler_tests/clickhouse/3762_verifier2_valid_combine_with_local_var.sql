@@ -8,19 +8,7 @@ SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
-WITH t_1_E AS (SELECT * FROM (
-  
-    SELECT
-      1 AS a,
-      2 AS b
-   UNION ALL
-  
-    SELECT
-      2 AS a,
-      3 AS b
-  
-) AS UNUSED_TABLE_NAME  ),
-t_2_N AS (SELECT * FROM (
+WITH t_1_N AS (SELECT * FROM (
   
     SELECT
       1 AS n,
@@ -36,14 +24,38 @@ t_2_N AS (SELECT * FROM (
       3 AS n,
       'z' AS s
   
+) AS UNUSED_TABLE_NAME  ),
+t_2_E AS (SELECT * FROM (
+  
+    SELECT
+      1 AS a,
+      2 AS b
+   UNION ALL
+  
+    SELECT
+      2 AS a,
+      3 AS b
+  
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  t_0_N.n AS n,
+  synalog_computed.synalog_v0 AS n,
+  synalog_computed.synalog_c0 AS m
+FROM
   (SELECT
-  MAX(E.b) AS synalog_value
-FROM
-  t_1_E AS E
-WHERE
-  (E.a = t_0_N.n)) AS m
-FROM
-  t_2_N AS t_0_N ORDER BY n;
+    *,
+    (SELECT
+      MAX(E.b) AS synalog_value
+    FROM
+      t_2_E AS E
+    WHERE
+      (E.a = synalog_numbered.synalog_v0) AND
+      (synalog_numbered.synalog_row >= 0)) AS synalog_c0
+  FROM (
+    SELECT *, row_number() OVER () AS synalog_row
+    FROM (
+      SELECT
+        t_0_N.n AS synalog_v0
+      FROM
+        t_1_N AS t_0_N
+    ) AS synalog_read
+  ) AS synalog_numbered) AS synalog_computed ORDER BY n;

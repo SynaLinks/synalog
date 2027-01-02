@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_Sale AS (SELECT * FROM (
   
     SELECT
@@ -65,4 +68,4 @@ WHERE
   (Sale.id < t_1_Sale.id) AND
   (((Sale.amount) + (t_1_Sale.amount)) > 200) AND
   (Sale.region = "south") AND
-  (t_1_Sale.region = "south") ORDER BY a, b;
+  (t_1_Sale.region = "south") ORDER BY a NULLS LAST, b NULLS LAST;

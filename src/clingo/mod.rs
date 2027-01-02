@@ -90,10 +90,27 @@ fn give_caller(json: &mut Json, by: &str) {
 
 /// A row of a predicate, its values as text.
 #[derive(Debug, Clone, PartialEq)]
-#[cfg_attr(feature = "python", derive(pyo3::FromPyObject, pyo3::IntoPyObject), pyo3(from_item_all))]
+#[cfg_attr(feature = "python", derive(pyo3::IntoPyObject))]
 pub struct Fact {
     pub predicate: String,
     pub args: Vec<String>,
+}
+
+#[cfg(feature = "python")]
+impl<'py> pyo3::FromPyObject<'_, 'py> for Fact {
+    type Error = pyo3::PyErr;
+
+    fn extract(fact: pyo3::Borrowed<'_, 'py, pyo3::PyAny>) -> pyo3::PyResult<Self> {
+        use pyo3::types::PyAnyMethods;
+        let predicate: Option<String> = fact.get_item("predicate")?.extract()?;
+        let args: Option<Vec<Option<String>>> = fact.get_item("args")?.extract()?;
+        let without_null = predicate.zip(args.and_then(|args| args.into_iter().collect::<Option<_>>()));
+        without_null.map(|(predicate, args)| Fact { predicate, args }).ok_or_else(|| {
+            pyo3::exceptions::PyValueError::new_err(
+                "A fact given to Clingo holds a null: leave the row out, or give it a value (Coalesce)",
+            )
+        })
+    }
 }
 
 /// The limits of a search: past them it fails.

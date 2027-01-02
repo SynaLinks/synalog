@@ -1,8 +1,11 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.C0;
 CREATE TABLE synalog_home.C0 AS SELECT
-  x_21 AS x
+  x_1 AS x
 FROM
-  UNNEST(ARRAY[1, 2, 3, 4, 5, 6, 7, 8]) as x_21;
+  UNNEST(ARRAY[1, 2, 3, 4, 5, 6, 7, 8]) as x_1;
 
 -- Interacting with table synalog_home.C0
 

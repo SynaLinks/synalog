@@ -100,7 +100,7 @@ GROUP BY 1)
 SELECT * FROM (
 SELECT
   A."order" AS "order",
-  (CASE WHEN A.l IS NULL OR ';' IS NULL THEN NULL ELSE COALESCE((SELECT GROUP_CONCAT(synalog_j.v ORDER BY synalog_j.i SEPARATOR ';') FROM (SELECT A.l AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (i FOR ORDINALITY, v TEXT COLLATE utf8mb4_0900_bin PATH '$')) AS synalog_j), '') END) AS s
+  (CASE WHEN A.l IS NULL OR ';' IS NULL THEN NULL ELSE COALESCE((SELECT SUBSTRING(GROUP_CONCAT(CONCAT(';', synalog_j.v) ORDER BY synalog_j.i SEPARATOR ''), CHAR_LENGTH(';') + 1) FROM (SELECT A.l AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (i FOR ORDINALITY, v TEXT COLLATE utf8mb4_0900_bin PATH '$')) AS synalog_j), '') END) AS s
 FROM
   t_0_A AS A
 ) AS UNUSED_TABLE_NAME ORDER BY "order" IS NULL, "order", s IS NULL, s;

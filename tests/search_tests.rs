@@ -16,6 +16,7 @@ const ALL_ENGINES: &[&str] = &[
     "presto",
     "databricks",
     "clickhouse",
+    "mysql",
 ];
 
 /// Helper: compile a program in fact mode and return search SQL for a predicate.
@@ -216,6 +217,7 @@ fn string_type(engine: &str) -> &'static str {
         "trino" | "presto" => "VARCHAR",
         "bigquery" | "databricks" => "STRING",
         "clickhouse" => "String",
+        "mysql" => "CHAR",
         _ => "TEXT",
     }
 }

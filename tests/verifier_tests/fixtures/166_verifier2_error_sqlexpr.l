@@ -1,5 +1,6 @@
 # Verifier Test: Refused: sqlexpr.
 # Expected Error: SqlExprError.unsafeSqlExpr
+# Expected Message: Unsafe SqlExpr in rule 'Q': raw SQL bypasses verification and portability
 #
 # (from tests/programs/verifier2/error_sqlexpr.l)
 

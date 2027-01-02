@@ -1,5 +1,6 @@
 # Verifier Test: Refused: recursive text depth.
 # Expected Error: DirectiveError.invalidDirective
+# Expected Message: @Recursive(Q): the depth is a whole number of steps, 1 or more
 #
 # (from tests/programs/verifier2/error_recursive_text_depth.l)
 

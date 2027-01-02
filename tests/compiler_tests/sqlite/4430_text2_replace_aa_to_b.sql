@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_W AS (SELECT * FROM (
   
     SELECT
@@ -42,6 +45,6 @@ WITH t_0_W AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   W.k AS k,
-  REPLACE(W.s, 'aa', 'b') AS v
+  (CASE WHEN 'b' IS NOT NULL THEN REPLACE(W.s, 'aa', 'b') END) AS v
 FROM
-  t_0_W AS W ORDER BY k;
+  t_0_W AS W ORDER BY k NULLS LAST;

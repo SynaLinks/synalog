@@ -442,15 +442,20 @@ def _without_connection(text: str) -> str:
     return "".join(kept).rstrip("\n")
 
 
-def _write_env(folder: Path, values: dict[str, str]) -> None:
-    """Set ``values`` in the folder's ``.env``, keeping its other lines;
-    owner-only. Values are quoted: ``parse_dotenv`` strips exactly one pair."""
+def _write_env(folder: Path, values: dict[str, str | None]) -> None:
+    """Set ``values`` in the folder's ``.env``, or remove those that are None,
+    keeping its other lines; owner-only, and deleted when nothing is left.
+    Values are quoted: ``parse_dotenv`` strips exactly one pair."""
     from .config import parse_dotenv
 
     path = folder / ".env"
     lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
     keep = [line for line in lines if not any(k in values for k, _ in parse_dotenv(line))]
-    path.write_text("".join(f"{line}\n" for line in [*keep, *(f'{k}="{v}"' for k, v in values.items())]), encoding="utf-8")
+    keep += [f'{k}="{v}"' for k, v in values.items() if v is not None]
+    if not any(line.strip() for line in keep):
+        path.unlink(missing_ok=True)
+        return
+    path.write_text("".join(f"{line}\n" for line in keep), encoding="utf-8")
     os.chmod(path, 0o600)
 
 
@@ -511,10 +516,16 @@ def write(folder: str | os.PathLike, engine: str, details: dict) -> Path:
 
 def clear(folder: str | os.PathLike) -> None:
     """Remove the project's connection — back to an in-memory engine: the
-    ``[connection]`` table (other tables kept) and the secret files."""
+    ``[connection]`` table and its engine's secrets, the other tables and the
+    other lines of ``.env`` kept. Raises ``ProjectError``, with nothing removed,
+    for a connection that cannot be read: its secrets are not known."""
     folder = Path(folder)
     path = folder / PROJECT_FILE
-    if path.exists():
-        path.write_text(_without_connection(path.read_text(encoding="utf-8")) + "\n", encoding="utf-8")
-    for name in SECRET_FILES:
-        (folder / name).unlink(missing_ok=True)
+    conn = connection(path) if path.exists() else None
+    if conn is None:
+        return
+    engine = conn["engine"]
+    path.write_text(_without_connection(path.read_text(encoding="utf-8")) + "\n", encoding="utf-8")
+    _write_env(folder, {secret_env(engine, f.key): None for f in ENGINES[engine].fields if f.secret})
+    if engine == "bigquery":
+        (folder / _KEY_FILE).unlink(missing_ok=True)

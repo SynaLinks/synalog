@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Ship AS (SELECT * FROM (
   
     SELECT
@@ -103,4 +106,4 @@ SELECT
   Q_MultBodyAggAux.city AS city
 FROM
   t_0_Q_MultBodyAggAux AS Q_MultBodyAggAux
-GROUP BY city ORDER BY city;
+GROUP BY city ORDER BY city NULLS LAST;

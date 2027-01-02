@@ -83,16 +83,8 @@ impl TypesGraphBuilder {
 
     /// Get from cache or add expression.
     fn get_or_cache(&mut self, expr: Expression) -> Expression {
-        // A call is one vertex per use: its usage number is part of its key,
-        // and of the key of its fields.
-        fn key_of(expr: &Expression) -> String {
-            match expr {
-                Expression::PredicateAddressing { predicate_id, .. } => format!("{}#{}", expr, predicate_id),
-                Expression::SubscriptAddressing { base, subscript_field, .. } => format!("{}.{}", key_of(base), subscript_field),
-                _ => expr.to_string(),
-            }
-        }
-        let key = key_of(&expr);
+        let mut key = String::new();
+        expr.write_use(&mut key).expect("a String is written to");
         if let Some(cached) = self.expressions_cache.get(&key) {
             cached.clone()
         } else {
@@ -424,7 +416,7 @@ impl TypesGraphBuilder {
         // `1 < name` is a number against text, which every engine but SQLite
         // refuses at run time. So are those of `=` where the parser keeps it a
         // predicate (`n = Count{...}`).
-        if matches!(predicate_name, "<" | ">" | "<=" | ">=" | "==" | "!=" | "=") {
+        if matches!(predicate_name, "<" | ">" | "<=" | ">=" | "==" | "!=" | "=" | "is" | "is not") {
             let side = |field| Expression::predicate_addressing(predicate_name, field, predicate_id);
             graph.connect(Edge::equality(side("left"), side("right"), bounds));
         }
@@ -618,6 +610,8 @@ impl TypesGraphBuilder {
             "Max" | "Min" | "Mode" | "Sort" | "Unique" | "CumulativeMax" | "CumulativeMin" | "WindowMax" | "WindowMin" => {
                 vec![Edge::equality(result.clone(), argument("col0"), bounds)]
             }
+            // `ISum{ id -> x }` is a sum of x.
+            "ISum" => vec![Edge::equality(part(argument("col0"), "value"), Expression::NumberLiteral, bounds)],
             "Element" => vec![Edge::equality_of_element(argument("col0"), result.clone(), bounds)],
             _ => Vec::new(),
         };

@@ -1,4 +1,5 @@
 # Test: A closure of a closure is the closure. (from tests/programs/functors3/reach_of_reach.l)
+# Expected Message (bigquery, trino, presto, databricks, clickhouse): This recursion takes more steps than a SQL script can hold
 
 Link(a: 1, b: 2, c: "red");
 Link(a: 2, b: 3, c: "red");

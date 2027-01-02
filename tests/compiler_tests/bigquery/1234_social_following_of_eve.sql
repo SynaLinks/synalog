@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Follows AS (SELECT * FROM (
   
     SELECT
@@ -60,4 +63,4 @@ SELECT
 FROM
   t_0_Follows AS Follows
 WHERE
-  (Follows.a = "eve") ORDER BY b;
+  (Follows.a = "eve") ORDER BY b NULLS LAST;

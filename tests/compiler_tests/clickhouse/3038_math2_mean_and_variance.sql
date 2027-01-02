@@ -62,11 +62,11 @@ WITH t_2_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_1_M AS (SELECT
   AVG(V.x) AS m,
-  AVG(((((V.x) * (V.x)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((V.x) * (V.x)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((V.x) * (V.x)) * toInt8(1)) - ((toFloat64(V.x)) * (toFloat64(V.x)))) > 4.6e18, 0), 'integer overflow') /* overflow */)) AS m2
+  AVG(((V.x) * (V.x))) AS m2
 FROM
   t_2_V AS V)
 SELECT
   t_0_M.m AS mean,
-  ((((t_0_M.m2) - ((POW(t_0_M.m, 2)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((t_0_M.m2) - ((POW(t_0_M.m, 2)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((t_0_M.m2) - ((POW(t_0_M.m, 2)))) * toInt8(1)) - ((toFloat64(t_0_M.m2)) - (toFloat64((POW(t_0_M.m, 2)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS var
+  ((t_0_M.m2) - ((POW(t_0_M.m, 2)))) AS var
 FROM
   t_1_M AS t_0_M;

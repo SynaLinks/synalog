@@ -53,15 +53,28 @@ WITH t_0_O AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  O.c AS c,
+  synalog_computed.synalog_v0 AS c,
   (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
-  t_0_O AS O
+  (SELECT
+    *,
+    (SELECT
+      AVG(t_1_O.amt) AS synalog_value
+    FROM
+      t_0_O AS t_1_O
+    WHERE
+      (t_1_O.c = synalog_numbered.synalog_v0) AND
+      (synalog_numbered.synalog_row >= 0)) AS synalog_c0
+  FROM (
+    SELECT *, row_number() OVER () AS synalog_row
+    FROM (
+      SELECT
+        O.c AS synalog_v0,
+        O.amt AS synalog_v1
+      FROM
+        t_0_O AS O
+    ) AS synalog_read
+  ) AS synalog_numbered) AS synalog_computed
 WHERE
-  (O.amt > (SELECT
-    AVG(t_1_O.amt) AS synalog_value
-  FROM
-    t_0_O AS t_1_O
-  WHERE
-    (t_1_O.c = O.c)))
+  (synalog_computed.synalog_v1 > synalog_computed.synalog_c0)
 GROUP BY 1 ORDER BY c;

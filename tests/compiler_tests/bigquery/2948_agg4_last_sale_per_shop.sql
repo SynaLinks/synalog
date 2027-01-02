@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_S AS (SELECT * FROM (
   
     SELECT
@@ -86,4 +89,4 @@ SELECT
   ARRAY_AGG(S.id order by  [S.day][offset(0)] desc, [S.id][offset(0)] desc limit 1)[OFFSET(0)] AS id
 FROM
   t_1_S AS S
-GROUP BY shop ORDER BY shop, id;
+GROUP BY shop ORDER BY shop NULLS LAST, id NULLS LAST;

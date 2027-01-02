@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Sales AS (SELECT * FROM (
   
     SELECT
@@ -19,4 +22,4 @@ SELECT
   (SELECT
   SUM(Sales.amount) AS synalog_value
 FROM
-  t_0_Sales AS Sales) AS total ORDER BY total;
+  t_0_Sales AS Sales) AS total ORDER BY total NULLS LAST;

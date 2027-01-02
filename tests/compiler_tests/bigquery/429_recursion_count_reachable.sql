@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_E AS (SELECT * FROM (
   
     SELECT
@@ -155,4 +158,4 @@ SELECT
   SUM(1) AS n
 FROM
   t_0_Reach AS Reach
-GROUP BY s ORDER BY s;
+GROUP BY s ORDER BY s NULLS LAST;

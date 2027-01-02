@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_F AS (SELECT * FROM (
   
     SELECT
@@ -20,4 +23,4 @@ SELECT
   SUM(x_3.value) AS t
 FROM
   t_0_F AS F, JSON_EACH(F.l) as x_3
-GROUP BY F.k ORDER BY k;
+GROUP BY F.k ORDER BY k NULLS LAST;

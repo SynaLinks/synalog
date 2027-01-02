@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_S AS (SELECT * FROM (
   
     SELECT
@@ -86,4 +89,4 @@ SELECT
   MIN(S.qty) AS m
 FROM
   t_0_S AS S
-GROUP BY S.product ORDER BY product, m;
+GROUP BY S.product ORDER BY product NULLS LAST, m NULLS LAST;

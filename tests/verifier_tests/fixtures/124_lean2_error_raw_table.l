@@ -1,5 +1,6 @@
 # Verifier Test: A raw table cannot be applied.
 # Expected Error: AssertionError.invalidAssertion
+# Expected Message: Invalid assertion 'Pay.raw': 'employees' is not a predicate: a raw table has no declared columns, wrap it in a predicate to state an assertion about it
 #
 # (from tests/programs/lean2/error_raw_table.l)
 

@@ -1,5 +1,6 @@
 # Verifier Test: Arity Mismatch In Recursive Call
 # Expected Error: ArityError.arityMismatch
+# Expected Message: Arity mismatch for 'Path': expected 2 arguments, got 3
 #
 # Base case defines 2 arguments but recursive case uses 3.
 

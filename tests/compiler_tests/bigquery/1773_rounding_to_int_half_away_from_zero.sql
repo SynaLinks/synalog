@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
   CAST(((5) / NULLIF(2, 0)) AS INT64) AS a,
   CAST(- ((5) / NULLIF(2, 0)) AS INT64) AS b,

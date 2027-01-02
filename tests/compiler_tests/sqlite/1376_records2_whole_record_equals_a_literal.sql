@@ -64,4 +64,4 @@ SELECT
 FROM
   t_0_Emp AS Emp
 WHERE
-  (JSON_OBJECT('city', 'paris', 'dept', 'eng', 'salary', 7000) = JSON_OBJECT('city', Emp.city, 'dept', Emp.dept, 'salary', Emp.salary));
+  (JSON_OBJECT('city', 'paris', 'dept', 'eng', 'salary', 7000) COLLATE SYNALOG_JSON = JSON_OBJECT('city', Emp.city, 'dept', Emp.dept, 'salary', Emp.salary));

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_10_Employees AS (SELECT * FROM (
   
     SELECT
@@ -235,4 +238,4 @@ FROM
 WHERE
   (PathTo.source = 3) AND
   (PathTo.target = Person.person_id)
-GROUP BY target, path ORDER BY target, path;
+GROUP BY target, path ORDER BY target NULLS LAST, path NULLS LAST;

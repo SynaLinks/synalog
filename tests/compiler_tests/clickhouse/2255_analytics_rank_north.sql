@@ -8,7 +8,7 @@ SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
-WITH t_2_S AS (SELECT * FROM (
+WITH t_0_S AS (SELECT * FROM (
   
     SELECT
       'north' AS r,
@@ -95,17 +95,29 @@ WITH t_2_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  S.d AS d,
-  arrayElement(arrayMap((synalog_o1) -> ((((1) + (synalog_o1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((1) + (synalog_o1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((1) + (synalog_o1)) * toInt8(1)) - ((toFloat64(1)) + (toFloat64(synalog_o1)))) > 4.6e18, 0), 'integer overflow') /* overflow */), [COALESCE((SELECT
-  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS synalog_value
+  synalog_computed.synalog_v0 AS d,
+  ((((1) + (COALESCE(synalog_computed.synalog_c0, 0))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((1) + (COALESCE(synalog_computed.synalog_c0, 0))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((1) + (COALESCE(synalog_computed.synalog_c0, 0))) * toInt8(1)) - ((toFloat64(1)) + (toFloat64(COALESCE(synalog_computed.synalog_c0, 0))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS rank
 FROM
-  t_2_S AS t_0_S, t_2_S AS t_1_S
-WHERE
-  (t_1_S.v > t_0_S.v) AND
-  (t_0_S.r = 'north') AND
-  (t_0_S.d = S.d) AND
-  (t_1_S.r = 'north')), 0)]), 1) AS rank
-FROM
-  t_2_S AS S
-WHERE
-  (S.r = 'north') ORDER BY d, rank;
+  (SELECT
+    *,
+    (SELECT
+      (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS synalog_value
+    FROM
+      t_0_S AS t_1_S, t_0_S AS t_2_S
+    WHERE
+      (t_2_S.v > t_1_S.v) AND
+      (t_1_S.r = 'north') AND
+      (t_1_S.d = synalog_numbered.synalog_v0) AND
+      (t_2_S.r = 'north') AND
+      (synalog_numbered.synalog_row >= 0)) AS synalog_c0
+  FROM (
+    SELECT *, row_number() OVER () AS synalog_row
+    FROM (
+      SELECT
+        S.d AS synalog_v0
+      FROM
+        t_0_S AS S
+      WHERE
+        (S.r = 'north')
+    ) AS synalog_read
+  ) AS synalog_numbered) AS synalog_computed ORDER BY d, rank;

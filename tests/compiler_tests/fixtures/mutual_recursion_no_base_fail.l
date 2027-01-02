@@ -1,4 +1,5 @@
 # Compiler Test: Mutual Recursion No Base (should fail)
+# Expected Message: was proven to be empty. Most likely initial base condition of recursion is missing
 # Even and Odd mutually recursive without base cases.
 
 

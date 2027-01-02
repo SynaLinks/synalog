@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Emp AS (SELECT * FROM (
   
     SELECT
@@ -62,4 +65,4 @@ SELECT
 FROM
   t_0_Emp AS Emp
 WHERE
-  (JSON_EXTRACT(JSON_OBJECT('city', Emp.city, 'dept', Emp.dept), "$.city") = 'lyon') ORDER BY name, dept;
+  (JSON_EXTRACT(JSON_OBJECT('city', Emp.city, 'dept', Emp.dept), "$.city") = 'lyon') ORDER BY name NULLS LAST, dept NULLS LAST;

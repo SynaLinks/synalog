@@ -97,13 +97,25 @@ FROM
   t_2_Ship AS Ship
 GROUP BY 1)
 SELECT
-  t_0_Client.client AS client
+  synalog_computed.synalog_v0 AS client
 FROM
-  t_1_Client AS t_0_Client
+  (SELECT
+    *,
+    (SELECT
+      MIN(t_3_Ship.kg) AS synalog_value
+    FROM
+      t_2_Ship AS t_3_Ship
+    WHERE
+      (t_3_Ship.client = synalog_numbered.synalog_v0) AND
+      (synalog_numbered.synalog_row >= 0)) AS synalog_c0
+  FROM (
+    SELECT *, row_number() OVER () AS synalog_row
+    FROM (
+      SELECT
+        t_0_Client.client AS synalog_v0
+      FROM
+        t_1_Client AS t_0_Client
+    ) AS synalog_read
+  ) AS synalog_numbered) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(t_3_Ship.kg) AS synalog_value
-  FROM
-    t_2_Ship AS t_3_Ship
-  WHERE
-    (t_3_Ship.client = t_0_Client.client)) > 5) ORDER BY client;
+  (synalog_computed.synalog_c0 > 5) ORDER BY client;

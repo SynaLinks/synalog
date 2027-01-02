@@ -1,5 +1,6 @@
 # Verifier Test: Refused: order by unknown column.
 # Expected Error: DirectiveError.invalidDirective
+# Expected Message: @OrderBy(Q): 'Q' has no column 'zz' (its columns: n)
 #
 # (from tests/programs/verifier2/error_order_by_unknown_column.l)
 

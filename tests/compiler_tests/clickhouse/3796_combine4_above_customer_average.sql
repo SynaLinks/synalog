@@ -53,13 +53,27 @@ WITH t_0_O AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  O.id AS id
+  synalog_computed.synalog_v0 AS id
 FROM
-  t_0_O AS O
+  (SELECT
+    *,
+    (SELECT
+      AVG(t_1_O.amt) AS synalog_value
+    FROM
+      t_0_O AS t_1_O
+    WHERE
+      (t_1_O.c = synalog_numbered.synalog_v1) AND
+      (synalog_numbered.synalog_row >= 0)) AS synalog_c0
+  FROM (
+    SELECT *, row_number() OVER () AS synalog_row
+    FROM (
+      SELECT
+        O.id AS synalog_v0,
+        O.c AS synalog_v1,
+        O.amt AS synalog_v2
+      FROM
+        t_0_O AS O
+    ) AS synalog_read
+  ) AS synalog_numbered) AS synalog_computed
 WHERE
-  (O.amt > (SELECT
-    AVG(t_1_O.amt) AS synalog_value
-  FROM
-    t_0_O AS t_1_O
-  WHERE
-    (t_1_O.c = O.c))) ORDER BY id;
+  (synalog_computed.synalog_v2 > synalog_computed.synalog_c0) ORDER BY id;

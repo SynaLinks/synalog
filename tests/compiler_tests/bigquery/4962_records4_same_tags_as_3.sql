@@ -35,4 +35,4 @@ FROM
 WHERE
   (t_0_P.id != 3) AND
   (P.id = 3) AND
-  (t_0_P.r.tags = P.r.tags) ORDER BY id NULLS LAST;
+  (IF(t_0_P.r.tags IS NULL, NULL, TO_JSON_STRING(t_0_P.r.tags)) = IF(P.r.tags IS NULL, NULL, TO_JSON_STRING(P.r.tags))) ORDER BY id NULLS LAST;

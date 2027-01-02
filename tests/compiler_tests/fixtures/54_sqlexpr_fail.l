@@ -1,4 +1,5 @@
 # Test: SqlExpr raw SQL escape hatch
+# Expected Message: Unsafe SqlExpr in rule 'Boosted'
 
 Numbers(x) :- x in Range(5);
 

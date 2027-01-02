@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_4_Employees AS (SELECT * FROM (
   
     SELECT
@@ -94,4 +97,4 @@ SELECT
   Pair_MultBodyAggAux.b AS b
 FROM
   t_0_Pair_MultBodyAggAux AS Pair_MultBodyAggAux
-GROUP BY a, b ORDER BY a, b;
+GROUP BY a, b ORDER BY a NULLS LAST, b NULLS LAST;

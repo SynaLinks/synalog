@@ -12,5 +12,5 @@ SELECT
   x_1 AS part
 FROM
   (SELECT 'singleton' as s) as unused_singleton
-  ARRAY JOIN splitByString('|', ifNull('1|2|3', '')) AS x_1
+  ARRAY JOIN if(isNull('1|2|3'), [], splitByString('|', ifNull('1|2|3', ''))) AS x_1
 GROUP BY 1 ORDER BY part;

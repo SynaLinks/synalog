@@ -797,7 +797,9 @@ impl Functors {
         }
 
         // Nullify proven-to-be-nothing predicates
-        for p in &proven_to_be_nothing {
+        let mut nothing: Vec<&String> = proven_to_be_nothing.iter().collect();
+        nothing.sort();
+        for p in nothing {
             if p == "nil" {
                 continue;
             }

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_In1 AS (SELECT * FROM VALUES
   ("x", 1),
   ("x", 3),

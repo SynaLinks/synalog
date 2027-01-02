@@ -42,6 +42,6 @@ WITH t_0_T AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   T.k AS k,
-  toInt64(length(splitByString(',', ifNull(T.s, '')))) AS n
+  toInt64(length(if(isNull(T.s), [], splitByString(',', ifNull(T.s, ''))))) AS n
 FROM
   t_0_T AS T ORDER BY k;

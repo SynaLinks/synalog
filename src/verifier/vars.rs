@@ -18,6 +18,13 @@ const AGGREGATION_FNS: &[&str] = &["Sum", "Count", "Min", "Max", "Avg", "List", 
 pub struct VarCollector;
 
 impl VarCollector {
+    /// Collect all variables in an expression.
+    pub fn expr_vars(expr: &Json) -> HashSet<String> {
+        let mut vars = HashSet::new();
+        Self::collect_expr_vars(expr, &mut vars);
+        vars
+    }
+
     fn collect_expr_vars(expr: &Json, vars: &mut HashSet<String>) {
         let obj = expr.as_object();
 
@@ -30,8 +37,12 @@ impl VarCollector {
             return;
         }
 
-        // Literal - no variables
-        if obj.contains_key("literal") {
+        // Literal: a list's elements are expressions, the others hold none
+        if let Some(literal) = obj.get("literal") {
+            let list = literal.as_object().get("the_list").and_then(|l| l.as_object().get("element"));
+            for element in list.map(|e| e.as_array().as_slice()).unwrap_or(&[]) {
+                Self::collect_expr_vars(element, vars);
+            }
             return;
         }
 
@@ -211,14 +222,54 @@ impl VarCollector {
         vars
     }
 
+    /// Get variables bound positively (safe to use in head/negation).
+    pub fn positive_vars(rule: &Json) -> HashSet<String> {
+        Self::positive_vars_from(rule, HashSet::new())
+    }
+
     /// The variables a rule's body gives a value, `given` included (the
-    /// caller binds those).
+    /// caller binds those): `positive_vars` with variables bound elsewhere.
     pub fn positive_vars_from(rule: &Json, given: HashSet<String>) -> HashSet<String> {
         let mut vars = given;
+        let mut shared = Self::written_vars(rule);
+        shared.extend(vars.iter().cloned());
         if let Some(body) = rule.as_object().get("body") {
-            Self::collect_positive_vars(body, &mut vars);
+            Self::collect_positive_vars(body, &shared, &mut vars);
         }
         vars
+    }
+
+    /// The variables a rule writes outside its combines: a combine that
+    /// writes one of them reads it, the others are its own.
+    pub fn written_vars(rule: &Json) -> HashSet<String> {
+        let mut vars = HashSet::new();
+        Self::collect_rule_vars(&without_combines_inside(rule), &mut vars);
+        vars
+    }
+
+    /// The combines of a rule, those inside another combine left out.
+    pub fn combines(rule: &Json) -> Vec<&Json> {
+        fn walk<'a>(json: &'a Json, out: &mut Vec<&'a Json>) {
+            match json {
+                Json::Object(o) => match o.get("combine") {
+                    Some(combine) => out.push(combine),
+                    None => o.values().for_each(|v| walk(v, out)),
+                },
+                Json::Array(items) => items.iter().for_each(|v| walk(v, out)),
+                _ => {}
+            }
+        }
+        let mut out = Vec::new();
+        rule.as_object().values().for_each(|v| walk(v, &mut out));
+        out
+    }
+
+    /// The variables a value needs: those it writes, and in its combines
+    /// those of the rule around them (`shared`).
+    fn needed_vars(value: &Json, shared: &HashSet<String>) -> HashSet<String> {
+        let mut needed = Self::expr_vars(&without_combines(value));
+        needed.extend(Self::expr_vars(value).into_iter().filter(|v| shared.contains(v)));
+        needed
     }
 
     /// The variables `body` gives a value, added to `vars` (those already
@@ -226,14 +277,14 @@ impl VarCollector {
     /// the other side's variables all have one (`s == a + 1` gives `s` once
     /// `a` is bound, never `a`), to a fixpoint: the order of the conjuncts
     /// is free.
-    fn collect_positive_vars(body: &Json, vars: &mut HashSet<String>) {
+    fn collect_positive_vars(body: &Json, shared: &HashSet<String>, vars: &mut HashSet<String>) {
         let obj = body.as_object();
         if let Some(conj) = obj.get("conjunction") {
             if let Some(conjuncts) = conj.as_object().get("conjunct") {
                 loop {
                     let before = vars.len();
                     for c in conjuncts.as_array() {
-                        Self::collect_conjunct_positive_vars(c, vars);
+                        Self::collect_conjunct_positive_vars(c, shared, vars);
                     }
                     if vars.len() == before {
                         break;
@@ -269,7 +320,7 @@ impl VarCollector {
         }
     }
 
-    fn collect_conjunct_positive_vars(conjunct: &Json, vars: &mut HashSet<String>) {
+    fn collect_conjunct_positive_vars(conjunct: &Json, shared: &HashSet<String>, vars: &mut HashSet<String>) {
         let obj = conjunct.as_object();
 
         // Positive predicate - binds variables
@@ -291,20 +342,20 @@ impl VarCollector {
                 return;
             };
             for (target, value) in [(lhs, rhs), (rhs, lhs)] {
-                // A combine's variables are its own, given values by its body.
-                let mut needed = HashSet::new();
-                Self::collect_expr_vars(&without_combines(value), &mut needed);
-                if needed.is_subset(vars) {
+                if Self::needed_vars(value, shared).is_subset(vars) {
                     Self::collect_pattern_vars(target, vars);
                 }
             }
             return;
         }
 
-        // Inclusion - element is bound
+        // Inclusion - the element is bound once the list is known
         if let Some(incl) = obj.get("inclusion") {
-            if let Some(elem) = incl.as_object().get("element") {
-                Self::collect_expr_vars(elem, vars);
+            let incl = incl.as_object();
+            if let (Some(elem), Some(list)) = (incl.get("element"), incl.get("list")) {
+                if Self::needed_vars(list, shared).is_subset(vars) {
+                    Self::collect_pattern_vars(elem, vars);
+                }
             }
             return;
         }
@@ -321,7 +372,7 @@ impl VarCollector {
                 for branch in branch_arr {
                     // A branch reads what the conjunction already bound.
                     let mut branch_vars = vars.clone();
-                    Self::collect_positive_vars(branch, &mut branch_vars);
+                    Self::collect_positive_vars(branch, shared, &mut branch_vars);
                     common = Some(match common {
                         None => branch_vars,
                         Some(c) => c.intersection(&branch_vars).cloned().collect(),
@@ -334,38 +385,62 @@ impl VarCollector {
         }
     }
 
-    /// Variables whose value the unifications of a rule body read: those of
-    /// either side that are not a pattern a unification gives a value to
-    /// (`a` in `s == a + 1`), a combine's own left out, in every branch of
-    /// its disjunctions.
-    pub fn read_vars(rule: &Json) -> HashSet<String> {
-        fn walk(body: &Json, read: &mut HashSet<String>, targets: &mut HashSet<String>) {
+    /// The variables the unifications and inclusions of a rule body read, and
+    /// those they can give a value to: in `s == a + 1` and `s in [a]`, both
+    /// read `a` and `s`, and can give one to `s`. In every branch of its
+    /// disjunctions, a combine's own left out.
+    pub fn read_vars(rule: &Json) -> (HashSet<String>, HashSet<String>) {
+        let (mut read, mut targets) = (HashSet::new(), HashSet::new());
+        for (target, value) in Self::assignments(rule) {
+            Self::collect_expr_vars(&without_combines(target), &mut read);
+            Self::collect_expr_vars(&without_combines(value), &mut read);
+            Self::collect_pattern_vars(target, &mut targets);
+        }
+        (read, targets)
+    }
+
+    /// Whether the only value the body gives `var` comes from a combine that
+    /// writes `var` itself (`x in List{x + 1 :- x in l}`).
+    pub fn is_read_by_its_combine(rule: &Json, var: &str) -> bool {
+        Self::assignments(rule).into_iter().any(|(target, value)| {
+            let mut targets = HashSet::new();
+            Self::collect_pattern_vars(target, &mut targets);
+            targets.contains(var)
+                && Self::expr_vars(value).contains(var)
+                && !Self::expr_vars(&without_combines(value)).contains(var)
+        })
+    }
+
+    /// What the unifications (each way) and inclusions of a rule body give a
+    /// value to, with that value, in every branch of its disjunctions.
+    fn assignments(rule: &Json) -> Vec<(&Json, &Json)> {
+        fn walk<'a>(body: &'a Json, out: &mut Vec<(&'a Json, &'a Json)>) {
             let Some(conj) = body.as_object().get("conjunction") else { return };
             let Some(conjuncts) = conj.as_object().get("conjunct") else { return };
             for conjunct in conjuncts.as_array() {
                 let obj = conjunct.as_object();
                 if let Some(unif) = obj.get("unification") {
-                    for side in ["left_hand_side", "right_hand_side"] {
-                        if let Some(e) = unif.as_object().get(side) {
-                            VarCollector::collect_expr_vars(&without_combines(e), read);
-                            VarCollector::collect_pattern_vars(e, targets);
-                        }
+                    let unif = unif.as_object();
+                    if let (Some(l), Some(r)) = (unif.get("left_hand_side"), unif.get("right_hand_side")) {
+                        out.extend([(l, r), (r, l)]);
+                    }
+                } else if let Some(incl) = obj.get("inclusion") {
+                    let incl = incl.as_object();
+                    if let (Some(e), Some(l)) = (incl.get("element"), incl.get("list")) {
+                        out.push((e, l));
                     }
                 } else if let Some(disj) = obj.get("disjunction") {
                     if let Some(branches) = disj.as_object().get("disjunct") {
-                        for branch in branches.as_array() {
-                            walk(branch, read, targets);
-                        }
+                        branches.as_array().iter().for_each(|b| walk(b, out));
                     }
                 }
             }
         }
-        let (mut read, mut targets) = (HashSet::new(), HashSet::new());
+        let mut out = Vec::new();
         if let Some(body) = rule.as_object().get("body") {
-            walk(body, &mut read, &mut targets);
+            walk(body, &mut out);
         }
-        read.retain(|v| !targets.contains(v));
-        read
+        out
     }
 
     /// Variables of the comparisons (`x > 2`) of a rule body, in every
@@ -443,10 +518,9 @@ impl VarCollector {
                                 // negated. One used once is a wildcard, refused.
                                 let mut inner = HashSet::new();
                                 Self::collect_expr_vars(expr, &mut inner);
-                                let mut bound = outer.clone();
+                                let bound = Self::positive_vars_from(combine, outer.clone());
                                 let mut uses = std::collections::HashMap::new();
                                 if let Some(body) = combine.as_object().get("body") {
-                                    Self::collect_positive_vars(body, &mut bound);
                                     Self::count_var_uses(body, &mut uses);
                                 }
                                 vars.extend(inner.into_iter().filter(|v| {
@@ -595,8 +669,7 @@ mod tests {
     #[test]
     fn test_collect_expr_vars_int_var_name() {
         let expr = json_obj!("variable" => json_obj!("var_name" => Json::Int(0)));
-        let mut vars = HashSet::new();
-        VarCollector::collect_expr_vars(&expr, &mut vars);
+        let vars = VarCollector::expr_vars(&expr);
         assert!(vars.contains("0"), "int var_name should collect as \"0\": {vars:?}");
     }
 
@@ -642,6 +715,15 @@ mod tests {
         let rule = &parsed.as_object()["rule"].as_array()[0];
         assert!(VarCollector::function_input_vars(rule).is_empty());
     }
+}
+
+/// A rule, itself a combine or not, with every combine inside it replaced.
+fn without_combines_inside(rule: &Json) -> Json {
+    let mut out = rule.as_object().clone();
+    for (_, v) in out.iter_mut() {
+        *v = without_combines(v);
+    }
+    Json::Object(out)
 }
 
 /// `json` with every combine expression replaced by a null literal.

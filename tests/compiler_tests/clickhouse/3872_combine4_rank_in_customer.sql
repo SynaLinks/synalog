@@ -8,7 +8,7 @@ SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
-WITH t_1_O AS (SELECT * FROM (
+WITH t_0_O AS (SELECT * FROM (
   
     SELECT
       1 AS id,
@@ -53,13 +53,27 @@ WITH t_1_O AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  O.id AS id,
-  arrayElement(arrayMap((synalog_o1) -> ((((1) + (synalog_o1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((1) + (synalog_o1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((1) + (synalog_o1)) * toInt8(1)) - ((toFloat64(1)) + (toFloat64(synalog_o1)))) > 4.6e18, 0), 'integer overflow') /* overflow */), [COALESCE((SELECT
-  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS synalog_value
+  synalog_computed.synalog_v0 AS id,
+  ((((1) + (COALESCE(synalog_computed.synalog_c0, 0))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((1) + (COALESCE(synalog_computed.synalog_c0, 0))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((1) + (COALESCE(synalog_computed.synalog_c0, 0))) * toInt8(1)) - ((toFloat64(1)) + (toFloat64(COALESCE(synalog_computed.synalog_c0, 0))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS r
 FROM
-  t_1_O AS t_0_O
-WHERE
-  (t_0_O.amt > O.amt) AND
-  (t_0_O.c = O.c)), 0)]), 1) AS r
-FROM
-  t_1_O AS O ORDER BY id;
+  (SELECT
+    *,
+    (SELECT
+      (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS synalog_value
+    FROM
+      t_0_O AS t_1_O
+    WHERE
+      ifNull((t_1_O.amt > synalog_numbered.synalog_v2), 0) AND
+      (t_1_O.c = synalog_numbered.synalog_v1) AND
+      (synalog_numbered.synalog_row >= 0)) AS synalog_c0
+  FROM (
+    SELECT *, row_number() OVER () AS synalog_row
+    FROM (
+      SELECT
+        O.id AS synalog_v0,
+        O.c AS synalog_v1,
+        O.amt AS synalog_v2
+      FROM
+        t_0_O AS O
+    ) AS synalog_read
+  ) AS synalog_numbered) AS synalog_computed ORDER BY id;

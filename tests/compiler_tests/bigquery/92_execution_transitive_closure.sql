@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Edge AS (SELECT * FROM (
   
     SELECT
@@ -269,4 +272,4 @@ SELECT
   Reach_MultBodyAggAux_recursive_head_f11.y AS y
 FROM
   t_0_Reach_MultBodyAggAux_recursive_head_f11 AS Reach_MultBodyAggAux_recursive_head_f11
-GROUP BY x, y ORDER BY x, y;
+GROUP BY x, y ORDER BY x NULLS LAST, y NULLS LAST;

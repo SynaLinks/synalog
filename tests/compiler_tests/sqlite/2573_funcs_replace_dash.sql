@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_C AS (SELECT * FROM (
   
     SELECT
@@ -44,6 +47,6 @@ WITH t_0_C AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   C.id AS id,
-  REPLACE(C.code, '-', '/') AS s
+  (CASE WHEN '/' IS NOT NULL THEN REPLACE(C.code, '-', '/') END) AS s
 FROM
-  t_0_C AS C ORDER BY id, s;
+  t_0_C AS C ORDER BY id NULLS LAST, s NULLS LAST;

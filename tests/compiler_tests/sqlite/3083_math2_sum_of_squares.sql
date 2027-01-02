@@ -54,6 +54,6 @@ WITH t_0_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM((CASE WHEN TYPEOF((V.x) * (V.x)) = 'real' AND TYPEOF(V.x) = 'integer' AND TYPEOF(V.x) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (V.x) * (V.x) END)) AS s
+  SUM(((V.x) * (V.x))) AS s
 FROM
   t_0_V AS V;

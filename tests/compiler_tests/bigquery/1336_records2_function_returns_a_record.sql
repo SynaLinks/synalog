@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Emp AS (SELECT * FROM (
   
     SELECT
@@ -62,4 +65,4 @@ SELECT
 FROM
   t_0_Emp AS Emp
 WHERE
-  (Emp.salary < 4000) ORDER BY name, next;
+  (Emp.salary < 4000) ORDER BY name NULLS LAST, next NULLS LAST;

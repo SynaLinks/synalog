@@ -65,3 +65,13 @@ def test_a_database_out_of_reach_is_an_error(server, monkeypatch):
     monkeypatch.setattr("synalog.compiling.session", refused)
     with pytest.raises(ConnectionError):
         synalog.compile(SOURCE, "S")
+
+
+def test_the_searches_of_assertions_are_for_the_types_too(server):
+    source = 'T(s:) :- orders(s:);\nP(v: ToInt64(s)) :- T(s:);\n@Assert(P, positive: "∀ v, P v → v > 0");\n'
+    known = {"engine": "clickhouse", "types": TYPES}
+    sql = synalog.counterexamples(source, "P", "positive")
+    assert sql == synalog.counterexamples(source, "P", "positive", **known)
+    assert sql != synalog.counterexamples(source, "P", "positive", engine="clickhouse", types={})
+    assert synalog.counterexamples_all(source) == synalog.counterexamples_all(source, **known) == {("P", "positive"): sql}
+    assert synalog.compile_many(source, ["P", "T"]) == synalog.compile_all(source, **known)

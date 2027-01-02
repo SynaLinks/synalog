@@ -60,4 +60,4 @@ FROM
   t_1_V AS V, t_1_V AS t_0_V
 WHERE
   (V.id < t_0_V.id) AND
-  ((CASE WHEN TYPEOF((V.x) + (t_0_V.x)) = 'real' AND TYPEOF(V.x) = 'integer' AND TYPEOF(t_0_V.x) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (V.x) + (t_0_V.x) END) = 0) ORDER BY a NULLS LAST;
+  (((V.x) + (t_0_V.x)) = 0) ORDER BY a NULLS LAST;

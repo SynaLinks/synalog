@@ -1,5 +1,6 @@
 # Verifier Test: Assertion applying a predicate to the wrong number of arguments
 # Expected Error: invalidAssertion
+# Expected Message: Invalid assertion 'Ancestor.irreflexive': 'Ancestor' has 2 columns (x, y) but is applied to 1 argument
 #
 # A statement applies a predicate to its columns in the order its first rule
 # declares them. `Ancestor` has two columns (x, y), so `Ancestor x` is neither

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_A AS (SELECT * FROM (
   
     SELECT
@@ -87,4 +90,4 @@ FROM
   t_0_A AS A, t_1_Proj AS Proj
 WHERE
   (Proj.pid = A.pid)
-GROUP BY A.id ORDER BY id, h;
+GROUP BY A.id ORDER BY id NULLS LAST, h NULLS LAST;

@@ -1,4 +1,5 @@
 # Test: An aggregate in the recursion recomputes every step, until nothing changes. (from tests/programs/recursion/17_deep_min_distance.l)
+# Expected Message: This recursion takes more steps than a SQL script can hold
 
 Edge(a: 0, b: 1);
 Edge(a: 0, b: 2);

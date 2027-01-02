@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Entry AS (SELECT * FROM (
   
     SELECT
@@ -77,4 +80,4 @@ SELECT
 FROM
   t_0_Sum AS Sum
 WHERE
-  (Sum.s = 0) ORDER BY txn;
+  (Sum.s = 0) ORDER BY txn NULLS LAST;

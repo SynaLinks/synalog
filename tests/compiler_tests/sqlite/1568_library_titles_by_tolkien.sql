@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Book AS (SELECT * FROM (
   
     SELECT
@@ -75,4 +78,4 @@ SELECT
 FROM
   t_0_Book AS Book
 WHERE
-  (Book.author = 'tolkien') ORDER BY title;
+  (Book.author = 'tolkien') ORDER BY title NULLS LAST;

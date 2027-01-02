@@ -1,5 +1,6 @@
 # Verifier Test: Mutual Recursion without Base Case
 # Expected Error: noBaseCase
+# Expected Message: Recursive predicate 'P' has no base case
 #
 # P calls Q calls P with no grounding facts.
 

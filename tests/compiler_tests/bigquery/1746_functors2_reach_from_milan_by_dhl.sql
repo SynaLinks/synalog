@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_Ship AS (SELECT * FROM (
   
     SELECT
@@ -265,4 +268,4 @@ SELECT
 FROM
   t_0_R AS R
 WHERE
-  (R.a = "milan") ORDER BY b;
+  (R.a = "milan") ORDER BY b NULLS LAST;

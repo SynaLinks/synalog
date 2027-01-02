@@ -1,25 +1,28 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing PostgreSQL environment.
 set client_min_messages to warning;
 DO $$ BEGIN if not exists (select 1 from pg_namespace where nspname = 'synalog_home') then create schema synalog_home; end if; END $$;
 -- Empty synalog type: synalogrecord893574736;
-DO $$ BEGIN if not exists (select 'I(am) :- I(think)' from pg_type where typname = 'synalogrecord893574736') then create type synalogrecord893574736 as (nirvana numeric); end if; END $$;
+DO $$ BEGIN if not exists (select 'I(am) :- I(think)' from pg_type where typname = 'synalogrecord893574736' and typnamespace = (select oid from pg_namespace where nspname = 'synalog_home')) then create type synalog_home.synalogrecord893574736 as (nirvana numeric); end if; END $$;
 
-DO $$ BEGIN if not exists (select 1 from pg_type where typname = 'synalogrecord9215874060465158745') then create type synalogrecord9215874060465158745 as ("name" text, "tags" text[]); end if; END $$;
+DO $$ BEGIN if not exists (select 1 from pg_type where typname = 'synalogrecord9215874060465158745' and typnamespace = (select oid from pg_namespace where nspname = 'synalog_home')) then create type synalog_home.synalogrecord9215874060465158745 as ("name" text, "tags" text[]); end if; END $$;
 WITH t_1_R AS (SELECT * FROM (
   
     SELECT
       1 AS id,
-      ROW('a', ARRAY['x', 'y'])::synalogrecord9215874060465158745 AS r
+      ROW('a', ARRAY['x', 'y'])::synalog_home.synalogrecord9215874060465158745 AS r
    UNION ALL
   
     SELECT
       2 AS id,
-      ROW('b', CAST('{}' AS text[]))::synalogrecord9215874060465158745 AS r
+      ROW('b', CAST('{}' AS text[]))::synalog_home.synalogrecord9215874060465158745 AS r
    UNION ALL
   
     SELECT
       3 AS id,
-      ROW('c', ARRAY['y'])::synalogrecord9215874060465158745 AS r
+      ROW('c', ARRAY['y'])::synalog_home.synalogrecord9215874060465158745 AS r
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

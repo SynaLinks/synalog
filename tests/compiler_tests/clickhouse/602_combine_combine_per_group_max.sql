@@ -8,7 +8,7 @@ SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
-WITH t_1_V AS (SELECT * FROM (
+WITH t_0_V AS (SELECT * FROM (
   
     SELECT
       'a' AS g,
@@ -26,13 +26,26 @@ WITH t_1_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  V.g AS g,
-  V.x AS x,
+  synalog_computed.synalog_v0 AS g,
+  synalog_computed.synalog_v1 AS x,
+  synalog_computed.synalog_c0 AS m
+FROM
   (SELECT
-  MAX(t_0_V.x) AS synalog_value
-FROM
-  t_1_V AS t_0_V
-WHERE
-  (t_0_V.g = V.g)) AS m
-FROM
-  t_1_V AS V ORDER BY g, x;
+    *,
+    (SELECT
+      MAX(t_1_V.x) AS synalog_value
+    FROM
+      t_0_V AS t_1_V
+    WHERE
+      (t_1_V.g = synalog_numbered.synalog_v0) AND
+      (synalog_numbered.synalog_row >= 0)) AS synalog_c0
+  FROM (
+    SELECT *, row_number() OVER () AS synalog_row
+    FROM (
+      SELECT
+        V.g AS synalog_v0,
+        V.x AS synalog_v1
+      FROM
+        t_0_V AS V
+    ) AS synalog_read
+  ) AS synalog_numbered) AS synalog_computed ORDER BY g, x;

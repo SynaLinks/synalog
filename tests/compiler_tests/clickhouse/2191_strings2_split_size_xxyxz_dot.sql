@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  toInt64(length(splitByString('.', ifNull('x.y.z', '')))) AS n;
+  toInt64(length(if(isNull('x.y.z'), [], splitByString('.', ifNull('x.y.z', ''))))) AS n;

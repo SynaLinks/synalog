@@ -92,13 +92,27 @@ WITH t_0_Ship AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  Ship.id AS id
+  synalog_computed.synalog_v0 AS id
 FROM
-  t_0_Ship AS Ship
+  (SELECT
+    *,
+    (SELECT
+      MAX(t_1_Ship.kg) AS synalog_value
+    FROM
+      t_0_Ship AS t_1_Ship
+    WHERE
+      (t_1_Ship.client = synalog_numbered.synalog_v1) AND
+      (synalog_numbered.synalog_row >= 0)) AS synalog_c0
+  FROM (
+    SELECT *, row_number() OVER () AS synalog_row
+    FROM (
+      SELECT
+        Ship.id AS synalog_v0,
+        Ship.client AS synalog_v1,
+        Ship.kg AS synalog_v2
+      FROM
+        t_0_Ship AS Ship
+    ) AS synalog_read
+  ) AS synalog_numbered) AS synalog_computed
 WHERE
-  (Ship.kg = (SELECT
-    MAX(t_1_Ship.kg) AS synalog_value
-  FROM
-    t_0_Ship AS t_1_Ship
-  WHERE
-    (t_1_Ship.client = Ship.client))) ORDER BY id;
+  (synalog_computed.synalog_v2 = synalog_computed.synalog_c0) ORDER BY id;

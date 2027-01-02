@@ -66,4 +66,4 @@ FROM
   t_2_Emp AS Emp, t_2_Emp AS t_1_Emp
 WHERE
   (Emp.name < t_1_Emp.name) AND
-  (STRUCT(t_1_Emp.city AS city, t_1_Emp.dept AS dept) = STRUCT(Emp.city AS city, Emp.dept AS dept));
+  (IF(STRUCT(t_1_Emp.city AS city, t_1_Emp.dept AS dept) IS NULL, NULL, TO_JSON_STRING(STRUCT(t_1_Emp.city AS city, t_1_Emp.dept AS dept))) = IF(STRUCT(Emp.city AS city, Emp.dept AS dept) IS NULL, NULL, TO_JSON_STRING(STRUCT(Emp.city AS city, Emp.dept AS dept))));

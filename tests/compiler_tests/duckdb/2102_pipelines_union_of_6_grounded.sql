@@ -1,55 +1,49 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
 create sequence if not exists synalog_home.eternal_logical_sequence;
 
-
--- Synalog type: synalogrecord481217614
-drop type if exists synalogrecord481217614 cascade; create type synalogrecord481217614 as struct(r synalogrecord893574736);
-
--- Synalog type: synalogrecord383307722
-drop type if exists synalogrecord383307722 cascade; create type synalogrecord383307722 as struct(a timestamp);
-
--- Synalog type: synalogrecord519939597
-drop type if exists synalogrecord519939597 cascade; create type synalogrecord519939597 as struct(args text[], predicate text);
 DROP TABLE IF EXISTS synalog_home.W;
 CREATE TABLE synalog_home.W AS WITH t_0_W_MultBodyAggAux AS (SELECT * FROM (
   
     SELECT
-      x_4.unnested_pod AS x
+      x_3.unnested_pod AS x
     FROM
-      (select unnest([0, 1]::numeric[]) as unnested_pod) as x_4
+      (select unnest([0, 1]) as unnested_pod) as x_3
    UNION ALL
   
     SELECT
-      x_6.unnested_pod AS x
+      x_5.unnested_pod AS x
     FROM
-      (select unnest([2, 3]::numeric[]) as unnested_pod) as x_6
+      (select unnest([2, 3]) as unnested_pod) as x_5
    UNION ALL
   
     SELECT
-      x_8.unnested_pod AS x
+      x_7.unnested_pod AS x
     FROM
-      (select unnest([4, 5]::numeric[]) as unnested_pod) as x_8
+      (select unnest([4, 5]) as unnested_pod) as x_7
    UNION ALL
   
     SELECT
-      x_10.unnested_pod AS x
+      x_9.unnested_pod AS x
     FROM
-      (select unnest([6, 7]::numeric[]) as unnested_pod) as x_10
+      (select unnest([6, 7]) as unnested_pod) as x_9
    UNION ALL
   
     SELECT
-      x_12.unnested_pod AS x
+      x_11.unnested_pod AS x
     FROM
-      (select unnest([8, 9]::numeric[]) as unnested_pod) as x_12
+      (select unnest([8, 9]) as unnested_pod) as x_11
    UNION ALL
   
     SELECT
-      x_14.unnested_pod AS x
+      x_13.unnested_pod AS x
     FROM
-      (select unnest([10, 11]::numeric[]) as unnested_pod) as x_14
+      (select unnest([10, 11]) as unnested_pod) as x_13
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

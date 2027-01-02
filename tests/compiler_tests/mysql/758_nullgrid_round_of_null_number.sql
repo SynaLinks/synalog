@@ -23,7 +23,7 @@ WITH t_0_V AS (SELECT * FROM (
 SELECT * FROM (
 SELECT
   V.k AS k,
-  ((SIGN(V.x) * FLOOR(ABS(V.x) + 0.5)) IS NULL) AS n
+  (V.x IS NULL) AS n
 FROM
   t_0_V AS V
 ) AS UNUSED_TABLE_NAME ORDER BY k IS NULL, k;

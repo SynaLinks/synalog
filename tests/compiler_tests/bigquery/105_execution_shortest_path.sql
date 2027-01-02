@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_29_Dist_MultBodyAggAux_recursive_head_f1 AS (SELECT * FROM (
   
     SELECT
@@ -252,4 +255,4 @@ SELECT
   MIN(Dist_MultBodyAggAux_recursive_head_f11.d) AS d
 FROM
   t_0_Dist_MultBodyAggAux_recursive_head_f11 AS Dist_MultBodyAggAux_recursive_head_f11
-GROUP BY node ORDER BY node;
+GROUP BY node ORDER BY node NULLS LAST;

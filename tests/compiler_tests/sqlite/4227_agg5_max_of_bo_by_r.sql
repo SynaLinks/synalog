@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_S AS (SELECT * FROM (
   
     SELECT
@@ -103,4 +106,4 @@ FROM
   t_0_S AS S
 WHERE
   (S.p = 'bo')
-GROUP BY S.r ORDER BY k;
+GROUP BY S.r ORDER BY k NULLS LAST;

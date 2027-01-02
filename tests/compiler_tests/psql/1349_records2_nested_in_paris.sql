@@ -1,23 +1,13 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing PostgreSQL environment.
 set client_min_messages to warning;
 DO $$ BEGIN if not exists (select 1 from pg_namespace where nspname = 'synalog_home') then create schema synalog_home; end if; END $$;
 -- Empty synalog type: synalogrecord893574736;
-DO $$ BEGIN if not exists (select 'I(am) :- I(think)' from pg_type where typname = 'synalogrecord893574736') then create type synalogrecord893574736 as (nirvana numeric); end if; END $$;
+DO $$ BEGIN if not exists (select 'I(am) :- I(think)' from pg_type where typname = 'synalogrecord893574736' and typnamespace = (select oid from pg_namespace where nspname = 'synalog_home')) then create type synalog_home.synalogrecord893574736 as (nirvana numeric); end if; END $$;
 
-
-DO $$
-BEGIN
--- Synalog type: synalogrecord481217614
-if not exists (select 'I(am) :- I(think)' from pg_type where typname = 'synalogrecord481217614') then create type synalogrecord481217614 as (r synalogrecord893574736); end if;
--- Synalog type: synalogrecord86796764
-if not exists (select 'I(am) :- I(think)' from pg_type where typname = 'synalogrecord86796764') then create type synalogrecord86796764 as (s text); end if;
--- Synalog type: synalogrecord613101336
-if not exists (select 'I(am) :- I(think)' from pg_type where typname = 'synalogrecord613101336') then create type synalogrecord613101336 as (city text, dept text); end if;
--- Synalog type: synalogrecord8501448
-if not exists (select 'I(am) :- I(think)' from pg_type where typname = 'synalogrecord8501448') then create type synalogrecord8501448 as (base numeric, bonus numeric); end if;
--- Synalog type: synalogrecord433926068
-if not exists (select 'I(am) :- I(think)' from pg_type where typname = 'synalogrecord433926068') then create type synalogrecord433926068 as (pay synalogrecord8501448, place synalogrecord613101336); end if;
-END $$;
+DO $$ BEGIN if not exists (select 1 from pg_type where typname = 'synalogrecord16259613564541650646' and typnamespace = (select oid from pg_namespace where nspname = 'synalog_home')) then create type synalog_home.synalogrecord16259613564541650646 as ("city" text, "dept" text); end if; END $$;
 WITH t_0_Emp AS (SELECT * FROM (
   
     SELECT
@@ -78,8 +68,8 @@ WITH t_0_Emp AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Emp.name AS name,
-  (ROW(Emp.city, Emp.dept)::synalogrecord613101336).dept AS dept
+  (ROW(Emp.city, Emp.dept)::synalog_home.synalogrecord16259613564541650646).dept AS dept
 FROM
   t_0_Emp AS Emp
 WHERE
-  ((ROW(Emp.city, Emp.dept)::synalogrecord613101336).city = 'paris') ORDER BY name, dept;
+  ((ROW(Emp.city, Emp.dept)::synalog_home.synalogrecord16259613564541650646).city = 'paris') ORDER BY name, dept;

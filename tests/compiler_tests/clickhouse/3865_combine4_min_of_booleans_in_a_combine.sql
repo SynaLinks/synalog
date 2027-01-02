@@ -19,12 +19,24 @@ WITH t_1_U AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  t_0_U.u AS u,
+  synalog_computed.synalog_v0 AS u,
+  synalog_computed.synalog_c0 AS l
+FROM
   (SELECT
-  MIN(false) AS synalog_value
-FROM
-  (SELECT 'singleton' as s) as unused_singleton
-WHERE
-  (t_0_U.u = 1)) AS l
-FROM
-  t_1_U AS t_0_U ORDER BY u;
+    *,
+    (SELECT
+      MIN(false) AS synalog_value
+    FROM
+      (SELECT 'singleton' as s) as unused_singleton
+    WHERE
+      (synalog_numbered.synalog_v0 = 1) AND
+      (synalog_numbered.synalog_row >= 0)) AS synalog_c0
+  FROM (
+    SELECT *, row_number() OVER () AS synalog_row
+    FROM (
+      SELECT
+        t_0_U.u AS synalog_v0
+      FROM
+        t_1_U AS t_0_U
+    ) AS synalog_read
+  ) AS synalog_numbered) AS synalog_computed ORDER BY u;

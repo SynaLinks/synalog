@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Gv AS (SELECT * FROM (
   
     SELECT
@@ -16,4 +19,4 @@ SELECT
   LEAST(Gv.a, Gv.b) AS l,
   GREATEST(Gv.a, 2.5, COALESCE(Gv.b, 0)) AS h
 FROM
-  t_0_Gv AS Gv ORDER BY a;
+  t_0_Gv AS Gv ORDER BY a NULLS LAST;

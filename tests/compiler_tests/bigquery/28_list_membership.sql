@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Items AS (SELECT * FROM (
   
     SELECT
@@ -36,4 +39,4 @@ SELECT
 FROM
   t_0_Items AS Items, UNNEST(ARRAY["fruit", "vegetable"]) as x_9
 WHERE
-  (Items.col1 = x_9) ORDER BY name;
+  (Items.col1 = x_9) ORDER BY name NULLS LAST;

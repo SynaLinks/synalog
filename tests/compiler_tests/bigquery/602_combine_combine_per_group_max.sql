@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_V AS (SELECT * FROM (
   
     SELECT
@@ -25,4 +28,4 @@ FROM
 WHERE
   (t_0_V.g = V.g)) AS m
 FROM
-  t_1_V AS V ORDER BY g, x;
+  t_1_V AS V ORDER BY g NULLS LAST, x NULLS LAST;

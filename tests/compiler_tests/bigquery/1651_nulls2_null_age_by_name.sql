@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Person AS (SELECT * FROM (
   
     SELECT
@@ -41,4 +44,4 @@ WHERE
   FROM
     (SELECT 'singleton' as s) as unused_singleton
   WHERE
-    (Person.name IS NULL)) IS NULL) ORDER BY name;
+    (Person.name IS NULL)) IS NULL) ORDER BY name NULLS LAST;

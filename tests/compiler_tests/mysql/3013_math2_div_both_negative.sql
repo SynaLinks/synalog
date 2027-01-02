@@ -9,4 +9,4 @@ SET SESSION group_concat_max_len = 1073741824;
 SET SESSION max_sort_length = 8388608;
 
 SELECT
-  CAST((CASE WHEN ((-7) < 0) <> ((-2) < 0) THEN CEIL(CAST(-7 AS DOUBLE) / NULLIF(-2, 0)) ELSE FLOOR(CAST(-7 AS DOUBLE) / NULLIF(-2, 0)) END) AS SIGNED) AS v;
+  (-7) DIV NULLIF(-2, 0) AS v;

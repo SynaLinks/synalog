@@ -36,8 +36,8 @@ installs without it; a missing driver raises ``RunnerUnavailable`` with the
 
 from __future__ import annotations
 
+import codecs
 import contextlib
-import csv
 import datetime
 import decimal
 import json
@@ -56,14 +56,9 @@ Result = tuple[list[str], list[tuple]]
 # File formats accepted by the `loads` argument of run_sql.
 LOAD_EXTENSIONS = {".csv", ".tsv", ".json", ".jsonl", ".ndjson", ".parquet"}
 
-_DUCKDB_READERS = {
-    ".csv": "read_csv",
-    ".tsv": "read_csv",
-    ".json": "read_json",
-    ".jsonl": "read_json",
-    ".ndjson": "read_json",
-    ".parquet": "read_parquet",
-}
+#: How DuckDB reads a csv: every line of it is data, but for the names of the
+#: columns, and a column's type is that of all its values, not of the first ones.
+_CSV = "read_csv(?, skip = 0, comment = '', sample_size = -1{})"
 
 #: Where a project's database says which file each table was loaded from.
 LOADS_TABLE = "_synalog_loads"
@@ -91,17 +86,6 @@ def _extension(path: str) -> str:
     return ext
 
 
-def _coerce_csv_value(text: str):
-    if text == "":
-        return None
-    for cast in (int, float):
-        try:
-            return cast(text)
-        except ValueError:
-            pass
-    return text
-
-
 def _scalar(value):
     """A value as SQLite holds it: a decimal in a float, a time in a text."""
     if isinstance(value, (dict, list)):
@@ -111,48 +95,109 @@ def _scalar(value):
     return value if value is None or isinstance(value, (bool, int, float, str, bytes)) else str(value)
 
 
-def _file_records(path: str) -> Result:
-    """Read a data file into (columns, rows) for engines without file readers."""
+def _refuse_json_mark(path: str) -> None:
+    """DuckDB reads a JSON that starts with a byte order mark as one text."""
+    with open(path, "rb") as f:
+        if f.read(len(codecs.BOM_UTF8)) == codecs.BOM_UTF8:
+            raise ValueError(f"cannot load '{path}': it starts with a byte order mark, which JSON does not have: save it as UTF-8 without one")
+
+
+def _duckdb_reader(conn, path: str) -> str:
+    """The table function that reads a data file at ``?`` on DuckDB. Raises
+    ValueError for a csv whose lines have more cells than others: DuckDB makes
+    one column of them, or leaves lines out."""
     ext = _extension(path)
-    if ext in (".csv", ".tsv"):
-        with open(path, newline="", encoding="utf-8") as f:
-            reader = csv.reader(f, delimiter="\t" if ext == ".tsv" else ",")
-            header = next(reader, None)
-            if not header:
-                raise ValueError(f"cannot load '{path}': no header row; name the columns on its first line")
-            width = len(header)
-            rows = [
-                tuple(([_coerce_csv_value(v) for v in row] + [None] * width)[:width])
-                for row in reader
-            ]
-            return header, rows
-    if ext in (".json", ".jsonl", ".ndjson"):
-        with open(path, encoding="utf-8") as f:
-            if ext == ".json":
-                records = json.load(f)
-            else:
-                records = [json.loads(line) for line in f if line.strip()]
-        if not isinstance(records, list) or not all(
-            isinstance(r, dict) for r in records
-        ):
-            raise ValueError(f"cannot load '{path}': expected an array of JSON objects: write [{{\"column\": value}}, ...]")
-        columns: dict[str, None] = {}
-        for record in records:
-            for key in record:
-                columns.setdefault(key, None)
-        if not columns:
-            raise ValueError(f"cannot load '{path}': no records; it needs at least one, whose keys are the columns")
-        names = list(columns)
-        return names, [tuple(_scalar(r.get(c)) for c in names) for r in records]
-    import duckdb  # the one reader of parquet here
+    if ext == ".parquet":
+        return "read_parquet(?)"
+    if ext not in (".csv", ".tsv"):
+        _refuse_json_mark(path)
+        return "read_json(?)"
+    if not os.path.getsize(path):
+        raise ValueError(f"cannot load '{path}': no header row; name the columns on its first line")
+    import duckdb
+
+    reader = _CSV.format("")
+    try:
+        described = conn.execute(f"DESCRIBE SELECT * FROM {reader}", [path]).fetchall()
+        names = [name for name, *_ in described]
+        if len(names) == 1:  # is it a name that holds a separator, or lines that do not agree?
+            for separator in (c for c in ",;|\t" if c in names[0]):
+                conn.execute(f"DESCRIBE SELECT * FROM {_CSV.format(', delim = ?')}", [path, separator])
+    except duckdb.InvalidInputException as e:
+        raise ValueError(
+            f"cannot load '{path}': its lines are not UTF-8 text with as many cells each as there are columns:"
+            f" save it as UTF-8, complete the short lines, and quote a cell that holds a separator ({str(e).splitlines()[0]})"
+        ) from e
+    # DuckDB 1 reads a whole number past 64 bits as a float, and loses its digits.
+    floats = [name for name, type_, *_ in described if type_ == "DOUBLE"]
+    if floats:
+        texts = _typed_csv(dict.fromkeys(floats, "VARCHAR"))
+        columns = ['"' + name.replace('"', '""') + '"' for name in floats]
+        whole = ", ".join(
+            f"bool_and(regexp_full_match(trim({c}), '[+-]?[0-9]+') AND TRY_CAST({c} AS HUGEINT) IS NOT NULL)" for c in columns
+        )
+        (found,) = conn.execute(f"SELECT {whole} FROM {texts}", [path]).fetchall()
+        reader = _typed_csv({name: "HUGEINT" for name, is_whole in zip(floats, found) if is_whole})
+    return reader
+
+
+def _typed_csv(types: Mapping[str, str]) -> str:
+    """`_CSV` with the types of some of its columns."""
+    listed = ", ".join("'" + name.replace("'", "''") + f"': '{type_}'" for name, type_ in types.items())
+    return _CSV.format(f", types = {{{listed}}}" if types else "")
+
+
+def _duckdb_records(path: str) -> Result:
+    """The columns and rows of a csv or a parquet file, for SQLite. Its dates
+    and times are texts: those of a csv stay as written."""
+    import duckdb
 
     with duckdb.connect() as conn:
-        cur = conn.execute("SELECT * FROM read_parquet(?)", [path])
+        reader = _duckdb_reader(conn, path)
+        if reader.startswith("read_csv"):
+            described = conn.execute(f"DESCRIBE SELECT * FROM {reader}", [path]).fetchall()
+            reader = _typed_csv({
+                name: "HUGEINT" if type_ == "HUGEINT" else "VARCHAR"
+                for name, type_, *_ in described
+                if type_.startswith(("DATE", "TIME", "HUGEINT"))
+            })
+        cur = conn.execute(f"SELECT * FROM {reader}", [path])
         return [col[0] for col in cur.description], [tuple(map(_scalar, row)) for row in cur.fetchall()]
 
 
+def _json_records(path: str) -> Result:
+    """The columns and rows of a JSON file: an array of objects, or one a line."""
+    _refuse_json_mark(path)
+    with open(path, encoding="utf-8") as f:
+        records = json.load(f) if _extension(path) == ".json" else [json.loads(line) for line in f if line.strip()]
+    if not isinstance(records, list) or not all(
+        isinstance(r, dict) for r in records
+    ):
+        raise ValueError(f"cannot load '{path}': expected an array of JSON objects: write [{{\"column\": value}}, ...]")
+    columns: dict[str, None] = {}
+    for record in records:
+        for key in record:
+            columns.setdefault(key, None)
+    if not columns:
+        raise ValueError(f"cannot load '{path}': no records; it needs at least one, whose keys are the columns")
+    names = list(columns)
+    return names, [tuple(_scalar(r.get(c)) for c in names) for r in records]
+
+
 def _load_sqlite(conn: sqlite3.Connection, table: str, path: str) -> None:
-    columns, rows = _file_records(path)
+    columns, rows = _duckdb_records(path) if _extension(path) in (".csv", ".tsv", ".parquet") else _json_records(path)
+    for row in rows:
+        for column, value in zip(columns, row):
+            if isinstance(value, float) and math.isnan(value):
+                raise ValueError(
+                    f"cannot load '{path}': its column '{column}' holds a NaN, which SQLite does not have:"
+                    " leave the cell empty for a null, or use the engine duckdb"
+                )
+            if isinstance(value, int) and not -(2**63) <= value < 2**63:
+                raise ValueError(
+                    f"cannot load '{path}': {value} in its column '{column}' is past the 64 bits of SQLite's integers:"
+                    " put a letter before it for a text, or use the engine duckdb"
+                )
     column_list = ", ".join(_quote(c) for c in columns)
     placeholders = ", ".join("?" * len(columns))
     conn.execute(f"DROP TABLE IF EXISTS {_quote(table)}")
@@ -243,6 +288,13 @@ class Session:
         """Run one statement; its ``(columns, rows)`` if it returns rows."""
         raise NotImplementedError
 
+    def add_clingo(self, source: str, import_root: list[str] | None) -> None:
+        """Give the connection the function `Clingo`: asked of DuckDB's alone."""
+        raise RunnerUnavailable(
+            "Clingo(...) on duckdb is a function of the connection, which this session does not add:"
+            " make it a synalog.runners.DuckDbSession whose `conn` is your connection"
+        )
+
     def close(self) -> None:
         pass
 
@@ -250,6 +302,12 @@ class Session:
         """A context in which the statements of a plan read one state of the
         database (a transaction, on an engine that has them)."""
         return contextlib.nullcontext()
+
+    def set_up(self, steps: list[dict]) -> None:
+        """Before the snapshot: what a plan creates and leaves for the others."""
+
+    def take_turns(self, steps: list[dict]) -> None:
+        """Wait for the runs that write the lasting tables of this plan."""
 
     def savepoint(self):
         """A context whose failure leaves the snapshot usable."""
@@ -456,11 +514,21 @@ def _saying(why: list, function):
 
 
 def sqlite_semantics(conn: sqlite3.Connection) -> list:
-    """Make SQLite's string functions behave as on the other engines: UPPER and
+    """Give a connection the functions synalog's SQL calls, Logica's among them,
+    and make SQLite's string functions behave as on the other engines: UPPER and
     LOWER convert every letter, not only ASCII ones (`Upper("café")`), LIKE
     tells upper from lower case, and Split of a null is null. Returns the list
     where a text that is no number leaves its error."""
+    try:
+        from logica.common import sqlite3_logica
+
+        sqlite3_logica.ExtendConnectionWithLogicaFunctions(conn)
+    except ImportError:
+        pass  # best effort: most programs only need plain sqlite3
     why: list = []
+    # `search` compiles to the REGEXP operator, which sqlite3 leaves undefined:
+    # `X REGEXP Y` calls `regexp(Y, X)`.
+    conn.create_function("REGEXP", 2, lambda pattern, value: value is not None and re.search(pattern, value) is not None)
     conn.create_function("UPPER", 1, lambda s: s.upper() if isinstance(s, str) else s, deterministic=True)
     conn.create_function("LOWER", 1, lambda s: s.lower() if isinstance(s, str) else s, deterministic=True)
     conn.execute("PRAGMA case_sensitive_like = ON")
@@ -529,6 +597,10 @@ def _project_file(connection: Mapping, loads) -> str:
     return path
 
 
+#: How a program that stores a predicate begins, comments apart.
+_ATTACH_MEMORY = re.compile(r"(?:\s*--[^\n]*\n)*\s*ATTACH DATABASE ':memory:' AS (\w+)\s*;?\s*")
+
+
 class SqliteSession(Session):
     engine = "sqlite"
 
@@ -538,22 +610,6 @@ class SqliteSession(Session):
         else:
             uri = Path(_project_file(connection, loads)).absolute().as_uri()
             self.conn = sqlite3.connect(f"{uri}?mode=ro", uri=True)
-        try:
-            from logica.common import sqlite3_logica
-
-            sqlite3_logica.ExtendConnectionWithLogicaFunctions(self.conn)
-        except ImportError:
-            pass  # best effort: most programs only need plain sqlite3
-
-        # `search` compiles to the SQLite REGEXP operator, which stdlib sqlite3
-        # leaves undefined. SQLite maps `X REGEXP Y` to `regexp(Y, X)`, so the
-        # function receives (pattern, value).
-        import re
-
-        def _regexp(pattern, value):
-            return value is not None and re.search(pattern, value) is not None
-
-        self.conn.create_function("REGEXP", 2, _regexp)
         self.why = sqlite_semantics(self.conn)
         for table, path in loads:
             _load_sqlite(self.conn, table, path)
@@ -569,6 +625,10 @@ class SqliteSession(Session):
         return columns, rows
 
     def execute(self, statement: str) -> Result | None:
+        # The program run before has attached it: SQLite refuses a second time.
+        attached = _ATTACH_MEMORY.fullmatch(statement)
+        if attached and attached[1] in [name for _, name, _ in self.conn.execute("PRAGMA database_list")]:
+            return None
         try:
             cur = self.conn.execute(statement)
             if cur.description is None:
@@ -583,6 +643,10 @@ class SqliteSession(Session):
         self.conn.close()
 
 
+#: `++=`. Temporary: the session's own, never stored in the database.
+DUCKDB_ARRAY_CONCAT_AGG = "CREATE TEMP MACRO IF NOT EXISTS ARRAY_CONCAT_AGG(x) AS flatten(list(x))"
+
+
 class DuckDbSession(Session):
     engine = "duckdb"
 
@@ -595,18 +659,12 @@ class DuckDbSession(Session):
             ) from None
         path = _project_file(connection, loads) if connection is not None else None
         # What a run computes is stored in memory, beside the project's file.
-        self.duckdb = duckdb
         self.conn = duckdb.connect(":memory:")
         if path is not None:
             self._attach(path)
-        # Temporary: the session's own, never stored in the database.
-        self.conn.execute("CREATE TEMP MACRO ARRAY_CONCAT_AGG(x) AS flatten(list(x))")
+        self.conn.execute(DUCKDB_ARRAY_CONCAT_AGG)
         for table, path in loads:
-            reader = _DUCKDB_READERS[_extension(path)]
-            self.conn.execute(
-                f"CREATE OR REPLACE TABLE {_quote(table)} AS SELECT * FROM {reader}(?)",
-                [path],
-            )
+            self.conn.execute(f"CREATE OR REPLACE TABLE {_quote(table)} AS SELECT * FROM {_duckdb_reader(self.conn, path)}", [path])
         # The files to load are loaded: from here a program reads only tables.
         # DuckDB otherwise opens the file a table name designates (`secret.csv`,
         # `"secret"."parquet"`), installs the extension that reads it, or takes
@@ -655,15 +713,33 @@ class DuckDbSession(Session):
         except ImportError:
             raise RunnerUnavailable("Clingo(...) on duckdb needs the 'numpy' package: pip install numpy") from None
 
+        failed: dict[str, str] = {}
+
         def models(by, predicates, facts):
-            found = _synalog.clingo(source, by, predicates, facts, import_root=import_root)
+            # DuckDB calls a function that fails again and again: a search out
+            # of time would take its time each time.
+            call = json.dumps([by, predicates, facts])
+            if call in failed:
+                raise ValueError(failed[call])
+            try:
+                # A `List=` of no rows is null.
+                found = _synalog.clingo(source, by, predicates or [], facts or [], import_root=import_root)
+            except ValueError as e:
+                failed[call] = str(e)
+                raise
             return [{"model_id": i, "model": model} for i, model in enumerate(found)]
 
-        with contextlib.suppress(self.duckdb.InvalidInputException):
+        import duckdb
+
+        with contextlib.suppress(duckdb.InvalidInputException):
             self.conn.remove_function("Clingo")  # of the program run before
         fact = "STRUCT(predicate VARCHAR, args VARCHAR[])"
         self.conn.create_function(
-            "Clingo", models, ["VARCHAR", "VARCHAR[]", f"{fact}[]"], f"STRUCT(model_id BIGINT, model {fact}[])[]"
+            "Clingo",
+            models,
+            ["VARCHAR", "VARCHAR[]", f"{fact}[]"],
+            f"STRUCT(model_id BIGINT, model {fact}[])[]",
+            null_handling="special",
         )
 
     def close(self) -> None:
@@ -748,6 +824,25 @@ class PsqlSession(Session):
 
     def snapshot(self):
         return self.conn.transaction()
+
+    # Two transactions that create one schema, type or table: the second waits
+    # for the first, then fails, as `IF NOT EXISTS` was true when it looked.
+    def set_up(self, steps: list[dict]) -> None:
+        # Committed at once, or the others would wait for the whole plan.
+        with self.conn.transaction():
+            self._lock("synalog_home")
+            for step in steps:
+                if step["kind"] == "setup" and _has_code(step["sql"]):
+                    self.run(step["sql"])
+
+    def take_turns(self, steps: list[dict]) -> None:
+        # In one order, so that no two runs wait for each other.
+        for table in sorted({t for step in steps for text in _texts(step) for t in _PSQL_LASTING_TABLE.findall(text)}):
+            self._lock(table)
+
+    def _lock(self, name: str) -> None:
+        """Hold a name until the transaction ends."""
+        self.cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (name,))
 
     def savepoint(self):
         # Within the snapshot's transaction, a nested one is a savepoint.
@@ -1173,6 +1268,7 @@ def run_plan(steps: list[dict], s: Session) -> Result:
     sweep_stale_tables(steps, s, getattr(s, "engine", ""))
     # A duck-typed session of the caller's has no snapshot: its statements
     # run as they come.
+    getattr(s, "set_up", lambda _: None)(steps)
     with getattr(s, "snapshot", contextlib.nullcontext)():
         return _run_steps(steps, s)
 
@@ -1216,6 +1312,7 @@ def _models(plan: dict, asked: str, given: str, by: str, s: Session, running: tu
 def _run_steps(steps: list[dict], s: Session, running: tuple[str, ...] = ()) -> Result:
     result: Result = ([], [])
     try:
+        getattr(s, "take_turns", lambda _: None)(steps)
         for step in steps:
             if step["kind"] == "models":
                 plan = step["plan"]
@@ -1252,6 +1349,9 @@ def _run_steps(steps: list[dict], s: Session, running: tuple[str, ...] = ()) -> 
 # name): the steps of a recursion, grounded predicates.
 _WORKING_TABLE = re.compile(r"CREATE TABLE ((?:synalog_home\.)?(?:synalog_home|pg_temp)\.\w+)", re.IGNORECASE)
 
+
+# A table that stays on PostgreSQL: a grounded predicate's.
+_PSQL_LASTING_TABLE = re.compile(r'CREATE TABLE (synalog_home\.(?:\w+|"(?:[^"]|"")+"))', re.IGNORECASE)
 
 # A table of a run, in a schema every session shares: its name ends with the
 # run's tag, `_r`, the time the run started (Unix seconds, 7 digits in base

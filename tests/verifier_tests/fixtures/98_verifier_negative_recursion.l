@@ -1,5 +1,6 @@
 # Verifier Test: A depends on not A through recursion.
 # Expected Error: StratificationError
+# Expected Message: Negative recursion cycle: A -> B
 #
 # (from tests/programs/verifier/08_negative_recursion.l)
 

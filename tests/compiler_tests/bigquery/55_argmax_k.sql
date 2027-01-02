@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_3_Score AS (SELECT * FROM (
   
     SELECT
@@ -42,4 +45,4 @@ SELECT
   TeamLeaders.top2 AS top2,
   TeamLeaders.bottom1 AS bottom1
 FROM
-  t_0_TeamLeaders AS TeamLeaders ORDER BY team;
+  t_0_TeamLeaders AS TeamLeaders ORDER BY team NULLS LAST;

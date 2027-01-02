@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
@@ -41,4 +44,4 @@ SELECT
 FROM
   t_0_V AS V
 WHERE
-  (CASE WHEN (V.x < 0) THEN 0 WHEN (V.x > 10) THEN 10 ELSE V.x END > -1) ORDER BY k;
+  (CASE WHEN (V.x < 0) THEN 0 WHEN (V.x > 10) THEN 10 ELSE V.x END > -1) ORDER BY k NULLS LAST;

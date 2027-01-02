@@ -67,4 +67,4 @@ FROM
   t_1_V AS V, t_1_V AS t_0_V
 WHERE
   (V.id < t_0_V.id) AND
-  (((((V.x) + (t_0_V.x)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((V.x) + (t_0_V.x)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((V.x) + (t_0_V.x)) * toInt8(1)) - ((toFloat64(V.x)) + (toFloat64(t_0_V.x)))) > 4.6e18, 0), 'integer overflow') /* overflow */) = 0) ORDER BY a;
+  (((V.x) + (t_0_V.x)) = 0) ORDER BY a;

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_S AS (SELECT * FROM (
   
     SELECT
@@ -87,4 +90,4 @@ SELECT
   MAX(S.day) AS last
 FROM
   t_0_S AS S
-GROUP BY shop ORDER BY shop, first, last;
+GROUP BY shop ORDER BY shop NULLS LAST, first NULLS LAST, last NULLS LAST;

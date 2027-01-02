@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_S AS (SELECT * FROM (
   
     SELECT
@@ -87,4 +90,4 @@ SELECT
   SUM(S.qty) AS u
 FROM
   t_0_S AS S
-GROUP BY S.shop, S.product ORDER BY shop, product;
+GROUP BY S.shop, S.product ORDER BY shop NULLS LAST, product NULLS LAST;

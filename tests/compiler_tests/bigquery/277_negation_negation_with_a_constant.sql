@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
   x_3 AS x
 FROM
@@ -8,4 +11,4 @@ WHERE
   FROM
     (SELECT 'singleton' as s) as unused_singleton
   WHERE
-    (x_3 = 2)) IS NULL) ORDER BY x;
+    (x_3 = 2)) IS NULL) ORDER BY x NULLS LAST;

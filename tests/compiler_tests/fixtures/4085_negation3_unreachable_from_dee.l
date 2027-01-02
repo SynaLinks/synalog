@@ -1,4 +1,5 @@
 # Test: People dee cannot reach by follows. (from tests/programs/negation3/unreachable_from_dee.l)
+# Expected Message (bigquery, trino, presto, databricks, clickhouse): This recursion takes more steps than a SQL script can hold
 
 U(u: "ann", age: 31);
 U(u: "bob", age: 25);

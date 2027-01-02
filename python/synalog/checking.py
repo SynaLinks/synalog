@@ -17,6 +17,7 @@ from collections.abc import Mapping
 from pathlib import Path
 
 from .column_types import types_held
+from .discover import SCALAR
 from . import _synalog
 from . import project as projects
 from .runners import Session, run_plan, session
@@ -163,6 +164,11 @@ _SIGNED = {"tinyint", "smallint", "mediumint", "int", "integer", "bigint", "int8
 _UNSIGNED = {"utinyint", "usmallint", "uinteger"}
 _FLOATS = {"float", "double", "real", "float32", "float64", "bfloat16"}
 _LARGER = {"hugeint", "uhugeint", "ubigint", "uint8", "uint16", "uint32", "uint64", "int128", "int256", "uint128", "uint256"}
+#: Types whose values are equal when they are the same, whatever the column.
+_PLAIN = {
+    "date", "date32", "time", "timetz", "timestamp", "timestamptz", "timestamp_s", "timestamp_ms", "timestamp_ns",
+    "timestamp_ntz", "timestamp_ltz", "datetime", "datetime64", "uuid",
+}
 #: Digits a decimal keeps when it is compared as a double.
 _EXACT_DIGITS = 15
 #: How each engine names the type of a value; MySQL has no such function.
@@ -173,6 +179,8 @@ def _types_held(table: str, column: str, s: Session) -> set[str]:
     """The types of a column, or those of SQLite's values."""
     quote = "`" if s.engine in ("mysql", "databricks") else '"'
     name = quote + column.replace(quote, quote * 2) + quote
+    if s.engine != "mysql":
+        table = _synalog.table_reference(table, s.engine)
     if s.engine == "duckdb":
         return {row[1].lower() for row in s.run(f"DESCRIBE SELECT {name} FROM {table}")[1]}
     if s.engine == "mysql":
@@ -194,7 +202,8 @@ def _types_held(table: str, column: str, s: Session) -> set[str]:
 
 def _kind(type_: str, engine: str) -> str:
     """What a database type holds, as far as a proof tells them apart."""
-    word = re.match(r"\w*", type_)[0]
+    scalar = SCALAR.fullmatch(type_)
+    word = scalar[1] if scalar else ""  # a list of numbers is no number
     if word in ("bool", "boolean"):
         return "boolean"
     if word in _FLOATS:
@@ -207,6 +216,10 @@ def _kind(type_: str, engine: str) -> str:
         return "large integer"
     if word in _SIGNED | _UNSIGNED:
         return "integer"
+    if word in _PLAIN:
+        return "plain"
+    # Any other type (a union, a list, JSON) as text: only the data tells how
+    # its values compare.
     return "text"
 
 

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_4_Employees AS (SELECT * FROM (
   
     SELECT
@@ -95,4 +98,4 @@ SELECT
 FROM
   t_0_Span AS Span
 WHERE
-  (Span.n > 1) ORDER BY manager_id;
+  (Span.n > 1) ORDER BY manager_id NULLS LAST;

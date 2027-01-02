@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Users AS (SELECT * FROM (
   
     SELECT
@@ -41,4 +44,4 @@ SELECT
 FROM
   t_0_Users AS Users, t_1_Departments AS Departments
 WHERE
-  (Departments.id = Users.dept) ORDER BY user_name;
+  (Departments.id = Users.dept) ORDER BY user_name NULLS LAST;
