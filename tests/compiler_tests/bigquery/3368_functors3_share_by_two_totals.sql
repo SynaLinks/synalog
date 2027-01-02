@@ -70,6 +70,6 @@ t_2_Ta AS (SELECT
 FROM
   t_1_Sale AS t_4_Sale)
 SELECT
-  ((Tt.t) / NULLIF(Ta.t, 0)) AS share
+  (CAST(Tt.t AS FLOAT64) / NULLIF(Ta.t, 0)) AS share
 FROM
   t_0_Tt AS Tt, t_2_Ta AS Ta;

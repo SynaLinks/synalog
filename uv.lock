@@ -3329,6 +3329,7 @@ dev = [
     { name = "clickhouse-connect" },
     { name = "duckdb", version = "1.5.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "duckdb", version = "2.0.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "google-cloud-bigquery" },
     { name = "logica" },
     { name = "matplotlib", version = "3.10.9", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "matplotlib", version = "3.11.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
@@ -3373,6 +3374,7 @@ provides-extras = ["all-engines", "bigquery", "clickhouse", "databricks", "mysql
 dev = [
     { name = "clickhouse-connect", specifier = ">=1.12.0" },
     { name = "duckdb" },
+    { name = "google-cloud-bigquery" },
     { name = "logica" },
     { name = "matplotlib" },
     { name = "presto-python-client" },

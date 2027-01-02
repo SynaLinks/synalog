@@ -133,13 +133,25 @@ FROM
   t_5_Trouble_MultBodyAggAux AS Trouble_MultBodyAggAux
 GROUP BY 1)
 SELECT
-  Spend.who AS who
+  synalog_computed.synalog_v0 AS who
 FROM
-  t_0_Spend AS Spend
+  (WITH synalog_read0 AS (
+    SELECT
+      Spend.who AS synalog_v0
+    FROM
+      t_0_Spend AS Spend
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[synalog_v0] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, t_4_Trouble AS Trouble
+    WHERE
+      (Trouble.who = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_h0
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[synalog_read0.synalog_v0] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_4_Trouble AS Trouble
-  WHERE
-    (Trouble.who = Spend.who)) IS NULL) ORDER BY who;
+  (synalog_computed.synalog_c0 IS NULL) ORDER BY who;

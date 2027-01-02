@@ -6,7 +6,10 @@ SET join_use_nulls = 1;
 SET allow_experimental_correlated_subqueries = 1;
 SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
+SET allow_experimental_nullable_tuple_type = 1;
 SET transform_null_in = 1;
+SET allow_suspicious_types_in_group_by = 1;
+SET allow_suspicious_types_in_order_by = 1;
 
 SELECT
   if(2 = 0, NULL, toInt64(intDiv(-7, if(2 = 0, 1, 2)))) AS q;

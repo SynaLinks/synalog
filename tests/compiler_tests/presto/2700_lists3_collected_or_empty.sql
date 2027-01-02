@@ -43,17 +43,29 @@ t_1_L AS (SELECT * FROM (
    UNION ALL
   
     SELECT
-      t_2_G.g AS g,
-      ARRAY[] AS l
+      synalog_computed.synalog_v0 AS g,
+      CAST(ARRAY[] AS array(bigint)) AS l
     FROM
-      t_3_G AS t_2_G
+      (WITH synalog_read0 AS (
+        SELECT
+          t_2_G.g AS synalog_v0
+        FROM
+          t_3_G AS t_2_G
+      )
+      SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+      FROM synalog_read0
+      LEFT JOIN (
+        SELECT
+          MIN(1) AS synalog_value,
+          synalog_outer.synalog_h0 AS synalog_h0
+        FROM
+          (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[synalog_v0] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.C AS t_4_C
+        WHERE
+          (t_4_C.g = synalog_outer.synalog_k0)
+        GROUP BY synalog_outer.synalog_h0
+      ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[synalog_read0.synalog_v0] AS JSON))) AS synalog_computed
     WHERE
-      ((SELECT
-        MIN(1) AS synalog_value
-      FROM
-        synalog_home.synalog_home.C AS t_4_C
-      WHERE
-        (t_4_C.g = t_2_G.g)) IS NULL)
+      (synalog_computed.synalog_c0 IS NULL)
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

@@ -86,7 +86,7 @@ WITH t_4_I AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_1_L AS (SELECT
   I.`order` AS `order`,
-  ARRAY_AGG(I.item order by [I.pos][offset(0)]) AS l
+  ARRAY_AGG(I.item order by I.pos = I.pos desc, [I.pos][offset(0)]) AS l
 FROM
   t_4_I AS I
 GROUP BY `order`)

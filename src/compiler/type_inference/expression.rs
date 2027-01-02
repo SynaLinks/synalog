@@ -8,6 +8,7 @@
 //! Ported from Python: type_inference/types/expression.py
 
 use super::built_in::built_in_restrictions;
+use super::intersection::intersect;
 use super::types::Type;
 use std::fmt;
 use std::hash::{Hash, Hasher};
@@ -87,13 +88,14 @@ impl Expression {
         }
     }
 
+    /// The type all elements of a list have (`[null, "a"]` holds texts), if they match.
+    pub fn element_type(elements: &[Expression]) -> Option<Type> {
+        elements.iter().try_fold(Type::Any, |known, element| intersect(known, element.get_type().clone()).ok())
+    }
+
     /// Create a list literal expression.
     pub fn list_literal(elements: Vec<Expression>) -> Self {
-        let element_type = if let Some(first) = elements.first() {
-            first.get_type().clone()
-        } else {
-            Type::Any
-        };
+        let element_type = Self::element_type(&elements).unwrap_or(Type::Any);
         Expression::ListLiteral {
             elements,
             expr_type: Type::list(element_type),

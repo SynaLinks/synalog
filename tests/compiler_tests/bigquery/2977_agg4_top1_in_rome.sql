@@ -17,7 +17,7 @@ WITH t_2_S AS (SELECT * FROM (
       "oslo" AS shop,
       "2026-01-17" AS day,
       "cake" AS product,
-      null AS qty,
+      CAST(null AS INT64) AS qty,
       4.0 AS price
    UNION ALL
   
@@ -62,7 +62,7 @@ WITH t_2_S AS (SELECT * FROM (
       "lima" AS shop,
       "2026-01-30" AS day,
       "tea" AS product,
-      null AS qty,
+      CAST(null AS INT64) AS qty,
       3.25 AS price
    UNION ALL
   
@@ -85,7 +85,7 @@ WITH t_2_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_T AS (SELECT
-  ARRAY_AGG(S.id order by  [S.price][offset(0)] desc, [S.id][offset(0)] desc limit 1) AS l
+  ARRAY_AGG(S.id order by S.price != S.price desc, [S.price][offset(0)] desc, S.id != S.id desc, [S.id][offset(0)] desc limit 1) AS l
 FROM
   t_2_S AS S
 WHERE

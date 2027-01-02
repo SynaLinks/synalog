@@ -181,22 +181,38 @@ t_1_Member_MultBodyAggAux AS (SELECT * FROM (
    UNION ALL
   
     SELECT
-      t_4_Person.person_id AS person_id,
-      t_5_Team.team_id AS team_id,
-      t_6_Events.changed_at AS valid_from,
+      synalog_computed.synalog_v0 AS person_id,
+      synalog_computed.synalog_v1 AS team_id,
+      synalog_computed.synalog_v2 AS valid_from,
       '9999-12-31' AS valid_to
     FROM
-      synalog_home.synalog_home.Person AS t_4_Person, synalog_home.synalog_home.Team AS t_5_Team, t_3_Events AS t_6_Events
+      (WITH synalog_read0 AS (
+        SELECT
+          t_4_Person.person_id AS synalog_v0,
+          t_5_Team.team_id AS synalog_v1,
+          t_6_Events.changed_at AS synalog_v2
+        FROM
+          synalog_home.synalog_home.Person AS t_4_Person, synalog_home.synalog_home.Team AS t_5_Team, t_3_Events AS t_6_Events
+        WHERE
+          (t_6_Events.person_id = t_4_Person.person_id) AND
+          (t_6_Events.team_id = t_5_Team.team_id)
+      )
+      SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+      FROM synalog_read0
+      LEFT JOIN (
+        SELECT
+          MIN(1) AS synalog_value,
+          synalog_outer.synalog_h0 AS synalog_h0,
+          synalog_outer.synalog_h2 AS synalog_h2
+        FROM
+          (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[synalog_v2] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.NextChange AS t_7_NextChange
+        WHERE
+          (t_7_NextChange.person_id = synalog_outer.synalog_k0) AND
+          (t_7_NextChange.changed_at = synalog_outer.synalog_k2)
+        GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h2
+      ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[synalog_read0.synalog_v2] AS JSON))) AS synalog_computed
     WHERE
-      ((SELECT
-        MIN(1) AS synalog_value
-      FROM
-        synalog_home.synalog_home.NextChange AS t_7_NextChange
-      WHERE
-        (t_7_NextChange.person_id = t_4_Person.person_id) AND
-        (t_7_NextChange.changed_at = t_6_Events.changed_at)) IS NULL) AND
-      (t_6_Events.person_id = t_4_Person.person_id) AND
-      (t_6_Events.team_id = t_5_Team.team_id)
+      (synalog_computed.synalog_c0 IS NULL)
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_Member AS (SELECT

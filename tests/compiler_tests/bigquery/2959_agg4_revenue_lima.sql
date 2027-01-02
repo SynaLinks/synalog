@@ -17,7 +17,7 @@ WITH t_0_S AS (SELECT * FROM (
       "oslo" AS shop,
       "2026-01-17" AS day,
       "cake" AS product,
-      null AS qty,
+      CAST(null AS INT64) AS qty,
       4.0 AS price
    UNION ALL
   
@@ -62,7 +62,7 @@ WITH t_0_S AS (SELECT * FROM (
       "lima" AS shop,
       "2026-01-30" AS day,
       "tea" AS product,
-      null AS qty,
+      CAST(null AS INT64) AS qty,
       3.25 AS price
    UNION ALL
   

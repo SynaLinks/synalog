@@ -32,4 +32,4 @@ SELECT
 FROM
   t_0_V AS V
 WHERE
-  (((V.x) / NULLIF(V.z, 0)) > 1);
+  (((CAST(V.x AS FLOAT64) / NULLIF(V.z, 0)) > 1 OR /* NaN */ ((CAST(V.x AS FLOAT64) / NULLIF(V.z, 0)) <> (CAST(V.x AS FLOAT64) / NULLIF(V.z, 0)) AND 1 = 1)));

@@ -533,14 +533,18 @@ impl Annotations {
                 // an aggregate of no rows is null (SUM's is 0 otherwise), a
                 // cast of a null is null (an error, or 0, otherwise), and a
                 // null is a member of a set holding one (negation, compiled
-                // as membership: `Dialect::negation_by_membership`).
+                // as membership: `Dialect::negation_by_membership`). A list that
+                // may be null is a Variant, which groups and sorts when allowed.
                 preamble.push_str(
                     "-- Initializing ClickHouse environment.\n\
                      SET join_use_nulls = 1;\n\
                      SET allow_experimental_correlated_subqueries = 1;\n\
                      SET aggregate_functions_null_for_empty = 1;\n\
                      SET cast_keep_nullable = 1;\n\
-                     SET transform_null_in = 1;\n",
+                     SET allow_experimental_nullable_tuple_type = 1;\n\
+                     SET transform_null_in = 1;\n\
+                     SET allow_suspicious_types_in_group_by = 1;\n\
+                     SET allow_suspicious_types_in_order_by = 1;\n",
                 );
                 // The database of the tables the program computes.
                 if !self.grounded_predicates().is_empty() {
@@ -683,11 +687,12 @@ impl Annotations {
     /// Generate ORDER BY SQL clause for a predicate.
     /// Handles DESC syntax: @OrderBy(Pred, "col1", "DESC") → ORDER BY col1 DESC
     pub fn order_by_clause(&self, pred_name: &str) -> String {
-        self.order_by_clause_of(pred_name, &|_| None)
+        self.order_by_clause_of(pred_name, &|_| None, &|_| false)
     }
 
-    /// `order_by_clause` of columns whose types `column_type` gives.
-    pub fn order_by_clause_of(&self, pred_name: &str, column_type: &dyn Fn(&str) -> Option<Type>) -> String {
+    /// `order_by_clause` of columns whose types `column_type` gives, and of
+    /// which `holds_floats` tells those that may hold a NaN.
+    pub fn order_by_clause_of(&self, pred_name: &str, column_type: &dyn Fn(&str) -> Option<Type>, holds_floats: &dyn Fn(&str) -> bool) -> String {
         match self.order_by(pred_name) {
             Some(order_by) if !order_by.is_empty() => {
                 let mut parts = Vec::new();
@@ -722,6 +727,14 @@ impl Annotations {
                         item
                     }
                 };
+                let sorted = |name: &str, item: String| -> String {
+                    let words: Vec<String> = item.split_whitespace().map(str::to_ascii_lowercase).collect();
+                    let (descending, first) = (words.iter().any(|w| w == "desc"), words.ends_with(&["nulls".into(), "first".into()]));
+                    match dialect.as_ref().filter(|d| d.misplaces_nan(first) && holds_floats(name)) {
+                        Some(d) => format!("{}, {}", d.nan_ordered(&crate::compiler::dialects::sql_column(name, d.as_ref()), descending, first), nulls_last(item)),
+                        None => nulls_last(item),
+                    }
+                };
                 for i in 0..len {
                     if order_by[i].eq_ignore_ascii_case("DESC") {
                         continue; // DESC is handled when processing the previous item
@@ -741,9 +754,9 @@ impl Annotations {
                         continue;
                     }
                     if i + 1 < len && order_by[i + 1].eq_ignore_ascii_case("DESC") {
-                        parts.push(nulls_last(format!("{} DESC", column(&order_by[i]))));
+                        parts.push(sorted(name, format!("{} DESC", column(&order_by[i]))));
                     } else {
-                        parts.push(nulls_last(column(&order_by[i])));
+                        parts.push(sorted(name, column(&order_by[i])));
                     }
                 }
                 format!(" ORDER BY {}", parts.join(", "))

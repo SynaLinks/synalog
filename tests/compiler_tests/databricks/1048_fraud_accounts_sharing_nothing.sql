@@ -26,13 +26,25 @@ WHERE
   (t_5_HasPhone.phone = t_4_HasPhone.phone)
 GROUP BY 1, 2)
 SELECT
-  t_0_Account.account AS account
+  synalog_computed.synalog_v0 AS account
 FROM
-  t_1_Account AS t_0_Account
+  (WITH synalog_read0 AS (
+    SELECT
+      t_0_Account.account AS synalog_v0
+    FROM
+      t_1_Account AS t_0_Account
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, t_3_Shares AS Shares
+    WHERE
+      (Shares.a = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_3_Shares AS Shares
-  WHERE
-    (Shares.a = t_0_Account.account)) IS NULL) ORDER BY account NULLS LAST;
+  (synalog_computed.synalog_c0 IS NULL) ORDER BY account NULLS LAST;

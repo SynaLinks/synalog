@@ -44,7 +44,7 @@ t_1_D AS (SELECT * FROM (
    UNION ALL
   
     SELECT
-      null AS dept,
+      CAST(null AS INT64) AS dept,
       "temp" AS dname,
       "lyon" AS city
   

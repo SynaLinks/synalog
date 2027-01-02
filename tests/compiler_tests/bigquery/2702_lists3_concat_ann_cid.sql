@@ -92,7 +92,7 @@ FROM
 GROUP BY customer)
 SELECT
   ARRAY_LENGTH(ARRAY_CONCAT(A.l, t_0_A.l)) AS n,
-  ("cap" IN UNNEST(ARRAY_CONCAT(A.l, t_0_A.l))) AS has_cap
+  ((CASE WHEN "cap" IS NOT NULL AND ARRAY_CONCAT(A.l, t_0_A.l) IS NOT NULL THEN EXISTS(SELECT 1 FROM UNNEST(ARRAY_CONCAT(A.l, t_0_A.l)) AS synalog_m WHERE synalog_m = "cap") END)) AS has_cap
 FROM
   t_1_A AS A, t_1_A AS t_0_A
 WHERE

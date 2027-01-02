@@ -33,7 +33,7 @@ WITH t_1_L AS (SELECT * FROM (
 SELECT * FROM (
 SELECT
   t_0_L.id AS id,
-  JSON_VALUE(x_4.value, '$' RETURNING DOUBLE) AS x
+  JSON_VALUE(x_4.value, '$' RETURNING SIGNED ERROR ON ERROR) AS x
 FROM
   t_1_L AS t_0_L, LATERAL (SELECT synalog_u.value FROM (SELECT t_0_L.l AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_4
 ) AS UNUSED_TABLE_NAME ORDER BY id IS NULL, id, x IS NULL, x;

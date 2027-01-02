@@ -204,16 +204,28 @@ FROM
   t_1_Reach_MultBodyAggAux_f6 AS Reach_MultBodyAggAux_f6
 GROUP BY 1)
 SELECT
-  Reach_sn_step.`to` AS `to`
+  synalog_computed.synalog_v0 AS `to`
 FROM
-  t_0_Reach_sn_step AS Reach_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Reach_sn_step.`to` AS synalog_v0
+    FROM
+      t_0_Reach_sn_step AS Reach_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, synalog_home.Reach_sn_full AS Reach_sn_full
+    WHERE
+      (Reach_sn_full.`to` <=> synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Reach_sn_full AS Reach_sn_full
-  WHERE
-    (Reach_sn_full.`to` <=> Reach_sn_step.`to`)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1;
 
 INSERT INTO synalog_home.Reach_sn_full SELECT * FROM synalog_home.Reach_sn_new;
@@ -247,16 +259,28 @@ FROM
   t_1_Reach_MultBodyAggAux_f1 AS Reach_MultBodyAggAux_f1
 GROUP BY 1)
 SELECT
-  Reach_sn_back_step.`to` AS `to`
+  synalog_computed.synalog_v0 AS `to`
 FROM
-  t_0_Reach_sn_back_step AS Reach_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Reach_sn_back_step.`to` AS synalog_v0
+    FROM
+      t_0_Reach_sn_back_step AS Reach_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, synalog_home.Reach_sn_full AS Reach_sn_full
+    WHERE
+      (Reach_sn_full.`to` <=> synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Reach_sn_full AS Reach_sn_full
-  WHERE
-    (Reach_sn_full.`to` <=> Reach_sn_back_step.`to`)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1;
 
 INSERT INTO synalog_home.Reach_sn_full SELECT * FROM synalog_home.Reach_sn_delta;
@@ -290,16 +314,28 @@ FROM
   t_1_Reach_MultBodyAggAux_f6 AS Reach_MultBodyAggAux_f6
 GROUP BY 1)
 SELECT
-  Reach_sn_step.`to` AS `to`
+  synalog_computed.synalog_v0 AS `to`
 FROM
-  t_0_Reach_sn_step AS Reach_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Reach_sn_step.`to` AS synalog_v0
+    FROM
+      t_0_Reach_sn_step AS Reach_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, synalog_home.Reach_sn_full AS Reach_sn_full
+    WHERE
+      (Reach_sn_full.`to` <=> synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Reach_sn_full AS Reach_sn_full
-  WHERE
-    (Reach_sn_full.`to` <=> Reach_sn_step.`to`)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1;
 
 INSERT INTO synalog_home.Reach_sn_full SELECT * FROM synalog_home.Reach_sn_new;
@@ -333,16 +369,28 @@ FROM
   t_1_Reach_MultBodyAggAux_f1 AS Reach_MultBodyAggAux_f1
 GROUP BY 1)
 SELECT
-  Reach_sn_back_step.`to` AS `to`
+  synalog_computed.synalog_v0 AS `to`
 FROM
-  t_0_Reach_sn_back_step AS Reach_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Reach_sn_back_step.`to` AS synalog_v0
+    FROM
+      t_0_Reach_sn_back_step AS Reach_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, synalog_home.Reach_sn_full AS Reach_sn_full
+    WHERE
+      (Reach_sn_full.`to` <=> synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Reach_sn_full AS Reach_sn_full
-  WHERE
-    (Reach_sn_full.`to` <=> Reach_sn_back_step.`to`)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1;
 
 INSERT INTO synalog_home.Reach_sn_full SELECT * FROM synalog_home.Reach_sn_delta;
@@ -376,16 +424,28 @@ FROM
   t_1_Reach_MultBodyAggAux_f6 AS Reach_MultBodyAggAux_f6
 GROUP BY 1)
 SELECT
-  Reach_sn_step.`to` AS `to`
+  synalog_computed.synalog_v0 AS `to`
 FROM
-  t_0_Reach_sn_step AS Reach_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Reach_sn_step.`to` AS synalog_v0
+    FROM
+      t_0_Reach_sn_step AS Reach_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, synalog_home.Reach_sn_full AS Reach_sn_full
+    WHERE
+      (Reach_sn_full.`to` <=> synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Reach_sn_full AS Reach_sn_full
-  WHERE
-    (Reach_sn_full.`to` <=> Reach_sn_step.`to`)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1;
 
 INSERT INTO synalog_home.Reach_sn_full SELECT * FROM synalog_home.Reach_sn_new;

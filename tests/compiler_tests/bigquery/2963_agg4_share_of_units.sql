@@ -17,7 +17,7 @@ WITH t_3_S AS (SELECT * FROM (
       "oslo" AS shop,
       "2026-01-17" AS day,
       "cake" AS product,
-      null AS qty,
+      CAST(null AS INT64) AS qty,
       4.0 AS price
    UNION ALL
   
@@ -62,7 +62,7 @@ WITH t_3_S AS (SELECT * FROM (
       "lima" AS shop,
       "2026-01-30" AS day,
       "tea" AS product,
-      null AS qty,
+      CAST(null AS INT64) AS qty,
       3.25 AS price
    UNION ALL
   
@@ -96,6 +96,6 @@ FROM
   t_3_S AS t_5_S)
 SELECT
   t_0_U.shop AS shop,
-  ((t_0_U.u) / NULLIF(t_1_T.t, 0)) AS share
+  (CAST(t_0_U.u AS FLOAT64) / NULLIF(t_1_T.t, 0)) AS share
 FROM
   t_2_U AS t_0_U, t_4_T AS t_1_T ORDER BY shop NULLS LAST, share NULLS LAST;

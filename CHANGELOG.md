@@ -18,7 +18,7 @@ carries it.
 - Declared types: `Orders(id:, amount:) :- orders(id:, amount:), id ~ Required(Int), amount ~ Decimal(12, 2);` says what a table's columns hold (`Num`, `Int`, `Float`, `Decimal(p, s)`, `Str`, `Bool`, `Time`, lists, records), and a column used as another type is refused when compiling. They are optional and filter no row. `x ~ Num`, inherited from Logica, was parsed but had no effect, and `check` refused it as a table named `~` (docs/language/index.md#tables).
 - `synalog discover` declares the types of the columns it reads, from the database's schema. Discovering a project again adds the types to its tables, so a rule that uses a column as another type is then refused.
 - `synalog verify` compares the declared types with the database's, and fails on one that does not match, or on a `Required` column with nulls (docs/cli.md).
-- Proofs: `synalog program.l verify` says which assertions hold whatever the data, by the rules alone or given other assertions, which only the data can confirm (`✓ Revenue.positive proved`), and does not run those on the data. `synalog.verify` does the same in Python, on a connection of the caller's too, with a result per assertion and why it is not proved; `synalog.prove` looks for one proof, without a database. Every engine has them but BigQuery. Z3 is part of the package: nothing else to install. On macOS the package now needs version 13.3 or later ([Proving assertions](docs/assertions.md#proving-assertions)).
+- Proofs: `synalog program.l verify` says which assertions hold whatever the data, by the rules alone or given other assertions, which only the data can confirm (`✓ Revenue.positive proved`), and does not run those on the data. `synalog.verify` does the same in Python, on a connection of the caller's too, with a result per assertion and why it is not proved; `synalog.prove` looks for one proof, without a database. Every engine has them. Z3 is part of the package: nothing else to install. On macOS the package now needs version 13.3 or later ([Proving assertions](docs/assertions.md#proving-assertions)).
 - `Clingo(predicates, facts)`, Logica's: the models of the rules marked `couldbe`, `cantbe` and `shouldbe`, on every engine, with `ClingoFact`, `ExtractClingoCall`, `RenderClingoModel` and `ISum` ([Constrained search](docs/language/constrained-search.md)). Clingo is part of the package: nothing else to install. The other engines get the models with the query: they run each call once, not per row, nor in a recursion. A predicate whose rule calls `Clingo` needs `@ConstrainedSearch(P, models_limit: 100)`, with `time_limit:` in seconds if wanted, in place of the settings Logica reads from `@Engine`. These names are now reserved. Building Synalog from source needs CMake and a C++ compiler.
 
 ### Removed
@@ -37,6 +37,7 @@ carries it.
 - The other errors of the verifier that only stated the problem say how to fix it too: an unbound variable, an arity mismatch, an unknown column, a reserved name, a directive, a functor, a front matter name. So do the errors of the command line, the project file and the files to load (`synalog run p.l V` is answered with the order to write), and the syntax and compile errors a program can cause: `Could not parse proposition` shows the forms a condition takes, and `and` between conditions is answered with `,` (it was `&&`, which holds inside a value only). One about a predicate that does not exist is worded as everywhere else, with the closest name: `@OrderBy(Zed): undefined predicate 'Zed': ...`.
 - `check` refuses a lowercase function in a value (`upper(s)`, `foo(x)`), which it let through as a table for the database to refuse, and suggests the built-in it stands for.
 - `check` and the compiler refuse a built-in function given too few or too many arguments, and say which it takes. The extra ones were ignored without a word: `Range(3, 5)` ran as `Range(3)`, `Div(7, 2, 9)` as `Div(7, 2)`. `Log` takes one argument on every engine: SQLite alone took a base.
+- A list of values of two types, `[1, "a"]` or `[[1], ["a"]]`, is refused when compiling, as a type error: only its first value was looked at, and some engines refused it, others not.
 
 ### Fixed
 
@@ -71,7 +72,7 @@ carries it.
 - Of the items of a list that have the same score, `ArgMax{…}` takes the greatest and `ArgMin{…}` the least, as over rows: ClickHouse, Trino, Presto and Databricks took the first.
 - MySQL: `ArgMax=`, `ArgMin=`, `ArgMaxK`, `ArgMinK` and `Array=` whose score is a constant (`ArgMax= i -> 1`) were in the order of the items, not of the score.
 - The type of what `ArgMax`, `ArgMin`, `Min`, `Max`, `Mode`, `Array`, `Sort`, `Unique`, `List`, `Set` and `Element` give is known, of rows and in `{…}`: `ToString` of a number picked is the same text on every engine (`1`, where some gave `1.0`), and on MySQL a text picked has no quotes.
-- `Sort`, `Unique` and `Set` give their values in order, a null last (first on BigQuery), on every engine: MySQL ordered fractions wrong, SQLite put nulls first, `Set` had no order on SQLite, Trino, Presto and Databricks, and a null was left out by `Unique` on DuckDB, ClickHouse and MySQL, by `Set` on ClickHouse and by `Sort` on MySQL.
+- `Sort`, `Unique` and `Set` give their values in order, a null last, on every engine: MySQL ordered fractions wrong, SQLite put nulls first, `Set` had no order on SQLite, Trino, Presto and Databricks, and a null was left out by `Unique` on DuckDB, ClickHouse and MySQL, by `Set` on ClickHouse and by `Sort` on MySQL.
 - Lists of lists work on PostgreSQL: they were arrays of two dimensions, which refused lists of different lengths, counted every number in `Size`, and failed in `List=`, `Set=`, `ArgMin=` and `in`. A list in a list is `jsonb` there. A table's column of several dimensions (`int[][]`) is read as a list of lists when it is declared (`x ~ [[Int]]`), read as one (`y in x, z in y`), or, for a program that runs, when the database says so; `discover` writes its type `[[Int]]`, not `[Int]`.
 - `discover` writes the types of records, of lists of them and of PostgreSQL's own (`CREATE TYPE ... AS`): `home ~ {zip: Str, at: {lat: Float}}`, and `verify` compares them field by field. `{a: Int, ...}` is the type of a record that has other fields: those `discover` has no type for (a JSON), or whose name is none here.
 - Whole numbers and floats go together on ClickHouse in `Coalesce`, `if`, `Greatest`, `Least`, a list, `ArrayConcat` and the rules of a predicate: it has no type for both, and refused to group, sum or compare them. A column must be known to be a float: declared `Float`, or, for a program that runs, said to be by the database.
@@ -100,10 +101,31 @@ carries it.
 - PostgreSQL: `is` against a column of nulls only was a type error.
 - Python 3.10, which has DuckDB 1: a csv's whole numbers past 64 bits lost their digits, and a time with a zone could not be read (`pytz` is now installed there).
 - PostgreSQL: of two runs that wrote the same grounded table, or needed the same new record type, for the first time at once, one failed with `duplicate key value`. They take turns.
-- ClickHouse: a decimal divided was cut to its scale (`10.25 / 2` gave 5.12), and `Size(Split(null, ","))` was 1; it is the size of a null list there, 0.
-- BigQuery: `==` compares lists; a list of lists, which BigQuery does not have, is refused by `compile` with what to write instead.
+- ClickHouse: a decimal divided was cut to its scale (`10.25 / 2` gave 5.12).
+- BigQuery: a null, an empty list, or a record holding one, written beside a text, a list or a record was refused (`STRUCT(null)` is a whole number's there); so were lists of whole numbers beside lists of floats, `%` of a fraction, a comparison with a null written out, `Mode=`, a text with a line break, and grouping by a list. Lists compare with `==`, and lists and records are ordered by what they hold, as on the other engines (`[2]` before `[10]`).
+- BigQuery: `synalog search` failed on every predicate (`REGEXP_LIKE` does not exist there). A null came first in `Sort`, `Unique` and `Set`, and made `!(x in [1, null])` null; a NaN equalled nothing and came first; a window per fraction was refused; `TryCast(x, "INTEGER")` kept numbers past 32 bits; a decimal divided kept 9 digits; `Join` of nulls alone was refused; the types of stored columns were not read. All are as on the other engines.
+- SQLite, MySQL, Databricks, BigQuery: in the order of a window (`CumulativeSum(x, group, t)`), a row with a null came first; it comes last, as on the other engines and as with `@OrderBy`.
+- ClickHouse: `@OrderBy(P, "x desc")` put a NaN after the numbers; it is the greatest, as elsewhere.
+- BigQuery: lists of lists work (an inner list is held in a record, `{synalog_l: [1, 2]}`, in the SQL and in the tables it writes; `synalog run` gives the list).
+- ClickHouse: a list collected from a number column of a table the program does not declare was read as a list of texts when its elements were.
 - Two files of the same name in two folders can be imported together (`import north.sales.P; import south.sales.S;`).
 - An error about several variables or predicates names the same one at every run.
+- A null list is null on ClickHouse, as on the other engines, and not an empty list: its `Size` is null, `l is null` holds, and a `List` of no rows is null.
+- An empty list or one of nulls (`[]`, `[null]`) goes with any other list on every engine: in `if`, `Coalesce`, `==`, `is`, `in`, `ArrayConcat`, the rules of a predicate and the fields of a record. PostgreSQL, Trino, Presto, Databricks and ClickHouse refused some of them, whose type they did not know.
+- `ArrayConcat` with a null list is null on DuckDB and PostgreSQL too, which took it for an empty one.
+- An aggregate per row may read its row anywhere (`combine += a :- T(v: a), a > b`, inside another, in `@OrderBy`, in an aggregate) on ClickHouse, Trino, Presto and Databricks, which refused it or, ClickHouse, could count rows twice.
+- Databricks: an aggregate per row (`Sum{ v :- V(k:, v:) }`, `Max{ x :- x in l }`) of a table that several rules define stopped on Spark with "key not found".
+- BigQuery: `Set`, `Sort` and `Unique` of records of a table whose columns are not declared took two that differ by a field the program does not name for one.
+- BigQuery: `ToString` of a NaN is `NaN`, where the query failed.
+- `in`: a null sought in a list that is empty or holds nulls alone gives null on every engine, where it was false on PostgreSQL and DuckDB. On ClickHouse, a list of whole numbers can be sought among lists of floats, and the other way round.
+- PostgreSQL: a rule can read the elements of `[null]` as numbers.
+- DuckDB before 2.0 (the last for Python 3.10): a list or a record of whole numbers is no longer equal to a constant one of floats near them, as `[2]` was to `[2.5]`.
+- BigQuery: a list that holds a null is returned and stored, where the query failed. One that may hold a null is an array of records there, `{synalog_v: 1}`: `synalog … run` gives the list, your own client the records.
+- `ToString` of an infinity is `Infinity` or `-Infinity` on every engine: BigQuery and SQLite wrote `inf`.
+- BigQuery: assertions are proved, as on the other engines. The end-to-end tests run there too, on an emulator (docs/engines.md).
+- An aggregate per row of its row's values alone (`Max{ g :- P(f:), f >= g }`) is one per row on MySQL, which gave one row for the whole query, and on BigQuery.
+- `T(k:, ..r)`, every column of `T` but `k`, and a column of it, `r.x`, work on every engine: the SQL was BigQuery's. Of a table whose columns are not declared, DuckDB, Databricks, ClickHouse and BigQuery only.
+- A whole number compared with a NaN on Presto, and a list with a written one that holds a null on Trino, no longer stop the query.
 
 ## 3.1.0 - 2026-12-23
 

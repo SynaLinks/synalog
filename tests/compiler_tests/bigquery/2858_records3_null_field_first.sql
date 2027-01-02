@@ -5,7 +5,7 @@ WITH t_0_N AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      STRUCT(null AS a, 1 AS b) AS r
+      STRUCT(CAST(null AS STRING) AS a, 1 AS b) AS r
    UNION ALL
   
     SELECT

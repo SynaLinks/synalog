@@ -44,7 +44,7 @@ t_1_L AS (SELECT * FROM (
   
     SELECT
       t_2_G.g AS g,
-      ARRAY[] AS l
+      CAST(ARRAY[] AS array(bigint)) AS l
     FROM
       t_3_G AS t_2_G
     WHERE

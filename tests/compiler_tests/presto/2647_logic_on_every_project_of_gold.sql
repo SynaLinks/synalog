@@ -142,28 +142,56 @@ t_4_A AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_Missing AS (SELECT
-  t_2_Person.id AS id,
-  Proj.pid AS pid
+  synalog_computed.synalog_v0 AS id,
+  synalog_computed.synalog_v1 AS pid
 FROM
-  t_0_Person AS t_2_Person, t_3_Proj AS Proj
+  (WITH synalog_read0 AS (
+    SELECT
+      t_2_Person.id AS synalog_v0,
+      Proj.pid AS synalog_v1
+    FROM
+      t_0_Person AS t_2_Person, t_3_Proj AS Proj
+    WHERE
+      (Proj.team = t_2_Person.team)
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1 FROM synalog_read0) AS synalog_outer, t_4_A AS A
+    WHERE
+      (A.id = synalog_outer.synalog_k0) AND
+      (A.pid = synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_4_A AS A
-  WHERE
-    (A.id = t_2_Person.id) AND
-    (A.pid = Proj.pid)) IS NULL) AND
-  (Proj.team = t_2_Person.team))
+  (synalog_computed.synalog_c0 IS NULL))
 SELECT
-  Person.id AS id
+  synalog_computed.synalog_v0 AS id
 FROM
-  t_0_Person AS Person
+  (WITH synalog_read0 AS (
+    SELECT
+      Person.id AS synalog_v0
+    FROM
+      t_0_Person AS Person
+    WHERE
+      (Person.team = 'gold')
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, t_1_Missing AS Missing
+    WHERE
+      (Missing.id = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_h0
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_1_Missing AS Missing
-  WHERE
-    (Missing.id = Person.id)) IS NULL) AND
-  (Person.team = 'gold');
+  (synalog_computed.synalog_c0 IS NULL);

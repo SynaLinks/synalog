@@ -483,18 +483,32 @@ FROM
   t_1_Chain_MultBodyAggAux_f8 AS Chain_MultBodyAggAux_f8
 GROUP BY 1, 2)
 SELECT
-  Chain_sn_step.employee_id AS employee_id,
-  Chain_sn_step.manager_id AS manager_id
+  synalog_computed.synalog_v0 AS employee_id,
+  synalog_computed.synalog_v1 AS manager_id
 FROM
-  t_0_Chain_sn_step AS Chain_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Chain_sn_step.employee_id AS synalog_v0,
+      Chain_sn_step.manager_id AS synalog_v1
+    FROM
+      t_0_Chain_sn_step AS Chain_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1 FROM synalog_read0) AS synalog_outer, synalog_home.Chain_sn_full AS Chain_sn_full
+    WHERE
+      (Chain_sn_full.employee_id <=> synalog_outer.synalog_k0) AND
+      (Chain_sn_full.manager_id <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Chain_sn_full AS Chain_sn_full
-  WHERE
-    (Chain_sn_full.employee_id <=> Chain_sn_step.employee_id) AND
-    (Chain_sn_full.manager_id <=> Chain_sn_step.manager_id)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.Chain_sn_full SELECT * FROM synalog_home.Chain_sn_new;
@@ -554,18 +568,32 @@ FROM
   t_1_Chain_MultBodyAggAux_f1 AS Chain_MultBodyAggAux_f1
 GROUP BY 1, 2)
 SELECT
-  Chain_sn_back_step.employee_id AS employee_id,
-  Chain_sn_back_step.manager_id AS manager_id
+  synalog_computed.synalog_v0 AS employee_id,
+  synalog_computed.synalog_v1 AS manager_id
 FROM
-  t_0_Chain_sn_back_step AS Chain_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Chain_sn_back_step.employee_id AS synalog_v0,
+      Chain_sn_back_step.manager_id AS synalog_v1
+    FROM
+      t_0_Chain_sn_back_step AS Chain_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1 FROM synalog_read0) AS synalog_outer, synalog_home.Chain_sn_full AS Chain_sn_full
+    WHERE
+      (Chain_sn_full.employee_id <=> synalog_outer.synalog_k0) AND
+      (Chain_sn_full.manager_id <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Chain_sn_full AS Chain_sn_full
-  WHERE
-    (Chain_sn_full.employee_id <=> Chain_sn_back_step.employee_id) AND
-    (Chain_sn_full.manager_id <=> Chain_sn_back_step.manager_id)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.Chain_sn_full SELECT * FROM synalog_home.Chain_sn_delta;
@@ -625,18 +653,32 @@ FROM
   t_1_Chain_MultBodyAggAux_f8 AS Chain_MultBodyAggAux_f8
 GROUP BY 1, 2)
 SELECT
-  Chain_sn_step.employee_id AS employee_id,
-  Chain_sn_step.manager_id AS manager_id
+  synalog_computed.synalog_v0 AS employee_id,
+  synalog_computed.synalog_v1 AS manager_id
 FROM
-  t_0_Chain_sn_step AS Chain_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Chain_sn_step.employee_id AS synalog_v0,
+      Chain_sn_step.manager_id AS synalog_v1
+    FROM
+      t_0_Chain_sn_step AS Chain_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1 FROM synalog_read0) AS synalog_outer, synalog_home.Chain_sn_full AS Chain_sn_full
+    WHERE
+      (Chain_sn_full.employee_id <=> synalog_outer.synalog_k0) AND
+      (Chain_sn_full.manager_id <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Chain_sn_full AS Chain_sn_full
-  WHERE
-    (Chain_sn_full.employee_id <=> Chain_sn_step.employee_id) AND
-    (Chain_sn_full.manager_id <=> Chain_sn_step.manager_id)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.Chain_sn_full SELECT * FROM synalog_home.Chain_sn_new;
@@ -696,18 +738,32 @@ FROM
   t_1_Chain_MultBodyAggAux_f1 AS Chain_MultBodyAggAux_f1
 GROUP BY 1, 2)
 SELECT
-  Chain_sn_back_step.employee_id AS employee_id,
-  Chain_sn_back_step.manager_id AS manager_id
+  synalog_computed.synalog_v0 AS employee_id,
+  synalog_computed.synalog_v1 AS manager_id
 FROM
-  t_0_Chain_sn_back_step AS Chain_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Chain_sn_back_step.employee_id AS synalog_v0,
+      Chain_sn_back_step.manager_id AS synalog_v1
+    FROM
+      t_0_Chain_sn_back_step AS Chain_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1 FROM synalog_read0) AS synalog_outer, synalog_home.Chain_sn_full AS Chain_sn_full
+    WHERE
+      (Chain_sn_full.employee_id <=> synalog_outer.synalog_k0) AND
+      (Chain_sn_full.manager_id <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Chain_sn_full AS Chain_sn_full
-  WHERE
-    (Chain_sn_full.employee_id <=> Chain_sn_back_step.employee_id) AND
-    (Chain_sn_full.manager_id <=> Chain_sn_back_step.manager_id)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.Chain_sn_full SELECT * FROM synalog_home.Chain_sn_delta;
@@ -767,18 +823,32 @@ FROM
   t_1_Chain_MultBodyAggAux_f8 AS Chain_MultBodyAggAux_f8
 GROUP BY 1, 2)
 SELECT
-  Chain_sn_step.employee_id AS employee_id,
-  Chain_sn_step.manager_id AS manager_id
+  synalog_computed.synalog_v0 AS employee_id,
+  synalog_computed.synalog_v1 AS manager_id
 FROM
-  t_0_Chain_sn_step AS Chain_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Chain_sn_step.employee_id AS synalog_v0,
+      Chain_sn_step.manager_id AS synalog_v1
+    FROM
+      t_0_Chain_sn_step AS Chain_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1 FROM synalog_read0) AS synalog_outer, synalog_home.Chain_sn_full AS Chain_sn_full
+    WHERE
+      (Chain_sn_full.employee_id <=> synalog_outer.synalog_k0) AND
+      (Chain_sn_full.manager_id <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Chain_sn_full AS Chain_sn_full
-  WHERE
-    (Chain_sn_full.employee_id <=> Chain_sn_step.employee_id) AND
-    (Chain_sn_full.manager_id <=> Chain_sn_step.manager_id)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.Chain_sn_full SELECT * FROM synalog_home.Chain_sn_new;
@@ -838,18 +908,32 @@ FROM
   t_1_Chain_MultBodyAggAux_f1 AS Chain_MultBodyAggAux_f1
 GROUP BY 1, 2)
 SELECT
-  Chain_sn_back_step.employee_id AS employee_id,
-  Chain_sn_back_step.manager_id AS manager_id
+  synalog_computed.synalog_v0 AS employee_id,
+  synalog_computed.synalog_v1 AS manager_id
 FROM
-  t_0_Chain_sn_back_step AS Chain_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Chain_sn_back_step.employee_id AS synalog_v0,
+      Chain_sn_back_step.manager_id AS synalog_v1
+    FROM
+      t_0_Chain_sn_back_step AS Chain_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1 FROM synalog_read0) AS synalog_outer, synalog_home.Chain_sn_full AS Chain_sn_full
+    WHERE
+      (Chain_sn_full.employee_id <=> synalog_outer.synalog_k0) AND
+      (Chain_sn_full.manager_id <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Chain_sn_full AS Chain_sn_full
-  WHERE
-    (Chain_sn_full.employee_id <=> Chain_sn_back_step.employee_id) AND
-    (Chain_sn_full.manager_id <=> Chain_sn_back_step.manager_id)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.Chain_sn_full SELECT * FROM synalog_home.Chain_sn_delta;

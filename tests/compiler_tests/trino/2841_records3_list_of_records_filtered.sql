@@ -14,8 +14,8 @@ WITH t_0_T AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  x_1.n AS n
+  IF(x_1 IS NULL, NULL, x_1.n) AS n
 FROM
   t_0_T AS T, UNNEST(TRANSFORM(T.l, synalog_e -> ROW(synalog_e))) as pushkin(x_1)
 WHERE
-  (x_1.v > 1) ORDER BY n;
+  (IF(x_1 IS NULL, NULL, x_1.v) > 1) ORDER BY n;

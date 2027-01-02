@@ -10,4 +10,4 @@ create sequence if not exists synalog_home.eternal_logical_sequence;
 SELECT
   x_1.unnested_pod AS x
 FROM
-  (select unnest(ARRAY_CONCAT([1, 2], [3])) as unnested_pod) as x_1 ORDER BY x;
+  (select unnest(([1, 2] || [3])) as unnested_pod) as x_1 ORDER BY x;

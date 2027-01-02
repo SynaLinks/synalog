@@ -114,9 +114,9 @@ fn search_duckdb_uses_regexp_matches() {
 }
 
 #[test]
-fn search_bigquery_uses_regexp_like() {
+fn search_bigquery_uses_regexp_contains() {
     let sql = search_sql("bigquery", PROGRAM, "Test", "ship.*");
-    assert!(sql.contains("REGEXP_LIKE("), "BigQuery should use REGEXP_LIKE(), got:\n{}", sql);
+    assert!(sql.contains("REGEXP_CONTAINS("), "BigQuery should use REGEXP_CONTAINS(), got:\n{}", sql);
 }
 
 #[test]

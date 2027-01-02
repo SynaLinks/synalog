@@ -33,7 +33,8 @@ pub enum Style {
     Doubled(char),
     /// Quoted by `d` with backslash escapes: a backslash doubled, the quote
     /// `\u0022` (with `quote_as_code`, `d` being `"`) or escaped, and with
-    /// `dollar` a dollar `\u0024`.
+    /// `dollar` a dollar `\u0024`; a line break `\n` or `\r`, which
+    /// BigQuery's literal does not hold.
     Backslashed(char, bool, bool),
     /// PostgreSQL's `E'...'`: a quote doubled, a backslash too.
     Postgres,
@@ -52,6 +53,10 @@ pub open spec fn piece(style: Style, c: char) -> Seq<char> {
                 if quote_as_code { seq!['\\', 'u', '0', '0', '2', '2'] } else { seq!['\\', d] }
             } else if dollar && c == '$' {
                 seq!['\\', 'u', '0', '0', '2', '4']
+            } else if c == '\n' {
+                seq!['\\', 'n']
+            } else if c == '\r' {
+                seq!['\\', 'r']
             } else {
                 seq![c]
             }
@@ -238,6 +243,11 @@ pub open spec fn lex_backslashed(t: Seq<char>, d: char) -> Option<(Seq<char>, in
                 Some((v, n)) => Some((seq![t[1]] + v, n + 2)),
                 None => None,
             }
+        } else if t.len() >= 2 && (t[1] == 'n' || t[1] == 'r') {
+            match lex_backslashed(t.subrange(2, t.len() as int), d) {
+                Some((v, n)) => Some((seq![if t[1] == 'n' { '\n' } else { '\r' }] + v, n + 2)),
+                None => None,
+            }
         } else if t.len() >= 6 && t[1] == 'u' && t[2] == '0' && t[3] == '0' && t[4] == '2' && (t[5] == '2' || t[5] == '4') {
             match lex_backslashed(t.subrange(6, t.len() as int), d) {
                 Some((v, n)) => Some((seq![if t[5] == '2' { '"' } else { '$' }] + v, n + 6)),
@@ -354,6 +364,12 @@ pub fn backslashed(s: &Vec<char>, d: char, quote_as_code: bool, dollar: bool) ->
             out.push('0');
             out.push('2');
             out.push('4');
+        } else if c == '\n' {
+            out.push('\\');
+            out.push('n');
+        } else if c == '\r' {
+            out.push('\\');
+            out.push('r');
         } else {
             out.push(c);
         }

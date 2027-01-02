@@ -15,7 +15,7 @@ WITH t_3_S AS (SELECT * FROM (
       2 AS id,
       "north" AS r,
       "ax" AS p,
-      null AS q,
+      CAST(null AS INT64) AS q,
       10.0 AS pr
    UNION ALL
   
@@ -40,7 +40,7 @@ WITH t_3_S AS (SELECT * FROM (
       "south" AS r,
       "cy" AS p,
       7 AS q,
-      null AS pr
+      CAST(null AS INT64) AS pr
    UNION ALL
   
     SELECT
@@ -55,13 +55,13 @@ WITH t_3_S AS (SELECT * FROM (
       7 AS id,
       "east" AS r,
       "bo" AS p,
-      null AS q,
-      null AS pr
+      CAST(null AS INT64) AS q,
+      CAST(null AS INT64) AS pr
    UNION ALL
   
     SELECT
       8 AS id,
-      null AS r,
+      CAST(null AS STRING) AS r,
       "ax" AS p,
       4 AS q,
       9.0 AS pr
@@ -69,7 +69,7 @@ WITH t_3_S AS (SELECT * FROM (
   
     SELECT
       9 AS id,
-      null AS r,
+      CAST(null AS STRING) AS r,
       "dz" AS p,
       6 AS q,
       1.0 AS pr
@@ -106,6 +106,6 @@ FROM
   t_3_S AS S
 GROUP BY p)
 SELECT
-  ARRAY_AGG(t_0_T.p order by  [t_0_T.t][offset(0)] desc, [t_0_T.p][offset(0)] desc limit 1)[OFFSET(0)] AS b
+  ARRAY_AGG(t_0_T.p order by t_0_T.t != t_0_T.t desc, [t_0_T.t][offset(0)] desc, t_0_T.p != t_0_T.p desc, [t_0_T.p][offset(0)] desc limit 1)[OFFSET(0)] AS b
 FROM
   t_2_T AS t_0_T;

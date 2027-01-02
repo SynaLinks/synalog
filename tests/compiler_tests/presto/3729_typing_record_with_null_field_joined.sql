@@ -5,12 +5,12 @@ WITH t_0_A AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      CAST(ROW(null) AS ROW(v double)) AS r
+      CAST(CAST(ROW(null) AS ROW(v double)) AS ROW(v bigint)) AS r
    UNION ALL
   
     SELECT
       2 AS k,
-      CAST(CAST(ROW(3) AS ROW(v bigint)) AS ROW(v double)) AS r
+      CAST(ROW(3) AS ROW(v bigint)) AS r
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_B AS (SELECT * FROM (

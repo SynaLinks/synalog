@@ -5,17 +5,17 @@ WITH t_0_N AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      CAST(CAST(ROW('x', 1) AS ROW(a varchar, b bigint)) AS ROW(a varchar, b double)) AS r
+      CAST(ROW('x', 1) AS ROW(a varchar, b bigint)) AS r
    UNION ALL
   
     SELECT
       2 AS k,
-      CAST(CAST(ROW(null, 2) AS ROW(a varchar, b bigint)) AS ROW(a varchar, b double)) AS r
+      CAST(ROW(null, 2) AS ROW(a varchar, b bigint)) AS r
    UNION ALL
   
     SELECT
       3 AS k,
-      CAST(ROW('z', null) AS ROW(a varchar, b double)) AS r
+      CAST(CAST(ROW('z', null) AS ROW(a varchar, b double)) AS ROW(a varchar, b bigint)) AS r
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

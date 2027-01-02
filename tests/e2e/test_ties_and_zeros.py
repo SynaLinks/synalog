@@ -11,7 +11,7 @@ import pytest
 import synalog
 from synalog.column_types import types_held
 
-ENGINES = ("duckdb", "sqlite", "psql", "mysql", "clickhouse", "trino", "presto", "databricks")
+ENGINES = ("duckdb", "sqlite", "psql", "mysql", "clickhouse", "trino", "presto", "databricks", "bigquery")
 on = pytest.mark.parametrize("engine", [pytest.param(e, marks=pytest.mark.engine(e)) for e in ENGINES])
 
 
@@ -99,7 +99,7 @@ def test_a_zero_is_a_zero(engine, name, held, runner_for):
     table = {"trino": "memory.default.zeros", "presto": "memory.default.zeros", "psql": "public.zeros", "databricks": "default.zeros"}.get(
         engine, "synalog.zeros"
     )
-    double = {"clickhouse": "Nullable(Float64)", "psql": "double precision"}.get(engine, "DOUBLE")
+    double = {"clickhouse": "Nullable(Float64)", "psql": "double precision", "bigquery": "FLOAT64"}.get(engine, "DOUBLE")
     minus = "CAST('-0.0' AS " + double + ")"
     create = f"CREATE TABLE {table} (i {'Int64' if engine == 'clickhouse' else 'INT'}, x {double})"
     runner.setup(

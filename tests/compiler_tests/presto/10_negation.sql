@@ -33,44 +33,81 @@ SELECT * FROM (
   
     SELECT
       'odd' AS test_name,
-      x_5 AS x
+      synalog_computed.synalog_v0 AS x
     FROM
-      UNNEST(TRANSFORM(FILTER(SEQUENCE(0, 10), x -> x < 10), synalog_e -> ROW(synalog_e))) as pushkin(x_5)
+      (WITH synalog_read0 AS (
+        SELECT
+          x_5 AS synalog_v0
+        FROM
+          UNNEST(TRANSFORM(FILTER(SEQUENCE(0, 10), x -> x < 10), synalog_e -> ROW(synalog_e))) as pushkin(x_5)
+      )
+      SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+      FROM synalog_read0
+      LEFT JOIN (
+        SELECT
+          MIN(1) AS synalog_value,
+          synalog_outer.synalog_h0 AS synalog_h0
+        FROM
+          (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Even AS Even
+        WHERE
+          (Even.col0 = synalog_outer.synalog_k0)
+        GROUP BY synalog_outer.synalog_h0
+      ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON))) AS synalog_computed
     WHERE
-      ((SELECT
-        MIN(1) AS synalog_value
-      FROM
-        synalog_home.synalog_home.Even AS Even
-      WHERE
-        (Even.col0 = x_5)) IS NULL)
+      (synalog_computed.synalog_c0 IS NULL)
    UNION ALL
   
     SELECT
       'not_prime' AS test_name,
-      x_5 AS x
+      synalog_computed.synalog_v0 AS x
     FROM
-      UNNEST(TRANSFORM(FILTER(SEQUENCE(0, 10), x -> x < 10), synalog_e -> ROW(synalog_e))) as pushkin(x_5)
+      (WITH synalog_read0 AS (
+        SELECT
+          x_5 AS synalog_v0
+        FROM
+          UNNEST(TRANSFORM(FILTER(SEQUENCE(0, 10), x -> x < 10), synalog_e -> ROW(synalog_e))) as pushkin(x_5)
+        WHERE
+          (x_5 > 1)
+      )
+      SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+      FROM synalog_read0
+      LEFT JOIN (
+        SELECT
+          MIN(1) AS synalog_value,
+          synalog_outer.synalog_h0 AS synalog_h0
+        FROM
+          (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, t_0_Prime AS Prime
+        WHERE
+          (Prime.col0 = synalog_outer.synalog_k0)
+        GROUP BY synalog_outer.synalog_h0
+      ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON))) AS synalog_computed
     WHERE
-      (x_5 > 1) AND
-      ((SELECT
-        MIN(1) AS synalog_value
-      FROM
-        t_0_Prime AS Prime
-      WHERE
-        (Prime.col0 = x_5)) IS NULL)
+      (synalog_computed.synalog_c0 IS NULL)
    UNION ALL
   
     SELECT
       'even_not_prime' AS test_name,
-      Even.col0 AS x
+      synalog_computed.synalog_v0 AS x
     FROM
-      synalog_home.synalog_home.Even AS Even
+      (WITH synalog_read0 AS (
+        SELECT
+          Even.col0 AS synalog_v0
+        FROM
+          synalog_home.synalog_home.Even AS Even
+      )
+      SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+      FROM synalog_read0
+      LEFT JOIN (
+        SELECT
+          MIN(1) AS synalog_value,
+          synalog_outer.synalog_h0 AS synalog_h0
+        FROM
+          (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, t_0_Prime AS Prime
+        WHERE
+          (Prime.col0 = synalog_outer.synalog_k0)
+        GROUP BY synalog_outer.synalog_h0
+      ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON))) AS synalog_computed
     WHERE
-      ((SELECT
-        MIN(1) AS synalog_value
-      FROM
-        t_0_Prime AS Prime
-      WHERE
-        (Prime.col0 = Even.col0)) IS NULL)
+      (synalog_computed.synalog_c0 IS NULL)
   
 ) AS UNUSED_TABLE_NAME  ORDER BY test_name, x ;

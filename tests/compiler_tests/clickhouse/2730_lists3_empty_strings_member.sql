@@ -6,29 +6,32 @@ SET join_use_nulls = 1;
 SET allow_experimental_correlated_subqueries = 1;
 SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
+SET allow_experimental_nullable_tuple_type = 1;
 SET transform_null_in = 1;
+SET allow_suspicious_types_in_group_by = 1;
+SET allow_suspicious_types_in_order_by = 1;
 
 WITH t_0_S AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      ['a', 'b'] AS l
+      CAST(arrayElement(arrayMap(synalog_c -> if(isNull(synalog_c), NULL, CAST(ifNull(synalog_c, []) AS Array(Nullable(String)))), [['a', 'b']]), 1) AS Variant(Array(Nullable(String)))) AS l
    UNION ALL
   
     SELECT
       2 AS k,
-      CAST([] AS Array(Nullable(String))) AS l
+      CAST(arrayElement(arrayMap(synalog_c -> if(isNull(synalog_c), NULL, CAST(ifNull(synalog_c, []) AS Array(Nullable(String)))), [CAST([] AS Array(Nullable(String)))]), 1) AS Variant(Array(Nullable(String)))) AS l
    UNION ALL
   
     SELECT
       3 AS k,
-      CAST([] AS Array(Nullable(String))) AS l
+      CAST(arrayElement(arrayMap(synalog_c -> if(isNull(synalog_c), NULL, CAST(ifNull(synalog_c, []) AS Array(Nullable(String)))), [CAST(null AS Variant(Array(Nullable(String))))]), 1) AS Variant(Array(Nullable(String)))) AS l
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   S.k AS k
 FROM
   t_0_S AS S
-  ARRAY JOIN S.l AS x_3
+  ARRAY JOIN arrayConcat(S.l) AS x_3
 WHERE
   ('a' = x_3);

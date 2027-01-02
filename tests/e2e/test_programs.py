@@ -41,7 +41,7 @@ def expectations():
 
 def _params():
     # An expectation is numbered within its program: its name stays when
-    # other programs are added (tests/e2e/known_failures.py names it).
+    # other programs are added.
     params = []
     for engine in ENGINES:
         seen: dict[Path, int] = {}

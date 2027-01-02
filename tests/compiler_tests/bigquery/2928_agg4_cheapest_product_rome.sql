@@ -17,7 +17,7 @@ WITH t_1_S AS (SELECT * FROM (
       "oslo" AS shop,
       "2026-01-17" AS day,
       "cake" AS product,
-      null AS qty,
+      CAST(null AS INT64) AS qty,
       4.0 AS price
    UNION ALL
   
@@ -62,7 +62,7 @@ WITH t_1_S AS (SELECT * FROM (
       "lima" AS shop,
       "2026-01-30" AS day,
       "tea" AS product,
-      null AS qty,
+      CAST(null AS INT64) AS qty,
       3.25 AS price
    UNION ALL
   
@@ -85,7 +85,7 @@ WITH t_1_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  ARRAY_AGG(S.product order by [S.price][offset(0)], [S.product][offset(0)] limit 1)[OFFSET(0)] AS p
+  ARRAY_AGG(S.product order by S.price = S.price desc, [S.price][offset(0)], S.product = S.product desc, [S.product][offset(0)] limit 1)[OFFSET(0)] AS p
 FROM
   t_1_S AS S
 WHERE

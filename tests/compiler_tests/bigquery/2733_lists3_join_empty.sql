@@ -2,4 +2,4 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  ARRAY_TO_STRING(ARRAY[], ",") AS s;
+  ARRAY_TO_STRING(CAST(ARRAY[] AS ARRAY<STRING>), ",") AS s;

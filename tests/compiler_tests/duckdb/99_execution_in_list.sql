@@ -12,4 +12,4 @@ SELECT
 FROM
   (select unnest([1, 2, 3, 4]) as unnested_pod) as x_3
 WHERE
-  (list_contains([2, 4], x_3.unnested_pod)) ORDER BY x;
+  ((CASE WHEN x_3.unnested_pod IS NOT NULL THEN list_contains([2, 4], x_3.unnested_pod) END)) ORDER BY x;

@@ -12,7 +12,7 @@ WITH t_0_R AS (SELECT * FROM (
   
     SELECT
       2 AS k,
-      null AS x,
+      CAST(null AS INT64) AS x,
       "a" AS s,
       false AS b
    UNION ALL
@@ -20,7 +20,7 @@ WITH t_0_R AS (SELECT * FROM (
     SELECT
       3 AS k,
       2 AS x,
-      null AS s,
+      CAST(null AS STRING) AS s,
       true AS b
    UNION ALL
   
@@ -28,7 +28,7 @@ WITH t_0_R AS (SELECT * FROM (
       4 AS k,
       5 AS x,
       "c" AS s,
-      null AS b
+      CAST(null AS BOOL) AS b
    UNION ALL
   
     SELECT
@@ -47,8 +47,8 @@ WITH t_0_R AS (SELECT * FROM (
   
     SELECT
       7 AS k,
-      null AS x,
-      null AS s,
+      CAST(null AS INT64) AS x,
+      CAST(null AS STRING) AS s,
       false AS b
    UNION ALL
   
@@ -61,6 +61,6 @@ WITH t_0_R AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   R.k AS k,
-  ((R.x) / NULLIF(2, 0)) AS h
+  (CAST(R.x AS FLOAT64) / NULLIF(2, 0)) AS h
 FROM
   t_0_R AS R ORDER BY h NULLS LAST, k NULLS LAST;

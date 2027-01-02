@@ -23,14 +23,14 @@ WITH t_2_V AS (SELECT * FROM (
   
     SELECT
       4 AS k,
-      null AS x,
+      CAST(null AS INT64) AS x,
       "x" AS s
    UNION ALL
   
     SELECT
       5 AS k,
       12 AS x,
-      null AS s
+      CAST(null AS STRING) AS s
    UNION ALL
   
     SELECT

@@ -19,6 +19,6 @@ WITH t_1_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  ARRAY_AGG(V.id order by  [V.s][offset(0)] desc, [V.id][offset(0)] desc limit 1)[OFFSET(0)] AS w
+  ARRAY_AGG(V.id order by V.s != V.s desc, [V.s][offset(0)] desc, V.id != V.id desc, [V.id][offset(0)] desc limit 1)[OFFSET(0)] AS w
 FROM
   t_1_V AS V;

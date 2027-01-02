@@ -5,12 +5,12 @@ WITH t_0_P AS (SELECT * FROM (
   
     SELECT
       1 AS id,
-      JSON_OBJECT('name', 'a', 'score', 1.5, 'tags', JSON_ARRAY('x')) AS r
+      JSON_OBJECT('name', 'a', 'score', 1.5, 'tags', JSON(JSON_ARRAY('x'))) AS r
    UNION ALL
   
     SELECT
       2 AS id,
-      JSON_OBJECT('name', 'b', 'score', null, 'tags', JSON_ARRAY()) AS r
+      JSON_OBJECT('name', 'b', 'score', null, 'tags', JSON(JSON_ARRAY())) AS r
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

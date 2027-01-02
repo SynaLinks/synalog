@@ -38,10 +38,6 @@ use crate::compiler::universe::SynalogProgram;
 use crate::parser::Json;
 use crate::verifier::recursion_under;
 
-/// The engines whose queries the formula is known to describe: those that
-/// tests compare proofs with (`tests/cli/test_proofs.py`, `tests/e2e/test_proofs_live.py`).
-const ENGINES: &[&str] = &["duckdb", "sqlite", "psql", "mysql", "clickhouse", "trino", "presto", "databricks"];
-
 /// What an engine does its own way, of what the formula describes.
 #[derive(Debug, Clone, Copy, Default)]
 struct Dialect {
@@ -54,7 +50,7 @@ struct Dialect {
 impl Dialect {
     fn of(engine: &str) -> Self {
         Dialect {
-            nan_apart: matches!(engine, "clickhouse" | "trino" | "presto"),
+            nan_apart: matches!(engine, "clickhouse" | "trino" | "presto" | "bigquery"),
             integer_booleans: matches!(engine, "sqlite" | "mysql"),
         }
     }
@@ -96,14 +92,6 @@ fn attempt(
     axioms: &[Translation],
     seconds: f64,
 ) -> Result<Found, String> {
-    if !ENGINES.contains(&program.engine()) {
-        return Err(format!(
-            "proofs follow the queries of {}, not of {}: ask for one with '--engine {}'",
-            ENGINES.join(", "),
-            program.engine(),
-            ENGINES[0]
-        ));
-    }
     let rules: Vec<&Json> = parsed.as_object()["rule"].as_array().iter().collect();
     if let Some(name) = recursion_under(&rules, &goal.predicate) {
         return Err(format!(

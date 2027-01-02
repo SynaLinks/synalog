@@ -19,15 +19,28 @@ FROM
   t_2_Stock AS Stock
 GROUP BY 1, 2)
 SELECT
-  t_0_In.item AS item
+  synalog_computed.synalog_v0 AS item
 FROM
-  t_1_In AS t_0_In
+  (WITH synalog_read0 AS (
+    SELECT
+      t_0_In.item AS synalog_v0
+    FROM
+      t_1_In AS t_0_In
+    WHERE
+      (t_0_In.warehouse = "south")
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, t_1_In AS t_3_In
+    WHERE
+      (t_3_In.warehouse = "north") AND
+      (t_3_In.item = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_1_In AS t_3_In
-  WHERE
-    (t_3_In.warehouse = "north") AND
-    (t_3_In.item = t_0_In.item)) IS NULL) AND
-  (t_0_In.warehouse = "south");
+  (synalog_computed.synalog_c0 IS NULL);

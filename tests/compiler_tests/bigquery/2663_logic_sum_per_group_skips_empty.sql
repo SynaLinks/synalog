@@ -65,7 +65,7 @@ t_1_Person AS (SELECT * FROM (
       2 AS id,
       "Bob" AS name,
       "red" AS team,
-      null AS age,
+      CAST(null AS INT64) AS age,
       false AS active
    UNION ALL
   
@@ -90,7 +90,7 @@ t_1_Person AS (SELECT * FROM (
       "Eve" AS name,
       "green" AS team,
       41 AS age,
-      null AS active
+      CAST(null AS BOOL) AS active
    UNION ALL
   
     SELECT

@@ -118,15 +118,31 @@ FROM
   t_2_Price AS Price
 GROUP BY 1, 2)
 SELECT
-  Event.id AS id
+  synalog_computed.synalog_v0 AS id
 FROM
-  t_0_Event AS Event
+  (WITH synalog_read0 AS (
+    SELECT
+      Event.id AS synalog_v0,
+      Event."at" AS synalog_v1,
+      Event."user" AS synalog_v2
+    FROM
+      t_0_Event AS Event
+    WHERE
+      (Event.kind = 'buy')
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h1 AS synalog_h1,
+      synalog_outer.synalog_h2 AS synalog_h2
+    FROM
+      (SELECT DISTINCT synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[synalog_v1] AS JSON)) AS synalog_h1, synalog_v2 AS synalog_k2, JSON_FORMAT(CAST(ARRAY[synalog_v2] AS JSON)) AS synalog_h2 FROM synalog_read0) AS synalog_outer, t_1_Priced AS Priced
+    WHERE
+      (Priced."user" = synalog_outer.synalog_k2) AND
+      (Priced.month = SUBSTR(synalog_outer.synalog_k1, 1, 7))
+    GROUP BY synalog_outer.synalog_h1, synalog_outer.synalog_h2
+  ) AS synalog_s0 ON synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[synalog_read0.synalog_v1] AS JSON)) AND synalog_s0.synalog_h2 = JSON_FORMAT(CAST(ARRAY[synalog_read0.synalog_v2] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_1_Priced AS Priced
-  WHERE
-    (Priced."user" = Event."user") AND
-    (Priced.month = SUBSTR(Event."at", 1, 7))) IS NULL) AND
-  (Event.kind = 'buy');
+  (synalog_computed.synalog_c0 IS NULL);

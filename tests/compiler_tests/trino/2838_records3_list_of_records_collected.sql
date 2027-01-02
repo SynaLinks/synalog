@@ -30,5 +30,5 @@ SELECT
 FROM
   t_1_C AS t_0_C, UNNEST(TRANSFORM(t_0_C.l, synalog_e -> ROW(synalog_e))) as pushkin(x_3)
 WHERE
-  (x_3.n > 0)
+  (IF(x_3 IS NULL, NULL, x_3.n) > 0)
 GROUP BY 1 ORDER BY g;

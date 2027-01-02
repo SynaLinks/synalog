@@ -3,12 +3,30 @@
 
 WITH t_1_L AS (SELECT * FROM VALUES
   (1, ARRAY(1, 2, 3)),
-  (2, ARRAY()),
+  (2, CAST(ARRAY() AS ARRAY<BIGINT>)),
   (3, ARRAY(7)),
   (4, ARRAY(5, 5, 9, 1))
 AS UNUSED_TABLE_NAME(k, l))
 SELECT
-  t_0_L.k AS k,
-  (SELECT MAX(synalog_p.synalog_c0) FROM LATERAL (SELECT explode(TRANSFORM(FILTER(COALESCE(t_0_L.l, ARRAY()), synalog_u0 -> (synalog_u0 > 3)), synalog_u0 -> synalog_u0)) AS synalog_c0) AS synalog_p) AS m
+  synalog_computed.synalog_v0 AS k,
+  synalog_computed.synalog_c0 AS m
 FROM
-  t_1_L AS t_0_L ORDER BY k NULLS LAST;
+  (WITH synalog_read0 AS (
+    SELECT
+      t_0_L.k AS synalog_v0,
+      t_0_L.l AS synalog_v1
+    FROM
+      t_1_L AS t_0_L
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MAX(x_4) AS synalog_value,
+      synalog_outer.synalog_k1 AS synalog_k1
+    FROM
+      (SELECT DISTINCT synalog_v1 AS synalog_k1 FROM synalog_read0) AS synalog_outer, LATERAL (SELECT explode(synalog_outer.synalog_k1) AS x_4) AS pushkin
+    WHERE
+      (x_4 > 3)
+    GROUP BY synalog_outer.synalog_k1
+  ) AS synalog_s0 ON synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1) AS synalog_computed ORDER BY k NULLS LAST;

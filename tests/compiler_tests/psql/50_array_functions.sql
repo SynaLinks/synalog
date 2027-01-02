@@ -23,8 +23,8 @@ WITH t_1_Lists AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_Concatenated AS (SELECT
   Lists.id AS id,
-  CARDINALITY(Lists.a || Lists.b) AS total_size,
-  (Lists.a || Lists.b)[0 + 1] AS head
+  CARDINALITY((SELECT synalog_a || synalog_b FROM (SELECT Lists.a AS synalog_a, Lists.b AS synalog_b) AS synalog_n WHERE synalog_a IS NOT NULL AND synalog_b IS NOT NULL)) AS total_size,
+  ((SELECT synalog_a || synalog_b FROM (SELECT Lists.a AS synalog_a, Lists.b AS synalog_b) AS synalog_n WHERE synalog_a IS NOT NULL AND synalog_b IS NOT NULL))[0 + 1] AS head
 FROM
   t_1_Lists AS Lists)
 SELECT

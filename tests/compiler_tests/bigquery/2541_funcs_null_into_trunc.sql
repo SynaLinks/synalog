@@ -2,4 +2,4 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  (CASE WHEN null < 0 THEN CEIL(null) ELSE FLOOR(null) END) AS v;
+  (CASE WHEN CAST(null AS INT64) < 0 THEN CEIL(CAST(null AS INT64)) ELSE FLOOR(CAST(null AS INT64)) END) AS v;

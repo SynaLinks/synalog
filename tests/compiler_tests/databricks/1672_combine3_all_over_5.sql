@@ -18,13 +18,25 @@ FROM
   t_2_Ship AS Ship
 GROUP BY 1)
 SELECT
-  t_0_Client.client AS client
+  synalog_computed.synalog_v0 AS client
 FROM
-  t_1_Client AS t_0_Client
+  (WITH synalog_read0 AS (
+    SELECT
+      t_0_Client.client AS synalog_v0
+    FROM
+      t_1_Client AS t_0_Client
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(t_3_Ship.kg) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, t_2_Ship AS t_3_Ship
+    WHERE
+      (t_3_Ship.client = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(t_3_Ship.kg) AS synalog_value
-  FROM
-    t_2_Ship AS t_3_Ship
-  WHERE
-    (t_3_Ship.client = t_0_Client.client)) > 5) ORDER BY client NULLS LAST;
+  (synalog_computed.synalog_c0 > 5) ORDER BY client NULLS LAST;

@@ -10,7 +10,7 @@ WITH t_0_T AS (SELECT * FROM (
   
     SELECT
       2 AS k,
-      ARRAY() AS l
+      CAST(ARRAY() AS ARRAY<STRUCT<n: STRING>>) AS l
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

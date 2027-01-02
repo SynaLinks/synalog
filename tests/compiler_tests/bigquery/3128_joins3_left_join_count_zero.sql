@@ -18,12 +18,12 @@ WITH t_1_E AS (SELECT * FROM (
     SELECT
       3 AS id,
       "b" AS g,
-      null AS v
+      CAST(null AS INT64) AS v
    UNION ALL
   
     SELECT
       4 AS id,
-      null AS g,
+      CAST(null AS STRING) AS g,
       5 AS v
   
 ) AS UNUSED_TABLE_NAME  ),

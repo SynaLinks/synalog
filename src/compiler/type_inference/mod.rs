@@ -34,6 +34,7 @@ mod inference;
 mod intersection;
 mod types;
 
+pub(crate) use built_in::built_in_restrictions;
 pub use builder::TypesGraphBuilder;
 pub use inference::TypeInference;
 pub use intersection::intersect;

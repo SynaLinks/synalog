@@ -105,7 +105,7 @@ Three things are verified, each at its own time:
 
 Assertions are first-order statements in the notation of [Lean](https://lean-lang.org/), a different language from the rules, so a mistake made in one is unlikely to be repeated in the other.
 
-**What a proof covers.** Joins, negation, conditions, `+`, `-` and `*` of integers, sums, counts, minimums and maximums. Recursion, division, and calculations on decimals or floats are not proved: assertions about them are checked on the data, where holding means that no counterexample is *there*. `verify` always says which of the two you got. Proofs work on every engine but BigQuery. No proof can tell whether "revenue" means what your finance team means: that part stays yours to review.
+**What a proof covers.** Joins, negation, conditions, `+`, `-` and `*` of integers, sums, counts, minimums and maximums. Recursion, division, and calculations on decimals or floats are not proved: assertions about them are checked on the data, where holding means that no counterexample is *there*. `verify` always says which of the two you got. Proofs work on every engine; on BigQuery, they are tested on an emulator only. No proof can tell whether "revenue" means what your finance team means: that part stays yours to review.
 
 ### Assertions
 
@@ -206,7 +206,7 @@ SQL makes logic hard for an agent to get right, and classical logic languages ar
 
 </div>
 
-The arithmetic is meant to be the same everywhere. Division keeps its fraction (`7 / 2` is `3.5`), an integer too large for the database is an error rather than a wrong number, and rounding, nulls and text conversions follow one rule on all engines, tested on each but BigQuery.
+The arithmetic is meant to be the same everywhere. Division keeps its fraction (`7 / 2` is `3.5`), an integer too large for the database is an error rather than a wrong number, and rounding, nulls and text conversions follow one rule on all engines, tested on each (BigQuery: on an emulator).
 
 ### Constrained search with Clingo
 
@@ -888,7 +888,7 @@ Running(customer:, day:, so_far: CumulativeSum(amount, customer, day), last_7: W
 | Trino | `trino` | |
 | Presto | `presto` | |
 | Databricks | `databricks` | Double-quoted string literals |
-| ClickHouse | `clickhouse` | 26.3 or later; a list is never null |
+| ClickHouse | `clickhouse` | 26.3 or later |
 | MySQL | `mysql` | 8.4 or later; lists and records are JSON |
 
 </div>

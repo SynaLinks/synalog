@@ -5,12 +5,12 @@ WITH t_0_U AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      null AS v
+      CAST(null AS INT64) AS v
    UNION ALL
   
     SELECT
       2 AS k,
-      ((1) / NULLIF(2, 0)) AS v
+      (CAST(1 AS FLOAT64) / NULLIF(2, 0)) AS v
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

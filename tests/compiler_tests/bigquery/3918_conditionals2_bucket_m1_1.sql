@@ -12,7 +12,7 @@ WITH t_0_V AS (SELECT * FROM (
     SELECT
       2 AS k,
       -3 AS x,
-      null AS s
+      CAST(null AS STRING) AS s
    UNION ALL
   
     SELECT
@@ -23,14 +23,14 @@ WITH t_0_V AS (SELECT * FROM (
   
     SELECT
       4 AS k,
-      null AS x,
+      CAST(null AS INT64) AS x,
       "d" AS s
    UNION ALL
   
     SELECT
       5 AS k,
       12 AS x,
-      null AS s
+      CAST(null AS STRING) AS s
    UNION ALL
   
     SELECT
@@ -41,6 +41,6 @@ WITH t_0_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   V.k AS k,
-  CASE WHEN (V.x IS null) THEN null WHEN (V.x < -1) THEN "low" WHEN (V.x < 1) THEN "mid" ELSE "high" END AS b
+  CASE WHEN (V.x IS null) THEN CAST(null AS STRING) WHEN (V.x < -1) THEN "low" WHEN (V.x < 1) THEN "mid" ELSE "high" END AS b
 FROM
   t_0_V AS V ORDER BY k NULLS LAST;

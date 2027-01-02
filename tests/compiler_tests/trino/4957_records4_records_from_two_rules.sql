@@ -5,12 +5,12 @@ WITH t_1_R AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      CAST(CAST(ROW('x', ARRAY[1]) AS ROW(a varchar, l array(bigint))) AS ROW(a varchar, l array(double))) AS r
+      CAST(ROW('x', ARRAY[1]) AS ROW(a varchar, l array(bigint))) AS r
    UNION ALL
   
     SELECT
       2 AS k,
-      CAST(ROW(null, ARRAY[]) AS ROW(a varchar, l array(double))) AS r
+      CAST(CAST(ROW(null, ARRAY[]) AS ROW(a varchar, l array(double))) AS ROW(a varchar, l array(bigint))) AS r
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

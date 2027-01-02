@@ -83,8 +83,10 @@ WITH t_0_Sale AS (SELECT * FROM (
       80 AS price
   
 ) AS UNUSED_TABLE_NAME  )
+SELECT * FROM (
 SELECT
   Sale.id AS id,
   CASE WHEN (((Sale.qty) * (Sale.price)) >= 100) THEN ((((Sale.qty) * (Sale.price))) * (0.9)) ELSE ((Sale.qty) * (Sale.price)) END AS t
 FROM
-  t_0_Sale AS Sale ORDER BY id NULLS LAST, t NULLS LAST;
+  t_0_Sale AS Sale
+) AS UNUSED_TABLE_NAME ORDER BY id NULLS LAST, COALESCE(t = t, FALSE) DESC, t NULLS LAST;

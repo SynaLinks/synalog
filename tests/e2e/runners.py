@@ -23,7 +23,7 @@ database: the engine itself refuses any other write. The tables a test reads
   - Trino, Presto: file-based access control (`access-control/` here).
   - SQLite: an authorizer refusing any write outside `synalog_home`.
   - DuckDB: the data is a database attached read-only.
-  - Spark has no access control: there, the statement check of `writes.py`,
+  - Spark and the BigQuery emulator have no access control: there, the statement check of `writes.py`,
     which reads every statement on every engine before it runs, is the guard.
 
 The ``Today``/``Now`` built-in concepts no longer need a runtime table — the
@@ -593,6 +593,140 @@ class MySQLRunner(Runner):
         return MySQLSession(self.connection | {"user": APP_USER, "password": APP_PASSWORD})
 
 
+class BigQueryRunner(Runner):
+    """BigQuery through synalog's own session (``BigQuerySession``), on an
+    emulator: see docker-compose.yml here. It has no access control."""
+
+    engine = "bigquery"
+    #: It slows down with each statement it has run, its memory included.
+    SESSIONS = 150
+    sessions = 0
+    #: It stops answering after some failures.
+    lost = False
+    #: Queries go to Google's reference implementation (googlesql.py), not to it.
+    judging = False
+
+    def __init__(self, port: int):
+        self.port = port
+
+    def client(self):
+        from google.api_core.client_options import ClientOptions
+        from google.auth.credentials import AnonymousCredentials
+        from google.cloud import bigquery
+
+        # The customer's tables are in `synalog`, as on MySQL and ClickHouse.
+        client = bigquery.Client(
+            project="test",
+            credentials=AnonymousCredentials(),
+            client_options=ClientOptions(api_endpoint=f"http://localhost:{self.port}"),
+            default_query_job_config=bigquery.QueryJobConfig(default_dataset="test.synalog"),
+        )
+        if "synalog" not in [d.dataset_id for d in client.list_datasets(retry=None, timeout=20)]:
+            client.create_dataset("synalog", retry=None, timeout=20)
+        return client
+
+    def open(self, setup):
+        BigQueryRunner.sessions += 1
+        session = _emulated(self.client())
+        for statement in setup:
+            session.run(statement)
+        return session
+
+    @classmethod
+    def refresh(cls) -> None:
+        """Start the emulator again, empty, when it needs it: between two
+        tests, whose tables it forgets."""
+        if not cls.lost and cls.sessions < cls.SESSIONS:
+            return
+        import subprocess
+        from pathlib import Path
+
+        compose = ["docker", "compose", "-f", str(Path(__file__).parent / "docker-compose.yml")]
+        subprocess.run([*compose, "up", "-d", "--wait", "--force-recreate", "bigquery"], check=True, capture_output=True)
+        cls.sessions, cls.lost = 0, False
+
+
+class _Rows(list):
+    def __init__(self, rows, schema):
+        super().__init__(rows)
+        self.schema = schema
+
+
+def _null_in_a_list(value) -> bool:
+    """Whether BigQuery would refuse to return it: the emulator does not."""
+    if isinstance(value, dict):
+        return any(map(_null_in_a_list, value.values()))
+    return isinstance(value, list) and any(v is None or _null_in_a_list(v) for v in value)
+
+
+def _emulated(client):
+    """synalog's session over a client of the emulator."""
+    import re
+
+    from synalog.runners import BigQuerySession
+
+    drop = re.compile(r"^DROP TABLE IF EXISTS ([^;\n]+?);?[ ]*$", re.MULTILINE)
+    function = re.compile(r"^CREATE TEMP FUNCTION .*$", re.MULTILINE)
+
+    class Session(BigQuerySession):
+        def __init__(self):
+            self.client = self
+            self.default_query_job_config = client.default_query_job_config
+
+        def get_table(self, name):
+            return client.get_table(name, retry=None, timeout=20)
+
+        def query(self, sql):
+            """A query, sent once: the client sends one that fails again for
+            minutes, and the emulator may never answer."""
+            if BigQueryRunner.judging:
+                from googlesql import Unjudged
+
+                raise Unjudged("the test holds a session of the emulator")
+            try:
+                rows = client.query_and_wait(sql, retry=None, job_retry=None, api_timeout=20, wait_timeout=20)
+            except Exception as e:
+                BigQueryRunner.lost |= any(sign in str(e) for sign in ("timed out", "onnection", "already created"))
+                raise
+            rows = _Rows(rows, rows.schema)
+            if any(_null_in_a_list(value) for row in rows for value in row.values()):
+                raise RuntimeError("Array cannot have a null element, as BigQuery says")
+            return type("Job", (), {"result": lambda _: rows})()
+
+        def execute(self, statement):
+            # The emulator keeps a table that SQL drops, but not one its API
+            # does: each goes there, in its place among the others.
+            functions, result, at = function.findall(statement), None, 0
+            for dropped in [*drop.finditer(statement), None]:
+                part = statement[at : dropped.start() if dropped else None]
+                if any(line.strip() and not line.startswith(("--", "CREATE TEMP FUNCTION")) for line in part.splitlines()):
+                    missing = [f for f in functions if f not in part]
+                    result = super().execute("\n".join([*missing, part]))
+                if dropped:
+                    name = dropped[1].replace("`", "")
+                    client.delete_table(f"test.{name if '.' in name else 'synalog.' + name}", not_found_ok=True, retry=None, timeout=20)
+                    at = dropped.end()
+            return result
+
+        def close(self):
+            client.close()
+
+    return Session()
+
+
+class GoogleSqlRunner(Runner):
+    """BigQuery's SQL on Google's reference implementation, which has no table."""
+
+    engine = "bigquery"
+
+    def open(self, setup):
+        from googlesql import GoogleSqlSession, Unjudged
+
+        if setup:
+            raise Unjudged("the test reads tables")
+        return GoogleSqlSession()
+
+
 _GRANTED: set[tuple] = set()
 
 
@@ -651,4 +785,8 @@ def make_runner(engine: str):
             os.environ.get("SYNALOG_E2E_MYSQL_USER", "root"),
             os.environ.get("SYNALOG_E2E_MYSQL_PASSWORD", "synalog"),
         )
+    if engine == "bigquery" and BigQueryRunner.judging:
+        return GoogleSqlRunner()
+    if engine == "bigquery":
+        return BigQueryRunner(int(os.environ.get("SYNALOG_E2E_BIGQUERY_PORT", "9050")))
     raise ValueError(f"No e2e runner for engine '{engine}'")

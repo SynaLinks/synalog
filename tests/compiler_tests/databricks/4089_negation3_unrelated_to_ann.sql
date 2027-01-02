@@ -21,22 +21,40 @@ t_2_F AS (SELECT * FROM VALUES
   ("ann", "cid")
 AS UNUSED_TABLE_NAME(a, b))
 SELECT
-  t_0_U.u AS v
+  synalog_computed.synalog_v0 AS v
 FROM
-  t_1_U AS t_0_U
+  (WITH synalog_read0 AS (
+    SELECT
+      t_0_U.u AS synalog_v0
+    FROM
+      t_1_U AS t_0_U
+    WHERE
+      (t_0_U.u != "ann")
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0, synalog_s1.synalog_value AS synalog_c1
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, t_2_F AS F
+    WHERE
+      (F.a = "ann") AND
+      (F.b = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, t_2_F AS t_3_F
+    WHERE
+      (t_3_F.a = synalog_outer.synalog_k0) AND
+      (t_3_F.b = "ann")
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s1 ON synalog_s1.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
 WHERE
-  (t_0_U.u != "ann") AND
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_2_F AS F
-  WHERE
-    (F.a = "ann") AND
-    (F.b = t_0_U.u)) IS NULL) AND
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_2_F AS t_3_F
-  WHERE
-    (t_3_F.a = t_0_U.u) AND
-    (t_3_F.b = "ann")) IS NULL) ORDER BY v NULLS LAST;
+  (synalog_computed.synalog_c0 IS NULL) AND
+  (synalog_computed.synalog_c1 IS NULL) ORDER BY v NULLS LAST;

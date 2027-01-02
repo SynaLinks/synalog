@@ -12,19 +12,19 @@ WITH t_0_Data AS (SELECT * FROM (
     SELECT
       2 AS col0,
       "Bob" AS col1,
-      null AS col2
+      CAST(null AS STRING) AS col2
    UNION ALL
   
     SELECT
       3 AS col0,
-      null AS col1,
+      CAST(null AS STRING) AS col1,
       "charlie@example.com" AS col2
    UNION ALL
   
     SELECT
       4 AS col0,
-      null AS col1,
-      null AS col2
+      CAST(null AS STRING) AS col1,
+      CAST(null AS STRING) AS col2
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

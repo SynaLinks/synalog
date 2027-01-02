@@ -10,4 +10,4 @@ DO $$ BEGIN if not exists (select 'I(am) :- I(think)' from pg_type where typname
 SELECT
   x_1 AS x
 FROM
-  UNNEST(ARRAY[1, 2] || ARRAY[3]) as x_1 ORDER BY x;
+  UNNEST((SELECT synalog_a || synalog_b FROM (SELECT ARRAY[1, 2] AS synalog_a, ARRAY[3] AS synalog_b) AS synalog_n WHERE synalog_a IS NOT NULL AND synalog_b IS NOT NULL)) as x_1 ORDER BY x;

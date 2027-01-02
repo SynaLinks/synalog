@@ -31,6 +31,6 @@ WITH t_1_L AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_L.k AS k,
-  CARDINALITY(t_0_L.l || ARRAY[0]) AS n
+  CARDINALITY((SELECT synalog_a || synalog_b FROM (SELECT t_0_L.l AS synalog_a, ARRAY[0] AS synalog_b) AS synalog_n WHERE synalog_a IS NOT NULL AND synalog_b IS NOT NULL)) AS n
 FROM
   t_1_L AS t_0_L ORDER BY k;

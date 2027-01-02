@@ -1,7 +1,7 @@
 -- Compiled by SynaLog: logic programming for AI agents
 -- SPDX-License-Identifier: Apache-2.0
 
-WITH t_1_V AS (SELECT * FROM (
+WITH t_2_V AS (SELECT * FROM (
   
     SELECT
       'a' AS g,
@@ -18,18 +18,30 @@ WITH t_1_V AS (SELECT * FROM (
       4 AS x
   
 ) AS UNUSED_TABLE_NAME  ),
-t_2_G AS (SELECT
-  t_3_V.g AS g
+t_1_G AS (SELECT
+  V.g AS g
 FROM
-  t_1_V AS t_3_V
+  t_2_V AS V
 GROUP BY 1)
 SELECT
-  t_0_G.g AS g,
-  (SELECT
-  SUM(V.x) AS synalog_value
+  synalog_computed.synalog_v0 AS g,
+  synalog_computed.synalog_c0 AS t
 FROM
-  t_1_V AS V
-WHERE
-  (V.g = t_0_G.g)) AS t
-FROM
-  t_2_G AS t_0_G ORDER BY g;
+  (WITH synalog_read0 AS (
+    SELECT
+      t_0_G.g AS synalog_v0
+    FROM
+      t_1_G AS t_0_G
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      SUM(t_3_V.x) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[synalog_v0] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, t_2_V AS t_3_V
+    WHERE
+      (t_3_V.g = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_h0
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[synalog_read0.synalog_v0] AS JSON))) AS synalog_computed ORDER BY g;

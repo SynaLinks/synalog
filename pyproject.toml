@@ -77,7 +77,8 @@ all-engines = [
 # drivers let the e2e suite reach the docker-compose servers instead of
 # skipping them: psycopg→PostgreSQL, trino→Trino, presto→Presto,
 # pyhive+thrift→the Spark Thrift Server (the open-source Databricks stand-in,
-# reached over NOSASL), clickhouse-connect→ClickHouse, and pymysql→MySQL.
+# reached over NOSASL), clickhouse-connect→ClickHouse, pymysql→MySQL, and
+# google-cloud-bigquery→its emulator.
 dev = [
     "pytest",
     "pytest-xdist",
@@ -92,6 +93,7 @@ dev = [
     "thrift",
     "clickhouse-connect>=1.12.0",
     "pymysql>=1.2.3",
+    "google-cloud-bigquery",
 ]
 
 [tool.maturin]

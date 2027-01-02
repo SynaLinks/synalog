@@ -5,17 +5,17 @@ WITH t_1_R AS (SELECT * FROM (
   
     SELECT
       1 AS id,
-      JSON_OBJECT('name', 'a', 'tags', JSON_ARRAY('x', 'y')) AS r
+      JSON_OBJECT('name', 'a', 'tags', JSON(JSON_ARRAY('x', 'y'))) AS r
    UNION ALL
   
     SELECT
       2 AS id,
-      JSON_OBJECT('name', 'b', 'tags', JSON_ARRAY()) AS r
+      JSON_OBJECT('name', 'b', 'tags', JSON(JSON_ARRAY())) AS r
    UNION ALL
   
     SELECT
       3 AS id,
-      JSON_OBJECT('name', 'c', 'tags', JSON_ARRAY('y')) AS r
+      JSON_OBJECT('name', 'c', 'tags', JSON(JSON_ARRAY('y'))) AS r
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

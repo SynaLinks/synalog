@@ -10,7 +10,7 @@ WITH t_1_L AS (SELECT * FROM (
   
     SELECT
       2 AS k,
-      ARRAY[] AS l
+      CAST(ARRAY[] AS ARRAY<INT64>) AS l
    UNION ALL
   
     SELECT
@@ -25,7 +25,7 @@ WITH t_1_L AS (SELECT * FROM (
   
     SELECT
       5 AS k,
-      null AS l
+      CAST(null AS ARRAY<INT64>) AS l
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

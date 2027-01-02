@@ -2,4 +2,4 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  LPAD(null, 3, "x") AS v;
+  LPAD(CAST(null AS STRING), 3, "x") AS v;

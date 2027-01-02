@@ -6,7 +6,7 @@ WITH t_1_E AS (SELECT * FROM (
     SELECT
       1 AS id,
       "ann" AS n,
-      null AS boss,
+      CAST(null AS INT64) AS boss,
       10 AS d,
       5000 AS pay
    UNION ALL
@@ -47,14 +47,14 @@ WITH t_1_E AS (SELECT * FROM (
       6 AS id,
       "fay" AS n,
       3 AS boss,
-      null AS d,
+      CAST(null AS INT64) AS d,
       2900 AS pay
    UNION ALL
   
     SELECT
       7 AS id,
       "gus" AS n,
-      null AS boss,
+      CAST(null AS INT64) AS boss,
       30 AS d,
       6000 AS pay
    UNION ALL

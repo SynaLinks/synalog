@@ -19,7 +19,7 @@ from synalog.checking import refuted_types
 sys.path.insert(0, str(Path(__file__).parent.parent / "cli"))
 from test_proofs import Server, try_programs
 
-ENGINES = ["psql", "mysql", "clickhouse", "trino", "presto", "databricks"]
+ENGINES = ["psql", "mysql", "clickhouse", "trino", "presto", "databricks", "bigquery"]
 
 
 @pytest.mark.parametrize("engine", [pytest.param(engine, marks=pytest.mark.engine(engine)) for engine in ENGINES])
@@ -45,7 +45,7 @@ def test_a_proof_takes_the_types_of_the_server(engine, runner_for):
     runner = runner_for(engine)
     table = "synalog.proof_types" if engine in ("clickhouse", "mysql") else "proof_types"
     name = {"clickhouse": "Nullable({})"}.get(engine, "{}").format
-    double = {"psql": "DOUBLE PRECISION", "clickhouse": "Float64"}.get(engine, "DOUBLE")
+    double = {"psql": "DOUBLE PRECISION", "clickhouse": "Float64", "bigquery": "FLOAT64"}.get(engine, "DOUBLE")
     integer, boolean = ("Int64", "Bool") if engine == "clickhouse" else ("BIGINT", "BOOLEAN")
     options = " ENGINE = MergeTree ORDER BY tuple()" if engine == "clickhouse" else ""
     runner.setup(
@@ -67,7 +67,7 @@ def test_a_proof_takes_the_types_of_the_server(engine, runner_for):
         assert "holds 64-bit integers" in refuted("P(x: f + 1) :- T(f:), f < 5, f > 0;", "∀ x, P x → x > 1")
         # A NaN is not equal to itself there.
         floats = refuted("P(x: f) :- T(f:), f > 1;")
-        assert (floats is not None) == (engine in ("clickhouse", "trino", "presto")), floats
+        assert (floats is not None) == (engine in ("clickhouse", "trino", "presto", "bigquery")), floats
         # A sum of positive integers never wraps around to a negative one.
         assert sums(engine, "∀ v, P v → v > 0")["proved"]
     finally:

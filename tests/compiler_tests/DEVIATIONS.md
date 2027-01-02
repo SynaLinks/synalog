@@ -949,20 +949,23 @@ goldens of `ArgMax`, `ArgMin`, `ArgMaxK`, `ArgMinK`, `Array`, `Set`, `Sort`,
 fields are written by name) are synalog's own on every engine. A list in a
 list is `jsonb` on PostgreSQL, whose arrays hold no arrays.
 
-## A subquery per row on ClickHouse
+## A subquery that reads the outer row
 
 Outer rows of equal values are one row to a correlated subquery of ClickHouse,
 whose rows it then counts once per outer row: a sum came out several times too
-large. synalog reads the rule's rows first, numbers them, and computes the
-subqueries on them, which read the number (`synalog_numbered`,
-`synalog_computed`). A subquery over a join, in an aggregate or in an ordering,
-which ClickHouse refused, runs too. ClickHouse also drops an outer row that
-holds a null, and all but one of several equalities with the outer row: a value
-that may match as a null is held in a list (`synalog_n0`), and one equality is
-the join's key, the others are written `ifNull(..., 0)`.
+large. Presto finds no row where the subquery holds another condition, and
+neither runs one over a join, in an aggregate or in an ordering; nor does
+Trino one that holds another subquery. Spark has no plan for any over a `UNION
+ALL`, which a predicate of several rules is. synalog reads the rule's rows first
+(`synalog_read0`), computes the subquery once for the distinct values it reads
+of them (`synalog_outer`) and joins it back (`synalog_s0`): always on
+ClickHouse, Presto and Databricks, on Trino where it refuses the plain form. A value is joined by a key that is the same for equal values, a null
+included.
 
 ## Division on ClickHouse, lists on BigQuery
 
-ClickHouse divides a decimal at its own scale (`10.25 / 2` is 5.12): `/` divides
-in floats. BigQuery has no `=` of arrays: lists and records are compared by
-their JSON text; it has no list of lists either, which `compile` refuses.
+ClickHouse divides a decimal at its own scale (`10.25 / 2` is 5.12), BigQuery at
+9 digits: `/` divides in floats. BigQuery has no `=` nor order of arrays: lists and records are
+compared by a text in the order of what they hold (`synalog_order`, a temporary
+function). Its arrays hold no array: a list in a list is in a record of its own
+(`STRUCT(ARRAY[1, 2] AS synalog_l)`), which `synalog run` takes out of the rows.

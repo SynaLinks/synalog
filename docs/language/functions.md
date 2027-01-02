@@ -76,7 +76,7 @@ Running(customer:, day:, so_far: CumulativeSum(amount, customer, day), last_7: W
   Daily(customer:, day:, amount:);
 ```
 
-A window counts rows, not days: a day without a row is not counted.
+A window counts rows, not days: a day without a row is not counted. A row whose order is null comes last.
 
 ## Type casting
 

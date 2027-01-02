@@ -30,7 +30,7 @@ WITH t_3_Team AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_0_SkillsByPerson AS (SELECT
   Team.name AS name,
-  ARRAY_AGG(Team.skill order by [Team.skill][offset(0)]) AS skills
+  ARRAY_AGG(Team.skill order by Team.skill = Team.skill desc, [Team.skill][offset(0)]) AS skills
 FROM
   t_3_Team AS Team
 GROUP BY name)

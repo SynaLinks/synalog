@@ -357,18 +357,32 @@ FROM
   t_1_Under_MultBodyAggAux_f8 AS Under_MultBodyAggAux_f8
 GROUP BY 1, 2)
 SELECT
-  Under_sn_step.boss AS boss,
-  Under_sn_step.report AS report
+  synalog_computed.synalog_v0 AS boss,
+  synalog_computed.synalog_v1 AS report
 FROM
-  t_0_Under_sn_step AS Under_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Under_sn_step.boss AS synalog_v0,
+      Under_sn_step.report AS synalog_v1
+    FROM
+      t_0_Under_sn_step AS Under_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1 FROM synalog_read0) AS synalog_outer, synalog_home.Under_sn_full AS Under_sn_full
+    WHERE
+      (Under_sn_full.boss <=> synalog_outer.synalog_k0) AND
+      (Under_sn_full.report <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Under_sn_full AS Under_sn_full
-  WHERE
-    (Under_sn_full.boss <=> Under_sn_step.boss) AND
-    (Under_sn_full.report <=> Under_sn_step.report)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.Under_sn_full SELECT * FROM synalog_home.Under_sn_new;
@@ -410,18 +424,32 @@ FROM
   t_1_Under_MultBodyAggAux_f1 AS Under_MultBodyAggAux_f1
 GROUP BY 1, 2)
 SELECT
-  Under_sn_back_step.boss AS boss,
-  Under_sn_back_step.report AS report
+  synalog_computed.synalog_v0 AS boss,
+  synalog_computed.synalog_v1 AS report
 FROM
-  t_0_Under_sn_back_step AS Under_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Under_sn_back_step.boss AS synalog_v0,
+      Under_sn_back_step.report AS synalog_v1
+    FROM
+      t_0_Under_sn_back_step AS Under_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1 FROM synalog_read0) AS synalog_outer, synalog_home.Under_sn_full AS Under_sn_full
+    WHERE
+      (Under_sn_full.boss <=> synalog_outer.synalog_k0) AND
+      (Under_sn_full.report <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Under_sn_full AS Under_sn_full
-  WHERE
-    (Under_sn_full.boss <=> Under_sn_back_step.boss) AND
-    (Under_sn_full.report <=> Under_sn_back_step.report)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.Under_sn_full SELECT * FROM synalog_home.Under_sn_delta;
@@ -463,18 +491,32 @@ FROM
   t_1_Under_MultBodyAggAux_f8 AS Under_MultBodyAggAux_f8
 GROUP BY 1, 2)
 SELECT
-  Under_sn_step.boss AS boss,
-  Under_sn_step.report AS report
+  synalog_computed.synalog_v0 AS boss,
+  synalog_computed.synalog_v1 AS report
 FROM
-  t_0_Under_sn_step AS Under_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Under_sn_step.boss AS synalog_v0,
+      Under_sn_step.report AS synalog_v1
+    FROM
+      t_0_Under_sn_step AS Under_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1 FROM synalog_read0) AS synalog_outer, synalog_home.Under_sn_full AS Under_sn_full
+    WHERE
+      (Under_sn_full.boss <=> synalog_outer.synalog_k0) AND
+      (Under_sn_full.report <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Under_sn_full AS Under_sn_full
-  WHERE
-    (Under_sn_full.boss <=> Under_sn_step.boss) AND
-    (Under_sn_full.report <=> Under_sn_step.report)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.Under_sn_full SELECT * FROM synalog_home.Under_sn_new;
@@ -516,18 +558,32 @@ FROM
   t_1_Under_MultBodyAggAux_f1 AS Under_MultBodyAggAux_f1
 GROUP BY 1, 2)
 SELECT
-  Under_sn_back_step.boss AS boss,
-  Under_sn_back_step.report AS report
+  synalog_computed.synalog_v0 AS boss,
+  synalog_computed.synalog_v1 AS report
 FROM
-  t_0_Under_sn_back_step AS Under_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Under_sn_back_step.boss AS synalog_v0,
+      Under_sn_back_step.report AS synalog_v1
+    FROM
+      t_0_Under_sn_back_step AS Under_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1 FROM synalog_read0) AS synalog_outer, synalog_home.Under_sn_full AS Under_sn_full
+    WHERE
+      (Under_sn_full.boss <=> synalog_outer.synalog_k0) AND
+      (Under_sn_full.report <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Under_sn_full AS Under_sn_full
-  WHERE
-    (Under_sn_full.boss <=> Under_sn_back_step.boss) AND
-    (Under_sn_full.report <=> Under_sn_back_step.report)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.Under_sn_full SELECT * FROM synalog_home.Under_sn_delta;
@@ -569,18 +625,32 @@ FROM
   t_1_Under_MultBodyAggAux_f8 AS Under_MultBodyAggAux_f8
 GROUP BY 1, 2)
 SELECT
-  Under_sn_step.boss AS boss,
-  Under_sn_step.report AS report
+  synalog_computed.synalog_v0 AS boss,
+  synalog_computed.synalog_v1 AS report
 FROM
-  t_0_Under_sn_step AS Under_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Under_sn_step.boss AS synalog_v0,
+      Under_sn_step.report AS synalog_v1
+    FROM
+      t_0_Under_sn_step AS Under_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1 FROM synalog_read0) AS synalog_outer, synalog_home.Under_sn_full AS Under_sn_full
+    WHERE
+      (Under_sn_full.boss <=> synalog_outer.synalog_k0) AND
+      (Under_sn_full.report <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Under_sn_full AS Under_sn_full
-  WHERE
-    (Under_sn_full.boss <=> Under_sn_step.boss) AND
-    (Under_sn_full.report <=> Under_sn_step.report)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.Under_sn_full SELECT * FROM synalog_home.Under_sn_new;
@@ -622,18 +692,32 @@ FROM
   t_1_Under_MultBodyAggAux_f1 AS Under_MultBodyAggAux_f1
 GROUP BY 1, 2)
 SELECT
-  Under_sn_back_step.boss AS boss,
-  Under_sn_back_step.report AS report
+  synalog_computed.synalog_v0 AS boss,
+  synalog_computed.synalog_v1 AS report
 FROM
-  t_0_Under_sn_back_step AS Under_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Under_sn_back_step.boss AS synalog_v0,
+      Under_sn_back_step.report AS synalog_v1
+    FROM
+      t_0_Under_sn_back_step AS Under_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1 FROM synalog_read0) AS synalog_outer, synalog_home.Under_sn_full AS Under_sn_full
+    WHERE
+      (Under_sn_full.boss <=> synalog_outer.synalog_k0) AND
+      (Under_sn_full.report <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Under_sn_full AS Under_sn_full
-  WHERE
-    (Under_sn_full.boss <=> Under_sn_back_step.boss) AND
-    (Under_sn_full.report <=> Under_sn_back_step.report)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.Under_sn_full SELECT * FROM synalog_home.Under_sn_delta;
@@ -675,18 +759,32 @@ FROM
   t_1_Under_MultBodyAggAux_f8 AS Under_MultBodyAggAux_f8
 GROUP BY 1, 2)
 SELECT
-  Under_sn_step.boss AS boss,
-  Under_sn_step.report AS report
+  synalog_computed.synalog_v0 AS boss,
+  synalog_computed.synalog_v1 AS report
 FROM
-  t_0_Under_sn_step AS Under_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Under_sn_step.boss AS synalog_v0,
+      Under_sn_step.report AS synalog_v1
+    FROM
+      t_0_Under_sn_step AS Under_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1 FROM synalog_read0) AS synalog_outer, synalog_home.Under_sn_full AS Under_sn_full
+    WHERE
+      (Under_sn_full.boss <=> synalog_outer.synalog_k0) AND
+      (Under_sn_full.report <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Under_sn_full AS Under_sn_full
-  WHERE
-    (Under_sn_full.boss <=> Under_sn_step.boss) AND
-    (Under_sn_full.report <=> Under_sn_step.report)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.Under_sn_full SELECT * FROM synalog_home.Under_sn_new;
@@ -728,32 +826,59 @@ FROM
   t_1_Under_MultBodyAggAux_f1 AS Under_MultBodyAggAux_f1
 GROUP BY 1, 2)
 SELECT
-  Under_sn_back_step.boss AS boss,
-  Under_sn_back_step.report AS report
+  synalog_computed.synalog_v0 AS boss,
+  synalog_computed.synalog_v1 AS report
 FROM
-  t_0_Under_sn_back_step AS Under_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Under_sn_back_step.boss AS synalog_v0,
+      Under_sn_back_step.report AS synalog_v1
+    FROM
+      t_0_Under_sn_back_step AS Under_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1 FROM synalog_read0) AS synalog_outer, synalog_home.Under_sn_full AS Under_sn_full
+    WHERE
+      (Under_sn_full.boss <=> synalog_outer.synalog_k0) AND
+      (Under_sn_full.report <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Under_sn_full AS Under_sn_full
-  WHERE
-    (Under_sn_full.boss <=> Under_sn_back_step.boss) AND
-    (Under_sn_full.report <=> Under_sn_back_step.report)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.Under_sn_full SELECT * FROM synalog_home.Under_sn_delta;
 
 SELECT
-  Under_sn_full.report AS report
+  synalog_computed.synalog_v0 AS report
 FROM
-  synalog_home.Under_sn_full AS Under_sn_full
+  (WITH synalog_read0 AS (
+    SELECT
+      Under_sn_full.report AS synalog_v0
+    FROM
+      synalog_home.Under_sn_full AS Under_sn_full
+    WHERE
+      ("ceo" = Under_sn_full.boss)
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, synalog_home.Under_sn_full AS t_1_Under_sn_full
+    WHERE
+      ("cto" = t_1_Under_sn_full.boss) AND
+      (synalog_outer.synalog_k0 = t_1_Under_sn_full.report)
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Under_sn_full AS t_1_Under_sn_full
-  WHERE
-    ("cto" = t_1_Under_sn_full.boss) AND
-    (Under_sn_full.report = t_1_Under_sn_full.report)) IS NULL) AND
-  ("ceo" = Under_sn_full.boss) ORDER BY report NULLS LAST;
+  (synalog_computed.synalog_c0 IS NULL) ORDER BY report NULLS LAST;

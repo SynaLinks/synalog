@@ -29,7 +29,7 @@ t_0_AllTags AS (SELECT
 FROM
   t_1_Items AS Items),
 t_2_FilteredTags AS (SELECT
-  synalog_home.ARRAY_CONCAT_AGG(CASE WHEN (CARDINALITY(t_3_Items.tags) > 1) THEN t_3_Items.tags ELSE '{}' END) AS synalog_value
+  synalog_home.ARRAY_CONCAT_AGG(CASE WHEN (CARDINALITY(t_3_Items.tags) > 1) THEN t_3_Items.tags ELSE CAST('{}' AS text[]) END) AS synalog_value
 FROM
   t_1_Items AS t_3_Items)
 SELECT

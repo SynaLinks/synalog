@@ -2,11 +2,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 WITH t_1_Squares AS (SELECT
-  ARRAY_AGG(((x_8) * (x_8)) order by [x_8][offset(0)]) AS synalog_value
+  ARRAY_AGG(((x_8) * (x_8)) order by x_8 = x_8 desc, [x_8][offset(0)]) AS synalog_value
 FROM
   UNNEST(GENERATE_ARRAY(0, 5 - 1)) as x_8),
 t_4_EvenSquares AS (SELECT
-  ARRAY_AGG(((x_19) * (x_19)) order by [x_19][offset(0)]) AS synalog_value
+  ARRAY_AGG(((x_19) * (x_19)) order by x_19 = x_19 desc, [x_19][offset(0)]) AS synalog_value
 FROM
   UNNEST(GENERATE_ARRAY(0, 10 - 1)) as x_19
 WHERE

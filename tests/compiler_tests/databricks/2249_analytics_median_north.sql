@@ -58,45 +58,90 @@ GROUP BY 1, 2),
 t_0_Mid AS (SELECT * FROM (
   
     SELECT
-      S.v AS v
+      synalog_computed.synalog_v1 AS v
     FROM
-      t_4_S AS S, t_5_N AS t_2_N
+      (WITH synalog_read0 AS (
+        SELECT
+          S.d AS synalog_v0,
+          S.v AS synalog_v1,
+          t_2_N.n AS synalog_v2
+        FROM
+          t_4_S AS S, t_5_N AS t_2_N
+        WHERE
+          (S.r = "north")
+      )
+      SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+      FROM synalog_read0
+      LEFT JOIN (
+        SELECT
+          SUM(1) AS synalog_value,
+          synalog_outer.synalog_k0 AS synalog_k0
+        FROM
+          (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, t_8_Before AS Before
+        WHERE
+          (Before.d = synalog_outer.synalog_k0)
+        GROUP BY synalog_outer.synalog_k0
+      ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
     WHERE
-      (((((2) * (COALESCE((SELECT
-        SUM(1) AS synalog_value
-      FROM
-        t_8_Before AS Before
-      WHERE
-        (Before.d = S.d)), 0)))) + (1)) = t_2_N.n) AND
-      (S.r = "north")
+      (((((2) * (COALESCE(synalog_computed.synalog_c0, 0)))) + (1)) = synalog_computed.synalog_v2)
    UNION ALL
   
     SELECT
-      t_21_S.v AS v
+      synalog_computed.synalog_v2 AS v
     FROM
-      t_4_S AS t_21_S, t_5_N AS t_19_N
+      (WITH synalog_read0 AS (
+        SELECT
+          t_19_N.n AS synalog_v0,
+          t_21_S.d AS synalog_v1,
+          t_21_S.v AS synalog_v2
+        FROM
+          t_4_S AS t_21_S, t_5_N AS t_19_N
+        WHERE
+          (t_21_S.r = "north")
+      )
+      SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+      FROM synalog_read0
+      LEFT JOIN (
+        SELECT
+          SUM(1) AS synalog_value,
+          synalog_outer.synalog_k1 AS synalog_k1
+        FROM
+          (SELECT DISTINCT synalog_v1 AS synalog_k1 FROM synalog_read0) AS synalog_outer, t_8_Before AS t_24_Before
+        WHERE
+          (t_24_Before.d = synalog_outer.synalog_k1)
+        GROUP BY synalog_outer.synalog_k1
+      ) AS synalog_s0 ON synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1) AS synalog_computed
     WHERE
-      (((2) * (COALESCE((SELECT
-        SUM(1) AS synalog_value
-      FROM
-        t_8_Before AS t_24_Before
-      WHERE
-        (t_24_Before.d = t_21_S.d)), 0))) = t_19_N.n) AND
-      (t_21_S.r = "north")
+      (((2) * (COALESCE(synalog_computed.synalog_c0, 0))) = synalog_computed.synalog_v0)
    UNION ALL
   
     SELECT
-      t_37_S.v AS v
+      synalog_computed.synalog_v2 AS v
     FROM
-      t_4_S AS t_37_S, t_5_N AS t_35_N
+      (WITH synalog_read0 AS (
+        SELECT
+          t_35_N.n AS synalog_v0,
+          t_37_S.d AS synalog_v1,
+          t_37_S.v AS synalog_v2
+        FROM
+          t_4_S AS t_37_S, t_5_N AS t_35_N
+        WHERE
+          (t_37_S.r = "north")
+      )
+      SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_s0.synalog_value AS synalog_c0
+      FROM synalog_read0
+      LEFT JOIN (
+        SELECT
+          SUM(1) AS synalog_value,
+          synalog_outer.synalog_k1 AS synalog_k1
+        FROM
+          (SELECT DISTINCT synalog_v1 AS synalog_k1 FROM synalog_read0) AS synalog_outer, t_8_Before AS t_38_Before
+        WHERE
+          (t_38_Before.d = synalog_outer.synalog_k1)
+        GROUP BY synalog_outer.synalog_k1
+      ) AS synalog_s0 ON synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1) AS synalog_computed
     WHERE
-      (((((2) * (COALESCE((SELECT
-        SUM(1) AS synalog_value
-      FROM
-        t_8_Before AS t_38_Before
-      WHERE
-        (t_38_Before.d = t_37_S.d)), 0)))) + (2)) = t_35_N.n) AND
-      (t_37_S.r = "north")
+      (((((2) * (COALESCE(synalog_computed.synalog_c0, 0)))) + (2)) = synalog_computed.synalog_v0)
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

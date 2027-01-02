@@ -5,12 +5,12 @@ WITH t_0_Person AS (SELECT * FROM (
   
     SELECT
       1 AS id,
-      JSON_OBJECT('contact', JSON_OBJECT('email', 'alice@example.com', 'phone', '123'), 'name', 'Alice') AS info
+      JSON_OBJECT('contact', JSON(JSON_OBJECT('email', 'alice@example.com', 'phone', '123')), 'name', 'Alice') AS info
    UNION ALL
   
     SELECT
       2 AS id,
-      JSON_OBJECT('contact', JSON_OBJECT('email', 'bob@example.com', 'phone', '456'), 'name', 'Bob') AS info
+      JSON_OBJECT('contact', JSON(JSON_OBJECT('email', 'bob@example.com', 'phone', '456')), 'name', 'Bob') AS info
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

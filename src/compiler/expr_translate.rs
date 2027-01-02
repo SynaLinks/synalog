@@ -3,6 +3,7 @@
 // Original work: Copyright 2020 Google LLC, licensed under the Apache License, Version 2.0.
 // Modifications: Copyright 2025-2026 Yoan Sallami (Synalinks Team), licensed under the Apache License, Version 2.0.
 
+use super::rule_translate::required_type;
 use super::numbers::{body_variables, combine_value, in_float, is_null, numbers_of, Number, Numbers, Source, VariableTypes};
 use super::dialects::{clickhouse_checked, fill, fully_known, CastType, Step, Field, is_nested, OVERFLOW, ONE_ZERO};
 use std::collections::{HashMap, HashSet};
@@ -11,7 +12,17 @@ use crate::parser::Json;
 use crate::compiler::CompileResult;
 use crate::compiler::CompileError;
 use crate::compiler::dialects::Dialect;
-use crate::compiler::type_inference::Type;
+use crate::compiler::type_inference::{built_in_restrictions, Type};
+
+/// The type of a null given to `function` as `field`, where the function says
+/// one or its other operand (`sides`) does.
+fn null_operand(function: &str, field: &str, own: Type, sides: impl Iterator<Item = Type>) -> Option<Type> {
+    let compared = matches!(function, "==" | "!=" | "<" | "<=" | ">" | ">=");
+    let of_list = matches!((function, field), ("Element" | "Size" | "Join" | "Sort" | "Unique", "col0"));
+    let known = built_in_restrictions(function, field).into_iter().chain([own]).find(fully_known);
+    known.or_else(|| compared.then(|| sides.into_iter().find(fully_known).unwrap_or(Type::Number)))
+        .or_else(|| of_list.then(|| Type::list(Type::String)))
+}
 
 /// The type of a record-literal field read from its value alone: a literal,
 /// or a nested record. Used where no rule is at hand (the PostgreSQL types a
@@ -401,15 +412,19 @@ pub trait SubqueryTranslator {
         is_combine: bool,
     ) -> CompileResult<String>;
 
+    /// Translate a combine computed for many outer rows at once: a query of the
+    /// value for each, `external_vocabulary` being columns of `outer_rows`.
+    fn translate_rule_of_rows(
+        &self,
+        rule: &Json,
+        external_vocabulary: &HashMap<String, String>,
+        external_types: &VariableTypes,
+        outer_rows: crate::compiler::rule_translate::OuterRows,
+    ) -> CompileResult<String>;
+
     /// PostgreSQL CAST type for a combine subquery result, derived from type
     /// inference. Default: none (no CAST). Overridden by program-backed translators.
     fn combine_psql_type(&self, _combine: &Json) -> Option<String> {
-        None
-    }
-
-    /// PostgreSQL type of a predicate's column, when type inference knows it.
-    /// Default: none.
-    fn column_psql_type(&self, _predicate: &str, _column: &str) -> Option<String> {
         None
     }
 
@@ -521,6 +536,9 @@ impl<'a> ExprTranslator<'a> {
             ArrayLiteral(String),
             /// Format as record/struct literal with given (field name, type) pairs.
             Record(Vec<(String, Type)>, Vec<Option<Numbers>>),
+            /// A null written out as one of the type: an operand, where the
+            /// dialect takes no other (`Dialect::refuses_null_operands`).
+            TypedNull(Type),
             /// Subscript access. sub_str=Some → pop 1; None → pop 2.
             Subscript { sub_str: Option<String>, record_is_table: bool },
             /// A value read out of a list or a record, as the type it has,
@@ -570,6 +588,36 @@ impl<'a> ExprTranslator<'a> {
             }
         }
 
+        fn window_partition<'b>(this: &ExprTranslator, e: &'b Json, tasks: &mut Vec<Task<'b>>) -> CompileResult<()> {
+            let key = window_key(this, e)?;
+            if let (Task::Eval(_), Some(template)) = (&key, this.dialect.partition_key(&this.value_type(e), this.number(e))) {
+                tasks.push(Task::Combine(CK::Template(template), 1));
+            }
+            tasks.push(key);
+            Ok(())
+        }
+
+        // What a window is ordered by: a NaN then a null last, on every engine.
+        fn window_order<'b>(this: &ExprTranslator, e: &'b Json, tasks: &mut Vec<Task<'b>>) -> CompileResult<()> {
+            let key = window_key(this, e)?;
+            if matches!(key, Task::Eval(_)) {
+                let (dialect, ty) = (this.dialect, this.value_type(e));
+                let mut order = match dialect.nulls_first_by_default(false) {
+                    _ if is_nested(&ty) => format!("{} ASC, {} ASC", dialect.is_missing(), dialect.comparable(&ty, "{0}")),
+                    true => dialect.nulls_ordered("{0}", "{0}", false),
+                    false => "{0}".to_string(),
+                };
+                if dialect.misplaces_nan(false) && this.is_float_value(e) {
+                    order = format!("{}, {order}", dialect.nan_ordered("{0}", false, false));
+                }
+                if order != "{0}" {
+                    tasks.push(Task::Combine(CK::Template(order), 1));
+                }
+            }
+            tasks.push(key);
+            Ok(())
+        }
+
         while let Some(task) = tasks.pop() {
             match task {
                 Task::Text(sql) => results.push(sql),
@@ -585,11 +633,11 @@ impl<'a> ExprTranslator<'a> {
                         let mut sql = self.convert_variable(var)?;
                         // A null where a list is expected is a null list.
                         if sql == "null" {
-                            if let Some(Type::List(element)) = self.type_hints.borrow().get(&node_key(expr)) {
-                                if let Some(typed) = self.dialect.typed_array(&sql, element) {
-                                    sql = typed;
-                                }
-                            }
+                            sql = match self.type_hints.borrow().get(&node_key(expr)) {
+                                Some(Type::List(element)) => self.dialect.typed_array(&sql, element),
+                                Some(text) => self.dialect.typed_null(text, None),
+                                None => None,
+                            }.unwrap_or(sql);
                         }
                         results.push(sql);
                         continue;
@@ -631,7 +679,8 @@ impl<'a> ExprTranslator<'a> {
                             // A null where a list is expected is a null list.
                             let typed = match self.type_hints.borrow().get(&node_key(expr)) {
                                 Some(Type::List(element)) => self.dialect.typed_array("null", element),
-                                _ => None,
+                                Some(record) => self.dialect.typed_null(record, None),
+                                None => None,
                             };
                             results.push(typed.unwrap_or_else(|| "null".to_string()));
                             continue;
@@ -640,12 +689,27 @@ impl<'a> ExprTranslator<'a> {
                             if let Some(elements) = list.as_object().get("element").filter(|e| !e.as_array().is_empty()) {
                                 let elems = elements.as_array();
                                 let n = elems.len();
-                                self.refuse_list_of_lists(&self.value_type(expr))?;
+                                // Of nulls alone, it has no type of its own, as `[]`.
+                                let hinted = match self.type_hints.borrow().get(&node_key(expr)) {
+                                    Some(Type::List(element)) if elems.iter().all(is_null) && self.dialect.types_empty_lists() => {
+                                        self.dialect.typed_array("{0}", element)
+                                    }
+                                    _ => None,
+                                };
+                                if let Some(template) = hinted {
+                                    tasks.push(Task::Combine(CK::Template(template), 1));
+                                }
                                 tasks.push(Task::Combine(CK::ArrayLiteral(self.dialect.array_phrase().to_string()), n));
                                 let in_floats = self.in_one_type(&elems.iter().collect::<Vec<_>>());
+                                let element = self.meeting(elems, &Type::Any);
                                 for (e, in_floats) in elems.iter().zip(in_floats).rev() {
-                                    if let Some(template) = self.as_element(e).map(str::to_string).or(in_floats) {
-                                        tasks.push(Task::Combine(CK::Template(template.to_string()), 1));
+                                    let item = self.as_element(e, &element).map(str::to_string);
+                                    let template = match (item, in_floats) {
+                                        (Some(item), Some(cast)) if self.dialect.typed_by_numbers(&element) => Some(item.replace("{0}", &cast)),
+                                        (item, cast) => item.or(cast),
+                                    };
+                                    if let Some(template) = template {
+                                        tasks.push(Task::Combine(CK::Template(template), 1));
                                     }
                                     tasks.push(Task::Eval(e));
                                 }
@@ -780,7 +844,7 @@ impl<'a> ExprTranslator<'a> {
                                 let least = pred_name == "Least";
                                 let all = (0..n)
                                     .map(|i| match least && nans[i] {
-                                        true => format!("CASE WHEN {{{0}}} <> {{{0}}} THEN CAST('Infinity' AS DOUBLE) ELSE {{{0}}} END", i),
+                                        true => format!("CASE WHEN {{{0}}} <> {{{0}}} THEN CAST('Infinity' AS {1}) ELSE {{{0}}} END", i, self.dialect.double_type()),
                                         false => format!("{{{}}}", i),
                                     })
                                     .collect::<Vec<_>>()
@@ -951,7 +1015,7 @@ impl<'a> ExprTranslator<'a> {
                                             let elems = elements.as_array();
                                             tasks.push(Task::Combine(CK::JoinComma, elems.len()));
                                             for e in elems.iter().rev() {
-                                                tasks.push(window_key(self, e)?);
+                                                window_order(self, e, &mut tasks)?;
                                             }
                                         } else {
                                             results.push(String::new());
@@ -960,7 +1024,7 @@ impl<'a> ExprTranslator<'a> {
                                     }
                                 }
                                 if !handled {
-                                    tasks.push(window_key(self, expr2)?);
+                                    window_order(self, expr2, &mut tasks)?;
                                 }
                             }
                             // arg1: partition_by (list expansion)
@@ -973,7 +1037,7 @@ impl<'a> ExprTranslator<'a> {
                                             let elems = elements.as_array();
                                             tasks.push(Task::Combine(CK::JoinComma, elems.len()));
                                             for e in elems.iter().rev() {
-                                                tasks.push(window_key(self, e)?);
+                                                window_partition(self, e, &mut tasks)?;
                                             }
                                         } else {
                                             results.push(String::new());
@@ -982,7 +1046,7 @@ impl<'a> ExprTranslator<'a> {
                                     }
                                 }
                                 if !handled {
-                                    tasks.push(window_key(self, expr1)?);
+                                    window_partition(self, expr1, &mut tasks)?;
                                 }
                             }
                             // arg0: aggregant
@@ -1205,7 +1269,12 @@ impl<'a> ExprTranslator<'a> {
                                     };
                                     Some(format!("ArgMin({}, {}, null)", final_value, final_arg))
                                     }
-                                    "bigquery" => Some(format!("ARRAY_AGG({} order by [{}][offset(0)])", value_sql, arg_sql)),
+                                    "bigquery" => {
+                                        let item = self.dialect.as_element(&self.value_type(val_e)).unwrap_or("{0}").replace("{0}", &value_sql);
+                                        let key = self.dialect.library_helper("SynalogAscending", &self.value_type(arg_e));
+                                        let key = key.unwrap_or_else(|| self.built_in_functions["SynalogAscending"].clone()).replace("{0}", &arg_sql);
+                                        Some(format!("ARRAY_AGG({item} order by {key})"))
+                                    }
                                     "duckdb" | "psql" | "trino" | "presto" => Some(format!("ARRAY_AGG({} order by {})", value_sql, arg_sql)),
                                     // Spark/Databricks COLLECT_LIST has no in-aggregate ORDER BY,
                                     // so collect STRUCT pairs, sort by arg, project value.
@@ -1215,7 +1284,7 @@ impl<'a> ExprTranslator<'a> {
                                     )),
                                     // groupArray skips nulls: the pairs are collected
                                     // in tuples, sorted by their key.
-                                    "clickhouse" => Some(format!("arrayMap(synalog_t -> synalog_t.2, arraySort(synalog_t -> synalog_t.1, groupArray(tuple({}, {}))))", arg_sql, value_sql)),
+                                    "clickhouse" => Some(format!("if(count() = 0, NULL, arrayMap(synalog_t -> synalog_t.2, arraySort(synalog_t -> synalog_t.1, groupArray(tuple({}, {})))))", arg_sql, value_sql)),
                                     _ => None,
                                 };
                                 if let Some(sql) = result_sql {
@@ -1244,12 +1313,13 @@ impl<'a> ExprTranslator<'a> {
                                 .map(|e| self.value_type(e))
                                 .find(|t| *t != Type::Any)
                                 .unwrap_or(Type::Any);
-                            let template = if pred_name == "is" {
-                                self.dialect.equal_values(&ty)
-                            } else {
-                                self.dialect.distinct_values(&ty)
+                            let template = match (pred_name == "is", self.dialect.same_nested(&ty)) {
+                                (true, Some(same)) => same,
+                                (false, Some(same)) => format!("NOT ({same})"),
+                                (true, None) => self.dialect.equal_values(&ty).to_string(),
+                                (false, None) => self.dialect.distinct_values(&ty).to_string(),
                             };
-                            let template = self.keys_with_one_zero(pred_name, template, sides[0], sides[1]);
+                            let template = self.constants_apart(self.beside_nan(self.keys_with_one_zero(pred_name, &template, sides[0], sides[1]), &sides), &sides);
                             tasks.push(Task::Combine(CK::NullSafe(pred_name == "is", template), 2));
                         } else if let Some(value) = (self.dialect.name() == "clickhouse").then(|| Arithmetic::constant(expr)).flatten() {
                             // Each step is of a larger unsigned type there, up to
@@ -1269,15 +1339,36 @@ impl<'a> ExprTranslator<'a> {
                             let sides: Vec<&Json> = indexed.iter().map(|(_, e)| *e).chain(named.iter().map(|(_, e)| *e)).collect();
                             let tmpl = &self.compared_with_nan(pred_name, sides[0], sides[1])
                                 .map_or_else(|| self.keys_with_one_zero(pred_name, &self.built_in_infix_operators[pred_name], sides[0], sides[1]), str::to_string);
+                            let tmpl = &match pred_name {
+                                "==" | "!=" | "<" | "<=" | ">" | ">=" => self.constants_apart(self.beside_nan(tmpl.clone(), &sides), &sides),
+                                _ => tmpl.clone(),
+                            };
                             // A list sought in a list of lists.
                             let sought = self.value_type(sides[0]);
                             let nested = (pred_name == "in" && is_nested(&sought)).then(|| self.dialect.of_nested("in", &sought, None)).flatten();
                             let tmpl = &match self.dialect.as_element(&sought) {
-                                _ if nested.is_some() => nested.unwrap_or_default(),
+                                _ if nested.is_some() => self.sought_in_one_type(nested.unwrap_or_default(), sides[0], sides[1]),
                                 Some(element) if pred_name == "in" && self.dialect.name() == "psql" => tmpl.replace("{0}", element),
                                 _ => tmpl.clone(),
                             };
-                            tasks.push(Task::Combine(CK::TemplateParens(tmpl.clone()), 2));
+                            // `null = ANY('{}')` is false: null, as elsewhere. An
+                            // array that has a value says so itself, and is
+                            // left to the indexes.
+                            let has_value = || written_elements(sides[1]).iter().any(|e| e.as_object().contains_key("literal") && !is_null(e));
+                            let tmpl = &match pred_name == "in" && self.dialect.name() == "psql" && !has_value() {
+                                true => format!("CASE WHEN {{0}} IS NOT NULL THEN {tmpl} END"),
+                                false => tmpl.clone(),
+                            };
+                            let tmpl = &match self.dialect.remainder_of_fractions() {
+                                Some(of_fractions) if pred_name == "%" && !sides.iter().all(|e| self.number(e) == Some(Number::Int)) => {
+                                    match self.number(expr).is_some_and(in_float) {
+                                        true => format!("CAST({of_fractions} AS {})", self.dialect.double_type()),
+                                        false => of_fractions.to_string(),
+                                    }
+                                }
+                                _ => tmpl.clone(),
+                            };
+                            tasks.push(Task::Combine(CK::TemplateParens(self.of_null_lists(pred_name, &sides, tmpl.clone())), 2));
                         } else if pred_name == "Format" && self.dialect.format_uses_concat() {
                             // PrestoDB has no FORMAT/printf function; lower
                             // `Format("…%s…", a, …)` to a `||` concat chain.
@@ -1287,6 +1378,7 @@ impl<'a> ExprTranslator<'a> {
                             if let Some(reason) = built_in_arity_error(pred_name, num_args) {
                                 return Err(CompileError::new(reason, ""));
                             }
+                            let given: Vec<&Json> = indexed.iter().map(|(_, e)| *e).collect();
                             if pred_name == "Quantile" {
                                 quantile_fraction(indexed.get(1).map(|(_, e)| *e))?;
                             }
@@ -1299,7 +1391,7 @@ impl<'a> ExprTranslator<'a> {
                                 }
                             }
                             if let Some(template) = indexed.first().and_then(|(_, e)| self.of_nested(pred_name, e)) {
-                                tasks.push(Task::Combine(CK::Template(template), indexed.len()));
+                                tasks.push(Task::Combine(CK::Template(self.of_null_lists(pred_name, &given, template)), indexed.len()));
                                 tasks.extend(indexed.iter().rev().map(|(_, e)| Task::Eval(e)));
                                 continue;
                             }
@@ -1317,7 +1409,7 @@ impl<'a> ExprTranslator<'a> {
                                 }
                                 _ => tmpl.to_string(),
                             };
-                            tasks.push(Task::Combine(CK::Template(tmpl), num_args));
+                            tasks.push(Task::Combine(CK::Template(self.of_null_lists(pred_name, &given, tmpl)), num_args));
                         } else if self.built_in_infix_operators.contains_key(pred_name) {
                             if pred_name.chars().next().map(|c| c.is_ascii_uppercase()).unwrap_or(false) {
                                 tasks.push(Task::Combine(CK::FunctionCall(pred_name.to_ascii_uppercase()), num_args));
@@ -1346,7 +1438,14 @@ impl<'a> ExprTranslator<'a> {
                         }
 
                         // Push arg evaluations in reverse order (first arg evaluated first)
-                        for (_, e) in named.iter().rev() {
+                        let operand = |field: &str, e: &Json| {
+                            let sides = || named.iter().map(|(_, e)| *e).chain(indexed.iter().map(|(_, e)| *e)).map(|e| self.value_type(e));
+                            self.dialect.refuses_null_operands().then(|| null_operand(pred_name, field, self.value_type(e), sides())).flatten()
+                        };
+                        for (field, e) in named.iter().rev() {
+                            if let Some(ty) = operand(field, e) {
+                                tasks.push(Task::Combine(CK::TypedNull(ty), 1));
+                            }
                             tasks.push(Task::Eval(e));
                         }
                         let in_floats = match pred_name {
@@ -1355,9 +1454,12 @@ impl<'a> ExprTranslator<'a> {
                             }
                             _ => vec![None; indexed.len()],
                         };
-                        for ((_, e), in_floats) in indexed.iter().zip(in_floats).rev() {
+                        for (i, ((_, e), in_floats)) in indexed.iter().zip(in_floats).enumerate().rev() {
                             if let Some(template) = in_floats {
                                 tasks.push(Task::Combine(CK::Template(template.to_string()), 1));
+                            }
+                            if let Some(ty) = operand(&format!("col{i}"), e) {
+                                tasks.push(Task::Combine(CK::TypedNull(ty), 1));
                             }
                             tasks.push(Task::Eval(e));
                         }
@@ -1544,6 +1646,10 @@ impl<'a> ExprTranslator<'a> {
                     match kind {
                         CK::Template(template) => {
                             results.push(apply_template(&template, &args));
+                        }
+                        CK::TypedNull(ty) => {
+                            let typed = args[0].eq_ignore_ascii_case("null").then(|| self.dialect.typed_null(&ty, None)).flatten();
+                            results.push(typed.unwrap_or_else(|| args[0].clone()));
                         }
                         CK::NullSafe(is, template) => {
                             let r = if let Some(i) = args.iter().position(|a| a.eq_ignore_ascii_case("null")) {
@@ -1848,8 +1954,8 @@ impl<'a> ExprTranslator<'a> {
     /// Whether a negation, `IsNull(combine Min= 1 :- body)`, is compiled as a
     /// subquery that reads the outer row, where the dialect asks for a
     /// membership: none is one of its rows.
-    pub fn negation_stays_correlated(&self, combine: &Json) -> CompileResult<bool> {
-        Ok(conditions_alone(combine).is_none() && self.membership(combine).is_none() && self.is_correlated(combine)?)
+    pub fn negation_stays_correlated(&self, combine: &Json) -> bool {
+        !self.dialect.negation_by_membership() || (conditions_alone(combine).is_none() && self.membership(combine).is_none())
     }
 
     /// The rows of a negation's body and their keys, each its expression in
@@ -2004,24 +2110,6 @@ impl<'a> ExprTranslator<'a> {
         }
     }
 
-    /// An error if a type has a list of lists the dialect has no type for.
-    pub fn refuse_list_of_lists(&self, ty: &Type) -> CompileResult<()> {
-        fn has_one(ty: &Type) -> bool {
-            match ty {
-                Type::List(inner) => matches!(**inner, Type::List(_)) || has_one(inner),
-                Type::Record { fields, .. } => fields.values().any(has_one),
-                _ => false,
-            }
-        }
-        if self.dialect.has_lists_of_lists() || !has_one(ty) {
-            return Ok(());
-        }
-        Err(CompileError::new(
-            format!("A list of lists is not supported on {}: put each inner list in a record, '[{{l: [1, 2]}}, {{l: [3]}}]'", self.dialect.name()),
-            "",
-        ))
-    }
-
     /// Whether a combine is compiled as a subquery that reads the outer row.
     pub fn is_correlated(&self, combine: &Json) -> CompileResult<bool> {
         let mut read = std::collections::HashSet::new();
@@ -2036,11 +2124,11 @@ impl<'a> ExprTranslator<'a> {
     /// supported"), nor on Spark an aggregate of both the outer row and the
     /// elements (`ArgMax= i -> Element(l, i)`). Its values are an array built
     /// with lambdas: `FILTER` for the conditions, `TRANSFORM` (and `FLATTEN`
-    /// for several lists) for the values. Trino and Spark aggregate the array
-    /// in a subquery that unnests it unfiltered, which they support; Presto
-    /// supports none, and applies array functions (as Trino and Spark do for
-    /// ArgMax, ArgMin and Array). None
-    /// when the combine reads a table or aggregates otherwise.
+    /// for several lists) for the values. Trino aggregates the array in a
+    /// subquery that unnests it unfiltered, which it supports; Presto supports
+    /// none, and applies array functions (as Trino and Spark do for ArgMax,
+    /// ArgMin and Array). None when the combine reads a table or aggregates
+    /// otherwise, as any other on Spark does.
     fn combine_of_lists(&self, combine: &Json) -> CompileResult<Option<String>> {
         let engine = self.dialect.name();
         if engine != "trino" && engine != "presto" && engine != "databricks" && engine != "clickhouse" {
@@ -2120,12 +2208,10 @@ impl<'a> ExprTranslator<'a> {
             }
         }
         let mut list_sql = Vec::new();
-        for (_, list) in &lists {
-            let sql = scoped.convert_to_sql(list)?;
-            // Presto takes no element of a list of nulls alone, of no type.
-            let nulls = |l: &Json| l.as_object().get("literal").and_then(|l| l.as_object().get("the_list"))
-                .and_then(|l| l.as_object().get("element")).is_some_and(|e| e.as_array().iter().all(is_null));
-            list_sql.push(if engine == "presto" && nulls(list) { format!("CAST({} AS ARRAY(VARCHAR))", sql) } else { sql });
+        let value = crate::json_obj! { "call" => call.clone() };
+        for (variable, list) in &lists {
+            let element = required_type(&value, variable).unwrap_or(Type::String);
+            list_sql.push(scoped.array_of(list, &scoped.convert_to_sql(list)?, &element));
         }
         let mut condition_sql = Vec::new();
         for condition in &conditions {
@@ -2164,6 +2250,9 @@ impl<'a> ExprTranslator<'a> {
         }
 
         let picks_nested = matches!(aggregate.as_str(), "Max" | "Min") && is_nested(&scoped.value_type(&parts[0]));
+        if spark && !paired && !picks_nested {
+            return Ok(None); // joined (`Dialect::joins_subquery`)
+        }
         if engine != "presto" && !paired && !picks_nested {
             // The aggregate of the unnested array, as in any combine.
             let columns: Vec<String> = (0..arrays.len()).map(|i| format!("synalog_c{}", i)).collect();
@@ -2186,11 +2275,6 @@ impl<'a> ExprTranslator<'a> {
                 unnested.variable_types.numbers.insert(variables[0].0.clone(), numbers);
             }
             let sql = unnested.convert_to_sql(&aggregation)?;
-            if spark {
-                return Ok(Some(format!(
-                    "(SELECT {} FROM LATERAL (SELECT explode({}) AS {}) AS synalog_p)",
-                    sql, arrays[0], columns[0])));
-            }
             // In rows of one column: a record is its columns otherwise.
             let rows: Vec<String> = arrays.iter().map(|a| match scoped.value_type(&parts[0]) {
                 Type::Record { .. } => format!("TRANSFORM({}, synalog_e -> ROW(synalog_e))", a),
@@ -2280,6 +2364,12 @@ impl<'a> ExprTranslator<'a> {
             }
             if lit.as_object().contains_key("the_number") {
                 return Ok(format!("{} + 0", self.convert_to_sql(expression)?));
+            }
+            if lit.as_object().contains_key("the_null") || lit.as_object().contains_key("the_bool") {
+                return Ok(self.dialect.string_cast(&self.convert_to_sql(expression)?));
+            }
+            if lit.as_object().contains_key("the_list") {
+                return Ok(self.array_of(expression, &self.convert_to_sql(expression)?, &Type::String));
             }
         }
         Ok(self.dialect.group_key(&self.value_type(expression), &self.convert_to_sql(expression)?))
@@ -2390,6 +2480,29 @@ fn quantile_fraction(fraction: Option<&Json>) -> CompileResult<()> {
 }
 
 /// `template` with `{0}`, `{1}`, ... filled with `args`.
+/// The type of values that have one: the first known whole, or known in part
+/// (a null, and `[]`, tell less than the others).
+fn first_known(types: impl Iterator<Item = Type>) -> Type {
+    types.fold(Type::Any, merged)
+}
+
+/// The type `a`, completed by `b` where it says nothing (an empty list).
+fn merged(a: Type, b: Type) -> Type {
+    match (a, b) {
+        (Type::Any, other) => other,
+        (Type::List(a), Type::List(b)) => Type::List(Box::new(merged(*a, *b))),
+        (Type::Record { mut fields, is_opened }, Type::Record { fields: others, .. }) => {
+            for (name, ty) in fields.iter_mut() {
+                if let Some(other) = others.get(name) {
+                    *ty = merged(ty.clone(), other.clone());
+                }
+            }
+            Type::Record { fields, is_opened }
+        }
+        (a, _) => a,
+    }
+}
+
 fn fill_numbered(template: &str, args: &[String]) -> String {
     let holes: Vec<String> = (0..args.len()).map(|i| format!("{{{i}}}")).collect();
     fill(template, &holes, args)
@@ -2655,44 +2768,152 @@ impl<'a> ExprTranslator<'a> {
     /// floats if one is a float, records with the numbers they all hold.
     fn in_one_type(&self, values: &[&Json]) -> Vec<Option<String>> {
         let floats = values.iter().any(|e| self.number(e).is_some_and(in_float));
-        let all = Numbers::of_all(values.iter().filter(|e| !is_null(e)).map(|e| self.numbers(e)));
+        let all = Numbers::of_all(values.iter().map(|e| self.numbers(e)));
+        if values.iter().any(|e| matches!(self.value_type(e), Type::List(_))) {
+            let casts = self.list_casts(values, None);
+            if casts.iter().any(Option::is_some) {
+                return casts;
+            }
+        }
         values.iter().map(|e| match floats {
             true => self.in_floats(e, &self.value_type(e)).map(str::to_string),
             false => self.as_record_of(e, &self.value_type(e), all.as_ref()),
         }).collect()
     }
 
+    /// The templates that write the lists `values`, which meet, in one type
+    /// (`Dialect::types_lists`); `element` is a value they may hold.
+    fn list_casts(&self, values: &[&Json], element: Option<&Json>) -> Vec<Option<String>> {
+        let of_element = element.map(|e| Type::List(Box::new(self.value_type(e))));
+        let ty = match first_known(values.iter().map(|e| self.value_type(e)).chain(of_element)) {
+            Type::Any => Type::List(Box::new(Type::Any)),
+            ty => ty,
+        };
+        let numbers = Numbers::of_all(values.iter().copied().chain(element).map(|e| self.numbers(e)));
+        values.iter()
+            .map(|e| self.as_list(e, &ty, numbers.as_ref()).or_else(|| self.as_record_of(e, &ty, numbers.as_ref())))
+            .collect()
+    }
+
+    /// The template that writes `e` as a list of type `ty` that holds `numbers`,
+    /// if these are known: a cast to a guess would round decimals. A list that
+    /// holds no value has no type of its own (`Dialect::types_empty_lists`).
+    pub fn as_list(&self, e: &Json, ty: &Type, numbers: Option<&Numbers>) -> Option<String> {
+        fn known(ty: &Type, numbers: Option<&Numbers>) -> bool {
+            match ty {
+                _ if numbers == Some(&Numbers::Nothing) => true,
+                Type::Any => false,
+                Type::Number => numbers.and_then(Numbers::number).is_some_and(|n| n != Number::Decimal),
+                Type::List(inner) => known(inner, numbers),
+                Type::Record { fields, .. } => fields.iter().all(|(name, ty)| known(ty, numbers.and_then(|n| n.field(name)))),
+                _ => true,
+            }
+        }
+        let own = self.value_type(e);
+        let written = e.as_object().get("literal").is_some();
+        let empty = self.dialect.types_empty_lists() && (written || !fully_known(&own)) && self.numbers(e) == Some(Numbers::Nothing);
+        if !(empty || self.dialect.types_lists() && known(ty, numbers)) || !matches!(ty, Type::List(_)) {
+            return None;
+        }
+        // `[]` and `null` are typed as they are written.
+        let written = match e.as_object().get("literal").and_then(|l| l.as_object().get("the_list")) {
+            Some(l) => l.as_object().get("element").is_none_or(|e| e.as_array().is_empty()).then(|| self.dialect.empty_array_literal()),
+            None => is_null(e).then(|| "null".into()),
+        };
+        Some(match (ty, written) {
+            (Type::List(element), Some(written)) if !self.dialect.types_lists() => {
+                let element = if **element == Type::Any { &Type::String } else { element };
+                self.dialect.typed_array(&written, element).unwrap_or_else(|| self.dialect.written_as_row_field(ty, numbers))
+            }
+            _ => self.dialect.as_row_field(ty, numbers),
+        })
+    }
+
+    /// `template`, of `arguments`, null when one of those at `lists` is
+    /// (`Dialect::of_null_lists`), which are given in one type.
+    fn with_lists(&self, template: &str, lists: &[usize], arguments: &[&Json], element: Option<&Json>) -> Option<String> {
+        let values: Vec<&Json> = lists.iter().filter_map(|i| arguments.get(*i).copied()).collect();
+        let meet = values.len() > 1 || !values.iter().all(|e| fully_known(&self.value_type(e)));
+        let casts = if meet { self.list_casts(&values, element) } else { Vec::new() };
+        let bound = self.dialect.of_null_lists(template, lists);
+        if bound.is_none() && casts.iter().all(Option::is_none) {
+            return None;
+        }
+        let bound = bound.unwrap_or(template.to_string());
+        let places: Vec<String> = lists.iter().map(|i| format!("{{{i}}}")).collect();
+        let given: Vec<String> = places.iter().enumerate()
+            .map(|(i, place)| casts.get(i).cloned().flatten().map_or(place.clone(), |c| c.replace("{0}", place)))
+            .collect();
+        Some(fill(&bound, &places, &given))
+    }
+
+    /// `sql`, the list `e`, as an array (`Dialect::list_or_empty`): of `element`s
+    /// where its own type is not known.
+    pub fn array_of(&self, e: &Json, sql: &str, element: &Type) -> String {
+        let ty = Type::List(Box::new(element.clone()));
+        let cast = if fully_known(&self.value_type(e)) { None } else { self.as_list(e, &ty, self.numbers(e).as_ref()) };
+        match cast {
+            Some(cast) => self.dialect.list_or_empty(&cast.replace("{0}", sql)),
+            None if may_be_null_list(e) => self.dialect.list_or_empty(sql),
+            None => sql.to_string(),
+        }
+    }
+
     /// The template that writes `e`, records of type `ty`, as records of
     /// `numbers`, when it holds others.
     pub fn as_record_of(&self, e: &Json, ty: &Type, numbers: Option<&Numbers>) -> Option<String> {
-        fn holds_record(ty: &Type) -> bool {
-            matches!(ty, Type::Record { .. }) || matches!(ty, Type::List(inner) if holds_record(inner))
-        }
-        if !self.dialect.types_records() || is_null(e) || !holds_record(ty) || !fully_known(ty) {
+        if !self.dialect.typed_by_numbers(ty) || is_null(e) || !fully_known(ty) {
             return None;
         }
         let own = self.dialect.row_field_type(ty, self.numbers(e).as_ref());
         let of_all = self.dialect.row_field_type(ty, numbers);
-        (own != of_all).then(|| format!("CAST({{0}} AS {of_all})"))
+        (own != of_all).then(|| self.dialect.as_row_field(ty, numbers))
     }
 
-    /// The template that writes `e`, an element of a list written out, as the
-    /// dialect holds it.
-    fn as_element(&self, e: &Json) -> Option<&'static str> {
+    /// The template that writes `e`, an element of a list of `ty`s written
+    /// out, as the dialect holds it.
+    fn as_element(&self, e: &Json, ty: &Type) -> Option<&'static str> {
         let literal = e.as_object().get("literal");
         // SQLite's JSON is still JSON when it was just written.
         if literal.is_some() && self.dialect.name() == "sqlite" {
             return None;
         }
-        let template = self.dialect.as_element(&self.value_type(e))?;
+        let template = self.dialect.as_element(ty)?;
         let empty = literal.and_then(|l| l.as_object().get("the_list"))
             .is_some_and(|l| l.as_object().get("element").is_none_or(|e| e.as_array().is_empty()));
-        Some(if empty { "CAST('[]' AS jsonb)" } else { template })
+        Some(match self.dialect.name() {
+            "psql" if empty => "CAST('[]' AS jsonb)",
+            "psql" if is_null(e) => "CAST(null AS jsonb)",
+            _ => template,
+        })
     }
 
     /// Whether an expression is a boolean, by its form or its type.
     fn is_boolean(&self, expr: &Json) -> bool {
         is_boolean_expression(expr) || self.value_type(expr) == Type::Bool
+    }
+
+    /// The template of a function of lists, null when one it is given is
+    /// (`Dialect::of_null_lists`): a list written out never is.
+    fn of_null_lists(&self, function: &str, arguments: &[&Json], template: String) -> String {
+        let of_lists: &[usize] = match function {
+            "Size" | "Element" | "Sort" | "Unique" | "Join" => &[0],
+            "ArrayConcat" => &[0, 1],
+            "in" => &[1],
+            _ => return template,
+        };
+        let as_is = |e: &&Json| !may_be_null_list(e) && fully_known(&self.value_type(e));
+        if of_lists.iter().filter_map(|i| arguments.get(*i)).all(as_is) {
+            return template;
+        }
+        // A lone `%s` stands for all arguments (`apply_template`).
+        let all = (0..arguments.len()).map(|i| format!("{{{i}}}")).collect::<Vec<_>>();
+        let numbered = match template.matches("%s").count() {
+            1 => template.replace("%s", &all.join(", ")),
+            _ => all.iter().fold(template.clone(), |t, place| t.replacen("%s", place, 1)),
+        };
+        let element = (function == "in").then(|| arguments[0]);
+        self.with_lists(&numbered, of_lists, arguments, element).unwrap_or(template)
     }
 
     /// The template of `function` over lists or records, given by `argument`:
@@ -2708,15 +2929,19 @@ impl<'a> ExprTranslator<'a> {
 
     /// `sql`, the values of `expr` that `function` reads, where -0.0 is 0.0.
     pub fn one_zero(&self, function: &str, expr: &Json, sql: &str) -> String {
-        let fraction = matches!(self.number(expr), Some(Number::Float | Number::Finite | Number::Decimal)) && !expr.as_object().contains_key("literal");
+        let fraction = matches!(self.number(expr), Some(Number::Float | Number::Finite | Number::Decimal))
+            && expr.as_object().get("literal").is_none_or(|l| l.as_object().contains_key("the_list"));
         if !fraction || !self.dialect.zeros_apart(function) {
             return sql.to_string();
         }
         match self.value_type(expr) {
-            Type::List(inner) if is_nested(&inner) => return sql.to_string(),
-            Type::List(_) => return self.dialect.list_with_one_zero().replace("{0}", sql),
-            Type::Record { .. } => return sql.to_string(),
             _ if function == "Unique" => return self.dialect.list_with_one_zero().replace("{0}", sql),
+            Type::List(inner) if is_nested(&inner) => return sql.to_string(),
+            Type::List(_) => {
+                let template = self.dialect.list_with_one_zero();
+                return self.with_lists(&template, &[0], &[expr], None).unwrap_or(template).replace("{0}", sql);
+            }
+            Type::Record { .. } => return sql.to_string(),
             _ => {}
         }
         ONE_ZERO.replace("{0}", sql)
@@ -2725,8 +2950,42 @@ impl<'a> ExprTranslator<'a> {
     /// The template of `{0} op {1}`, which a join may hash. Not of a literal:
     /// the filter keeps its index.
     fn keys_with_one_zero(&self, op: &str, template: &str, left: &Json, right: &Json) -> String {
+        let keys = self.keys_of_known_types(op, template, left, right);
+        let ty = first_known([left, right].iter().map(|e| self.value_type(e)));
+        if !is_nested(&ty) || is_null(left) || is_null(right) {
+            return keys;
+        }
+        let casts = match ty {
+            // ClickHouse has no comparison of a whole number in a record and a float.
+            _ if self.dialect.types_lists() => {
+                let all = Numbers::of_all([left, right].iter().map(|e| self.numbers(e)));
+                [left, right].iter().map(|e| self.as_record_of(e, &ty, all.as_ref())).collect()
+            }
+            Type::List(_) => self.list_casts(&[left, right], None),
+            _ => return keys,
+        };
+        let given: Vec<String> = casts.into_iter().enumerate()
+            .map(|(i, cast)| cast.unwrap_or("{0}".to_string()).replace("{0}", &format!("{{{i}}}")))
+            .collect();
+        fill(&keys.replacen("%s", "{0}", 1).replacen("%s", "{1}", 1), &["{0}", "{1}"], &[&given[0], &given[1]])
+    }
+
+    fn keys_of_known_types(&self, op: &str, template: &str, left: &Json, right: &Json) -> String {
+        let lists = [left, right].iter().any(|e| matches!(self.value_type(e), Type::List(_)));
+        if lists && self.dialect.types_lists() && !is_null(left) && !is_null(right) {
+            let ty = first_known([left, right].iter().map(|e| self.value_type(e)));
+            let equal = self.dialect.equal_nested(&ty).or_else(|| self.with_lists("{0} = {1}", &[0, 1], &[left, right], None));
+            if let Some(equal) = equal.filter(|_| matches!(op, "==" | "!=" | "is" | "is not")) {
+                let equal = match op {
+                    "is" | "is not" => format!("ifNull({equal}, isNull({{0}}) AND isNull({{1}}))"),
+                    _ => equal,
+                };
+                return if matches!(op, "==" | "is") { equal } else { format!("NOT ({equal})") };
+            }
+        }
         if let "==" | "!=" = op {
-            let equal = [left, right].iter().map(|e| self.value_type(e)).find(is_nested).and_then(|ty| self.dialect.equal_nested(&ty));
+            let ty = first_known([left, right].iter().map(|e| self.value_type(e)).filter(is_nested));
+            let equal = is_nested(&ty).then(|| self.dialect.equal_nested(&ty)).flatten();
             if let Some(equal) = equal {
                 return if op == "==" { equal } else { format!("NOT ({equal})") };
             }
@@ -2751,8 +3010,52 @@ impl<'a> ExprTranslator<'a> {
             return None;
         }
         let (Type::List(left), Type::List(right)) = (self.value_type(left), self.value_type(right)) else { return None };
-        let of = |t: &Type| matches!(t, Type::Number | Type::String | Type::Bool);
-        (of(&left) && *left == *right && matches!(op, "==" | "!=" | "is" | "is not")).then(|| "to_jsonb({0})".to_string())
+        let of = |t: &Type| matches!(t, Type::Any | Type::Number | Type::String | Type::Bool);
+        (of(&left) && of(&right) && matches!(op, "==" | "!=" | "is" | "is not")).then(|| "to_jsonb({0})".to_string())
+    }
+
+    /// `template`, which seeks the list `{0}` in the list `{1}`, both given in
+    /// one type where they hold other numbers and must (`Dialect::types_lists`).
+    fn sought_in_one_type(&self, template: String, sought: &Json, list: &Json) -> String {
+        let (own, held) = (self.numbers(sought), self.numbers(list));
+        let ty = self.value_type(sought);
+        if !self.dialect.types_lists() || !matches!(ty, Type::List(_)) || own == held {
+            return template;
+        }
+        let all = Numbers::of_all([own, held]);
+        let cast = |e, ty, place: &str| self.as_list(e, ty, all.as_ref()).map_or(place.to_string(), |cast| cast.replace("{0}", place));
+        let given = [cast(sought, &ty, "{0}"), self.dialect.list_or_empty(&cast(list, &Type::list(ty.clone()), "{1}"))];
+        fill(&template, &["{0}", "{1}"], &given)
+    }
+
+    /// `template`, a comparison of `sides`, each that is a constant list or
+    /// record of floats in a subquery (`Dialect::hides_nested_constants`).
+    fn constants_apart(&self, template: String, sides: &[&Json]) -> String {
+        let constant = |e: &Json| {
+            let mut read = HashSet::new();
+            crate::compiler::rule_translate::all_mentioned_variables_impl(e, &mut read, true);
+            read.is_empty() && is_nested(&self.value_type(e)) && self.numbers(e).is_some_and(|n| n.holds_float())
+        };
+        if !self.dialect.hides_nested_constants() || !sides.iter().any(|e| constant(e)) {
+            return template;
+        }
+        let given: Vec<&str> = sides.iter().zip(["{0}", "{1}"]).zip(["(SELECT {0})", "(SELECT {1})"])
+            .map(|((e, plain), apart)| if constant(e) { apart } else { plain })
+            .collect();
+        fill(&template.replacen("%s", "{0}", 1).replacen("%s", "{1}", 1), &["{0}", "{1}"], &given)
+    }
+
+    /// A comparison's template, a whole number beside what may be a NaN
+    /// written as the dialect needs it.
+    fn beside_nan(&self, template: String, sides: &[&Json]) -> String {
+        let Some(whole) = self.dialect.whole_beside_nan() else {
+            return template;
+        };
+        let written = sides.iter().any(|e| e.as_object().contains_key("literal"));
+        (0..2).filter(|i| !written && self.number(sides[*i]) == Some(Number::Int) && self.is_float_value(sides[1 - i])).fold(template, |t, i| {
+            let side = format!("{{{i}}}");
+            t.replace(&side, &whole.replace("{0}", &side))
+        })
     }
 
     /// A comparison `{0} op {1}` of floats under which a NaN is the greatest
@@ -2776,19 +3079,22 @@ impl<'a> ExprTranslator<'a> {
             return Type::Any;
         }
         let o = expr.as_object();
+        // What is written says less than its place, of an empty list in it.
+        let in_place = |ty: Type| match self.type_hints.borrow().get(&node_key(expr)) {
+            Some(expected) => merged(ty, expected.clone()),
+            None => ty,
+        };
         if let Some(rec) = o.get("record") {
-            return self.record_type(rec);
+            return in_place(self.record_type(rec));
         }
         if let Some(lit) = o.get("literal") {
             let lo = lit.as_object();
             if let Some(rec) = lo.get("the_record") {
-                return self.record_type(rec);
+                return in_place(self.record_type(rec));
             }
             if let Some(list) = lo.get("the_list") {
-                let element = list.as_object().get("element").map(|e| {
-                    e.as_array().iter().map(|x| self.value_type(x)).find(|t| *t != Type::Any)
-                });
-                return Type::List(Box::new(element.flatten().unwrap_or(Type::Any)));
+                let element = list.as_object().get("element").map(|e| first_known(e.as_array().iter().map(|x| self.value_type(x))));
+                return in_place(Type::List(Box::new(element.unwrap_or(Type::Any))));
             }
             if lo.contains_key("the_number") {
                 return Type::Number;
@@ -2827,7 +3133,7 @@ impl<'a> ExprTranslator<'a> {
                 .iter()
                 .filter_map(|b| b.as_object().get("consequence").cloned())
                 .chain(io.get("otherwise").cloned());
-            return consequences.map(|c| self.value_type(&c)).find(|t| *t != Type::Any).unwrap_or(Type::Any);
+            return first_known(consequences.map(|c| self.value_type(&c)));
         }
         if let Some(combine) = o.get("combine") {
             let mut scope = self.scoped(&[]);
@@ -2861,27 +3167,25 @@ impl<'a> ExprTranslator<'a> {
         let Some(call) = o.get("call").filter(|c| c.is_object()) else { return Type::Any };
         let name = call.as_object()["predicate_name"].as_str().to_string();
         match name.as_str() {
-            "+" | "-" | "*" | "/" | "%" | "^" | "Length" | "Size" | "ToInt64" | "ToFloat64" | "Abs"
-            | "Round" | "Floor" | "Ceil" | "Sqrt" | "Exp" | "Log" | "Pow" | "Sin" | "Cos" | "Quantile"
-            | "Agg+" | "Avg" | "Count" | "Median" | "Sign" | "Trunc" => Type::Number,
             "ArgMax" | "ArgMin" => part(0),
             "ArgMaxK" | "ArgMinK" => Type::List(Box::new(part(0))),
             "Array" => Type::List(Box::new(part(1))),
             "List" | "Set" => Type::List(Box::new(
                 call_of(expr).and_then(|(_, a)| a.first().map(|e| self.value_type(e))).unwrap_or(Type::Any),
             )),
-            "Split" => Type::List(Box::new(Type::String)),
-            "Range" => Type::List(Box::new(Type::Number)),
-            "Coalesce" | "Least" | "Greatest" | "ArrayConcat" | "ValueOfUnnested" | "Mode" | "Max" | "Min" | "Sort" | "Unique"
+            "Sort" | "Unique" | "ArrayConcat" => match first_known(call_of(expr).into_iter().flat_map(|(_, a)| a).map(|e| self.value_type(e))) {
+                // A list, of whatever it holds.
+                Type::Any => Type::List(Box::new(Type::Any)),
+                ty => ty,
+            },
+            "Coalesce" | "Ifnull" | "Least" | "Greatest" | "ValueOfUnnested" | "Mode" | "Max" | "Min" | "AnyValue" | "SomeValue"
             | "CumulativeMax" | "CumulativeMin" | "WindowMax" | "WindowMin" => call.as_object()
                 .get("record")
                 .and_then(|r| r.as_object().get("field_value"))
                 .map(|fvs| {
-                    fvs.as_array().iter()
+                    first_known(fvs.as_array().iter()
                         .filter_map(|fv| fv.as_object()["value"].as_object().get("expression").cloned())
-                        .map(|e| self.value_type(&e))
-                        .find(|t| *t != Type::Any)
-                        .unwrap_or(Type::Any)
+                        .map(|e| self.value_type(&e)))
                 })
                 .unwrap_or(Type::Any),
             // A value tied to a combine's rows: the value's type.
@@ -2902,7 +3206,7 @@ impl<'a> ExprTranslator<'a> {
                 Some(Type::List(inner)) => *inner,
                 _ => Type::Any,
             },
-            _ => Type::Any,
+            _ => built_in_restrictions(&name, "synalog_value").unwrap_or(Type::Any),
         }
     }
 
@@ -2916,9 +3220,12 @@ impl<'a> ExprTranslator<'a> {
         let o = expr.as_object();
         let literal = o.get("literal").filter(|l| l.is_object()).map(|l| l.as_object());
         let record = o.get("record").or_else(|| literal.and_then(|l| l.get("the_record")));
-        let is_null = literal.is_some_and(|l| l.contains_key("the_null") || l.contains_key("null"));
-        let is_list_variable = (o.contains_key("variable") || is_null) && matches!(expected, Type::List(_));
-        if literal.is_some_and(|l| l.contains_key("the_list")) || record.is_some() || is_list_variable {
+        let null = literal.is_some_and(|l| l.contains_key("the_null") || l.contains_key("null"));
+        let is_list_variable = (o.contains_key("variable") || null) && matches!(expected, Type::List(_))
+            || null && matches!(expected, Type::Record { .. });
+        // A null of no type is a whole number: no text goes with it.
+        let text = (o.contains_key("variable") || null) && *expected == Type::String && self.dialect.refuses_null_operands();
+        if literal.is_some_and(|l| l.contains_key("the_list")) || record.is_some() || is_list_variable || text {
             if *expected != Type::Any {
                 self.type_hints.borrow_mut().entry(node_key(expr)).or_insert_with(|| expected.clone());
             }
@@ -2945,6 +3252,7 @@ impl<'a> ExprTranslator<'a> {
                 _ => Type::Any,
             };
             if let Some(elements) = list.as_object().get("element") {
+                let element = self.meeting(elements.as_array(), &element);
                 for e in elements.as_array() {
                     self.hint_types(e, &element);
                 }
@@ -2962,6 +3270,11 @@ impl<'a> ExprTranslator<'a> {
                 }).collect())
                 .unwrap_or_default();
             let text_list = Type::List(Box::new(Type::String));
+            let together = match name {
+                "==" | "!=" | "is" | "is not" => self.meeting(args.iter().copied(), &Type::Any),
+                "Coalesce" => self.meeting(args.iter().copied(), expected),
+                _ => Type::Any,
+            };
             for (i, a) in args.iter().enumerate() {
                 let t = match name {
                     // A list given with another takes the other's type.
@@ -2975,7 +3288,9 @@ impl<'a> ExprTranslator<'a> {
                     }
                     "Join" if i == 0 => text_list.clone(),
                     // Any list will do: its size or an element of none.
-                    "Size" | "Element" if i == 0 => text_list.clone(),
+                    "Size" | "Element" if i == 0 => first_known([self.value_type(a), text_list.clone()].into_iter()),
+                    // `l is null` tests for a null of any type.
+                    _ if !is_null(a) => together.clone(),
                     _ => Type::Any,
                 };
                 self.hint_types(a, &t);
@@ -2984,17 +3299,18 @@ impl<'a> ExprTranslator<'a> {
         }
         if let Some(imp) = o.get("implication").filter(|i| i.is_object()) {
             let io = imp.as_object();
-            if let Some(branches) = io.get("if_then") {
-                for b in branches.as_array() {
-                    if let Some(c) = b.as_object().get("consequence") {
-                        self.hint_types(c, expected);
-                    }
-                }
-            }
-            if let Some(other) = io.get("otherwise") {
-                self.hint_types(other, expected);
+            let branches = io.get("if_then").map(|b| b.as_array().as_slice()).unwrap_or_default().iter();
+            let values: Vec<&Json> = branches.filter_map(|b| b.as_object().get("consequence")).chain(io.get("otherwise")).collect();
+            let expected = self.meeting(values.iter().copied(), expected);
+            for value in values {
+                self.hint_types(value, &expected);
             }
         }
+    }
+
+    /// The type of values that meet, where one of type `expected` is.
+    fn meeting<'j>(&self, values: impl IntoIterator<Item = &'j Json>, expected: &Type) -> Type {
+        first_known(std::iter::once(expected.clone()).chain(values.into_iter().map(|e| self.value_type(e))))
     }
 
     /// The field types of a record literal, completed by the type its place
@@ -3002,10 +3318,8 @@ impl<'a> ExprTranslator<'a> {
     fn hinted_fields(&self, expr: &Json, fields: &mut [(String, Type)]) {
         if let Some(Type::Record { fields: expected, .. }) = self.type_hints.borrow().get(&node_key(expr)) {
             for (name, t) in fields.iter_mut() {
-                if has_any(t) {
-                    if let Some(e) = expected.get(name) {
-                        *t = e.clone();
-                    }
+                if let Some(e) = expected.get(name) {
+                    *t = merged(t.clone(), e.clone());
                 }
             }
         }
@@ -3027,15 +3341,6 @@ impl<'a> ExprTranslator<'a> {
 /// The key of an expression node among type hints: its address.
 fn node_key(expr: &Json) -> usize {
     expr as *const Json as usize
-}
-
-/// Whether a type is unknown, or a list of unknowns.
-fn has_any(t: &Type) -> bool {
-    match t {
-        Type::Any => true,
-        Type::List(e) => has_any(e),
-        _ => false,
-    }
 }
 
 /// Whether an expression is a number literal without a fraction (`65536`).
@@ -3226,6 +3531,20 @@ fn is_boolean_expression(expr: &Json) -> bool {
     })
 }
 
+/// The elements of a list written out.
+fn written_elements(list: &Json) -> &[Json] {
+    list.as_object().get("literal")
+        .and_then(|l| l.as_object().get("the_list"))
+        .and_then(|l| l.as_object().get("element"))
+        .map_or(&[], |e| e.as_array().as_slice())
+}
+
+/// Whether a list may be null by its form.
+pub(crate) fn may_be_null_list(list: &Json) -> bool {
+    !list.as_object().get("literal").is_some_and(|l| l.as_object().contains_key("the_list"))
+        && call_of(list).is_none_or(|(name, _)| name != "Range")
+}
+
 /// Whether an expression is text by its form: a string literal, or a call
 /// of a function returning text.
 fn is_text_expression(expr: &Json) -> bool {
@@ -3246,11 +3565,19 @@ fn is_text_expression(expr: &Json) -> bool {
 
 /// The aggregate of a combine's single value (`combine Count= x :- ...`).
 pub(crate) fn combine_aggregate(combine: &Json) -> Option<String> {
+    Some(aggregate_call(combine)?["predicate_name"].as_str().to_string())
+}
+
+fn aggregate_call(combine: &Json) -> Option<&crate::parser::JsonObject> {
     let head = combine.as_object().get("head")?.as_object();
     let fields = head.get("record")?.as_object().get("field_value")?.as_array();
     let value = fields.first()?.as_object().get("value")?.as_object();
-    let call = value.get("aggregation")?.as_object().get("expression")?.as_object().get("call")?;
-    Some(call.as_object()["predicate_name"].as_str().to_string())
+    Some(value.get("aggregation")?.as_object().get("expression")?.as_object().get("call")?.as_object())
+}
+
+/// What a combine aggregates.
+pub(crate) fn aggregated_value(combine: &Json) -> Option<&Json> {
+    aggregate_call(combine)?["record"].as_object()["field_value"].as_array().first()
 }
 
 /// The conditions and the predicates of a combine's body.
@@ -3276,8 +3603,7 @@ fn conditions_alone(combine: &Json) -> Option<Vec<Json>> {
 /// `combine_of_lists` on ClickHouse, which decorrelates no subquery that
 /// unnests a column of the outer row: the values are an array built with
 /// lambdas (`arrayFilter` for the conditions, `arrayMap` for the values,
-/// `arrayFlatten` for several lists), aggregated with array functions. An
-/// array is never null here: the list of no values is empty.
+/// `arrayFlatten` for several lists), aggregated with array functions.
 fn clickhouse_combine_of_lists(
     aggregate: &str,
     names: &[(String, String)],
@@ -3308,12 +3634,8 @@ fn clickhouse_combine_of_lists(
     // The values known, of a type that is not nullable (arraySum and arrayAvg take no other).
     let known = |array: &str| format!("arrayMap(synalog_v -> assumeNotNull(synalog_v), arrayFilter(synalog_v -> synalog_v IS NOT NULL, {}))", array);
     let of_known = |f: &str| bind(&known(&arrays[0]), "synalog_a", format!("if(length(synalog_a) = 0, NULL, {}(synalog_a))", f));
-    // The item at an end, null of no values; a list is empty instead, never null.
-    let first_of = |at: &str| if matches!(types[0], Type::List(_)) {
-        format!("arrayElement(synalog_a, {at})")
-    } else {
-        format!("if(length(synalog_a) = 0, NULL, arrayElement(synalog_a, {at}))")
-    };
+    let of_values = |result: String| format!("if(length(synalog_a) = 0, NULL, {result})");
+    let first_of = |at: &str| of_values(format!("arrayElement(synalog_a, {at})"));
     match aggregate {
         "Max" | "Min" if is_nested(&types[0]) => bind(
             &format!("arraySort(synalog_v -> {}, {})", dialect.comparable(&types[0], "synalog_v"), known(&arrays[0])),
@@ -3331,13 +3653,12 @@ fn clickhouse_combine_of_lists(
         "Min" => bind(&known(&arrays[0]), "synalog_a", "if(length(synalog_a) = 0, NULL, if(arrayExists(synalog_v -> synalog_v = synalog_v, synalog_a), \
             arrayMin(arrayFilter(synalog_v -> synalog_v = synalog_v, synalog_a)), arrayMin(synalog_a)))".to_string()),
         "Count" => format!("length(arrayDistinct({}))", known(&arrays[0])),
-        "List" => arrays[0].clone(),
+        "List" => bind(&arrays[0], "synalog_a", of_values("synalog_a".to_string())),
         // In tuples: arrayDistinct leaves a null out.
-        "Set" => format!(
-            "arraySort({}arrayMap(t -> t.1, arrayDistinct(arrayMap(x -> tuple(x), {}))))",
+        "Set" => bind(&arrays[0], "synalog_a", of_values(format!(
+            "arraySort({}arrayMap(t -> t.1, arrayDistinct(arrayMap(x -> tuple(x), synalog_a))))",
             if is_nested(&types[0]) { format!("synalog_v -> {}, ", dialect.comparable(&types[0], "synalog_v")) } else { String::new() },
-            arrays[0]
-        ),
+        ))),
         _ => {
             // The values sorted by their keys (nulls last), descending for ArgMax.
             let (keys, vals) = if aggregate == "Array" { (&arrays[0], &arrays[1]) } else { (&arrays[1], &arrays[0]) };
@@ -3354,7 +3675,7 @@ fn clickhouse_combine_of_lists(
             let by_value = if aggregate == "Array" { String::new() } else { format!(", {}", rank("synalog_x", value_type)) };
             let sorted = format!("{sort}((synalog_x, synalog_k) -> tuple({}{by_value}), {vals}, {keys})", rank("synalog_k", key_type));
             if aggregate == "Array" {
-                sorted
+                bind(&sorted, "synalog_a", of_values("synalog_a".to_string()))
             } else {
                 bind(&sorted, "synalog_a", first_of("1"))
             }

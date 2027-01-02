@@ -2,4 +2,4 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  UPPER(null) AS t;
+  UPPER(CAST(null AS STRING)) AS t;

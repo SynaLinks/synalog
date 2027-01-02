@@ -27,7 +27,7 @@ WITH t_0_Value AS (SELECT * FROM (
 SELECT
   Value.id AS id,
   Value.x AS x,
-  CASE WHEN (list_contains([2, null], Value.x)) THEN 1 ELSE 0 END AS found,
-  CASE WHEN NOT (list_contains([2, null], Value.x)) THEN 1 ELSE 0 END AS missing
+  CASE WHEN ((CASE WHEN Value.x IS NOT NULL THEN list_contains([2, null], Value.x) END)) THEN 1 ELSE 0 END AS found,
+  CASE WHEN NOT ((CASE WHEN Value.x IS NOT NULL THEN list_contains([2, null], Value.x) END)) THEN 1 ELSE 0 END AS missing
 FROM
   t_0_Value AS Value ORDER BY id;

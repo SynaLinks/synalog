@@ -8,7 +8,7 @@ WITH t_0_R AS (SELECT * FROM (
    UNION ALL
   
     SELECT
-      null AS x
+      CAST(null AS INT64) AS x
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

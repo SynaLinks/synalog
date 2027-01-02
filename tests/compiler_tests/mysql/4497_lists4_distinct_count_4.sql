@@ -31,7 +31,7 @@ WITH t_1_L AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  COUNT(DISTINCT JSON_VALUE(x_2.value, '$' RETURNING DOUBLE)) AS n
+  COUNT(DISTINCT JSON_VALUE(x_2.value, '$' RETURNING SIGNED ERROR ON ERROR)) AS n
 FROM
   t_1_L AS t_0_L, LATERAL (SELECT synalog_u.value FROM (SELECT t_0_L.l AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_2
 WHERE

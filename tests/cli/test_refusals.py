@@ -41,12 +41,6 @@ def test_an_unknown_engine(call):
     assert all(engine in message for engine in ENGINES)
 
 
-def test_a_proof_on_an_engine_without_one():
-    source = "Q(x:) :- t(x:), x > 1;\n@Assert(Q, s: '∀ x, Q x → x > 0');"
-    detail = synalog.prove(source, "Q", "s", engine="bigquery")["detail"]
-    assert detail.startswith("proofs follow the queries of ") and "not of bigquery" in detail
-
-
 def test_a_proof_of_what_a_limit_keeps():
     source = "Q(x:) :- t(x:), x > 1;\n@Limit(Q, 1);\n@Assert(Q, s: '∀ x, Q x → x > 0');"
     assert "which rows @Limit(Q) keeps is not followed" in synalog.prove(source, "Q", "s")["detail"]

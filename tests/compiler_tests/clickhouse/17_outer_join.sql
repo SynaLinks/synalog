@@ -6,7 +6,10 @@ SET join_use_nulls = 1;
 SET allow_experimental_correlated_subqueries = 1;
 SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
+SET allow_experimental_nullable_tuple_type = 1;
 SET transform_null_in = 1;
+SET allow_suspicious_types_in_group_by = 1;
+SET allow_suspicious_types_in_order_by = 1;
 
 WITH t_3_Phones AS (SELECT * FROM (
   
@@ -36,24 +39,24 @@ t_1_ContactInfo_MultBodyAggAux AS (SELECT * FROM (
   
     SELECT
       t_2_Phones.person AS person,
-      [t_2_Phones.phone] AS phones,
-      CAST([] AS Array(Nullable(String))) AS emails
+      CAST(arrayElement(arrayMap(synalog_c -> if(isNull(synalog_c), NULL, CAST(ifNull(synalog_c, []) AS Array(Nullable(String)))), [[t_2_Phones.phone]]), 1) AS Variant(Array(Nullable(String)))) AS phones,
+      CAST(arrayElement(arrayMap(synalog_c -> if(isNull(synalog_c), NULL, CAST(ifNull(synalog_c, []) AS Array(Nullable(String)))), [CAST([] AS Array(Nullable(String)))]), 1) AS Variant(Array(Nullable(String)))) AS emails
     FROM
       t_3_Phones AS t_2_Phones
    UNION ALL
   
     SELECT
       t_4_Emails.person AS person,
-      CAST([] AS Array(Nullable(String))) AS phones,
-      [t_4_Emails.email] AS emails
+      CAST(arrayElement(arrayMap(synalog_c -> if(isNull(synalog_c), NULL, CAST(ifNull(synalog_c, []) AS Array(Nullable(String)))), [CAST([] AS Array(Nullable(String)))]), 1) AS Variant(Array(Nullable(String)))) AS phones,
+      CAST(arrayElement(arrayMap(synalog_c -> if(isNull(synalog_c), NULL, CAST(ifNull(synalog_c, []) AS Array(Nullable(String)))), [[t_4_Emails.email]]), 1) AS Variant(Array(Nullable(String)))) AS emails
     FROM
       t_5_Emails AS t_4_Emails
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_ContactInfo AS (SELECT
   ContactInfo_MultBodyAggAux.person AS person,
-  arrayFlatten(groupArray(ContactInfo_MultBodyAggAux.phones)) AS phones,
-  arrayFlatten(groupArray(ContactInfo_MultBodyAggAux.emails)) AS emails
+  if(count(ContactInfo_MultBodyAggAux.phones) = 0, NULL, arrayFlatten(groupArray(arrayConcat(ContactInfo_MultBodyAggAux.phones)))) AS phones,
+  if(count(ContactInfo_MultBodyAggAux.emails) = 0, NULL, arrayFlatten(groupArray(arrayConcat(ContactInfo_MultBodyAggAux.emails)))) AS emails
 FROM
   t_1_ContactInfo_MultBodyAggAux AS ContactInfo_MultBodyAggAux
 GROUP BY 1)

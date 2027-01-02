@@ -3,7 +3,7 @@
 
 WITH t_1_L AS (SELECT * FROM VALUES
   (1, ARRAY(1, 2, 3)),
-  (2, ARRAY()),
+  (2, CAST(ARRAY() AS ARRAY<BIGINT>)),
   (3, ARRAY(7)),
   (4, ARRAY(5, 5, 9, 1))
 AS UNUSED_TABLE_NAME(k, l))

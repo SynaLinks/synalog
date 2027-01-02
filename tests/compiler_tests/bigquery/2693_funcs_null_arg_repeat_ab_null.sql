@@ -2,4 +2,4 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  REPEAT("ab", null) AS v;
+  REPEAT("ab", CAST(null AS INT64)) AS v;

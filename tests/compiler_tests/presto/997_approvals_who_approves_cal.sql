@@ -26,17 +26,30 @@ WITH t_2_ApproverOf AS (SELECT * FROM (
 t_1_Effective_MultBodyAggAux AS (SELECT * FROM (
   
     SELECT
-      ApproverOf.approver AS approver,
-      ApproverOf.requester AS requester
+      synalog_computed.synalog_v1 AS approver,
+      synalog_computed.synalog_v0 AS requester
     FROM
-      t_2_ApproverOf AS ApproverOf
+      (WITH synalog_read0 AS (
+        SELECT
+          ApproverOf.requester AS synalog_v0,
+          ApproverOf.approver AS synalog_v1
+        FROM
+          t_2_ApproverOf AS ApproverOf
+      )
+      SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+      FROM synalog_read0
+      LEFT JOIN (
+        SELECT
+          MIN(1) AS synalog_value,
+          synalog_outer.synalog_h1 AS synalog_h1
+        FROM
+          (SELECT DISTINCT synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[synalog_v1] AS JSON)) AS synalog_h1 FROM synalog_read0) AS synalog_outer
+        WHERE
+          (synalog_outer.synalog_k1 = 'dan')
+        GROUP BY synalog_outer.synalog_h1
+      ) AS synalog_s0 ON synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[synalog_read0.synalog_v1] AS JSON))) AS synalog_computed
     WHERE
-      ((SELECT
-        MIN(1) AS synalog_value
-      FROM
-        (SELECT 'singleton' as s) as unused_singleton
-      WHERE
-        (ApproverOf.approver = 'dan')) IS NULL)
+      (synalog_computed.synalog_c0 IS NULL)
    UNION ALL
   
     SELECT

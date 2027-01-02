@@ -33,7 +33,7 @@ WITH t_1_L AS (SELECT * FROM (
 SELECT * FROM (
 SELECT
   t_0_L.id AS id,
-  SUM(JSON_VALUE(x_3.value, '$' RETURNING DOUBLE)) AS s
+  SUM(JSON_VALUE(x_3.value, '$' RETURNING SIGNED ERROR ON ERROR)) AS s
 FROM
   t_1_L AS t_0_L, LATERAL (SELECT synalog_u.value FROM (SELECT t_0_L.l AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_3
 GROUP BY 1

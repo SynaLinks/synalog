@@ -110,14 +110,26 @@ t_1_A AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  Person.id AS id
+  synalog_computed.synalog_v0 AS id
 FROM
-  t_0_Person AS Person
+  (WITH synalog_read0 AS (
+    SELECT
+      Person.id AS synalog_v0
+    FROM
+      t_0_Person AS Person
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, t_1_A AS A
+    WHERE
+      (A.id = synalog_outer.synalog_k0) AND
+      (A.pid = 12)
+    GROUP BY synalog_outer.synalog_h0
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_1_A AS A
-  WHERE
-    (A.id = Person.id) AND
-    (A.pid = 12)) IS NULL) ORDER BY id;
+  (synalog_computed.synalog_c0 IS NULL) ORDER BY id;

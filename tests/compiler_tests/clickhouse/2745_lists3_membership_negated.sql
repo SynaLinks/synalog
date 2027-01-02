@@ -6,7 +6,10 @@ SET join_use_nulls = 1;
 SET allow_experimental_correlated_subqueries = 1;
 SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
+SET allow_experimental_nullable_tuple_type = 1;
 SET transform_null_in = 1;
+SET allow_suspicious_types_in_group_by = 1;
+SET allow_suspicious_types_in_order_by = 1;
 CREATE DATABASE IF NOT EXISTS synalog_home;
 
 DROP TABLE IF EXISTS synalog_home.L;
@@ -95,7 +98,7 @@ CREATE TABLE synalog_home.L ENGINE = Memory AS WITH t_1_I AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   I."order" AS "order",
-  arrayMap(synalog_t -> synalog_t.2, arraySort(synalog_t -> synalog_t.1, groupArray(tuple(I.pos, I.item)))) AS l
+  CAST(arrayElement(arrayMap(synalog_c -> if(isNull(synalog_c), NULL, CAST(ifNull(synalog_c, []) AS Array(Nullable(String)))), [if(count() = 0, NULL, arrayMap(synalog_t -> synalog_t.2, arraySort(synalog_t -> synalog_t.1, groupArray(tuple(I.pos, I.item)))))]), 1) AS Variant(Array(Nullable(String)))) AS l
 FROM
   t_1_I AS I
 GROUP BY 1;
@@ -111,7 +114,7 @@ WHERE
     t_1_L."order" AS synalog_k0
   FROM
     synalog_home.L AS t_1_L
-    ARRAY JOIN t_1_L.l AS x_7
+    ARRAY JOIN arrayConcat(t_1_L.l) AS x_7
   WHERE
     ('ink' = x_7)
   GROUP BY 1) AS synalog_m)) ORDER BY "order";

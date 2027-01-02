@@ -77,13 +77,25 @@ FROM
   t_2_Part_MultBodyAggAux AS Part_MultBodyAggAux
 GROUP BY 1)
 SELECT
-  t_0_Part.part AS part
+  synalog_computed.synalog_v0 AS part
 FROM
-  t_1_Part AS t_0_Part
+  (WITH synalog_read0 AS (
+    SELECT
+      t_0_Part.part AS synalog_v0
+    FROM
+      t_1_Part AS t_0_Part
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[synalog_v0] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, t_3_Uses AS t_5_Uses
+    WHERE
+      (t_5_Uses.part = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_h0
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[synalog_read0.synalog_v0] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_3_Uses AS t_5_Uses
-  WHERE
-    (t_5_Uses.part = t_0_Part.part)) IS NULL) ORDER BY part;
+  (synalog_computed.synalog_c0 IS NULL) ORDER BY part;

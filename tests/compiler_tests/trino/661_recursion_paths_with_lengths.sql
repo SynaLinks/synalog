@@ -454,18 +454,32 @@ FROM
   t_1_P_MultBodyAggAux_f8 AS P_MultBodyAggAux_f8
 GROUP BY 1, 2)
 SELECT
-  P_sn_step.n AS n,
-  P_sn_step.l AS l
+  synalog_computed.synalog_v0 AS n,
+  synalog_computed.synalog_v1 AS l
 FROM
-  t_0_P_sn_step AS P_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      P_sn_step.n AS synalog_v0,
+      P_sn_step.l AS synalog_v1
+    FROM
+      t_0_P_sn_step AS P_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.P_sn_full AS P_sn_full
+    WHERE
+      (P_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (P_sn_full.l IS NOT DISTINCT FROM synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.P_sn_full AS P_sn_full
-  WHERE
-    (P_sn_full.n IS NOT DISTINCT FROM P_sn_step.n) AND
-    (P_sn_full.l IS NOT DISTINCT FROM P_sn_step.l)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.synalog_home.P_sn_full SELECT * FROM synalog_home.synalog_home.P_sn_new;
@@ -521,18 +535,32 @@ FROM
   t_1_P_MultBodyAggAux_f1 AS P_MultBodyAggAux_f1
 GROUP BY 1, 2)
 SELECT
-  P_sn_back_step.n AS n,
-  P_sn_back_step.l AS l
+  synalog_computed.synalog_v0 AS n,
+  synalog_computed.synalog_v1 AS l
 FROM
-  t_0_P_sn_back_step AS P_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      P_sn_back_step.n AS synalog_v0,
+      P_sn_back_step.l AS synalog_v1
+    FROM
+      t_0_P_sn_back_step AS P_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.P_sn_full AS P_sn_full
+    WHERE
+      (P_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (P_sn_full.l IS NOT DISTINCT FROM synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.P_sn_full AS P_sn_full
-  WHERE
-    (P_sn_full.n IS NOT DISTINCT FROM P_sn_back_step.n) AND
-    (P_sn_full.l IS NOT DISTINCT FROM P_sn_back_step.l)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.synalog_home.P_sn_full SELECT * FROM synalog_home.synalog_home.P_sn_delta;
@@ -588,18 +616,32 @@ FROM
   t_1_P_MultBodyAggAux_f8 AS P_MultBodyAggAux_f8
 GROUP BY 1, 2)
 SELECT
-  P_sn_step.n AS n,
-  P_sn_step.l AS l
+  synalog_computed.synalog_v0 AS n,
+  synalog_computed.synalog_v1 AS l
 FROM
-  t_0_P_sn_step AS P_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      P_sn_step.n AS synalog_v0,
+      P_sn_step.l AS synalog_v1
+    FROM
+      t_0_P_sn_step AS P_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.P_sn_full AS P_sn_full
+    WHERE
+      (P_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (P_sn_full.l IS NOT DISTINCT FROM synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.P_sn_full AS P_sn_full
-  WHERE
-    (P_sn_full.n IS NOT DISTINCT FROM P_sn_step.n) AND
-    (P_sn_full.l IS NOT DISTINCT FROM P_sn_step.l)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.synalog_home.P_sn_full SELECT * FROM synalog_home.synalog_home.P_sn_new;
@@ -655,18 +697,32 @@ FROM
   t_1_P_MultBodyAggAux_f1 AS P_MultBodyAggAux_f1
 GROUP BY 1, 2)
 SELECT
-  P_sn_back_step.n AS n,
-  P_sn_back_step.l AS l
+  synalog_computed.synalog_v0 AS n,
+  synalog_computed.synalog_v1 AS l
 FROM
-  t_0_P_sn_back_step AS P_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      P_sn_back_step.n AS synalog_v0,
+      P_sn_back_step.l AS synalog_v1
+    FROM
+      t_0_P_sn_back_step AS P_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.P_sn_full AS P_sn_full
+    WHERE
+      (P_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (P_sn_full.l IS NOT DISTINCT FROM synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.P_sn_full AS P_sn_full
-  WHERE
-    (P_sn_full.n IS NOT DISTINCT FROM P_sn_back_step.n) AND
-    (P_sn_full.l IS NOT DISTINCT FROM P_sn_back_step.l)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.synalog_home.P_sn_full SELECT * FROM synalog_home.synalog_home.P_sn_delta;
@@ -722,18 +778,32 @@ FROM
   t_1_P_MultBodyAggAux_f8 AS P_MultBodyAggAux_f8
 GROUP BY 1, 2)
 SELECT
-  P_sn_step.n AS n,
-  P_sn_step.l AS l
+  synalog_computed.synalog_v0 AS n,
+  synalog_computed.synalog_v1 AS l
 FROM
-  t_0_P_sn_step AS P_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      P_sn_step.n AS synalog_v0,
+      P_sn_step.l AS synalog_v1
+    FROM
+      t_0_P_sn_step AS P_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.P_sn_full AS P_sn_full
+    WHERE
+      (P_sn_full.n IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (P_sn_full.l IS NOT DISTINCT FROM synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.P_sn_full AS P_sn_full
-  WHERE
-    (P_sn_full.n IS NOT DISTINCT FROM P_sn_step.n) AND
-    (P_sn_full.l IS NOT DISTINCT FROM P_sn_step.l)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.synalog_home.P_sn_full SELECT * FROM synalog_home.synalog_home.P_sn_new;

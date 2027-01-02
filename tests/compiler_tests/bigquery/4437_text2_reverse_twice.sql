@@ -15,7 +15,7 @@ WITH t_0_W AS (SELECT * FROM (
   
     SELECT
       3 AS k,
-      null AS s
+      CAST(null AS STRING) AS s
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

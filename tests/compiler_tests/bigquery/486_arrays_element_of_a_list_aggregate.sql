@@ -14,7 +14,7 @@ WITH t_5_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_L AS (SELECT
-  ARRAY_AGG(t_2_V.v order by [t_2_V.k][offset(0)]) AS l
+  ARRAY_AGG(t_2_V.v order by t_2_V.k = t_2_V.k desc, [t_2_V.k][offset(0)]) AS l
 FROM
   t_5_V AS t_2_V)
 SELECT

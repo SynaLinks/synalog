@@ -107,7 +107,7 @@ SELECT
 FROM
   t_0_ContactableCustomer_MultBodyAggAux AS ContactableCustomer_MultBodyAggAux
 GROUP BY ContactableCustomer_MultBodyAggAux.customer_id, ContactableCustomer_MultBodyAggAux.channel
-) AS _ordered ORDER BY customer_id;
+) AS _ordered ORDER BY customer_id, channel;
 
 -- Executed on DuckDB:
 | customer_id | channel |

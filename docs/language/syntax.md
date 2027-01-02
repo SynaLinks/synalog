@@ -84,7 +84,7 @@ HighValue(user_id:) :- Referrals(user_id:, tier: "vip");
 A practical combination: contact customers by email when available, otherwise by phone:
 
 ```synalog
-@OrderBy(ContactableCustomer, "customer_id");
+@OrderBy(ContactableCustomer, "customer_id", "channel");
 ContactableCustomer(customer_id:, channel:) distinct :-
   Customers(customer_id:, email:), email is not null, channel == "email" |
   Customers(customer_id:, phone:), phone is not null, channel == "phone";

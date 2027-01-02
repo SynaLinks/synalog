@@ -17,8 +17,8 @@ WITH t_0_V AS (SELECT * FROM (
   
     SELECT
       3 AS x,
-      null AS b,
-      null AS s
+      CAST(null AS BOOL) AS b,
+      CAST(null AS STRING) AS s
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

@@ -8,7 +8,7 @@ WITH t_0_V AS (SELECT * FROM (
    UNION ALL
   
     SELECT
-      null AS s
+      CAST(null AS STRING) AS s
    UNION ALL
   
     SELECT

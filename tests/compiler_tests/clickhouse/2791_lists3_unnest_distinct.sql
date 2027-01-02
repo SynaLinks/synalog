@@ -6,7 +6,10 @@ SET join_use_nulls = 1;
 SET allow_experimental_correlated_subqueries = 1;
 SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
+SET allow_experimental_nullable_tuple_type = 1;
 SET transform_null_in = 1;
+SET allow_suspicious_types_in_group_by = 1;
+SET allow_suspicious_types_in_order_by = 1;
 
 WITH t_4_I AS (SELECT * FROM (
   
@@ -93,7 +96,7 @@ WITH t_4_I AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_1_L AS (SELECT
   I."order" AS "order",
-  arrayMap(t -> t.2, arraySort(t -> t.1, groupArray(tuple(I.pos, I.item)))) AS l
+  CAST(arrayElement(arrayMap(synalog_c -> if(isNull(synalog_c), NULL, CAST(ifNull(synalog_c, []) AS Array(Nullable(String)))), [if(count() = 0, NULL, arrayMap(t -> t.2, arraySort(t -> t.1, groupArray(tuple(I.pos, I.item)))))]), 1) AS Variant(Array(Nullable(String)))) AS l
 FROM
   t_4_I AS I
 GROUP BY 1)
@@ -101,5 +104,5 @@ SELECT
   x_2 AS item
 FROM
   t_1_L AS t_0_L
-  ARRAY JOIN t_0_L.l AS x_2
+  ARRAY JOIN arrayConcat(t_0_L.l) AS x_2
 GROUP BY 1 ORDER BY item;

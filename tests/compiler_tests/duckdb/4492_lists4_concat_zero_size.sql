@@ -31,6 +31,6 @@ WITH t_1_L AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_L.k AS k,
-  LEN(ARRAY_CONCAT(t_0_L.l, [0])) AS n
+  LEN((t_0_L.l || [0])) AS n
 FROM
   t_1_L AS t_0_L ORDER BY k;

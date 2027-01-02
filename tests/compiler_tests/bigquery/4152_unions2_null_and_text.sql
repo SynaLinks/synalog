@@ -5,7 +5,7 @@ WITH t_0_U AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      null AS s
+      CAST(null AS STRING) AS s
    UNION ALL
   
     SELECT

@@ -23,7 +23,9 @@ WITH t_1_Record AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_CopyAll AS (SELECT
-  Record.*
+  Record.a AS a,
+  Record.b AS b,
+  Record.c AS c
 FROM
   t_1_Record AS Record)
 SELECT * FROM (

@@ -38,6 +38,8 @@ def same(engine: str, got, want) -> bool:
         return len(got) == len(want) and all(same(engine, g, w) for g, w in zip(got, want))
     if engine not in NUMERIC_COMPARISONS and isinstance(got, bool) != isinstance(want, bool):
         return False
+    if engine == "bigquery" and want is None and got == []:
+        return True  # BigQuery writes a null list of its rows as an empty one
     numbers = isinstance(got, (int, float, Decimal)) and isinstance(want, (int, float, Decimal))
     if numbers and (isinstance(got, float) or isinstance(want, float)):
         got, want = float(got), float(want)

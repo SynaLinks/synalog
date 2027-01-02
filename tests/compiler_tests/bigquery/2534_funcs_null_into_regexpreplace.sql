@@ -2,4 +2,4 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  REGEXP_REPLACE(null, "a", "b") AS v;
+  REGEXP_REPLACE(CAST(null AS STRING), "a", "b") AS v;

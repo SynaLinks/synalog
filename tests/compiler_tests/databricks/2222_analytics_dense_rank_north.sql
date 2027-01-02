@@ -1,7 +1,7 @@
 -- Compiled by SynaLog: logic programming for AI agents
 -- SPDX-License-Identifier: Apache-2.0
 
-WITH t_2_S AS (SELECT * FROM VALUES
+WITH t_0_S AS (SELECT * FROM VALUES
   ("north", 1, 5),
   ("north", 2, 8),
   ("north", 3, 3),
@@ -17,22 +17,35 @@ WITH t_2_S AS (SELECT * FROM VALUES
   ("east", 5, 10),
   ("east", 7, 3)
 AS UNUSED_TABLE_NAME(r, d, v)),
-t_0_Val AS (SELECT
-  t_1_S.v AS v
+t_1_Val AS (SELECT
+  t_2_S.v AS v
 FROM
-  t_2_S AS t_1_S
+  t_0_S AS t_2_S
 WHERE
-  (t_1_S.r = "north")
+  (t_2_S.r = "north")
 GROUP BY 1)
 SELECT
-  S.d AS d,
-  ((1) + (COALESCE((SELECT
-  SUM(1) AS synalog_value
+  synalog_computed.synalog_v0 AS d,
+  ((1) + (COALESCE(synalog_computed.synalog_c0, 0))) AS rank
 FROM
-  t_0_Val AS Val
-WHERE
-  (Val.v > S.v)), 0))) AS rank
-FROM
-  t_2_S AS S
-WHERE
-  (S.r = "north") ORDER BY d NULLS LAST, rank NULLS LAST;
+  (WITH synalog_read0 AS (
+    SELECT
+      S.d AS synalog_v0,
+      S.v AS synalog_v1
+    FROM
+      t_0_S AS S
+    WHERE
+      (S.r = "north")
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      SUM(1) AS synalog_value,
+      synalog_outer.synalog_k1 AS synalog_k1
+    FROM
+      (SELECT DISTINCT synalog_v1 AS synalog_k1 FROM synalog_read0) AS synalog_outer, t_1_Val AS Val
+    WHERE
+      (Val.v > synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k1
+  ) AS synalog_s0 ON synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1) AS synalog_computed ORDER BY d NULLS LAST, rank NULLS LAST;

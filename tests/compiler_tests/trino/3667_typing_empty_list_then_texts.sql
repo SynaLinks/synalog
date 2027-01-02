@@ -5,7 +5,7 @@ WITH t_0_V AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      ARRAY[] AS l
+      CAST(ARRAY[] AS array(varchar)) AS l
    UNION ALL
   
     SELECT

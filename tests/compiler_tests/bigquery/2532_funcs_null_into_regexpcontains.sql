@@ -2,4 +2,4 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  REGEXP_CONTAINS(null, "a") AS v;
+  REGEXP_CONTAINS(CAST(null AS STRING), "a") AS v;

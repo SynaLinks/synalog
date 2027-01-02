@@ -28,7 +28,7 @@ WITH t_0_F AS (SELECT * FROM (
 SELECT * FROM (
 SELECT
   F.k AS k,
-  SUM(JSON_VALUE(x_3.value, '$' RETURNING DOUBLE)) AS t
+  SUM(JSON_VALUE(x_3.value, '$' RETURNING SIGNED ERROR ON ERROR)) AS t
 FROM
   t_0_F AS F, LATERAL (SELECT synalog_u.value FROM (SELECT F.l AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_3
 GROUP BY 1

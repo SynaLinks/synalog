@@ -226,14 +226,13 @@ A proof is about the queries Synalog writes, so it follows SQL where SQL departs
 - **floats**: they are compared, never computed with. A NaN is equal to itself and greater than every number;
 - **`Required` columns**: a column [declared](language/index.md) `Required` has no null, and `prove()` says when a proof needs it (`orders.id is never null`). `verify` compares the declared types with the database's, and gives no proof when one does not match, or cannot be compared.
 
-Every engine but BigQuery, which no test runs, has proofs. A program means the same on each. ClickHouse, Trino and some versions of Presto do not take a NaN for equal to itself: Synalog writes the comparison for the columns that hold floats, those declared `Float` and, when it runs on a database, those the database says do. Without one, `prove()` assumes `no floats` of a column whose type is neither declared nor given (`types`).
+Every engine has proofs, and a program means the same on each. Those for BigQuery are less sure: the automated tests run on [an emulator](engines.md#bigquery), not on BigQuery. BigQuery, ClickHouse, Trino and some versions of Presto do not take a NaN for equal to itself: Synalog writes the comparison for the columns that hold floats, those declared `Float` and, when it runs on a database, those the database says do. Without one, `prove()` assumes `no floats` of a column whose type is neither declared nor given (`types`).
 
 | Followed | Not followed |
 |---|---|
 | joins, several rules, `distinct`, `~`, `\|\|`, `if`, `is null`, `x in [1, 2]`, `@Make` | recursive predicates, `@Limit`, lists that are computed, the rest of a row (`..`) |
 | comparisons, `+`, `-`, `*` of integers, `Abs`, `ToInt64`, `Ifnull` | `/`, `%`, `^`, decimals and floats computed with, functions of texts and dates |
 | `+=`, `Sum=`, `Min=`, `Max=`, `Count=` | the other aggregates |
-| every engine but BigQuery | BigQuery |
 
 Of a sum, a proof knows only its bounds: at least each value when none is negative, at most each when none is positive. That a total equals the sum of its parts is not proved.
 
