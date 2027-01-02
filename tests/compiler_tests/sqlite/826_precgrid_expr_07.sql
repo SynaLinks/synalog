@@ -2,4 +2,4 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  ((1) + ((CAST(6 AS REAL) / NULLIF(3, 0)))) AS v;
+  (CAST(1 AS REAL) + ((CAST(6 AS REAL) / NULLIF(3, 0)))) AS v;

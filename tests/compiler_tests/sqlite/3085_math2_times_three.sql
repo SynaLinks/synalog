@@ -55,6 +55,6 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_V.id AS id,
-  ((t_0_V.x) * (3)) AS v
+  (CAST(t_0_V.x AS REAL) * (3)) AS v
 FROM
   t_1_V AS t_0_V ORDER BY id NULLS LAST;

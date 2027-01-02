@@ -86,7 +86,7 @@ WITH t_0_S AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   S.shop AS shop,
-  AVG(S.qty) AS a
+  AVG(CAST(S.qty AS DOUBLE)) AS a
 FROM
   t_0_S AS S
 WHERE

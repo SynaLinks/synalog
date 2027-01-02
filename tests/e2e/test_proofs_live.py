@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 
 import synalog
+from googlesql import GoogleSqlSession
 from synalog.checking import refuted_types
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "cli"))
@@ -23,12 +24,15 @@ ENGINES = ["psql", "mysql", "clickhouse", "trino", "presto", "databricks", "bigq
 
 
 @pytest.mark.parametrize("engine", [pytest.param(engine, marks=pytest.mark.engine(engine)) for engine in ENGINES])
-def test_nothing_proved_is_ever_violated(engine, runner_for):
+@pytest.mark.parametrize("fractions", [False, True], ids=["integers", "fractions"])
+def test_nothing_proved_is_ever_violated(engine, fractions, runner_for):
     session = runner_for(engine).session()
     programs = int(os.environ.get("SYNALOG_PROOF_PROGRAMS", 20))
     seed = int(os.environ.get("SYNALOG_PROOF_SEED", 0))
+    # The emulator wraps around past 64 bits, where BigQuery stops.
+    judge = GoogleSqlSession() if engine == "bigquery" else None
     try:
-        count = try_programs(seed, programs, 5, {engine: Server(engine, session)})
+        count = try_programs(seed, programs, 5, {engine: Server(engine, session, judge)}, fractions=fractions)
     finally:
         session.close()
     print(engine, count)

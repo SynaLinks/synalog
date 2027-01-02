@@ -88,7 +88,7 @@ WITH t_1_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_2_A AS (SELECT
-  AVG(t_3_S.v) AS a
+  AVG(CAST(t_3_S.v AS DOUBLE)) AS a
 FROM
   t_1_S AS t_3_S
 WHERE

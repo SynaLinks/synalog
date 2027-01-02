@@ -108,6 +108,14 @@ def _has_null(declared: dict, engine: str, s: Session) -> bool:
     return bool(s.run(_synalog.compile(source, "Nulls", limit=1, engine=engine))[1])
 
 
+def _has_others(declared: dict, digits: int, places: int, s: Session) -> bool:
+    """Whether a column of SQLite, which types values and has no decimals,
+    holds a number that is none of so many digits."""
+    column = '"' + declared["column"].strip("`").replace('"', '""') + '"'
+    table = _synalog.table_reference(declared["table"], "sqlite")
+    return bool(s.run(f"SELECT 1 FROM {table} WHERE ABS({column}) >= 1e{digits - places} OR ROUND({column}, {places}) != {column} LIMIT 1")[1])
+
+
 #: The schema of a table named without one. A table of `main`, on DuckDB and
 #: SQLite, has none in the catalog; Presto and BigQuery have no such function.
 _CURRENT_SCHEMA = {
@@ -177,7 +185,8 @@ def compare(
         required = re.fullmatch(r"Required\((.*)\)", d["type"])
         declared = required[1] if required else d["type"]
         if engine == "sqlite":
-            holds = _SQLITE_HOLDS.get(declared)
+            decimal = _DECIMAL.fullmatch(declared)
+            holds = _SQLITE_HOLDS["Num" if decimal else declared] if decimal or declared in _SQLITE_HOLDS else None
             compared = holds is not None
             fits = compared and set(stored.split(" and ")) - {""} <= holds
         else:
@@ -187,6 +196,7 @@ def compare(
             # Nor what the fields it has no type for are.
             compared = compared and ("..." not in actual or "..." in declared)
             fits = compared and _fits(declared, actual)
+            decimal = None
         if compared and not fits:
             instead = declared_type(stored)
             fix = f"declare it {f'Required({instead})' if required else instead}, or change the column" if instead else "change the column"
@@ -194,12 +204,15 @@ def compare(
             continue
         try:
             nulls = required and nullable and _has_null(d, engine, s)
+            others = decimal and _has_others(d, *map(int, decimal.groups()), s)
         # A table that cannot be read leaves the others their answer.
         except Exception as e:  # noqa: BLE001
             unknown.append(f"{what} ~ {d['type']} is not compared: the table '{d['table']}' cannot be read ({e})")
             continue
         if nulls:
             wrong.append(f"{what} is declared Required, and has nulls: declare it {declared}, or remove them")
+        elif others:
+            unknown.append(f"{what} ~ {d['type']} is not compared: the column holds a number with more digits, as a float computed has; round it, or declare it Float")
         elif not compared:
             unknown.append(f"{what} ~ {d['type']} is not compared with the database's type, {stored or 'unknown'}")
         else:

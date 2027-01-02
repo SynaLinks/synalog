@@ -17,4 +17,4 @@ FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN [1, 2, 3, 4] AS x_7
 WHERE
-  ((((x_7) % NULLIF(2, 0)) = 0) AND (x_7 > 2));
+  (((moduloOrNull(x_7, 2)) = 0) AND (x_7 > 2));

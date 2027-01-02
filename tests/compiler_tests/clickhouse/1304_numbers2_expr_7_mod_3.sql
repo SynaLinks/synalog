@@ -12,4 +12,4 @@ SET allow_suspicious_types_in_group_by = 1;
 SET allow_suspicious_types_in_order_by = 1;
 
 SELECT
-  ((7) % NULLIF(3, 0)) AS v;
+  (moduloOrNull(7, 3)) AS v;

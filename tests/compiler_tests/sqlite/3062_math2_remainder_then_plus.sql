@@ -2,4 +2,4 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  (CASE WHEN TYPEOF(((((7) - (4) * CAST((7) / NULLIF(4, 0) AS INTEGER)))) + (1)) = 'real' AND TYPEOF((((7) - (4) * CAST((7) / NULLIF(4, 0) AS INTEGER)))) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE ((((7) - (4) * CAST((7) / NULLIF(4, 0) AS INTEGER)))) + (1) END) AS v;
+  (CASE WHEN TYPEOF((((7) % (4))) + (1)) = 'real' AND TYPEOF(((7) % (4))) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (((7) % (4))) + (1) END) AS v;

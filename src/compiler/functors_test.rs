@@ -3,63 +3,6 @@
 use super::*;
 use crate::parser::parse_file;
 
-// ── SerdeLikeValue ──
-
-#[test]
-fn test_serde_like_value_as_i64() {
-    let v = SerdeLikeValue::Int(42);
-    assert_eq!(v.as_i64(), Some(42));
-}
-
-#[test]
-fn test_serde_like_value_as_i64_wrong_type() {
-    let v = SerdeLikeValue::Bool(true);
-    assert_eq!(v.as_i64(), None);
-}
-
-#[test]
-fn test_serde_like_value_as_i64_from_str() {
-    let v = SerdeLikeValue::Str("hello".to_string());
-    assert_eq!(v.as_i64(), None);
-}
-
-#[test]
-fn test_serde_like_value_as_bool() {
-    let v = SerdeLikeValue::Bool(true);
-    assert_eq!(v.as_bool(), Some(true));
-}
-
-#[test]
-fn test_serde_like_value_as_bool_false() {
-    let v = SerdeLikeValue::Bool(false);
-    assert_eq!(v.as_bool(), Some(false));
-}
-
-#[test]
-fn test_serde_like_value_as_bool_wrong_type() {
-    let v = SerdeLikeValue::Int(1);
-    assert_eq!(v.as_bool(), None);
-}
-
-#[test]
-fn test_serde_like_value_str() {
-    let v = SerdeLikeValue::Str("hello".to_string());
-    assert_eq!(v.as_i64(), None);
-    assert_eq!(v.as_bool(), None);
-}
-
-#[test]
-fn test_serde_like_value_negative_int() {
-    let v = SerdeLikeValue::Int(-5);
-    assert_eq!(v.as_i64(), Some(-5));
-}
-
-#[test]
-fn test_serde_like_value_zero() {
-    let v = SerdeLikeValue::Int(0);
-    assert_eq!(v.as_i64(), Some(0));
-}
-
 // ── run_makes ──
 
 #[test]
@@ -82,19 +25,6 @@ fn test_run_makes_preserves_rules() {
     let parsed = parse_file(source, None, &[]).unwrap();
     let rules = parsed.as_object()["rule"].as_array().to_vec();
     let result = run_makes(&rules).unwrap();
-    assert_eq!(result.len(), rules.len());
-}
-
-// ── run_makes_with_deps ──
-
-#[test]
-fn test_run_makes_with_deps_no_makes() {
-    let source = r#"
-        T("hello");
-    "#;
-    let parsed = parse_file(source, None, &[]).unwrap();
-    let rules = parsed.as_object()["rule"].as_array().to_vec();
-    let (result, _deps) = run_makes_with_deps(&rules).unwrap();
     assert_eq!(result.len(), rules.len());
 }
 
@@ -128,17 +58,17 @@ fn test_functors_new() {
     assert!(f.original_rules > 0);
 }
 
-// ── Functors::get_args_of_map ──
+// ── Functors::args_of ──
 
 #[test]
-fn test_functors_get_args_of_map_empty() {
+fn test_functors_args_of_empty() {
     let source = r#"
         T("hello");
     "#;
     let parsed = parse_file(source, None, &[]).unwrap();
     let rules = parsed.as_object()["rule"].as_array().to_vec();
     let f = Functors::new(&rules);
-    let args_of = f.get_args_of_map();
+    let args_of = &f.args_of;
     // Without @Make, args_of should be empty or contain only the predicate itself
     assert!(args_of.is_empty() || args_of.values().all(|v| v.is_empty()));
 }
@@ -181,22 +111,6 @@ fn test_run_makes_multiple_predicates() {
     let rules = parsed.as_object()["rule"].as_array().to_vec();
     let result = run_makes(&rules).unwrap();
     assert!(result.len() >= rules.len());
-}
-
-// ── run_makes_with_deps returns both components ──
-
-#[test]
-fn test_run_makes_with_deps_returns_tuple() {
-    let source = r#"
-        A("hello");
-        B(x) :- A(x);
-    "#;
-    let parsed = parse_file(source, None, &[]).unwrap();
-    let rules = parsed.as_object()["rule"].as_array().to_vec();
-    let (result, deps) = run_makes_with_deps(&rules).unwrap();
-    assert!(!result.is_empty());
-    // deps is a HashMap<String, HashSet<String>>
-    let _ = deps;
 }
 
 // ── empty input ──
@@ -352,20 +266,6 @@ fn test_functors_build_direct_args() {
     // build_direct_args_of_predicate may return empty if functor not found
     let args = f.build_direct_args_of_predicate("F");
     let _ = args; // shouldn't panic
-}
-
-// ── SerdeLikeValue edge cases ──
-
-#[test]
-fn test_serde_like_value_large_int() {
-    let v = SerdeLikeValue::Int(i64::MAX);
-    assert_eq!(v.as_i64(), Some(i64::MAX));
-}
-
-#[test]
-fn test_serde_like_value_min_int() {
-    let v = SerdeLikeValue::Int(i64::MIN);
-    assert_eq!(v.as_i64(), Some(i64::MIN));
 }
 
 // ── run_makes with actual @Make ──
@@ -585,22 +485,6 @@ fn test_run_makes_with_two_makes() {
     assert!(result.is_ok() || result.is_err());
 }
 
-// ── run_makes_with_deps with actual @Make (lines 1074-1093) ──
-
-#[test]
-fn test_run_makes_with_deps_actual_make() {
-    let source = r#"
-        F(x) = x;
-        @Make(T, F);
-        Source(1);
-    "#;
-    let parsed = parse_file(source, None, &[]).unwrap();
-    let rules = parsed.as_object()["rule"].as_array().to_vec();
-    let (result, deps) = run_makes_with_deps(&rules).unwrap();
-    assert!(!result.is_empty());
-    let _ = deps;
-}
-
 // ── Functors::update_structure (lines 254-284) ──
 
 #[test]
@@ -763,15 +647,6 @@ fn test_run_makes_with_int_constant() {
     assert!(result.is_ok() || result.is_err());
 }
 
-// ── SerdeLikeValue::Str ──
-
-#[test]
-fn test_serde_like_value_str_variant() {
-    let v = SerdeLikeValue::Str("hello".to_string());
-    assert_eq!(v.as_i64(), None);
-    assert_eq!(v.as_bool(), None);
-}
-
 // ── Functors with many predicates and deps ──
 
 #[test]
@@ -785,7 +660,7 @@ fn test_functors_build_args_transitive() {
     let parsed = parse_file(source, None, &[]).unwrap();
     let rules = parsed.as_object()["rule"].as_array().to_vec();
     let f = Functors::new(&rules);
-    let args = f.get_args_of_map();
+    let args = &f.args_of;
     // D depends transitively on C, B, A
     if let Some(d_args) = args.get("D") {
         assert!(d_args.contains("C"), "D should depend on C: {:?}", d_args);
@@ -823,7 +698,7 @@ fn test_build_args_unknown_functor() {
     let parsed = parse_file(source, None, &[]).unwrap();
     let rules = parsed.as_object()["rule"].as_array().to_vec();
     let f = Functors::new(&rules);
-    let args_map = f.get_args_of_map();
+    let args_map = &f.args_of;
     let args = args_map.get("UnknownFunctor");
     assert!(args.is_none(), "Unknown functor should have no args");
 }
@@ -861,10 +736,10 @@ fn test_unfold_recursion_duckdb() {
     assert!(result.len() > rules.len());
 }
 
-// ── run_makes_with_deps with simple make ──
+// ── run_makes with simple make ──
 
 #[test]
-fn test_run_makes_with_deps_simple() {
+fn test_run_makes_simple() {
     let source = r#"
         Adder(x, c) = x + c;
         @Make(AddFive, Adder, {c: 5});

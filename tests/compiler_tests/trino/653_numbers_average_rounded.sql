@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 WITH t_1_A AS (SELECT
-  AVG(x_3) AS a
+  AVG(CAST(x_3 AS DOUBLE)) AS a
 FROM
   UNNEST(TRANSFORM(ARRAY[1, 2, 4], synalog_e -> ROW(synalog_e))) as pushkin(x_3))
 SELECT

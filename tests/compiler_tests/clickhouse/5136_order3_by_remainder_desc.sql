@@ -71,6 +71,6 @@ WITH t_0_R AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   R.k AS k,
-  ((R.x) % NULLIF(3, 0)) AS m
+  (moduloOrNull(R.x, 3)) AS m
 FROM
   t_0_R AS R ORDER BY m desc, k;

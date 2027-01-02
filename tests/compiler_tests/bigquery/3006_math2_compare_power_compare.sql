@@ -6,4 +6,4 @@ SELECT
 FROM
   (SELECT 'singleton' as s) as unused_singleton
 WHERE
-  ((POW(2, 10)) = 1024);
+  ((POW(CAST(2 AS FLOAT64), 10)) = 1024);

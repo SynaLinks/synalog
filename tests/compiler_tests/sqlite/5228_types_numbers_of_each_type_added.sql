@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  SUM(orders.amount) AS amount,
+  SUM(CAST(orders.amount AS REAL)) AS amount,
   SUM(orders.weight) AS weight,
   SUM(orders.id) AS ids
 FROM

@@ -7,18 +7,17 @@
 //!
 //! Contains:
 //! - `Execution` — Predicate execution accumulated state (defines, exports, dependency graph).
-//! - `UniverseAnnotations` — Full annotation parsing (Preamble, AttachedDatabases, UDFs, etc.).
+//! - `UniverseAnnotations` — Full annotation parsing (Preamble, AttachedDatabases, etc.).
 //! - `SynalogProgram` — Representing a Synalog program; produces SQL for predicates.
 //! - `UniverseSubqueryTranslator` — Table/rule translation with grounding, WITH clauses, exports.
-//! - Helper functions: `format_sql`, `indent2`, `inject_structure`, `field_values_as_list`.
+//! - Helper functions: `format_sql`, `indent2`, `inject_structure`.
 
 // Remaining missing features from Python universe.py:
 //   - Type inference integration: ShouldTypecheck(), TypeInferenceForStructure per-rule,
 //     CheckOrderByClause(), UpdateExecutionWithTyping(). The type_inference module provides
 //     TypesGraphBuilder and TypeInference classes, but integration is not yet complete.
 //   - UDF compilation: BuildUdfs(), FunctionSql(), TurnPositionalIntoNamed().
-//     Fields custom_udfs/custom_udf_definitions exist but are never populated.
-//   - TVF support: TvfSignature(), @CompileAsTvf handling.
+//   - TVF support: TvfSignature().
 //   - Annotation validation: CheckAnnotatedObjects() — verify annotations target existing predicates.
 // Implemented: PerformIterationClosure, SelectAsRecord, iterations initialization, type_inference module.
 
@@ -35,23 +34,6 @@ use crate::compiler::dialects::{self, Dialect};
 use crate::compiler::expr_translate::SubqueryTranslator;
 use crate::compiler::rule_translate::{self, with_written_names, written_name, NamesAllocator, RuleStructure};
 use crate::compiler::type_inference::{Type, TypesGraphBuilder, TypeInference};
-
-// ---------------------------------------------------------------------------
-// Named tuple equivalents
-// ---------------------------------------------------------------------------
-
-/// Information about a predicate's compilation characteristics.
-#[derive(Debug, Clone)]
-pub struct PredicateInfo {
-    pub embeddable: bool,
-}
-
-/// Extended ground information (superset of `annotations::Ground`).
-#[derive(Debug, Clone)]
-pub struct GroundInfo {
-    pub table_name: String,
-    pub overwrite: bool,
-}
 
 /// Pagination options for query compilation.
 #[derive(Debug, Clone, Default)]
@@ -85,24 +67,6 @@ pub fn inject_structure(target: &mut RuleStructure, source: &RuleStructure) {
     target.vars_unification.extend(source.vars_unification.clone());
     target.unnestings.extend(source.unnestings.clone());
     target.constraints.extend(source.constraints.clone());
-    target.synonym_log.extend(source.synonym_log.clone());
-}
-
-/// Convert field values dict (keyed "1", "2", …) to a list. Returns `None` on
-/// non-contiguous keys (Python's `FieldValuesAsList`).
-pub fn field_values_as_list(field_values: &HashMap<String, Json>) -> Option<Vec<Json>> {
-    let mut result = Vec::new();
-    let count = field_values.iter()
-        .filter(|(k, _)| k.as_str() != "__rule_text")
-        .count();
-    for i in 0..count {
-        let key = (i + 1).to_string();
-        match field_values.get(&key) {
-            Some(v) => result.push(v.clone()),
-            None => return None,
-        }
-    }
-    Some(result)
 }
 
 /// Format a recursion-too-deep error message.
@@ -183,8 +147,6 @@ pub fn is_table_name(table: &str) -> bool {
 /// Stores DEFINE TABLE, EXPORT DATA, dependency edges, and universe annotations
 /// that accumulate during a single predicate's compilation.
 pub struct Execution {
-    /// DEFINE TABLE statements.
-    pub defines: Vec<String>,
     /// Combined defines and exports in order.
     pub defines_and_exports: Vec<String>,
     /// Predicate → allocated CTE table name.
@@ -210,22 +172,8 @@ pub struct Execution {
     pub preamble: String,
     /// Workflow stack: inverse path from final to current predicate.
     pub workflow_predicates_stack: Vec<String>,
-    /// Comment showing flag values.
-    pub flags_comment: String,
-    /// Whether we are compiling a UDF (disables WITH).
-    pub compiling_udf: bool,
     /// Reference to annotations.
     pub annotations: Option<Annotations>,
-    /// Custom UDF format strings: function name → SQL template.
-    pub custom_udfs: IndexMap<String, String>,
-    /// Custom UDF CREATE FUNCTION definitions.
-    pub custom_udf_definitions: IndexMap<String, String>,
-    /// Custom aggregation semigroups: aggregation → semigroup function.
-    pub custom_aggregation_semigroup: HashMap<String, String>,
-    /// Predicates used by the main predicate (from functors).
-    pub used_predicates: Vec<String>,
-    /// Predicate → transitive dependencies (from functors).
-    pub dependencies_of: HashMap<String, HashSet<String>>,
     /// Iteration definitions from @Iteration.
     pub iterations: HashMap<String, IterationDef>,
     /// SQL dialect.
@@ -302,7 +250,6 @@ pub fn script_of(plan: &[PlanStep]) -> CompileResult<String> {
 pub struct IterationDef {
     pub predicates: Vec<String>,
     pub repetitions: i64,
-    pub stop_signal: Option<String>,
     /// Semi-naive evaluation: the table every step's new rows are added to.
     /// The iteration's predicates are then the new rows and the next delta,
     /// and it converges when the delta is empty.
@@ -318,7 +265,6 @@ impl Default for Execution {
 impl Execution {
     pub fn new() -> Self {
         Execution {
-            defines: Vec::new(),
             defines_and_exports: Vec::new(),
             table_to_defined_table_map: HashMap::new(),
             table_to_with_sql_map: HashMap::new(),
@@ -331,84 +277,15 @@ impl Execution {
             table_to_export_map: HashMap::new(),
             preamble: String::new(),
             workflow_predicates_stack: Vec::new(),
-            flags_comment: String::new(),
-            compiling_udf: false,
             annotations: None,
-            custom_udfs: IndexMap::new(),
-            custom_udf_definitions: IndexMap::new(),
-            custom_aggregation_semigroup: HashMap::new(),
-            used_predicates: Vec::new(),
-            dependencies_of: HashMap::new(),
             iterations: HashMap::new(),
             dialect: None,
             pending_with_compilations: Vec::new(),
         }
     }
 
-    pub fn add_define(&mut self, define: String) {
-        self.defines.push(define);
-    }
-
-    /// Get UDF definitions needed for a specific predicate.
-    pub fn predicate_specific_preamble(&self, predicate_name: &str) -> String {
-        let deps = match self.dependencies_of.get(predicate_name) {
-            Some(d) => d,
-            None => return String::new(),
-        };
-        let mut needed_udfs: Vec<String> = deps
-            .iter()
-            .filter_map(|f| self.custom_udf_definitions.get(f).cloned())
-            .collect();
-        needed_udfs.sort();
-
-        let mut needed_semigroups = Vec::new();
-        for f in deps {
-            if let Some(sg) = self.custom_aggregation_semigroup.get(f) {
-                if let Some(sg_def) = self.custom_udf_definitions.get(sg) {
-                    needed_semigroups.push(sg_def.clone());
-                    needed_udfs.retain(|u| u != sg_def);
-                }
-            }
-        }
-        needed_semigroups.extend(needed_udfs);
-        needed_semigroups.join("\n")
-    }
-
-    /// Get all needed UDF definitions for the used predicates.
-    pub fn needed_udf_definitions(&self) -> Vec<String> {
-        let mut needed_udfs: Vec<String> = self
-            .used_predicates
-            .iter()
-            .filter_map(|f| self.custom_udf_definitions.get(f).cloned())
-            .collect();
-        needed_udfs.sort();
-
-        let mut needed_semigroups = HashSet::new();
-        for f in &self.used_predicates {
-            if let Some(sg) = self.custom_aggregation_semigroup.get(f) {
-                if let Some(sg_def) = self.custom_udf_definitions.get(sg) {
-                    needed_semigroups.insert(sg_def.clone());
-                    needed_udfs.retain(|u| u != sg_def);
-                }
-            }
-        }
-        let mut result: Vec<String> = needed_semigroups.into_iter().collect();
-        result.extend(needed_udfs);
-        result
-    }
-
-    /// Full preamble: flags comment + preamble + defines.
-    pub fn full_preamble(&self) -> String {
-        let mut parts = vec![self.flags_comment.clone(), self.preamble.clone()];
-        parts.extend(self.defines.clone());
-        parts.join("\n")
-    }
-
-    /// Whether predicate should use WITH, taking UDF compilation into account.
+    /// Whether predicate should use WITH.
     pub fn with_for(&self, predicate_name: &str) -> bool {
-        if self.compiling_udf {
-            return false;
-        }
         self.annotations
             .as_ref()
             .map(|a| a.use_with(predicate_name))
@@ -526,12 +403,8 @@ fn emit_record_type(
 /// Representing a Synalog program. Can produce SQL for predicates.
 ///
 /// This is the full-featured version matching Python's `SynalogProgram`,
-/// including execution state, UDFs, grounding, exports, and flag substitution.
+/// including execution state, grounding, exports, and flag substitution.
 pub struct SynalogProgram {
-    /// Raw rules before functor expansion.
-    pub raw_rules: Vec<Json>,
-    /// Pre-parsed rules (after recursion unfolding, before Make).
-    pub preparsed_rules: Vec<Json>,
     /// (predicate_name, rule_json) for all rules after functor/library expansion.
     pub rules: Vec<(String, Json)>,
     /// Set of all defined predicate names.
@@ -545,14 +418,6 @@ pub struct SynalogProgram {
     pub annotations: Annotations,
     /// Compiled flag values (defaults + user overrides).
     pub flag_values: HashMap<String, String>,
-    /// Custom UDF format strings.
-    pub custom_udfs: IndexMap<String, String>,
-    /// Custom UDF psql return types.
-    pub custom_udf_psql_type: HashMap<String, String>,
-    /// Custom aggregation semigroups.
-    pub custom_aggregation_semigroup: HashMap<String, String>,
-    /// Custom UDF CREATE FUNCTION SQL.
-    pub custom_udf_definitions: IndexMap<String, String>,
     /// Execution state (set during `formatted_predicate_sql`).
     pub execution: RefCell<Option<Execution>>,
     /// The column names of the program, lowercase, which table aliases avoid.
@@ -562,14 +427,6 @@ pub struct SynalogProgram {
     /// Shared names allocator for the current compilation pass.
     /// Set at start of `formatted_predicate_sql`, shared across all sub-compilations.
     pub allocator: RefCell<NamesAllocator>,
-    /// User-provided flags.
-    pub user_flags: HashMap<String, String>,
-    /// Functors state (from @Make processing).
-    pub functors_args_of: HashMap<String, HashSet<String>>,
-    /// Type-checking preamble (if typechecking enabled).
-    pub typing_preamble: String,
-    /// Predicate signatures from type inference.
-    pub predicate_signatures: HashMap<String, Json>,
     /// Inferred column types per predicate (from type inference).
     pub predicate_types: HashMap<String, HashMap<String, Type>>,
     /// Which numbers the columns hold: those declared of the tables, then
@@ -578,8 +435,9 @@ pub struct SynalogProgram {
     column_nulls: RefCell<HashMap<(String, String), Nulls>>,
     /// The tables' columns declared `Required`, without a null.
     pub required_columns: HashSet<(String, String)>,
-    /// Required type definitions from type inference.
-    pub required_type_definitions: HashMap<String, String>,
+    /// Those that hold decimals, declared or as the database says: their
+    /// digits in all, and after the point.
+    pub decimal_columns: HashMap<(String, String), (u32, u32)>,
     /// The columns of tables, by table and name, the database says hold
     /// unsigned integers: the SQL type each is read as, and whether it is
     /// itself one, not a list or a record of some.
@@ -596,7 +454,6 @@ impl SynalogProgram {
     /// 2. Run @Make functors
     /// 3. Add library rules
     /// 4. Extract annotations
-    /// 5. Build UDFs
     ///
     /// `engine` is the SQL dialect to compile for: the program itself names
     /// none, so the same source compiles for every engine.
@@ -626,6 +483,10 @@ impl SynalogProgram {
             .filter(|declared| matches!(declared.of, DeclaredType::Required(_)))
             .map(|declared| (declared.table.clone(), declared.column.clone()))
             .collect();
+        let decimal_columns = declared
+            .iter()
+            .filter_map(|declared| Some(((declared.table.clone(), declared.column.clone()), declared.of.digits()?)))
+            .collect();
         let column_numbers = declared
             .into_iter()
             .map(|declared| ((declared.table, declared.column), Numbers::declared(&declared.of)))
@@ -635,8 +496,7 @@ impl SynalogProgram {
             crate::compiler::functors::unfold_recursion(&raw_rule_list, engine)?;
 
         // Step 2: Run @Make functors
-        let (mut extended_rules, functors_args_of) =
-            crate::compiler::functors::run_makes_with_deps(&unfolded_rules)?;
+        let mut extended_rules = crate::compiler::functors::run_makes(&unfolded_rules)?;
 
         // The raw-SQL escape hatches are refused before the library is
         // merged in, so `compile` is safe even when a host skips `check`.
@@ -699,7 +559,7 @@ impl SynalogProgram {
 
         // Build flag values
         let mut flag_values = annotations.flag_values.clone();
-        flag_values.extend(user_flags.clone());
+        flag_values.extend(user_flags);
 
         // Build defined predicates set
         let defined_predicates: HashSet<String> = rules
@@ -711,14 +571,7 @@ impl SynalogProgram {
         // Check distinct consistency
         Self::check_distinct_consistency(&rules)?;
 
-        let (typing_preamble, predicate_signatures, predicate_types) = Self::run_typechecker(&rules, &HashMap::new())?;
-
-        // Build custom aggregation semigroups from @BareAggregation annotations
-        let custom_aggregation_semigroup: HashMap<String, String> = annotations
-            .bare_aggregation
-            .iter()
-            .map(|(pred, sg)| (pred.clone(), sg.clone()))
-            .collect();
+        let predicate_types = Self::run_typechecker(&rules, &HashMap::new())?;
 
         let column_names: HashSet<String> = rules
             .iter()
@@ -751,31 +604,21 @@ impl SynalogProgram {
         allocator.defined_functions = defined_functions.clone();
 
         Ok(SynalogProgram {
-            raw_rules: raw_rule_list,
-            preparsed_rules: unfolded_rules.clone(),
             rules,
             defined_predicates,
             library_predicates,
             table_aliases,
             annotations,
             flag_values,
-            custom_udfs: IndexMap::new(),
-            custom_udf_psql_type: HashMap::new(),
-            custom_aggregation_semigroup,
-            custom_udf_definitions: IndexMap::new(),
             execution: RefCell::new(None),
             allocator: RefCell::new(allocator),
             column_names,
             defined_functions,
-            user_flags,
-            functors_args_of,
-            typing_preamble,
-            predicate_signatures,
             predicate_types,
             column_numbers: RefCell::new(column_numbers),
             column_nulls: RefCell::default(),
             required_columns,
-            required_type_definitions: HashMap::new(),
+            decimal_columns,
             unsigned: HashMap::new(),
             built_record_types: RefCell::new(IndexMap::new()),
         })
@@ -799,7 +642,7 @@ impl SynalogProgram {
         // column has its type.
         if columns().next().is_some() {
             match Self::run_typechecker(&self.rules, types) {
-                Ok(inferred) => (self.typing_preamble, self.predicate_signatures, self.predicate_types) = inferred,
+                Ok(inferred) => self.predicate_types = inferred,
                 Err(error) if nested => return Err(error),
                 // A text compared to a number: the database says what it makes of it.
                 Err(_) => {}
@@ -810,6 +653,9 @@ impl SynalogProgram {
             for (column, of) in columns {
                 let known = numbers.entry((table.clone(), column.clone())).or_default();
                 *known = known.take().or_else(|| Numbers::declared(of));
+                if let Some(digits) = of.digits() {
+                    self.decimal_columns.entry((table.clone(), column.clone())).or_insert(digits);
+                }
             }
         }
         Ok(())
@@ -1010,16 +856,12 @@ impl SynalogProgram {
     }
 
     /// Run the type checker on all rules.
-    /// Returns (typing_preamble, predicate_signatures, predicate_types).
+    /// Returns the inferred column types per predicate.
     /// Matches Python's RunTypechecker().
     fn run_typechecker(
         rules: &[(String, Json)],
         stored: &HashMap<String, HashMap<String, DeclaredType>>,
-    ) -> CompileResult<(
-        String,
-        HashMap<String, Json>,
-        HashMap<String, HashMap<String, Type>>,
-    )> {
+    ) -> CompileResult<HashMap<String, HashMap<String, Type>>> {
         // Build type graphs for all predicates
         let mut builder = TypesGraphBuilder::new();
         let mut graphs = builder.run_rules(rules.iter().map(|(_, r)| r));
@@ -1044,14 +886,7 @@ impl SynalogProgram {
             }
         }
 
-        // TODO: Implement proper type definition generation for DuckDB/PostgreSQL
-        // (typing preamble of `create type synalogrecord...` definitions): requires
-        // matching Python's type-name hash function and ordering. Not needed for
-        // the compiler golden tests, which strip the preamble.
-        let typing_preamble = String::new();
-        let predicate_signatures = HashMap::new();
-
-        Ok((typing_preamble, predicate_signatures, predicate_types))
+        Ok(predicate_types)
     }
 
     /// PostgreSQL CAST type for a `combine` (aggregating subquery) result, derived
@@ -1175,12 +1010,9 @@ impl SynalogProgram {
         names
     }
 
-    /// Create a new names allocator with custom UDFs.
+    /// Create a new names allocator.
     pub fn new_names_allocator(&self) -> NamesAllocator {
-        let udfs: HashMap<String, String> = self.custom_udfs.iter()
-            .map(|(k, v)| (k.clone(), v.clone()))
-            .collect();
-        let mut allocator = NamesAllocator::with_custom_udfs(udfs);
+        let mut allocator = NamesAllocator::new();
         allocator.reserved_aliases = self.column_names.clone();
         allocator.reserved_aliases.extend(engine_keywords(self.annotations.engine()).iter().chain(ALIAS_KEYWORDS).map(|k| k.to_string()));
         allocator.defined_functions = self.defined_functions.clone();
@@ -1222,19 +1054,6 @@ impl SynalogProgram {
         exec.workflow_predicates_stack
             .push(main_predicate.to_string());
         exec.annotations = Some(self.annotations.clone());
-        exec.custom_udfs = self.custom_udfs.clone();
-        exec.custom_udf_definitions = self.custom_udf_definitions.clone();
-        exec.custom_aggregation_semigroup = self.custom_aggregation_semigroup.clone();
-        exec.used_predicates = self
-            .functors_args_of
-            .get(main_predicate)
-            .map(|s| s.iter().cloned().collect())
-            .unwrap_or_default();
-        exec.dependencies_of = self
-            .functors_args_of
-            .iter()
-            .map(|(k, v)| (k.clone(), v.clone()))
-            .collect();
         exec.dialect = Some(dialects::get(self.annotations.engine())?);
         // Set dialect-specific preamble (matches Python's InitializeExecution)
         exec.preamble = self.annotations.preamble();
@@ -2029,17 +1848,12 @@ impl SynalogProgram {
         };
         let sql = self.returned_rows(name, sql)?;
 
-        // Get preamble and UDF definitions from execution
+        // Get preamble from execution
         let exec = self.execution.borrow();
         let exec_ref = exec.as_ref().unwrap();
 
         let mut result = String::new();
         let mut steps: Vec<PlanStep> = Vec::new();
-
-        // Flags comment
-        if !exec_ref.flags_comment.is_empty() {
-            result.push_str(&exec_ref.flags_comment);
-        }
 
         // Preamble
         if !exec_ref.preamble.is_empty() {
@@ -2055,15 +1869,6 @@ impl SynalogProgram {
         if engine == "psql" {
             let dialect = dialects::get(engine)?;
             result.push_str(&self.record_type_definitions(dialect.as_ref(), &sql));
-        } else if engine == "duckdb" && !self.typing_preamble.is_empty() {
-            result.push_str(&self.typing_preamble);
-        }
-
-        // UDF definitions
-        let udf_defs = exec_ref.needed_udf_definitions();
-        if !udf_defs.is_empty() {
-            result.push_str(&udf_defs.join("\n\n"));
-            result.push_str("\n\n");
         }
 
         if !result.is_empty() {
@@ -2712,7 +2517,6 @@ impl SynalogProgram {
             exec_ref
                 .table_to_defined_table_map
                 .insert(table.to_string(), table_name.clone());
-            exec_ref.add_define(define_statement.clone());
         }
 
         // Step 4: If defined predicate, compile it and create export

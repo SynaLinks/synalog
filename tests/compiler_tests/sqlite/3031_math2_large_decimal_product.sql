@@ -12,6 +12,6 @@ WITH t_1_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  MAX(((((t_0_V.x) * (t_0_V.x))) * (2.5))) AS v
+  MAX((CAST((CAST(t_0_V.x AS REAL) * (t_0_V.x)) AS REAL) * (2.5))) AS v
 FROM
   t_1_V AS t_0_V;

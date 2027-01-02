@@ -223,18 +223,45 @@ A proof is about the queries Synalog writes, so it follows SQL where SQL departs
 - **nulls**: any column of a table may be null, and a comparison with a null is not true. `∀ x, P x → ∃ y, P y ∧ y = x` is not proved when `x` may be null: rule it out with `x is not null` in a rule. An axiom does not: `∀ x, P x → x > 0` holds of a null, which is not known to be 0 or less;
 - **duplicates and empty tables**: a table may hold a row twice, or none. An aggregate without a key gives one row even of an empty table: null, or 0 for `Count=`;
 - **integers**: past 64 bits a query stops, or gives the exact result in a larger type, so `x + 1 > x` is proved. An assertion that is proved is not run, and an overflow in its query then goes unnoticed, as does a value `ToInt64` cannot convert (`"abc"`), at which an engine may stop;
-- **floats**: they are compared, never computed with. A NaN is equal to itself and greater than every number;
+- **decimals**: of columns declared `Decimal(p, s)`, or that the database says are, `+`, `-`, `*` and `Sum=` are exact, and so are their proofs: `a + b - b = a`. Without a type, a column computed with is taken for one of integers. Past 38 digits, or 6 after the point, some engines round: this is not followed. Of `%`, a proof knows that it has the sign of the first number and is below the second. SQLite computes decimals in floats, and is proved as such;
+- **division and floats**: a quotient is a float, and so is what is computed with one or with a number written with a point (`price * 0.2`). A proof knows its sign, how it compares with what it is computed from, and with 1: `part / total ≤ 1` where `part ≤ total`. It does not take `part / total < 1` for true where `part < total`: rounded, it may be 1;
+- **powers**: `x ^ 2` is a float, and a proof knows its sign and whether it is larger than `x`. Only a whole number written out, 0 or more, is followed: write `1 / x ^ 2` for a negative one;
+- **columns of floats**: a column may hold a NaN, an infinity, or numbers whose product is one. A proof about what is computed with it needs that it does not: `prove()` says so (`t.f holds floats, each 0 or from 1e-154 to 1e154 in size, and no NaN`), for the widest range in which no result passes the largest float, and `verify` looks for other values in the data. Where floats are only compared, a NaN is equal to itself and greater than every number;
 - **`Required` columns**: a column [declared](language/index.md) `Required` has no null, and `prove()` says when a proof needs it (`orders.id is never null`). `verify` compares the declared types with the database's, and gives no proof when one does not match, or cannot be compared.
 
 Every engine has proofs, and a program means the same on each. Those for BigQuery are less sure: the automated tests run on [an emulator](engines.md#bigquery), not on BigQuery. BigQuery, ClickHouse, Trino and some versions of Presto do not take a NaN for equal to itself: Synalog writes the comparison for the columns that hold floats, those declared `Float` and, when it runs on a database, those the database says do. Without one, `prove()` assumes `no floats` of a column whose type is neither declared nor given (`types`).
 
 | Followed | Not followed |
 |---|---|
-| joins, several rules, `distinct`, `~`, `\|\|`, `if`, `is null`, `x in [1, 2]`, `@Make` | recursive predicates, `@Limit`, lists that are computed, the rest of a row (`..`) |
-| comparisons, `+`, `-`, `*` of integers, `Abs`, `ToInt64`, `Ifnull` | `/`, `%`, `^`, decimals and floats computed with, functions of texts and dates |
+| joins, several rules, `distinct`, `~`, `\|\|`, `if`, `is null`, `x in [1, 2]`, `@Make`, recursion | `@Limit`, lists that are computed, the rest of a row (`..`) |
+| comparisons, `+`, `-`, `*`, `/`, `Abs`, `Ifnull`, `%` of integers and decimals, `^` by a whole number, `ToInt64` | `%` of floats, `^` by another number, a recursion that multiplies decimals at each step, functions of texts and dates |
 | `+=`, `Sum=`, `Min=`, `Max=`, `Count=` | the other aggregates |
 
 Of a sum, a proof knows only its bounds: at least each value when none is negative, at most each when none is positive. That a total equals the sum of its parts is not proved.
+
+### Recursion
+
+What a recursion gives is proved by its steps: the statement holds of the first step, and of the next whenever it holds of the one before. It is then true at any depth, however deep the data goes:
+
+```synalog
+Uses(part:, component:, qty:) :- uses(part:, component:, qty:);
+
+@Recursive(Contains, 20);
+Contains(part:, component:, qty:) distinct :- Uses(part:, component:, qty:);
+Contains(part:, component: c, qty: n * m) distinct :-
+  Contains(part:, component:, qty: n), Uses(part: component, component: c, qty: m);
+
+@Assert(Uses, positive: "∀ p c n, Uses p c n → n > 0");
+@Assert(Contains, positive: "∀ p c n, Contains p c n → n > 0");
+```
+
+`Contains.positive` is proved from `Uses.positive`.
+
+- **State what every step keeps.** `∀ x, ¬ Before x x` is true when every pair of `Before` is ordered, and yet not kept by a step taken alone: rows that satisfy it may still lead back to where they start. Assert the order too, `∀ x y, Before x y → x < y`, and both are proved. The assertions about a recursion are tried together, and those that a step may break are left out.
+- **Predicates that read each other** are proved together: assert what each of them keeps.
+- **What reads a recursion**, such as a total over it, is proved from the assertions about the recursion.
+- **Transitivity is not proved**: a recursion cut short by its depth is not transitive. `verify` checks it on the data.
+- **Not followed**: a recursive predicate that aggregates all its rows into one, without a key, and a predicate made by a functor (`@Make`) over a recursion.
 
 ## Status
 

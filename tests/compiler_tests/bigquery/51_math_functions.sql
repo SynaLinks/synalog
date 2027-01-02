@@ -21,7 +21,7 @@ t_0_Computed AS (SELECT
   LOG(CAST(Numbers.x AS FLOAT64)) AS l,
   SIN(CAST(Numbers.x AS FLOAT64)) AS s,
   COS(CAST(Numbers.x AS FLOAT64)) AS c,
-  POW(Numbers.x, 2) AS p
+  POW(CAST(Numbers.x AS FLOAT64), 2) AS p
 FROM
   t_1_Numbers AS Numbers)
 SELECT

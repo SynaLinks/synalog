@@ -14,8 +14,8 @@ WITH t_0_E AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  ((((E.a) - (2) * CAST((E.a) / NULLIF(2, 0) AS INTEGER))) = 1) AS odd,
+  (((E.a) % (2)) = 1) AS odd,
   SUM(1) AS n
 FROM
   t_0_E AS E
-GROUP BY ((((E.a) - (2) * CAST((E.a) / NULLIF(2, 0) AS INTEGER))) = 1) ORDER BY odd NULLS LAST;
+GROUP BY (((E.a) % (2)) = 1) ORDER BY odd NULLS LAST;

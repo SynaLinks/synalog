@@ -83,6 +83,7 @@ pub mod notation;
 pub mod page;
 pub mod plan;
 pub mod recursion;
+pub mod rounding;
 pub mod safety;
 pub mod strata;
 pub mod quote;

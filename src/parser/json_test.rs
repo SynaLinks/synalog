@@ -26,7 +26,6 @@ fn test_json_null() {
 #[test]
 fn test_json_bool() {
     let j = Json::Bool(true);
-    assert!(j.is_bool());
     assert_eq!(j.to_string_fmt(false), "true");
 }
 

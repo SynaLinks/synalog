@@ -12,7 +12,7 @@ WITH t_1_Sale AS (SELECT * FROM VALUES
   (8, "south", "cake", 20)
 AS UNUSED_TABLE_NAME(id, region, product, amount))
 SELECT
-  AVG(synalog_computed.synalog_v1) AS m
+  AVG(CAST(synalog_computed.synalog_v1 AS DOUBLE)) AS m
 FROM
   (WITH synalog_read0 AS (
     SELECT

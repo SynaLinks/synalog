@@ -25,6 +25,6 @@ FROM
 HAVING COUNT(*) >= 0)
 SELECT
   t_0_U.shop AS shop,
-  ((t_0_U.u) / NULLIF(t_1_T.t, 0)) AS share
+  (CAST(t_0_U.u AS DOUBLE) / NULLIF(t_1_T.t, 0)) AS share
 FROM
   t_2_U AS t_0_U, t_4_T AS t_1_T ORDER BY shop NULLS LAST, share NULLS LAST;

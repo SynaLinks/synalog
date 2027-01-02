@@ -60,7 +60,7 @@ FROM
   FROM synalog_read0
   LEFT JOIN (
     SELECT
-      AVG(t_1_O.amt) AS synalog_value,
+      AVG(CAST(t_1_O.amt AS DOUBLE)) AS synalog_value,
       synalog_outer.synalog_h0 AS synalog_h0
     FROM
       (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[synalog_v0] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, t_0_O AS t_1_O

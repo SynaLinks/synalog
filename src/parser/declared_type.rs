@@ -29,6 +29,17 @@ pub enum DeclaredType {
 use DeclaredType::*;
 
 impl DeclaredType {
+    /// The digits of a decimal, in all and after the point.
+    pub fn digits(&self) -> Option<(u32, u32)> {
+        match self {
+            Decimal(digits, places) => Some((*digits, *places)),
+            Required(of) => of.digits(),
+            _ => None,
+        }
+    }
+}
+
+impl DeclaredType {
     pub fn parse(s: &SpanString) -> ParseResult<DeclaredType> {
         let s = strip(s);
         let text = s.view();

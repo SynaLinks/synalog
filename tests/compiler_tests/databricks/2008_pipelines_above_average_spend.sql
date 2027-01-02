@@ -32,7 +32,7 @@ GROUP BY 1;
 -- Interacting with table synalog_home.Spend
 
 WITH t_1_A AS (SELECT
-  AVG(t_2_Spend.total) AS a
+  AVG(CAST(t_2_Spend.total AS DOUBLE)) AS a
 FROM
   synalog_home.Spend AS t_2_Spend
 HAVING COUNT(*) >= 0)

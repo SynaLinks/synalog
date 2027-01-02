@@ -2,4 +2,4 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  - ((7) / NULLIF(2, 0)) AS v;
+  - (CAST(7 AS DOUBLE) / NULLIF(2, 0)) AS v;

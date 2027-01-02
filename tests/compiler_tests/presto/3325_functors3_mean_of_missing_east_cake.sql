@@ -60,7 +60,7 @@ WITH t_1_Sale AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  AVG(synalog_computed.synalog_v1) AS m
+  AVG(CAST(synalog_computed.synalog_v1 AS DOUBLE)) AS m
 FROM
   (WITH synalog_read0 AS (
     SELECT

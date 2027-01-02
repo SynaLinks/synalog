@@ -577,6 +577,13 @@ pub trait Dialect {
         None
     }
 
+    /// The template of a product or a sum of decimals, none of them a float,
+    /// where a result of too many digits is wrong, not an error as on the
+    /// other engines.
+    fn of_decimals(&self, _function: &str) -> Option<&'static str> {
+        None
+    }
+
     /// Whether whole numbers past 64 bits are wrong here, not an error as on
     /// the other engines: the compiler then writes `checked_arithmetic`.
     fn checks_overflow(&self) -> bool {
@@ -737,11 +744,6 @@ pub trait Dialect {
     /// Format a predicate literal for SQL.
     fn predicate_literal(&self, name: &str) -> String {
         format!("'predicate_name:{}'", name)
-    }
-
-    /// Whether this dialect is PostgreSQL-compatible.
-    fn is_postgresqlish(&self) -> bool {
-        false
     }
 
     /// CASCADE keyword for DROP statements.
@@ -1381,6 +1383,7 @@ impl Dialect for BigQueryDialect {
         m.insert("Div", "CAST((CASE WHEN (({0}) < 0) <> (({1}) < 0) THEN CEIL(CAST({0} AS FLOAT64) / NULLIF({1}, 0)) ELSE FLOOR(CAST({0} AS FLOAT64) / NULLIF({1}, 0)) END) AS INT64)");
         // LIKE has no ESCAPE clause here: a backslash escapes already.
         m.insert("Like", "({0} LIKE {1})");
+        m.insert("Pow", "POW(CAST({0} AS FLOAT64), {1})");
         m
     }
 
@@ -1391,6 +1394,8 @@ impl Dialect for BigQueryDialect {
         m.insert("/", "CAST(%s AS FLOAT64) / NULLIF(%s, 0)");
         // A null in the list is no value, as on the other engines.
         m.insert("in", "(CASE WHEN {0} IS NOT NULL AND {1} IS NOT NULL THEN EXISTS(SELECT 1 FROM UNNEST({1}) AS synalog_m WHERE synalog_m = {0}) END)");
+        // A float, as elsewhere: of numerics POW gives a numeric.
+        m.insert("^", "POW(CAST(%s AS FLOAT64), %s)");
         m
     }
 
@@ -1659,6 +1664,17 @@ pub(crate) fn sqlite_float_literal(text: &str) -> String {
     if negative { format!("(-{})", out) } else { out }
 }
 
+/// Of decimals and floats, which SQLite stores as integers when they are whole:
+/// 3 and 3.0 are one number, and would give two results past 53 bits.
+fn in_reals(operator: &str) -> Option<&'static str> {
+    match operator {
+        "+" => Some("CAST({0} AS REAL) + ({1})"),
+        "-" => Some("CAST({0} AS REAL) - ({1})"),
+        "*" => Some("CAST({0} AS REAL) * ({1})"),
+        _ => None,
+    }
+}
+
 impl Dialect for SqLiteDialect {
     fn reserves(&self, name: &str) -> bool {
         SQLITE_RESERVED.iter().any(|w| w.eq_ignore_ascii_case(name))
@@ -1696,6 +1712,23 @@ impl Dialect for SqLiteDialect {
     fn bind_value(&self) -> &'static str { "(SELECT {body} FROM (SELECT {0} AS synalog_v))" }
     // Past 64 bits SQLite goes on with floats: whole numbers gave a real.
     // ABS of the least integer is an error, `integer overflow`.
+    fn remainder_of_fractions(&self) -> Option<&'static str> {
+        // `%` takes the whole part of each side.
+        Some(
+            "(CASE WHEN TYPEOF({0}) = 'integer' AND TYPEOF({1}) = 'integer' THEN ({0}) % ({1}) \
+             ELSE ({0}) - ({1}) * CAST(({0}) / NULLIF({1}, 0) AS INTEGER) END)",
+        )
+    }
+    // It holds decimals in floats, whose remainder is another: that of 0.3 by
+    // 0.1 is nearly 0.1.
+    fn of_floats(&self, function: &str) -> Option<&'static str> { in_reals(function) }
+    fn of_decimals(&self, function: &str) -> Option<&'static str> {
+        match function {
+            "%" => Some("SYNALOG_REMAINDER({0}, {1})"),
+            "Agg+" | "Sum" => Some("SUM(CAST({0} AS REAL))"),
+            _ => in_reals(function),
+        }
+    }
     fn checks_overflow(&self) -> bool { true }
     fn checked_arithmetic(&self, exact: &str, steps: &[Step]) -> String {
         let past: Vec<String> = steps.iter().map(|step| {
@@ -1864,7 +1897,8 @@ impl Dialect for SqLiteDialect {
         // `%` truncates both sides to integers here (7.5 % 2 is 1): the
         // remainder of the quotient truncated toward zero, which keeps an
         // integer an integer.
-        m.insert("%", "(({0}) - ({1}) * CAST(({0}) / NULLIF({1}, 0) AS INTEGER))");
+        // Null by zero. Of fractions: `remainder_of_fractions`.
+        m.insert("%", "({0}) % ({1})");
         // A null in the list is no element (`!(1 in [2, null])` holds), a null
         // sought gives null: as on DuckDB.
         m.insert("in", "IIF({0} IS NULL OR {1} IS NULL, null, IN_LIST({0}, {1}))");
@@ -2229,6 +2263,7 @@ impl Dialect for PostgreSqlDialect {
         m.insert("Split", "(CASE WHEN {0} = '' THEN ARRAY[''] ELSE STRING_TO_ARRAY({0}, {1}) END)");
         m.insert("AnyValue", "(ARRAY_AGG(%s))[1]");
         m.insert("Log", "LN(%s)");
+        m.insert("Pow", "POW(CAST({0} AS double precision), {1})");
         m
     }
 
@@ -2239,6 +2274,8 @@ impl Dialect for PostgreSqlDialect {
         m.insert("/", "CAST(%s AS double precision) / NULLIF(%s, 0)");
         // MOD takes integers and numerics, not doubles.
         m.insert("%", "MOD(CAST(%s AS numeric), NULLIF(CAST(%s AS numeric), 0))");
+        // A double, as elsewhere: of decimals POW gives a numeric.
+        m.insert("^", "POW(CAST(%s AS double precision), %s)");
         m.insert("++", "%s || %s");
         // A null in the list is no element (`!(1 in [2, null])` holds), a null
         // sought gives null: as on DuckDB.
@@ -2291,7 +2328,6 @@ Str(a) = a;
     fn unnest_records_phrase(&self) -> &'static str { "LATERAL (SELECT UNNEST({0}) AS {1}) AS pushkin_{1}" }
     fn array_phrase(&self) -> &'static str { "ARRAY[%s]" }
     fn group_by_spec_by(&self) -> GroupBySpec { GroupBySpec::Expr }
-    fn is_postgresqlish(&self) -> bool { true }
     fn cascading_deletion_word(&self) -> &'static str { " CASCADE" }
 
     /// `ARRAY[]` is untyped and rejected by PostgreSQL; upstream solves this
@@ -2485,6 +2521,8 @@ impl Dialect for TrinoDialect {
         // A list's values in order; its distinct values, in order.
         m.insert("Sort", "array_sort({0})");
         // The median, exact, between the two middle values for an even count.
+        // That of decimals keeps no more digits than they have.
+        m.insert("Avg", "AVG(CAST(%s AS DOUBLE))");
         m.insert("Median", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE (element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST((COUNT({0}) + 1) / 2 AS INTEGER)) + element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(COUNT({0}) / 2 + 1 AS INTEGER))) / 2.0 END)");
         // The `{1}` quantile, exact: between the two values around it, linearly.
         m.insert("Quantile", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE CAST(element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(FLOOR((COUNT({0}) - 1) * {1}) AS INTEGER) + 1) AS DOUBLE) + ((COUNT({0}) - 1) * {1} - FLOOR((COUNT({0}) - 1) * {1})) * (CAST(element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(CEIL((COUNT({0}) - 1) * {1}) AS INTEGER) + 1) AS DOUBLE) - CAST(element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(FLOOR((COUNT({0}) - 1) * {1}) AS INTEGER) + 1) AS DOUBLE)) END)");
@@ -2724,6 +2762,8 @@ impl Dialect for PrestoDialect {
         // A list's values in order; its distinct values, in order.
         m.insert("Sort", "array_sort({0})");
         // The median, exact, between the two middle values for an even count.
+        // That of decimals keeps no more digits than they have.
+        m.insert("Avg", "AVG(CAST(%s AS DOUBLE))");
         m.insert("Median", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE (element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST((COUNT({0}) + 1) / 2 AS INTEGER)) + element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(COUNT({0}) / 2 + 1 AS INTEGER))) / 2.0 END)");
         // The `{1}` quantile, exact: between the two values around it, linearly.
         m.insert("Quantile", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE CAST(element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(FLOOR((COUNT({0}) - 1) * {1}) AS INTEGER) + 1) AS DOUBLE) + ((COUNT({0}) - 1) * {1} - FLOOR((COUNT({0}) - 1) * {1})) * (CAST(element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(CEIL((COUNT({0}) - 1) * {1}) AS INTEGER) + 1) AS DOUBLE) - CAST(element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(FLOOR((COUNT({0}) - 1) * {1}) AS INTEGER) + 1) AS DOUBLE)) END)");
@@ -2984,6 +3024,8 @@ impl Dialect for DatabricksDialect {
         m.insert("Unique", "array_sort(array_distinct({0}))");
         // A list's values in order; its distinct values, in order.
         m.insert("Sort", "array_sort({0})");
+        // That of decimals is a decimal here, rounded.
+        m.insert("Avg", "AVG(CAST(%s AS DOUBLE))");
         // The median, exact, between the two middle values for an even count.
         m.insert("Median", "PERCENTILE({0}, 0.5)");
         // The `{1}` quantile, exact: between the two values around it, linearly.
@@ -3074,6 +3116,8 @@ impl Dialect for DatabricksDialect {
 
     fn infix_operators(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
+        // Of decimals it is a decimal here, rounded: a small quotient is 0.
+        m.insert("/", "CAST(%s AS DOUBLE) / NULLIF(%s, 0)");
         m.insert("++", "CONCAT(%s, %s)");
         // ARRAY_CONTAINS(array, element): the membership operands arrive as
         // (element, array), so swap them.
@@ -3397,7 +3441,6 @@ ISum(a) = SqlExpr("SUM({value})", {value: a.value});
     fn unnest_phrase(&self) -> &'static str { "(select unnest({0}) as unnested_pod) as {1}" }
     fn array_phrase(&self) -> &'static str { "[%s]" }
     fn group_by_spec_by(&self) -> GroupBySpec { GroupBySpec::Expr }
-    fn is_postgresqlish(&self) -> bool { true }
 
     fn record_literal(&self, fields: &[Field]) -> String {
         let pairs: Vec<String> = fields.iter()
@@ -3450,6 +3493,30 @@ fn clickhouse_checks<'a>(exact: &str, steps: impl IntoIterator<Item = (&'a str, 
 }
 
 impl Dialect for ClickHouseDialect {
+    fn remainder_of_fractions(&self) -> Option<&'static str> {
+        // `%` of decimals is that of their digits: both sides are given as
+        // many, by adding a zero of the other's. By -1 as by 1, which the
+        // least integer has.
+        Some(
+            "arrayElement(arrayMap((synalog_a, synalog_b) -> synalog_a % NULLIF(if(synalog_b = -1, -synalog_b, synalog_b), 0), \
+             [({0}) + (({1}) - ({1}))], [({1}) + (({0}) - ({0}))]), 1)",
+        )
+    }
+    fn of_decimals(&self, function: &str) -> Option<&'static str> {
+        // Past 38 digits both wrap around, without an error.
+        match function {
+            // It is then off by more than itself.
+            "*" => Some("arrayElement(arrayMap((synalog_a, synalog_b) -> synalog_a * synalog_b + throwIf(ifNull(\
+             abs(toFloat64(synalog_a * synalog_b) - toFloat64(synalog_a) * toFloat64(synalog_b)) \
+             > abs(toFloat64(synalog_a) * toFloat64(synalog_b)) / 2, 0), 'decimal overflow'), [{0}], [{1}]), 1)"),
+            // In 256 bits it does not. Without `materialize`, the engine takes
+            // the factor out of the sum, which then wraps around as well.
+            "Agg+" | "Sum" => Some(
+                "(SUM({0}) + throwIf(ifNull(SUM({0}) != SUM({0} * materialize(toDecimal256(1, 0))), 0), 'decimal overflow'))",
+            ),
+            _ => None,
+        }
+    }
     fn whole_division(&self) -> &'static str { "if({1} = 0, NULL, toInt64(intDiv({0}, if({1} = 0, 1, {1}))))" }
     fn typed_by_numbers(&self, ty: &Type) -> bool { holds_record(ty) }
     fn integer_literal(&self, text: &str) -> String {
@@ -3819,7 +3886,9 @@ impl Dialect for ClickHouseDialect {
         let mut m = HashMap::new();
         // In floats: a decimal divided keeps its scale here (10.25 / 2 is 5.12).
         m.insert("/", "toFloat64({0}) / NULLIF({1}, 0)");
-        m.insert("%", "({0}) % NULLIF({1}, 0)");
+        // By -1, `%` of the least integer is an error. Of fractions:
+        // `remainder_of_fractions`.
+        m.insert("%", "moduloOrNull({0}, {1})");
         m.insert("++", "concat(%s, %s)");
         // A null in the list is no element (`!(1 in [2, null])` holds), a null
         // sought gives null: as on DuckDB.

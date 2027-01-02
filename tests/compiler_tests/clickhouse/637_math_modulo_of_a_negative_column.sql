@@ -13,7 +13,7 @@ SET allow_suspicious_types_in_order_by = 1;
 
 SELECT
   x_3 AS x,
-  ((x_3) % NULLIF(3, 0)) AS r
+  (moduloOrNull(x_3, 3)) AS r
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN [-7, 7] AS x_3 ORDER BY x;

@@ -30,7 +30,13 @@ Rate(id:, rate: amount / id) :- Orders(id:, amount:);
 def test_types_do_not_change_the_query(engine, predicate):
     typed, plain = (ORDERS.format(types=types) + RULES for types in (TYPES, ""))
     assert synalog.check(typed, assertions=False) == ([], [])
-    assert synalog.compile(typed, predicate, engine=engine) == synalog.compile(plain, predicate, engine=engine)
+    typed, plain = (synalog.compile(source, predicate, engine=engine) for source in (typed, plain))
+    if (predicate, engine) == ("Total", "clickhouse"):  # its sums of decimals wrap around, without an error
+        assert "decimal overflow" in typed and "decimal overflow" not in plain
+        return
+    if (predicate, engine) == ("Total", "sqlite"):  # it computes decimals in floats, whole ones too
+        typed = typed.replace("CAST(shop_orders.amount AS REAL)", "shop_orders.amount")
+    assert typed == plain
 
 
 def test_postgresql_casts_a_combine_to_the_declared_type():
@@ -137,7 +143,10 @@ def test_verify_compares_the_types_of_what_it_is_asked(tmp_path):
 
 def test_what_sqlite_cannot_tell_is_said(tmp_path):
     result = verified(tmp_path, ", amount ~ Decimal(12, 2)", "--engine", "sqlite")
-    assert result.exit_code == 0 and "- Orders.amount ~ Decimal(12, 2) is not compared" in result.output
+    assert (result.exit_code, result.output) == (0, "✓ 1 declared type matches the database\n")
+    for amount in ("2.505", "12345678901.5"):
+        result = verified(tmp_path, ", amount ~ Decimal(12, 2)", "--engine", "sqlite", csv=CSV.replace("2.50", amount))
+        assert result.exit_code == 0 and "- Orders.amount ~ Decimal(12, 2) is not compared: the column holds a number with more digits" in result.output
 
 
 @pytest.mark.parametrize(

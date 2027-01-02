@@ -22,7 +22,7 @@ FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(10, 0)))) AS x_19
 WHERE
-  (((x_19) % NULLIF(2, 0)) = 0))
+  ((moduloOrNull(x_19, 2)) = 0))
 SELECT
   CAST(arrayElement(arrayMap(synalog_c -> if(isNull(synalog_c), NULL, CAST(ifNull(synalog_c, []) AS Array(Nullable(Int64)))), [t_0_Squares.synalog_value]), 1) AS Variant(Array(Nullable(Int64)))) AS squares,
   CAST(arrayElement(arrayMap(synalog_c -> if(isNull(synalog_c), NULL, CAST(ifNull(synalog_c, []) AS Array(Nullable(Int64)))), [EvenSquares.synalog_value]), 1) AS Variant(Array(Nullable(Int64)))) AS even_squares

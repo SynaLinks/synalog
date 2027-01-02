@@ -54,8 +54,8 @@ WITH t_2_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_M AS (SELECT
-  AVG(V.x) AS m,
-  AVG(((V.x) * (V.x))) AS m2
+  AVG(CAST(V.x AS DOUBLE)) AS m,
+  AVG(CAST(((V.x) * (V.x)) AS DOUBLE)) AS m2
 FROM
   t_2_V AS V)
 SELECT

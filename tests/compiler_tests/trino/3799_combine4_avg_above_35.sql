@@ -66,7 +66,7 @@ t_2_C AS (SELECT * FROM (
 SELECT
   t_0_C.c AS c,
   (SELECT
-  AVG(O.amt) AS synalog_value
+  AVG(CAST(O.amt AS DOUBLE)) AS synalog_value
 FROM
   t_1_O AS O
 WHERE

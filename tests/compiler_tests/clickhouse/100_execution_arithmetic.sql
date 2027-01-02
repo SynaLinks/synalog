@@ -14,4 +14,4 @@ SET allow_suspicious_types_in_order_by = 1;
 SELECT
   14 AS a,
   20 AS b,
-  ((7) % NULLIF(3, 0)) AS c;
+  (moduloOrNull(7, 3)) AS c;

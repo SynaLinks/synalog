@@ -12,4 +12,4 @@ SELECT
 FROM
   t_0_V AS V
 WHERE
-  (((V.x) / NULLIF(V.z, 0)) > 1);
+  ((CAST(V.x AS DOUBLE) / NULLIF(V.z, 0)) > 1);

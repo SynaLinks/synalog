@@ -88,7 +88,7 @@ fn intersect_is_the_greatest_common_refinement() {
     for _ in 0..20_000 {
         let (a, b) = (random.ty(3), random.ty(3));
         let expected = meet(&to_ty(&a), &to_ty(&b)).map(|c| written(&c));
-        let got = intersect(a.clone(), b.clone(), (0, 0)).ok().map(|c| written(&to_ty(&c)));
+        let got = intersect(a.clone(), b.clone()).ok().map(|c| written(&to_ty(&c)));
         assert_eq!(got, expected, "intersect({a}, {b})");
         intersecting += got.is_some() as usize;
     }
@@ -98,7 +98,7 @@ fn intersect_is_the_greatest_common_refinement() {
 
 /// The intersection of `a` and `b`, if they intersect.
 fn inter(a: &Type, b: &Type) -> Option<Type> {
-    intersect(a.clone(), b.clone(), (0, 0)).ok()
+    intersect(a.clone(), b.clone()).ok()
 }
 
 /// The lattice laws Verus proves of `meet` (commutative, associative — both up

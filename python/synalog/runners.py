@@ -515,6 +515,17 @@ def _saying(why: list, function):
     return call
 
 
+def _power(x: float, by: float) -> float:
+    """As DuckDB has it, where Python raises: past the largest float an
+    infinity, as SQLite's own `*`, and a NaN, a null here, of no real number."""
+    try:
+        return math.pow(x, by)
+    except OverflowError:
+        return -math.inf if x < 0 and by % 2 == 1 else math.inf
+    except ValueError:
+        return math.inf if x == 0 else math.nan
+
+
 def sqlite_semantics(conn: sqlite3.Connection) -> list:
     """Give a connection the functions synalog's SQL calls, Logica's among them,
     and make SQLite's string functions behave as on the other engines: UPPER and
@@ -570,9 +581,18 @@ def sqlite_semantics(conn: sqlite3.Connection) -> list:
         lambda text, pattern: None if None in (text, pattern) else (lambda m: m.group(0) if m else None)(re.search(pattern, text)),
         deterministic=True,
     )
+    # Of the decimals that floats stand for, as `repr` writes them.
+    digits = decimal.Context(prec=700)
+    conn.create_function(
+        "SYNALOG_REMAINDER", 2,
+        lambda a, b: None if a is None or not b else (int if isinstance(a, int) and isinstance(b, int) else float)(
+            digits.remainder(decimal.Decimal(repr(a)), decimal.Decimal(repr(b)))
+        ),
+        deterministic=True,
+    )
     # Logica's math functions fail on a null; the math of a null is null.
     for name, arity, function in [
-        ("SQRT", 1, lambda x: float(x) ** 0.5), ("POW", 2, lambda x, p: float(x) ** p),
+        ("SQRT", 1, lambda x: float(x) ** 0.5), ("POW", 2, _power),
         ("Exp", 1, math.exp), ("Log", 1, math.log), ("Sin", 1, math.sin), ("Cos", 1, math.cos),
         ("Asin", 1, math.asin), ("Acos", 1, math.acos), ("Floor", 1, math.floor),
     ]:

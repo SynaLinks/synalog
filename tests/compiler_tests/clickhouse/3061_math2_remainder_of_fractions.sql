@@ -12,6 +12,6 @@ SET allow_suspicious_types_in_group_by = 1;
 SET allow_suspicious_types_in_order_by = 1;
 
 SELECT
-  ((7.5) % NULLIF(2, 0)) AS a,
-  (((- (((7.5) % NULLIF(2, 0)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((- (((7.5) % NULLIF(2, 0)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((- (((7.5) % NULLIF(2, 0)))) * toInt8(1)) - (- (toFloat64(((7.5) % NULLIF(2, 0)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b,
-  ((5.5) % NULLIF(2.5, 0)) AS c;
+  (arrayElement(arrayMap((synalog_a, synalog_b) -> synalog_a % NULLIF(if(synalog_b = -1, -synalog_b, synalog_b), 0), [(7.5) + ((2) - (2))], [(2) + ((7.5) - (7.5))]), 1)) AS a,
+  (((- ((arrayElement(arrayMap((synalog_a, synalog_b) -> synalog_a % NULLIF(if(synalog_b = -1, -synalog_b, synalog_b), 0), [(7.5) + ((2) - (2))], [(2) + ((7.5) - (7.5))]), 1)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((- ((arrayElement(arrayMap((synalog_a, synalog_b) -> synalog_a % NULLIF(if(synalog_b = -1, -synalog_b, synalog_b), 0), [(7.5) + ((2) - (2))], [(2) + ((7.5) - (7.5))]), 1)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((- ((arrayElement(arrayMap((synalog_a, synalog_b) -> synalog_a % NULLIF(if(synalog_b = -1, -synalog_b, synalog_b), 0), [(7.5) + ((2) - (2))], [(2) + ((7.5) - (7.5))]), 1)))) * toInt8(1)) - (- (toFloat64((arrayElement(arrayMap((synalog_a, synalog_b) -> synalog_a % NULLIF(if(synalog_b = -1, -synalog_b, synalog_b), 0), [(7.5) + ((2) - (2))], [(2) + ((7.5) - (7.5))]), 1)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS b,
+  (arrayElement(arrayMap((synalog_a, synalog_b) -> synalog_a % NULLIF(if(synalog_b = -1, -synalog_b, synalog_b), 0), [(5.5) + ((2.5) - (2.5))], [(2.5) + ((5.5) - (5.5))]), 1)) AS c;

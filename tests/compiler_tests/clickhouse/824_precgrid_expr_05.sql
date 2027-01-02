@@ -12,4 +12,4 @@ SET allow_suspicious_types_in_group_by = 1;
 SET allow_suspicious_types_in_order_by = 1;
 
 SELECT
-  (((- ((POW(2, 2)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((- ((POW(2, 2)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((- ((POW(2, 2)))) * toInt8(1)) - (- (toFloat64((POW(2, 2)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS v;
+  - (POW(2, 2)) AS v;

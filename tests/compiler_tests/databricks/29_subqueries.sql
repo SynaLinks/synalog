@@ -23,4 +23,4 @@ SELECT
 FROM
   t_0_Sales AS Sales, t_1_AvgSale AS AvgSale, t_3_CountSales AS CountSales
 WHERE
-  (Sales.amount > ((AvgSale.synalog_value) / NULLIF(CountSales.synalog_value, 0))) ORDER BY product NULLS LAST;
+  (Sales.amount > (CAST(AvgSale.synalog_value AS DOUBLE) / NULLIF(CountSales.synalog_value, 0))) ORDER BY product NULLS LAST;

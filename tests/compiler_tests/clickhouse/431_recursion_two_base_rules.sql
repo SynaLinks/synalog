@@ -49,7 +49,7 @@ CREATE TABLE synalog_home.R_sn_t1 ENGINE = Memory AS WITH t_1_R_MultBodyAggAux_f
     FROM
       synalog_home.R_sn_t0 AS R_sn_t0
     WHERE
-      ((((R_sn_t0.x) % NULLIF(10, 0)) = 0) OR (R_sn_t0.x = 1))
+      (((moduloOrNull(R_sn_t0.x, 10)) = 0) OR (R_sn_t0.x = 1))
    UNION ALL
   
     SELECT
@@ -82,7 +82,7 @@ CREATE TABLE synalog_home.R_sn_t2 ENGINE = Memory AS WITH t_1_R_MultBodyAggAux_f
     FROM
       synalog_home.R_sn_t1 AS R_sn_t1
     WHERE
-      ((((R_sn_t1.x) % NULLIF(10, 0)) = 0) OR (R_sn_t1.x = 1))
+      (((moduloOrNull(R_sn_t1.x, 10)) = 0) OR (R_sn_t1.x = 1))
    UNION ALL
   
     SELECT
@@ -115,7 +115,7 @@ CREATE TABLE synalog_home.R_sn_t3 ENGINE = Memory AS WITH t_1_R_MultBodyAggAux_f
     FROM
       synalog_home.R_sn_t2 AS R_sn_t2
     WHERE
-      ((((R_sn_t2.x) % NULLIF(10, 0)) = 0) OR (R_sn_t2.x = 1))
+      (((moduloOrNull(R_sn_t2.x, 10)) = 0) OR (R_sn_t2.x = 1))
    UNION ALL
   
     SELECT
@@ -178,7 +178,7 @@ CREATE TABLE synalog_home.R_sn_new ENGINE = Memory AS WITH t_1_R_MultBodyAggAux_
     FROM
       synalog_home.R_sn_delta AS R_sn_delta
     WHERE
-      ((((R_sn_delta.x) % NULLIF(10, 0)) = 0) OR (R_sn_delta.x = 1))
+      (((moduloOrNull(R_sn_delta.x, 10)) = 0) OR (R_sn_delta.x = 1))
    UNION ALL
   
     SELECT
@@ -216,7 +216,7 @@ CREATE TABLE synalog_home.R_sn_delta ENGINE = Memory AS WITH t_1_R_MultBodyAggAu
     FROM
       synalog_home.R_sn_new AS R_sn_new
     WHERE
-      ((((R_sn_new.x) % NULLIF(10, 0)) = 0) OR (R_sn_new.x = 1))
+      (((moduloOrNull(R_sn_new.x, 10)) = 0) OR (R_sn_new.x = 1))
    UNION ALL
   
     SELECT
@@ -254,7 +254,7 @@ CREATE TABLE synalog_home.R_sn_new ENGINE = Memory AS WITH t_1_R_MultBodyAggAux_
     FROM
       synalog_home.R_sn_delta AS R_sn_delta
     WHERE
-      ((((R_sn_delta.x) % NULLIF(10, 0)) = 0) OR (R_sn_delta.x = 1))
+      (((moduloOrNull(R_sn_delta.x, 10)) = 0) OR (R_sn_delta.x = 1))
    UNION ALL
   
     SELECT

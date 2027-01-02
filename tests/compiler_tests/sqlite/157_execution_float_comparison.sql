@@ -6,4 +6,4 @@ SELECT
 FROM
   (SELECT 'singleton' as s) as unused_singleton
 WHERE
-  (ABS(((0.1) + (((0.2) - (0.3))))) < 0.000001);
+  (ABS((CAST(0.1 AS REAL) + ((CAST(0.2 AS REAL) - (0.3))))) < 0.000001);

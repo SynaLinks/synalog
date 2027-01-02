@@ -67,6 +67,6 @@ WITH t_0_B AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  AVG(CAST(ROW((B.pages > 300), B.pages) AS ROW(long boolean, pages bigint)).pages) AS a
+  AVG(CAST(CAST(ROW((B.pages > 300), B.pages) AS ROW(long boolean, pages bigint)).pages AS DOUBLE)) AS a
 FROM
   t_0_B AS B;

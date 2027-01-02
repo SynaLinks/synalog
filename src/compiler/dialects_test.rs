@@ -105,38 +105,6 @@ fn test_duckdb_decorate_combine() {
     assert!(d.decorate_combine_rule());
 }
 
-// ── is_postgresqlish ──
-
-#[test]
-fn test_duckdb_postgresqlish() {
-    let d = get("duckdb").unwrap();
-    assert!(d.is_postgresqlish());
-}
-
-#[test]
-fn test_psql_postgresqlish() {
-    let d = get("psql").unwrap();
-    assert!(d.is_postgresqlish());
-}
-
-#[test]
-fn test_bigquery_not_postgresqlish() {
-    let d = get("bigquery").unwrap();
-    assert!(!d.is_postgresqlish());
-}
-
-#[test]
-fn test_sqlite_not_postgresqlish() {
-    let d = get("sqlite").unwrap();
-    assert!(!d.is_postgresqlish());
-}
-
-#[test]
-fn test_trino_not_postgresqlish() {
-    let d = get("trino").unwrap();
-    assert!(!d.is_postgresqlish());
-}
-
 // ── cascading_deletion_word ──
 
 #[test]
@@ -414,13 +382,14 @@ fn test_bigquery_built_in_functions() {
     // BigQuery uses the base functions but Like and ILike, whose LIKE has no
     // ESCAPE clause (a backslash escapes already), Div, RegexpContains, and
     // Median, Quantile, Mode, the day arithmetic and the string distances, which
-    // every engine writes its own way; Set, Sort and Unique put a NaN then a null
-    // last; the Synalog* ones are of its library (ArgMin, Array...).
+    // every engine writes its own way; Pow gives a float of numerics too; Set,
+    // Sort and Unique put a NaN then a null last; the Synalog* ones are of its
+    // library (ArgMin, Array...).
     let d = get("bigquery").unwrap();
     let f = d.built_in_functions();
     let mut keys = f.keys().collect::<Vec<_>>();
     keys.sort();
-    assert_eq!(keys, vec![&"DateAddDay", &"DateDiffDay", &"Div", &"ILike", &"JaroWinkler", &"Levenshtein", &"Like", &"MagicalEntangle", &"Median", &"Mode", &"Quantile", &"RegexpContains", &"Set", &"Sort", &"SynalogAscending", &"SynalogDescending", &"SynalogHeld", &"SynalogItem", &"Unique"]);
+    assert_eq!(keys, vec![&"DateAddDay", &"DateDiffDay", &"Div", &"ILike", &"JaroWinkler", &"Levenshtein", &"Like", &"MagicalEntangle", &"Median", &"Mode", &"Pow", &"Quantile", &"RegexpContains", &"Set", &"Sort", &"SynalogAscending", &"SynalogDescending", &"SynalogHeld", &"SynalogItem", &"Unique"]);
     assert!(!f["Like"].contains("ESCAPE"));
     assert!(!f["ILike"].contains("ESCAPE"));
 }
@@ -498,12 +467,6 @@ fn test_presto_library_parseable() {
 }
 
 #[test]
-fn test_presto_not_postgresqlish() {
-    let d = get("presto").unwrap();
-    assert!(!d.is_postgresqlish());
-}
-
-#[test]
 fn test_presto_cascading_deletion() {
     let d = get("presto").unwrap();
     assert_eq!(d.cascading_deletion_word(), "");
@@ -546,12 +509,6 @@ fn test_databricks_library_parseable() {
     assert!(!lib.is_empty());
     let result = crate::parser::parse_file(lib, None, &[]);
     assert!(result.is_ok(), "Databricks library should parse: {:?}", result.err());
-}
-
-#[test]
-fn test_databricks_not_postgresqlish() {
-    let d = get("databricks").unwrap();
-    assert!(!d.is_postgresqlish());
 }
 
 #[test]

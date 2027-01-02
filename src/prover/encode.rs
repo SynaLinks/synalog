@@ -3,10 +3,10 @@
 //! The rules a proof follows ([`read`](super::read)), as a formula: whether a
 //! database exists on which a predicate has a row.
 //!
-//! A value is whether it is null, and an integer. The
-//! integer is the value itself for the integers of [`Kind::Integer`], and for
-//! other classes its rank among the values of a database: those are finitely
-//! many, so ranks order them as the engine does.
+//! A value is whether it is null, and a number. The number is the value itself
+//! for those computed with, integers ([`Kind::Integer`]) or not ([`Kind::Real`]),
+//! and for other classes its rank, an integer, among the values of a database:
+//! those are finitely many, so ranks order them as the engine does.
 //!
 //! A table is a relation about which nothing is said. A predicate is written
 //! out wherever it is read, a row of its own each time.
@@ -14,12 +14,14 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::time::Duration;
 
-use z3::ast::{exists_const, Ast, Bool, Dynamic, Int};
+use z3::ast::{exists_const, Ast, Bool, Dynamic, Int, Real};
 use z3::{FuncDecl, Params, SatResult, Solver, Sort};
 
 use synalog_verified::decimal::{self, Comparison, Test};
 
+use super::digits::{float, Form};
 use super::read::{Aggregate, Class, Cond, Kind, Program, Rule, Term};
+use super::rounding::{self, real, Operand};
 
 /// A program reading more predicates than this, once written out, is refused:
 /// the formula doubles with each predicate read twice by the next.
@@ -37,6 +39,9 @@ const NO_VARIABLE: &str = "violated";
 
 /// What a proof knows a part of, and the part it knows.
 const OF_AGGREGATES: &str = "of an aggregate, a proof knows that it is null, or bounds the values, and not what it is";
+const OF_REMAINDERS: &str = "of a remainder of decimals, a proof knows its sign and that it is below the divisor, and not what it is";
+const OF_ROUNDED: &str = "of a quotient, and of what is computed in floats, a proof knows the sign and bounds, and not the last digits";
+const OF_DECIMALS: &str = "of a column of decimals, a proof knows how many digits are before the point, and not after";
 const OF_TO_INT64: &str = "of 'ToInt64', a proof knows that the same value gives the same integer, and not which";
 
 /// What is said of a search that `seconds` were not enough for.
@@ -52,7 +57,69 @@ type Result<T> = std::result::Result<T, String>;
 #[derive(Clone)]
 struct Value {
     null: Bool,
-    value: Int,
+    value: Number,
+}
+
+#[derive(Clone)]
+enum Number {
+    Int(Int),
+    Real(Real),
+}
+
+impl Number {
+    fn of(n: i64) -> Self {
+        Number::Int(Int::from_i64(n))
+    }
+
+    fn part(&self) -> Dynamic {
+        match self {
+            Number::Int(n) => Dynamic::from_ast(n),
+            Number::Real(n) => Dynamic::from_ast(n),
+        }
+    }
+
+    fn real(&self) -> Real {
+        match self {
+            Number::Int(n) => Real::from_int(n),
+            Number::Real(n) => n.clone(),
+        }
+    }
+
+    /// Of a class of integers, or of ranks.
+    fn int(&self) -> &Int {
+        match self {
+            Number::Int(n) => n,
+            Number::Real(_) => unreachable!("a class of integers holds a real"),
+        }
+    }
+
+    /// The test `ints` or `reals` is of the two, of the type both have.
+    fn compared(&self, other: &Self, ints: fn(&Int, &Int) -> Bool, reals: fn(&Real, &Real) -> Bool) -> Bool {
+        match (self, other) {
+            (Number::Int(a), Number::Int(b)) => ints(a, b),
+            _ => reals(&self.real(), &other.real()),
+        }
+    }
+
+    fn eq(&self, other: &Self) -> Bool {
+        self.compared(other, |a, b| a.eq(b), |a, b| a.eq(b))
+    }
+
+    fn lt(&self, other: &Self) -> Bool {
+        self.compared(other, |a, b| a.lt(b), |a, b| a.lt(b))
+    }
+
+    fn le(&self, other: &Self) -> Bool {
+        self.compared(other, |a, b| a.le(b), |a, b| a.le(b))
+    }
+
+    /// The first where `holds`, else the second.
+    fn chosen(holds: &Bool, then: &Self, otherwise: &Self) -> Self {
+        match (then, otherwise) {
+            (Number::Int(a), Number::Int(b)) => Number::Int(holds.ite(a, b)),
+            _ => Number::Real(holds.ite(&then.real(), &otherwise.real())),
+        }
+    }
 }
 
 /// A condition's truth: true, false, or null when neither.
@@ -64,11 +131,23 @@ struct Truth {
 type Row = HashMap<String, Value>;
 
 /// Ok when no database gives `predicate` a row and those of `empty` none, with
-/// the places in `empty` of those that took; else why that is not proved. Z3
-/// has `left` of the `seconds` asked for.
-pub fn refute(program: &Program, predicate: &str, columns: &[String], empty: &[&str], left: Duration, seconds: f64) -> Result<Vec<usize>> {
+/// the places in `empty` of those that took; else why that is not proved, and
+/// `advice` on a counterexample. Of the tables of a step of a recursion, those
+/// in `rowless` have no row. Z3 has `left` of the `seconds` asked for.
+#[allow(clippy::too_many_arguments)]
+pub fn refute(
+    program: &Program,
+    predicate: &str,
+    columns: &[String],
+    empty: &[&str],
+    rowless: &BTreeSet<&str>,
+    advice: &str,
+    left: Duration,
+    seconds: f64,
+) -> Result<Vec<usize>> {
     let mut encoder = Encoder {
         program,
+        rowless,
         telling: true,
         reads: 0,
         fresh: 0,
@@ -77,7 +156,8 @@ pub fn refute(program: &Program, predicate: &str, columns: &[String], empty: &[&
     };
     let mut row = Row::new();
     for column in columns {
-        row.insert(column.clone(), encoder.value().0);
+        let class = program.column(predicate, column);
+        row.insert(column.clone(), encoder.value(class).0);
     }
     let has_row = encoder.has(predicate, &row)?;
     let mut axioms = Vec::new();
@@ -117,8 +197,7 @@ pub fn refute(program: &Program, predicate: &str, columns: &[String], empty: &[&
                     if model.eval(&value.null, true)?.as_bool()? {
                         return Some(format!("{column} = null"));
                     }
-                    let found = model.eval(&value.value, true)?;
-                    encoder.shown(class, &found, model).map(|v| format!("{column} = {v}"))
+                    encoder.shown(class, &value.value, model).map(|v| format!("{column} = {v}"))
                 })
                 .collect();
             let example = if shown.is_empty() { String::new() } else { format!(", for example with {}", shown.join(", ")) };
@@ -128,16 +207,14 @@ pub fn refute(program: &Program, predicate: &str, columns: &[String], empty: &[&
             } else {
                 format!("the rules, as far as a proof follows them, allow a counterexample{example}, and there may be none ({})", partly.join("; "))
             };
-            Err(format!(
-                "{found}: rule it out with a condition in a rule, in a premise of the \
-                 statement ('… → …'), or by an assertion about a predicate it reads"
-            ))
+            Err(format!("{found}{advice}"))
         }
     }
 }
 
 struct Encoder<'a> {
     program: &'a Program,
+    rowless: &'a BTreeSet<&'a str>,
     /// Whether to say what is known of aggregates. It is true of every
     /// database, so of the formula's meaning it changes nothing: Z3 needs it
     /// of the rows there are, not of those a negation looks for.
@@ -156,14 +233,17 @@ impl Encoder<'_> {
         format!("{stem}!{}", self.fresh)
     }
 
-    /// An unknown value, and the constants it is made of.
-    fn value(&mut self) -> (Value, Vec<Dynamic>) {
-        let value = Value {
-            null: Bool::new_const(self.name("null")),
-            value: Int::new_const(self.name("value")),
-        };
-        let parts = vec![Dynamic::from_ast(&value.null), Dynamic::from_ast(&value.value)];
-        (value, parts)
+    /// An unknown value of a class, and the constants it is made of.
+    fn value(&mut self, class: Option<Class>) -> (Value, Vec<Dynamic>) {
+        let null = Bool::new_const(self.name("null"));
+        let name = self.name("value");
+        let value = if self.is_real(class) { Number::Real(Real::new_const(name)) } else { Number::Int(Int::new_const(name)) };
+        let parts = vec![Dynamic::from_ast(&null), value.part()];
+        (Value { null, value }, parts)
+    }
+
+    fn is_real(&self, class: Option<Class>) -> bool {
+        class.is_some_and(|class| self.program.kind(class) == Kind::Real)
     }
 
     /// Whether `predicate` has the row `row`, which gives some of its columns.
@@ -180,27 +260,38 @@ impl Encoder<'_> {
             let ways = rules.iter().map(|rule| self.gives(predicate, rule, row)).collect::<Result<Vec<_>>>()?;
             return Ok(Bool::or(&ways));
         }
+        if self.rowless.contains(predicate) {
+            return Ok(Bool::from_bool(false));
+        }
         // A table: a relation of all the columns the program reads of it.
         let mut arguments = Vec::new();
         let mut all = Vec::new();
         let mut unread = Vec::new();
         for column in &program.tables[predicate] {
+            let class = program.column(predicate, column);
             let value = match row.get(column) {
                 Some(value) => value.clone(),
                 None => {
-                    let (value, parts) = self.value();
+                    let (value, parts) = self.value(class);
                     unread.extend(parts);
                     value
                 }
             };
-            if program.column(predicate, column).is_some_and(|class| program.kind(class) == Kind::Integer) {
-                all.push(in_64_bits(&value.value));
+            // What a rule computes may be larger.
+            let stored = !program.unknown.contains(predicate);
+            if stored && class.is_some_and(|class| program.kind(class) == Kind::Integer) {
+                all.push(in_64_bits(value.value.int()));
+            }
+            if let (Number::Real(number), Some(form)) = (&value.value, program.form(predicate, column)) {
+                let past = Real::from_rational_str(&format!("1{}", "0".repeat(form.whole() as usize)), "1").unwrap();
+                all.push(Bool::and(&[number.lt(&past), number.gt(&-&past)]));
+                self.partly.insert(OF_DECIMALS);
             }
             if program.required.contains(&(predicate.to_string(), column.clone())) {
                 all.push(value.null.not());
             }
             arguments.push(Dynamic::from_ast(&value.null));
-            arguments.push(Dynamic::from_ast(&value.value));
+            arguments.push(value.value.part());
         }
         all.push(apply(&format!("table {predicate}"), &arguments, &Sort::bool()).as_bool().unwrap());
         Ok(exists(&unread, &Bool::and(&all)))
@@ -235,7 +326,7 @@ impl Encoder<'_> {
             let value = match row.get(column) {
                 Some(value) => value.clone(),
                 None => {
-                    let (value, parts) = self.value();
+                    let (value, parts) = self.value(self.program.column(predicate, column));
                     outside.extend(parts);
                     value
                 }
@@ -247,8 +338,8 @@ impl Encoder<'_> {
             .iter()
             .flat_map(|(column, _)| {
                 let value = &key[column];
-                let known = value.null.ite(&Int::from_i64(0), &value.value);
-                [Dynamic::from_ast(&value.null), Dynamic::from_ast(&known)]
+                let known = Number::chosen(&value.null, &Number::of(0), &value.value);
+                [Dynamic::from_ast(&value.null), known.part()]
             })
             .collect();
         let of_group = |what: &str, column: &str, sort: &Sort| {
@@ -266,7 +357,11 @@ impl Encoder<'_> {
                     Aggregate::Count => Bool::from_bool(false),
                     _ => of_group("null", column, &Sort::bool()).as_bool().unwrap(),
                 },
-                value: of_group("value", column, &Sort::int()).as_int().unwrap(),
+                value: if self.is_real(self.program.column(predicate, column)) {
+                    Number::Real(of_group("value", column, &Sort::real()).as_real().unwrap())
+                } else {
+                    Number::Int(of_group("value", column, &Sort::int()).as_int().unwrap())
+                },
             };
             if let Some(value) = row.get(column) {
                 shown.push(same(value, &result));
@@ -289,7 +384,7 @@ impl Encoder<'_> {
             for (column, aggregate, _) in &rule.aggregates {
                 if let Some(value) = row.get(column) {
                     empty.push(match aggregate {
-                        Aggregate::Count => Bool::and(&[value.null.not(), value.value.eq(Int::from_i64(0))]),
+                        Aggregate::Count => Bool::and(&[value.null.not(), value.value.eq(&Number::of(0))]),
                         _ => value.null.clone(),
                     });
                 }
@@ -331,8 +426,8 @@ impl Encoder<'_> {
     ) -> Result<Bool> {
         let here = self.term(term, env)?;
         if aggregate == Aggregate::Count {
-            let least = here.null.ite(&Int::from_i64(0), &Int::from_i64(1));
-            return Ok(result.value.ge(&least));
+            let least = Number::chosen(&here.null, &Number::of(0), &Number::of(1));
+            return Ok(least.le(&result.value));
         }
         // Null when every value is.
         let null = result.null.implies(&here.null);
@@ -342,10 +437,10 @@ impl Encoder<'_> {
             let value = encoder.term(term, &env)?;
             Ok(exists(&parts, &Bool::and(&[member, value.null.not(), holds(&value)])))
         };
-        let zero = Int::from_i64(0);
-        if aggregate != Aggregate::Sum {
+        let zero = Number::of(0);
+        if matches!(aggregate, Aggregate::Min | Aggregate::Max) {
             let bound = if aggregate == Aggregate::Max {
-                result.value.ge(&here.value)
+                here.value.le(&result.value)
             } else {
                 result.value.le(&here.value)
             };
@@ -360,11 +455,19 @@ impl Encoder<'_> {
         // At least each value when none is negative, at most each when none is
         // positive, however often rows repeat.
         let negative = some(self, &|value| value.value.lt(&zero))?;
-        let positive = some(self, &|value| value.value.gt(&zero))?;
+        let positive = some(self, &|value| zero.lt(&value.value))?;
+        // Of floats, as far as their roundings go.
+        let (least, most) = (&|value: &Number| match aggregate {
+            Aggregate::SumOfFloats => Number::Real(&value.real() - &rounding::slack(&value.real())),
+            _ => value.clone(),
+        }, &|value: &Number| match aggregate {
+            Aggregate::SumOfFloats => Number::Real(&value.real() + &rounding::slack(&value.real())),
+            _ => value.clone(),
+        });
         let bounded = some(self, &|value| {
             Bool::and(&[
-                Bool::or(&[negative.clone(), result.value.ge(&value.value)]),
-                Bool::or(&[positive.clone(), result.value.le(&value.value)]),
+                Bool::or(&[negative.clone(), least(&value.value).le(&result.value)]),
+                Bool::or(&[positive.clone(), result.value.le(&most(&value.value))]),
             ])
         })?;
         Ok(Bool::and(&[null, Bool::or(&[result.null.clone(), bounded])]))
@@ -382,7 +485,7 @@ impl Encoder<'_> {
                 let value = match passed.get(var) {
                     Some(value) => value.clone(),
                     None => {
-                        let (value, made) = self.value();
+                        let (value, made) = self.value(self.program.column(source, column));
                         parts.extend(made);
                         value
                     }
@@ -392,9 +495,9 @@ impl Encoder<'_> {
             }
             all.push(self.has(source, &row)?);
         }
-        for (var, values) in &rule.lists {
+        for (var, class, values) in &rule.lists {
             let values = values.iter().map(|v| self.term(v, &env)).collect::<Result<Vec<_>>>()?;
-            let (element, made) = self.value();
+            let (element, made) = self.value(Some(*class));
             parts.extend(made);
             let ways: Vec<Bool> = values
                 .iter()
@@ -410,10 +513,10 @@ impl Encoder<'_> {
     }
 
     fn term(&mut self, term: &Term, env: &Row) -> Result<Value> {
-        let exact = |value: Int| Value { null: Bool::from_bool(false), value };
+        let exact = |value: Int| Value { null: Bool::from_bool(false), value: Number::Int(value) };
         Ok(match term {
             Term::Var(name) => env[name].clone(),
-            Term::Null => Value { null: Bool::from_bool(true), value: Int::from_i64(0) },
+            Term::Null => Value { null: Bool::from_bool(true), value: Number::of(0) },
             Term::Text(text, class) => exact(self.literal(*class, text)),
             Term::Number(number, class) if self.program.kind(*class) == Kind::Integer => {
                 // `decimal` took the others, unless compared with each other.
@@ -421,51 +524,183 @@ impl Encoder<'_> {
                     format!("the numbers a comparison with {number} writes are both literals: write its result instead")
                 })?))
             }
+            Term::Number(number, class) if self.program.kind(*class) == Kind::Real => Value {
+                null: Bool::from_bool(false),
+                value: match number.parse::<i64>() {
+                    Ok(whole) if self.program.dialect.decimals_in_floats && whole.unsigned_abs() > EXACT_IN_DOUBLE as u64 => {
+                        return Err(too_long(number))
+                    }
+                    Ok(whole) => Number::of(whole),
+                    Err(_) => Number::Real(as_float(number).ok_or_else(|| too_long(number))?),
+                },
+            },
             Term::Number(number, class) => exact(self.literal(*class, number)),
             Term::Truth(condition) => {
                 let truth = self.condition(condition, env)?;
                 Value {
                     null: Bool::and(&[truth.yes.not(), truth.no.not()]),
-                    value: truth.yes.ite(&Int::from_i64(1), &Int::from_i64(0)),
+                    value: Number::chosen(&truth.yes, &Number::of(1), &Number::of(0)),
                 }
             }
             Term::Arithmetic(operator, left, right) => {
                 let (left, right) = (self.term(left, env)?, self.term(right, env)?);
+                let (a, b) = (left.value.int(), right.value.int());
                 let result = match operator {
-                    '+' => &left.value + &right.value,
-                    '-' => &left.value - &right.value,
-                    _ => &left.value * &right.value,
+                    '+' => a + b,
+                    '-' => a - b,
+                    _ => a * b,
                 };
-                Value { null: Bool::or(&[left.null, right.null]), value: result }
+                Value { null: Bool::or(&[left.null, right.null]), value: Number::Int(result) }
+            }
+            Term::Opposite(value) => {
+                let value = self.term(value, env)?;
+                let opposite = match &value.value {
+                    Number::Int(n) => Number::Int(-n),
+                    Number::Real(n) => Number::Real(-n),
+                };
+                Value { null: value.null, value: opposite }
+            }
+            Term::Remainder(left, right) => {
+                let (left, right) = (self.term(left, env)?, self.term(right, env)?);
+                let (a, b, zero) = (left.value.int(), right.value.int(), Int::from_i64(0));
+                // Z3's is never negative; an engine's has the sign of `a`
+                // (`synalog_verified::rounding::lemma_remainder`).
+                let size = b.ge(&zero).ite(b, &-b);
+                let least = a.modulo(b);
+                let signed = Bool::or(&[a.ge(&zero), least.eq(&zero)]).ite(&least, &(&least - &size));
+                Value { null: Bool::or(&[left.null, right.null, b.eq(&zero)]), value: Number::Int(signed) }
+            }
+            Term::RemainderOfDecimals(left, right, _) => {
+                let (left, right) = (self.term(left, env)?, self.term(right, env)?);
+                let (a, b) = (left.value.real(), right.value.real());
+                self.partly.insert(OF_REMAINDERS);
+                let parts = [&a, &b].map(|part| Dynamic::from_ast(part));
+                let result = apply("remainder", &parts, &Sort::real()).as_real().unwrap();
+                let value = rounding::remainder(&a, &b, self.program.dialect.decimals_in_floats, &result);
+                Value { null: Bool::or(&[left.null, right.null, b.eq(real(0))]), value: Number::Real(value) }
+            }
+            Term::Power(value, by, form) => {
+                let value = self.term(value, env)?;
+                let result = if *by == 0 {
+                    real(1)
+                } else {
+                    self.partly.insert(OF_ROUNDED);
+                    let float = self.in_float("float", &value.value.real(), *form);
+                    let result = apply(&format!("power {by}"), &[Dynamic::from_ast(&float)], &Sort::real()).as_real().unwrap();
+                    rounding::power(&float, *by, &result)
+                };
+                Value { null: value.null, value: Number::Real(result) }
+            }
+            Term::Real(operator, left, right, forms) => {
+                let literal = [&**left, &**right].map(|side| matches!(side, Term::Number(..)));
+                let (left, right) = (self.term(left, env)?, self.term(right, env)?);
+                let (a, b) = (left.value.real(), right.value.real());
+                let mut null = vec![left.null, right.null];
+                if *operator == '/' {
+                    null.push(b.eq(real(0)));
+                }
+                let exact = forms.iter().all(|form| form.is_exact()) && !self.program.dialect.decimals_in_floats;
+                let value = match operator {
+                    '+' if exact => a + b,
+                    '-' if exact => a - b,
+                    '*' if exact => a * b,
+                    _ => self.rounded(*operator, [a, b], *forms, literal),
+                };
+                Value { null: Bool::or(&null), value: Number::Real(value) }
             }
             Term::ToInteger(value, class) => {
                 let value = self.term(value, env)?;
                 let class = self.program.class_of(*class);
-                let argument = [Dynamic::from_ast(&value.value)];
+                let number = if self.is_real(Some(class)) { Number::Real(value.value.real()) } else { value.value.clone() };
+                let argument = [number.part()];
                 let rounded = apply(&format!("integer {class}"), &argument, &Sort::int()).as_int().unwrap();
                 // One of 64 bits, whatever the function gives.
                 self.partly.insert(OF_TO_INT64);
                 let rounded = in_64_bits(&rounded).ite(&rounded, &Int::from_i64(0));
                 let integer = if self.program.kind(class) == Kind::Integer {
+                    let integer = value.value.int();
                     let kept = Bool::and(&[
-                        value.value.ge(Int::from_i64(-EXACT_IN_DOUBLE)),
-                        value.value.le(Int::from_i64(EXACT_IN_DOUBLE)),
+                        integer.ge(Int::from_i64(-EXACT_IN_DOUBLE)),
+                        integer.le(Int::from_i64(EXACT_IN_DOUBLE)),
                     ]);
-                    kept.ite(&value.value, &rounded)
+                    kept.ite(integer, &rounded)
                 } else {
                     rounded
                 };
-                Value { null: value.null, value: integer }
+                Value { null: value.null, value: Number::Int(integer) }
             }
             Term::If(condition, then, otherwise) => {
                 let holds = self.condition(condition, env)?.yes;
                 let (then, otherwise) = (self.term(then, env)?, self.term(otherwise, env)?);
                 Value {
                     null: holds.ite(&then.null, &otherwise.null),
-                    value: holds.ite(&then.value, &otherwise.value),
+                    value: Number::chosen(&holds, &then.value, &otherwise.value),
                 }
             }
         })
+    }
+
+    /// What an engine computes in floats.
+    fn rounded(&mut self, operator: char, [a, b]: [Real; 2], forms: [Form; 2], literal: [bool; 2]) -> Real {
+        self.partly.insert(OF_ROUNDED);
+        let [x, mut y] = [(a, forms[0], literal[0]), (b, forms[1], literal[1])]
+            .map(|(exact, form, literal)| Operand { float: self.in_float("float", &exact, form), exact, literal });
+        if operator == '-' {
+            // The sum of `a` and `-b`.
+            (y.exact, y.float) = (-&y.exact, -&y.float);
+        }
+        let parts = [&x.float, &y.float].map(|part| Dynamic::from_ast(part));
+        let name = if operator == '-' { '+' } else { operator };
+        let result = apply(&format!("rounded {name}"), &parts, &Sort::real()).as_real().unwrap();
+        let ordered = Form::stay_ordered(forms[0], forms[1]);
+        match operator {
+            '*' => rounding::product(&x, &y, &result),
+            '/' => rounding::quotient(&x, &y, ordered, &result),
+            _ => rounding::sum(&x, &y, ordered, &result),
+        }
+    }
+
+    /// A number once in a float, by the conversion `named`.
+    fn in_float(&mut self, named: &str, exact: &Real, form: Form) -> Real {
+        // Where decimals are floats, one is computed in them.
+        let is_one = !form.is_exact() || (self.program.dialect.decimals_in_floats && !form.is_whole());
+        if is_one || (form.is_whole() && form.is_in_float()) {
+            return exact.clone();
+        }
+        let float = apply(named, &[Dynamic::from_ast(exact)], &Sort::real()).as_real().unwrap();
+        rounding::in_float(exact, form.is_whole(), &float)
+    }
+
+    /// The sides of a comparison, one of them no integer, as the engine
+    /// compares them.
+    fn sides(&mut self, terms: [&Term; 2], values: [&Number; 2], forms: [Option<Form>; 2]) -> Result<[Number; 2]> {
+        let unknown = "how a number compared here is held is not known: declare the types of its columns, as in Decimal(12, 2)";
+        let mut of = [Form::INT; 2];
+        for i in [0, 1] {
+            of[i] = match (forms[i], values[i]) {
+                (Some(form), _) => form,
+                (None, Number::Int(_)) => Form::INT,
+                (None, Number::Real(_)) => return Err(unknown.to_string()),
+            };
+        }
+        let mut sides = values.map(Number::clone);
+        if self.program.dialect.decimals_in_floats || of[0].is_exact() == of[1].is_exact() {
+            return Ok(sides);
+        }
+        let (exact, rounded) = if of[0].is_exact() { (0, 1) } else { (1, 0) };
+        if let Term::Number(text, _) = terms[rounded] {
+            if !of[exact].is_apart_from(text) {
+                return Err(too_long(text));
+            }
+            let (digits, power) = over_power_of_ten(text).ok_or_else(|| too_long(text))?;
+            sides[rounded] = Number::Real(Real::from_rational(digits, power));
+            return Ok(sides);
+        }
+        // Some engines compare them in floats, others exactly: the same of
+        // few digits.
+        let named = if of[exact].is_told_apart() { "float" } else { "compared" };
+        sides[exact] = Number::Real(self.in_float(named, &sides[exact].real(), of[exact]));
+        Ok(sides)
     }
 
     fn condition(&mut self, condition: &Cond, env: &Row) -> Result<Truth> {
@@ -482,9 +717,9 @@ impl Encoder<'_> {
             Cond::Holds(term) => {
                 let value = self.term(term, env)?;
                 if self.program.dialect.integer_booleans {
-                    known(&value.null, value.value.eq(Int::from_i64(0)).not())
+                    known(&value.null, value.value.eq(&Number::of(0)).not())
                 } else {
-                    known(&value.null, value.value.eq(Int::from_i64(1)))
+                    known(&value.null, value.value.eq(&Number::of(1)))
                 }
             }
             Cond::Not(inner) => {
@@ -504,28 +739,32 @@ impl Encoder<'_> {
                 let some = exists(&parts, &Bool::and(&all));
                 Truth { yes: some.not(), no: some }
             }
-            Cond::Compare(operator, class, left, right) => {
+            Cond::Compare(operator, class, left, right, forms) => {
+                let terms = [left, right];
                 if self.program.kind(*class) == Kind::Integer {
                     // An integer against a decimal: against the integers around it.
                     if let Some(bound) = decimal(right)? {
                         let left = self.term(left, env)?;
-                        return Ok(known(&left.null, against_decimal(comparison(operator), &left.value, bound)));
+                        return Ok(known(&left.null, against_decimal(comparison(operator), left.value.int(), bound)));
                     }
                     if let Some(bound) = decimal(left)? {
                         let right = self.term(right, env)?;
-                        return Ok(known(&right.null, against_decimal(decimal::mirrored(comparison(operator)), &right.value, bound)));
+                        return Ok(known(&right.null, against_decimal(decimal::mirrored(comparison(operator)), right.value.int(), bound)));
                     }
                 }
                 let left = self.term(left, env)?;
                 let right = self.term(right, env)?;
-                let (l, r) = (&left.value, &right.value);
+                let [l, r] = match (&left.value, &right.value) {
+                    (Number::Int(_), Number::Int(_)) => [left.value.clone(), right.value.clone()],
+                    (l, r) => self.sides(terms, [l, r], *forms)?,
+                };
                 let holds = match *operator {
-                    "==" => l.eq(r),
-                    "!=" => l.eq(r).not(),
-                    "<" => l.lt(r),
-                    "<=" => l.le(r),
-                    ">" => l.gt(r),
-                    _ => l.ge(r),
+                    "==" => l.eq(&r),
+                    "!=" => l.eq(&r).not(),
+                    "<" => l.lt(&r),
+                    "<=" => l.le(&r),
+                    ">" => r.lt(&l),
+                    _ => r.le(&l),
                 };
                 known(&Bool::or(&[left.null, right.null]), holds)
             }
@@ -578,8 +817,15 @@ impl Encoder<'_> {
     }
 
     /// A value of a counterexample, when it can be said.
-    fn shown(&self, class: Class, value: &Int, model: &z3::Model) -> Option<String> {
+    fn shown(&self, class: Class, value: &Number, model: &z3::Model) -> Option<String> {
         let class = self.program.class_of(class);
+        let value = match value {
+            Number::Int(value) => &model.eval(value, true)?,
+            Number::Real(value) => {
+                let (number, over) = model.eval(value, true)?.as_rational()?;
+                return Some((number as f64 / over as f64).to_string());
+            }
+        };
         match self.program.kind(class) {
             Kind::Integer => Some(value.as_i128().map_or(value.to_string(), |v| v.to_string())),
             Kind::Bool => Some((value.as_i64()? != 0).to_string()),
@@ -616,6 +862,15 @@ fn apply(name: &str, arguments: &[Dynamic], range: &Sort) -> Dynamic {
     let sorts: Vec<Sort> = arguments.iter().map(|a| a.get_sort()).collect();
     let function = FuncDecl::new(name, &sorts.iter().collect::<Vec<_>>(), range);
     function.apply(&arguments.iter().map(|a| a as &dyn Ast).collect::<Vec<_>>())
+}
+
+/// A literal that engines read as a float, as that float is.
+fn as_float(text: &str) -> Option<Real> {
+    // Every digit it has, which are at most as many as the powers of two below one.
+    let digits = format!("{:.1074}", float(text)?);
+    let (whole, fraction) = digits.split_once('.')?;
+    let fraction = fraction.trim_end_matches('0');
+    Real::from_rational_str(&format!("{whole}{fraction}"), &format!("1{}", "0".repeat(fraction.len())))
 }
 
 /// Both null, or the same value.

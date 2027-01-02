@@ -24,6 +24,6 @@ FROM
   t_1_Sale AS t_4_Sale
 HAVING COUNT(*) >= 0)
 SELECT
-  ((Tt.t) / NULLIF(Ta.t, 0)) AS share
+  (CAST(Tt.t AS DOUBLE) / NULLIF(Ta.t, 0)) AS share
 FROM
   t_0_Tt AS Tt, t_2_Ta AS Ta;

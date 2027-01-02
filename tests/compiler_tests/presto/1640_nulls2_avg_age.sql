@@ -34,6 +34,6 @@ WITH t_0_Person AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  AVG(Person.age) AS a
+  AVG(CAST(Person.age AS DOUBLE)) AS a
 FROM
   t_0_Person AS Person;

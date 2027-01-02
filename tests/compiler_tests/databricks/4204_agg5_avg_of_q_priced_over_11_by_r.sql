@@ -17,7 +17,7 @@ WITH t_0_S AS (SELECT * FROM VALUES
 AS UNUSED_TABLE_NAME(id, r, p, q, pr))
 SELECT
   S.r AS k,
-  AVG(S.q) AS v
+  AVG(CAST(S.q AS DOUBLE)) AS v
 FROM
   t_0_S AS S
 WHERE

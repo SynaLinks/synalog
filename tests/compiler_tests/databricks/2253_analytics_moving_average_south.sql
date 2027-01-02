@@ -19,7 +19,7 @@ WITH t_1_S AS (SELECT * FROM VALUES
 AS UNUSED_TABLE_NAME(r, d, v))
 SELECT
   S.d AS d,
-  AVG(t_0_S.v) AS a
+  AVG(CAST(t_0_S.v AS DOUBLE)) AS a
 FROM
   t_1_S AS S, t_1_S AS t_0_S
 WHERE

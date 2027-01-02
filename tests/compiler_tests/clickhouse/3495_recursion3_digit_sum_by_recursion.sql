@@ -45,7 +45,7 @@ CREATE TABLE synalog_home.S_sn_t1 ENGINE = Memory AS WITH t_1_S_MultBodyAggAux_f
   
     SELECT
       if(10 = 0, NULL, toInt64(intDiv(S_sn_t0.rest, if(10 = 0, 1, 10)))) AS rest,
-      ((((S_sn_t0.sum) + (((S_sn_t0.rest) % NULLIF(10, 0)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_t0.sum) + (((S_sn_t0.rest) % NULLIF(10, 0)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_t0.sum) + (((S_sn_t0.rest) % NULLIF(10, 0)))) * toInt8(1)) - ((toFloat64(S_sn_t0.sum)) + (toFloat64(((S_sn_t0.rest) % NULLIF(10, 0)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
+      ((((S_sn_t0.sum) + ((moduloOrNull(S_sn_t0.rest, 10)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_t0.sum) + ((moduloOrNull(S_sn_t0.rest, 10)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_t0.sum) + ((moduloOrNull(S_sn_t0.rest, 10)))) * toInt8(1)) - ((toFloat64(S_sn_t0.sum)) + (toFloat64((moduloOrNull(S_sn_t0.rest, 10)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
     FROM
       synalog_home.S_sn_t0 AS S_sn_t0
     WHERE
@@ -78,7 +78,7 @@ CREATE TABLE synalog_home.S_sn_t2 ENGINE = Memory AS WITH t_1_S_MultBodyAggAux_f
   
     SELECT
       if(10 = 0, NULL, toInt64(intDiv(S_sn_t1.rest, if(10 = 0, 1, 10)))) AS rest,
-      ((((S_sn_t1.sum) + (((S_sn_t1.rest) % NULLIF(10, 0)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_t1.sum) + (((S_sn_t1.rest) % NULLIF(10, 0)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_t1.sum) + (((S_sn_t1.rest) % NULLIF(10, 0)))) * toInt8(1)) - ((toFloat64(S_sn_t1.sum)) + (toFloat64(((S_sn_t1.rest) % NULLIF(10, 0)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
+      ((((S_sn_t1.sum) + ((moduloOrNull(S_sn_t1.rest, 10)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_t1.sum) + ((moduloOrNull(S_sn_t1.rest, 10)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_t1.sum) + ((moduloOrNull(S_sn_t1.rest, 10)))) * toInt8(1)) - ((toFloat64(S_sn_t1.sum)) + (toFloat64((moduloOrNull(S_sn_t1.rest, 10)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
     FROM
       synalog_home.S_sn_t1 AS S_sn_t1
     WHERE
@@ -111,7 +111,7 @@ CREATE TABLE synalog_home.S_sn_t3 ENGINE = Memory AS WITH t_1_S_MultBodyAggAux_f
   
     SELECT
       if(10 = 0, NULL, toInt64(intDiv(S_sn_t2.rest, if(10 = 0, 1, 10)))) AS rest,
-      ((((S_sn_t2.sum) + (((S_sn_t2.rest) % NULLIF(10, 0)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_t2.sum) + (((S_sn_t2.rest) % NULLIF(10, 0)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_t2.sum) + (((S_sn_t2.rest) % NULLIF(10, 0)))) * toInt8(1)) - ((toFloat64(S_sn_t2.sum)) + (toFloat64(((S_sn_t2.rest) % NULLIF(10, 0)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
+      ((((S_sn_t2.sum) + ((moduloOrNull(S_sn_t2.rest, 10)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_t2.sum) + ((moduloOrNull(S_sn_t2.rest, 10)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_t2.sum) + ((moduloOrNull(S_sn_t2.rest, 10)))) * toInt8(1)) - ((toFloat64(S_sn_t2.sum)) + (toFloat64((moduloOrNull(S_sn_t2.rest, 10)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
     FROM
       synalog_home.S_sn_t2 AS S_sn_t2
     WHERE
@@ -144,7 +144,7 @@ CREATE TABLE synalog_home.S_sn_t4 ENGINE = Memory AS WITH t_1_S_MultBodyAggAux_f
   
     SELECT
       if(10 = 0, NULL, toInt64(intDiv(S_sn_t3.rest, if(10 = 0, 1, 10)))) AS rest,
-      ((((S_sn_t3.sum) + (((S_sn_t3.rest) % NULLIF(10, 0)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_t3.sum) + (((S_sn_t3.rest) % NULLIF(10, 0)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_t3.sum) + (((S_sn_t3.rest) % NULLIF(10, 0)))) * toInt8(1)) - ((toFloat64(S_sn_t3.sum)) + (toFloat64(((S_sn_t3.rest) % NULLIF(10, 0)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
+      ((((S_sn_t3.sum) + ((moduloOrNull(S_sn_t3.rest, 10)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_t3.sum) + ((moduloOrNull(S_sn_t3.rest, 10)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_t3.sum) + ((moduloOrNull(S_sn_t3.rest, 10)))) * toInt8(1)) - ((toFloat64(S_sn_t3.sum)) + (toFloat64((moduloOrNull(S_sn_t3.rest, 10)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
     FROM
       synalog_home.S_sn_t3 AS S_sn_t3
     WHERE
@@ -177,7 +177,7 @@ CREATE TABLE synalog_home.S_sn_t5 ENGINE = Memory AS WITH t_1_S_MultBodyAggAux_f
   
     SELECT
       if(10 = 0, NULL, toInt64(intDiv(S_sn_t4.rest, if(10 = 0, 1, 10)))) AS rest,
-      ((((S_sn_t4.sum) + (((S_sn_t4.rest) % NULLIF(10, 0)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_t4.sum) + (((S_sn_t4.rest) % NULLIF(10, 0)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_t4.sum) + (((S_sn_t4.rest) % NULLIF(10, 0)))) * toInt8(1)) - ((toFloat64(S_sn_t4.sum)) + (toFloat64(((S_sn_t4.rest) % NULLIF(10, 0)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
+      ((((S_sn_t4.sum) + ((moduloOrNull(S_sn_t4.rest, 10)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_t4.sum) + ((moduloOrNull(S_sn_t4.rest, 10)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_t4.sum) + ((moduloOrNull(S_sn_t4.rest, 10)))) * toInt8(1)) - ((toFloat64(S_sn_t4.sum)) + (toFloat64((moduloOrNull(S_sn_t4.rest, 10)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
     FROM
       synalog_home.S_sn_t4 AS S_sn_t4
     WHERE
@@ -258,7 +258,7 @@ CREATE TABLE synalog_home.S_sn_new ENGINE = Memory AS WITH t_1_S_MultBodyAggAux_
   
     SELECT
       if(10 = 0, NULL, toInt64(intDiv(S_sn_delta.rest, if(10 = 0, 1, 10)))) AS rest,
-      ((((S_sn_delta.sum) + (((S_sn_delta.rest) % NULLIF(10, 0)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_delta.sum) + (((S_sn_delta.rest) % NULLIF(10, 0)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_delta.sum) + (((S_sn_delta.rest) % NULLIF(10, 0)))) * toInt8(1)) - ((toFloat64(S_sn_delta.sum)) + (toFloat64(((S_sn_delta.rest) % NULLIF(10, 0)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
+      ((((S_sn_delta.sum) + ((moduloOrNull(S_sn_delta.rest, 10)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_delta.sum) + ((moduloOrNull(S_sn_delta.rest, 10)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_delta.sum) + ((moduloOrNull(S_sn_delta.rest, 10)))) * toInt8(1)) - ((toFloat64(S_sn_delta.sum)) + (toFloat64((moduloOrNull(S_sn_delta.rest, 10)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
     FROM
       synalog_home.S_sn_delta AS S_sn_delta
     WHERE
@@ -297,7 +297,7 @@ CREATE TABLE synalog_home.S_sn_delta ENGINE = Memory AS WITH t_1_S_MultBodyAggAu
   
     SELECT
       if(10 = 0, NULL, toInt64(intDiv(S_sn_new.rest, if(10 = 0, 1, 10)))) AS rest,
-      ((((S_sn_new.sum) + (((S_sn_new.rest) % NULLIF(10, 0)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_new.sum) + (((S_sn_new.rest) % NULLIF(10, 0)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_new.sum) + (((S_sn_new.rest) % NULLIF(10, 0)))) * toInt8(1)) - ((toFloat64(S_sn_new.sum)) + (toFloat64(((S_sn_new.rest) % NULLIF(10, 0)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
+      ((((S_sn_new.sum) + ((moduloOrNull(S_sn_new.rest, 10)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_new.sum) + ((moduloOrNull(S_sn_new.rest, 10)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_new.sum) + ((moduloOrNull(S_sn_new.rest, 10)))) * toInt8(1)) - ((toFloat64(S_sn_new.sum)) + (toFloat64((moduloOrNull(S_sn_new.rest, 10)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
     FROM
       synalog_home.S_sn_new AS S_sn_new
     WHERE
@@ -336,7 +336,7 @@ CREATE TABLE synalog_home.S_sn_new ENGINE = Memory AS WITH t_1_S_MultBodyAggAux_
   
     SELECT
       if(10 = 0, NULL, toInt64(intDiv(S_sn_delta.rest, if(10 = 0, 1, 10)))) AS rest,
-      ((((S_sn_delta.sum) + (((S_sn_delta.rest) % NULLIF(10, 0)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_delta.sum) + (((S_sn_delta.rest) % NULLIF(10, 0)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_delta.sum) + (((S_sn_delta.rest) % NULLIF(10, 0)))) * toInt8(1)) - ((toFloat64(S_sn_delta.sum)) + (toFloat64(((S_sn_delta.rest) % NULLIF(10, 0)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
+      ((((S_sn_delta.sum) + ((moduloOrNull(S_sn_delta.rest, 10)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_delta.sum) + ((moduloOrNull(S_sn_delta.rest, 10)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_delta.sum) + ((moduloOrNull(S_sn_delta.rest, 10)))) * toInt8(1)) - ((toFloat64(S_sn_delta.sum)) + (toFloat64((moduloOrNull(S_sn_delta.rest, 10)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
     FROM
       synalog_home.S_sn_delta AS S_sn_delta
     WHERE
@@ -375,7 +375,7 @@ CREATE TABLE synalog_home.S_sn_delta ENGINE = Memory AS WITH t_1_S_MultBodyAggAu
   
     SELECT
       if(10 = 0, NULL, toInt64(intDiv(S_sn_new.rest, if(10 = 0, 1, 10)))) AS rest,
-      ((((S_sn_new.sum) + (((S_sn_new.rest) % NULLIF(10, 0)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_new.sum) + (((S_sn_new.rest) % NULLIF(10, 0)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_new.sum) + (((S_sn_new.rest) % NULLIF(10, 0)))) * toInt8(1)) - ((toFloat64(S_sn_new.sum)) + (toFloat64(((S_sn_new.rest) % NULLIF(10, 0)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
+      ((((S_sn_new.sum) + ((moduloOrNull(S_sn_new.rest, 10)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_new.sum) + ((moduloOrNull(S_sn_new.rest, 10)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_new.sum) + ((moduloOrNull(S_sn_new.rest, 10)))) * toInt8(1)) - ((toFloat64(S_sn_new.sum)) + (toFloat64((moduloOrNull(S_sn_new.rest, 10)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
     FROM
       synalog_home.S_sn_new AS S_sn_new
     WHERE
@@ -414,7 +414,7 @@ CREATE TABLE synalog_home.S_sn_new ENGINE = Memory AS WITH t_1_S_MultBodyAggAux_
   
     SELECT
       if(10 = 0, NULL, toInt64(intDiv(S_sn_delta.rest, if(10 = 0, 1, 10)))) AS rest,
-      ((((S_sn_delta.sum) + (((S_sn_delta.rest) % NULLIF(10, 0)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_delta.sum) + (((S_sn_delta.rest) % NULLIF(10, 0)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_delta.sum) + (((S_sn_delta.rest) % NULLIF(10, 0)))) * toInt8(1)) - ((toFloat64(S_sn_delta.sum)) + (toFloat64(((S_sn_delta.rest) % NULLIF(10, 0)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
+      ((((S_sn_delta.sum) + ((moduloOrNull(S_sn_delta.rest, 10)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_delta.sum) + ((moduloOrNull(S_sn_delta.rest, 10)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_delta.sum) + ((moduloOrNull(S_sn_delta.rest, 10)))) * toInt8(1)) - ((toFloat64(S_sn_delta.sum)) + (toFloat64((moduloOrNull(S_sn_delta.rest, 10)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
     FROM
       synalog_home.S_sn_delta AS S_sn_delta
     WHERE
@@ -453,7 +453,7 @@ CREATE TABLE synalog_home.S_sn_delta ENGINE = Memory AS WITH t_1_S_MultBodyAggAu
   
     SELECT
       if(10 = 0, NULL, toInt64(intDiv(S_sn_new.rest, if(10 = 0, 1, 10)))) AS rest,
-      ((((S_sn_new.sum) + (((S_sn_new.rest) % NULLIF(10, 0)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_new.sum) + (((S_sn_new.rest) % NULLIF(10, 0)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_new.sum) + (((S_sn_new.rest) % NULLIF(10, 0)))) * toInt8(1)) - ((toFloat64(S_sn_new.sum)) + (toFloat64(((S_sn_new.rest) % NULLIF(10, 0)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
+      ((((S_sn_new.sum) + ((moduloOrNull(S_sn_new.rest, 10)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_new.sum) + ((moduloOrNull(S_sn_new.rest, 10)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_new.sum) + ((moduloOrNull(S_sn_new.rest, 10)))) * toInt8(1)) - ((toFloat64(S_sn_new.sum)) + (toFloat64((moduloOrNull(S_sn_new.rest, 10)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
     FROM
       synalog_home.S_sn_new AS S_sn_new
     WHERE
@@ -492,7 +492,7 @@ CREATE TABLE synalog_home.S_sn_new ENGINE = Memory AS WITH t_1_S_MultBodyAggAux_
   
     SELECT
       if(10 = 0, NULL, toInt64(intDiv(S_sn_delta.rest, if(10 = 0, 1, 10)))) AS rest,
-      ((((S_sn_delta.sum) + (((S_sn_delta.rest) % NULLIF(10, 0)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_delta.sum) + (((S_sn_delta.rest) % NULLIF(10, 0)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_delta.sum) + (((S_sn_delta.rest) % NULLIF(10, 0)))) * toInt8(1)) - ((toFloat64(S_sn_delta.sum)) + (toFloat64(((S_sn_delta.rest) % NULLIF(10, 0)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
+      ((((S_sn_delta.sum) + ((moduloOrNull(S_sn_delta.rest, 10)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_delta.sum) + ((moduloOrNull(S_sn_delta.rest, 10)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_delta.sum) + ((moduloOrNull(S_sn_delta.rest, 10)))) * toInt8(1)) - ((toFloat64(S_sn_delta.sum)) + (toFloat64((moduloOrNull(S_sn_delta.rest, 10)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
     FROM
       synalog_home.S_sn_delta AS S_sn_delta
     WHERE
@@ -531,7 +531,7 @@ CREATE TABLE synalog_home.S_sn_delta ENGINE = Memory AS WITH t_1_S_MultBodyAggAu
   
     SELECT
       if(10 = 0, NULL, toInt64(intDiv(S_sn_new.rest, if(10 = 0, 1, 10)))) AS rest,
-      ((((S_sn_new.sum) + (((S_sn_new.rest) % NULLIF(10, 0)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_new.sum) + (((S_sn_new.rest) % NULLIF(10, 0)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_new.sum) + (((S_sn_new.rest) % NULLIF(10, 0)))) * toInt8(1)) - ((toFloat64(S_sn_new.sum)) + (toFloat64(((S_sn_new.rest) % NULLIF(10, 0)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
+      ((((S_sn_new.sum) + ((moduloOrNull(S_sn_new.rest, 10)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_new.sum) + ((moduloOrNull(S_sn_new.rest, 10)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_new.sum) + ((moduloOrNull(S_sn_new.rest, 10)))) * toInt8(1)) - ((toFloat64(S_sn_new.sum)) + (toFloat64((moduloOrNull(S_sn_new.rest, 10)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
     FROM
       synalog_home.S_sn_new AS S_sn_new
     WHERE
@@ -570,7 +570,7 @@ CREATE TABLE synalog_home.S_sn_new ENGINE = Memory AS WITH t_1_S_MultBodyAggAux_
   
     SELECT
       if(10 = 0, NULL, toInt64(intDiv(S_sn_delta.rest, if(10 = 0, 1, 10)))) AS rest,
-      ((((S_sn_delta.sum) + (((S_sn_delta.rest) % NULLIF(10, 0)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_delta.sum) + (((S_sn_delta.rest) % NULLIF(10, 0)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_delta.sum) + (((S_sn_delta.rest) % NULLIF(10, 0)))) * toInt8(1)) - ((toFloat64(S_sn_delta.sum)) + (toFloat64(((S_sn_delta.rest) % NULLIF(10, 0)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
+      ((((S_sn_delta.sum) + ((moduloOrNull(S_sn_delta.rest, 10)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_delta.sum) + ((moduloOrNull(S_sn_delta.rest, 10)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_delta.sum) + ((moduloOrNull(S_sn_delta.rest, 10)))) * toInt8(1)) - ((toFloat64(S_sn_delta.sum)) + (toFloat64((moduloOrNull(S_sn_delta.rest, 10)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
     FROM
       synalog_home.S_sn_delta AS S_sn_delta
     WHERE
@@ -609,7 +609,7 @@ CREATE TABLE synalog_home.S_sn_delta ENGINE = Memory AS WITH t_1_S_MultBodyAggAu
   
     SELECT
       if(10 = 0, NULL, toInt64(intDiv(S_sn_new.rest, if(10 = 0, 1, 10)))) AS rest,
-      ((((S_sn_new.sum) + (((S_sn_new.rest) % NULLIF(10, 0)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_new.sum) + (((S_sn_new.rest) % NULLIF(10, 0)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_new.sum) + (((S_sn_new.rest) % NULLIF(10, 0)))) * toInt8(1)) - ((toFloat64(S_sn_new.sum)) + (toFloat64(((S_sn_new.rest) % NULLIF(10, 0)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
+      ((((S_sn_new.sum) + ((moduloOrNull(S_sn_new.rest, 10)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((S_sn_new.sum) + ((moduloOrNull(S_sn_new.rest, 10)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((S_sn_new.sum) + ((moduloOrNull(S_sn_new.rest, 10)))) * toInt8(1)) - ((toFloat64(S_sn_new.sum)) + (toFloat64((moduloOrNull(S_sn_new.rest, 10)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS sum
     FROM
       synalog_home.S_sn_new AS S_sn_new
     WHERE

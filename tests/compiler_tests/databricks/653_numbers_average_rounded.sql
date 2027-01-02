@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 WITH t_1_A AS (SELECT
-  AVG(x_3) AS a
+  AVG(CAST(x_3 AS DOUBLE)) AS a
 FROM
   LATERAL (SELECT explode(ARRAY(1, 2, 4)) AS x_3) AS pushkin
 HAVING COUNT(*) >= 0)

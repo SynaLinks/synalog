@@ -3,7 +3,7 @@
 
 WITH t_0_U AS (SELECT * FROM VALUES
   (1, null),
-  (2, ((1) / NULLIF(2, 0)))
+  (2, (CAST(1 AS DOUBLE) / NULLIF(2, 0)))
 AS UNUSED_TABLE_NAME(k, v))
 SELECT
   U.k AS k,

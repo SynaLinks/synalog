@@ -60,6 +60,6 @@ FROM
   t_2_V AS V)
 SELECT
   t_0_M.m AS mean,
-  ((t_0_M.m2) - ((POW(t_0_M.m, 2)))) AS var
+  ((t_0_M.m2) - ((POW(CAST(t_0_M.m AS FLOAT64), 2)))) AS var
 FROM
   t_1_M AS t_0_M;

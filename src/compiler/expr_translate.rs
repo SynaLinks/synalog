@@ -73,7 +73,6 @@ pub(crate) fn record_literal_type(record: &Json) -> Type {
 //   - VariableMaybeTableSQLite(): SQLite table-to-record expansion using type inference.
 //   - RecordAsJson() / convert_to_json mode for JSON annotation output.
 //   - ExpressionIsTable() / VariableIsTable(): proper table detection.
-//   - custom_udfs support in ExprTranslator.
 //   - debug_undefined_variables mode (returns UNDEFINED_varname placeholder).
 // Implemented: CleanOperatorsAndFunctions, BuiltInFunctionArityRange, SubIfStruct, ConvertToSqlForGroupBy.
 
@@ -459,7 +458,6 @@ pub trait SubqueryTranslator {
 // Remaining missing fields from Python QL:
 //   - debug_undefined_variables: bool (for development)
 //   - convert_to_json: bool (for JSON output mode)
-//   - custom_udfs: HashMap<String, String> (for UDF support)
 pub struct ExprTranslator<'a> {
     pub vocabulary: HashMap<String, String>,
     pub dialect: &'a dyn Dialect,
@@ -1329,7 +1327,12 @@ impl<'a> ExprTranslator<'a> {
                             results.push(self.dialect.integer_literal(&value.to_string()));
                             continue;
                         } else if let Some((arithmetic, operands)) =
-                            self.dialect.checks_overflow().then(|| Arithmetic::to_check(expr, |e| self.number(e))).flatten()
+                            self.dialect.checks_overflow().then(|| {
+                                // A product of decimals has a check of its own.
+                                let apart = |e: &Json| call_of(e).is_some_and(|(name, _)| self.dialect.of_decimals(name).is_some())
+                                    && self.number(e) == Some(Number::Decimal);
+                                Arithmetic::to_check(expr, |e| self.number(e), &apart)
+                            }).flatten()
                         {
                             tasks.push(Task::Combine(CK::Arithmetic(arithmetic), operands.len()));
                             tasks.extend(operands.into_iter().rev().map(Task::Eval));
@@ -1370,6 +1373,12 @@ impl<'a> ExprTranslator<'a> {
                                 }
                                 _ => tmpl.clone(),
                             };
+                            let of_fractions = match self.number(expr) {
+                                Some(Number::Decimal) => self.dialect.of_decimals(pred_name),
+                                Some(number) if in_float(number) => self.dialect.of_floats(pred_name),
+                                _ => None,
+                            };
+                            let tmpl = &of_fractions.map_or_else(|| tmpl.clone(), str::to_string);
                             tasks.push(Task::Combine(CK::TemplateParens(self.of_null_lists(pred_name, &sides, tmpl.clone())), 2));
                         } else if pred_name == "Format" && self.dialect.format_uses_concat() {
                             // PrestoDB has no FORMAT/printf function; lower
@@ -1401,9 +1410,13 @@ impl<'a> ExprTranslator<'a> {
                             let whole = indexed.iter().all(|(_, e)| self.number(e) == Some(Number::Int));
                             let tmpl = match (pred_name, indexed.len()) {
                                 ("Div", 2) if whole => self.dialect.whole_division(),
+                                // The opposite, and not the difference of two.
+                                ("-", 1) => tmpl,
                                 // As it is: the engine's own may go through a float.
                                 ("Floor" | "Ceil" | "Ceiling" | "Trunc" | "Round", 1) if whole => "{0}",
-                                _ => floats.then(|| self.dialect.of_floats(pred_name)).flatten().unwrap_or(tmpl),
+                                _ if floats => self.dialect.of_floats(pred_name).unwrap_or(tmpl),
+                                _ if self.number(expr) == Some(Number::Decimal) => self.dialect.of_decimals(pred_name).unwrap_or(tmpl),
+                                _ => tmpl,
                             };
                             let tmpl = match indexed.first() {
                                 Some((_, e)) if self.dialect.zeros_apart(pred_name) => {
@@ -3377,10 +3390,15 @@ enum Arithmetic {
 
 impl Arithmetic {
     /// The calculation `expr` is and its operands, when it may overflow: a
-    /// step in whole numbers, unless all are written out and fit.
-    fn to_check(expr: &Json, number: impl Fn(&Json) -> Option<Number>) -> Option<(Checked, Vec<&Json>)> {
+    /// step in whole numbers, unless all are written out and fit. What is
+    /// `apart` is an operand.
+    fn to_check<'b>(
+        expr: &'b Json,
+        number: impl Fn(&Json) -> Option<Number>,
+        apart: &dyn Fn(&Json) -> bool,
+    ) -> Option<(Checked, Vec<&'b Json>)> {
         let mut operands = Vec::new();
-        let read = Self::read(expr, &mut operands);
+        let read = Self::read(expr, &mut operands, apart);
         let whole: Vec<Option<bool>> = operands.iter()
             .map(|o| if is_float(o) { Some(false) } else if is_whole_number_literal(o) { Some(true) } else { number(o).map(|n| n == Number::Int) })
             .collect();
@@ -3391,19 +3409,19 @@ impl Arithmetic {
     /// The result of a calculation of whole numbers written out.
     fn constant(expr: &Json) -> Option<i64> {
         let mut operands = Vec::new();
-        let read = Self::read(expr, &mut operands);
+        let read = Self::read(expr, &mut operands, &|_| false);
         if matches!(read, Self::Operand(_)) { None } else { read.value(&operands) }
     }
 
-    fn read<'b>(expr: &'b Json, operands: &mut Vec<&'b Json>) -> Arithmetic {
-        match call_of(expr) {
+    fn read<'b>(expr: &'b Json, operands: &mut Vec<&'b Json>, apart: &dyn Fn(&Json) -> bool) -> Arithmetic {
+        match call_of(expr).filter(|_| !apart(expr)) {
             Some((op @ ("+" | "-" | "*"), arguments)) if arguments.len() == 2 => {
-                let left = Self::read(arguments[0], operands);
-                let right = Self::read(arguments[1], operands);
+                let left = Self::read(arguments[0], operands, apart);
+                let right = Self::read(arguments[1], operands, apart);
                 Self::Of(op.chars().next().unwrap(), Box::new(left), Box::new(right))
             }
             Some(("-", arguments)) if arguments.len() == 1 => {
-                Self::Negated(Box::new(Self::read(arguments[0], operands)))
+                Self::Negated(Box::new(Self::read(arguments[0], operands, apart)))
             }
             _ => {
                 operands.push(expr);

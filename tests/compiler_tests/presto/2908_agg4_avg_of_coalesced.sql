@@ -86,7 +86,7 @@ WITH t_0_S AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   S.shop AS shop,
-  AVG(COALESCE(S.qty, 0)) AS a
+  AVG(CAST(COALESCE(S.qty, 0) AS DOUBLE)) AS a
 FROM
   t_0_S AS S
 GROUP BY 1 ORDER BY shop, a;

@@ -55,7 +55,7 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_V.id AS id,
-  (POW(SQRT(t_0_V.x), 2)) AS v
+  (POW(CAST(SQRT(t_0_V.x) AS FLOAT64), 2)) AS v
 FROM
   t_1_V AS t_0_V
 WHERE

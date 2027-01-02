@@ -2,4 +2,4 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  ((SYNALOG_FLOAT64('1.5')) * (2)) AS x;
+  (CAST(SYNALOG_FLOAT64('1.5') AS REAL) * (2)) AS x;

@@ -19,7 +19,7 @@ FROM
   t_3_S AS S
 GROUP BY 1),
 t_4_A AS (SELECT
-  AVG(t_5_U.u) AS a
+  AVG(CAST(t_5_U.u AS DOUBLE)) AS a
 FROM
   t_2_U AS t_5_U
 HAVING COUNT(*) >= 0)

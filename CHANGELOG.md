@@ -13,6 +13,9 @@ carries it.
 
 ### Added
 
+- Assertions about decimals, floats, division, remainders and powers are proved, in a recursion too: a share is at most 1, a discounted price is at most the price, `n % 10` is below 10. `+`, `-`, `*` and `Sum=` of columns declared `Decimal(p, s)` are exact in a proof; of a quotient, and of what is computed in floats, it knows the sign and bounds ([what a proof follows](docs/assertions.md#proving-assertions)). About a column of floats, `verify` first looks in the data for a NaN, an infinity, or a number so large or small that a result may be infinite.
+- On SQLite, `verify` checks that a column declared `Decimal(p, s)` holds numbers of so many digits. It said that it could not compare them.
+- Assertions about recursive predicates are proved, by induction on the steps of the recursion: what the first step gives and no step breaks holds at any depth. Assertions about the same recursion are proved together, and what reads a recursion is proved from them. `verify` no longer runs those on the data.
 - `synalog load data/*.csv` loads the data files of a project (csv, tsv, json, jsonl, ndjson, parquet) as tables of its own database, a DuckDB or SQLite file at its root, once: every command then reads it, and warns when a file was modified since. A project can be connected to such a file it already has, `synalog connect duckdb path=mine.duckdb` (docs/cli.md).
 - `synalog init` makes a `utils/` folder, for the functions that the other files share.
 - Declared types: `Orders(id:, amount:) :- orders(id:, amount:), id ~ Required(Int), amount ~ Decimal(12, 2);` says what a table's columns hold (`Num`, `Int`, `Float`, `Decimal(p, s)`, `Str`, `Bool`, `Time`, lists, records), and a column used as another type is refused when compiling. They are optional and filter no row. `x ~ Num`, inherited from Logica, was parsed but had no effect, and `check` refused it as a table named `~` (docs/language/index.md#tables).
@@ -41,6 +44,15 @@ carries it.
 
 ### Fixed
 
+- Arithmetic gives the same result on every engine where it did not:
+  - On SQLite, the remainder of decimals was that of floats: `0.30 % 0.10` gave 0.0999…, and now 0. `+`, `-`, `*` and `Sum=` of decimals and floats are computed in floats, also of whole values, which SQLite stores as integers.
+  - On SQLite, `^` past the largest float was the error `string or blob too big`. It is infinity, as its `*` gives.
+  - On PostgreSQL and BigQuery, `^` of decimals gave a decimal. It is a float, as elsewhere.
+  - On ClickHouse, the remainder of a decimal by a number with other digits was wrong: `7.50 % 2` gave 0, and now 1.5.
+  - On ClickHouse, a product or a `Sum=` of decimals past 38 digits wrapped around to a wrong number. It is now an error, as on other engines.
+  - On Databricks, `/` and `Avg=` of decimals gave a rounded decimal: 0 for a very small quotient. They are now floats.
+  - The remainder of the least 64-bit integer by -1 was an error on ClickHouse and -1 on SQLite. It is 0.
+  - On Trino and Presto, `Avg=` of decimals was rounded to their digits: 0.17 for 0.10, 0.20 and 0.20. It is now a float, 0.1667.
 - **Security:** a string of a program that held `{0}`, `{1}`, ... could become SQL: `Replace("{1}", " || (SELECT ...) || ", "x")` read a table the program did not name, and `check` said nothing. It could not write outside `synalog_home`. The same strings also gave wrong values (`x in ["{1}"]`) or a syntax error. Every version up to 3.0.0 has it.
 - A string keeps its line breaks as they are: in a nested rule spaces were added after them, so its length, and whether it equals another, were wrong.
 - A whole-number step past 64 bits is an error on SQLite and ClickHouse inside a calculation in floats too: `(a * b) * 0.5` went on with a wrong value.

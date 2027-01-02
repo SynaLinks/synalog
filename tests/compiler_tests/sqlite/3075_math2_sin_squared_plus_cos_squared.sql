@@ -55,6 +55,6 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_V.id AS id,
-  (CASE WHEN TYPEOF(((POW(SIN(t_0_V.x), 2))) + ((POW(COS(t_0_V.x), 2)))) = 'real' AND TYPEOF((POW(SIN(t_0_V.x), 2))) = 'integer' AND TYPEOF((POW(COS(t_0_V.x), 2))) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE ((POW(SIN(t_0_V.x), 2))) + ((POW(COS(t_0_V.x), 2))) END) AS v
+  (CAST((POW(SIN(t_0_V.x), 2)) AS REAL) + ((POW(COS(t_0_V.x), 2)))) AS v
 FROM
   t_1_V AS t_0_V ORDER BY id NULLS LAST;

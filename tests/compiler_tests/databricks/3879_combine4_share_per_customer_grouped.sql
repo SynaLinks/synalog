@@ -12,7 +12,7 @@ WITH t_0_O AS (SELECT * FROM VALUES
 AS UNUSED_TABLE_NAME(id, c, amt))
 SELECT
   synalog_computed.synalog_v0 AS c,
-  MAX(((synalog_computed.synalog_v1) / NULLIF(synalog_computed.synalog_c0, 0))) AS s
+  MAX((CAST(synalog_computed.synalog_v1 AS DOUBLE) / NULLIF(synalog_computed.synalog_c0, 0))) AS s
 FROM
   (WITH synalog_read0 AS (
     SELECT

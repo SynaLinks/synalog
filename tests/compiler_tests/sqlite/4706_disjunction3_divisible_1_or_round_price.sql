@@ -59,7 +59,7 @@ t_0_Q_MultBodyAggAux AS (SELECT * FROM (
     FROM
       t_1_I AS I
     WHERE
-      ((((I.id) - (1) * CAST((I.id) / NULLIF(1, 0) AS INTEGER))) = 0)
+      (((I.id) % (1)) = 0)
    UNION ALL
   
     SELECT
@@ -67,7 +67,7 @@ t_0_Q_MultBodyAggAux AS (SELECT * FROM (
     FROM
       t_1_I AS t_2_I
     WHERE
-      ((((t_2_I.p) - (10) * CAST((t_2_I.p) / NULLIF(10, 0) AS INTEGER))) = 0)
+      (((t_2_I.p) % (10)) = 0)
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

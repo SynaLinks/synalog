@@ -8,5 +8,5 @@ DO $$ BEGIN if not exists (select 1 from pg_namespace where nspname = 'synalog_h
 DO $$ BEGIN if not exists (select 'I(am) :- I(think)' from pg_type where typname = 'synalogrecord893574736' and typnamespace = (select oid from pg_namespace where nspname = 'synalog_home')) then create type synalog_home.synalogrecord893574736 as (nirvana numeric); end if; END $$;
 
 SELECT
-  (POW(2, 10)) AS a,
-  (POW(2, -1)) AS b;
+  (POW(CAST(2 AS double precision), 10)) AS a,
+  (POW(CAST(2 AS double precision), -1)) AS b;

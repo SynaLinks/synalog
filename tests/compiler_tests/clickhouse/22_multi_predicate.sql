@@ -19,7 +19,7 @@ FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(10, 0)))) AS x_3
 WHERE
-  (((x_3) % NULLIF(2, 0)) = 0);
+  ((moduloOrNull(x_3, 2)) = 0);
 
 -- Interacting with table synalog_home.Even
 
@@ -30,7 +30,7 @@ FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(10, 0)))) AS x_3
 WHERE
-  (((x_3) % NULLIF(2, 0)) = 1);
+  ((moduloOrNull(x_3, 2)) = 1);
 
 -- Interacting with table synalog_home.Odd
 

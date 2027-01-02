@@ -27,7 +27,7 @@ t_0_Computed AS (SELECT
   LN(CAST(Numbers.x AS double precision)) AS l,
   SIN(CAST(Numbers.x AS double precision)) AS s,
   COS(CAST(Numbers.x AS double precision)) AS c,
-  POW(Numbers.x, 2) AS p
+  POW(CAST(Numbers.x AS double precision), 2) AS p
 FROM
   t_1_Numbers AS Numbers)
 SELECT
