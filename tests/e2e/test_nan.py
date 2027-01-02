@@ -152,7 +152,7 @@ def test_a_table_without_declared_types(engine, runner_for):
     """What `run` and `verify` do: the types are those the database has."""
     runner = runner_for(engine)
     table = "synalog.nan_values" if engine == "clickhouse" else "nan_values"
-    float_ = {"psql": "DOUBLE PRECISION", "clickhouse": "Nullable(Float64)"}.get(engine, "DOUBLE")
+    float_ = {"psql": "DOUBLE PRECISION", "clickhouse": "Nullable(Float64)", "bigquery": "FLOAT64"}.get(engine, "DOUBLE")
     cell = lambda x: f"CAST({'NULL' if x is None else chr(39) + 'NaN' + chr(39) if x != x else x} AS {float_})"  # noqa: E731
     runner.setup(
         f"DROP TABLE IF EXISTS {table}",

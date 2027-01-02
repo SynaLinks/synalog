@@ -678,6 +678,10 @@ SERVER_TYPES = {
         "DECIMAL(18, 2)": "Nullable(Decimal(18, 2))", "VARCHAR": "Nullable(String)",
     },
     "databricks": {"VARCHAR": "STRING"},
+    "bigquery": {
+        "BIGINT": "INT64", "INTEGER": "INT64", "DOUBLE": "FLOAT64", "REAL": "FLOAT64", "DECIMAL(18, 2)": "NUMERIC(18, 2)",
+        "VARCHAR": "STRING",
+    },
 }  # fmt: skip
 
 

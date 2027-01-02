@@ -17,6 +17,7 @@ STORED = {
     "clickhouse": ("synalog.stored_records", "Tuple(a Nullable(Int64), b Nullable(Int64))", "tuple({a}, {b})"),
     "trino": ("memory.default.stored_records", "row(a bigint, b bigint)", "CAST(ROW({a}, {b}) AS ROW(a bigint, b bigint))"),
     "presto": ("memory.default.stored_records", "row(a bigint, b bigint)", "CAST(ROW({a}, {b}) AS ROW(a bigint, b bigint))"),
+    "bigquery": ("synalog.stored_records", "STRUCT<a INT64, b INT64>", "STRUCT(CAST({a} AS INT64), CAST({b} AS INT64))"),
     "databricks": ("default.stored_records", "STRUCT<a: BIGINT, b: BIGINT>", "named_struct('a', CAST({a} AS BIGINT), 'b', CAST({b} AS BIGINT))"),
 }
 # 1 and 2 differ by b alone; 3 and 4 are equal, with a null.

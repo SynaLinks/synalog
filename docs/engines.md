@@ -29,11 +29,11 @@ Each engine has its own SQL generation for:
 - regex matching,
 - standard library function names and arities.
 
-Synalog handles these differences in the compiler, so the same program compiles for every engine. The portable subset of the language is the whole language. Each engine is tested by running programs on it, but [BigQuery](#bigquery).
+Synalog handles these differences in the compiler, so the same program compiles for every engine. The portable subset of the language is the whole language. Each engine is tested by running programs on it, [BigQuery](#bigquery) on an emulator and Databricks on Apache Spark.
 
 ## BigQuery
 
-The automated tests compare the SQL written for BigQuery with the SQL expected, but run none of it: they have no BigQuery to run it on. The programs of the tests were tried by hand on a local emulator, which cannot run them all and has no NaN. So check your first results there, those with a NaN above all.
+The automated tests run on [an emulator](https://github.com/goccy/bigquery-emulator), not on BigQuery. It reads a query with BigQuery's own analyzer, but runs it on SQLite: it has no NaN, and gets some functions of texts and numbers wrong. A test it fails has to pass on [GoogleSQL](https://github.com/google/googlesql), Google's reference implementation of BigQuery's SQL, which runs queries only: no stored table, no JavaScript. `tests/e2e/emulator_faults.py` has the few tests that neither can run. So check your first results on BigQuery itself.
 
 An array holds no array there: a list in a list is in a record of its own, `{synalog_l: [1, 2]}`, in the SQL and in the tables it writes. `synalog … run` gives the list; your own client gives the record. Lists and records, which BigQuery does not order, are compared by a text that a temporary JavaScript function writes.
 

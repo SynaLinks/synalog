@@ -6,7 +6,7 @@ import pytest
 
 import synalog
 
-ENGINES = ("duckdb", "sqlite", "psql", "mysql", "clickhouse", "trino", "presto", "databricks")
+ENGINES = ("duckdb", "sqlite", "psql", "mysql", "clickhouse", "trino", "presto", "databricks", "bigquery")
 CASES = {
     "BIGINT": {
         '"12"': 12, '" 12 "': 12, '"1.5"': 2, '"-2.5"': -3, '"1e3"': 1000, '"9007199254740993"': 9007199254740993,

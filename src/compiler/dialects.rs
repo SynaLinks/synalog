@@ -1285,7 +1285,7 @@ impl Dialect for BigQueryDialect {
     fn bind_value(&self) -> &'static str { "(SELECT {body} FROM UNNEST([{0}]) AS synalog_v)" }
     fn double_type(&self) -> &'static str { "FLOAT64" }
     fn number_to_string(&self) -> Option<&'static str> {
-        Some("(SELECT (CASE WHEN synalog_v IS NULL THEN NULL WHEN ABS(synalog_v) < 0.0000000000000005 THEN '0' WHEN synalog_v = FLOOR(synalog_v) AND ABS(synalog_v) < 1e18 THEN CAST(CAST(synalog_v AS INT64) AS STRING) WHEN ABS(synalog_v) >= 1e38 THEN CAST(synalog_v AS STRING) WHEN ABS(synalog_v) < 1 THEN CAST(ROUND(CAST(CAST(synalog_v AS STRING) AS BIGNUMERIC), 15) AS STRING) ELSE CAST(ROUND(CAST(CAST(synalog_v AS STRING) AS BIGNUMERIC), 15 - LENGTH(CAST(CAST(FLOOR(ABS(CAST(CAST(synalog_v AS STRING) AS BIGNUMERIC))) AS BIGNUMERIC) AS STRING))) AS STRING) END) FROM UNNEST([{0}]) AS synalog_v)")
+        Some("(SELECT (CASE WHEN synalog_v IS NULL THEN NULL WHEN synalog_v <> synalog_v THEN 'NaN' WHEN ABS(synalog_v) < 0.0000000000000005 THEN '0' WHEN synalog_v = FLOOR(synalog_v) AND ABS(synalog_v) < 1e18 THEN CAST(CAST(synalog_v AS INT64) AS STRING) WHEN ABS(synalog_v) >= 1e38 THEN CAST(synalog_v AS STRING) WHEN ABS(synalog_v) < 1 THEN CAST(ROUND(CAST(CAST(synalog_v AS STRING) AS BIGNUMERIC), 15) AS STRING) ELSE CAST(ROUND(CAST(CAST(synalog_v AS STRING) AS BIGNUMERIC), 15 - LENGTH(CAST(CAST(FLOOR(ABS(CAST(CAST(synalog_v AS STRING) AS BIGNUMERIC))) AS BIGNUMERIC) AS STRING))) AS STRING) END) FROM UNNEST([{0}]) AS synalog_v)")
     }
     fn nulls_first_by_default(&self, descending: bool) -> bool { !descending }
     fn except_distinct(&self) -> &'static str {
@@ -1459,7 +1459,7 @@ Array(a) = SynalogHeld(a.value, SqlExpr(
                 "if (v === null || v === undefined) return '~'; ",
                 "if (Array.isArray(k)) return v.map(e => '1' + order(e, k[0])).join('') + '0'; ",
                 "if (k === 'n') return number(v); ",
-                "if (k === 't') return Array.from(String(v)).map(c => '1' + c).join('') + '0'; ",
+                "if (k === 't') return Array.from(typeof v === 'object' ? JSON.stringify(v) : String(v)).map(c => '1' + c).join('') + '0'; ",
                 "return Object.keys(k).map(f => order(v[f], k[f])).join(''); }; ",
                 "return order(JSON.parse(json), JSON.parse(kind));",
                 "\";",
@@ -1502,12 +1502,13 @@ fn bigquery_key(dialect: &BigQueryDialect, ty: &Type, sql: &str) -> String {
 }
 
 /// What a value has where, for `synalog_order`: 'n' a number, 't' a text or a
-/// boolean. `item`: as `as_element` writes it.
+/// boolean, or a record of fields not all known. `item`: as `as_element`
+/// writes it.
 fn bigquery_kind(ty: &Type, item: bool) -> String {
     match ty {
         Type::List(_) if item => format!("{{\"synalog_l\":{}}}", bigquery_kind(ty, false)),
         Type::List(inner) => format!("[{}]", bigquery_kind(inner, true)),
-        Type::Record { .. } => {
+        Type::Record { is_opened: false, .. } => {
             let fields: Vec<String> = fields_in_order(ty).iter()
                 .map(|(f, t)| format!("{}:{}", crate::parser::Json::from(f.as_str()).to_string_fmt(false), bigquery_kind(t, false)))
                 .collect();

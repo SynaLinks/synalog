@@ -22,6 +22,7 @@ COLUMNS = {
     "presto": {"Int": "bigint", "Float": "double", "Str": "varchar", "Bool": "boolean", "Time": "timestamp"},
     "databricks": {"Int": "BIGINT", "Float": "DOUBLE", "Str": "STRING", "Bool": "BOOLEAN", "Time": "TIMESTAMP"},
     "clickhouse": {"Int": "Int64", "Float": "Float64", "Str": "String", "Bool": "Bool", "Time": "DateTime"},
+    "bigquery": {"Int": "INT64", "Float": "FLOAT64", "Str": "STRING", "Bool": "BOOL", "Time": "DATETIME"},
     "mysql": {"Int": "BIGINT", "Float": "DOUBLE", "Str": "VARCHAR(100)", "Bool": "BOOLEAN", "Time": "DATETIME"},
 }  # fmt: skip
 
@@ -54,7 +55,7 @@ class _Engine:
         if of.startswith("["):
             item = self.type(of[1:-1])
             return {
-                "sqlite": "TEXT", "mysql": "JSON", "duckdb": f"{item}[]", "psql": f"{item}[]", "databricks": f"ARRAY<{item}>",
+                "sqlite": "TEXT", "mysql": "JSON", "duckdb": f"{item}[]", "psql": f"{item}[]", "databricks": f"ARRAY<{item}>", "bigquery": f"ARRAY<{item}>",
                 "clickhouse": f"Array({item})", "trino": f"array({item})", "presto": f"array({item})",
             }[self.engine]  # fmt: skip
         if of.startswith("{"):
@@ -66,7 +67,7 @@ class _Engine:
             return {
                 "sqlite": "TEXT", "mysql": "JSON", "duckdb": f"STRUCT({spaced})", "trino": f"row({spaced})",
                 "presto": f"row({spaced})", "clickhouse": f"Tuple({spaced})",
-                "databricks": "STRUCT<" + ", ".join(f"{name}: {t}" for name, t in fields) + ">",
+                "bigquery": f"STRUCT<{spaced}>", "databricks": "STRUCT<" + ", ".join(f"{name}: {t}" for name, t in fields) + ">",
             }[self.engine]  # fmt: skip
         return nullable.format(of.upper() if of.startswith("Decimal") else COLUMNS[self.engine][of])
 
@@ -101,7 +102,7 @@ class _Engine:
             items = [(name, self.value(value[name], t)) for name, t in _fields(of[1:-1])]
             values = ", ".join(v for _, v in items)
             written = {
-                "duckdb": "{" + ", ".join(f"'{name}': {v}" for name, v in items) + "}", "clickhouse": f"tuple({values})",
+                "duckdb": "{" + ", ".join(f"'{name}': {v}" for name, v in items) + "}", "clickhouse": f"tuple({values})", "bigquery": f"STRUCT({values})",
                 "databricks": "named_struct(" + ", ".join(f"'{name}', {v}" for name, v in items) + ")",
             }.get(self.engine, f"ROW({values})")  # fmt: skip
         return f"CAST({written} AS {self.type(of)})"

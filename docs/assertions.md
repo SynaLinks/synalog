@@ -226,7 +226,7 @@ A proof is about the queries Synalog writes, so it follows SQL where SQL departs
 - **floats**: they are compared, never computed with. A NaN is equal to itself and greater than every number;
 - **`Required` columns**: a column [declared](language/index.md) `Required` has no null, and `prove()` says when a proof needs it (`orders.id is never null`). `verify` compares the declared types with the database's, and gives no proof when one does not match, or cannot be compared.
 
-Every engine has proofs, and a program means the same on each. Those for BigQuery are less sure: the automated tests run no query there ([what was tried](engines.md#bigquery)). BigQuery, ClickHouse, Trino and some versions of Presto do not take a NaN for equal to itself: Synalog writes the comparison for the columns that hold floats, those declared `Float` and, when it runs on a database, those the database says do. Without one, `prove()` assumes `no floats` of a column whose type is neither declared nor given (`types`).
+Every engine has proofs, and a program means the same on each. Those for BigQuery are less sure: the automated tests run on [an emulator](engines.md#bigquery), not on BigQuery. BigQuery, ClickHouse, Trino and some versions of Presto do not take a NaN for equal to itself: Synalog writes the comparison for the columns that hold floats, those declared `Float` and, when it runs on a database, those the database says do. Without one, `prove()` assumes `no floats` of a column whose type is neither declared nor given (`types`).
 
 | Followed | Not followed |
 |---|---|

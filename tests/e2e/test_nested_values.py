@@ -9,7 +9,7 @@ import pytest
 
 import synalog
 
-ENGINES = ("duckdb", "sqlite", "psql", "mysql", "clickhouse", "trino", "presto", "databricks")
+ENGINES = ("duckdb", "sqlite", "psql", "mysql", "clickhouse", "trino", "presto", "databricks", "bigquery")
 on = pytest.mark.parametrize("engine", [pytest.param(e, marks=pytest.mark.engine(e)) for e in ENGINES])
 
 # The values of T(i:, x:) for i of 1, 2 and 3, and the i in the order of x.

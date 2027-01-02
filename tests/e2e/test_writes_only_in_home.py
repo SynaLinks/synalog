@@ -14,8 +14,8 @@ from conftest import ENGINES
 from synalog.writes import HOME, home
 from writes import WriteOutsideHome
 
-# Spark has no access control: there, only the check of each statement guards.
-NO_ACCESS_CONTROL = {"databricks"}
+# Spark and the BigQuery emulator have no access control: there, only the check of each statement guards.
+NO_ACCESS_CONTROL = {"databricks", "bigquery"}
 
 # DuckDB has no grants: the customer's data is a database attached read-only,
 # and a table created elsewhere lands in the session's own in-memory database,

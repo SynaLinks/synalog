@@ -115,7 +115,9 @@ carries it.
 - `ArrayConcat` with a null list is null on DuckDB and PostgreSQL too, which took it for an empty one.
 - An aggregate per row may read its row anywhere (`combine += a :- T(v: a), a > b`, inside another, in `@OrderBy`, in an aggregate) on ClickHouse, Trino, Presto and Databricks, which refused it or, ClickHouse, could count rows twice.
 - Databricks: an aggregate per row (`Sum{ v :- V(k:, v:) }`, `Max{ x :- x in l }`) of a table that several rules define stopped on Spark with "key not found".
-- BigQuery: assertions are proved, as on the other engines. No automated test runs queries there (docs/engines.md).
+- BigQuery: `Set`, `Sort` and `Unique` of records of a table whose columns are not declared took two that differ by a field the program does not name for one.
+- BigQuery: `ToString` of a NaN is `NaN`, where the query failed.
+- BigQuery: assertions are proved, as on the other engines. The end-to-end tests run there too, on an emulator (docs/engines.md).
 - An aggregate per row of its row's values alone (`Max{ g :- P(f:), f >= g }`) is one per row on MySQL, which gave one row for the whole query, and on BigQuery.
 - `T(k:, ..r)`, every column of `T` but `k`, and a column of it, `r.x`, work on every engine: the SQL was BigQuery's. Of a table whose columns are not declared, DuckDB, Databricks, ClickHouse and BigQuery only.
 - A whole number compared with a NaN on Presto, and a list with a written one that holds a null on Trino, no longer stop the query.

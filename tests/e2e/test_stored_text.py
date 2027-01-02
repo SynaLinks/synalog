@@ -19,6 +19,7 @@ STORED = {
     "trino": ("memory.default.stored_text", "VARCHAR"),
     "presto": ("memory.default.stored_text", "VARCHAR"),
     "databricks": ("default.stored_text", "STRING"),
+    "bigquery": ("synalog.stored_text", "STRING"),
 }
 
 

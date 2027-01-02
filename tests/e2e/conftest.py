@@ -5,7 +5,7 @@ Python API and executes the SQL against a real engine.
 
 Engine availability:
   - sqlite / duckdb run in-process and are always tested.
-  - psql / trino / presto / databricks / clickhouse / mysql need live servers (see docker-compose.yml here);
+  - psql / trino / presto / databricks / clickhouse / mysql / bigquery need live servers (see docker-compose.yml here);
     their tests are skipped when the server is unreachable, unless
     SYNALOG_E2E_REQUIRE=psql,trino,presto is set (a comma list of engines) (then unreachable = failure,
     used in CI so missing services can't silently skip).
@@ -30,7 +30,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).parents[1]))
-from runners import make_runner
+from emulator_faults import TOO_LONG, EmulatorFault, fault_of, listed
+from googlesql import Unjudged
+from runners import BigQueryRunner, make_runner
 from tables import statements
 
 E2E_DIR = Path(__file__).parent
@@ -38,9 +40,9 @@ FIXTURES_DIR = E2E_DIR.parent / "compiler_tests"
 
 # Open-source engines we can execute against. `databricks` runs against an
 # Apache Spark Thrift Server as an open-source stand-in (the dialect targets
-# Spark SQL; see SparkRunner). bigquery stays compile-only here: its
-# open-source emulator answers wrongly by itself (`1.0 = 1.5` holds in an array).
-ENGINES = ["sqlite", "duckdb", "psql", "trino", "presto", "databricks", "clickhouse", "mysql"]
+# Spark SQL; see SparkRunner), `bigquery` against a community emulator, whose
+# own faults are in emulator_faults.py.
+ENGINES = ["sqlite", "duckdb", "psql", "trino", "presto", "databricks", "clickhouse", "mysql", "bigquery"]
 
 # Fixtures that cannot be compiled through the Python API (none: imports
 # resolve through `import_root`, see plan_fixture).
@@ -259,6 +261,49 @@ def pytest_collection_modifyitems(config, items):
         engine = item_engine(item)
         if engine:
             item.add_marker(pytest.mark.xdist_group(engine))
+        if engine == "bigquery" and (reason := listed(item.name)):
+            item.add_marker(pytest.mark.xfail(reason=reason, raises=EmulatorFault, strict=True))
+
+
+def pytest_runtest_setup(item):
+    if item_engine(item) == "bigquery":
+        BigQueryRunner.refresh()
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_call(item):
+    """A test the BigQuery emulator fails has to pass on Google's reference
+    implementation (googlesql.py), which decides. One it cannot run fails,
+    unless by a known fault of the emulator: `EmulatorFault`, the one exception
+    its xfail accepts."""
+    if item_engine(item) != "bigquery":
+        return (yield)
+    BigQueryRunner.judging = too_long = any(program in item.name for program in TOO_LONG)
+    try:
+        return (yield)
+    except Unjudged as why:
+        pytest.skip(f"too long for the BigQuery emulator, and GoogleSQL cannot run it: {why}")
+    except (Exception, pytest.fail.Exception) as e:
+        if too_long:
+            raise
+        BigQueryRunner.judging = True
+        try:
+            item.runtest()
+        except Unjudged:
+            if fault := fault_of(item.name, e):
+                if not listed(item.name):
+                    pytest.xfail(fault)
+                raise EmulatorFault(fault) from e
+            raise e
+        item.user_properties.append(("judge", "GoogleSQL"))
+    finally:
+        BigQueryRunner.judging = False
+
+
+def pytest_terminal_summary(terminalreporter):
+    judged = [r for r in terminalreporter.stats.get("passed", []) if ("judge", "GoogleSQL") in r.user_properties]
+    if judged:
+        terminalreporter.write_line(f"{len(judged)} tests failed on the BigQuery emulator and passed on GoogleSQL")
 
 
 def pytest_runtest_logreport(report):
