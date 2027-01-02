@@ -57,7 +57,9 @@ fn what_is_not_followed_is_not_proved() {
         ("P(x: a) :- t(a:);\nP(x: b / 2) :- t(b:);", "integers, decimals and floats are one value here"),
         ("T(a:) :- t(a:), a ~ Decimal(12, 2);\nP(x: a) :- T(a:);\nP(x: a / 2) :- T(a:);", "integers, decimals and floats are one value here"),
         ("P(x: a + 1) :- t(a:);\nP(x: a / 2) :- t(a:);", "integers, decimals and floats are one value here"),
-        ("@Recursive(P, 3);\nP(x: a / 2) :- t(a:);\nP(x: x / 2) :- P(x:);", "integers, decimals and floats are one value here"),
+        ("@Recursive(P, 9);\nT(a:) :- t(a:), a ~ Decimal(12, 2);\nP(x: a) :- T(a:);\nP(x: x * a) :- P(x:), T(a:);", "digits"),
+        ("@Recursive(P, 3);\nT(a:, r:) :- t(a:, r:), a ~ Decimal(2, 0), r ~ Decimal(2, 1);\nP(x: a * r) distinct :- T(a:, r:);\nP(x: x * r) distinct :- P(x:), T(r:);", "has more digits than every engine keeps"),
+        ("@Recursive(P, 3);\nT(a:, r:) :- t(a:, r:), a ~ Decimal(2, 0), r ~ Decimal(2, 1);\nP(x: a) distinct :- T(a:);\nP(x: x * r) distinct :- Q(x:), T(r:);\nQ(x:) distinct :- P(x:);\nQ(x: x + 0) distinct :- P(x:);", "has more digits than every engine keeps"),
         // The first step has no row, or a null one: a formula does not tell.
         ("@Recursive(P, 3);\nP(x? Max= x) distinct :- t(x:);\nP(x? Max= x) distinct :- P(x:);", "'P' is recursive and aggregates all its rows"),
         ("P := R(T: U);\nU(x:) :- u(x:);\nT(x:) :- t(x:);\n@Recursive(R, 3);\nR(x:) :- T(x:);\nR(x: y) :- R(x:), t(x:, y:);", "'P' is made by a functor"),
@@ -261,6 +263,26 @@ fn stored_floats_are_followed_within_a_range() {
                 let all: Vec<_> = found.assuming.iter().map(|a| a.digits).collect();
                 assert!(all.iter().all(|digits| *digits == Some(range)), "{engine}: {rule}: {all:?}");
             }
+        }
+    }
+}
+
+#[test]
+fn recursions_of_fractions_are_followed() {
+    for (rules, statement, proved) in [
+        // What is left of a loan, and of a value that halves.
+        ("P(x: a) :- T(a:), a >= 0;\nP(x: x - a) distinct :- P(x:), T(a:), a > 0, a <= x;", "x ≥ 0", true),
+        ("P(x: a) :- T(a:), a >= 0;\nP(x: x - a) distinct :- P(x:), T(a:), a > 0;", "x ≥ 0", false),
+        ("P(x: a) :- T(a:), a >= 0;\nP(x: x + a) distinct :- P(x:), T(a:), a > 0;", "x ≥ 0", true),
+        ("P(x: a / 3) :- T(a:), a >= 0;\nP(x: x / 2) distinct :- P(x:);", "x ≥ 0", true),
+        ("P(x: a / 3) :- T(a:), a > 0;\nP(x: x / 2) distinct :- P(x:);", "x > 0", false),
+        ("P(x: a * 1.0) :- T(a:), a >= 1;\nP(x: x * 1.05) distinct :- P(x:);", "x ≥ 1", true),
+    ] {
+        for engine in ENGINES {
+            let rules = rules.replace(") :- T(a:), a >", ") distinct :- T(a:), a >");
+            let source = format!("@Recursive(P, 12);\nT(a:) :- t(a:), a ~ Decimal(12, 2);\n{rules}");
+            let found = proof(&source, &format!("∀ x, P x → {statement}"), engine);
+            assert_eq!(found.proved, proved, "{engine}: {rules}, {statement}: {found:?}");
         }
     }
 }

@@ -318,7 +318,9 @@ def test_what_is_proved_of_a_missing_table_or_column_is_an_error(engine, table, 
 
 
 def test_a_proof_for_other_types_is_not_one_here(tmp_path):
-    assert "proved" not in verified(tmp_path, [3.5, 4.5]).output
+    """Of floats there is one, for those whose calculations stay in range."""
+    assert "proved" in verified(tmp_path, [3.5, 4.5]).output
+    assert "proved" not in verified(tmp_path, [3.5, float("inf")]).output
 
 
 #: What is nearly true of fractions: a rule over a and b, two integers or two
@@ -488,6 +490,8 @@ class Program:
             row = rng.choice(["T(a: k, b: v)", "T(a: k, b: v)", "U(a: k, c: v)"])
             first = f"{row}, {', '.join(kept)}"
             value = rng.choice(["v", "w", "w", "v + 1", "v + w", "v - 1", "v * 2", "v * w", "Ifnull(w, v)", "if v > 1 then v else w"])
+            if self.fractions:
+                value = rng.choice([value, "v - w", "v / 2", "v * 0.5", "v * 1.1", "v / w", "v % 2", "v + w"])
             step = rng.choice([f"{other}(k:, v:), T(a: v, b: w)", f"{other}(k:, v:), U(a: v, c: w)", f"{other}(k:, v:), {other}(k: v, v: w)",
                                f"{other}(k:, v:), w == k"])
             if rng.random() < 0.6:
@@ -1034,6 +1038,47 @@ def test_nothing_proved_of_decimals_and_quotients_is_ever_violated():
     count = try_programs(int(os.environ.get("SYNALOG_PROOF_SEED", 0)), programs, databases=30, fractions=True)
     print(count)
     assert count["proved"] > programs / 10 and count["violated"] > programs / 10, count
+
+
+def test_nothing_proved_of_a_recursion_of_fractions_is_ever_violated():
+    programs = int(os.environ.get("SYNALOG_PROOF_PROGRAMS", 100))
+    count = try_programs(int(os.environ.get("SYNALOG_PROOF_SEED", 0)), programs, databases=30, recursive=True, fractions=True)
+    print(count)
+    assert count["proved"] > programs / 10 and count["violated"] > programs / 10, count
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+@pytest.mark.parametrize("value, taken", [(1.5, True), (0.0, True), (None, True), (-3.0, True), (float("inf"), False), (1e-200, False), (-1e200, False)])
+def test_a_proof_takes_the_floats_of_a_range(engine, value, taken):
+    """Past it, a share of two floats may be infinite."""
+    source = "T(f:, g:) :- t(f:, g:), f ~ Float, g ~ Float;\nP(x: f / g) :- T(f:, g:), f > 0, g >= f;\n@Assert(P, s: '∀ x, P x → x ≤ 1');"
+    proof = synalog.prove(source, "P", "s", engine=engine)
+    assert proof["proved"], proof
+    with ENGINES[engine]() as session:
+        session.conn.execute("CREATE TABLE t (f DOUBLE, g DOUBLE)")
+        session.conn.execute("INSERT INTO t VALUES (?, 1.0)", (value,))
+        refuted = refuted_types(proof, session)[0]
+    assert (refuted is None) is taken, refuted
+
+
+def test_a_nan_is_out_of_the_range_of_a_proof():
+    source = "T(f:) :- t(f:), f ~ Float;\nP(x: f * 2) :- T(f:), f > 0;\n@Assert(P, s: '∀ x, P x → x ≥ 0');"
+    proof = synalog.prove(source, "P", "s", engine="duckdb")
+    with ENGINES["duckdb"]() as session:
+        session.conn.execute("CREATE TABLE t (f DOUBLE)")
+        session.conn.execute("INSERT INTO t VALUES ('NaN')")
+        assert proof["proved"] and "the data has others" in refuted_types(proof, session)[0]
+
+
+@pytest.mark.parametrize("value, taken", [(3, True), (2**53, True), (2**53 + 1, False)])
+def test_sqlite_decimals_past_what_a_float_holds_are_not_taken(value, taken):
+    source = "T(a:) :- t(a:), a ~ Decimal(18, 0);\nP(x: a * 1) :- T(a:), a >= 0;\n@Assert(P, s: '∀ x, P x → x ≥ 0');"
+    proof = synalog.prove(source, "P", "s", engine="sqlite")
+    with ENGINES["sqlite"]() as session:
+        session.conn.execute("CREATE TABLE t (a DECIMAL(18, 0))")
+        session.conn.execute("INSERT INTO t VALUES (?)", (value,))
+        refuted = refuted_types(proof, session)[0]
+    assert proof["proved"] and (refuted is None) is taken, refuted
 
 
 @pytest.mark.parametrize("type_, taken", [("DECIMAL(12, 2)", True), ("DECIMAL(38, 20)", False), ("DOUBLE", True)])

@@ -176,10 +176,7 @@ impl Program {
         fractions.sort();
         for ((predicate, column), _) in fractions {
             let form = self.form(predicate, column);
-            if self.unknown.contains(predicate) {
-                return Err("a recursion that computes decimals or floats is not followed: compute them outside it".to_string());
-            }
-            let stored = self.tables.contains_key(predicate);
+            let stored = self.tables.contains_key(predicate) && !self.unknown.contains(predicate);
             if form.is_none() || (stored && form.is_some_and(Form::is_whole)) {
                 return Err(format!("of {predicate}.{column}: {MIXED}"));
             }
@@ -329,10 +326,48 @@ pub fn read(program: &SynalogProgram, step: Option<(&OneStep, &SynalogProgram)>,
     Ok(found)
 }
 
+/// With the forms of what each step of a recursion holds: those of no row,
+/// then of what the rules give of them, until they are the same, or for as
+/// many steps as there are.
 fn read_of(program: &SynalogProgram, step: Option<(&OneStep, &SynalogProgram)>, predicates: &[&str], floats: u32) -> Result<Program> {
+    let mut held = Forms::new();
+    for _ in 0..=step.map_or(0, |(step, _)| step.times) {
+        let read = read_step(program, step, predicates, floats, &held)?;
+        let mut next = Forms::new();
+        for (table, given) in step.iter().flat_map(|(step, _)| &step.tables) {
+            for column in read.tables.get(table).into_iter().flatten() {
+                let (Some(before), Some(after)) = (read.form(table, column), read.form(given, column)) else { continue };
+                let Some(both) = before.or(after) else { return Err(too_many_steps(given, column)) };
+                next.insert((table.clone(), column.clone()), both);
+            }
+        }
+        if next == held {
+            return Ok(read);
+        }
+        held = next;
+    }
+    read_step(program, step, predicates, floats, &held)
+}
+
+fn too_many_steps(predicate: &str, column: &str) -> String {
+    format!(
+        "{predicate}.{column} has more digits at a step of its recursion than every engine keeps, or holds decimals and floats: \
+         declare fewer digits, or compute it in floats, with ToFloat64"
+    )
+}
+
+type Forms = HashMap<(String, String), Form>;
+
+fn read_step(
+    program: &SynalogProgram,
+    step: Option<(&OneStep, &SynalogProgram)>,
+    predicates: &[&str],
+    floats: u32,
+    held: &Forms,
+) -> Result<Program> {
     let unknown = step.map(|(step, _)| step.tables.keys().cloned().collect()).unwrap_or_default();
     let read = Program { dialect: Dialect::of(program.engine()), unknown, ..Program::default() };
-    let mut reader = Reader { program, step, read, floats };
+    let mut reader = Reader { program, step, read, floats, held };
     for predicate in predicates {
         reader.predicate(predicate)?;
     }
@@ -355,6 +390,8 @@ struct Reader<'a> {
     read: Program,
     /// The digits before the point of the floats that are stored.
     floats: u32,
+    /// The forms of what a step of a recursion holds.
+    held: &'a Forms,
 }
 
 impl Reader<'_> {
@@ -428,7 +465,14 @@ impl Reader<'_> {
                         _ => program.decimal_columns.get(&column).map(|(digits, scale)| Form::Decimal { whole: digits - scale, scale: *scale }),
                     };
                     // Those of a step are computed: without the bound of a type.
-                    if let Some(form) = form.filter(|_| !self.read.unknown.contains(source)) {
+                    let form = match self.read.unknown.contains(source) {
+                        true => self.held.get(&column).copied().or_else(|| match self.column_numbers(source, &column.1) {
+                            Some(Numbers::Of(number)) => Form::of_no_row(number),
+                            _ => None,
+                        }),
+                        false => form,
+                    };
+                    if let Some(form) = form {
                         self.read.forms.insert(column, form);
                     }
                 }

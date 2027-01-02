@@ -55,6 +55,6 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_V.id AS id,
-  (((POW(SIN(t_0_V.x), 2))) + ((POW(COS(t_0_V.x), 2)))) AS v
+  (CAST((POW(SIN(t_0_V.x), 2)) AS REAL) + ((POW(COS(t_0_V.x), 2)))) AS v
 FROM
   t_1_V AS t_0_V ORDER BY id NULLS LAST;

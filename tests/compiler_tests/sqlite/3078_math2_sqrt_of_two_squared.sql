@@ -2,4 +2,4 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  ((SQRT(2)) * (SQRT(2))) AS v;
+  (CAST(SQRT(2) AS REAL) * (SQRT(2))) AS v;

@@ -113,7 +113,7 @@ FROM
 GROUP BY t_3_S.r)
 SELECT
   Hi.k AS k,
-  ((Hi.v) - (Lo.v)) AS v
+  (CAST(Hi.v AS REAL) - (Lo.v)) AS v
 FROM
   t_0_Hi AS Hi, t_2_Lo AS Lo
 WHERE

@@ -247,6 +247,13 @@ def _past(table: str, column: str, digits: str, s: Session) -> bool:
     return bool(s.run(_synalog.compile(source, "Past", limit=1, engine=s.engine))[1])
 
 
+def _past_a_float(table: str, column: str, s: Session) -> bool:
+    """Whether a column of SQLite holds an integer that a float may not."""
+    name = '"' + column.strip("`").replace('"', '""') + '"'
+    source = _synalog.table_reference(table, "sqlite")
+    return bool(s.run(f"SELECT 1 FROM {source} WHERE TYPEOF({name}) = 'integer' AND ({name} > {2**53} OR {name} < -{2**53}) LIMIT 1")[1])
+
+
 def refuted_types(proof: dict, s: Session) -> tuple[str | None, bool]:
     """Why a proof (`synalog.prove`) says nothing of the session's tables: the
     types it takes for granted of their columns are not those they hold. None
@@ -271,6 +278,8 @@ def refuted_types(proof: dict, s: Session) -> tuple[str | None, bool]:
         if not kinds <= allowed or (len(columns) > 1 and len(types) > 1):
             fix = f": declare {' and '.join(f'{t}.{c}' for t, c in columns)} Float" if "float" in kinds - allowed else ""
             return f"a proof needs that {said}, and here the type is {' and '.join(sorted(held)).upper()}{fix}", False
+        if kind == "decimal" and s.engine == "sqlite" and any(_past_a_float(table, column, s) for table, column in columns):
+            return f"a proof needs that {said}, and the data has whole numbers past 2^53, which the floats it is computed in do not hold", False
         if digits and any(_past(table, column, digits, s) for table, column in columns):
             return f"a proof needs that {said}, and the data has others", False
         text = text or "text" in kinds

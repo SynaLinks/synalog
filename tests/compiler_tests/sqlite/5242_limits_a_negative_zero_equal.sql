@@ -15,7 +15,7 @@ WITH t_0_F AS (SELECT * FROM (
   
     SELECT
       3 AS i,
-      ((0.0) * (-1)) AS x
+      (CAST(0.0 AS REAL) * (-1)) AS x
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

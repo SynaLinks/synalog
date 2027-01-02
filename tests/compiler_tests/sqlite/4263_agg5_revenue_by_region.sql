@@ -101,7 +101,7 @@ WITH t_0_S AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   S.r AS k,
-  SUM(((S.q) * (S.pr))) AS v
+  SUM((CAST(S.q AS REAL) * (S.pr))) AS v
 FROM
   t_0_S AS S
 GROUP BY S.r ORDER BY k NULLS LAST;

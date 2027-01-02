@@ -44,6 +44,6 @@ WITH t_1_X AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(((t_0_X.x) * (t_0_X.x))) AS s
+  SUM((CAST(t_0_X.x AS REAL) * (t_0_X.x))) AS s
 FROM
   t_1_X AS t_0_X;

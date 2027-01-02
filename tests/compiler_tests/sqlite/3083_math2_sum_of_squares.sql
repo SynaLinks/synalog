@@ -54,6 +54,6 @@ WITH t_0_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(((V.x) * (V.x))) AS s
+  SUM((CAST(V.x AS REAL) * (V.x))) AS s
 FROM
   t_0_V AS V;

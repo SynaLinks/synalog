@@ -6,4 +6,4 @@ SELECT
 FROM
   (SELECT 'singleton' as s) as unused_singleton
 WHERE
-  (((0.25) + (0.25)) = 0.5);
+  ((CAST(0.25 AS REAL) + (0.25)) = 0.5);

@@ -527,6 +527,9 @@ impl Encoder<'_> {
             Term::Number(number, class) if self.program.kind(*class) == Kind::Real => Value {
                 null: Bool::from_bool(false),
                 value: match number.parse::<i64>() {
+                    Ok(whole) if self.program.dialect.decimals_in_floats && whole.unsigned_abs() > EXACT_IN_DOUBLE as u64 => {
+                        return Err(too_long(number))
+                    }
                     Ok(whole) => Number::of(whole),
                     Err(_) => Number::Real(as_float(number).ok_or_else(|| too_long(number))?),
                 },
@@ -659,8 +662,9 @@ impl Encoder<'_> {
 
     /// A number once in a float, by the conversion `named`.
     fn in_float(&mut self, named: &str, exact: &Real, form: Form) -> Real {
-        let stored = self.program.dialect.decimals_in_floats && !form.is_whole();
-        if (stored || form.is_whole()) && form.is_in_float() || !form.is_exact() {
+        // Where decimals are floats, one is computed in them.
+        let is_one = !form.is_exact() || (self.program.dialect.decimals_in_floats && !form.is_whole());
+        if is_one || (form.is_whole() && form.is_in_float()) {
             return exact.clone();
         }
         let float = apply(named, &[Dynamic::from_ast(exact)], &Sort::real()).as_real().unwrap();

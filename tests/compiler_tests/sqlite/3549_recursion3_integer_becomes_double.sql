@@ -10,7 +10,7 @@ WITH RECURSIVE t_1_S_RecursiveCte AS (SELECT * FROM (
 UNION
 SELECT
   (CASE WHEN TYPEOF((t_2_S_RecursiveCte.i) + (1)) = 'real' AND TYPEOF(t_2_S_RecursiveCte.i) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_2_S_RecursiveCte.i) + (1) END) AS i,
-  ((t_2_S_RecursiveCte.v) + (0.5)) AS v,
+  (CAST(t_2_S_RecursiveCte.v AS REAL) + (0.5)) AS v,
   (CASE WHEN TYPEOF((t_2_S_RecursiveCte.synalog_step) + (1)) = 'real' AND TYPEOF(t_2_S_RecursiveCte.synalog_step) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (t_2_S_RecursiveCte.synalog_step) + (1) END) AS synalog_step
 FROM
   t_1_S_RecursiveCte AS t_2_S_RecursiveCte

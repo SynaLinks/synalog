@@ -2,4 +2,4 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  ((1.5) * (2)) AS v;
+  (CAST(1.5 AS REAL) * (2)) AS v;

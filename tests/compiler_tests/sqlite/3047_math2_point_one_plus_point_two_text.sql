@@ -2,4 +2,4 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  SYNALOG_NUMBER_TEXT(((0.1) + (0.2))) AS s;
+  SYNALOG_NUMBER_TEXT((CAST(0.1 AS REAL) + (0.2))) AS s;

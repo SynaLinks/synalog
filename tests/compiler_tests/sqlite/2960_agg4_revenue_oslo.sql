@@ -85,7 +85,7 @@ WITH t_0_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM(((S.qty) * (S.price))) AS r
+  SUM((CAST(S.qty AS REAL) * (S.price))) AS r
 FROM
   t_0_S AS S
 WHERE

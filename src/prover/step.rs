@@ -19,6 +19,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use super::digits::SCALE;
 use crate::compiler::functors::{extract_predicate_names, walk_replace_predicate};
 use crate::parser::Json;
 use crate::verifier::{functor_names, of_bodies, Recursions};
@@ -31,6 +32,19 @@ pub struct OneStep {
     before: BTreeMap<String, String>,
     /// What those names start with, and nothing else in the program.
     prefix: String,
+    /// The times at most that the rules of a recursive predicate are applied,
+    /// one to the rows of another.
+    pub times: usize,
+}
+
+/// The depth of a recursion whose `@Recursive` gives none.
+const DEPTH: usize = 8;
+
+/// The depth that a `@Recursive` gives.
+fn depth(directive: &Json) -> Option<usize> {
+    let given = directive.as_object()["head"].as_object()["record"].as_object()["field_value"].as_array();
+    let depth = given.get(1)?.as_object()["value"].as_object().get("expression")?.as_object().get("literal")?;
+    depth.as_object().get("the_number")?.as_object()["number"].as_str().parse().ok()
 }
 
 impl OneStep {
@@ -60,6 +74,7 @@ impl OneStep {
         };
 
         let mut rules = Vec::new();
+        let mut deepest = DEPTH;
         for rule in parsed.as_object()["rule"].as_array() {
             let head = rule.as_object()["head"].as_object()["predicate_name"].as_str().to_string();
             if head == "@Make" {
@@ -72,6 +87,7 @@ impl OneStep {
             }
             let about = || extract_predicate_names(&rule.as_object()["head"].as_object()["record"]);
             if head == "@Recursive" && about().iter().any(|name| recursive.contains(name)) {
+                deepest = deepest.max(depth(rule).unwrap_or(DEPTH));
                 continue;
             }
             if recursive.contains(&of_bodies(&head).to_string()) {
@@ -89,7 +105,12 @@ impl OneStep {
         let mut program = parsed.as_object().clone();
         program.insert("rule".into(), Json::Array(rules.into_iter().collect()));
         let tables = recursive.iter().map(|name| (before[*name].clone(), name.to_string())).collect();
-        Ok(OneStep { parsed: Json::Object(program), tables, before, prefix })
+        // Each recursive predicate may read the next, and a recursion another.
+        // Enough for one that adds digits after the point at each step to pass
+        // those there are: a table of steps has as many as the first give it,
+        // and would round the others.
+        let times = recursive.len() * (deepest.max(SCALE as usize + 1) + 1);
+        Ok(OneStep { parsed: Json::Object(program), tables, before, prefix, times })
     }
 
     /// `predicate` as it is a step before, or as it always is.

@@ -1412,6 +1412,8 @@ impl<'a> ExprTranslator<'a> {
                             let whole = indexed.iter().all(|(_, e)| self.number(e) == Some(Number::Int));
                             let tmpl = match (pred_name, indexed.len()) {
                                 ("Div", 2) if whole => self.dialect.whole_division(),
+                                // The opposite, and not the difference of two.
+                                ("-", 1) => tmpl,
                                 // As it is: the engine's own may go through a float.
                                 ("Floor" | "Ceil" | "Ceiling" | "Trunc" | "Round", 1) if whole => "{0}",
                                 _ if floats => self.dialect.of_floats(pred_name).unwrap_or(tmpl),

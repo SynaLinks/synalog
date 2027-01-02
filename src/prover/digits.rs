@@ -10,10 +10,12 @@
 //!   that, Databricks and BigQuery round. SQLite holds decimals in floats;
 //! - a quotient, and what is computed with a float, is a float.
 
+use crate::compiler::numbers::Number;
+
 /// Digits of a decimal on every engine.
 const DIGITS: u32 = 38;
 /// Those after the point: BigQuery's NUMERIC has 9.
-const SCALE: u32 = 9;
+pub const SCALE: u32 = 9;
 /// Those Databricks keeps after the point, whatever the others.
 const KEPT: u32 = 6;
 /// Digits a float tells apart, and holds of a whole number.
@@ -68,6 +70,15 @@ impl Form {
     /// Of a stored float that is zero, or from 10^-`digits` to 10^`digits`.
     pub fn stored(digits: u32) -> Self {
         Float { whole: digits, least: digits }
+    }
+
+    /// Of a value of a table with no row yet.
+    pub fn of_no_row(numbers: Number) -> Option<Self> {
+        match numbers {
+            Number::Int => None,
+            Number::Decimal => Some(Decimal { whole: 0, scale: 0 }),
+            _ => Some(Float { whole: 0, least: 0 }),
+        }
     }
 
     /// How near zero it may be and not be it, as a power of ten.
