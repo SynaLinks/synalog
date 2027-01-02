@@ -120,3 +120,22 @@ fn a_required_column_has_no_null() {
     assert!(found.assuming.iter().any(|a| a.said == "t.x is never null" && a.kind == "required"));
     assert!(!proof(&rules("Int"), "∀ x, P x → ∃ y, P y ∧ y = x", "duckdb").proved);
 }
+
+/// Z3 stopped in the middle of a polynomial used memory it had freed, which the
+/// `z3-src` of Cargo.toml corrects. Steps, unlike seconds, stop it at the same
+/// places on each run: without the correction, this crashes the tests.
+#[test]
+fn stopping_z3_anywhere_does_not_corrupt_memory() {
+    let cubes = "
+        (declare-fun f (Int) Int) (declare-fun g (Int) Int) (declare-fun h (Int) Int)
+        (assert (exists ((x Int) (y Int) (z Int)) (let ((a (f x)) (b (g y)) (c (h z)))
+            (and (< 0 a 999) (< 0 b 999) (< 0 c 999) (= (+ (* a a a) (* b b b)) (* c c c))))))";
+    for steps in (2000..6000).step_by(20) {
+        let solver = z3::Solver::new();
+        let mut params = z3::Params::new();
+        params.set_u32("rlimit", steps);
+        solver.set_params(&params).unwrap();
+        solver.load_smtlib2(cubes).unwrap();
+        assert_eq!(solver.check(), z3::SatResult::Unknown, "{steps} steps are enough to answer: lower them");
+    }
+}
