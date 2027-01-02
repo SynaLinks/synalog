@@ -1827,6 +1827,29 @@ fn test_a_list_that_holds_no_null_is_returned_as_it_is() {
 }
 
 #[test]
+fn test_a_list_that_may_be_null_is_in_a_record() {
+    let apart = |rules: &str| {
+        compiled("bigquery", &format!("E(a: 1, b: 2);\nE(a: 2, b: 3);\n{rules}"), "Q").contains("IF(l IS NULL, NULL, STRUCT(l AS synalog_l)) AS l")
+    };
+    for rules in ["Q(l: [1]);\nQ(l: null);", "Q(l:) :- l List= (a :- E(a:), a > 5);", "Q(l? List= a) distinct :- E(a:), a > 5;"] {
+        assert!(apart(rules), "{rules}");
+    }
+    for rules in [
+        "Q(l: [1]);\nQ(l: []);",
+        "Q(a:, l? List= b) distinct :- E(a:, b:);",
+        "Q(l:) :- s(l:);",
+        "Q(l: Sort(l)) :- s(l:);",
+        "Q(l:) :- l List= (a :- E(a:), a > 5), l is not null;",
+    ] {
+        assert!(!apart(rules), "{rules}");
+    }
+    // Stored, it is read back null.
+    let sql = compiled("bigquery", "@Ground(P);\nP(l: null);\nP(l: [1]);\nQ(e: l is null) :- P(l:);", "Q");
+    assert!(sql.contains("REPLACE(IF(l IS NULL, NULL, STRUCT(l AS synalog_l)) AS l)"), "{sql}");
+    assert!(sql.contains("REPLACE(l.synalog_l AS l)"), "{sql}");
+}
+
+#[test]
 fn test_a_table_holds_such_a_list_apart_and_is_read_back() {
     let sql = compiled("bigquery", "@Ground(P);\nP(l: [1, null]);\nQ(n: Size(l)) :- P(l:);", "Q");
     assert!(sql.contains(" AS synalog_v FROM UNNEST(l)"), "{sql}");

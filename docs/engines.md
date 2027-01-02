@@ -39,7 +39,7 @@ An array holds no array there: a list in a list is in a record of its own, `{syn
 
 BigQuery neither returns nor stores an array that holds a null. So a list that may hold one is an array of records there, `[{synalog_v: 1}, {synalog_v: null}]` for `[1, null]`, in the rows and in the tables it writes. `synalog … run` gives the list; your own client gives the records. Other lists are plain arrays: to get one from a column that may be null, collect it where `x is not null`, or declare the column `Required`.
 
-A null list is null in a rule (`l is null`, `Size(l)`), but BigQuery writes it as an empty list in a query's rows: to tell them apart there, give `l is null` as a column.
+BigQuery also returns and stores a null array as an empty one. So a list that may be null is in a record there, `{synalog_l: [1, 2]}`, and the record is null where the list is. `synalog … run` gives null; your own client gives the records.
 
 ## ClickHouse
 

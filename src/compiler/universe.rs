@@ -911,7 +911,10 @@ impl SynalogProgram {
                     &|list, variables| Some(nulls_of(list, variables, &columns).element()),
                     &|s, value, mut variables| {
                         nulls::narrow(&mut variables, &s.constraints);
-                        Some(nulls_of(value, &variables, &columns))
+                        let nulls = nulls::narrowed(nulls_of(value, &variables, &columns), value, &s.constraints);
+                        // An aggregate without a key has a row of no rows.
+                        let of_no_row = s.aggregated_fields.iter().any(|f| f == column) && s.distinct_vars.is_empty();
+                        Some(if of_no_row { nulls.or_null() } else { nulls })
                     },
                 );
                 let nulls = of_rules.into_iter().fold(known.clone(), |a, b| a.or(&b.unwrap_or(Nulls::ANYWHERE)));

@@ -1,6 +1,7 @@
 -- Compiled by SynaLog: logic programming for AI agents
 -- SPDX-License-Identifier: Apache-2.0
 
+SELECT * REPLACE(IF(a IS NULL, NULL, STRUCT(a AS synalog_l)) AS a) FROM (
 WITH t_2_T AS (SELECT * FROM (
   
     SELECT
@@ -38,4 +39,5 @@ SELECT
 FROM
   t_2_T AS T, UNNEST(SPLIT(T.s, ",")) as x_4
 WHERE
-  (T.k = 4);
+  (T.k = 4)
+) AS synalog_rows;

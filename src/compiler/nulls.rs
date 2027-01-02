@@ -1,9 +1,9 @@
 // License Apache 2.0: (c) 2025-2026 Yoan Sallami (Synalinks Team)
 
 //! Where a value may hold a null: itself, the elements of a list, the fields
-//! of a record. BigQuery returns and stores no list that holds one, so those
-//! that may are written another way there (`Dialect::held`). What is not
-//! known may be null.
+//! of a record. BigQuery returns and stores no list that holds one, and an
+//! empty list for a null one, so those that may are written another way there
+//! (`Dialect::held`). What is not known may be null.
 
 use std::collections::{BTreeMap, HashMap};
 
@@ -15,6 +15,9 @@ use crate::parser::Json;
 pub struct Nulls {
     /// Whether the value itself may be null.
     pub itself: bool,
+    /// Whether it may be a null list: a column of the database is none, even
+    /// one that may be null, as the database that tells them apart stores none.
+    pub null_list: bool,
     within: Within,
 }
 
@@ -30,26 +33,36 @@ enum Within {
 }
 
 impl Nulls {
-    pub const NEVER: Nulls = Nulls { itself: false, within: Within::Nowhere };
-    pub const ANYWHERE: Nulls = Nulls { itself: true, within: Within::Anywhere };
+    pub const NEVER: Nulls = Nulls { itself: false, null_list: false, within: Within::Nowhere };
+    pub const ANYWHERE: Nulls = Nulls { itself: true, null_list: true, within: Within::Anywhere };
 
     /// Those of a column of a table of the database.
     pub fn stored(required: bool) -> Self {
-        Nulls { itself: !required, within: Within::Stored }
+        Nulls { itself: !required, null_list: false, within: Within::Stored }
     }
 
     fn list(element: Nulls) -> Self {
-        Nulls { itself: true, within: Within::List(Box::new(element)) }
+        Nulls { within: Within::List(Box::new(element)), ..Self::NEVER }
     }
 
-    fn or_null(self) -> Self {
-        Nulls { itself: true, ..self }
+    pub fn or_null(self) -> Self {
+        Nulls { itself: true, null_list: true, ..self }
+    }
+
+    /// A value not null, which holds what this one does.
+    fn not_null(self) -> Self {
+        Nulls { itself: false, null_list: false, ..self }
+    }
+
+    /// Null as well where one of `others` is.
+    fn or_null_with(self, others: impl IntoIterator<Item = Nulls>) -> Self {
+        if others.into_iter().any(|n| n.itself) { self.or_null() } else { self }
     }
 
     /// Those of the elements of a list.
     pub fn element(&self) -> Self {
         match &self.within {
-            Within::Nowhere | Within::Stored => Nulls { itself: false, within: self.within.clone() },
+            Within::Nowhere | Within::Stored => Nulls { within: self.within.clone(), ..Self::NEVER },
             Within::List(element) => (**element).clone(),
             Within::Anywhere | Within::Record(_) => Self::ANYWHERE,
         }
@@ -78,7 +91,7 @@ impl Nulls {
             }
             _ => Within::Anywhere,
         };
-        Nulls { itself: self.itself || other.itself, within }
+        Nulls { itself: self.itself || other.itself, null_list: self.null_list || other.null_list, within }
     }
 
     pub fn of_any(all: impl IntoIterator<Item = Nulls>) -> Self {
@@ -89,22 +102,31 @@ impl Nulls {
 /// Where a predicate's column may hold a null.
 pub type Columns<'a> = &'a dyn Fn(&str, &str) -> Nulls;
 
-/// Take as not null the variables that `conditions`, all true, say are not.
-pub fn narrow<'a>(variables: &mut HashMap<String, Nulls>, conditions: impl IntoIterator<Item = &'a Json>) {
-    for condition in conditions {
-        let Some((name, arguments)) = call_of(condition) else { continue };
-        let not_null = match name {
+/// The expressions that `conditions`, all true, say are not null.
+fn not_null<'a>(conditions: impl IntoIterator<Item = &'a Json>) -> impl Iterator<Item = &'a Json> {
+    conditions.into_iter().filter_map(call_of).flat_map(|(name, mut arguments)| {
+        arguments.truncate(match name {
             // A comparison with a null is not true.
-            "<" | "<=" | ">" | ">=" => &arguments[..],
-            "is not" if arguments.get(1).is_some_and(|e| super::numbers::is_null(e)) => &arguments[..1],
-            _ => continue,
-        };
-        for variable in not_null.iter().filter_map(|e| e.as_object().get("variable")) {
-            if let Some(nulls) = variables.get_mut(&variable.as_object()["var_name"].as_var_name()) {
-                nulls.itself = false;
-            }
+            "<" | "<=" | ">" | ">=" => 2,
+            "is not" if arguments.get(1).is_some_and(|e| super::numbers::is_null(e)) => 1,
+            _ => 0,
+        });
+        arguments
+    })
+}
+
+/// Take as not null the variables that `conditions` say are not.
+pub fn narrow<'a>(variables: &mut HashMap<String, Nulls>, conditions: impl IntoIterator<Item = &'a Json>) {
+    for variable in not_null(conditions).filter_map(|e| e.as_object().get("variable")) {
+        if let Some(nulls) = variables.get_mut(&variable.as_object()["var_name"].as_var_name()) {
+            *nulls = nulls.clone().not_null();
         }
     }
+}
+
+/// `nulls`, those of `expr`, where `conditions` hold.
+pub fn narrowed<'a>(nulls: Nulls, expr: &Json, conditions: impl IntoIterator<Item = &'a Json>) -> Nulls {
+    if not_null(conditions).any(|e| e == expr) { nulls.not_null() } else { nulls }
 }
 
 /// Where `expr` may hold a null.
@@ -115,6 +137,7 @@ pub fn nulls_of(expr: &Json, variables: &HashMap<String, Nulls>, columns: Column
     let of = |e: &Json| nulls_of(e, variables, columns);
     let of_record = |record: &Json| Nulls {
         itself: false,
+        null_list: false,
         within: Within::Record(record.as_object()["field_value"].as_array().iter().map(|f| f.as_object())
             .filter(|f| f["field"].is_string())
             .map(|f| {
@@ -133,7 +156,7 @@ pub fn nulls_of(expr: &Json, variables: &HashMap<String, Nulls>, columns: Column
         }
         let elements = literal.get("the_list").and_then(|l| l.as_object().get("element"));
         return match elements {
-            Some(elements) => Nulls { itself: false, ..Nulls::list(Nulls::of_any(elements.as_array().iter().map(of))) },
+            Some(elements) => Nulls::list(Nulls::of_any(elements.as_array().iter().map(of))),
             None => Nulls::NEVER,
         };
     }
@@ -189,18 +212,22 @@ pub fn nulls_of(expr: &Json, variables: &HashMap<String, Nulls>, columns: Column
     match name {
         "Count" => Nulls::NEVER,
         "List" | "Set" => Nulls::list(of(first)),
-        "Array" => Nulls::list(part(1)),
-        "ArgMaxK" | "ArgMinK" => Nulls::list(part(0)),
+        "Array" => Nulls::list(part(1)).or_null(),
+        "ArgMaxK" | "ArgMinK" => Nulls::list(part(0)).or_null(),
         "ArgMax" | "ArgMin" => part(0).or_null(),
-        "Range" | "Split" => Nulls::list(Nulls::NEVER),
-        "Sort" | "Unique" | "Min" | "Max" | "AnyValue" | "SynalogPicked" | "SynalogHeld" => of(first).or_null(),
-        "ValueOfUnnested" | "MagicalEntangle" => of(first),
+        "Range" | "Split" => Nulls::list(Nulls::NEVER).or_null_with(of_arguments()),
+        "SynalogPicked" | "SynalogHeld" => of(first).or_null(),
+        // Of no row an aggregate is null, which its rule or combine tells.
+        "Sort" | "Unique" | "Min" | "Max" | "AnyValue" | "ValueOfUnnested" | "MagicalEntangle" => of(first),
         "Element" => of(first).element().or_null(),
         "ArrayConcat" => Nulls::of_any(of_arguments()),
-        "Coalesce" => Nulls { itself: of_arguments().all(|n| n.itself), ..Nulls::of_any(of_arguments()) },
+        "Coalesce" => {
+            let any = Nulls::of_any(of_arguments());
+            Nulls { itself: of_arguments().all(|n| n.itself), null_list: of_arguments().all(|n| n.null_list), ..any }
+        }
         // Null of a null alone.
         "+" | "-" | "*" | "++" | "Upper" | "Lower" | "Trim" | "ToString" | "ToInt64" | "ToFloat64" | "Abs" | "Sign"
-        | "Floor" | "Ceil" | "Round" | "Length" => Nulls { itself: of_arguments().any(|n| n.itself), ..Nulls::NEVER },
+        | "Floor" | "Ceil" | "Round" | "Length" => Nulls::NEVER.or_null_with(of_arguments()),
         _ => Nulls::ANYWHERE,
     }
 }

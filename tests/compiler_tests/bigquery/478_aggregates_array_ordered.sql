@@ -1,6 +1,7 @@
 -- Compiled by SynaLog: logic programming for AI agents
 -- SPDX-License-Identifier: Apache-2.0
 
+SELECT * REPLACE(IF(l IS NULL, NULL, STRUCT(l AS synalog_l)) AS l) FROM (
 WITH t_3_V AS (SELECT * FROM (
   
     SELECT
@@ -21,4 +22,5 @@ WITH t_3_V AS (SELECT * FROM (
 SELECT
   ARRAY_AGG(t_0_V.v order by t_0_V.k = t_0_V.k desc, [t_0_V.k][offset(0)]) AS l
 FROM
-  t_3_V AS t_0_V;
+  t_3_V AS t_0_V
+) AS synalog_rows;

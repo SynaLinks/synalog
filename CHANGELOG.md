@@ -120,6 +120,7 @@ carries it.
 - `in`: a null sought in a list that is empty or holds nulls alone gives null on every engine, where it was false on PostgreSQL and DuckDB. On ClickHouse, a list of whole numbers can be sought among lists of floats, and the other way round.
 - PostgreSQL: a rule can read the elements of `[null]` as numbers.
 - DuckDB before 2.0 (the last for Python 3.10): a list or a record of whole numbers is no longer equal to a constant one of floats near them, as `[2]` was to `[2.5]`.
+- BigQuery: a null list is null in the rows and the tables, where it was an empty list. One that may be null is in a record there, `{synalog_l: [1, 2]}`, null with it.
 - BigQuery: a list that holds a null is returned and stored, where the query failed. One that may hold a null is an array of records there, `{synalog_v: 1}`: `synalog … run` gives the list, your own client the records.
 - `ToString` of an infinity is `Infinity` or `-Infinity` on every engine: BigQuery and SQLite wrote `inf`.
 - BigQuery: assertions are proved, as on the other engines. The end-to-end tests run there too, on an emulator (docs/engines.md).

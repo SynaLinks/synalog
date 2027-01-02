@@ -1,6 +1,8 @@
 -- Compiled by SynaLog: logic programming for AI agents
 -- SPDX-License-Identifier: Apache-2.0
 
+SELECT * EXCEPT(synalog_row) REPLACE(IF(top2 IS NULL, NULL, STRUCT(top2 AS synalog_l)) AS top2, IF(bottom1 IS NULL, NULL, STRUCT(bottom1 AS synalog_l)) AS bottom1) FROM (
+SELECT *, ROW_NUMBER() OVER (ORDER BY team NULLS LAST) AS synalog_row FROM (
 WITH t_3_Score AS (SELECT * FROM (
   
     SELECT
@@ -45,4 +47,7 @@ SELECT
   TeamLeaders.top2 AS top2,
   TeamLeaders.bottom1 AS bottom1
 FROM
-  t_0_TeamLeaders AS TeamLeaders ORDER BY team NULLS LAST;
+  t_0_TeamLeaders AS TeamLeaders ORDER BY team NULLS LAST
+) AS _numbered
+) AS synalog_rows
+ORDER BY synalog_row;

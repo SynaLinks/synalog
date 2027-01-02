@@ -1,6 +1,8 @@
 -- Compiled by SynaLog: logic programming for AI agents
 -- SPDX-License-Identifier: Apache-2.0
 
+SELECT * EXCEPT(synalog_row) REPLACE(IF(skills IS NULL, NULL, STRUCT(skills AS synalog_l)) AS skills) FROM (
+SELECT *, ROW_NUMBER() OVER (ORDER BY name NULLS LAST) AS synalog_row FROM (
 WITH t_3_Team AS (SELECT * FROM (
   
     SELECT
@@ -38,4 +40,7 @@ SELECT
   SkillsByPerson.name AS name,
   SkillsByPerson.skills AS skills
 FROM
-  t_0_SkillsByPerson AS SkillsByPerson ORDER BY name NULLS LAST;
+  t_0_SkillsByPerson AS SkillsByPerson ORDER BY name NULLS LAST
+) AS _numbered
+) AS synalog_rows
+ORDER BY synalog_row;
