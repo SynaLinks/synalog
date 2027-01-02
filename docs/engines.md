@@ -29,9 +29,11 @@ Each engine has its own SQL generation for:
 - regex matching,
 - standard library function names and arities.
 
-Synalog handles these differences in the compiler, so the same program compiles for every engine. The portable subset of the language is the whole language.
+Synalog handles these differences in the compiler, so the same program compiles for every engine. The portable subset of the language is the whole language. Each engine is tested by running programs on it, but [BigQuery](#bigquery).
 
 ## BigQuery
+
+The automated tests compare the SQL written for BigQuery with the SQL expected, but run none of it: they have no BigQuery to run it on. The programs of the tests were tried by hand on a local emulator, which cannot run them all and has no NaN. So check your first results there, those with a NaN above all.
 
 An array holds no array there: a list in a list is in a record of its own, `{synalog_l: [1, 2]}`, in the SQL and in the tables it writes. `synalog … run` gives the list; your own client gives the record. Lists and records, which BigQuery does not order, are compared by a text that a temporary JavaScript function writes.
 
