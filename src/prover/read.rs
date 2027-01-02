@@ -11,6 +11,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
+use super::digits::Form;
 use super::step::OneStep;
 use super::Dialect;
 use crate::compiler::numbers::{numbers_of, Number, Numbers};
@@ -24,8 +25,11 @@ pub enum Kind {
     Any,
     /// Compared with a number, never computed with: maybe decimals.
     Number,
-    /// Computed with, so integers: what floats give depends on rounding.
+    /// Computed with: integers, unless of a type known to be another.
     Integer,
+    /// Decimals computed with, and floats the rules compute: numbers of
+    /// arithmetic, each as the engine holds it ([`Form`]).
+    Real,
     Text,
     Bool,
 }
@@ -41,6 +45,13 @@ pub enum Term {
     Truth(Box<Cond>),
     /// `+`, `-` or `*`, of integers.
     Arithmetic(char, Box<Term>, Box<Term>),
+    /// `+`, `-`, `*` or `/`, one a decimal or a float, or a quotient. With the
+    /// forms of the operands.
+    Real(char, Box<Term>, Box<Term>, [Form; 2]),
+    /// `%`, of integers.
+    Remainder(Box<Term>, Box<Term>),
+    /// `-x`, exact for any number.
+    Opposite(Box<Term>),
     /// `ToInt64` of a value of a class.
     ToInteger(Box<Term>, Class),
     If(Box<Cond>, Box<Term>, Box<Term>),
@@ -48,8 +59,9 @@ pub enum Term {
 
 #[derive(Debug)]
 pub enum Cond {
-    /// The operator, the class compared.
-    Compare(&'static str, Class, Term, Term),
+    /// The operator, the class compared, and the forms of the sides, which
+    /// numbers of arithmetic have: their classes may then differ.
+    Compare(&'static str, Class, Term, Term, [Option<Form>; 2]),
     IsNull(Term),
     Bool(bool),
     /// A boolean value, as a condition.
@@ -64,6 +76,8 @@ pub enum Cond {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Aggregate {
     Sum,
+    /// A sum of floats: each step is rounded.
+    SumOfFloats,
     Min,
     Max,
     /// Of the distinct values.
@@ -74,8 +88,8 @@ pub enum Aggregate {
 pub struct Rule {
     /// The predicates read: the variable of each column.
     pub reads: Vec<(String, Vec<(String, String)>)>,
-    /// `x in [...]`: a variable and the values it takes.
-    pub lists: Vec<(String, Vec<Term>)>,
+    /// `x in [...]`: a variable, its class and the values it takes.
+    pub lists: Vec<(String, Class, Vec<Term>)>,
     pub conditions: Vec<Cond>,
     pub columns: Vec<(String, Term)>,
     pub aggregates: Vec<(String, Aggregate, Term)>,
@@ -107,6 +121,8 @@ pub struct Program {
     /// collation then matter. Those only grouped by are not compared with
     /// anything the statement says.
     compared: BTreeSet<Class>,
+    /// How the numbers of a predicate's columns are held, where it is known.
+    forms: HashMap<(String, String), Form>,
     /// The tables' columns declared without a null.
     pub required: BTreeSet<(String, String)>,
 }
@@ -115,7 +131,7 @@ pub struct Program {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Assumed {
     pub said: String,
-    /// What the columns hold: "integer", "number", "text", "boolean" or, of
+    /// What the columns hold: "integer", "decimal", "number", "text", "boolean" or, of
     /// values only compared, "value"; "required" of one declared without a null.
     pub kind: &'static str,
     /// Tables and columns, all of one type.
@@ -123,6 +139,9 @@ pub struct Assumed {
 }
 
 type Result<T> = std::result::Result<T, String>;
+
+const MIXED: &str = "integers, decimals and floats are one value here, or a column of a type that is not known is one with them, \
+     and engines convert each in their own way: give each a column of its own, or declare its type, as in 'x ~ Decimal(12, 2)'";
 
 impl Program {
     pub fn class_of(&self, mut class: Class) -> Class {
@@ -140,6 +159,28 @@ impl Program {
         self.columns.get(&(predicate.to_string(), column.to_string())).copied()
     }
 
+    pub fn form(&self, predicate: &str, column: &str) -> Option<Form> {
+        self.forms.get(&(predicate.to_string(), column.to_string())).copied()
+    }
+
+    /// An error unless it is known how each column holds the decimals and the
+    /// floats it is computed with.
+    fn check_fractions(&self) -> Result<()> {
+        let mut fractions: Vec<_> = self.columns.iter().filter(|(_, class)| self.kind(**class) == Kind::Real).collect();
+        fractions.sort();
+        for ((predicate, column), _) in fractions {
+            let form = self.form(predicate, column);
+            if self.unknown.contains(predicate) {
+                return Err("a recursion that computes decimals or floats is not followed: compute them outside it".to_string());
+            }
+            let stored = self.tables.contains_key(predicate);
+            if form.is_none() || (stored && !matches!(form, Some(Form::Decimal { .. }))) {
+                return Err(format!("of {predicate}.{column}: {MIXED}"));
+            }
+        }
+        Ok(())
+    }
+
     /// What the columns of the tables must hold for the formula to describe
     /// the queries: engines convert values of different types to compare
     /// them, each in its own way.
@@ -154,6 +195,11 @@ impl Program {
         }
         let mut assuming: Vec<Assumed> = held
             .into_iter()
+            // Of decimals computed with, each has digits of its own.
+            .flat_map(|(class, columns)| match self.kinds[class] {
+                Kind::Real => columns.into_iter().map(|column| (class, vec![column])).collect(),
+                _ => vec![(class, columns)],
+            })
             .filter_map(|(class, columns)| {
                 let (verb, one_type) = if columns.len() == 1 { ("holds", "") } else { ("hold", " of one type") };
                 // A NaN matters to a comparison alone.
@@ -169,6 +215,10 @@ impl Program {
                     Kind::Integer => "64-bit integers".to_string(),
                     Kind::Text => "text without a collation".to_string(),
                     Kind::Bool => "booleans".to_string(),
+                    Kind::Real => match self.forms.get(&columns[0]) {
+                        Some(Form::Decimal { whole, scale }) => format!("Decimal({}, {scale})", whole + scale),
+                        form => unreachable!("check_fractions left {form:?}"),
+                    },
                 };
                 let what = if apart { format!("{what}, no floats") } else { what };
                 let names: Vec<String> = columns.iter().map(|(table, column)| format!("{table}.{column}")).collect();
@@ -206,6 +256,10 @@ impl Program {
             (x, y) if x == y => x,
             (Kind::Any, x) | (x, Kind::Any) => x,
             (Kind::Number, Kind::Integer) | (Kind::Integer, Kind::Number) => Kind::Integer,
+            (Kind::Number, Kind::Real) | (Kind::Real, Kind::Number) => Kind::Real,
+            (Kind::Integer, Kind::Real) | (Kind::Real, Kind::Integer) => {
+                return Err(MIXED.to_string())
+            }
             (x, y) => {
                 return Err(format!(
                     "a {} is compared with a {}, which engines do each in their own way: convert one of them",
@@ -231,6 +285,7 @@ impl Kind {
             Kind::Any => "value",
             Kind::Number => "number",
             Kind::Integer => "integer",
+            Kind::Real => "decimal",
             Kind::Text => "text",
             Kind::Bool => "boolean",
         }
@@ -247,6 +302,7 @@ pub fn read(program: &SynalogProgram, step: Option<(&OneStep, &SynalogProgram)>,
     for predicate in predicates {
         reader.predicate(predicate)?;
     }
+    reader.read.check_fractions()?;
     Ok(reader.read)
 }
 
@@ -256,6 +312,7 @@ struct Scope {
     classes: HashMap<String, Class>,
     /// Which numbers they are, as the compiler knows it.
     numbers: HashMap<String, Numbers>,
+    forms: HashMap<String, Form>,
 }
 
 struct Reader<'a> {
@@ -275,16 +332,24 @@ impl Reader<'_> {
             ));
         }
         self.read.rules.insert(name.to_string(), Vec::new());
+        let mut forms: HashMap<String, Option<Form>> = HashMap::new();
         for rule in self.program.get_predicate_rules(name) {
-            let rule = self.rule(&rule, &Scope::default(), Some(name))?;
+            let (rule, given) = self.rule(&rule, &Scope::default(), Some(name))?;
+            for (column, form) in given {
+                forms.entry(column).and_modify(|all| *all = all.zip(form).and_then(|(a, b)| a.or(b))).or_insert(form);
+            }
             self.read.rules.get_mut(name).unwrap().push(rule);
         }
+        let known = forms.into_iter().filter_map(|(column, form)| Some(((name.to_string(), column), form?)));
+        self.read.forms.extend(known);
         Ok(())
     }
 
     /// Read one rule of `predicate`, or what a negation holds, `outer` then
-    /// giving the variables of the rule around it.
-    fn rule(&mut self, rule: &Json, outer: &Scope, predicate: Option<&str>) -> Result<Rule> {
+    /// giving the variables of the rule around it. With the forms of what it
+    /// gives.
+    #[allow(clippy::type_complexity)]
+    fn rule(&mut self, rule: &Json, outer: &Scope, predicate: Option<&str>) -> Result<(Rule, Vec<(String, Option<Form>)>)> {
         let program = self.program;
         let vocabulary = outer.classes.keys().map(|v| (v.clone(), String::new())).collect();
         let mut s = program
@@ -319,6 +384,17 @@ impl Reader<'_> {
                     .entry(source.clone())
                     .or_default()
                     .extend(columns.iter().map(|(column, _)| column.clone()));
+                for (column, _) in &columns {
+                    let column = (source.clone(), column.clone());
+                    let form = match self.column_numbers(source, &column.1) {
+                        Some(Numbers::Of(Number::Int)) => Some(Form::INT),
+                        _ => program.decimal_columns.get(&column).map(|(digits, scale)| Form::Decimal { whole: digits - scale, scale: *scale }),
+                    };
+                    // Those of a step are computed: without the bound of a type.
+                    if let Some(form) = form.filter(|_| !self.read.unknown.contains(source)) {
+                        self.read.forms.insert(column, form);
+                    }
+                }
                 let named = columns.iter().map(|(column, _)| (source.clone(), column.clone()));
                 self.read.required.extend(named.filter(|column| program.required_columns.contains(column)));
                 // What a step holds is what the rules give: of the same types.
@@ -328,6 +404,11 @@ impl Reader<'_> {
                         let (held, given) = (self.read.column_class(source, column), self.read.column_class(given, column));
                         self.read.unify(held, given)?;
                     }
+                }
+            }
+            for (column, var) in &columns {
+                if let Some(form) = self.read.form(source, column) {
+                    scope.forms.insert(var.clone(), form);
                 }
             }
             read.reads.push((source.clone(), columns));
@@ -356,22 +437,34 @@ impl Reader<'_> {
             if let Some(number) = self.numbers_of(list, &scope) {
                 scope.numbers.insert(element.clone(), number);
             }
-            read.lists.push((element.clone(), values));
+            let form = values.iter().map(|value| self.form(value, &scope)).reduce(|a, b| a.zip(b).and_then(|(a, b)| a.or(b)));
+            if let Some(form) = form.flatten() {
+                scope.forms.insert(element.clone(), form);
+            }
+            read.lists.push((element.clone(), class, values));
         }
         for constraint in &s.constraints {
             read.conditions.push(self.condition(constraint, &scope)?);
         }
         // What a negation gives is whether it has a row.
-        let Some(predicate) = predicate else { return Ok(read) };
+        let Some(predicate) = predicate else { return Ok((read, Vec::new())) };
+        let mut forms = Vec::new();
         for (column, expression) in &s.select {
             let class = self.read.column_class(predicate, column);
             if s.aggregated_fields.contains(column) {
                 let (aggregate, value, value_class) = self.aggregate(expression, &scope)?;
                 self.read.unify(class, value_class)?;
+                let form = self.form(&value, &scope);
+                forms.push((column.clone(), match aggregate {
+                    Aggregate::Sum | Aggregate::SumOfFloats => form.and_then(Form::sum),
+                    Aggregate::Count => Some(Form::INT),
+                    Aggregate::Min | Aggregate::Max => form,
+                }));
                 read.aggregates.push((column.clone(), aggregate, value));
             } else {
                 let (value, value_class) = self.term(expression, &scope)?;
                 self.read.unify(class, value_class)?;
+                forms.push((column.clone(), self.form(&value, &scope)));
                 read.columns.push((column.clone(), value));
             }
         }
@@ -387,24 +480,31 @@ impl Reader<'_> {
                 "'{predicate}' aggregates rows its key already tells apart: remove 'distinct' or its aggregates"
             ));
         }
-        Ok(read)
+        Ok((read, forms))
     }
 
     /// An aggregate, the value it takes of each row, and its result's class.
     fn aggregate(&mut self, expression: &Json, scope: &Scope) -> Result<(Aggregate, Term, Class)> {
         if let Some((name, arguments)) = call(expression) {
-            let aggregate = match name {
+            let mut aggregate = match name {
                 "Agg+" | "Sum" => Some(Aggregate::Sum),
                 "Min" => Some(Aggregate::Min),
                 "Max" => Some(Aggregate::Max),
                 "Count" => Some(Aggregate::Count),
                 _ => None,
             };
-            if let (Some(aggregate), [argument]) = (aggregate, arguments.as_slice()) {
+            if let (Some(aggregate), [argument]) = (&mut aggregate, arguments.as_slice()) {
                 let (value, class) = self.term(argument, scope)?;
-                if aggregate == Aggregate::Sum {
-                    self.read.require(class, Kind::Integer)?;
+                if *aggregate == Aggregate::Sum {
+                    let form = self.numeric(&value, class, scope)?;
+                    if form.sum().is_none() {
+                        return Err(too_many_digits(expression));
+                    }
+                    if !form.is_exact() || (self.read.dialect.decimals_in_floats && !form.is_whole()) {
+                        *aggregate = Aggregate::SumOfFloats;
+                    }
                 }
+                let aggregate = *aggregate;
                 if aggregate == Aggregate::Count {
                     return Ok((aggregate, value, self.read.fresh(Kind::Integer)));
                 }
@@ -444,13 +544,18 @@ impl Reader<'_> {
         if let Some(literal) = literal(e) {
             if let Some(number) = literal.get("the_number") {
                 let number = number.as_object()["number"].as_str();
-                if number.parse::<i64>().is_err() {
-                    return Err(format!(
-                        "the number {number} is not a 64-bit integer, and only comparisons with one are followed: \
-                         compute in integers (cents, not euros)"
-                    ));
+                let (term, class) = self.number(number);
+                match Form::literal(number) {
+                    Some(form) if form.is_whole() => {}
+                    Some(_) => self.read.require(class, Kind::Real)?,
+                    None => {
+                        return Err(format!(
+                            "the number {number} is past 64 bits, and only comparisons with one are followed: \
+                             compute with smaller numbers, or write it as a float, {number}.0"
+                        ))
+                    }
                 }
-                return Ok(self.number(number));
+                return Ok((term, class));
             }
             if let Some(text) = literal.get("the_string") {
                 let class = self.read.fresh(Kind::Text);
@@ -476,29 +581,58 @@ impl Reader<'_> {
         if let Some((name, arguments)) = call(e) {
             match (name, arguments.as_slice()) {
                 ("ValueOfUnnested", [value]) | ("MagicalEntangle", [value, _]) => return self.term(value, scope),
-                ("+" | "-" | "*", [left, right]) => {
-                    let (left, class) = self.integer(left, scope)?;
-                    let (right, right_class) = self.integer(right, scope)?;
-                    self.read.unify(class, right_class)?;
+                ("+" | "-" | "*" | "/", [left, right]) => {
+                    let (left, class) = self.term(left, scope)?;
+                    let (right, right_class) = self.term(right, scope)?;
+                    let forms = [self.numeric(&left, class, scope)?, self.numeric(&right, right_class, scope)?];
                     let operator = name.chars().next().unwrap();
-                    return Ok((Term::Arithmetic(operator, Box::new(left), Box::new(right)), class));
+                    if operator != '/' && forms.iter().all(|form| form.is_whole()) {
+                        self.read.unify(class, right_class)?;
+                        return Ok((Term::Arithmetic(operator, Box::new(left), Box::new(right)), class));
+                    }
+                    let term = Term::Real(operator, Box::new(left), Box::new(right), forms);
+                    if self.form(&term, scope).is_none() {
+                        return Err(if operator == '/' && !forms[1].is_exact() {
+                            format!(
+                                "{} divides by a float, which may be near zero and the quotient infinite: \
+                                 divide by an integer, a decimal, or a number written out",
+                                written(e)
+                            )
+                        } else {
+                            too_many_digits(e)
+                        });
+                    }
+                    return Ok((term, self.read.fresh(Kind::Real)));
+                }
+                ("%", [left, right]) => {
+                    let (left, class) = self.term(left, scope)?;
+                    let (right, right_class) = self.term(right, scope)?;
+                    let forms = [self.numeric(&left, class, scope)?, self.numeric(&right, right_class, scope)?];
+                    if !forms.iter().all(|form| form.is_whole()) {
+                        return Err(format!("{} is a remainder of decimals: only that of integers is followed", written(e)));
+                    }
+                    return Ok((Term::Remainder(Box::new(left), Box::new(right)), self.read.fresh(Kind::Integer)));
                 }
                 ("-", [value]) => {
-                    let (value, class) = self.integer(value, scope)?;
-                    let zero = Term::Number("0".to_string(), class);
-                    return Ok((Term::Arithmetic('-', Box::new(zero), Box::new(value)), class));
+                    let (value, class) = self.term(value, scope)?;
+                    self.numeric(&value, class, scope)?;
+                    return Ok((Term::Opposite(Box::new(value)), class));
                 }
                 ("ToInt64", [value]) => {
                     let (value, class) = self.term(value, scope)?;
                     return Ok((Term::ToInteger(Box::new(value), class), self.read.fresh(Kind::Integer)));
                 }
                 ("Abs", [value]) => {
-                    let (inner, class) = self.integer(value, scope)?;
-                    let (again, _) = self.integer(value, scope)?;
-                    let (tested, _) = self.integer(value, scope)?;
-                    let zero = || Term::Number("0".to_string(), class);
-                    let negative = Cond::Compare("<", class, tested, zero());
-                    let opposite = Term::Arithmetic('-', Box::new(zero()), Box::new(again));
+                    // Three times the value, in one class: a term is not copied.
+                    let (inner, class) = self.term(value, scope)?;
+                    let form = self.numeric(&inner, class, scope)?;
+                    let (again, again_class) = self.term(value, scope)?;
+                    let (tested, tested_class) = self.term(value, scope)?;
+                    self.read.unify(class, again_class)?;
+                    self.read.unify(class, tested_class)?;
+                    let zero = Term::Number("0".to_string(), class);
+                    let negative = Cond::Compare("<", class, tested, zero, [Some(form), Some(Form::NULL)]);
+                    let opposite = Term::Opposite(Box::new(again));
                     return Ok((Term::If(Box::new(negative), Box::new(opposite), Box::new(inner)), class));
                 }
                 ("Ifnull", [value, otherwise]) => {
@@ -516,7 +650,7 @@ impl Reader<'_> {
         // A condition as a value (`big: x > 10`).
         let condition = self.condition_of_values(e, scope)?.ok_or_else(|| {
             format!(
-                "{} is not followed: only comparisons and integer arithmetic (+, -, *) are; \
+                "{} is not followed: only comparisons and arithmetic (+, -, *, /, %) are; \
                  state the property of the rows before it, or compute it in a table",
                 written(e)
             )
@@ -537,10 +671,33 @@ impl Reader<'_> {
         }
     }
 
-    fn integer(&mut self, e: &Json, scope: &Scope) -> Result<(Term, Class)> {
-        let (term, class) = self.term(e, scope)?;
-        self.read.require(class, Kind::Integer)?;
-        Ok((term, class))
+    /// The form of a value that is computed with: of a type that is not known,
+    /// it is taken for an integer.
+    fn numeric(&mut self, term: &Term, class: Class, scope: &Scope) -> Result<Form> {
+        let form = self.form(term, scope).unwrap_or(Form::INT);
+        self.read.require(class, if form.is_whole() { Kind::Integer } else { Kind::Real })?;
+        Ok(form)
+    }
+
+    /// How a number is held, when that is known.
+    fn form(&self, term: &Term, scope: &Scope) -> Option<Form> {
+        match term {
+            Term::Var(name) => scope.forms.get(name).copied(),
+            Term::Null => Some(Form::NULL),
+            Term::Number(number, _) => Form::literal(number),
+            Term::Arithmetic(..) | Term::Remainder(..) | Term::ToInteger(..) => Some(Form::INT),
+            Term::Real('/', _, right, [a, b]) => {
+                let literal = match &**right {
+                    Term::Number(number, _) => Some(number.as_str()),
+                    _ => None,
+                };
+                Form::quotient(*a, *b, literal)
+            }
+            Term::Real(operator, _, _, [a, b]) => Form::of(*operator, *a, *b),
+            Term::Opposite(value) => self.form(value, scope),
+            Term::If(_, then, otherwise) => self.form(then, scope)?.or(self.form(otherwise, scope)?),
+            Term::Text(..) | Term::Truth(_) => None,
+        }
     }
 
     fn condition(&mut self, e: &Json, scope: &Scope) -> Result<Cond> {
@@ -561,7 +718,7 @@ impl Reader<'_> {
         let Some((name, arguments)) = call(e) else { return Ok(None) };
         Ok(Some(match (name, arguments.as_slice()) {
             ("IsNull", [value]) => match value.as_object().get("combine") {
-                Some(negated) if is_negation(negated) => Cond::Nothing(Box::new(self.rule(negated, scope, None)?)),
+                Some(negated) if is_negation(negated) => Cond::Nothing(Box::new(self.rule(negated, scope, None)?.0)),
                 Some(_) => return Ok(None),
                 None => Cond::IsNull(self.term(value, scope)?.0),
             },
@@ -586,16 +743,39 @@ impl Reader<'_> {
                 let known = numbers.iter().all(Option::is_some) || numbers.contains(&Some(Numbers::Of(Number::Float)));
                 let (left, class) = self.side(left, scope)?;
                 let (right, right_class) = self.side(right, scope)?;
-                self.read.unify(class, right_class)?;
+                let forms = [self.form(&left, scope), self.form(&right, scope)];
+                let literal = |term: &Term| matches!(term, Term::Number(..) | Term::Null);
+                // An integer and a decimal keep their classes: nothing is
+                // converted but to compare them.
+                let fractions = forms.map(|form| form.is_some_and(|form| !form.is_whole()));
+                let apart = [class, right_class].iter().any(|c| self.read.kind(*c) == Kind::Real)
+                    || (fractions[0] != fractions[1] && !literal(&left) && !literal(&right));
+                if apart {
+                    for (side, class) in [(&left, class), (&right, right_class)] {
+                        if !matches!(side, Term::Null) {
+                            self.numeric(side, class, scope)?;
+                        }
+                    }
+                } else {
+                    self.read.unify(class, right_class)?;
+                }
                 self.read.compared.insert(class);
                 if !known {
                     self.read.numbers_unknown.insert(class);
                 }
-                Cond::Compare(operator, class, left, right)
+                Cond::Compare(operator, class, left, right, forms)
             }
             _ => return Ok(None),
         }))
     }
+}
+
+fn too_many_digits(e: &Json) -> String {
+    format!(
+        "{} has more digits than every engine keeps, 38 in all and 6 after the point, or than a float holds: \
+         declare fewer, as in Decimal(12, 2)",
+        written(e)
+    )
 }
 
 /// The function `e` calls, with its arguments.

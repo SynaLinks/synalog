@@ -578,6 +578,9 @@ pub struct SynalogProgram {
     column_nulls: RefCell<HashMap<(String, String), Nulls>>,
     /// The tables' columns declared `Required`, without a null.
     pub required_columns: HashSet<(String, String)>,
+    /// Those that hold decimals, declared or as the database says: their
+    /// digits in all, and after the point.
+    pub decimal_columns: HashMap<(String, String), (u32, u32)>,
     /// Required type definitions from type inference.
     pub required_type_definitions: HashMap<String, String>,
     /// The columns of tables, by table and name, the database says hold
@@ -625,6 +628,10 @@ impl SynalogProgram {
             .iter()
             .filter(|declared| matches!(declared.of, DeclaredType::Required(_)))
             .map(|declared| (declared.table.clone(), declared.column.clone()))
+            .collect();
+        let decimal_columns = declared
+            .iter()
+            .filter_map(|declared| Some(((declared.table.clone(), declared.column.clone()), declared.of.digits()?)))
             .collect();
         let column_numbers = declared
             .into_iter()
@@ -775,6 +782,7 @@ impl SynalogProgram {
             column_numbers: RefCell::new(column_numbers),
             column_nulls: RefCell::default(),
             required_columns,
+            decimal_columns,
             required_type_definitions: HashMap::new(),
             unsigned: HashMap::new(),
             built_record_types: RefCell::new(IndexMap::new()),
@@ -810,6 +818,9 @@ impl SynalogProgram {
             for (column, of) in columns {
                 let known = numbers.entry((table.clone(), column.clone())).or_default();
                 *known = known.take().or_else(|| Numbers::declared(of));
+                if let Some(digits) = of.digits() {
+                    self.decimal_columns.entry((table.clone(), column.clone())).or_insert(digits);
+                }
             }
         }
         Ok(())

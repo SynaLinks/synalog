@@ -15,6 +15,7 @@ from __future__ import annotations
 import os
 import random
 import re
+from decimal import Decimal
 
 import pytest
 from click.testing import CliRunner
@@ -94,8 +95,8 @@ NOT_PROVED = {
     "a sum without rows": ("P(v? += v) distinct :- t(v:), v > 0;", "∃ v, P v ∧ v > 0", "counterexample"),
     "texts under a collation": (
         'P(s:) :- t(s:), s == "Paid";', '∀ s, P s → s ≠ "PAID"', "counterexample"),
-    "floats": ("P(x: a / 3) :- t(a:);", "∀ x, P x → x = x", "'a / 3' is not followed"),
-    "decimals computed with": ("P(x: a + 0.5) :- t(a:);", "∀ x, P x → x > 0", "0.5 is not a 64-bit integer"),
+    "powers": ("P(x: a ^ 3) :- t(a:);", "∀ x, P x → x = x", "'a ^ 3' is not followed"),
+    "remainders of fractions": ("P(x: a % 0.5) :- t(a:);", "∀ x, P x → x < 1", "'a % 0.5' is a remainder of decimals"),
     "numbers floats confuse": (
         "P(x:) :- t(x:), x >= 16777217;", "∀ x, P x → x > 16777216", "not exact in a column of floats"),
     "decimals floats confuse": (
@@ -320,6 +321,67 @@ def test_a_proof_for_other_types_is_not_one_here(tmp_path):
     assert "proved" not in verified(tmp_path, [3.5, 4.5]).output
 
 
+#: What is nearly true of fractions: a rule over a and b, two integers or two
+#: decimals, a statement, and a row that violates it.
+NEARLY = {
+    "a part is below the whole": ("x: a / b, y: a :- a > 0, b > a", "x < 1", "BIGINT", 2**53, 2**53 + 1),
+    "a remainder is 0 or 1": ("x: a % 2, y: a", "x = 0 ∨ x = 1", "BIGINT", -1, 0),
+    "dividing and multiplying back": ("x: a / b * b, y: a :- b > 0", "x = y", "BIGINT", 1, 49),
+    "a quotient is never null": ("x: (if a / b is null then 1 else 0), y: a", "x = 0", "BIGINT", 1, 0),
+    "a small share is not 0": ("x: a / b, y: a :- a > 0, b > 0", "x > 0.01", "DECIMAL(12, 2)", "0.01", "9999999999.99"),
+    "a price at a rate": ("x: a * 1.1, y: a :- a > 0", "x ≤ y + 1", "DECIMAL(12, 2)", "100.00", "0.00"),
+}
+
+
+@pytest.mark.parametrize("engine", ENGINES)
+@pytest.mark.parametrize("name", NEARLY)
+def test_what_is_nearly_true_of_fractions_is_not_proved(name, engine):
+    rule, statement, type_, a, b = NEARLY[name]
+    head, _, conditions = rule.partition(" :- ")
+    declared = "Int" if type_ == "BIGINT" else "Decimal(12, 2)"
+    source = f"T(a:, b:) :- t(a:, b:), a ~ {declared}, b ~ {declared};\nP({head}) :- {', '.join(filter(None, ['T(a:, b:)', conditions]))};"
+    source += f'\n@Assert(P, s: "∀ x y, P x y → {statement}");'
+    assert not synalog.prove(source, "P", "s", engine=engine)["proved"]
+    with ENGINES[engine]() as session:
+        session.conn.execute(f"CREATE TABLE t (a {type_}, b {type_})")
+        session.conn.execute(f"INSERT INTO t VALUES ({a}, {b})")
+        assert session.run(synalog.counterexamples(source, "P", "s", engine=engine))[1]
+
+
+SHARES = """Sale(shop:, price:, qty:) :- sale(shop:, price:, qty:), price ~ Decimal(12, 2), qty ~ Int;
+Revenue(shop:, total? += price * qty) distinct :- Sale(shop:, price:, qty:);
+All(total? += total) distinct :- Revenue(total:);
+Share(shop:, share: total / all) :- Revenue(shop:, total:), All(total: all), all > 0, total <= all;
+Bin(shop:, bin: qty % 10) :- Sale(shop:, qty:);
+@Assert(Sale, positive: "∀ s p q, Sale s p q → p > 0 ∧ q > 0");
+@Assert(Revenue, positive: "∀ s t, Revenue s t → t > 0");
+@Assert(Share, a_part: "∀ s x, Share s x → x ≥ 0 ∧ x ≤ 1");
+@Assert(Bin, small: "∀ s b, Bin s b → b < 10");
+"""
+
+
+@pytest.mark.parametrize("engine", PROVED_ON)
+@pytest.mark.parametrize("name", ["Revenue.positive", "Share.a_part", "Bin.small"])
+def test_shares_of_decimals_are_proved(name, engine):
+    proof = synalog.prove(SHARES, *name.split("."), engine=engine)
+    assert proof["proved"], proof
+    assert proof["given"] == ["Sale.positive"] * (name == "Revenue.positive") or name == "Share.a_part"
+
+
+@pytest.mark.parametrize("engine, price, status", [
+    ("duckdb", "9.99", "proved"), ("sqlite", "9.99", "proved"),
+    # A float that was computed is no decimal of two digits.
+    ("sqlite", "0.30000000000000004", "holds"),
+])  # fmt: skip
+def test_verify_proves_shares_of_the_types_there_are(engine, price, status):
+    with ENGINES[engine]() as session:
+        session.conn.execute("CREATE TABLE sale (shop TEXT, price DECIMAL(12, 2), qty BIGINT)")
+        session.conn.execute(f"INSERT INTO sale VALUES ('a', {price}, 3), ('b', 0.01, 12)")
+        found = synalog.verify(SHARES, open_session=session, engine=engine)
+    assert not found["types"]["wrong"]
+    assert {a["name"]: a["status"] for a in found["assertions"] if a["predicate"] != "Sale"} == {"positive": status, "a_part": status, "small": status}, found
+
+
 def test_verify_says_what_is_proved():
     source = (
         "P(x:) :- T(x:), x > 0;\nT(x: 1);\nU(x:) :- T(x:);\n"
@@ -340,13 +402,15 @@ def test_verify_says_what_is_proved():
 TABLES = {"t": ["a", "b", "s"], "u": ["a", "c"]}
 
 
-def read(rng: random.Random) -> str:
-    """The predicates that read them, which may declare some types."""
+def read(rng: random.Random, fractions: bool = False) -> str:
+    """The predicates that read them, which may declare some types, decimals
+    among them with `fractions`."""
     rules = ""
-    declaring = rng.random() < 0.6
+    declaring = fractions or rng.random() < 0.6
+    some = rng.choice([[*DECIMALS, *DECIMALS, "Int", "Int", ""], DECIMALS[:2], ["Int"]]) if fractions else ["", "Int", "Float", "Float", "Required(Int)", "Required(Float)"]
     for table, columns in TABLES.items():
         fields = ", ".join(f"{c}:" for c in columns)
-        types = {c: rng.choice(["", "Int", "Float", "Float", "Required(Int)", "Required(Float)"]) for c in columns if c != "s"}
+        types = {c: rng.choice(some) for c in columns if c != "s"}
         declared = "".join(f", {c} ~ {type_}" for c, type_ in types.items() if declaring and type_)
         rules += f"{table.upper()}({fields}) :- {table}({fields}){declared};\n"
     return rules
@@ -357,7 +421,7 @@ def declared(source: str) -> dict[str, str]:
     return {
         f"{table}.{column}": type_
         for table, types in re.findall(r"^[A-Z]\(.*?\) :- (\w)\(.*?\)(.*);$", source, re.M)
-        for column, type_ in re.findall(r"(\w) ~ ([\w()]+)", types)
+        for column, type_ in re.findall(r"(\w) ~ ((?:Required\()?\w+(?:\(\d+, \d+\))?\)?)", types)
     }
 
 
@@ -369,6 +433,7 @@ class NoSuchDatabase(Exception):
 TEXTS = ["x", "y", "X"]
 #: Texts of several lines, which a query writes at any depth.
 LINES = ["a\nb", "a\n  b"]
+DECIMALS = ["Decimal(12, 2)", "Decimal(12, 2)", "Decimal(10, 1)", "Required(Decimal(18, 4))", "Decimal(28, 6)"]
 #: The largest integers, and those a double starts to confuse.
 EDGES = [2**63 - 1, -(2**63), 2**53, 2**53 + 1, 2**24 + 1]
 
@@ -377,15 +442,19 @@ class Program:
     """A random program: predicates over `t` and `u`, then over each other,
     all of integer columns except `s`, and a statement about them. With
     `stored`, some of them are tables of their own (`@Ground`). With
-    `recursive`, they start with a recursion."""
+    `recursive`, they start with a recursion; with `fractions`, they compute
+    with decimals, and divide."""
 
-    def __init__(self, rng: random.Random, stored: bool = True, recursive: bool = False):
-        self.rng = rng
+    def __init__(self, rng: random.Random, stored: bool = True, recursive: bool = False, fractions: bool = False):
+        self.rng, self.fractions = rng, fractions
+        self.operators = "+-*//%" if fractions else "+-*+-*%"
         self.columns: dict[str, list[str]] = {}
         shape = rng.random()
         self.axioms = ""
         if recursive:
             rules, statement = self.recursion()
+        elif fractions and shape < 0.5:
+            rules, statement = self.a_share()
         elif shape < 0.25:
             rules, statement = self.built_on_axioms()
         elif shape < 0.4:
@@ -401,7 +470,7 @@ class Program:
             statement = self.statement()
         if stored and rng.random() < 0.4:
             rules += [f"@Ground({name});" for name in ["T", "U", *self.columns] if rng.random() < 0.4]
-        self.source = read(rng) + "\n".join(rules) + f"\n@Assert({list(self.columns)[-1]}, s: '{statement}');"
+        self.source = read(rng, fractions) + "\n".join(rules) + f"\n@Assert({list(self.columns)[-1]}, s: '{statement}');"
         self.source += self.axioms
         if not self.axioms and rng.random() < 0.6:
             self.source += "".join(self.axiom(i) for i in range(rng.randint(1, 2)))
@@ -472,6 +541,29 @@ class Program:
                 "∀ x y, P0 x y → ∃ z, U x z",
             ])
         return [rule], statement
+
+    def a_share(self) -> tuple[list[str], str]:
+        """A calculation of two values within bounds, and bounds of it."""
+        rng = self.rng
+        bound = lambda: rng.choice(["0", "0", "0", "1", "1", "-1", "0.5", "100"])  # noqa: E731
+        up = lambda: rng.choice([">", ">=", ">="])  # noqa: E731
+        kept = rng.sample([f"v0 {up()} 0", f"v1 {up()} 0", f"v1 {up()} v0", f"v1 {up()} {bound()}", f"v0 {rng.choice(['<', '<='])} {bound()}", "v0 != v1", "v0 == v1"], rng.randint(1, 3))
+        body = ", ".join([rng.choice(["T(a: v0, b: v1)", "T(a: v0, b: v1)", "T(a: v1, b: v0)", "T(a: v0), U(c: v1)", "U(a: v1, c: v0)"]), *kept])
+        value = rng.choice(["v0 / v1", "v0 / v1", "v0 * v1", "v0 - v1", "v0 + v1", "v0 % v1", "v0 % 3", "v0 * 0.2", "v0 / 3", "v0 / 1.2", "v0 * 1.1", self.number(["v0", "v1"])])
+        value = rng.choice([value, value, value, f"({value}) * 100", f"({value}) * v1", f"({value}) + v0", f"1 - {value}", f"({value}) / 7", f"Abs({value})"])
+        self.columns["P0"] = ["k", "v"]
+        shape = rng.random()
+        if shape < 0.3:
+            rules = [f"P0(k: {rng.choice(['v0', 'v1'])}, v? {rng.choice(['+=', '+=', 'Max=', 'Min='])} {value}) distinct :- {body};"]
+        else:
+            rules = [f"P0(k: {rng.choice(['v0', 'v1'])}, v: {value}) :- {body};"]
+        if shape > 0.85:
+            return rules, f"∀ x y z, P0 x y → P0 x z → y {rng.choice('=≤')} z"
+        side = rng.choice(["x", "x", "x", bound(), bound(), bound()])
+        if rng.random() < 0.3:  # what it is, or nearly
+            return [f"P0(k: v1, v: {value}) :- {body}, v1 == v0;"], f"∀ x y, P0 x y → {rng.choice(['', 'x ≥ 1 → ', 'x ≠ 0 → '])}y {rng.choice('=≤≥<>')} {rng.choice(['0', '1', 'x', 'x + x', 'x * 2', 'x / 3', 'x * 0.2'])}"
+        said = f"y {rng.choice(['<', '≤', '≤', '>', '≥', '≥', '≠', '='])} {side}"
+        return rules, f"∀ x y, P0 x y → {rng.choice(['', '', 'x ≥ 0 → ', 'x < 1000 → ', 'x ≤ 9007199254740992 → '])}{said}"
 
     def of_texts(self) -> tuple[list[str], str]:
         """Rows by a text, which a column may hold in several cases."""
@@ -561,10 +653,11 @@ class Program:
         rng = self.rng
         kind = rng.random()
         if depth == 0 or kind < 0.55 or not variables:
-            return rng.choice(variables) if variables and rng.random() < 0.8 else str(rng.randint(-1, 3))
+            literals = ["0.5", "0.1", "1.5", "0", "1", "3"] if self.fractions else [str(rng.randint(-1, 3))]
+            return rng.choice(variables) if variables and rng.random() < 0.8 else rng.choice(literals)
         inner = [self.number(variables, depth - 1) for _ in range(2)]
         if kind < 0.75:
-            return f"({inner[0]} {rng.choice('+-*')} {inner[1]})"
+            return f"({inner[0]} {rng.choice(self.operators)} {inner[1]})"
         if kind < 0.82:
             return f"ToInt64({inner[0]})"
         if kind < 0.88:
@@ -688,6 +781,13 @@ def held(assuming: list[str]) -> dict[str, tuple[int, str]]:
 
 def values(rng: random.Random, what: str, engine: str, types: set[str]) -> tuple[str, list]:
     """A type for columns that hold `what`, declared `types`, and values of it."""
+    if len(types) == 1 and (decimal := re.fullmatch(r"Decimal\((\d+), (\d+)\)", *types)) and what != "64-bit integers":
+        digits, places = map(int, decimal.groups())
+        # A float tells no more apart.
+        whole = digits - places if engine != "sqlite" else min(digits - places, 15 - places)
+        unit, most = Decimal(1).scaleb(-places), Decimal(10) ** whole
+        near = [0, 0, unit, -unit, 1, -1, 1 + unit, 1 - unit, "0.1", "0.2", "0.3", "0.5", "1.5", 2, 3, 7, most - unit, most - 2 * unit, unit - most, None]
+        return f"DECIMAL({digits}, {places})", [None if x is None else f"{Decimal(x):.{places}f}" for x in near]
     if types == {"Int"} and not what.startswith("text"):
         what = "64-bit integers"
     elif types == {"Float"} and what != "64-bit integers" and "no floats" not in what and not what.startswith("text"):
@@ -722,7 +822,7 @@ def database(rng: random.Random, session, engine: str, assuming: list[str], decl
     groups: dict = {}
     grouped: dict = {}
     for name, type_ in declared.items():
-        grouped.setdefault(holding.get(name, (name,))[0], set()).add(type_.removeprefix("Required(").removesuffix(")"))
+        grouped.setdefault(holding.get(name, (name,))[0], set()).add(re.sub(r"^Required\((.*)\)$", r"\1", type_))
     for table, columns in TABLES.items():
         types = []
         for column in columns:
@@ -765,13 +865,16 @@ SERVER_TYPES = {
 
 class Server:
     """A server's session, whose random tables are written into each query: no
-    table is created for each of thousands of databases."""
+    table is created for each of thousands of databases. What an emulator
+    answers is for `judge`, if any, to confirm."""
 
-    def __init__(self, engine: str, session):
-        self.engine, self.session, self.tables = engine, session, ""
+    def __init__(self, engine: str, session, judge=None):
+        self.engine, self.session, self.judge, self.tables = engine, session, judge, ""
 
     def cell(self, value, type_: str) -> str:
         type_ = SERVER_TYPES.get(self.engine, {}).get(type_, type_)
+        if type_.startswith("DECIMAL"):
+            type_ = {"clickhouse": f"Nullable({type_})", "bigquery": type_.replace("DECIMAL", "NUMERIC")}.get(self.engine, type_)
         text = "NULL" if value is None else f"'{value}'" if isinstance(value, str) else repr(value)
         if value == -(2**63):  # Presto reads the digits first, without the sign
             text = f"'{value}'"
@@ -792,6 +895,14 @@ class Server:
             values = f"({' UNION ALL '.join(selects)}) AS filled"
         self.tables += f"{table} AS (SELECT * FROM {values}{none}), "
 
+    def confirmed(self, sql: str) -> bool:
+        """Whether a counterexample is one on the engine itself."""
+        return self.judge is None or bool(answer(Server(self.engine, self.judge).reading(self.tables), sql))
+
+    def reading(self, tables: str) -> Server:
+        self.tables = tables
+        return self
+
     def run(self, script: str):
         """Each query of the script reads the tables: those that store a
         predicate used several times too."""
@@ -808,7 +919,7 @@ class Server:
 
 
 #: What stops a query over the largest integers, or `ToInt64` of a text: it has no answer then.
-STOPPED = re.compile(r"overflow|out of range|Could not convert|^ToInt64: |No function matches the given name and argument types 'round\(VARCHAR", re.I)
+STOPPED = re.compile(r"overflow|out of range|Could not convert|Failed to cast decimal value|^ToInt64: |No function matches the given name and argument types 'round\(VARCHAR", re.I)
 
 
 def answer(session, sql: str) -> list[tuple] | None:
@@ -849,13 +960,15 @@ def counterexample(source: str, engine: str, session, assuming: list[str], rng: 
         ran += 1
         if rows:
             if isinstance(session, Server):
+                if not session.confirmed(sql):
+                    continue
                 return ran, (rows, session.tables)
             tables = {t: session.conn.execute(f"SELECT * FROM {t}").fetchall() for t in TABLES}
             return ran, (rows, tables)
     return ran, None
 
 
-def try_programs(seed: int, programs: int, databases: int, sessions: dict | None = None, recursive: bool = False) -> dict:
+def try_programs(seed: int, programs: int, databases: int, sessions: dict | None = None, **kind) -> dict:
     """Prove random programs, and look for counterexamples of each."""
     rng = random.Random(seed)
     count = dict.fromkeys(["programs", "invalid", "proved", "violated", "undecided", "refused", "stored", "made", "runs of proved", "from axioms", "runs of those"], 0)
@@ -863,7 +976,7 @@ def try_programs(seed: int, programs: int, databases: int, sessions: dict | None
     stored = sessions is None
     sessions = sessions or {engine: open_session() for engine, open_session in ENGINES.items()}
     while count["programs"] < programs:
-        source = Program(rng, stored, recursive).source
+        source = Program(rng, stored, **kind).source
         try:
             if synalog.check(source, assertions=False)[0]:
                 raise ValueError
@@ -886,8 +999,9 @@ def try_programs(seed: int, programs: int, databases: int, sessions: dict | None
                     count["runs of those"] += ran
                 assert not found, f"proved, and violated on {engine}: {source}\ngiven {given}, assuming {proof['assuming']}\n{found}"
             elif "allow a counterexample" in proof["detail"]:
+                fractions = {c for c, type_ in declared(source).items() if "Decimal" in type_}
                 floats = {c for c, type_ in declared(source).items() if "Float" in type_}
-                holds = lambda c: "text without a collation" if c == "t.s" else "numbers" if c in floats else "64-bit integers"  # noqa: E731
+                holds = lambda c: "text without a collation" if c == "t.s" else "numbers" if c in floats or c in fractions else "64-bit integers"  # noqa: E731
                 ints = [f"{t}.{c} holds {holds(f'{t}.{c}')}" for t, cs in TABLES.items() for c in cs]
                 _, found = counterexample(source, engine, session, ints, rng, databases)
                 count["violated" if found else "undecided"] += 1
@@ -908,6 +1022,13 @@ def test_nothing_proved_is_ever_violated():
 def test_nothing_proved_of_a_recursion_is_ever_violated():
     programs = int(os.environ.get("SYNALOG_PROOF_PROGRAMS", 100))
     count = try_programs(int(os.environ.get("SYNALOG_PROOF_SEED", 0)), programs, databases=30, recursive=True)
+    print(count)
+    assert count["proved"] > programs / 10 and count["violated"] > programs / 10, count
+
+
+def test_nothing_proved_of_decimals_and_quotients_is_ever_violated():
+    programs = int(os.environ.get("SYNALOG_PROOF_PROGRAMS", 100))
+    count = try_programs(int(os.environ.get("SYNALOG_PROOF_SEED", 0)), programs, databases=30, fractions=True)
     print(count)
     assert count["proved"] > programs / 10 and count["violated"] > programs / 10, count
 

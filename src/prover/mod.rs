@@ -28,8 +28,10 @@
 //!   at any depth;
 //! - Z3 finding neither a proof nor a counterexample is no proof.
 
+mod digits;
 mod encode;
 mod read;
+mod rounding;
 mod step;
 
 use std::collections::BTreeSet;
@@ -51,6 +53,8 @@ struct Dialect {
     nan_apart: bool,
     /// Booleans are integers, any of which but 0 is true.
     integer_booleans: bool,
+    /// Decimals are floats.
+    decimals_in_floats: bool,
 }
 
 impl Dialect {
@@ -58,6 +62,7 @@ impl Dialect {
         Dialect {
             nan_apart: matches!(engine, "clickhouse" | "trino" | "presto" | "bigquery"),
             integer_booleans: matches!(engine, "sqlite" | "mysql"),
+            decimals_in_floats: engine == "sqlite",
         }
     }
 }

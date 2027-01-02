@@ -141,7 +141,10 @@ def test_verify_compares_the_types_of_what_it_is_asked(tmp_path):
 
 def test_what_sqlite_cannot_tell_is_said(tmp_path):
     result = verified(tmp_path, ", amount ~ Decimal(12, 2)", "--engine", "sqlite")
-    assert result.exit_code == 0 and "- Orders.amount ~ Decimal(12, 2) is not compared" in result.output
+    assert (result.exit_code, result.output) == (0, "✓ 1 declared type matches the database\n")
+    for amount in ("2.505", "12345678901.5"):
+        result = verified(tmp_path, ", amount ~ Decimal(12, 2)", "--engine", "sqlite", csv=CSV.replace("2.50", amount))
+        assert result.exit_code == 0 and "- Orders.amount ~ Decimal(12, 2) is not compared: the column holds a number with more digits" in result.output
 
 
 @pytest.mark.parametrize(

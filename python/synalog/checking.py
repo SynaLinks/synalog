@@ -228,6 +228,8 @@ def _kind(type_: str, engine: str) -> str:
 #: The kinds a proof's columns may hold.
 _HELD = {
     "integer": {"integer"},
+    # Of the digits the program declares, which `column_types.compare` checks.
+    "decimal": {"decimal", "large decimal"},
     "number": {"integer", "large integer", "decimal", "float"},
     "text": {"text"},
     "boolean": {"boolean"},
@@ -248,6 +250,8 @@ def refuted_types(proof: dict, s: Session) -> tuple[str | None, bool]:
         allowed = _HELD.get(kind, kinds - {"large decimal"})
         if kind == "boolean" and s.engine in ("sqlite", "mysql"):
             allowed = allowed | {"integer"}
+        if kind == "decimal" and s.engine == "sqlite":  # it has none: the same numbers, in floats
+            allowed = allowed | {"integer", "float"}
         if said.endswith("no floats"):  # where a NaN is not equal to itself
             allowed = allowed - {"float"}
         # Integers of any width are one type to compare.

@@ -13,6 +13,8 @@ carries it.
 
 ### Added
 
+- Assertions about decimals, division and remainders are proved: a share is at most 1, a discounted price is at most the price, `n % 10` is below 10. `+`, `-`, `*` and `Sum=` of columns declared `Decimal(p, s)` are exact in a proof; of a quotient, and of what is computed in floats, it knows the sign and bounds ([what a proof follows](docs/assertions.md#proving-assertions)).
+- On SQLite, `verify` checks that a column declared `Decimal(p, s)` holds numbers of so many digits. It said that it could not compare them.
 - Assertions about recursive predicates are proved, by induction on the steps of the recursion: what the first step gives and no step breaks holds at any depth. Assertions about the same recursion are proved together, and what reads a recursion is proved from them. `verify` no longer runs those on the data.
 - `synalog load data/*.csv` loads the data files of a project (csv, tsv, json, jsonl, ndjson, parquet) as tables of its own database, a DuckDB or SQLite file at its root, once: every command then reads it, and warns when a file was modified since. A project can be connected to such a file it already has, `synalog connect duckdb path=mine.duckdb` (docs/cli.md).
 - `synalog init` makes a `utils/` folder, for the functions that the other files share.

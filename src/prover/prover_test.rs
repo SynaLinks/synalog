@@ -50,7 +50,14 @@ fn a_null_is_not_equal_to_itself() {
 #[test]
 fn what_is_not_followed_is_not_proved() {
     for (rules, reason) in [
-        ("P(x: a / 2) :- t(a:);", "'a / 2' is not followed"),
+        ("P(x: a ^ 2) :- t(a:);", "'a ^ 2' is not followed"),
+        ("P(x: a / (b / 3)) :- t(a:, b:);", "divides by a float, which may be near zero"),
+        ("T(a:) :- t(a:), a ~ Decimal(12, 2);\nP(x: a % 2) :- T(a:);", "is a remainder of decimals"),
+        ("T(a:) :- t(a:), a ~ Decimal(12, 2);\nP(x: a * a * a * a) :- T(a:);", "has more digits than every engine keeps"),
+        ("P(x: a) :- t(a:);\nP(x: b / 2) :- t(b:);", "integers, decimals and floats are one value here"),
+        ("T(a:) :- t(a:), a ~ Decimal(12, 2);\nP(x: a) :- T(a:);\nP(x: a / 2) :- T(a:);", "integers, decimals and floats are one value here"),
+        ("P(x: a + 1) :- t(a:);\nP(x: a / 2) :- t(a:);", "integers, decimals and floats are one value here"),
+        ("@Recursive(P, 3);\nP(x: a / 2) :- t(a:);\nP(x: x / 2) :- P(x:);", "integers, decimals and floats are one value here"),
         // The first step has no row, or a null one: a formula does not tell.
         ("@Recursive(P, 3);\nP(x? Max= x) distinct :- t(x:);\nP(x? Max= x) distinct :- P(x:);", "'P' is recursive and aggregates all its rows"),
         ("P := R(T: U);\nU(x:) :- u(x:);\nT(x:) :- t(x:);\n@Recursive(R, 3);\nR(x:) :- T(x:);\nR(x: y) :- R(x:), t(x:, y:);", "'P' is made by a functor"),
@@ -65,11 +72,52 @@ fn what_is_not_followed_is_not_proved() {
         for engine in ENGINES {
             let found = proof(rules, "∀ x, P x → x = x", engine);
             assert!(!found.proved);
-            assert!(found.detail.as_ref().unwrap().contains(reason), "{:?}", found.detail);
+            assert!(found.detail.as_ref().unwrap().contains(reason), "{rules}: {:?}", found.detail);
         }
     }
     let one_column = proof("P(x:, y: 1) :- t(x:);\nP(x:) :- t(x:);", "∀ x y, P x y → x > 0", "duckdb");
     assert!(one_column.detail.unwrap().contains("the rules of 'P' do not all give 'y'"));
+}
+
+/// What a proof knows of decimals, quotients and remainders, and what it does
+/// not take for true though it is of numbers without an end.
+#[test]
+fn fractions_are_followed_as_engines_hold_them() {
+    // SQLite holds decimals in floats: 0.1 + 0.2 - 0.2 is not 0.1.
+    const YES: fn(&str) -> bool = |_| true;
+    const NO: fn(&str) -> bool = |_| false;
+    const IF_EXACT: fn(&str) -> bool = |engine| engine != "sqlite";
+    for (rule, statement, proved) in [
+        ("x: a / b, y: a :- b >= 1, a >= 0", "x ≥ 0", YES),
+        ("x: a / b, y: a :- b >= a, a >= 0", "x ≤ 1", YES),
+        ("x: a / b * 100, y: a :- b >= a, a >= 0", "x ≤ 100", YES),
+        // A float may round up to 1.
+        ("x: a / b, y: a :- b > a, a > 0", "x < 1", NO),
+        ("x: a / 3, y: a :- a >= 0", "x ≤ y", YES),
+        ("x: n / m, y: n :- m > 0, n >= 0, n < 1000000", "x ≤ y", YES),
+        // A float is not n past 2^53.
+        ("x: n / m, y: n :- m > 0, n >= 0", "x ≤ y", NO),
+        ("x: a / 3 * 3, y: a :- a > 0", "x = y", NO),
+        ("x: a * 0.2, y: a :- a >= 0", "x ≤ y", YES),
+        ("x: a * 1.2, y: a :- a >= 0", "x ≤ y", NO),
+        ("x: (a + b) - b, y: a", "x = y", IF_EXACT),
+        ("x: a * n, y: a :- a > 0, n > 0", "x > 0", YES),
+        ("x: a, y: a :- a > 0.5", "x + y > 1", IF_EXACT),
+        ("x: n / m - n / m, y: n", "x = 0", YES),
+        ("x: n % m, y: m :- m > 0", "x < y", YES),
+        ("x: n % m, y: n :- n < 0", "x ≤ 0", YES),
+        ("x: n % 2, y: n", "x = 0 ∨ x = 1", NO),
+        ("x: (if n / m is null then 1 else 0), y: n :- n > 0, m >= 0", "x = 0", NO),
+        ("x: (if n / m is null then 1 else 0), y: n :- m > 0, n > 0", "x = 0", YES),
+    ] {
+        let (head, conditions) = rule.split_once(" :- ").unwrap_or((rule, "n is not null"));
+        let types = "a ~ Decimal(12, 2), b ~ Decimal(12, 2), n ~ Int, m ~ Int";
+        let rules = format!("T(a:, b:, n:, m:) :- t(a:, b:, n:, m:), {types};\nP({head}) :- T(a:, b:, n:, m:), {conditions};");
+        for engine in ENGINES {
+            let found = proof(&rules, &format!("∀ x y, P x y → {statement}"), engine);
+            assert_eq!(found.proved, proved(engine), "{engine}: {rule}, {statement}: {found:?}");
+        }
+    }
 }
 
 #[test]
