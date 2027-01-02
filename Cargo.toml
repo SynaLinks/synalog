@@ -25,6 +25,13 @@ prover = ["dep:z3"]
 [workspace]
 members = ["verified"]
 
+# Z3 5.5.0 crashes when it is stopped inside a polynomial: the same source, with
+# the line that corrects it (https://github.com/Z3Prover/z3/pull/12623). Remove
+# once a Z3 has it: `stopping_z3_anywhere_does_not_corrupt_memory`
+# (src/prover/prover_test.rs) crashes on one that does not.
+[patch.crates-io]
+z3-src = { git = "https://github.com/SynaLinks/z3-src", rev = "f9dc42a22572efd932ff2a2faedccd045f2de01c" }
+
 # The one place the version is written: the crates inherit it, and maturin
 # gives it to the Python package (pyproject.toml's `dynamic`). How to choose
 # it: docs/development.md#versioning.
