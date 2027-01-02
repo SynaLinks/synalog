@@ -1,5 +1,6 @@
 # Verifier Test: Refused: recursive extra argument.
 # Expected Error: DirectiveError.invalidDirective
+# Expected Message: @Recursive(Q): takes the predicate and its depth only
 #
 # (from tests/programs/verifier2/error_recursive_extra_argument.l)
 

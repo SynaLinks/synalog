@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_S AS (SELECT * FROM (
   
     SELECT
@@ -107,4 +110,4 @@ SELECT
 FROM
   t_0_C AS C
 WHERE
-  (C.n > 2) ORDER BY p;
+  (C.n > 2) ORDER BY p NULLS LAST;

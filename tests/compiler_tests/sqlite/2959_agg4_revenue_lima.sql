@@ -85,7 +85,7 @@ WITH t_0_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  SUM((CASE WHEN TYPEOF((S.qty) * (S.price)) = 'real' AND TYPEOF(S.qty) = 'integer' AND TYPEOF(S.price) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (S.qty) * (S.price) END)) AS r
+  SUM(((S.qty) * (S.price))) AS r
 FROM
   t_0_S AS S
 WHERE

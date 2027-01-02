@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Squares AS (SELECT
   ARRAY_AGG(((x_8) * (x_8)) order by [x_8][offset(0)]) AS synalog_value
 FROM

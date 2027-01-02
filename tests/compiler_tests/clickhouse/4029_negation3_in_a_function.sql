@@ -8,7 +8,44 @@ SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
-WITH t_1_F AS (SELECT * FROM (
+WITH t_1_U AS (SELECT * FROM (
+  
+    SELECT
+      'ann' AS u,
+      31 AS age
+   UNION ALL
+  
+    SELECT
+      'bob' AS u,
+      25 AS age
+   UNION ALL
+  
+    SELECT
+      'cid' AS u,
+      40 AS age
+   UNION ALL
+  
+    SELECT
+      'dee' AS u,
+      19 AS age
+   UNION ALL
+  
+    SELECT
+      'eve' AS u,
+      52 AS age
+   UNION ALL
+  
+    SELECT
+      'fay' AS u,
+      28 AS age
+   UNION ALL
+  
+    SELECT
+      'gus' AS u,
+      35 AS age
+  
+) AS UNUSED_TABLE_NAME  ),
+t_2_F AS (SELECT * FROM (
   
     SELECT
       'ann' AS a,
@@ -49,51 +86,26 @@ WITH t_1_F AS (SELECT * FROM (
       'ann' AS a,
       'cid' AS b
   
-) AS UNUSED_TABLE_NAME  ),
-t_2_U AS (SELECT * FROM (
-  
-    SELECT
-      'ann' AS u,
-      31 AS age
-   UNION ALL
-  
-    SELECT
-      'bob' AS u,
-      25 AS age
-   UNION ALL
-  
-    SELECT
-      'cid' AS u,
-      40 AS age
-   UNION ALL
-  
-    SELECT
-      'dee' AS u,
-      19 AS age
-   UNION ALL
-  
-    SELECT
-      'eve' AS u,
-      52 AS age
-   UNION ALL
-  
-    SELECT
-      'fay' AS u,
-      28 AS age
-   UNION ALL
-  
-    SELECT
-      'gus' AS u,
-      35 AS age
-  
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  t_0_U.u AS u,
-  COALESCE((SELECT
-  MIN(false) AS synalog_value
+  synalog_computed.synalog_v0 AS u,
+  COALESCE(synalog_computed.synalog_c0, true) AS l
 FROM
-  t_1_F AS F
-WHERE
-  (F.a = t_0_U.u)), true) AS l
-FROM
-  t_2_U AS t_0_U ORDER BY u;
+  (SELECT
+    *,
+    (SELECT
+      MIN(false) AS synalog_value
+    FROM
+      t_2_F AS F
+    WHERE
+      (F.a = synalog_numbered.synalog_v0) AND
+      (synalog_numbered.synalog_row >= 0)) AS synalog_c0
+  FROM (
+    SELECT *, row_number() OVER () AS synalog_row
+    FROM (
+      SELECT
+        t_0_U.u AS synalog_v0
+      FROM
+        t_1_U AS t_0_U
+    ) AS synalog_read
+  ) AS synalog_numbered) AS synalog_computed ORDER BY u;

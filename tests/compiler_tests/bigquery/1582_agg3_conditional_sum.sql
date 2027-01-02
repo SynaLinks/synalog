@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Sale AS (SELECT * FROM (
   
     SELECT
@@ -85,4 +88,4 @@ SELECT
   SUM(CASE WHEN (Sale.price < 60) THEN Sale.qty ELSE 0 END) AS units
 FROM
   t_0_Sale AS Sale
-GROUP BY region ORDER BY region, units;
+GROUP BY region ORDER BY region NULLS LAST, units NULLS LAST;

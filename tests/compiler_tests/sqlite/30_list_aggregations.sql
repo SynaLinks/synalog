@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Tags AS (SELECT * FROM (
   
     SELECT
@@ -45,4 +48,4 @@ SELECT
   TagCount.col0 AS post,
   TagCount.count AS count
 FROM
-  t_0_TagCount AS TagCount ORDER BY post;
+  t_0_TagCount AS TagCount ORDER BY post NULLS LAST;

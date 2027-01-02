@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Emp AS (SELECT * FROM (
   
     SELECT
@@ -61,4 +64,4 @@ SELECT
   SUM(1) AS n
 FROM
   t_0_Emp AS Emp
-GROUP BY city ORDER BY city, n;
+GROUP BY city ORDER BY city NULLS LAST, n NULLS LAST;

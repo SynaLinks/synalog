@@ -1,5 +1,6 @@
 # Verifier Test: Unbounded Recursion (Missing @Recursive)
 # Expected Error: RecursionError.unboundedRecursion
+# Expected Message: Recursive predicate 'Reachable' missing @Recursive annotation
 #
 # Recursive predicates require an @Recursive annotation to set
 # a maximum iteration limit. Without it, recursion is unbounded.

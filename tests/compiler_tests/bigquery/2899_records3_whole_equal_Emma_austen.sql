@@ -71,4 +71,4 @@ SELECT
 FROM
   t_0_B AS B
 WHERE
-  (STRUCT("austen" AS author, "Emma" AS title) = STRUCT(B.author AS author, B.title AS title));
+  (IF(STRUCT("austen" AS author, "Emma" AS title) IS NULL, NULL, TO_JSON_STRING(STRUCT("austen" AS author, "Emma" AS title))) = IF(STRUCT(B.author AS author, B.title AS title) IS NULL, NULL, TO_JSON_STRING(STRUCT(B.author AS author, B.title AS title))));

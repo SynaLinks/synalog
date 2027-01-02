@@ -15,7 +15,7 @@ FROM
   ARRAY JOIN [1, 3] AS x_8)
 SELECT
   x_5 AS x,
-  (CAST(x_5 AS Nullable(Float64)) / NULLIF(CAST(Total.t AS Nullable(Float64)), 0)) AS s
+  (toFloat64(CAST(x_5 AS Nullable(Float64))) / NULLIF(CAST(Total.t AS Nullable(Float64)), 0)) AS s
 FROM
   t_0_Total AS Total
   ARRAY JOIN [1, 3] AS x_5 ORDER BY x;

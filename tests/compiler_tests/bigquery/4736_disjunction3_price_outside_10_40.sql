@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_I AS (SELECT * FROM (
   
     SELECT
@@ -71,4 +74,4 @@ SELECT
   Q_MultBodyAggAux.id AS id
 FROM
   t_0_Q_MultBodyAggAux AS Q_MultBodyAggAux
-GROUP BY id ORDER BY id;
+GROUP BY id ORDER BY id NULLS LAST;

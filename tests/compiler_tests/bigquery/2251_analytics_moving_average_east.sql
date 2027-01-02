@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_S AS (SELECT * FROM (
   
     SELECT
@@ -94,4 +97,4 @@ WHERE
   (t_0_S.d >= ((S.d) - (2))) AND
   (S.r = "east") AND
   (t_0_S.r = "east")
-GROUP BY d ORDER BY d, a;
+GROUP BY d ORDER BY d NULLS LAST, a NULLS LAST;

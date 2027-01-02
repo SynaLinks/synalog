@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
@@ -40,4 +43,4 @@ SELECT
   V.k AS k,
   CASE WHEN (V.x IS null) THEN null WHEN (V.x < 6) THEN 'low' WHEN (V.x < 100) THEN 'mid' ELSE 'high' END AS b
 FROM
-  t_0_V AS V ORDER BY k;
+  t_0_V AS V ORDER BY k NULLS LAST;

@@ -493,6 +493,20 @@ fn counterexamples_all(
     })
 }
 
+/// The longest search: Z3 counts its milliseconds in 32 bits.
+const MAX_SECONDS: f64 = u32::MAX as f64 / 1000.0;
+
+/// Refuse a time that Z3 cannot be given. Raises ValueError.
+#[pyfunction]
+fn check_seconds(seconds: f64) -> PyResult<()> {
+    if seconds > 0.0 && seconds <= MAX_SECONDS {
+        return Ok(());
+    }
+    Err(PyValueError::new_err(format!(
+        "seconds must be a positive number, {MAX_SECONDS:.0} at most, not {seconds}: give the time Z3 may take"
+    )))
+}
+
 /// Whether an assertion holds whatever the data, by its rules alone.
 ///
 /// Returns a dict: `proved`; `given`, the assertions the proof takes as axioms
@@ -520,9 +534,7 @@ fn prove(
     seconds: f64,
     types: Option<Types>,
 ) -> PyResult<Py<PyAny>> {
-    if !seconds.is_finite() || seconds <= 0.0 {
-        return Err(PyValueError::new_err(format!("seconds must be a positive number, not {seconds}: give the time Z3 may take")));
-    }
+    check_seconds(seconds)?;
     let (names, axioms, proof) = py.detach(|| {
         check_engine(engine)?;
         let parsed = parse_source(source, None, import_root.clone())?;
@@ -550,6 +562,21 @@ fn prove(
     dict.set_item("types", proof.assuming.into_iter().map(|a| (a.kind, a.columns)).collect::<Vec<_>>())?;
     dict.set_item("detail", proof.detail.map(|detail| names.written(&detail)))?;
     Ok(dict.into_any().unbind())
+}
+
+/// Whether a program can name the table so: a dotted path of names, or one in
+/// backticks, whose parts may hold spaces and any letter.
+#[pyfunction]
+fn is_table_name(table: &str) -> bool {
+    crate::compiler::universe::is_table_name(table)
+}
+
+/// A table as the SQL of `engine` names it, from its name in a program: what
+/// needs quotes there has them. Raises ValueError for one that names no table.
+#[pyfunction]
+fn table_reference(table: &str, engine: &str) -> PyResult<String> {
+    let dialect = dialects::get(engine).map_err(map_err)?;
+    crate::compiler::universe::table_reference(table, dialect.as_ref()).map_err(map_err)
 }
 
 /// A name unique to a plan, among the plans of every process: `r`, the
@@ -729,7 +756,7 @@ fn clingo(
         let predicates: Vec<String> = predicates.iter().map(|p| names.internal(p)).collect();
         let facts: Vec<Fact> =
             facts.into_iter().map(|f| Fact { predicate: names.internal(&f.predicate), ..f }).collect();
-        let program = render(&rules, &predicates, &facts).map_err(written_err(&names))?;
+        let program = render(&rules, &names, by, &predicates, &facts).map_err(written_err(&names))?;
         let limits = limits(&rules, by)
             .ok_or_else(|| format!("'{by}' calls Clingo without a limit: {}", limits_fix(by)))
             .map_err(written_err(&names))?;
@@ -823,6 +850,9 @@ fn _synalog(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(counterexamples, m)?)?;
     m.add_function(wrap_pyfunction!(counterexamples_all, m)?)?;
     m.add_function(wrap_pyfunction!(prove, m)?)?;
+    m.add_function(wrap_pyfunction!(check_seconds, m)?)?;
+    m.add_function(wrap_pyfunction!(is_table_name, m)?)?;
+    m.add_function(wrap_pyfunction!(table_reference, m)?)?;
     m.add_function(wrap_pyfunction!(plan, m)?)?;
     m.add_function(wrap_pyfunction!(clingo, m)?)?;
     m.add_function(wrap_pyfunction!(quote_value, m)?)?;

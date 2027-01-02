@@ -1,4 +1,5 @@
 # Test: Until convergence on a tree. (from tests/programs/recursion/32_until_convergence_tree.l)
+# Expected Message (bigquery, trino, presto, databricks, clickhouse): This recursion takes more steps than a SQL script can hold
 
 Child(p: "root", c: "a");
 Child(p: "a", c: "b");

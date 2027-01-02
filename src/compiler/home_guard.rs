@@ -64,28 +64,10 @@ fn is_word_char(c: char) -> bool {
 
 /// The quoted text from `chars[start]` (an opening `quote`) to its closing
 /// quote: its content and the index after it, or None when it never closes.
-fn quoted(chars: &[char], start: usize, quote: char, backslash: bool) -> Option<(String, usize)> {
-    let mut out = String::new();
-    let mut i = start + 1;
-    while i < chars.len() {
-        let c = chars[i];
-        if backslash && c == '\\' {
-            let next = *chars.get(i + 1)?;
-            out.push(next);
-            i += 2;
-        } else if c == quote {
-            if chars.get(i + 1) == Some(&quote) {
-                out.push(quote);
-                i += 2;
-            } else {
-                return Some((out, i + 1));
-            }
-        } else {
-            out.push(c);
-            i += 1;
-        }
-    }
-    None
+/// Proved to end where the engine's own reading does.
+fn quoted(chars: &Vec<char>, start: usize, quote: char, backslash: bool) -> Option<(String, usize)> {
+    let (text, end) = synalog_verified::reader::read(chars, start, quote, backslash)?;
+    Some((text.into_iter().collect(), end))
 }
 
 fn lex(sql: &str, engine: &str) -> Vec<Raw> {

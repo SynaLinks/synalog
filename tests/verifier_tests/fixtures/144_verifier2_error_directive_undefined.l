@@ -1,5 +1,6 @@
 # Verifier Test: Refused: directive undefined.
 # Expected Error: DirectiveError.invalidDirective
+# Expected Message: @Limit(Zz): undefined predicate 'Zz': not defined and not a built-in
 #
 # (from tests/programs/verifier2/error_directive_undefined.l)
 

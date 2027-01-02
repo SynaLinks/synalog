@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_3_Node AS (SELECT * FROM (
   
     SELECT
@@ -455,4 +458,4 @@ FROM
   t_1_Comp AS Comp, t_1_Comp AS t_0_Comp
 WHERE
   (Comp.n = 2) AND
-  (t_0_Comp.c = Comp.c) ORDER BY m;
+  (t_0_Comp.c = Comp.c) ORDER BY m NULLS LAST;

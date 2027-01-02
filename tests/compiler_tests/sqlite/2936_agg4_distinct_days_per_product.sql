@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_S AS (SELECT * FROM (
   
     SELECT
@@ -86,4 +89,4 @@ SELECT
   COUNT(DISTINCT SUBSTR(S.day, 1, 7)) AS n
 FROM
   t_0_S AS S
-GROUP BY S.product ORDER BY product, n;
+GROUP BY S.product ORDER BY product NULLS LAST, n NULLS LAST;

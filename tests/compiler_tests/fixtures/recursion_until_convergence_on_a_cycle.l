@@ -1,4 +1,5 @@
 # Test: A deep recursion on a cyclic graph: semi-naive evaluation stops when a step adds nothing. (from tests/programs/recursion/15_until_convergence_on_a_cycle.l)
+# Expected Message (bigquery, trino, presto, databricks, clickhouse): This recursion takes more steps than a SQL script can hold
 
 Edge(a: 1, b: 2);
 Edge(a: 2, b: 3);

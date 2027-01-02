@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Emp AS (SELECT * FROM (
   
     SELECT
@@ -61,4 +64,4 @@ SELECT
 FROM
   t_0_Emp AS Emp
 WHERE
-  (Emp.dept = "eng") ORDER BY salary;
+  (Emp.dept = "eng") ORDER BY salary NULLS LAST;

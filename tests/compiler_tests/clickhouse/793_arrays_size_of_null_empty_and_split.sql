@@ -27,6 +27,6 @@ WITH t_0_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   V.k AS k,
-  toInt64(length(splitByString(',', ifNull(V.s, '')))) AS n
+  toInt64(length(if(isNull(V.s), [], splitByString(',', ifNull(V.s, ''))))) AS n
 FROM
   t_0_V AS V ORDER BY k;

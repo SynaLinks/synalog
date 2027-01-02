@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
   x_3 AS d,
   (CONCAT(SUBSTR(x_3, 1, 7), '-01')) AS p

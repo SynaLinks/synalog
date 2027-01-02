@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Sales AS (SELECT * FROM (
   
     SELECT
@@ -60,4 +63,4 @@ FROM
 WHERE
   (CountByProduct.product = TotalByProduct.product) AND
   (MinByProduct.product = TotalByProduct.product) AND
-  (MaxByProduct.product = TotalByProduct.product) ORDER BY product;
+  (MaxByProduct.product = TotalByProduct.product) ORDER BY product NULLS LAST;

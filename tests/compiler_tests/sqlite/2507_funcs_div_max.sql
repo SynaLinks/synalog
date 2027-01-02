@@ -46,6 +46,6 @@ WITH t_0_C AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  MAX(CAST((CASE WHEN (((CASE WHEN TYPEOF((C.id) * (10)) = 'real' AND TYPEOF(C.id) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C.id) * (10) END)) < 0) <> ((3) < 0) THEN CEIL(CAST((CASE WHEN TYPEOF((C.id) * (10)) = 'real' AND TYPEOF(C.id) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C.id) * (10) END) AS REAL) / NULLIF(3, 0)) ELSE FLOOR(CAST((CASE WHEN TYPEOF((C.id) * (10)) = 'real' AND TYPEOF(C.id) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C.id) * (10) END) AS REAL) / NULLIF(3, 0)) END) AS INTEGER)) AS m
+  MAX(((CASE WHEN TYPEOF((C.id) * (10)) = 'real' AND TYPEOF(C.id) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C.id) * (10) END)) / NULLIF(3, 0)) AS m
 FROM
   t_0_C AS C;

@@ -20,6 +20,6 @@ WITH t_0_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   V.x AS x,
-  CASE WHEN (((V.x) % NULLIF(2, 0)) = 0) THEN (V.x / NULLIF(2, 0)) ELSE null END AS h
+  CASE WHEN (((V.x) % NULLIF(2, 0)) = 0) THEN (toFloat64(V.x) / NULLIF(2, 0)) ELSE null END AS h
 FROM
   t_0_V AS V ORDER BY x;

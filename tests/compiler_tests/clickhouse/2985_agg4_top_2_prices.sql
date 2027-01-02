@@ -92,7 +92,7 @@ WITH t_3_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_T AS (SELECT
-  arrayMap(t -> t.2, arraySort(t -> t.1, groupArray(tuple((((- (S.price)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((- (S.price)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((- (S.price)) * toInt8(1)) - (- (toFloat64(S.price)))) > 4.6e18, 0), 'integer overflow') /* overflow */), S.id)))) AS l
+  arrayMap(t -> t.2, arraySort(t -> t.1, groupArray(tuple(- S.price, S.id)))) AS l
 FROM
   t_3_S AS S)
 SELECT

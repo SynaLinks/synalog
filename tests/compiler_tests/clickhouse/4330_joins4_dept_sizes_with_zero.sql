@@ -8,7 +8,33 @@ SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
-WITH t_1_E AS (SELECT * FROM (
+WITH t_1_D AS (SELECT * FROM (
+  
+    SELECT
+      10 AS d,
+      'sales' AS dn,
+      'paris' AS city
+   UNION ALL
+  
+    SELECT
+      20 AS d,
+      'tech' AS dn,
+      'oslo' AS city
+   UNION ALL
+  
+    SELECT
+      30 AS d,
+      'ops' AS dn,
+      'paris' AS city
+   UNION ALL
+  
+    SELECT
+      40 AS d,
+      'legal' AS dn,
+      'rome' AS city
+  
+) AS UNUSED_TABLE_NAME  ),
+t_2_E AS (SELECT * FROM (
   
     SELECT
       1 AS id,
@@ -73,40 +99,27 @@ WITH t_1_E AS (SELECT * FROM (
       30 AS d,
       2500 AS pay
   
-) AS UNUSED_TABLE_NAME  ),
-t_2_D AS (SELECT * FROM (
-  
-    SELECT
-      10 AS d,
-      'sales' AS dn,
-      'paris' AS city
-   UNION ALL
-  
-    SELECT
-      20 AS d,
-      'tech' AS dn,
-      'oslo' AS city
-   UNION ALL
-  
-    SELECT
-      30 AS d,
-      'ops' AS dn,
-      'paris' AS city
-   UNION ALL
-  
-    SELECT
-      40 AS d,
-      'legal' AS dn,
-      'rome' AS city
-  
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  t_0_D.dn AS dn,
-  COALESCE((SELECT
-  (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS synalog_value
+  synalog_computed.synalog_v1 AS dn,
+  COALESCE(synalog_computed.synalog_c0, 0) AS n
 FROM
-  t_1_E AS E
-WHERE
-  (E.d = t_0_D.d)), 0) AS n
-FROM
-  t_2_D AS t_0_D ORDER BY dn;
+  (SELECT
+    *,
+    (SELECT
+      (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS synalog_value
+    FROM
+      t_2_E AS E
+    WHERE
+      (E.d = synalog_numbered.synalog_v0) AND
+      (synalog_numbered.synalog_row >= 0)) AS synalog_c0
+  FROM (
+    SELECT *, row_number() OVER () AS synalog_row
+    FROM (
+      SELECT
+        t_0_D.d AS synalog_v0,
+        t_0_D.dn AS synalog_v1
+      FROM
+        t_1_D AS t_0_D
+    ) AS synalog_read
+  ) AS synalog_numbered) AS synalog_computed ORDER BY dn;

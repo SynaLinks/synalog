@@ -1,5 +1,6 @@
 # Verifier Test: Three-Way Negative Cycle
 # Expected Error: StratificationError
+# Expected Message: Negative recursion cycle: A -> B -> C
 #
 # A -> ~B -> ~C -> ~A forms a negative cycle.
 

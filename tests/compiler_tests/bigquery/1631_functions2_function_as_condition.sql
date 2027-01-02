@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Sale AS (SELECT * FROM (
   
     SELECT
@@ -85,4 +88,4 @@ SELECT
 FROM
   t_0_Sale AS Sale
 WHERE
-  (true = (((Sale.qty) * (Sale.price)) >= 150)) ORDER BY id;
+  (true = (((Sale.qty) * (Sale.price)) >= 150)) ORDER BY id NULLS LAST;

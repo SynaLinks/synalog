@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Sale AS (SELECT * FROM (
   
     SELECT
@@ -84,4 +87,4 @@ SELECT
   Sale.id AS id,
   ((Sale.region || "/") || Sale.item) AS l
 FROM
-  t_0_Sale AS Sale ORDER BY id, l;
+  t_0_Sale AS Sale ORDER BY id NULLS LAST, l NULLS LAST;

@@ -1,5 +1,6 @@
 # Verifier Test: Refused: undefined predicate.
 # Expected Error: UndefinedError.undefinedPredicate
+# Expected Message: Undefined predicate 'Nn': not defined and not a built-in
 #
 # (from tests/programs/verifier2/error_undefined_predicate.l)
 

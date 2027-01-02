@@ -8,7 +8,7 @@ use crate::verifier::assertion_check;
 
 /// Proofs against databases are in `tests/cli/test_proofs.py`.
 fn proof(rules: &str, statement: &str, engine: &str) -> Proof {
-    let source = format!("{rules}\n@Assert(P, s: \"{statement}\");\n");
+    let source = format!("{rules}\n@Assert(P, s: '{statement}');\n");
     let parsed = parse_file(&source, None, &[]).unwrap();
     let rules: Vec<&Json> = parsed.as_object()["rule"].as_array().iter().collect();
     let translation = assertion_check(&rules, "P", "s").unwrap();
@@ -40,10 +40,65 @@ fn what_is_not_followed_is_not_proved() {
         ("P(x: a / 2) :- t(a:);", "'a / 2' is not followed"),
         ("@Recursive(P, 3);\nP(x:) :- t(x:);\nP(x: y) :- P(x:), t(x:, y:);", "'P' is recursive"),
         ("@Limit(P, 1);\nP(x:) :- t(x:);", "@Limit(P)"),
+        ("P(x:) :- t(x:, ..rest);", "name the columns it needs instead"),
+        ("P(x:) :- t(s:), x in Split(s, \",\");", "the elements of a list it computes"),
+        ("P(x:) :- x in [9007199254740993, 1.5];", "a list holds a whole number that a float does not keep"),
+        ("P(x:) :- t(x:), x > 0.12345678901234567;", "has more digits than every engine keeps"),
+        ("P(x: ToInt64(x)) :- t(x:), ToInt64(x) > 1e-25;", "has more digits than every engine keeps"),
     ] {
-        let found = proof(rules, "∀ x, P x → x = x", "duckdb");
-        assert!(!found.proved);
-        assert!(found.detail.as_ref().unwrap().contains(reason), "{:?}", found.detail);
+        for engine in ENGINES {
+            let found = proof(rules, "∀ x, P x → x = x", engine);
+            assert!(!found.proved);
+            assert!(found.detail.as_ref().unwrap().contains(reason), "{:?}", found.detail);
+        }
+    }
+    let one_column = proof("P(x:, y: 1) :- t(x:);\nP(x:) :- t(x:);", "∀ x y, P x y → x > 0", "duckdb");
+    assert!(one_column.detail.unwrap().contains("the rules of 'P' do not all give 'y'"));
+}
+
+#[test]
+fn a_counterexample_shows_its_values() {
+    for (rules, statement, shown) in [
+        ("P(x:) :- t(x:), x in [\"a\\nb\", \"c\"];", "∀ x, P x → x = \"c\"", r#"x = "a\\nb""#),
+        ("P(x: a > 1) :- t(a:);", "∀ x, P x → x = true", "x = false"),
+        ("P(x:) :- t(x:), x == 1.5;", "∀ x, P x → x = 2", "x = 1.5"),
+        ("P(x: a + 1) :- t(a:), a == 6;", "∀ x, P x → x = 2", "x = 7"),
+        ("P(x:) :- t(x:), x is null;", "∀ x, P x → ∃ y, P y ∧ y = x", "x = null"),
+    ] {
+        let detail = proof(rules, statement, "duckdb").detail.unwrap();
+        assert!(detail.starts_with(&format!("the rules allow a counterexample, for example with {shown}:")), "{detail}");
+    }
+}
+
+#[test]
+fn a_counterexample_that_may_not_exist_says_so() {
+    let of_aggregate = "P(x:) :- t(x:);\nM(m? Max= x) distinct :- P(x:);";
+    for (rules, statement, partly) in [
+        (of_aggregate, "∀ x m, P x → M m → x ≤ m", "of an aggregate, a proof knows"),
+        ("P(x: ToInt64(a)) :- t(a:), a == 2;", "∀ x, P x → x = 2", "of 'ToInt64', a proof knows"),
+    ] {
+        let detail = proof(rules, statement, "duckdb").detail.unwrap();
+        assert!(detail.contains("there may be none") && detail.contains(partly), "{detail}");
+    }
+}
+
+#[test]
+fn a_text_of_any_characters_is_followed() {
+    let rules = "P(x:) :- t(x:), x in [\"a\0b\", \"c\"];";
+    assert!(proof(rules, "∀ x, P x → x ≠ \"d\"", "duckdb").proved);
+}
+
+/// Of values only compared, so of any type: whether that type, and its
+/// collation, are as the proof takes them, only the data tells.
+#[test]
+fn values_that_are_compared_are_assumed_to_compare_as_they_are() {
+    let rules = "O(c:) :- t(c:);\nP(c:, n? Count= 1) distinct :- O(c:);";
+    for engine in ENGINES {
+        let found = proof(rules, "∀ c n, P c n → O c", engine);
+        assert_eq!((found.proved, found.assuming.len()), (false, 0), "a null is in no O");
+        let found = proof(&rules.replace("O(c:) :- t(c:)", "O(c:) :- t(c:), c is not null"), "∀ c n, P c n → O c", engine);
+        assert!(found.proved && found.assuming[0].said.starts_with("t.c holds values without a collation"), "{found:?}");
+        assert_eq!(found.assuming[0].kind, "value");
     }
 }
 

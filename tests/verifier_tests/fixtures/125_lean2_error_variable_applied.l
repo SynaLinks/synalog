@@ -1,5 +1,6 @@
 # Verifier Test: A bound variable cannot be applied.
 # Expected Error: AssertionError.invalidAssertion
+# Expected Message: Invalid assertion 'Pay.wrong': 'e' is a variable and cannot be applied: apply a predicate to it ('P e')
 #
 # (from tests/programs/lean2/error_variable_applied.l)
 

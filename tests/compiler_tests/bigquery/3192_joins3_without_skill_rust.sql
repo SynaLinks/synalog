@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_E AS (SELECT * FROM (
   
     SELECT
@@ -90,4 +93,4 @@ WHERE
     t_1_S AS S
   WHERE
     (S.id = E.id) AND
-    (S.skill = "rust")) IS NULL) ORDER BY name;
+    (S.skill = "rust")) IS NULL) ORDER BY name NULLS LAST;

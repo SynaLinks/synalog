@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_R AS (SELECT * FROM (
   
     SELECT
@@ -59,4 +62,4 @@ WITH t_0_R AS (SELECT * FROM (
 SELECT
   R.k AS k
 FROM
-  t_0_R AS R ORDER BY k LIMIT 20;
+  t_0_R AS R ORDER BY k NULLS LAST LIMIT 20;

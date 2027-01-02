@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Users AS (SELECT * FROM (
   
     SELECT
@@ -52,4 +55,4 @@ WHERE
   FROM
     t_1_Orders AS Orders
   WHERE
-    (Orders.col0 = Users.col0)) IS NULL) ORDER BY id;
+    (Orders.col0 = Users.col0)) IS NULL) ORDER BY id NULLS LAST;

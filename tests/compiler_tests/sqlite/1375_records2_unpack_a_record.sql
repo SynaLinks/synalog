@@ -67,4 +67,4 @@ FROM
   t_0_Emp AS Emp
 WHERE
   (Emp.salary < 4500) AND
-  (JSON_OBJECT('city', Emp.city, 'dept', Emp.dept, 'salary', Emp.salary) = JSON_OBJECT('city', Emp.city, 'dept', Emp.dept, 'salary', Emp.salary)) ORDER BY name NULLS LAST, dept NULLS LAST, salary NULLS LAST;
+  (JSON_OBJECT('city', Emp.city, 'dept', Emp.dept, 'salary', Emp.salary) COLLATE SYNALOG_JSON = JSON_OBJECT('city', Emp.city, 'dept', Emp.dept, 'salary', Emp.salary)) ORDER BY name NULLS LAST, dept NULLS LAST, salary NULLS LAST;

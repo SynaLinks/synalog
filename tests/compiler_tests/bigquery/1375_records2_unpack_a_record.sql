@@ -67,4 +67,4 @@ FROM
   t_0_Emp AS Emp
 WHERE
   (Emp.salary < 4500) AND
-  (STRUCT(Emp.city AS city, Emp.dept AS dept, Emp.salary AS salary) = STRUCT(Emp.city AS city, Emp.dept AS dept, Emp.salary AS salary)) ORDER BY name NULLS LAST, dept NULLS LAST, salary NULLS LAST;
+  (IF(STRUCT(Emp.city AS city, Emp.dept AS dept, Emp.salary AS salary) IS NULL, NULL, TO_JSON_STRING(STRUCT(Emp.city AS city, Emp.dept AS dept, Emp.salary AS salary))) = IF(STRUCT(Emp.city AS city, Emp.dept AS dept, Emp.salary AS salary) IS NULL, NULL, TO_JSON_STRING(STRUCT(Emp.city AS city, Emp.dept AS dept, Emp.salary AS salary)))) ORDER BY name NULLS LAST, dept NULLS LAST, salary NULLS LAST;

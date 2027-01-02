@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_27_Manages AS (SELECT * FROM (
   
     SELECT
@@ -257,4 +260,4 @@ SELECT
   SUM(1) AS n
 FROM
   t_0_Under AS Under
-GROUP BY boss ORDER BY boss, n;
+GROUP BY boss ORDER BY boss NULLS LAST, n NULLS LAST;

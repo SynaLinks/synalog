@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  toInt64(length(splitByString('|', ifNull('1|2|3', '')))) AS n;
+  toInt64(length(if(isNull('1|2|3'), [], splitByString('|', ifNull('1|2|3', ''))))) AS n;

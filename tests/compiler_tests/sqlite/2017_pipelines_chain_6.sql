@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
   x_15.value AS x
 FROM
@@ -8,4 +11,4 @@ WHERE
   (x_15.value != 4) AND
   (x_15.value != 3) AND
   (x_15.value != 2) AND
-  (x_15.value != 1) ORDER BY x;
+  (x_15.value != 1) ORDER BY x NULLS LAST;

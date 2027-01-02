@@ -1,5 +1,6 @@
 # Verifier Test: Refused: unbound head.
 # Expected Error: SafetyError.unboundHeadVar
+# Expected Message: Unbound variable 'z' in head of rule: Q(n:, z:) :- N(n:)
 #
 # (from tests/programs/verifier2/error_unbound_head.l)
 

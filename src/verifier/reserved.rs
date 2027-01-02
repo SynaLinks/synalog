@@ -90,7 +90,10 @@ pub fn check_reserved(rules: &[&Json]) -> Vec<ReservedError> {
             && defines_a_value
             && functions.contains(name)
             && name.chars().next().is_some_and(|c| c.is_ascii_uppercase());
-        if (reserved.contains(name) || function) && seen.insert(name.to_string()) {
+        // A body reads these as a condition, whatever the program defines
+        // (`Like(a:, b:)` filters): a relation of that name is never read.
+        let condition = crate::compiler::rule_translate::is_constraint_predicate(name);
+        if (reserved.contains(name) || function || condition) && seen.insert(name.to_string()) {
             errors.push(ReservedError {
                 predicate: name.to_string(),
                 function,

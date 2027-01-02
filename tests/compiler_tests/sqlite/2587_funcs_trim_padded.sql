@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_C AS (SELECT * FROM (
   
     SELECT
@@ -46,4 +49,4 @@ SELECT
   TRIM((((('  ') || (C.zone))) || (' '))) AS s
 FROM
   t_0_C AS C
-GROUP BY TRIM((((('  ') || (C.zone))) || (' '))) ORDER BY s;
+GROUP BY TRIM((((('  ') || (C.zone))) || (' '))) ORDER BY s NULLS LAST;

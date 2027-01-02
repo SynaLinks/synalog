@@ -1,5 +1,6 @@
 # Verifier Test: Partial Mutual Recursion Without @Recursive
 # Expected Error: RecursionError.unboundedRecursion
+# Expected Message: Recursive predicate 'A' missing @Recursive annotation
 #
 # A has a base case (Source), so the {A, B} SCC is grounded — base-case-ness
 # is a property of the whole SCC, and one member bootstraps it. The real

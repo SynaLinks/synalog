@@ -10,7 +10,7 @@ WITH t_0_C AS (SELECT * FROM VALUES
   (6, "AB-120", "east", 99.9E0)
 AS UNUSED_TABLE_NAME(id, code, zone, x))
 SELECT
-  MAX(CAST((CASE WHEN ((((C.id) * (10))) < 0) <> ((3) < 0) THEN CEIL(CAST(((C.id) * (10)) AS DOUBLE) / NULLIF(3, 0)) ELSE FLOOR(CAST(((C.id) * (10)) AS DOUBLE) / NULLIF(3, 0)) END) AS BIGINT)) AS m
+  MAX((((C.id) * (10))) DIV NULLIF(3, 0)) AS m
 FROM
   t_0_C AS C
 HAVING COUNT(*) >= 0;

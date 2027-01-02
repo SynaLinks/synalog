@@ -9,7 +9,7 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  CAST(sign((5 / NULLIF(2, 0))) * floor(abs((5 / NULLIF(2, 0))) + 0.5) AS Nullable(Int64)) AS a,
-  CAST(sign(- (5 / NULLIF(2, 0))) * floor(abs(- (5 / NULLIF(2, 0))) + 0.5) AS Nullable(Int64)) AS b,
+  CAST(sign((toFloat64(5) / NULLIF(2, 0))) * floor(abs((toFloat64(5) / NULLIF(2, 0))) + 0.5) AS Nullable(Int64)) AS a,
+  CAST(sign(- (toFloat64(5) / NULLIF(2, 0))) * floor(abs(- (toFloat64(5) / NULLIF(2, 0))) + 0.5) AS Nullable(Int64)) AS b,
   CAST(sign(3.7) * floor(abs(3.7) + 0.5) AS Nullable(Int64)) AS c,
-  CAST(sign((9 / NULLIF(4, 0))) * floor(abs((9 / NULLIF(4, 0))) + 0.5) AS Nullable(Int64)) AS d;
+  CAST(sign((toFloat64(9) / NULLIF(4, 0))) * floor(abs((toFloat64(9) / NULLIF(4, 0))) + 0.5) AS Nullable(Int64)) AS d;

@@ -1,4 +1,5 @@
 # Test: Nodes reached from 1 by blue links. (from tests/programs/functors3/reach_from_1_blue.l)
+# Expected Message (bigquery, trino, presto, databricks, clickhouse): This recursion takes more steps than a SQL script can hold
 
 Link(a: 1, b: 2, c: "red");
 Link(a: 2, b: 3, c: "red");

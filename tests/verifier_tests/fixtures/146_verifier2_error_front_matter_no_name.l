@@ -3,6 +3,7 @@ description: numbers
 ---
 # Verifier Test: Refused: front matter no name.
 # Expected Error: NameError.missingName
+# Expected Message: The front matter has no name
 #
 # (from tests/programs/verifier2/error_front_matter_no_name.l)
 

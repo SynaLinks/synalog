@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_R AS (SELECT * FROM (
   
     SELECT
@@ -60,4 +63,4 @@ SELECT
   R.k AS k,
   LENGTH(R.s) AS n
 FROM
-  t_0_R AS R ORDER BY n, k;
+  t_0_R AS R ORDER BY n NULLS LAST, k NULLS LAST;

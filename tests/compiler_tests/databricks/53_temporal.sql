@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Orders AS (SELECT * FROM VALUES
   (1, "2024-01-15 10:30:00"),
   (2, "2024-01-20 14:00:00"),

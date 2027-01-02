@@ -1,4 +1,5 @@
 # Test: Nodes reached from 1 in the chain graph, until nothing changes. (from tests/programs/recursion3/chain_reach.l)
+# Expected Message (bigquery, trino, presto, databricks, clickhouse): This recursion takes more steps than a SQL script can hold
 
 E(a: 1, b: 2, w: 3);
 E(a: 2, b: 3, w: 1);

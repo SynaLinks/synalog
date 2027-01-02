@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  toInt64(length(splitByString(',', ifNull('a,,b', '')))) AS n;
+  toInt64(length(if(isNull('a,,b'), [], splitByString(',', ifNull('a,,b', ''))))) AS n;

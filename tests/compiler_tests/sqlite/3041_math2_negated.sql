@@ -55,6 +55,6 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_V.id AS id,
-  (CASE WHEN TYPEOF(- (t_0_V.x)) = 'real' AND TYPEOF(t_0_V.x) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE - (t_0_V.x) END) AS v
+  - t_0_V.x AS v
 FROM
   t_1_V AS t_0_V ORDER BY id NULLS LAST;

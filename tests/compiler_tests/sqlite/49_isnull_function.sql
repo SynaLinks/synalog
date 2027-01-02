@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Data AS (SELECT * FROM (
   
     SELECT
@@ -24,4 +27,4 @@ SELECT
   Flags.id AS id,
   Flags.missing AS missing
 FROM
-  t_0_Flags AS Flags ORDER BY id;
+  t_0_Flags AS Flags ORDER BY id NULLS LAST;

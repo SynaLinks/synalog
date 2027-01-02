@@ -9,4 +9,4 @@ SET SESSION group_concat_max_len = 1073741824;
 SET SESSION max_sort_length = 8388608;
 
 SELECT
-  FLOOR(7) AS v;
+  7 AS v;

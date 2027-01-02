@@ -1,5 +1,6 @@
 # Verifier Test: Refused: negation only.
 # Expected Error: SafetyError.unboundHeadVar
+# Expected Message: Unbound variable 'n' in head of rule: Q(n:) :- ~N(n:)
 #
 # (from tests/programs/verifier2/error_negation_only.l)
 

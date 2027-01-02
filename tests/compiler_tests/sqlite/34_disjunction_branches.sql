@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Products AS (SELECT * FROM (
   
     SELECT
@@ -49,4 +52,4 @@ SELECT
   SpecialProducts.col1 AS reason
 FROM
   t_0_SpecialProducts AS SpecialProducts
-GROUP BY SpecialProducts.col0, SpecialProducts.col1 ORDER BY name;
+GROUP BY SpecialProducts.col0, SpecialProducts.col1 ORDER BY name NULLS LAST;

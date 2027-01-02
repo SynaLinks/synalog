@@ -213,7 +213,7 @@ $ synalog shop.l verify --load orders=orders.csv
 Nothing marks an axiom: any assertion may be one for those about more predicates than it. `Order.positive` is about `Order`, `Revenue.positive` about `Revenue` and `Order`. Two assertions about the same predicates never prove each other. [`prove()`](python-api.md#prove) names the axioms a proof needs in `given`, and the types it takes for granted in `assuming`.
 
 - When the data changes, the axioms are what may stop holding: the rest follows from them. `verify` runs them on the data, also when only an assertion that needs them is asked for. When one is violated, those built on it are run too, and say which to fix first.
-- A proof also takes for granted the types of the columns that the rules compute with or compare. `verify` looks at the types the tables hold, and gives no proof where they are others. It does not look at collations: an assertion whose proof compares texts is still run on the data, and said to `hold`, not to be proved.
+- A proof also takes for granted the types of the columns that the rules compute with or compare. `verify` looks at the types the tables hold, and gives no proof where they are others. It does not look at collations: an assertion whose proof compares texts, or values of a type Synalog does not know (a union, a list, JSON), is still run on the data, and said to `hold`, not to be proved.
 - An assertion that is not proved may still be true: it is run on the data. [`prove()`](python-api.md#prove), in Python, says why there is no proof, and searches as long as asked.
 
 Proofs change nothing of the exit code. `synalog program.l run` and `check()` do not look for them: they run every assertion on the data. From Python, [`verify()`](python-api.md#verify) does what the command does, and [`prove()`](python-api.md#prove) looks for one proof without a database.
@@ -222,7 +222,7 @@ A proof is about the queries Synalog writes, so it follows SQL where SQL departs
 
 - **nulls**: any column of a table may be null, and a comparison with a null is not true. `∀ x, P x → ∃ y, P y ∧ y = x` is not proved when `x` may be null: rule it out with `x is not null` in a rule. An axiom does not: `∀ x, P x → x > 0` holds of a null, which is not known to be 0 or less;
 - **duplicates and empty tables**: a table may hold a row twice, or none. An aggregate without a key gives one row even of an empty table: null, or 0 for `Count=`;
-- **integers**: past 64 bits a query stops, or gives the exact result in a larger type, so `x + 1 > x` is proved. An assertion that is proved is not run, and an overflow in its query then goes unnoticed;
+- **integers**: past 64 bits a query stops, or gives the exact result in a larger type, so `x + 1 > x` is proved. An assertion that is proved is not run, and an overflow in its query then goes unnoticed, as does a value `ToInt64` cannot convert (`"abc"`), at which an engine may stop;
 - **floats**: they are compared, never computed with. A NaN is equal to itself and greater than every number;
 - **`Required` columns**: a column [declared](language/index.md) `Required` has no null, and `prove()` says when a proof needs it (`orders.id is never null`). `verify` compares the declared types with the database's, and gives no proof when one does not match, or cannot be compared.
 

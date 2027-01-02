@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_3_Phones AS (SELECT * FROM VALUES
   ("Alice", "555-1234"),
   ("Bob", "555-5678")

@@ -17,7 +17,7 @@ WITH t_0_U AS (SELECT * FROM (
   
     SELECT
       2 AS k,
-      (1 / NULLIF(2, 0)) AS v
+      (toFloat64(1) / NULLIF(2, 0)) AS v
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

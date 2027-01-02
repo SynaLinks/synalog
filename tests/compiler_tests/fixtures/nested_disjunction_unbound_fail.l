@@ -1,4 +1,5 @@
 # Compiler Test: Nested Disjunction Unbound (should fail)
+# Expected Message: in head of rule: Test(x, y, z)
 # Variable not bound in all paths through nested disjunction.
 
 

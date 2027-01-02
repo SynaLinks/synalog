@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
   Printf('%05d', -42) AS a,
   Printf('%.2f', 3.14159) AS b,

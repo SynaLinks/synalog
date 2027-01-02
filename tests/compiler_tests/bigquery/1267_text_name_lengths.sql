@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Customer AS (SELECT * FROM (
   
     SELECT
@@ -46,4 +49,4 @@ SELECT
   Customer.id AS id,
   ((LENGTH(Customer.first)) + (LENGTH(Customer.last))) AS n
 FROM
-  t_0_Customer AS Customer ORDER BY id, n;
+  t_0_Customer AS Customer ORDER BY id NULLS LAST, n NULLS LAST;

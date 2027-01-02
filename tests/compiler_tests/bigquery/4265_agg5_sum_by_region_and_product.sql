@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_S AS (SELECT * FROM (
   
     SELECT
@@ -102,4 +105,4 @@ SELECT
   SUM(S.q) AS v
 FROM
   t_0_S AS S
-GROUP BY r, p ORDER BY r, p;
+GROUP BY r, p ORDER BY r NULLS LAST, p NULLS LAST;

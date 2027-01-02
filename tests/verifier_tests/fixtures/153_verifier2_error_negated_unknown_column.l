@@ -1,5 +1,6 @@
 # Verifier Test: Refused: negated unknown column.
 # Expected Error: ArityError.unknownColumn
+# Expected Message: Unknown column 'zz' for predicate 'E'
 #
 # (from tests/programs/verifier2/error_negated_unknown_column.l)
 

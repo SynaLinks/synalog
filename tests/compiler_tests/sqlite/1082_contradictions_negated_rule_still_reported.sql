@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
   x_3.value AS x
 FROM
@@ -10,4 +13,4 @@ WHERE
   WHERE
     (x_3.value > 5) AND
     (x_3.value < 3) AND
-    (x_3.value = x_10.value)) IS NULL) ORDER BY x;
+    (x_3.value = x_10.value)) IS NULL) ORDER BY x NULLS LAST;

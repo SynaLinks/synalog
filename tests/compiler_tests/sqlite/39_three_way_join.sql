@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Orders AS (SELECT * FROM (
   
     SELECT
@@ -62,4 +65,4 @@ SELECT
   OrderDetails.customer_name AS customer_name,
   OrderDetails.price AS price
 FROM
-  t_0_OrderDetails AS OrderDetails ORDER BY order_id;
+  t_0_OrderDetails AS OrderDetails ORDER BY order_id NULLS LAST;

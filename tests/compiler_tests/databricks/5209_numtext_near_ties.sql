@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM VALUES
   (0, 342547.0843250365E0),
   (1, 178363692780.0495E0),

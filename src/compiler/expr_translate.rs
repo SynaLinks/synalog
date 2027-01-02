@@ -3,8 +3,8 @@
 // Original work: Copyright 2020 Google LLC, licensed under the Apache License, Version 2.0.
 // Modifications: Copyright 2025-2026 Yoan Sallami (Synalinks Team), licensed under the Apache License, Version 2.0.
 
-use super::numbers::{body_variables, combine_value, is_null, numbers_of, Number, Numbers, Source, VariableTypes};
-use super::dialects::{clickhouse_checked, fully_known, CastType, Field, is_nested, OVERFLOW, ONE_ZERO};
+use super::numbers::{body_variables, combine_value, in_float, is_null, numbers_of, Number, Numbers, Source, VariableTypes};
+use super::dialects::{clickhouse_checked, fill, fully_known, CastType, Step, Field, is_nested, OVERFLOW, ONE_ZERO};
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, OnceLock};
 use crate::parser::Json;
@@ -317,9 +317,9 @@ pub(crate) fn base_built_in_functions() -> HashMap<&'static str, &'static str> {
     m.insert("ILike", "(LOWER({0}) LIKE LOWER({1}) ESCAPE '\\')");
     m.insert("Range", "GENERATE_ARRAY(0, %s - 1)");
     m.insert("Size", "ARRAY_LENGTH(%s)");
-    m.insert("Sort", "ARRAY(SELECT x FROM UNNEST(%s) as x ORDER BY x)");
+    m.insert("Sort", "(SELECT CASE WHEN synalog_l IS NOT NULL THEN ARRAY(SELECT x FROM UNNEST(synalog_l) as x ORDER BY x) END FROM (SELECT {0} AS synalog_l) AS synalog_n)");
     m.insert("Split", "SPLIT({0}, {1})");
-    m.insert("Unique", "ARRAY(SELECT DISTINCT x FROM UNNEST(%s) as x ORDER BY x)");
+    m.insert("Unique", "(SELECT CASE WHEN synalog_l IS NOT NULL THEN ARRAY(SELECT DISTINCT x FROM UNNEST(synalog_l) as x ORDER BY x) END FROM (SELECT {0} AS synalog_l) AS synalog_n)");
     m.insert("ValueOfUnnested", "%s");
     m.insert("MagicalEntangle", "{0}");
     m.insert("Container", "%s");
@@ -514,7 +514,7 @@ impl<'a> ExprTranslator<'a> {
             TemplateParens(String),
             /// A calculation in whole numbers, of its operands
             /// (`Dialect::checked_arithmetic`).
-            Arithmetic(Arithmetic),
+            Arithmetic(Checked),
             /// `is` (true) or `is not` (false) of two values, by the dialect's
             /// null-safe template of `{0}` and `{1}`; of a side that is `null`,
             /// SQL's null test.
@@ -534,7 +534,7 @@ impl<'a> ExprTranslator<'a> {
             /// Vec contains (positional_count, named_arg_keys) for substitution.
             SqlExpr { positional_count: usize, named_keys: Vec<String> },
             /// CAST(arg AS type) or TRY_CAST.
-            Cast(String),
+            Cast(String, bool),
             /// FlagValue lookup.
             FlagValue,
             /// Generic SQL function call: NAME(arg1, arg2, ...).
@@ -642,6 +642,7 @@ impl<'a> ExprTranslator<'a> {
                             if let Some(elements) = list.as_object().get("element").filter(|e| !e.as_array().is_empty()) {
                                 let elems = elements.as_array();
                                 let n = elems.len();
+                                self.refuse_list_of_lists(&self.value_type(expr))?;
                                 tasks.push(Task::Combine(CK::ArrayLiteral(self.dialect.array_phrase().to_string()), n));
                                 let in_floats = self.in_one_type(&elems.iter().collect::<Vec<_>>());
                                 for (e, in_floats) in elems.iter().zip(in_floats).rev() {
@@ -720,6 +721,18 @@ impl<'a> ExprTranslator<'a> {
                             });
                             if let Some(arg) = text {
                                 tasks.push(Task::Combine(CK::Template(self.dialect.number_of_text(pred_name == "ToFloat64")), 1));
+                                tasks.push(Task::Eval(arg));
+                                continue;
+                            }
+                        }
+
+                        // A boolean to a number: 1 or 0.
+                        if pred_name == "ToInt64" || pred_name == "ToFloat64" {
+                            let arg = co["record"].as_object()["field_value"].as_array().first()
+                                .and_then(|fv| fv.as_object()["value"].as_object().get("expression"));
+                            if let Some(arg) = arg.filter(|a| self.is_boolean(a)) {
+                                tasks.push(Task::Combine(CK::Template(self.built_in_functions[pred_name].to_string()), 1));
+                                tasks.push(Task::Combine(CK::Template(BOOLEAN_NUMBER.to_string()), 1));
                                 tasks.push(Task::Eval(arg));
                                 continue;
                             }
@@ -1071,7 +1084,8 @@ impl<'a> ExprTranslator<'a> {
                             }
                             continue;
                         } else if pred_name == "Cast" || pred_name == "TryCast" {
-                            tasks.push(Task::Combine(CK::Cast(pred_name.to_string()), num_args));
+                            let boolean = indexed.first().is_some_and(|(_, e)| self.is_boolean(e));
+                            tasks.push(Task::Combine(CK::Cast(pred_name.to_string(), boolean), num_args));
                         } else if pred_name == "FlagValue" {
                             // Validate: FlagValue argument must be a string literal.
                             if indexed.len() != 1 {
@@ -1235,7 +1249,7 @@ impl<'a> ExprTranslator<'a> {
                             let template = if pred_name == "is" {
                                 self.dialect.equal_values(&ty)
                             } else {
-                                self.dialect.distinct_values()
+                                self.dialect.distinct_values(&ty)
                             };
                             let template = self.keys_with_one_zero(pred_name, template, sides[0], sides[1]);
                             tasks.push(Task::Combine(CK::NullSafe(pred_name == "is", template), 2));
@@ -1245,7 +1259,7 @@ impl<'a> ExprTranslator<'a> {
                             results.push(self.dialect.integer_literal(&value.to_string()));
                             continue;
                         } else if let Some((arithmetic, operands)) =
-                            self.dialect.checks_overflow().then(|| Arithmetic::to_check(expr)).flatten()
+                            self.dialect.checks_overflow().then(|| Arithmetic::to_check(expr, |e| self.number(e))).flatten()
                         {
                             tasks.push(Task::Combine(CK::Arithmetic(arithmetic), operands.len()));
                             tasks.extend(operands.into_iter().rev().map(Task::Eval));
@@ -1258,7 +1272,10 @@ impl<'a> ExprTranslator<'a> {
                             let tmpl = &self.compared_with_nan(pred_name, sides[0], sides[1])
                                 .map_or_else(|| self.keys_with_one_zero(pred_name, &self.built_in_infix_operators[pred_name], sides[0], sides[1]), str::to_string);
                             // A list sought in a list of lists.
-                            let tmpl = &match self.dialect.as_element(&self.value_type(sides[0])) {
+                            let sought = self.value_type(sides[0]);
+                            let nested = (pred_name == "in" && is_nested(&sought)).then(|| self.dialect.of_nested("in", &sought, None)).flatten();
+                            let tmpl = &match self.dialect.as_element(&sought) {
+                                _ if nested.is_some() => nested.unwrap_or_default(),
                                 Some(element) if pred_name == "in" && self.dialect.name() == "psql" => tmpl.replace("{0}", element),
                                 _ => tmpl.clone(),
                             };
@@ -1289,7 +1306,13 @@ impl<'a> ExprTranslator<'a> {
                                 continue;
                             }
                             let floats = indexed.first().is_some_and(|(_, e)| self.is_float_value(e));
-                            let tmpl = floats.then(|| self.dialect.of_floats(pred_name)).flatten().unwrap_or(tmpl);
+                            let whole = indexed.iter().all(|(_, e)| self.number(e) == Some(Number::Int));
+                            let tmpl = match (pred_name, indexed.len()) {
+                                ("Div", 2) if whole => self.dialect.whole_division(),
+                                // As it is: the engine's own may go through a float.
+                                ("Floor" | "Ceil" | "Ceiling" | "Trunc" | "Round", 1) if whole => "{0}",
+                                _ => floats.then(|| self.dialect.of_floats(pred_name)).flatten().unwrap_or(tmpl),
+                            };
                             let tmpl = match indexed.first() {
                                 Some((_, e)) if self.dialect.zeros_apart(pred_name) => {
                                     tmpl.replace("%s", "{0}").replace("{0}", &self.one_zero(pred_name, e, "{0}"))
@@ -1535,10 +1558,10 @@ impl<'a> ExprTranslator<'a> {
                             };
                             results.push(format!("({})", r));
                         }
-                        CK::Arithmetic(arithmetic) => results.push(arithmetic.checked(&args, self.dialect)),
+                        CK::Arithmetic(arithmetic) => results.push(arithmetic.sql(&args, self.dialect)),
                         CK::TemplateParens(template) => {
                             let r = if template.contains("{left}") || template.contains("{right}") {
-                                template.replace("{left}", &args[0]).replace("{right}", &args[1])
+                                fill(&template, &["{left}", "{right}"], &args)
                             } else {
                                 apply_template(&template, &args)
                             };
@@ -1614,25 +1637,20 @@ impl<'a> ExprTranslator<'a> {
                             let template = template_src.trim_matches('\'').trim_matches('"');
                             // A quote of the template, doubled in its literal
                             // where the dialect escapes one so, is one quote.
-                            let mut result = if self.dialect.str_literal("'") == "''''" {
+                            let template = if self.dialect.str_literal("'") == "''''" {
                                 template.replace("''", "'")
                             } else {
                                 template.to_string()
                             };
-                            // Substitute positional args: {0}, {1}, ...
-                            // args layout: [template, positional..., named...]
-                            let positional_args = &args[1..1 + positional_count];
-                            for (i, arg) in positional_args.iter().enumerate() {
-                                result = result.replace(&format!("{{{}}}", i), arg);
-                            }
-                            // Substitute named args: {name}, ...
-                            let named_args = &args[1 + positional_count..];
-                            for (key, arg) in named_keys.iter().zip(named_args.iter()) {
-                                result = result.replace(&format!("{{{}}}", key), arg);
-                            }
-                            results.push(result);
+                            // {0}, {1}, ... then {name}, ...: the arguments'
+                            // layout, after the template.
+                            let holes: Vec<String> = (0..positional_count).map(|i| i.to_string())
+                                .chain(named_keys)
+                                .map(|key| format!("{{{key}}}"))
+                                .collect();
+                            results.push(fill(&template, &holes, &args[1..]));
                         }
-                        CK::Cast(func) => {
+                        CK::Cast(func, boolean) => {
                             if args.len() != 2 {
                                 return Err(CompileError::new(
                                     format!("{func} requires 2 arguments: write '{func}(value, \"TYPE\")'"), ""));
@@ -1648,10 +1666,15 @@ impl<'a> ExprTranslator<'a> {
                             }
                             let to = CastType::of(type_name);
                             let type_name = self.dialect.cast_type(type_name);
+                            let value = match to {
+                                CastType::Int(..) | CastType::Decimal(..) | CastType::Float if boolean => BOOLEAN_NUMBER.replace("{0}", &args[0]),
+                                CastType::Text if boolean => self.dialect.boolean_to_string().unwrap_or("{0}").replace("{0}", &args[0]),
+                                _ => args[0].clone(),
+                            };
                             results.push(if func == "TryCast" {
-                                self.dialect.try_cast(to, &type_name).replace("{0}", &args[0])
+                                self.dialect.try_cast(to, &type_name).replace("{0}", &value)
                             } else {
-                                format!("CAST({} AS {})", args[0], type_name)
+                                format!("CAST({} AS {})", value, type_name)
                             });
                         }
                         // Validation in Eval phase checks arg is string literal.
@@ -1679,11 +1702,7 @@ impl<'a> ExprTranslator<'a> {
                                 self.value_field, table, conditions.join(" AND ")));
                         }
                         CK::Analytic(template) => {
-                            let mut result = template.clone();
-                            for (i, arg) in args.iter().enumerate() {
-                                result = result.replace(&format!("{{{}}}", i), arg);
-                            }
-                            results.push(result);
+                            results.push(fill_numbered(&template, &args));
                         }
                         CK::JoinComma => {
                             results.push(args.join(", "));
@@ -1791,71 +1810,15 @@ impl<'a> ExprTranslator<'a> {
         if self.within_correlated || combine_aggregate(combine).as_deref() != Some("Min") {
             return Ok(None);
         }
-        let co = combine.as_object();
-        let Some(conjuncts) = co.get("body")
-            .and_then(|b| b.as_object().get("conjunction"))
-            .and_then(|c| c.as_object().get("conjunct")) else { return Ok(None) };
-        // A body of conditions only, on values of the outer row (`~IsNull(x)`):
-        // their negation, a condition that is null being false, as no row.
-        // A condition is a comparison: a function's name may be a predicate's.
-        const CONDITIONS: &[&str] = &["IsNull", "<", "<=", ">", ">=", "==", "!=", "is", "is not"];
-        let conditions: Option<Vec<Json>> = conjuncts.as_array().iter().map(|c| {
-            c.as_object().get("predicate")
-                .filter(|p| CONDITIONS.contains(&p.as_object()["predicate_name"].as_str()))
-                .map(|p| crate::json_obj! { "call" => p.clone() })
-        }).collect();
-        if let Some(conditions) = conditions.filter(|c| !c.is_empty()) {
+        // Their negation, a condition that is null being false, as no row.
+        if let Some(conditions) = conditions_alone(combine) {
             let sql: CompileResult<Vec<String>> = conditions.iter().map(|c| self.convert_to_sql(c)).collect();
             if let Ok(sql) = sql {
                 return Ok(Some(format!("NOT coalesce(({}), false)", sql.join(") AND ("))));
             }
         }
-        let outer = |e: &Json| -> Option<Json> { self.outer_value(e).then(|| e.clone()) };
-        // (inner expression, outer value, null-safe)
-        let mut keys: Vec<(Json, Json, bool)> = Vec::new();
-        let mut renamed: Vec<(Json, String)> = Vec::new();
-        let mut body: Vec<Json> = Vec::new();
-        for conjunct in conjuncts.as_array().iter() {
-            let pair = conjunct.as_object().get("predicate")
-                .filter(|p| matches!(p.as_object()["predicate_name"].as_str(), "is" | "=="))
-                .and_then(|p| {
-                    let fvs = p.as_object()["record"].as_object()["field_value"].as_array();
-                    let side = |i: usize| fvs.get(i).and_then(|fv| fv.as_object()["value"].as_object().get("expression")).cloned();
-                    Some((p.as_object()["predicate_name"].as_str() == "is", side(0)?, side(1)?))
-                });
-            if let Some((is, left, right)) = pair {
-                let found = match (outer(&left), outer(&right)) {
-                    (None, Some(v)) if !self.mentions_vocabulary(&left) => Some((left, v)),
-                    (Some(v), None) if !self.mentions_vocabulary(&right) => Some((right, v)),
-                    _ => None,
-                };
-                if let Some((inner, variable)) = found {
-                    keys.push((inner, variable, is));
-                    continue;
-                }
-            }
-            body.push(self.rename_vocabulary(conjunct, &mut renamed));
-        }
-        for (value, name) in &renamed {
-            let inner = crate::json_obj! { "variable" => crate::json_obj! { "var_name" => name.clone() } };
-            keys.push((inner, value.clone(), false));
-        }
-        if keys.is_empty() {
-            return Ok(None);
-        }
-        let fields: Vec<Json> = keys.iter().enumerate().map(|(i, (inner, _, _))| crate::json_obj! {
-            "field" => format!("synalog_k{}", i),
-            "value" => crate::json_obj! { "expression" => inner.clone() },
-        }).collect();
-        let mut rule = co.clone();
-        rule.insert("head".into(), crate::json_obj! {
-            "predicate_name" => "Combine",
-            "record" => crate::json_obj! { "field_value" => Json::Array(fields.into()) },
-        });
-        rule.insert("body".into(), crate::json_obj! {
-            "conjunction" => crate::json_obj! { "conjunct" => Json::Array(body.into()) },
-        });
-        let Ok(sql) = translator.translate_rule(&Json::Object(rule), &HashMap::new(), &self.variable_types, true) else {
+        let Some((rule, keys)) = self.membership(combine) else { return Ok(None) };
+        let Ok(sql) = translator.translate_rule(&rule, &HashMap::new(), &self.variable_types, true) else {
             return Ok(None);
         };
         let mut values: Vec<String> = Vec::new();
@@ -1882,6 +1845,69 @@ impl<'a> ExprTranslator<'a> {
         } else {
             format!("NOT ({} AND {})", guards.join(" AND "), member)
         }))
+    }
+
+    /// Whether a negation, `IsNull(combine Min= 1 :- body)`, is compiled as a
+    /// subquery that reads the outer row, where the dialect asks for a
+    /// membership: none is one of its rows.
+    pub fn negation_stays_correlated(&self, combine: &Json) -> CompileResult<bool> {
+        Ok(conditions_alone(combine).is_none() && self.membership(combine).is_none() && self.is_correlated(combine)?)
+    }
+
+    /// The rows of a negation's body and their keys, each its expression in
+    /// the body, the outer value it equals, and whether a null equals a null.
+    /// None when the body reads no outer value, or one it gives no value to.
+    fn membership(&self, combine: &Json) -> Option<(Json, Vec<(Json, Json, bool)>)> {
+        let co = combine.as_object();
+        let conjuncts = conjuncts_of(combine)?;
+        let outer = |e: &Json| -> Option<Json> { self.outer_value(e).then(|| e.clone()) };
+        // (inner expression, outer value, null-safe)
+        let mut keys: Vec<(Json, Json, bool)> = Vec::new();
+        let mut renamed: Vec<(Json, String)> = Vec::new();
+        let mut body: Vec<Json> = Vec::new();
+        for conjunct in conjuncts.iter() {
+            let pair = conjunct.as_object().get("predicate")
+                .filter(|p| matches!(p.as_object()["predicate_name"].as_str(), "is" | "=="))
+                .and_then(|p| {
+                    let fvs = p.as_object()["record"].as_object()["field_value"].as_array();
+                    let side = |i: usize| fvs.get(i).and_then(|fv| fv.as_object()["value"].as_object().get("expression")).cloned();
+                    Some((p.as_object()["predicate_name"].as_str() == "is", side(0)?, side(1)?))
+                });
+            if let Some((is, left, right)) = pair {
+                let found = match (outer(&left), outer(&right)) {
+                    (None, Some(v)) if !self.mentions_vocabulary(&left) => Some((left, v)),
+                    (Some(v), None) if !self.mentions_vocabulary(&right) => Some((right, v)),
+                    _ => None,
+                };
+                if let Some((inner, variable)) = found {
+                    keys.push((inner, variable, is));
+                    continue;
+                }
+            }
+            body.push(self.rename_vocabulary(conjunct, &mut renamed));
+        }
+        for (value, name) in &renamed {
+            let inner = crate::json_obj! { "variable" => crate::json_obj! { "var_name" => name.clone() } };
+            keys.push((inner, value.clone(), false));
+        }
+        if keys.is_empty() {
+            return None;
+        }
+        let fields: Vec<Json> = keys.iter().enumerate().map(|(i, (inner, _, _))| crate::json_obj! {
+            "field" => format!("synalog_k{}", i),
+            "value" => crate::json_obj! { "expression" => inner.clone() },
+        }).collect();
+        let mut rule = co.clone();
+        rule.insert("head".into(), crate::json_obj! {
+            "predicate_name" => "Combine",
+            "record" => crate::json_obj! { "field_value" => Json::Array(fields.into()) },
+        });
+        rule.insert("body".into(), crate::json_obj! {
+            "conjunction" => crate::json_obj! { "conjunct" => Json::Array(body.into()) },
+        });
+        let rule = Json::Object(rule);
+        let given = crate::verifier::VarCollector::positive_vars(&rule);
+        renamed.iter().all(|(_, name)| given.contains(name)).then_some((rule, keys))
     }
 
     /// Whether an expression is a value of the outer row: a variable of the
@@ -1978,6 +2004,31 @@ impl<'a> ExprTranslator<'a> {
             value_field: self.value_field,
             within_correlated: self.within_correlated,
         }
+    }
+
+    /// An error if a type has a list of lists the dialect has no type for.
+    pub fn refuse_list_of_lists(&self, ty: &Type) -> CompileResult<()> {
+        fn has_one(ty: &Type) -> bool {
+            match ty {
+                Type::List(inner) => matches!(**inner, Type::List(_)) || has_one(inner),
+                Type::Record { fields, .. } => fields.values().any(has_one),
+                _ => false,
+            }
+        }
+        if self.dialect.has_lists_of_lists() || !has_one(ty) {
+            return Ok(());
+        }
+        Err(CompileError::new(
+            format!("A list of lists is not supported on {}: put each inner list in a record, '[{{l: [1, 2]}}, {{l: [3]}}]'", self.dialect.name()),
+            "",
+        ))
+    }
+
+    /// Whether a combine is compiled as a subquery that reads the outer row.
+    pub fn is_correlated(&self, combine: &Json) -> CompileResult<bool> {
+        let mut read = std::collections::HashSet::new();
+        crate::compiler::rule_translate::all_mentioned_variables_impl(combine, &mut read, true);
+        Ok(read.iter().any(|v| self.vocabulary.contains_key(v)) && self.combine_of_lists(combine)?.is_none())
     }
 
     /// A combine over the elements of lists of the enclosing rule's row
@@ -2185,7 +2236,7 @@ impl<'a> ExprTranslator<'a> {
                 let (key, value) = if aggregate == "Array" { ("synalog_a", "synalog_b") } else { ("synalog_b", "synalog_a") };
                 // A NaN is the greatest number, equal to itself.
                 let comes = |i: &str, operator: &str, j: &str| match self.dialect.compared_with_nan(operator, true, true) {
-                    Some(template) => template.replace("{0}", i).replace("{1}", j),
+                    Some(template) => fill(template, &["{0}", "{1}"], &[i, j]),
                     None => format!("{} {} {}", i, operator, j),
                 };
                 // Trino and Presto compare no records nor lists that hold a
@@ -2233,7 +2284,7 @@ impl<'a> ExprTranslator<'a> {
                 return Ok(format!("{} + 0", self.convert_to_sql(expression)?));
             }
         }
-        self.convert_to_sql(expression)
+        Ok(self.dialect.group_key(&self.value_type(expression), &self.convert_to_sql(expression)?))
     }
 
     fn is_analytic_function(name: &str) -> bool {
@@ -2340,13 +2391,15 @@ fn quantile_fraction(fraction: Option<&Json>) -> CompileResult<()> {
     }
 }
 
+/// `template` with `{0}`, `{1}`, ... filled with `args`.
+fn fill_numbered(template: &str, args: &[String]) -> String {
+    let holes: Vec<String> = (0..args.len()).map(|i| format!("{{{i}}}")).collect();
+    fill(template, &holes, args)
+}
+
 fn apply_template(template: &str, args: &[String]) -> String {
     if template.contains("{0}") || template.contains("{1}") || template.contains("{2}") {
-        let mut result = template.to_string();
-        for (i, arg) in args.iter().enumerate() {
-            result = result.replace(&format!("{{{}}}", i), arg);
-        }
-        result
+        fill_numbered(template, args)
     } else {
         // %s substitution: like Python's `f % ', '.join(args_list)`
         // If there's exactly one %s, join all args with ", " (Python behavior).
@@ -2594,7 +2647,7 @@ impl<'a> ExprTranslator<'a> {
         // A small literal goes with a float as it is.
         let small = e.as_object().get("literal").and_then(|l| l.as_object().get("the_number"))
             .is_some_and(|n| n.to_string_fmt(false).trim_matches('"').parse::<u32>().is_ok());
-        if small || is_null(e) || self.number(e).is_some_and(Number::in_float) {
+        if small || is_null(e) || self.number(e).is_some_and(in_float) {
             return None;
         }
         self.dialect.in_floats(ty)
@@ -2603,7 +2656,7 @@ impl<'a> ExprTranslator<'a> {
     /// The templates that write the values one expression takes in one type: in
     /// floats if one is a float, records with the numbers they all hold.
     fn in_one_type(&self, values: &[&Json]) -> Vec<Option<String>> {
-        let floats = values.iter().any(|e| self.number(e).is_some_and(Number::in_float));
+        let floats = values.iter().any(|e| self.number(e).is_some_and(in_float));
         let all = Numbers::of_all(values.iter().filter(|e| !is_null(e)).map(|e| self.numbers(e)));
         values.iter().map(|e| match floats {
             true => self.in_floats(e, &self.value_type(e)).map(str::to_string),
@@ -2639,11 +2692,16 @@ impl<'a> ExprTranslator<'a> {
         Some(if empty { "CAST('[]' AS jsonb)" } else { template })
     }
 
+    /// Whether an expression is a boolean, by its form or its type.
+    fn is_boolean(&self, expr: &Json) -> bool {
+        is_boolean_expression(expr) || self.value_type(expr) == Type::Bool
+    }
+
     /// The template of `function` over lists or records, given by `argument`:
     /// one of them, or a list of them.
     fn of_nested(&self, function: &str, argument: &Json) -> Option<String> {
         let ty = match (function, self.value_type(argument)) {
-            ("List" | "Set" | "Max" | "Min", ty) => ty,
+            ("List" | "Set" | "Max" | "Min" | "Count", ty) => ty,
             ("Sort" | "Unique" | "Element", Type::List(inner)) => *inner,
             _ => return None,
         };
@@ -3013,15 +3071,16 @@ enum Arithmetic {
 }
 
 impl Arithmetic {
-    /// The calculation `expr` is and its operands, when it may overflow: in
-    /// whole numbers, unless all are written out and fit.
-    fn to_check(expr: &Json) -> Option<(Arithmetic, Vec<&Json>)> {
+    /// The calculation `expr` is and its operands, when it may overflow: a
+    /// step in whole numbers, unless all are written out and fit.
+    fn to_check(expr: &Json, number: impl Fn(&Json) -> Option<Number>) -> Option<(Checked, Vec<&Json>)> {
         let mut operands = Vec::new();
         let read = Self::read(expr, &mut operands);
-        let overflows = !matches!(read, Self::Operand(_))
-            && read.in_integers(&operands).1
-            && read.value(&operands).is_none();
-        overflows.then_some((read, operands))
+        let whole: Vec<Option<bool>> = operands.iter()
+            .map(|o| if is_float(o) { Some(false) } else if is_whole_number_literal(o) { Some(true) } else { number(o).map(|n| n == Number::Int) })
+            .collect();
+        let overflows = !read.steps(&whole).is_empty() && read.value(&operands).is_none();
+        overflows.then_some((Checked { calculation: read, whole }, operands))
     }
 
     /// The result of a calculation of whole numbers written out.
@@ -3065,19 +3124,31 @@ impl Arithmetic {
         }
     }
 
-    /// Whether the result may be a whole number, and whether that of any
-    /// step may: a step in floats does not overflow.
-    fn in_integers(&self, operands: &[&Json]) -> (bool, bool) {
+    /// The operands, by their places.
+    fn operands(&self) -> Vec<usize> {
         match self {
-            Self::Operand(i) => (!is_float(operands[*i]), false),
-            Self::Negated(value) => {
-                let (whole, step) = value.in_integers(operands);
-                (whole, whole || step)
-            }
-            Self::Of(_, left, right) => {
-                let ((left, a), (right, b)) = (left.in_integers(operands), right.in_integers(operands));
-                (left && right, (left && right) || a || b)
-            }
+            Self::Operand(i) => vec![*i],
+            Self::Negated(value) => value.operands(),
+            Self::Of(_, left, right) => [left.operands(), right.operands()].concat(),
+        }
+    }
+
+    /// The steps to check, given whether each operand is a whole number (None:
+    /// not known). A step overflows in whole numbers only, and shows in what is
+    /// computed of it when all of that is in whole numbers: a float hides it.
+    fn steps(&self, whole: &[Option<bool>]) -> Vec<&Self> {
+        let within = match self {
+            Self::Operand(_) => return vec![],
+            Self::Negated(value) => value.steps(whole),
+            Self::Of(_, left, right) => [left.steps(whole), right.steps(whole)].concat(),
+        };
+        let operands = self.operands();
+        if operands.iter().all(|i| whole[*i] == Some(true)) {
+            vec![self]
+        } else if operands.iter().any(|i| whole[*i] == Some(false)) {
+            within
+        } else {
+            [vec![self], within].concat()
         }
     }
 
@@ -3089,21 +3160,40 @@ impl Arithmetic {
         }
     }
 
+}
+
+/// A calculation, with whether each of its operands is a whole number.
+struct Checked {
+    calculation: Arithmetic,
+    whole: Vec<Option<bool>>,
+}
+
+impl Checked {
     /// The calculation, an error when it overflows. An operand that holds a
     /// check itself is named: written again in each check around it, it would
     /// grow with every level.
-    fn checked(&self, operands: &[String], dialect: &dyn Dialect) -> String {
+    fn sql(&self, operands: &[String], dialect: &dyn Dialect) -> String {
         let nested: Vec<usize> = (0..operands.len()).filter(|i| operands[*i].contains(OVERFLOW)).collect();
         let mut named = operands.to_vec();
         for i in &nested {
             named[*i] = format!("synalog_o{i}");
         }
         let floats: Vec<String> = named.iter().map(|o| format!("toFloat64({o})")).collect();
-        let checked = dialect.checked_arithmetic(&self.write(&named), &self.write(&floats), &named);
+        let steps: Vec<Step> = self.calculation.steps(&self.whole).iter()
+            .map(|step| Step {
+                exact: step.write(&named),
+                float: step.write(&floats),
+                operands: step.operands().into_iter().map(|i| named[i].clone()).collect(),
+            })
+            .collect();
+        let checked = dialect.checked_arithmetic(&self.calculation.write(&named), &steps);
         let bound: Vec<(&str, &str)> = nested.iter().map(|i| (named[*i].as_str(), operands[*i].as_str())).collect();
         if bound.is_empty() { checked } else { dialect.bind_values(&bound, &checked) }
     }
 }
+
+/// `{0}`, a boolean, as a number.
+const BOOLEAN_NUMBER: &str = "(CASE WHEN {0} THEN 1 WHEN NOT {0} THEN 0 END)";
 
 fn is_number_literal(expr: &Json) -> bool {
     expr.as_object().get("literal").is_some_and(|l| l.as_object().contains_key("the_number"))
@@ -3157,12 +3247,32 @@ fn is_text_expression(expr: &Json) -> bool {
 }
 
 /// The aggregate of a combine's single value (`combine Count= x :- ...`).
-fn combine_aggregate(combine: &Json) -> Option<String> {
+pub(crate) fn combine_aggregate(combine: &Json) -> Option<String> {
     let head = combine.as_object().get("head")?.as_object();
     let fields = head.get("record")?.as_object().get("field_value")?.as_array();
     let value = fields.first()?.as_object().get("value")?.as_object();
     let call = value.get("aggregation")?.as_object().get("expression")?.as_object().get("call")?;
     Some(call.as_object()["predicate_name"].as_str().to_string())
+}
+
+/// The conditions and the predicates of a combine's body.
+pub(crate) fn conjuncts_of(combine: &Json) -> Option<&crate::parser::JsonArray> {
+    combine.as_object().get("body")
+        .and_then(|b| b.as_object().get("conjunction"))
+        .and_then(|c| c.as_object().get("conjunct"))
+        .map(|c| c.as_array())
+}
+
+/// The body of a combine of conditions only, on values of the outer row
+/// (`~IsNull(x)`). A condition is a comparison: a function's name may be a
+/// predicate's.
+fn conditions_alone(combine: &Json) -> Option<Vec<Json>> {
+    const CONDITIONS: &[&str] = &["IsNull", "<", "<=", ">", ">=", "==", "!=", "is", "is not"];
+    conjuncts_of(combine)?.iter().map(|c| {
+        c.as_object().get("predicate")
+            .filter(|p| CONDITIONS.contains(&p.as_object()["predicate_name"].as_str()))
+            .map(|p| crate::json_obj! { "call" => p.clone() })
+    }).collect::<Option<Vec<Json>>>().filter(|c| !c.is_empty())
 }
 
 /// `combine_of_lists` on ClickHouse, which decorrelates no subquery that

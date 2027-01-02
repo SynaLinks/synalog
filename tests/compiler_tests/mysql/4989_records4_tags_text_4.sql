@@ -36,7 +36,7 @@ WITH t_0_P AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  (CASE WHEN NULLIF(JSON_EXTRACT(P.r, '$."tags"'), CAST('null' AS JSON)) IS NULL OR ',' IS NULL THEN NULL ELSE COALESCE((SELECT GROUP_CONCAT(synalog_j.v ORDER BY synalog_j.i SEPARATOR ',') FROM (SELECT NULLIF(JSON_EXTRACT(P.r, '$."tags"'), CAST('null' AS JSON)) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (i FOR ORDINALITY, v TEXT COLLATE utf8mb4_0900_bin PATH '$')) AS synalog_j), '') END) AS t
+  (CASE WHEN NULLIF(JSON_EXTRACT(P.r, '$."tags"'), CAST('null' AS JSON)) IS NULL OR ',' IS NULL THEN NULL ELSE COALESCE((SELECT SUBSTRING(GROUP_CONCAT(CONCAT(',', synalog_j.v) ORDER BY synalog_j.i SEPARATOR ''), CHAR_LENGTH(',') + 1) FROM (SELECT NULLIF(JSON_EXTRACT(P.r, '$."tags"'), CAST('null' AS JSON)) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (i FOR ORDINALITY, v TEXT COLLATE utf8mb4_0900_bin PATH '$')) AS synalog_j), '') END) AS t
 FROM
   t_0_P AS P
 WHERE

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
@@ -25,4 +28,4 @@ SELECT
   SUM(CASE WHEN (V.x > 4) THEN 1 ELSE 0 END) AS n
 FROM
   t_0_V AS V
-GROUP BY g ORDER BY g;
+GROUP BY g ORDER BY g NULLS LAST;

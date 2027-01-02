@@ -1,5 +1,6 @@
 # Verifier Test: The same name twice for a predicate.
 # Expected Error: AssertionError.duplicateAssertion
+# Expected Message: Duplicate assertion 'Ancestor.transitive': it is stated more than once
 #
 # (from tests/programs/assertions/31_duplicate_name.l)
 

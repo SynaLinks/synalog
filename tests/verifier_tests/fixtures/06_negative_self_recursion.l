@@ -1,5 +1,6 @@
 # Verifier Test: Negative Self-Recursion
 # Expected Error: StratificationError
+# Expected Message: Negative recursion cycle: P
 #
 # Predicate P depends negatively on itself.
 

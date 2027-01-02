@@ -223,7 +223,7 @@ $ synalog connect test
 Connection to psql (db.example.com) works
 ```
 
-`synalog connect <engine> key=value ...` writes it — the non-secret fields to `synalog.toml`, the secret ones to `.env` — `synalog connect` shows it (secrets hidden), `synalog connect clear` removes it. It runs in the project's folder — the nearest `synalog.toml`'s, else the current directory — keeps the file's other tables, adds `.env` to `.gitignore`, and writes nothing when a required field is missing. The connection is tested before it is written (a database that does not answer writes nothing), and `synalog connect test` re-tests it any time.
+`synalog connect <engine> key=value ...` writes it — the non-secret fields to `synalog.toml`, the secret ones to `.env` — `synalog connect` shows it (secrets hidden), `synalog connect clear` removes it, with its secrets: the other lines of `.env` are kept. It runs in the project's folder — the nearest `synalog.toml`'s, else the current directory — keeps the file's other tables, adds `.env` to `.gitignore`, and writes nothing when a required field is missing. The connection is tested before it is written (a database that does not answer writes nothing), and `synalog connect test` re-tests it any time.
 
 ### Load
 
@@ -241,6 +241,8 @@ Wrote tables/customers.l
 It reads csv, tsv, json, jsonl, ndjson and parquet, and `data/*.csv` loads them all. The database is a file at the project's root, `data.duckdb`, or `data.sqlite` with `--engine sqlite`. The first load creates it, connects the project to it in `synalog.toml` and keeps it out of git. From then on `run`, `verify` and the Python API read it like any other database, and never write to it.
 
 - **Names.** A table has the name of its file. One that cannot name a table (`Orders 2024.csv`, `order.csv`), or that two files share, is an error: name the table yourself, `synalog load orders_2024='data/Orders 2024.csv'`.
+- **Values.** A column has one type, that of all its values, the same on both engines: `01234` stays a text, and a number in a column of texts too. SQLite holds a date or a time as its text, and refuses what it cannot hold, a NaN or an integer past 64 bits.
+- **A csv** names its columns on its first line, and has as many cells on every other: a line with more, or fewer, is an error.
 - **Loading again** replaces the table of that file. A command that reads the database warns when a file was modified since it was loaded. It does not load it by itself.
 - **All or none.** When one file cannot be loaded, the database stays as it was.
 - **`tables/`.** Each new table gets its file there, with the [types](language/index.md#tables) of its columns. A file that exists is kept as it is: run `synalog discover` when the columns change.
@@ -250,7 +252,7 @@ To use a DuckDB or SQLite database you already have, connect it: `synalog connec
 
 ### Discover
 
-`synalog discover` reads the database's schema and writes the project's `tables/`: one file per table, `tables/<Schema><Table>.l`, mapping the table to a predicate ordered by its first column, with a description made from the table's name (`public.order_items` → "Order items.") until someone writes a better one.
+`synalog discover` reads the database's schema and writes the project's `tables/`: one file per table, named after its schema and its own name in snake_case (`tables/public_order_items.l`), mapping the table to a predicate ordered by its first column, with a description made from the table's name (`public.order_items` → "Order items.") until someone writes a better one.
 
 ```console
 $ synalog discover
@@ -267,8 +269,10 @@ PublicOrders(order_id:, customer_id:, amount:, status:) :- public.orders(order_i
   order_id ~ Required(Int), customer_id ~ Int, amount ~ Decimal(12, 2), status ~ Str;
 ```
 
+A table whose name is not all lowercase letters, digits and `_` is read in backticks, with its schema: `` `public.Order Items` ``. A predicate's name has only letters and digits, and begins with a letter: `2024_sales` is `Table2024Sales`, `now`, a name of Synalog's, is `NowTable`, and a number is added to the second of two tables of one name (`SkuCount2`). A table that no program can name (`a.b`) is listed.
+
 Run it again when the schema changes: the declarations are regenerated, and a file's front matter (its description, keywords, ...) is kept as written. A table the database no longer has keeps its file, since entities and relationships may import it, and is listed. It needs a project connected to its database: PostgreSQL, Trino, Presto, Databricks, BigQuery, ClickHouse, MySQL, or a DuckDB or SQLite file.
 
-The [types](language/index.md#tables) are those of the database's columns. A column is `Required` when the database refuses nulls in it. One whose type Synalog has none for (a record, a JSON, an enumeration, a MySQL `tinyint(1)`) is left without.
+The [types](language/index.md#tables) are those of the database's columns. A column is `Required` when the database refuses nulls in it. One whose type Synalog has none for (a JSON, an enumeration, an array of a fixed size, a MySQL `tinyint(1)`) is left without; a record is given the fields that have one (`{city: Str, ...}`).
 
 SQLite types values, not columns: there, a column's type is that of its values.

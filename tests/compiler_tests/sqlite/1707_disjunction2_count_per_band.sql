@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Ship AS (SELECT * FROM (
   
     SELECT
@@ -86,4 +89,4 @@ SELECT
   SUM(1) AS n
 FROM
   t_0_Ship AS Ship
-GROUP BY CASE WHEN (Ship.kg >= 20) THEN 'heavy' WHEN (Ship.kg >= 10) THEN 'medium' ELSE 'light' END ORDER BY band, n;
+GROUP BY CASE WHEN (Ship.kg >= 20) THEN 'heavy' WHEN (Ship.kg >= 10) THEN 'medium' ELSE 'light' END ORDER BY band NULLS LAST, n NULLS LAST;

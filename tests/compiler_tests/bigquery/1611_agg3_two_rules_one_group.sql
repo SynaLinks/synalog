@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Sale AS (SELECT * FROM (
   
     SELECT
@@ -99,4 +102,4 @@ SELECT
   SUM(Q_MultBodyAggAux.units) AS units
 FROM
   t_0_Q_MultBodyAggAux AS Q_MultBodyAggAux
-GROUP BY item ORDER BY item, units;
+GROUP BY item ORDER BY item NULLS LAST, units NULLS LAST;

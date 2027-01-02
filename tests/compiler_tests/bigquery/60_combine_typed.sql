@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Words AS (SELECT * FROM (
   
     SELECT
@@ -16,4 +19,4 @@ SELECT
   (SELECT
   MAX(Words.word) AS synalog_value
 FROM
-  t_0_Words AS Words) AS longest ORDER BY longest;
+  t_0_Words AS Words) AS longest ORDER BY longest NULLS LAST;

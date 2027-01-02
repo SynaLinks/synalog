@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_S AS (SELECT * FROM (
   
     SELECT
@@ -91,4 +94,4 @@ SELECT
   A.shop AS shop,
   JSON_ARRAY_LENGTH(A.ps) AS n
 FROM
-  t_0_A AS A ORDER BY shop, n;
+  t_0_A AS A ORDER BY shop NULLS LAST, n NULLS LAST;

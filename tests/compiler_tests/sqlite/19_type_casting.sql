@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
   x_8.value AS col0,
   SYNALOG_NUMBER_TEXT(x_8.value) AS col1

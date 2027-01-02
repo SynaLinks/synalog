@@ -69,7 +69,8 @@ def format_table(columns: list[str], rows: list[tuple]) -> str:
     return "\n".join(lines)
 
 
-def run_example(path: Path) -> None:
+def run_example(path: Path) -> str:
+    """The log of an example: its check, then the SQL and the rows of its predicates."""
     source = path.read_text()
     predicates, loads, expect_errors = parse_header(source)
     out: list[str] = [f"$ synalog.check('{path.name}')"]
@@ -80,8 +81,7 @@ def run_example(path: Path) -> None:
             raise AssertionError(f"{path.name}: expected check() errors, got none")
         out += [f"{len(errors)} error(s) found:"]
         out += [f"  - {e}" for e in errors]
-        path.with_suffix(".log").write_text("\n".join(out) + "\n")
-        return
+        return "\n".join(out) + "\n"
     if errors:
         raise AssertionError(f"{path.name}: check() failed: {errors}")
     out += ["No errors found."]
@@ -107,14 +107,14 @@ def run_example(path: Path) -> None:
         out += ["", f"-- Executed on DuckDB:", format_table(columns, rows)]
     conn.close()
 
-    path.with_suffix(".log").write_text("\n".join(out) + "\n")
+    return "\n".join(out) + "\n"
 
 
 FOLDERS = ("tables", "entities", "relationships", "rules")
 
 
-def run_project(folder: Path) -> None:
-    """Check and run every file of a project, in the order of its folders."""
+def run_project(folder: Path) -> str:
+    """The log of a project: every file checked and run, in the order of its folders."""
     conn = duckdb.connect()
     out: list[str] = []
     for csv_path in sorted((folder / "data").glob("*.csv")):
@@ -136,7 +136,7 @@ def run_project(folder: Path) -> None:
             columns = [d[0] for d in result.description]
             out += ["", f"$ synalog {relative} run {name.group(1)}", format_table(columns, rows)]
     conn.close()
-    folder.with_suffix(".log").write_text("\n".join(out) + "\n")
+    return "\n".join(out) + "\n"
 
 
 def main() -> int:
@@ -153,14 +153,14 @@ def main() -> int:
     failed = 0
     for path in files:
         try:
-            run_example(path)
+            path.with_suffix(".log").write_text(run_example(path))
             print(f"ok   {path.name}")
         except Exception as exc:  # noqa: BLE001 - report and keep going
             print(f"FAIL {path.name}: {exc}")
             failed += 1
     for folder in projects:
         try:
-            run_project(folder)
+            folder.with_suffix(".log").write_text(run_project(folder))
             print(f"ok   {folder.name}/")
         except Exception as exc:  # noqa: BLE001 - report and keep going
             print(f"FAIL {folder.name}/: {exc}")

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.Graph_Reach_sn_delta_f9;
 CREATE TABLE synalog_home.Graph_Reach_sn_delta_f9 AS WITH t_1_Local AS (SELECT * FROM VALUES
   ("x", "y"),

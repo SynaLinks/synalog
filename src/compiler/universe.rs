@@ -32,7 +32,7 @@ use crate::compiler::{CompileResult, CompileError};
 use crate::compiler::annotations::{Annotations, Ground};
 use crate::compiler::dialects::{self, Dialect};
 use crate::compiler::expr_translate::SubqueryTranslator;
-use crate::compiler::rule_translate::{self, NamesAllocator, RuleStructure};
+use crate::compiler::rule_translate::{self, with_written_names, written_name, NamesAllocator, RuleStructure};
 use crate::compiler::type_inference::{Type, TypesGraphBuilder, TypeInference};
 
 // ---------------------------------------------------------------------------
@@ -71,12 +71,10 @@ pub fn format_sql(s: &str) -> String {
     format!("{};", s)
 }
 
-/// Indent every line of `s` by 2 spaces (Python's `Indent2`).
+/// Indent every line of `s` by 2 spaces (Python's `Indent2`), but those
+/// inside a string, which keeps its value.
 pub fn indent2(s: &str) -> String {
-    s.split('\n')
-        .map(|l| format!("  {}", l))
-        .collect::<Vec<_>>()
-        .join("\n")
+    synalog_verified::indent::indent(&s.chars().collect()).into_iter().collect()
 }
 
 /// Merge `source` RuleStructure fields into `target` (Python's `InjectStructure`).
@@ -745,7 +743,7 @@ impl SynalogProgram {
             value_rules.into_iter().filter(|(_, f)| *f).map(|(n, _)| n).collect();
         let mut allocator = NamesAllocator::new();
         allocator.reserved_aliases = column_names.clone();
-        allocator.reserved_aliases.extend(engine_keywords(annotations.engine.as_str()).iter().map(|k| k.to_string()));
+        allocator.reserved_aliases.extend(engine_keywords(annotations.engine.as_str()).iter().chain(ALIAS_KEYWORDS).map(|k| k.to_string()));
         allocator.defined_functions = defined_functions.clone();
 
         Ok(SynalogProgram {
@@ -1054,7 +1052,7 @@ impl SynalogProgram {
             .collect();
         let mut allocator = NamesAllocator::with_custom_udfs(udfs);
         allocator.reserved_aliases = self.column_names.clone();
-        allocator.reserved_aliases.extend(engine_keywords(self.annotations.engine()).iter().map(|k| k.to_string()));
+        allocator.reserved_aliases.extend(engine_keywords(self.annotations.engine()).iter().chain(ALIAS_KEYWORDS).map(|k| k.to_string()));
         allocator.defined_functions = self.defined_functions.clone();
         allocator
     }
@@ -1229,12 +1227,7 @@ impl SynalogProgram {
 
         let rules_sql: Vec<String> = rules_sql
             .iter()
-            .map(|r| {
-                r.split('\n')
-                    .map(|l| format!("  {}", l))
-                    .collect::<Vec<_>>()
-                    .join("\n")
-            })
+            .map(|r| indent2(r))
             .collect();
 
         let limit = self.annotations.limit_clause(name);
@@ -1296,7 +1289,8 @@ impl SynalogProgram {
         // say what the verifier says instead, with the names the rule uses.
         self.rule_sql(rule, external_vocabulary, external_types, is_combine, must_not_be_nil)
             .map_err(|error| {
-                match crate::verifier::check_rule_safety(rule).into_iter().next() {
+                let given = external_vocabulary.into_iter().flatten().map(|(v, _)| written_name(v)).collect();
+                match crate::verifier::check_rule_safety_in(&with_written_names(rule), &given).into_iter().next() {
                     Some(unsafe_rule) => CompileError::verification(unsafe_rule.to_string()),
                     None => error,
                 }
@@ -2807,12 +2801,24 @@ impl<'a> SubqueryTranslator for UniverseSubqueryTranslator<'a> {
 // Combine type-inference helpers
 // ---------------------------------------------------------------------------
 
-/// The words an engine of its own reads as keywords where a table's alias
-/// goes, lowercase: ClickHouse's `SELECT Top.x` is `SELECT TOP`.
+/// Words some engine refuses, or reads as its syntax, where a table's alias
+/// goes (`SELECT Show.x FROM Show`), lowercase: free as a column's name, they
+/// are not in `SQL_KEYWORDS`.
+const ALIAS_KEYWORDS: &[&str] = &[
+    "anti", "asof", "authorization", "binary", "collation", "concurrently", "freeze", "glob", "ilike",
+    "isnull", "lambda", "merge", "notnull", "overlaps", "pivot", "pivot_longer", "pivot_wider",
+    "positional", "raise", "replace", "semi", "show", "similar", "summarize", "system_user",
+    "tablesample", "unpack", "unpivot", "verbose",
+];
+
+/// The words an engine alone reads as keywords there, lowercase:
+/// ClickHouse's `SELECT Top.x` is `SELECT TOP`.
 fn engine_keywords(engine: &str) -> &'static [&'static str] {
     match engine {
         "clickhouse" => &["top", "final", "sample", "prewhere", "settings", "format", "global"],
         "mysql" => dialects::MYSQL_RESERVED,
+        "sqlite" => dialects::SQLITE_RESERVED,
+        "bigquery" => dialects::BIGQUERY_RESERVED,
         _ => &[],
     }
 }

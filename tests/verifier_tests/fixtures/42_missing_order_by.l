@@ -4,6 +4,7 @@ description: The ten customers who spent the most.
 ---
 # Verifier Test: the named predicate is not ordered
 # Expected Error: OrderByError.missingOrderBy
+# Expected Message: Missing @OrderBy for 'TopCustomers', the predicate this file is about
 #
 # The front matter says this file is about TopCustomers: it is what runs,
 # and what runs is paginated. Without @OrderBy its rows come back in any

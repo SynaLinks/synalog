@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Customer AS (SELECT * FROM (
   
     SELECT
@@ -46,4 +49,4 @@ SELECT
   Customer.id AS id,
   (UPPER(SUBSTR(Customer.first, 1, 1)) || LOWER(SUBSTR(Customer.first, 2, ((LENGTH(Customer.first)) - (1))))) AS first
 FROM
-  t_0_Customer AS Customer ORDER BY id, first;
+  t_0_Customer AS Customer ORDER BY id NULLS LAST, first NULLS LAST;

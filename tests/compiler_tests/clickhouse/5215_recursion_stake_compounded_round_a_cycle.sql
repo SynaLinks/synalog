@@ -92,7 +92,7 @@ t_1_C_MultBodyAggAux_f3 AS (SELECT * FROM (
       C_sn_t0.owner AS owner,
       Own.owned AS entity,
       ((((C_sn_t0.hops) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_t0.hops) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_t0.hops) + (1)) * toInt8(1)) - ((toFloat64(C_sn_t0.hops)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS hops,
-      ((C_sn_t0.stake) * ((Own.percent / NULLIF(100, 0)))) AS stake
+      ((C_sn_t0.stake) * ((toFloat64(Own.percent) / NULLIF(100, 0)))) AS stake
     FROM
       synalog_home.C_sn_t0 AS C_sn_t0, t_2_Own AS Own
     WHERE
@@ -155,7 +155,7 @@ t_1_C_MultBodyAggAux_f4 AS (SELECT * FROM (
       C_sn_t1.owner AS owner,
       Own.owned AS entity,
       ((((C_sn_t1.hops) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_t1.hops) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_t1.hops) + (1)) * toInt8(1)) - ((toFloat64(C_sn_t1.hops)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS hops,
-      ((C_sn_t1.stake) * ((Own.percent / NULLIF(100, 0)))) AS stake
+      ((C_sn_t1.stake) * ((toFloat64(Own.percent) / NULLIF(100, 0)))) AS stake
     FROM
       synalog_home.C_sn_t1 AS C_sn_t1, t_2_Own AS Own
     WHERE
@@ -218,7 +218,7 @@ t_1_C_MultBodyAggAux_f5 AS (SELECT * FROM (
       C_sn_t2.owner AS owner,
       Own.owned AS entity,
       ((((C_sn_t2.hops) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_t2.hops) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_t2.hops) + (1)) * toInt8(1)) - ((toFloat64(C_sn_t2.hops)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS hops,
-      ((C_sn_t2.stake) * ((Own.percent / NULLIF(100, 0)))) AS stake
+      ((C_sn_t2.stake) * ((toFloat64(Own.percent) / NULLIF(100, 0)))) AS stake
     FROM
       synalog_home.C_sn_t2 AS C_sn_t2, t_2_Own AS Own
     WHERE
@@ -281,7 +281,7 @@ t_1_C_MultBodyAggAux_f6 AS (SELECT * FROM (
       C_sn_t3.owner AS owner,
       Own.owned AS entity,
       ((((C_sn_t3.hops) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_t3.hops) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_t3.hops) + (1)) * toInt8(1)) - ((toFloat64(C_sn_t3.hops)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS hops,
-      ((C_sn_t3.stake) * ((Own.percent / NULLIF(100, 0)))) AS stake
+      ((C_sn_t3.stake) * ((toFloat64(Own.percent) / NULLIF(100, 0)))) AS stake
     FROM
       synalog_home.C_sn_t3 AS C_sn_t3, t_2_Own AS Own
     WHERE
@@ -344,7 +344,7 @@ t_1_C_MultBodyAggAux_f7 AS (SELECT * FROM (
       C_sn_t4.owner AS owner,
       Own.owned AS entity,
       ((((C_sn_t4.hops) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_t4.hops) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_t4.hops) + (1)) * toInt8(1)) - ((toFloat64(C_sn_t4.hops)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS hops,
-      ((C_sn_t4.stake) * ((Own.percent / NULLIF(100, 0)))) AS stake
+      ((C_sn_t4.stake) * ((toFloat64(Own.percent) / NULLIF(100, 0)))) AS stake
     FROM
       synalog_home.C_sn_t4 AS C_sn_t4, t_2_Own AS Own
     WHERE
@@ -407,7 +407,7 @@ t_1_C_MultBodyAggAux_f8 AS (SELECT * FROM (
       C_sn_t5.owner AS owner,
       Own.owned AS entity,
       ((((C_sn_t5.hops) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_t5.hops) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_t5.hops) + (1)) * toInt8(1)) - ((toFloat64(C_sn_t5.hops)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS hops,
-      ((C_sn_t5.stake) * ((Own.percent / NULLIF(100, 0)))) AS stake
+      ((C_sn_t5.stake) * ((toFloat64(Own.percent) / NULLIF(100, 0)))) AS stake
     FROM
       synalog_home.C_sn_t5 AS C_sn_t5, t_2_Own AS Own
     WHERE
@@ -470,7 +470,7 @@ t_1_C_MultBodyAggAux_f9 AS (SELECT * FROM (
       C_sn_t6.owner AS owner,
       Own.owned AS entity,
       ((((C_sn_t6.hops) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_t6.hops) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_t6.hops) + (1)) * toInt8(1)) - ((toFloat64(C_sn_t6.hops)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS hops,
-      ((C_sn_t6.stake) * ((Own.percent / NULLIF(100, 0)))) AS stake
+      ((C_sn_t6.stake) * ((toFloat64(Own.percent) / NULLIF(100, 0)))) AS stake
     FROM
       synalog_home.C_sn_t6 AS C_sn_t6, t_2_Own AS Own
     WHERE
@@ -533,7 +533,7 @@ t_1_C_MultBodyAggAux_f10 AS (SELECT * FROM (
       C_sn_t7.owner AS owner,
       Own.owned AS entity,
       ((((C_sn_t7.hops) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_t7.hops) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_t7.hops) + (1)) * toInt8(1)) - ((toFloat64(C_sn_t7.hops)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS hops,
-      ((C_sn_t7.stake) * ((Own.percent / NULLIF(100, 0)))) AS stake
+      ((C_sn_t7.stake) * ((toFloat64(Own.percent) / NULLIF(100, 0)))) AS stake
     FROM
       synalog_home.C_sn_t7 AS C_sn_t7, t_2_Own AS Own
     WHERE
@@ -596,7 +596,7 @@ t_1_C_MultBodyAggAux_f11 AS (SELECT * FROM (
       C_sn_t8.owner AS owner,
       Own.owned AS entity,
       ((((C_sn_t8.hops) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_t8.hops) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_t8.hops) + (1)) * toInt8(1)) - ((toFloat64(C_sn_t8.hops)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS hops,
-      ((C_sn_t8.stake) * ((Own.percent / NULLIF(100, 0)))) AS stake
+      ((C_sn_t8.stake) * ((toFloat64(Own.percent) / NULLIF(100, 0)))) AS stake
     FROM
       synalog_home.C_sn_t8 AS C_sn_t8, t_2_Own AS Own
     WHERE
@@ -755,7 +755,7 @@ t_1_C_MultBodyAggAux_f12 AS (SELECT * FROM (
       C_sn_delta.owner AS owner,
       Own.owned AS entity,
       ((((C_sn_delta.hops) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.hops) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.hops) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.hops)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS hops,
-      ((C_sn_delta.stake) * ((Own.percent / NULLIF(100, 0)))) AS stake
+      ((C_sn_delta.stake) * ((toFloat64(Own.percent) / NULLIF(100, 0)))) AS stake
     FROM
       synalog_home.C_sn_delta AS C_sn_delta, t_2_Own AS Own
     WHERE
@@ -826,7 +826,7 @@ t_1_C_MultBodyAggAux_f1 AS (SELECT * FROM (
       C_sn_new.owner AS owner,
       Own.owned AS entity,
       ((((C_sn_new.hops) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.hops) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.hops) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.hops)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS hops,
-      ((C_sn_new.stake) * ((Own.percent / NULLIF(100, 0)))) AS stake
+      ((C_sn_new.stake) * ((toFloat64(Own.percent) / NULLIF(100, 0)))) AS stake
     FROM
       synalog_home.C_sn_new AS C_sn_new, t_2_Own AS Own
     WHERE
@@ -897,7 +897,7 @@ t_1_C_MultBodyAggAux_f12 AS (SELECT * FROM (
       C_sn_delta.owner AS owner,
       Own.owned AS entity,
       ((((C_sn_delta.hops) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_delta.hops) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_delta.hops) + (1)) * toInt8(1)) - ((toFloat64(C_sn_delta.hops)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS hops,
-      ((C_sn_delta.stake) * ((Own.percent / NULLIF(100, 0)))) AS stake
+      ((C_sn_delta.stake) * ((toFloat64(Own.percent) / NULLIF(100, 0)))) AS stake
     FROM
       synalog_home.C_sn_delta AS C_sn_delta, t_2_Own AS Own
     WHERE
@@ -968,7 +968,7 @@ t_1_C_MultBodyAggAux_f1 AS (SELECT * FROM (
       C_sn_new.owner AS owner,
       Own.owned AS entity,
       ((((C_sn_new.hops) + (1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((C_sn_new.hops) + (1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((C_sn_new.hops) + (1)) * toInt8(1)) - ((toFloat64(C_sn_new.hops)) + (toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS hops,
-      ((C_sn_new.stake) * ((Own.percent / NULLIF(100, 0)))) AS stake
+      ((C_sn_new.stake) * ((toFloat64(Own.percent) / NULLIF(100, 0)))) AS stake
     FROM
       synalog_home.C_sn_new AS C_sn_new, t_2_Own AS Own
     WHERE

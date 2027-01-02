@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
   x_4.value AS x,
   (CAST(x_4.value AS REAL) / NULLIF((SELECT

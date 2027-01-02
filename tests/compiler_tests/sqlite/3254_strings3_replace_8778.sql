@@ -1,2 +1,5 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
-  REPLACE('hello', 'l', '') AS s;
+  (CASE WHEN '' IS NOT NULL THEN REPLACE('hello', 'l', '') END) AS s;

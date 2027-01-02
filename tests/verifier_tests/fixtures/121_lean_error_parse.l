@@ -1,5 +1,6 @@
 # Verifier Test: A statement that does not parse.
 # Expected Error: AssertionError.invalidAssertion
+# Expected Message: Invalid assertion 'Pay.broken': expected a formula, found the end of the statement
 #
 # (from tests/programs/lean/error_parse.l)
 

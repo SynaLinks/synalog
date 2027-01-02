@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.QuarterTotals;
 CREATE TABLE synalog_home.QuarterTotals AS WITH t_0_Sales AS (SELECT * FROM (
   
@@ -50,4 +53,4 @@ SELECT
   QuarterTotals.col0 AS quarter,
   QuarterTotals.total AS total
 FROM
-  synalog_home.QuarterTotals AS QuarterTotals ORDER BY quarter;
+  synalog_home.QuarterTotals AS QuarterTotals ORDER BY quarter NULLS LAST;

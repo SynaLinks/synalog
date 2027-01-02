@@ -35,7 +35,7 @@ SELECT
   (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_1_W AS t_0_W
-  ARRAY JOIN splitByString(' ', ifNull(t_0_W.s, '')) AS x_2
+  ARRAY JOIN if(isNull(t_0_W.s), [], splitByString(' ', ifNull(t_0_W.s, ''))) AS x_2
 WHERE
   (x_2 != '')
 GROUP BY 1 ORDER BY w, n;

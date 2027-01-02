@@ -7,37 +7,6 @@
 //! per-item.
 #![allow(dead_code)]
 
-use std::path::PathBuf;
-use std::process::Command;
-
-/// Path to the integration test fixtures directory.
-pub fn fixture_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/integration_tests")
-}
-
-/// Return import roots needed for a given test file.
-pub fn import_roots_for(name: &str) -> Vec<String> {
-    let tests_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("tests")
-        .to_str()
-        .unwrap()
-        .to_string();
-    let integ = fixture_dir().to_str().unwrap().to_string();
-    let import_tests = fixture_dir()
-        .join("import_tests")
-        .to_str()
-        .unwrap()
-        .to_string();
-
-    match name {
-        "closure_test" | "reachability_test" => vec![tests_dir.clone()],
-        "import_root_test" => vec![import_tests],
-        "import_roots_test" => vec![tests_dir.clone(), integ, import_tests],
-        "chain_test" => vec![tests_dir.clone()],
-        _ => vec![],
-    }
-}
-
 /// Normalize JSON by re-parsing through serde for consistent formatting.
 /// Strips metadata fields that differ between Python and Rust parsers.
 /// Sorts rules by predicate name for order-independent comparison.
@@ -138,69 +107,13 @@ fn made_predicate(head: &synalog::parser::JsonObject) -> Option<String> {
     Some(predicate.as_object().get("predicate_name")?.as_str().to_string())
 }
 
-/// Execute SQL in SQLite via Python, return sorted rows.
-pub fn exec_sqlite(sql: &str) -> Vec<Vec<String>> {
-    let script = format!(
-        r#"
-import sqlite3, json
-conn = sqlite3.connect(':memory:')
-rows = conn.execute("""{sql}""").fetchall()
-result = [[str(c) if c is not None else 'NULL' for c in row] for row in rows]
-result.sort()
-print(json.dumps(result))
-"#,
-        sql = sql.replace("\"\"\"", "\\\"\\\"\\\"")
-    );
-    let output = Command::new("python3")
-        .arg("-c")
-        .arg(&script)
-        .output()
-        .expect("python3 failed");
-    if !output.status.success() {
-        panic!(
-            "SQLite execution failed:\nSQL: {}\nError: {}",
-            sql,
-            String::from_utf8_lossy(&output.stderr)
-        );
-    }
-    let stdout = String::from_utf8(output.stdout).unwrap();
-    serde_json::from_str(stdout.trim()).unwrap()
-}
-
-/// Execute SQL in DuckDB via Python, return sorted rows.
-pub fn exec_duckdb(sql: &str) -> Vec<Vec<String>> {
-    let script = format!(
-        r#"
-import duckdb, json
-conn = duckdb.connect(':memory:')
-rows = conn.execute("""{sql}""").fetchall()
-result = [[str(c) if c is not None else 'NULL' for c in row] for row in rows]
-result.sort()
-print(json.dumps(result))
-"#,
-        sql = sql.replace("\"\"\"", "\\\"\\\"\\\"")
-    );
-    let output = Command::new("python3")
-        .arg("-c")
-        .arg(&script)
-        .output()
-        .expect("python3 failed");
-    if !output.status.success() {
-        panic!(
-            "DuckDB execution failed:\nSQL: {}\nError: {}",
-            sql,
-            String::from_utf8_lossy(&output.stderr)
-        );
-    }
-    let stdout = String::from_utf8(output.stdout).unwrap();
-    serde_json::from_str(stdout.trim()).unwrap()
-}
-
-/// Assert that actual rows match expected rows.
-pub fn assert_rows(actual: &[Vec<String>], expected: &[Vec<&str>]) {
-    let expected: Vec<Vec<String>> = expected
-        .iter()
-        .map(|r| r.iter().map(|s| s.to_string()).collect())
-        .collect();
-    assert_eq!(actual, &expected, "Row mismatch");
+/// The message a fixture expects to be refused with on an engine: the text of
+/// its `# Expected Message:` line, or of an `# Expected Message (trino, presto):`
+/// that names the engine; a part of what synalog says.
+pub fn expected_message<'a>(source: &'a str, engine: &str) -> Option<&'a str> {
+    source.lines().find_map(|line| {
+        let (engines, message) = line.strip_prefix("# Expected Message")?.split_once(':')?;
+        let engines = engines.trim().trim_start_matches('(').trim_end_matches(')');
+        (engines.is_empty() || engines.split(',').any(|e| e.trim() == engine)).then(|| message.trim())
+    })
 }

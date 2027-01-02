@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Node AS (SELECT * FROM (
   
     SELECT
@@ -137,4 +140,4 @@ WHERE
   FROM
     t_1_Linked AS Linked
   WHERE
-    (Linked.n = Node.n)) IS NULL) ORDER BY n;
+    (Linked.n = Node.n)) IS NULL) ORDER BY n NULLS LAST;

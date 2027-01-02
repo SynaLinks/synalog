@@ -254,6 +254,22 @@ impl TypeInference {
         Ok(())
     }
 
+    /// What the rules of the predicates `of` give one of `functions`, without
+    /// saying of any type: the predicate, the argument and the rule.
+    pub fn untyped_arguments(&self, of: impl Fn(&str) -> bool, functions: &[&str]) -> Vec<(&str, &Expression, &str)> {
+        let edges = self.all_edges.iter().zip(&self.rules).filter(|((predicate, _), _)| of(predicate));
+        edges
+            .filter_map(|((predicate, edge), rule)| {
+                let Edge::Equality { .. } = edge else { return None };
+                let (Expression::PredicateAddressing { predicate_name, field, .. }, given) = edge.vertices() else { return None };
+                let between = matches!(given, Expression::PredicateAddressing { predicate_name: other, .. } if other == predicate_name);
+                let argument = functions.contains(&predicate_name.as_str()) && field != "synalog_value" && !between;
+                let untyped = matches!(given.get_type(), Type::Any | Type::Atomic);
+                (argument && untyped).then_some((predicate.as_str(), given, rule.as_deref().unwrap_or_default()))
+            })
+            .collect()
+    }
+
     /// Get the inferred type for a predicate field.
     pub fn get_type(&self, predicate_name: &str, field: &str) -> Option<Type> {
         let key = format!("PredicateAddressing({}.{})", predicate_name, field);
@@ -369,5 +385,32 @@ mod tests {
 
         let mut engine = TypeInference::new(graphs);
         assert!(engine.infer().is_ok());
+    }
+
+    fn untyped(source: &str) -> Vec<String> {
+        let parsed = crate::parser::parse_file(source, None, &[]).unwrap();
+        let mut engine = TypeInference::new(super::super::TypesGraphBuilder::new().run(&parsed));
+        engine.infer().unwrap();
+        engine.untyped_arguments(|p| p == "P", &["<", "Max"]).iter().map(|(_, value, _)| value.describe()).collect()
+    }
+
+    #[test]
+    fn test_each_rule_types_its_own_comparison() {
+        // The same text at the same place: the second's number was not read.
+        let rule = "P(y:) :- t(x:, y:), x < 5;";
+        assert_eq!(untyped(&format!("{rule}\n{rule}")), Vec::<String>::new());
+    }
+
+    #[test]
+    fn test_a_total_types_what_it_adds() {
+        assert_eq!(untyped("P(y:) :- t(y:), T(x:), y < x; T(x:) :- x == ISum{ i -> w :- u(i:, w:) };"), Vec::<String>::new());
+        assert_eq!(untyped("P(i:) :- t(i:), I(i:, w:), w < v, I(w: v); I(i:, w:) :- u(i:, w:); T(x:) :- x == ISum{ i -> w :- I(i:, w:) };"), Vec::<String>::new());
+    }
+
+    #[test]
+    fn test_what_is_compared_without_a_type() {
+        assert_eq!(untyped("P(x:) :- t(x:, y:), x < y; Q(x:) :- t(x:, y:), x < y;"), ["'x'", "'y'"]);
+        assert_eq!(untyped("P(m:) :- m == Max{ x :- t(x:) };"), ["'x'"]);
+        assert_eq!(untyped("P(x:) :- t(x:, y:), x < y, y ~ Str;"), Vec::<String>::new());
     }
 }

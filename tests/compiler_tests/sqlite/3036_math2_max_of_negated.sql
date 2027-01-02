@@ -54,6 +54,6 @@ WITH t_0_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  MAX((CASE WHEN TYPEOF(- (V.x)) = 'real' AND TYPEOF(V.x) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE - (V.x) END)) AS m
+  MAX(- V.x) AS m
 FROM
   t_0_V AS V;

@@ -28,7 +28,7 @@ WITH t_1_R AS (SELECT * FROM (
 SELECT * FROM (
 SELECT
   t_0_R.id AS id,
-  (CASE WHEN NULLIF(JSON_EXTRACT(t_0_R.r, '$."tags"'), CAST('null' AS JSON)) IS NULL OR '+' IS NULL THEN NULL ELSE COALESCE((SELECT GROUP_CONCAT(synalog_j.v ORDER BY synalog_j.i SEPARATOR '+') FROM (SELECT NULLIF(JSON_EXTRACT(t_0_R.r, '$."tags"'), CAST('null' AS JSON)) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (i FOR ORDINALITY, v TEXT COLLATE utf8mb4_0900_bin PATH '$')) AS synalog_j), '') END) AS s
+  (CASE WHEN NULLIF(JSON_EXTRACT(t_0_R.r, '$."tags"'), CAST('null' AS JSON)) IS NULL OR '+' IS NULL THEN NULL ELSE COALESCE((SELECT SUBSTRING(GROUP_CONCAT(CONCAT('+', synalog_j.v) ORDER BY synalog_j.i SEPARATOR ''), CHAR_LENGTH('+') + 1) FROM (SELECT NULLIF(JSON_EXTRACT(t_0_R.r, '$."tags"'), CAST('null' AS JSON)) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (i FOR ORDINALITY, v TEXT COLLATE utf8mb4_0900_bin PATH '$')) AS synalog_j), '') END) AS s
 FROM
   t_1_R AS t_0_R
 ) AS UNUSED_TABLE_NAME ORDER BY id IS NULL, id, s IS NULL, s;

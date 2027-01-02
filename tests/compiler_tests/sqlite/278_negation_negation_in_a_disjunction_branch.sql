@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_Banned AS (SELECT * FROM (
   
     SELECT
@@ -35,4 +38,4 @@ SELECT
   Out_MultBodyAggAux.x AS x
 FROM
   t_0_Out_MultBodyAggAux AS Out_MultBodyAggAux
-GROUP BY Out_MultBodyAggAux.x ORDER BY x;
+GROUP BY Out_MultBodyAggAux.x ORDER BY x NULLS LAST;

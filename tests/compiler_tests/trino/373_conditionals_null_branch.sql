@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT
   x_3 AS x,
   CASE WHEN (x_3 < 2) THEN 'small' ELSE null END AS w

@@ -217,6 +217,7 @@ class DuckDbRunner(Runner):
 
         import duckdb
 
+        duckdb_module = duckdb
         # The data is a database of its own, attached read-only, its tables
         # read by name (`search_path`): synalog writes in the session's.
         data = None
@@ -230,8 +231,16 @@ class DuckDbRunner(Runner):
             conn.execute(f"ATTACH '{data}' AS customer (READ_ONLY)")
             conn.execute("SET search_path = 'memory.main,customer.main'")
         conn.execute("CREATE TEMP MACRO ARRAY_CONCAT_AGG(x) AS flatten(list(x))")
+        database = conn
+
+        from synalog.runners import DuckDbSession
 
         class Session(_Session):
+            # What `Clingo(...)` calls, as in synalog's own sessions.
+            conn = database
+            duckdb = duckdb_module
+            add_clingo = DuckDbSession.add_clingo
+
             def run(self, script):
                 # duckdb executes multi-statement scripts and returns the last result.
                 cur = conn.execute(script)

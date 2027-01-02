@@ -42,6 +42,6 @@ WITH t_0_T AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   T.k AS k,
-  arrayStringConcat(splitByString(',', ifNull(T.s, '')), '-') AS v
+  arrayStringConcat(if(isNull(T.s), [], splitByString(',', ifNull(T.s, ''))), '-') AS v
 FROM
   t_0_T AS T ORDER BY k;

@@ -11,7 +11,6 @@ import pytest
 from conftest import ENGINES
 from synalog.runners import run_plan
 from synalog.writes import home
-from test_e2e import _normalize_value
 
 PROGRAM = """V(x: {first});
 V(x: {second});
@@ -25,7 +24,7 @@ Out(x:, y:) :- Kept(x:), Doubled(x:, y:), Kept(x: y2), y2 == x;
 
 
 def rows(session, sql):
-    return sorted(_normalize_value(tuple(r)) for r in session.run(sql)[1])
+    return sorted(tuple(r) for r in session.run(sql)[1])
 
 
 @pytest.mark.parametrize("engine", ENGINES)
@@ -43,7 +42,7 @@ def test_a_grounded_table_stays_and_is_built_again(runner_for, engine):
                 session = runner.session()
             source = PROGRAM.format(first=first, second=second)
             steps = synalog.plan(source, "Out", engine=engine)
-            got = sorted(_normalize_value(tuple(r)) for r in run_plan(steps, session)[1])
+            got = sorted(tuple(r) for r in run_plan(steps, session)[1])
             assert got == [(first, 2 * first), (second, 2 * second)]
             # The tables stay, the last run's rows.
             assert rows(session, f"SELECT x FROM {home(engine)}.Kept") == [(first,), (second,)]

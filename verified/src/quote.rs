@@ -1,6 +1,7 @@
 // License Apache 2.0: (c) 2025-2026 Yoan Sallami (Synalinks Team)
 
-//! Text written into SQL: string literals and quoted identifiers.
+//! Text written into SQL: string literals and quoted identifiers; and into a
+//! program of Clingo.
 //!
 //! A program's text (a string, a column name) reaches the SQL quoted. Each
 //! quoting here comes with a lexer for it, as the engine reads it, and Verus
@@ -15,7 +16,8 @@
 //!     (`${var}`) before it reads a statement;
 //!   * [`postgres`]: PostgreSQL's literal, read back the same whether the
 //!     server reads backslashes as escapes (`standard_conforming_strings`) or
-//!     not.
+//!     not;
+//!   * [`clingo`]: Clingo's literal, which holds no line break.
 
 use vstd::prelude::*;
 
@@ -35,6 +37,9 @@ pub enum Style {
     Backslashed(char, bool, bool),
     /// PostgreSQL's `E'...'`: a quote doubled, a backslash too.
     Postgres,
+    /// Clingo's `"..."`: a quote and a backslash after a backslash, a line
+    /// break `\n`.
+    Clingo,
 }
 
 pub open spec fn piece(style: Style, c: char) -> Seq<char> {
@@ -52,6 +57,15 @@ pub open spec fn piece(style: Style, c: char) -> Seq<char> {
             }
         },
         Style::Postgres => if c == '\'' { seq!['\'', '\''] } else if c == '\\' { seq!['\\', '\\'] } else { seq![c] },
+        Style::Clingo => {
+            if c == '\\' || c == '"' {
+                seq!['\\', c]
+            } else if c == '\n' {
+                seq!['\\', 'n']
+            } else {
+                seq![c]
+            }
+        },
     }
 }
 
@@ -541,6 +555,101 @@ proof fn lemma_same_encoding(s: Seq<char>)
         lemma_same_encoding(s.drop_first());
         assert(s[0] != '\\');
     }
+}
+
+// ---------------------------------------------------------------------------
+// Clingo
+// ---------------------------------------------------------------------------
+
+/// Clingo's lexer of a string, from after its opening quote. It has these
+/// three escapes only, and refuses a line break.
+pub open spec fn lex_clingo(t: Seq<char>) -> Option<(Seq<char>, int)>
+    decreases t.len(),
+{
+    if t.len() == 0 || t[0] == '\n' {
+        None
+    } else if t[0] == '"' {
+        Some((Seq::empty(), 1))
+    } else if t[0] == '\\' {
+        if t.len() >= 2 && (t[1] == '\\' || t[1] == '"' || t[1] == 'n') {
+            match lex_clingo(t.subrange(2, t.len() as int)) {
+                Some((v, n)) => Some((seq![if t[1] == 'n' { '\n' } else { t[1] }] + v, n + 2)),
+                None => None,
+            }
+        } else {
+            None
+        }
+    } else {
+        match lex_clingo(t.drop_first()) {
+            Some((v, n)) => Some((seq![t[0]] + v, n + 1)),
+            None => None,
+        }
+    }
+}
+
+proof fn lemma_lex_clingo(s: Seq<char>, rest: Seq<char>)
+    ensures
+        lex_clingo(encode(s, Style::Clingo) + seq!['"'] + rest) == Some((s, encode(s, Style::Clingo).len() + 1 as int)),
+    decreases s.len(),
+{
+    let e = encode(s, Style::Clingo);
+    let t = e + seq!['"'] + rest;
+    if s.len() == 0 {
+        assert(t =~= seq!['"'] + rest);
+    } else {
+        let tail = encode(s.drop_first(), Style::Clingo) + seq!['"'] + rest;
+        lemma_lex_clingo(s.drop_first(), rest);
+        let p = piece(Style::Clingo, s[0]);
+        assert(t =~= p + tail);
+        lemma_skip(p, tail);
+        if p.len() == 1 {
+            assert(t.drop_first() =~= tail);
+        }
+        assert(seq![s[0]] + s.drop_first() =~= s);
+    }
+}
+
+/// `s` as a string of a program of Clingo.
+pub fn clingo(s: &Vec<char>) -> (out: Vec<char>)
+    ensures
+        out@ == seq!['"'] + encode(s@, Style::Clingo) + seq!['"'],
+        forall|rest: Seq<char>| #[trigger] lex_clingo(out@.drop_first() + rest) == Some((s@, out@.len() - 1 as int)),
+{
+    let mut out: Vec<char> = Vec::new();
+    out.push('"');
+    let mut i: usize = 0;
+    while i < s.len()
+        invariant
+            i <= s.len(),
+            out@ == seq!['"'] + encode(s@.take(i as int), Style::Clingo),
+        decreases s.len() - i,
+    {
+        let c = s[i];
+        proof {
+            lemma_encode_step(s@, i as int, Style::Clingo);
+        }
+        if c == '\\' || c == '"' {
+            out.push('\\');
+            out.push(c);
+        } else if c == '\n' {
+            out.push('\\');
+            out.push('n');
+        } else {
+            out.push(c);
+        }
+        assert(out@ =~= seq!['"'] + encode(s@.take(i as int + 1), Style::Clingo));
+        i += 1;
+    }
+    out.push('"');
+    proof {
+        lemma_take_all(s@);
+        let e = encode(s@, Style::Clingo);
+        assert forall|rest: Seq<char>| #[trigger] lex_clingo(out@.drop_first() + rest) == Some((s@, out@.len() - 1 as int)) by {
+            assert(out@.drop_first() + rest =~= e + seq!['"'] + rest);
+            lemma_lex_clingo(s@, rest);
+        }
+    }
+    out
 }
 
 } // verus!

@@ -1,5 +1,6 @@
 # Verifier Test: Refused: recursion without base.
 # Expected Error: RecursionError.unboundedRecursion
+# Expected Message: Recursive predicate 'R' missing @Recursive annotation
 #
 # (from tests/programs/verifier2/error_recursion_without_base.l)
 

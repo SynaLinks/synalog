@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 DROP TABLE IF EXISTS synalog_home.Reach_sn_delta_f9;
 CREATE TABLE synalog_home.Reach_sn_delta_f9 AS WITH t_1_Ship AS (SELECT * FROM VALUES
   (1, "acme", "paris", "lyon", 12, "dhl"),

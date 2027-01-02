@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 SELECT * FROM (
   
     SELECT
@@ -22,4 +25,4 @@ SELECT * FROM (
       WHERE
         (x_3.value = 1)) IS NULL)
   
-) AS UNUSED_TABLE_NAME  ORDER BY k ;
+) AS UNUSED_TABLE_NAME  ORDER BY k NULLS LAST ;

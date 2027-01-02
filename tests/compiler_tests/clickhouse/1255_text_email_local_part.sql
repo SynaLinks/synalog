@@ -54,6 +54,6 @@ WITH t_0_Customer AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Customer.id AS id,
-  (CASE WHEN 0 < 0 OR 0 >= length(splitByString('@', ifNull(Customer.email, ''))) THEN NULL ELSE arrayElement(splitByString('@', ifNull(Customer.email, '')), toInt64(0) + 1) END) AS local
+  (CASE WHEN 0 < 0 OR 0 >= length(if(isNull(Customer.email), [], splitByString('@', ifNull(Customer.email, '')))) THEN NULL ELSE arrayElement(if(isNull(Customer.email), [], splitByString('@', ifNull(Customer.email, ''))), toInt64(0) + 1) END) AS local
 FROM
   t_0_Customer AS Customer ORDER BY id, local;

@@ -1,5 +1,6 @@
 # Verifier Test: Refused: arity inconsistent.
 # Expected Error: ArityError.unknownColumn
+# Expected Message: Unknown column 'z' for predicate 'N'
 #
 # (from tests/programs/verifier2/error_arity_inconsistent.l)
 

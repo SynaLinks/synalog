@@ -101,7 +101,7 @@ WITH t_0_S AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   S.r AS k,
-  SUM((CASE WHEN TYPEOF((S.q) * (S.pr)) = 'real' AND TYPEOF(S.q) = 'integer' AND TYPEOF(S.pr) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (S.q) * (S.pr) END)) AS v
+  SUM(((S.q) * (S.pr))) AS v
 FROM
   t_0_S AS S
 GROUP BY S.r ORDER BY k NULLS LAST;

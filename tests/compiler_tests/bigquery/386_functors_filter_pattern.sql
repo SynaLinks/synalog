@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Orders AS (SELECT * FROM (
   
     SELECT
@@ -22,4 +25,4 @@ FROM
   t_0_Orders AS Orders
 WHERE
   ("John" = Orders.customer_name)
-GROUP BY customer_name ORDER BY customer_name;
+GROUP BY customer_name ORDER BY customer_name NULLS LAST;

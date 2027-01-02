@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
@@ -21,4 +24,4 @@ SELECT
   MAX(V.b) AS hi
 FROM
   t_0_V AS V
-GROUP BY k ORDER BY k;
+GROUP BY k ORDER BY k NULLS LAST;

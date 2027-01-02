@@ -1,5 +1,6 @@
 # Verifier Test: Refused: order by sql.
 # Expected Error: DirectiveError.invalidDirective
+# Expected Message: @OrderBy(Q): 'n; DROP TABLE t' is not a column to order by
 #
 # (from tests/programs/verifier2/error_order_by_sql.l)
 

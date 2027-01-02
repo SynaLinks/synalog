@@ -47,6 +47,6 @@ WITH t_0_C AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   C.id AS id,
-  CAST((CASE WHEN (((CASE WHEN TYPEOF((C.id) * (7)) = 'real' AND TYPEOF(C.id) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C.id) * (7) END)) < 0) <> ((7) < 0) THEN CEIL(CAST((CASE WHEN TYPEOF((C.id) * (7)) = 'real' AND TYPEOF(C.id) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C.id) * (7) END) AS REAL) / NULLIF(7, 0)) ELSE FLOOR(CAST((CASE WHEN TYPEOF((C.id) * (7)) = 'real' AND TYPEOF(C.id) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C.id) * (7) END) AS REAL) / NULLIF(7, 0)) END) AS INTEGER) AS q
+  ((CASE WHEN TYPEOF((C.id) * (7)) = 'real' AND TYPEOF(C.id) = 'integer' THEN ABS(-9223372036854775807 - 1) /* overflow */ ELSE (C.id) * (7) END)) / NULLIF(7, 0) AS q
 FROM
   t_0_C AS C ORDER BY id NULLS LAST, q NULLS LAST;

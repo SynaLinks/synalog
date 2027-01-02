@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_S AS (SELECT * FROM (
   
     SELECT
@@ -114,4 +117,4 @@ SELECT
 FROM
   t_0_Hi AS Hi, t_2_Lo AS Lo
 WHERE
-  (Lo.k = Hi.k) ORDER BY k;
+  (Lo.k = Hi.k) ORDER BY k NULLS LAST;

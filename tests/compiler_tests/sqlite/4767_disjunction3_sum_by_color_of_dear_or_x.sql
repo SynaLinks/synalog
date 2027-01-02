@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_I AS (SELECT * FROM (
   
     SELECT
@@ -76,4 +79,4 @@ SELECT
   SUM(Q_MultBodyAggAux.s) AS s
 FROM
   t_0_Q_MultBodyAggAux AS Q_MultBodyAggAux
-GROUP BY Q_MultBodyAggAux.c ORDER BY c;
+GROUP BY Q_MultBodyAggAux.c ORDER BY c NULLS LAST;

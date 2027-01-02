@@ -61,6 +61,6 @@ WITH t_0_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   V.id AS id,
-  ((CAST((CASE WHEN ((((CAST(ROUND(CAST(SUBSTR(V.d, 6, 2) AS numeric)) AS BIGINT)) - (1))) < 0) <> ((3) < 0) THEN CEIL(CAST(((CAST(ROUND(CAST(SUBSTR(V.d, 6, 2) AS numeric)) AS BIGINT)) - (1)) AS double precision) / NULLIF(3, 0)) ELSE FLOOR(CAST(((CAST(ROUND(CAST(SUBSTR(V.d, 6, 2) AS numeric)) AS BIGINT)) - (1)) AS double precision) / NULLIF(3, 0)) END) AS BIGINT)) + (1)) AS q
+  ((CAST(DIV(CAST(((CAST(ROUND(CAST(SUBSTR(V.d, 6, 2) AS numeric)) AS BIGINT)) - (1)) AS numeric), NULLIF(3, 0)) AS BIGINT)) + (1)) AS q
 FROM
   t_0_V AS V ORDER BY id;

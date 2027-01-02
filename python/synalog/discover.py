@@ -29,10 +29,13 @@ without an information schema (legacy ``hive_metastore``, plain Spark).
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+import unicodedata
+from collections.abc import Collection, Mapping
+from functools import partial
 from pathlib import Path
 from typing import NamedTuple
 
+from ._synalog import is_table_name, reserved_predicates
 from .runners import DUCKDB_PROJECT, LOADS_TABLE, RunnerUnavailable, _require_connection, run_sql
 
 # Engines whose catalog `information_schema.columns` covers directly, mapped to
@@ -177,16 +180,25 @@ def _duckdb_rows(fetch) -> list[tuple]:
     )
 
 
-def _sqlite_rows(fetch) -> list[tuple]:
-    # SQLite types values: a column's type is those of its values.
+def _sqlite_rows(fetch, only: Collection[str] | None = None) -> list[tuple]:
+    # SQLite types values: a column's type is those of its values, all read.
     rows = []
-    for table, column in fetch(
-        "SELECT m.name, c.name FROM sqlite_master m, pragma_table_info(m.name) c"
-        f" WHERE m.type = 'table' AND m.name NOT IN ('{LOADS_TABLE}', 'sqlite_sequence') ORDER BY m.name, c.cid"
+    for table, kind in fetch(
+        f"SELECT name, type FROM sqlite_master WHERE type IN ('table', 'view') AND name NOT IN ('{LOADS_TABLE}', 'sqlite_sequence') ORDER BY name"
     ):
-        quoted = ['"' + name.replace('"', '""') + '"' for name in (column, table)]
-        types = fetch("SELECT DISTINCT typeof({0}) FROM {1} WHERE {0} IS NOT NULL".format(*quoted))
-        rows.append(("", table, column, " and ".join(sorted(type_ for (type_,) in types)), True))
+        if only is not None and table not in only:
+            continue
+        name = '"' + table.replace('"', '""') + '"'
+        try:
+            for (column,) in fetch(f"SELECT name FROM pragma_table_info('{table.replace(chr(39), chr(39) * 2)}') ORDER BY cid"):
+                quoted = '"' + column.replace('"', '""') + '"'
+                types = fetch(f"SELECT DISTINCT typeof({quoted}) FROM {name} WHERE {quoted} IS NOT NULL")
+                rows.append(("", table, column, " and ".join(sorted(type_ for (type_,) in types)), True))
+        except Exception:  # noqa: BLE001 - each driver has its own
+            if kind == "table":
+                raise
+            # A view over a table that is gone has no column to tell.
+            rows = [row for row in rows if row[1] != table]
     return rows
 
 
@@ -200,9 +212,16 @@ def _psql_rows(fetch) -> list[tuple]:
     ):
         fields.setdefault(record, []).append((name, type_))
 
+    # An enumeration or a domain may have the name of a type of another engine
+    # (`string`, `long`): quoted, it is none that is known.
+    own = {name for (name,) in fetch("SELECT format_type(oid, NULL) FROM pg_type WHERE typtype <> 'c'"
+                                     " AND typcategory <> 'A' AND typnamespace <> 'pg_catalog'::regnamespace")}  # fmt: skip
+
     def written(type_: str) -> str:
         """A type with the fields of the records in it; none holds itself."""
         base = type_.rstrip("[]")
+        if base in own:
+            return f'"{base}"{type_[len(base) :]}'
         if base not in fields:
             return type_
         inside = ", ".join(f'"{name}" {written(of)}' for name, of in fields[base])
@@ -211,8 +230,11 @@ def _psql_rows(fetch) -> list[tuple]:
     return [(*row[:3], written(row[3]), *row[4:]) for row in rows]
 
 
-def _catalog_rows(engine: str, fetch, connection: Mapping | None) -> list[tuple]:
-    read = {"databricks": _databricks_rows, "duckdb": _duckdb_rows, "sqlite": _sqlite_rows, "psql": _psql_rows}.get(engine)
+def _catalog_rows(engine: str, fetch, connection: Mapping | None, only: Collection[str] | None = None) -> list[tuple]:
+    if engine == "sqlite":
+        read = partial(_sqlite_rows, only=only)
+    else:
+        read = {"databricks": _databricks_rows, "duckdb": _duckdb_rows, "psql": _psql_rows}.get(engine)
     rows = read(fetch) if read else fetch(_discover_sql(engine, connection))
     # Whether a column takes nulls is YES or NO, or 1 or 0 (ClickHouse).
     return [(*row[:4], str(row[4]).upper() in ("YES", "TRUE", "1")) for row in rows]
@@ -231,11 +253,19 @@ _LARGER = "hugeint uhugeint int128 int256 uint128 uint256".split()
 _FLOATS = "float double real float4 float8 float16 float32 float64 bfloat16".split()
 _DECIMALS = "decimal numeric bignumeric bigdecimal".split()
 _TEXTS = "text varchar char character string bpchar fixedstring nvarchar nchar tinytext mediumtext longtext".split()
-_TIMES = "date date32 datetime datetime64 time timetz".split()
+_TIMES = (
+    "date date32 datetime datetime64 time timetz time_ns time64 timestamp timestamptz timestamp_s timestamp_ms"
+    " timestamp_us timestamp_ns timestamptz_ns timestamp_ntz timestamp_ltz"
+).split()
+#: The whole of a type that holds no other: its name, its size, then what an
+#: engine adds (`int(10) unsigned zerofill`, `timestamp(6) with time zone`).
+SCALAR = re.compile(
+    r"(\w+)(?: varying| precision)?(?:\s*\(([^()]*)\))?(?: unsigned)?(?: zerofill)?(?: with(?:out)? time zone)?(?: collate \w+)?"
+)
 _ELEMENT = re.compile(r"array\s*\((.*)\)|array\s*<(.*)>|(.*)\[\]|_(\w+)")
 _RECORD = re.compile(r"(?:struct|row|tuple)\s*(?:\((.*)\)|<(.*)>)")
 #: A field of a record: `a BIGINT`, `a:bigint`, `"a" bigint`, `` `a` Int64 ``.
-_RECORD_FIELD = re.compile(r"""(["`]?)([a-z_]\w*)\1(?:\s*:\s*|\s+)(.+)""")
+_RECORD_FIELD = re.compile(r"""(["`]?)([a-z_]\w*)\1(?:\s*:\s*|\s+)(.+?)(?: not null)?(?: comment '.*')?""")
 
 
 def split_fields(text: str) -> list[str]:
@@ -259,7 +289,8 @@ def declared_type(stored: str) -> str | None:
     """The type Synalog declares of a column the database says is ``stored``
     (``DECIMAL(12,2)``, ``character varying``, ``Nullable(Int64)``); None
     without one (a JSON, an enumeration, a MySQL ``tinyint(1)``, which is a
-    number or a boolean). A record whose field has no such type, or a name that
+    number or a boolean, an array of a fixed size), or that is not known here: a
+    proof takes the type for granted. A record whose field has no such type, or a name that
     is not one here, has others: ``{a: Int, ...}``."""
     # The names of fields too: a program writes them so. ClickHouse describes a
     # record on several lines.
@@ -281,9 +312,10 @@ def declared_type(stored: str) -> str | None:
         return f"{{{', '.join([f'{field}: {type_}' for field, type_ in types.items()] + others)}}}"
     if len(held := set(name.split(" and "))) > 1 and held <= {"integer", "real", "text", "blob"}:  # SQLite's values
         return "Float" if held == {"integer", "real"} else None
-    word = re.match(r"\w*", name)[0]
-    if name == "tinyint(1)":
+    scalar = SCALAR.fullmatch(name)
+    if not scalar or name == "tinyint(1)":
         return None
+    word, size = scalar.groups()
     if word in _LARGER:
         return "Num"
     if word in _INTEGERS:
@@ -291,15 +323,13 @@ def declared_type(stored: str) -> str | None:
     if word in _FLOATS:
         return "Float"
     if word in _DECIMALS:
-        size = re.search(r"\((\d+)(?:\s*,\s*(-?\d+))?\)", name)
-        if size and 0 <= int(size[2] or 0) <= int(size[1]):
-            return f"Decimal({int(size[1])}, {int(size[2] or 0)})"
-        return "Num"
+        digits, places = [*map(int, size.split(",")), 0][:2] if size else (0, 0)
+        return f"Decimal({digits}, {places})" if digits and 0 <= places <= digits else "Num"
     if word in _TEXTS:
         return "Str"
     if word in ("bool", "boolean"):
         return "Bool"
-    if word in _TIMES or word.startswith("timestamp"):
+    if word in _TIMES:
         return "Time"
     return None
 
@@ -310,12 +340,50 @@ def declared_type(stored: str) -> str | None:
 
 _PLAIN = re.compile(r"[a-z_][a-z0-9_]*")  # usable verbatim as a Synalog field/var
 _IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")  # usable as an explicit field name
+RESERVED = frozenset(reserved_predicates())
 _WORD_BOUNDARY = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
 
 
 def _pascal(name: str) -> str:
-    parts = re.split(r"[^0-9A-Za-z]+", name)
+    # `été` is `Ete`; a letter that has none of these in it is left out.
+    parts = re.split(r"[^0-9A-Za-z]+", re.sub(r"[\u0300-\u036f]", "", unicodedata.normalize("NFKD", name)))
     return "".join(p[:1].upper() + p[1:] for p in parts if p)
+
+
+def _predicate(schema: str, table: str) -> str:
+    """The predicate of a table, ``Schema`` + ``Table``: with ``Table`` where
+    its name gives none (`名前`), or one that is no predicate's (`2024_sales` →
+    ``Table2024Sales``) or is Synalog's (`now` → ``NowTable``)."""
+    name = _pascal(schema) + (_pascal(table) or "Table")
+    if name[0].isdigit():
+        name = f"Table{name}"
+    return f"{name}Table" if name in RESERVED else name
+
+
+def _table(schema: str, table: str) -> str | None:
+    """A table as a program names it, in backticks unless it is all lowercase:
+    ``Orders`` is a predicate, and a database may tell it from ``orders``. None
+    for one that no program can name."""
+    parts = [part for part in (schema, table) if part]
+    name = ".".join(parts)
+    if all(_PLAIN.fullmatch(part) for part in parts):
+        return name
+    return f"`{name}`" if not any("." in part for part in parts) and is_table_name(f"`{name}`") else None
+
+
+def _distinct(names: list[str]) -> list[str]:
+    """The names, numbered where the file of one would be that of another."""
+    files = {file_name(name) for name in names}
+    given: set[str] = set()
+    found = []
+    for name in names:
+        n, distinct = 1, name
+        while file_name(distinct) in (given if n == 1 else files | given):
+            n += 1
+            distinct = f"{name}{n}"
+        given.add(file_name(distinct))
+        found.append(distinct)
+    return found
 
 
 def file_name(predicate: str) -> str:
@@ -382,7 +450,7 @@ def tables(rows: list[tuple]) -> tuple[list[Table], list[str]]:
 
     Rows are assumed grouped by table in column order, as the discovery
     queries return them. Predicate names are ``Schema`` + ``Table`` in PascalCase,
-    de-duplicated with a numeric suffix on the rare collision.
+    with a numeric suffix on the rare collision, of the names or of their files.
     """
     columns_of: dict[tuple[str, str], list[str]] = {}
     types: dict[tuple[str, str], dict[str, str]] = {}
@@ -391,10 +459,14 @@ def tables(rows: list[tuple]) -> tuple[list[Table], list[str]]:
         if stored and (type_ := declared_type(stored[0])):
             types.setdefault((str(schema), str(table)), {})[str(column)] = type_ if stored[1] else f"Required({type_})"
 
-    used: dict[str, int] = {}
     found: list[Table] = []
     skipped: list[str] = []
-    for (schema, table), columns in columns_of.items():
+    names = _distinct([_predicate(*of) for of in columns_of])
+    for name, ((schema, table), columns) in zip(names, columns_of.items()):
+        source = _table(schema, table)
+        if source is None:
+            skipped.append(f"# {schema}.{table}: no program can name this table, omitted: read it through a view with a name of letters, digits and _")
+            continue
         fields = _fields(columns)
         dropped = [column for column in columns if column not in fields]
         if dropped:
@@ -405,14 +477,7 @@ def tables(rows: list[tuple]) -> tuple[list[Table], list[str]]:
         if not fields:
             skipped.append(f"# {schema}.{table}: no representable columns, omitted.")
             continue
-        name = _pascal(schema) + _pascal(table)
-        if name in used:
-            used[name] += 1
-            name = f"{name}{used[name]}"
-        else:
-            used[name] = 1
         head, body = (", ".join(side) for side in zip(*fields.values()))
-        source = f"{schema}.{table}" if schema else table
         typed = [
             f"{variable.partition(':')[2].strip() or column} ~ {types[schema, table][column]}"
             for column, (_, variable) in fields.items()
@@ -498,14 +563,17 @@ def discover(engine: str, connection: Mapping | None = None, fetch=None) -> str:
     return predicates(engine, catalog(engine, connection, fetch))
 
 
-def catalog(engine: str, connection: Mapping | None = None, fetch=None) -> list[tuple]:
+def catalog(
+    engine: str, connection: Mapping | None = None, fetch=None, only: Collection[str] | None = None
+) -> list[tuple]:
     """Connect and read the catalog rows ``(schema, table, column, type,
     nullable)``.
 
     ``connection`` is the project's (``synalog.project.resolve``). ``fetch``
     is an optional ``sql -> rows`` executor; when omitted, queries run through
     :func:`synalog.runners.run_sql` on the connection. Tests inject one to
-    drive discovery against a runner of their choice.
+    drive discovery against a runner of their choice. ``only`` names the tables
+    that matter, if not all: SQLite reads the others' values for nothing.
     """
     if engine not in DISCOVERABLE and fetch is None:
         raise RunnerUnavailable(
@@ -518,4 +586,4 @@ def catalog(engine: str, connection: Mapping | None = None, fetch=None) -> list[
         def fetch(sql: str):
             return run_sql(engine, sql, connection)[1]
 
-    return _catalog_rows(engine, fetch, connection)
+    return _catalog_rows(engine, fetch, connection, only)

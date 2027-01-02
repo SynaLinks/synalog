@@ -9,5 +9,5 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  toInt64(length(splitByString(',', ifNull('x', '')))) AS n,
-  arrayStringConcat(splitByString(',', ifNull('x', '')), ',') AS s;
+  toInt64(length(if(isNull('x'), [], splitByString(',', ifNull('x', ''))))) AS n,
+  arrayStringConcat(if(isNull('x'), [], splitByString(',', ifNull('x', ''))), ',') AS s;

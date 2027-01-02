@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_4_B AS (SELECT * FROM VALUES
   (1, "Dune", "herbert", 1965, 412, true),
   (2, "Emma", "austen", 1815, 474, false),

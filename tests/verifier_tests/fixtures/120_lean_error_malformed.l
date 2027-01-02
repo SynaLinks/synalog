@@ -1,5 +1,6 @@
 # Verifier Test: An annotation without a name.
 # Expected Error: AssertionError.malformedAssertion
+# Expected Message: Malformed @Assert: unexpected positional argument
 #
 # (from tests/programs/lean/error_malformed.l)
 

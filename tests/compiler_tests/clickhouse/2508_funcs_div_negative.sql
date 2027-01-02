@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  if(2 = 0, NULL, toInt64(trunc(-7 / if(2 = 0, 1, 2)))) AS q;
+  if(2 = 0, NULL, toInt64(intDiv(-7, if(2 = 0, 1, 2)))) AS q;

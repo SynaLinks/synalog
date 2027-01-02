@@ -1,5 +1,6 @@
 # Verifier Test: A predicate applied to too many arguments.
 # Expected Error: AssertionError.invalidAssertion
+# Expected Message: Invalid assertion 'Pay.wrong': 'Pay' has 2 columns (name, salary) but is applied to 3 arguments
 #
 # (from tests/programs/lean/error_arity.l)
 

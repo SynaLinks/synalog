@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_4_E AS (SELECT * FROM (
   
     SELECT
@@ -84,4 +87,4 @@ WHERE
   (t_0_U.a = U.b) AND
   (t_1_U.a = t_0_U.b) AND
   (t_1_U.b = U.a)
-GROUP BY a, b, c ORDER BY a, b, c;
+GROUP BY a, b, c ORDER BY a NULLS LAST, b NULLS LAST, c NULLS LAST;

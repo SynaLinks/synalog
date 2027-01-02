@@ -35,6 +35,8 @@ dependencies = [
     "click>=8.1",
     "rich>=13",
     "duckdb",
+    # DuckDB 1, the last for Python 3.10, reads a time with a zone with it.
+    "pytz; python_version < '3.11'",
     "psycopg[binary]>=3.1; platform_python_implementation == 'CPython' and platform_machine in 'x86_64 AMD64 arm64 aarch64'",
     "psycopg>=3.1; platform_python_implementation != 'CPython' or platform_machine not in 'x86_64 AMD64 arm64 aarch64'",
     # DuckDB calls `Clingo(...)`, a function of the session, through numpy, which

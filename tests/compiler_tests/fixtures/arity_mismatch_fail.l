@@ -1,4 +1,5 @@
 # Compiler Test: Arity Mismatch (should fail)
+# Expected Message: Predicate 'Data' does not have an argument 'col2'
 # Data defined with 2 args but called with 3.
 
 

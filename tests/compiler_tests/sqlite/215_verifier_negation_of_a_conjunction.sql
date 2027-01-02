@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_B AS (SELECT * FROM (
   
     SELECT
@@ -19,4 +22,4 @@ WHERE
     t_0_B AS B, JSON_EACH(JSON_ARRAY(0)) as x_7
   WHERE
     (B.x = x_3.value) AND
-    (x_3.value = 2)) IS NULL) ORDER BY x;
+    (x_3.value = 2)) IS NULL) ORDER BY x NULLS LAST;

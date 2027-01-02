@@ -1,4 +1,5 @@
 # Compiler Test: Grouping Unbound (should fail)
+# Expected Message: Unbound variable 'category' in head of rule: Test(category, total)
 # Grouping variable never bound.
 
 

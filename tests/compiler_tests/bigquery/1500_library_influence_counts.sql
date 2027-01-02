@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_2_Influenced AS (SELECT * FROM (
   
     SELECT
@@ -184,4 +187,4 @@ SELECT
   SUM(1) AS n
 FROM
   t_0_Down AS Down
-GROUP BY a ORDER BY a, n;
+GROUP BY a ORDER BY a NULLS LAST, n NULLS LAST;

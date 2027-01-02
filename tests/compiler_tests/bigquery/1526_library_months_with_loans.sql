@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Loan AS (SELECT * FROM (
   
     SELECT
@@ -74,4 +77,4 @@ SELECT
   SUBSTR(Loan.out, 1, 7) AS month
 FROM
   t_0_Loan AS Loan
-GROUP BY month ORDER BY month;
+GROUP BY month ORDER BY month NULLS LAST;

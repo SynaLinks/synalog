@@ -12,32 +12,11 @@ use super::expr_translate::{call_of, is_whole_number_literal};
 use super::type_inference::Type;
 use crate::parser::{DeclaredType, Json};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Number {
-    Int,
-    /// Exact, with a fraction.
-    Decimal,
-    /// Floats that are never a NaN: those written out, and quotients.
-    Finite,
-    /// Floats, a NaN maybe among them.
-    Float,
-}
+pub use synalog_verified::number::Number;
 
-impl Number {
-    /// Of a value that is one of the two.
-    fn with(self, other: Self) -> Self {
-        match (self, other) {
-            (Self::Float, _) | (_, Self::Float) => Self::Float,
-            (Self::Finite, _) | (_, Self::Finite) => Self::Finite,
-            (Self::Int, Self::Int) => Self::Int,
-            _ => Self::Decimal,
-        }
-    }
-
-    /// Whether SQL holds it in a float.
-    pub fn in_float(self) -> bool {
-        matches!(self, Self::Finite | Self::Float)
-    }
+/// Whether SQL holds it in a float.
+pub fn in_float(number: Number) -> bool {
+    matches!(number, Number::Finite | Number::Float)
 }
 
 /// Which numbers a value holds, a list standing for its elements: a number's,
@@ -204,10 +183,12 @@ pub fn numbers_of(expr: &Json, variables: &HashMap<String, Numbers>, columns: Co
         }))
     };
     match name {
-        "ToInt64" | "Count" | "Size" | "Length" | "Range" => Some(Numbers::Of(Number::Int)),
+        "ToInt64" | "Div" | "Count" | "Size" | "Length" | "Range" => Some(Numbers::Of(Number::Int)),
         "/" => computed(Number::Finite, Number::Decimal),
         "Avg" => computed(Number::Finite, Number::Finite),
         "+" | "-" | "*" | "Agg+" | "Sum" => computed(Number::Int, Number::Decimal),
+        // Of others, what it is depends on the engine.
+        "%" => of_arguments().filter(|n| n.number() == Some(Number::Int)),
         "ToFloat64" | "Median" | "Quantile" | "Sqrt" | "Exp" | "Log" | "Sin" | "Cos" | "Tan" | "Asin" | "Acos" | "Atan" | "Atan2" => {
             Some(Numbers::Of(Number::Float))
         }

@@ -2,12 +2,16 @@ $ synalog.check('aggregation.l')
 No errors found.
 
 $ synalog.compile('aggregation.l', 'Stats')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_0_Sales AS (SELECT * FROM (
   
     SELECT
@@ -51,7 +55,8 @@ SELECT
   SUM(1) AS count
 FROM
   t_0_Sales AS Sales
-GROUP BY Sales.category ORDER BY category;
+GROUP BY Sales.category
+) AS _ordered ORDER BY category;
 
 -- Executed on DuckDB:
 | category | total | count |
@@ -61,12 +66,16 @@ GROUP BY Sales.category ORDER BY category;
 (2 rows)
 
 $ synalog.compile('aggregation.l', 'PriceStats')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_0_Sales AS (SELECT * FROM (
   
     SELECT
@@ -111,7 +120,8 @@ SELECT
   AVG(Sales.amount) AS avg
 FROM
   t_0_Sales AS Sales
-GROUP BY Sales.category ORDER BY category;
+GROUP BY Sales.category
+) AS _ordered ORDER BY category;
 
 -- Executed on DuckDB:
 | category | lo  | hi  | avg                |
@@ -121,12 +131,16 @@ GROUP BY Sales.category ORDER BY category;
 (2 rows)
 
 $ synalog.compile('aggregation.l', 'UniqueRegions')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_0_Sales AS (SELECT * FROM (
   
     SELECT
@@ -169,7 +183,8 @@ SELECT
   ARRAY_AGG(DISTINCT Sales.region ORDER BY Sales.region) AS regions
 FROM
   t_0_Sales AS Sales
-GROUP BY Sales.category ORDER BY category;
+GROUP BY Sales.category
+) AS _ordered ORDER BY category;
 
 -- Executed on DuckDB:
 | category | regions      |
@@ -179,11 +194,14 @@ GROUP BY Sales.category ORDER BY category;
 (2 rows)
 
 $ synalog.compile('aggregation.l', 'TopSeller')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
 WITH t_2_Sales AS (SELECT * FROM (
   
@@ -227,9 +245,9 @@ t_1_SellerRevenue AS (SELECT
   SUM(Sales.amount) AS revenue
 FROM
   t_2_Sales AS Sales
-GROUP BY Sales.seller ORDER BY seller)
+GROUP BY Sales.seller)
 SELECT
-  argmax(SellerRevenue.seller, SellerRevenue.revenue) AS name
+  argmax(struct_pack(item := SellerRevenue.seller), (SellerRevenue.revenue IS NOT NULL, SellerRevenue.revenue, SellerRevenue.seller IS NOT NULL, SellerRevenue.seller)).item AS name
 FROM
   t_1_SellerRevenue AS SellerRevenue;
 

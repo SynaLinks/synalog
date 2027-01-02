@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
@@ -12,6 +15,6 @@ WITH t_0_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   V.k AS k,
-  (ROUND(V.x) IS NULL) AS n
+  (V.x IS NULL) AS n
 FROM
-  t_0_V AS V ORDER BY k;
+  t_0_V AS V ORDER BY k NULLS LAST;

@@ -1,4 +1,5 @@
 # Test: Nodes not reached from 1 in the dense graph. (from tests/programs/recursion3/dense_unreached.l)
+# Expected Message (bigquery, trino, presto, databricks, clickhouse): This recursion takes more steps than a SQL script can hold
 
 E(a: 1, b: 3, w: 2);
 E(a: 1, b: 4, w: 5);

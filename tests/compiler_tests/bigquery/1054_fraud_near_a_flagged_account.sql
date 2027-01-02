@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Flagged AS (SELECT * FROM (
   
     SELECT
@@ -278,4 +281,4 @@ WHERE
   WHERE
     (t_41_Flagged.account = Linked.b)) IS NULL) AND
   (Linked.a = Flagged.account)
-GROUP BY account ORDER BY account;
+GROUP BY account ORDER BY account NULLS LAST;

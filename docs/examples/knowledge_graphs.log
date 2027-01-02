@@ -2,12 +2,16 @@ $ synalog.check('knowledge_graphs.l')
 No errors found.
 
 $ synalog.compile('knowledge_graphs.l', 'Person')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_0_Employees AS (SELECT * FROM (
   
     SELECT
@@ -37,7 +41,8 @@ SELECT
   Employees.role AS role
 FROM
   t_0_Employees AS Employees
-GROUP BY Employees.person_id, Employees.name, Employees.role ORDER BY person_id;
+GROUP BY Employees.person_id, Employees.name, Employees.role
+) AS _ordered ORDER BY person_id;
 
 -- Executed on DuckDB:
 | person_id | name  | role     |
@@ -48,12 +53,16 @@ GROUP BY Employees.person_id, Employees.name, Employees.role ORDER BY person_id;
 (3 rows)
 
 $ synalog.compile('knowledge_graphs.l', 'Team')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_0_TeamAssignments AS (SELECT * FROM (
   
     SELECT
@@ -75,7 +84,8 @@ SELECT
   TeamAssignments.team_id AS team_id
 FROM
   t_0_TeamAssignments AS TeamAssignments
-GROUP BY TeamAssignments.team_id ORDER BY team_id;
+GROUP BY TeamAssignments.team_id
+) AS _ordered ORDER BY team_id;
 
 -- Executed on DuckDB:
 | team_id  |
@@ -85,12 +95,16 @@ GROUP BY TeamAssignments.team_id ORDER BY team_id;
 (2 rows)
 
 $ synalog.compile('knowledge_graphs.l', 'Client')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_0_Engagements AS (SELECT * FROM (
   
     SELECT
@@ -110,7 +124,8 @@ SELECT
   Engagements.website AS website
 FROM
   t_0_Engagements AS Engagements
-GROUP BY Engagements.client_id, Engagements.website ORDER BY client_id;
+GROUP BY Engagements.client_id, Engagements.website
+) AS _ordered ORDER BY client_id;
 
 -- Executed on DuckDB:
 | client_id | website                    |
@@ -120,12 +135,16 @@ GROUP BY Engagements.client_id, Engagements.website ORDER BY client_id;
 (2 rows)
 
 $ synalog.compile('knowledge_graphs.l', 'MemberOf')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_1_Employees AS (SELECT * FROM (
   
     SELECT
@@ -155,7 +174,7 @@ t_0_Person AS (SELECT
   Employees.role AS role
 FROM
   t_1_Employees AS Employees
-GROUP BY Employees.person_id, Employees.name, Employees.role ORDER BY person_id),
+GROUP BY Employees.person_id, Employees.name, Employees.role),
 t_4_TeamAssignments AS (SELECT * FROM (
   
     SELECT
@@ -177,7 +196,7 @@ t_2_Team AS (SELECT
   t_3_TeamAssignments.team_id AS team_id
 FROM
   t_4_TeamAssignments AS t_3_TeamAssignments
-GROUP BY t_3_TeamAssignments.team_id ORDER BY team_id)
+GROUP BY t_3_TeamAssignments.team_id)
 SELECT
   Person.person_id AS person_id,
   Team.team_id AS team_id
@@ -186,7 +205,8 @@ FROM
 WHERE
   (TeamAssignments.person_id = Person.person_id) AND
   (TeamAssignments.team_id = Team.team_id)
-GROUP BY Person.person_id, Team.team_id ORDER BY person_id;
+GROUP BY Person.person_id, Team.team_id
+) AS _ordered ORDER BY person_id;
 
 -- Executed on DuckDB:
 | person_id | team_id  |
@@ -197,12 +217,16 @@ GROUP BY Person.person_id, Team.team_id ORDER BY person_id;
 (3 rows)
 
 $ synalog.compile('knowledge_graphs.l', 'EngagedWith')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_1_TeamAssignments AS (SELECT * FROM (
   
     SELECT
@@ -224,7 +248,7 @@ t_0_Team AS (SELECT
   TeamAssignments.team_id AS team_id
 FROM
   t_1_TeamAssignments AS TeamAssignments
-GROUP BY TeamAssignments.team_id ORDER BY team_id),
+GROUP BY TeamAssignments.team_id),
 t_4_Engagements AS (SELECT * FROM (
   
     SELECT
@@ -244,7 +268,7 @@ t_2_Client AS (SELECT
   t_3_Engagements.website AS website
 FROM
   t_4_Engagements AS t_3_Engagements
-GROUP BY t_3_Engagements.client_id, t_3_Engagements.website ORDER BY client_id)
+GROUP BY t_3_Engagements.client_id, t_3_Engagements.website)
 SELECT
   Team.team_id AS team_id,
   Client.client_id AS client_id
@@ -253,7 +277,8 @@ FROM
 WHERE
   (Engagements.team_id = Team.team_id) AND
   (Engagements.client_id = Client.client_id)
-GROUP BY Team.team_id, Client.client_id ORDER BY team_id;
+GROUP BY Team.team_id, Client.client_id
+) AS _ordered ORDER BY team_id;
 
 -- Executed on DuckDB:
 | team_id  | client_id |
@@ -263,12 +288,16 @@ GROUP BY Team.team_id, Client.client_id ORDER BY team_id;
 (2 rows)
 
 $ synalog.compile('knowledge_graphs.l', 'WorksWithClient')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_2_Employees AS (SELECT * FROM (
   
     SELECT
@@ -298,7 +327,7 @@ t_1_Person AS (SELECT
   Employees.role AS role
 FROM
   t_2_Employees AS Employees
-GROUP BY Employees.person_id, Employees.name, Employees.role ORDER BY person_id),
+GROUP BY Employees.person_id, Employees.name, Employees.role),
 t_5_TeamAssignments AS (SELECT * FROM (
   
     SELECT
@@ -320,7 +349,7 @@ t_3_Team AS (SELECT
   t_4_TeamAssignments.team_id AS team_id
 FROM
   t_5_TeamAssignments AS t_4_TeamAssignments
-GROUP BY t_4_TeamAssignments.team_id ORDER BY team_id),
+GROUP BY t_4_TeamAssignments.team_id),
 t_0_MemberOf AS (SELECT
   Person.person_id AS person_id,
   Team.team_id AS team_id
@@ -329,7 +358,7 @@ FROM
 WHERE
   (TeamAssignments.person_id = Person.person_id) AND
   (TeamAssignments.team_id = Team.team_id)
-GROUP BY Person.person_id, Team.team_id ORDER BY person_id),
+GROUP BY Person.person_id, Team.team_id),
 t_11_Engagements AS (SELECT * FROM (
   
     SELECT
@@ -349,7 +378,7 @@ t_9_Client AS (SELECT
   t_10_Engagements.website AS website
 FROM
   t_11_Engagements AS t_10_Engagements
-GROUP BY t_10_Engagements.client_id, t_10_Engagements.website ORDER BY client_id),
+GROUP BY t_10_Engagements.client_id, t_10_Engagements.website),
 t_6_EngagedWith AS (SELECT
   t_7_Team.team_id AS team_id,
   Client.client_id AS client_id
@@ -358,7 +387,7 @@ FROM
 WHERE
   (Engagements.team_id = t_7_Team.team_id) AND
   (Engagements.client_id = Client.client_id)
-GROUP BY t_7_Team.team_id, Client.client_id ORDER BY team_id)
+GROUP BY t_7_Team.team_id, Client.client_id)
 SELECT
   MemberOf.person_id AS person_id,
   EngagedWith.client_id AS client_id
@@ -366,7 +395,8 @@ FROM
   t_0_MemberOf AS MemberOf, t_6_EngagedWith AS EngagedWith
 WHERE
   (EngagedWith.team_id = MemberOf.team_id)
-GROUP BY MemberOf.person_id, EngagedWith.client_id ORDER BY person_id;
+GROUP BY MemberOf.person_id, EngagedWith.client_id
+) AS _ordered ORDER BY person_id;
 
 -- Executed on DuckDB:
 | person_id | client_id |
@@ -377,12 +407,16 @@ GROUP BY MemberOf.person_id, EngagedWith.client_id ORDER BY person_id;
 (3 rows)
 
 $ synalog.compile('knowledge_graphs.l', 'ReportsTo')
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 -- Initializing DuckDB environment.
 create schema if not exists synalog_home;
 -- Empty record, has to have a field by DuckDB syntax.
-drop type if exists synalogrecord893574736 cascade; create type synalogrecord893574736 as struct(nirvana numeric);
-create sequence if not exists eternal_logical_sequence;
+drop type if exists synalog_home.synalogrecord893574736 cascade; create type synalog_home.synalogrecord893574736 as struct(nirvana numeric);
+create sequence if not exists synalog_home.eternal_logical_sequence;
 
+SELECT * FROM (
 WITH t_3_Employees AS (SELECT * FROM (
   
     SELECT
@@ -412,7 +446,7 @@ t_1_Person AS (SELECT
   t_2_Employees.role AS role
 FROM
   t_3_Employees AS t_2_Employees
-GROUP BY t_2_Employees.person_id, t_2_Employees.name, t_2_Employees.role ORDER BY person_id)
+GROUP BY t_2_Employees.person_id, t_2_Employees.name, t_2_Employees.role)
 SELECT
   Person.person_id AS employee_id,
   t_0_Person.person_id AS manager_id
@@ -422,7 +456,8 @@ WHERE
   (t_0_Person.person_id IS NOT null) AND
   (Employees.person_id = Person.person_id) AND
   (Employees.manager_id = t_0_Person.person_id)
-GROUP BY Person.person_id, t_0_Person.person_id ORDER BY employee_id;
+GROUP BY Person.person_id, t_0_Person.person_id
+) AS _ordered ORDER BY employee_id;
 
 -- Executed on DuckDB:
 | employee_id | manager_id |

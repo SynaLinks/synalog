@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_T AS (SELECT * FROM (
   
     SELECT
@@ -36,4 +39,4 @@ SELECT
 FROM
   t_0_T AS T, JSON_EACH(SPLIT(T.s, ';')) as x_4
 WHERE
-  (x_4.value != '') ORDER BY k, x;
+  (x_4.value != '') ORDER BY k NULLS LAST, x NULLS LAST;

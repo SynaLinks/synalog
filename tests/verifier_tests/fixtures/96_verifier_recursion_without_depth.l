@@ -1,5 +1,6 @@
 # Verifier Test: Recursion needs @Recursive.
 # Expected Error: RecursionError.unboundedRecursion
+# Expected Message: Recursive predicate 'Path' missing @Recursive annotation
 #
 # (from tests/programs/verifier/05_recursion_without_depth.l)
 

@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_B AS (SELECT * FROM (
   
     SELECT
@@ -19,4 +22,4 @@ SELECT * FROM (
     FROM
       t_0_B AS B
   
-) AS UNUSED_TABLE_NAME  ORDER BY s ;
+) AS UNUSED_TABLE_NAME  ORDER BY s NULLS LAST ;

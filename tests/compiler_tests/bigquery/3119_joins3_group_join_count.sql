@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_E AS (SELECT * FROM (
   
     SELECT
@@ -48,4 +51,4 @@ FROM
   t_0_E AS E, t_1_F AS F
 WHERE
   (F.g = E.g)
-GROUP BY g ORDER BY g;
+GROUP BY g ORDER BY g NULLS LAST;

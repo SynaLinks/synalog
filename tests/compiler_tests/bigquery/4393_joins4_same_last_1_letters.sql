@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_1_E AS (SELECT * FROM (
   
     SELECT
@@ -71,4 +74,4 @@ FROM
   t_1_E AS E, t_1_E AS t_0_E
 WHERE
   (E.id != t_0_E.id) AND
-  (SUBSTR(E.n, ((LENGTH(E.n)) - (0)), 1) = SUBSTR(t_0_E.n, ((LENGTH(t_0_E.n)) - (0)), 1)) ORDER BY a, b;
+  (SUBSTR(E.n, ((LENGTH(E.n)) - (0)), 1) = SUBSTR(t_0_E.n, ((LENGTH(t_0_E.n)) - (0)), 1)) ORDER BY a NULLS LAST, b NULLS LAST;

@@ -1,4 +1,5 @@
 # Compiler Test: Disjunction Unbound (should fail)
+# Expected Message: Unbound variable 'y' in head of rule: Test(x, y)
 # Variable 'y' not bound in all disjunction branches.
 
 

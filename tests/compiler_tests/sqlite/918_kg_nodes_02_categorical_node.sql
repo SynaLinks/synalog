@@ -1,3 +1,6 @@
+-- Compiled by SynaLog: logic programming for AI agents
+-- SPDX-License-Identifier: Apache-2.0
+
 WITH t_0_Employees AS (SELECT * FROM (
   
     SELECT
@@ -49,4 +52,4 @@ SELECT
   Employees.dept AS dept
 FROM
   t_0_Employees AS Employees
-GROUP BY Employees.dept ORDER BY dept;
+GROUP BY Employees.dept ORDER BY dept NULLS LAST;

@@ -28,7 +28,7 @@ WITH t_1_S AS (SELECT * FROM (
 SELECT * FROM (
 SELECT
   t_0_S.k AS k,
-  (CASE WHEN t_0_S.l IS NULL OR '+' IS NULL THEN NULL ELSE COALESCE((SELECT GROUP_CONCAT(synalog_j.v ORDER BY synalog_j.i SEPARATOR '+') FROM (SELECT t_0_S.l AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (i FOR ORDINALITY, v TEXT COLLATE utf8mb4_0900_bin PATH '$')) AS synalog_j), '') END) AS s
+  (CASE WHEN t_0_S.l IS NULL OR '+' IS NULL THEN NULL ELSE COALESCE((SELECT SUBSTRING(GROUP_CONCAT(CONCAT('+', synalog_j.v) ORDER BY synalog_j.i SEPARATOR ''), CHAR_LENGTH('+') + 1) FROM (SELECT t_0_S.l AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (i FOR ORDINALITY, v TEXT COLLATE utf8mb4_0900_bin PATH '$')) AS synalog_j), '') END) AS s
 FROM
   t_1_S AS t_0_S
 ) AS UNUSED_TABLE_NAME ORDER BY k IS NULL, k;

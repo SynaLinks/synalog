@@ -9,4 +9,4 @@ SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
 SELECT
-  arrayStringConcat(splitByString(',', ifNull('', '')), ',') AS s;
+  arrayStringConcat(if(isNull(''), [], splitByString(',', ifNull('', ''))), ',') AS s;

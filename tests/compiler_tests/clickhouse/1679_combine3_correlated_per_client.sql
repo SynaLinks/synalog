@@ -8,7 +8,7 @@ SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
 SET transform_null_in = 1;
 
-WITH t_1_Ship AS (SELECT * FROM (
+WITH t_2_Ship AS (SELECT * FROM (
   
     SELECT
       1 AS id,
@@ -91,18 +91,30 @@ WITH t_1_Ship AS (SELECT * FROM (
       'dhl' AS carrier
   
 ) AS UNUSED_TABLE_NAME  ),
-t_2_Client AS (SELECT
-  t_3_Ship.client AS client
+t_1_Client AS (SELECT
+  Ship.client AS client
 FROM
-  t_1_Ship AS t_3_Ship
+  t_2_Ship AS Ship
 GROUP BY 1)
 SELECT
-  t_0_Client.client AS client,
+  synalog_computed.synalog_v0 AS client,
+  synalog_computed.synalog_c0 AS t
+FROM
   (SELECT
-  (((SUM(Ship.kg)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(Ship.kg)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(Ship.kg)) * toInt8(1)) - (SUM(toFloat64(Ship.kg)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS synalog_value
-FROM
-  t_1_Ship AS Ship
-WHERE
-  (Ship.client = t_0_Client.client)) AS t
-FROM
-  t_2_Client AS t_0_Client ORDER BY client, t;
+    *,
+    (SELECT
+      (((SUM(t_3_Ship.kg)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(t_3_Ship.kg)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(t_3_Ship.kg)) * toInt8(1)) - (SUM(toFloat64(t_3_Ship.kg)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS synalog_value
+    FROM
+      t_2_Ship AS t_3_Ship
+    WHERE
+      (t_3_Ship.client = synalog_numbered.synalog_v0) AND
+      (synalog_numbered.synalog_row >= 0)) AS synalog_c0
+  FROM (
+    SELECT *, row_number() OVER () AS synalog_row
+    FROM (
+      SELECT
+        t_0_Client.client AS synalog_v0
+      FROM
+        t_1_Client AS t_0_Client
+    ) AS synalog_read
+  ) AS synalog_numbered) AS synalog_computed ORDER BY client, t;
