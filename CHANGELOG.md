@@ -117,6 +117,7 @@ carries it.
 - Databricks: an aggregate per row (`Sum{ v :- V(k:, v:) }`, `Max{ x :- x in l }`) of a table that several rules define stopped on Spark with "key not found".
 - BigQuery: `Set`, `Sort` and `Unique` of records of a table whose columns are not declared took two that differ by a field the program does not name for one.
 - BigQuery: `ToString` of a NaN is `NaN`, where the query failed.
+- `ToString` of an infinity is `Infinity` or `-Infinity` on every engine: BigQuery and SQLite wrote `inf`.
 - BigQuery: assertions are proved, as on the other engines. The end-to-end tests run there too, on an emulator (docs/engines.md).
 - An aggregate per row of its row's values alone (`Max{ g :- P(f:), f >= g }`) is one per row on MySQL, which gave one row for the whole query, and on BigQuery.
 - `T(k:, ..r)`, every column of `T` but `k`, and a column of it, `r.x`, work on every engine: the SQL was BigQuery's. Of a table whose columns are not declared, DuckDB, Databricks, ClickHouse and BigQuery only.

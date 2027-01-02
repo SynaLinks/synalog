@@ -337,8 +337,10 @@ def number_text(value):
         return None
     if isinstance(value, int):
         return str(value)
+    if math.isinf(value):
+        return "Infinity" if value > 0 else "-Infinity"
     a = abs(value)
-    if math.isnan(value) or math.isinf(value) or a >= 1e38:
+    if math.isnan(value) or a >= 1e38:
         text = "%.15g" % value
         mantissa, _, exponent = text.partition("e")
         if exponent and "." not in mantissa:

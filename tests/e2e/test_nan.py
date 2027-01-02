@@ -203,6 +203,12 @@ def plain(value):
     return "NaN" if value == "NaN" or value != value else round(float(value), 9)
 
 
+@pytest.mark.parametrize("engine", [pytest.param(e, marks=pytest.mark.engine(e)) for e in ENGINES if e != "mysql"])
+def test_the_text_of_an_infinity(engine, runner_for):
+    for text in ("Infinity", "-Infinity"):
+        assert rows(engine, runner_for, f'Q(v: ToString(x)) :- F(x:);\nF(x: ToFloat64("{text}"));') == [(text,)]
+
+
 @pytest.mark.parametrize("engine", [pytest.param(e, marks=pytest.mark.engine(e)) for e in WITH_NAN if e != "duckdb"])
 @pytest.mark.parametrize("name", [*OF_ROWS, *OF_A_LIST])
 def test_the_same_as_duckdb(engine, name, runner_for):
