@@ -301,47 +301,6 @@ pub enum VerifyError {
     DuplicateAssertion { predicate: String, name: String },
 }
 
-// ============================================================================
-// Verification Result (for multiple errors)
-// ============================================================================
-
-/// Result of verification containing potentially multiple errors.
-#[derive(Debug, Default)]
-pub struct VerifyResult {
-    /// List of errors found.
-    pub errors: Vec<VerifyError>,
-    /// List of warnings.
-    pub warnings: Vec<String>,
-}
-
-impl VerifyResult {
-    /// Create an empty (valid) result.
-    pub fn ok() -> Self {
-        Self::default()
-    }
-
-    /// Check if verification passed.
-    pub fn is_valid(&self) -> bool {
-        self.errors.is_empty()
-    }
-
-    /// Add an error.
-    pub fn add_error(&mut self, error: VerifyError) {
-        self.errors.push(error);
-    }
-
-    /// Add a warning.
-    pub fn add_warning(&mut self, warning: impl Into<String>) {
-        self.warnings.push(warning.into());
-    }
-
-    /// Merge another result into this one.
-    pub fn merge(&mut self, other: VerifyResult) {
-        self.errors.extend(other.errors);
-        self.warnings.extend(other.warnings);
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -380,19 +339,6 @@ mod tests {
             predicates: vec!["A".to_string(), "B".to_string(), "C".to_string()],
         };
         assert!(err.to_string().contains("A -> B -> C"));
-    }
-
-    #[test]
-    fn test_verify_result() {
-        let mut result = VerifyResult::ok();
-        assert!(result.is_valid());
-
-        result.add_error(VerifyError::UnboundHeadVar {
-            var: "x".to_string(),
-            rule: "Test(x) :- Source()".to_string(),
-            hint: String::new(),
-        });
-        assert!(!result.is_valid());
     }
 }
 

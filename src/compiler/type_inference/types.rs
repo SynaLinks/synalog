@@ -136,48 +136,6 @@ impl Type {
         matches!(self, Type::Any)
     }
 
-    /// Check if this is a List type.
-    pub fn is_list(&self) -> bool {
-        matches!(self, Type::List(_))
-    }
-
-    /// Check if this is a Record type.
-    pub fn is_record(&self) -> bool {
-        matches!(self, Type::Record { .. })
-    }
-
-    /// Get list element type if this is a List.
-    pub fn list_element(&self) -> Option<&Type> {
-        match self {
-            Type::List(e) => Some(e),
-            _ => None,
-        }
-    }
-
-    /// Get record fields if this is a Record.
-    pub fn record_fields(&self) -> Option<&HashMap<String, Type>> {
-        match self {
-            Type::Record { fields, .. } => Some(fields),
-            _ => None,
-        }
-    }
-
-    /// Get mutable record fields if this is a Record.
-    pub fn record_fields_mut(&mut self) -> Option<&mut HashMap<String, Type>> {
-        match self {
-            Type::Record { fields, .. } => Some(fields),
-            _ => None,
-        }
-    }
-
-    /// Check if record is opened.
-    pub fn is_opened(&self) -> bool {
-        match self {
-            Type::Record { is_opened, .. } => *is_opened,
-            _ => false,
-        }
-    }
-
     /// Get the rank of a type for intersection ordering.
     pub fn rank(&self) -> u8 {
         match self {
@@ -277,27 +235,6 @@ mod tests {
     fn test_type_helpers() {
         assert!(Type::Any.is_any());
         assert!(!Type::Number.is_any());
-
-        assert!(Type::list(Type::Number).is_list());
-        assert!(!Type::Number.is_list());
-
-        let rec = Type::record(HashMap::new(), true);
-        assert!(rec.is_record());
-        assert!(!Type::Number.is_record());
-
-        let list = Type::list(Type::String);
-        assert_eq!(list.list_element(), Some(&Type::String));
-        assert_eq!(Type::Number.list_element(), None);
-
-        let mut fields = HashMap::new();
-        fields.insert("a".to_string(), Type::Number);
-        let rec = Type::record(fields.clone(), false);
-        assert_eq!(rec.record_fields(), Some(&fields));
-        assert_eq!(Type::Number.record_fields(), None);
-
-        assert!(Type::opened_record().is_opened());
-        assert!(!Type::record(HashMap::new(), false).is_opened());
-        assert!(!Type::Number.is_opened());
     }
 
     #[test]
@@ -310,17 +247,5 @@ mod tests {
         assert_eq!(Type::list(Type::Any).rank(), 5);
         assert_eq!(Type::opened_record().rank(), 6);
         assert_eq!(Type::record(HashMap::new(), false).rank(), 7);
-    }
-
-    #[test]
-    fn test_record_fields_mut() {
-        let mut rec = Type::record(HashMap::new(), false);
-        if let Some(fields) = rec.record_fields_mut() {
-            fields.insert("new".to_string(), Type::Bool);
-        }
-        assert!(rec.record_fields().unwrap().contains_key("new"));
-
-        let mut num = Type::Number;
-        assert!(num.record_fields_mut().is_none());
     }
 }

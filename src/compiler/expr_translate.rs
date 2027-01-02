@@ -73,7 +73,6 @@ pub(crate) fn record_literal_type(record: &Json) -> Type {
 //   - VariableMaybeTableSQLite(): SQLite table-to-record expansion using type inference.
 //   - RecordAsJson() / convert_to_json mode for JSON annotation output.
 //   - ExpressionIsTable() / VariableIsTable(): proper table detection.
-//   - custom_udfs support in ExprTranslator.
 //   - debug_undefined_variables mode (returns UNDEFINED_varname placeholder).
 // Implemented: CleanOperatorsAndFunctions, BuiltInFunctionArityRange, SubIfStruct, ConvertToSqlForGroupBy.
 
@@ -459,7 +458,6 @@ pub trait SubqueryTranslator {
 // Remaining missing fields from Python QL:
 //   - debug_undefined_variables: bool (for development)
 //   - convert_to_json: bool (for JSON output mode)
-//   - custom_udfs: HashMap<String, String> (for UDF support)
 pub struct ExprTranslator<'a> {
     pub vocabulary: HashMap<String, String>,
     pub dialect: &'a dyn Dialect,

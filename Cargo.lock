@@ -476,8 +476,7 @@ dependencies = [
 [[package]]
 name = "z3-src"
 version = "505.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4f50d4d1b2f01641348c89a38b211311237be495da22c11f7df81ad64e4053a0"
+source = "git+https://github.com/SynaLinks/z3-src?rev=f9dc42a22572efd932ff2a2faedccd045f2de01c#f9dc42a22572efd932ff2a2faedccd045f2de01c"
 dependencies = [
  "cmake",
 ]
