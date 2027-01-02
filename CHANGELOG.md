@@ -117,7 +117,7 @@ carries it.
 - Databricks: an aggregate per row (`Sum{ v :- V(k:, v:) }`, `Max{ x :- x in l }`) of a table that several rules define stopped on Spark with "key not found".
 - BigQuery: `Set`, `Sort` and `Unique` of records of a table whose columns are not declared took two that differ by a field the program does not name for one.
 - BigQuery: `ToString` of a NaN is `NaN`, where the query failed.
-- `in`: a null sought in a list that is empty or holds nulls alone gives null on every engine, where it was false on PostgreSQL and DuckDB. On ClickHouse, a list of whole numbers can be sought among lists of floats, and the other way round.
+- `in`: a null sought in a list that is empty or holds nulls alone gives null on every engine, where it was false on PostgreSQL and DuckDB. So does a null list or record sought in a list on BigQuery. On ClickHouse, a list of whole numbers can be sought among lists of floats, and the other way round.
 - PostgreSQL: a rule can read the elements of `[null]` as numbers.
 - DuckDB before 2.0 (the last for Python 3.10): a list or a record of whole numbers is no longer equal to a constant one of floats near them, as `[2]` was to `[2.5]`.
 - BigQuery: a null list is null in the rows and the tables, where it was an empty list. One that may be null is in a record there, `{synalog_l: [1, 2]}`, null with it.

@@ -15,8 +15,8 @@ CREATE TABLE synalog_home.synalog_home.P AS WITH t_0_T AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  ARRAY_AGG(T.x) AS "some",
-  ARRAY_AGG(T.i) AS "all"
+  ARRAY_AGG(DISTINCT T.x ORDER BY T.x) AS "some",
+  ARRAY_AGG(DISTINCT T.i ORDER BY T.i) AS "all"
 FROM
   t_0_T AS T;
 
@@ -24,8 +24,9 @@ FROM
 
 SELECT * FROM (
 SELECT
-  CAST(ROW(P."all", P."some") AS ROW("all" array(bigint), "some" array(bigint))) AS r,
+  P."some" AS "some",
+  P."all" AS "all",
   ARRAY[1, 2] AS known
 FROM
   synalog_home.synalog_home.P AS P
-) AS UNUSED_TABLE_NAME ORDER BY r IS NULL ASC, ROW(r IS NULL, ROW(IF(r IS NULL, NULL, r."all") IS NULL, TRANSFORM(COALESCE(IF(r IS NULL, NULL, r."all"), ARRAY[]), synalog_l0 -> ROW(synalog_l0 IS NULL, COALESCE(synalog_l0 <> synalog_l0, false), CASE WHEN synalog_l0 = synalog_l0 THEN synalog_l0 ELSE 0 END))), ROW(IF(r IS NULL, NULL, r."some") IS NULL, TRANSFORM(COALESCE(IF(r IS NULL, NULL, r."some"), ARRAY[]), synalog_l0 -> ROW(synalog_l0 IS NULL, COALESCE(synalog_l0 <> synalog_l0, false), CASE WHEN synalog_l0 = synalog_l0 THEN synalog_l0 ELSE 0 END)))) ASC;
+) AS UNUSED_TABLE_NAME ORDER BY "some" IS NULL ASC, ROW("some" IS NULL, TRANSFORM(COALESCE("some", ARRAY[]), synalog_l0 -> ROW(synalog_l0 IS NULL, COALESCE(synalog_l0 <> synalog_l0, false), CASE WHEN synalog_l0 = synalog_l0 THEN synalog_l0 ELSE 0 END))) ASC;

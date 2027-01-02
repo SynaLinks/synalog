@@ -17,8 +17,8 @@ CREATE TABLE synalog_home.P AS WITH t_0_T AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  (CASE WHEN COUNT(*) = 0 THEN NULL ELSE JSON_GROUP_ARRAY(T.x) END) AS "some",
-  (CASE WHEN COUNT(*) = 0 THEN NULL ELSE JSON_GROUP_ARRAY(T.i) END) AS "all"
+  DistinctListAgg(T.x) AS "some",
+  DistinctListAgg(T.i) AS "all"
 FROM
   t_0_T AS T;
 
@@ -26,8 +26,9 @@ FROM
 
 SELECT * FROM (
 SELECT
-  JSON_OBJECT('all', JSON(P."all"), 'some', JSON(P."some")) AS r,
+  P."some" AS "some",
+  P."all" AS "all",
   JSON_ARRAY(1, 2) AS known
 FROM
   synalog_home.P AS P
-) AS UNUSED_TABLE_NAME ORDER BY r IS NULL ASC, r COLLATE SYNALOG_JSON ASC;
+) AS UNUSED_TABLE_NAME ORDER BY "some" IS NULL ASC, "some" COLLATE SYNALOG_JSON ASC;
