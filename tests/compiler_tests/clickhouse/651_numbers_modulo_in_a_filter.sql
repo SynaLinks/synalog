@@ -18,4 +18,4 @@ FROM
   ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(10, 0)))) AS x_1
 WHERE
   (x_1 > 0) AND
-  (((x_1) % NULLIF(3, 0)) = 0) ORDER BY x;
+  ((moduloOrNull(x_1, 3)) = 0) ORDER BY x;

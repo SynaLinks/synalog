@@ -12,6 +12,6 @@ SET allow_suspicious_types_in_group_by = 1;
 SET allow_suspicious_types_in_order_by = 1;
 
 SELECT
-  ((7) % NULLIF(3, 0)) AS a,
-  ((9) % NULLIF(3, 0)) AS b,
-  ((2) % NULLIF(5, 0)) AS c;
+  (moduloOrNull(7, 3)) AS a,
+  (moduloOrNull(9, 3)) AS b,
+  (moduloOrNull(2, 5)) AS c;

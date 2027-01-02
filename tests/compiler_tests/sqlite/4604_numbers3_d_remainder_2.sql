@@ -45,6 +45,6 @@ WITH t_1_X AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_X.k AS k,
-  (((t_0_X.x) - (2) * CAST((t_0_X.x) / NULLIF(2, 0) AS INTEGER))) AS v
+  ((CASE WHEN TYPEOF(t_0_X.x) = 'integer' AND TYPEOF(2) = 'integer' THEN (t_0_X.x) % (2) ELSE (t_0_X.x) - (2) * CAST((t_0_X.x) / NULLIF(2, 0) AS INTEGER) END)) AS v
 FROM
   t_1_X AS t_0_X ORDER BY k NULLS LAST;

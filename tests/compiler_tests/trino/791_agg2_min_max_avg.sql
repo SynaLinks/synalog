@@ -26,6 +26,6 @@ WITH t_0_V AS (SELECT * FROM (
 SELECT
   MIN(V.s) AS lo,
   MAX(V.s) AS hi,
-  AVG(V.s) AS a
+  AVG(CAST(V.s AS DOUBLE)) AS a
 FROM
   t_0_V AS V;

@@ -577,6 +577,12 @@ pub trait Dialect {
         None
     }
 
+    /// `{0} * {1}`, one of them a decimal and the other no float, where a
+    /// result of too many digits is wrong, not an error as on the others.
+    fn product_of_decimals(&self) -> Option<&'static str> {
+        None
+    }
+
     /// Whether whole numbers past 64 bits are wrong here, not an error as on
     /// the other engines: the compiler then writes `checked_arithmetic`.
     fn checks_overflow(&self) -> bool {
@@ -1696,6 +1702,13 @@ impl Dialect for SqLiteDialect {
     fn bind_value(&self) -> &'static str { "(SELECT {body} FROM (SELECT {0} AS synalog_v))" }
     // Past 64 bits SQLite goes on with floats: whole numbers gave a real.
     // ABS of the least integer is an error, `integer overflow`.
+    fn remainder_of_fractions(&self) -> Option<&'static str> {
+        // `%` takes the whole part of each side.
+        Some(
+            "(CASE WHEN TYPEOF({0}) = 'integer' AND TYPEOF({1}) = 'integer' THEN ({0}) % ({1}) \
+             ELSE ({0}) - ({1}) * CAST(({0}) / NULLIF({1}, 0) AS INTEGER) END)",
+        )
+    }
     fn checks_overflow(&self) -> bool { true }
     fn checked_arithmetic(&self, exact: &str, steps: &[Step]) -> String {
         let past: Vec<String> = steps.iter().map(|step| {
@@ -1864,7 +1877,8 @@ impl Dialect for SqLiteDialect {
         // `%` truncates both sides to integers here (7.5 % 2 is 1): the
         // remainder of the quotient truncated toward zero, which keeps an
         // integer an integer.
-        m.insert("%", "(({0}) - ({1}) * CAST(({0}) / NULLIF({1}, 0) AS INTEGER))");
+        // Null by zero. Of fractions: `remainder_of_fractions`.
+        m.insert("%", "({0}) % ({1})");
         // A null in the list is no element (`!(1 in [2, null])` holds), a null
         // sought gives null: as on DuckDB.
         m.insert("in", "IIF({0} IS NULL OR {1} IS NULL, null, IN_LIST({0}, {1}))");
@@ -2485,6 +2499,8 @@ impl Dialect for TrinoDialect {
         // A list's values in order; its distinct values, in order.
         m.insert("Sort", "array_sort({0})");
         // The median, exact, between the two middle values for an even count.
+        // That of decimals keeps no more digits than they have.
+        m.insert("Avg", "AVG(CAST(%s AS DOUBLE))");
         m.insert("Median", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE (element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST((COUNT({0}) + 1) / 2 AS INTEGER)) + element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(COUNT({0}) / 2 + 1 AS INTEGER))) / 2.0 END)");
         // The `{1}` quantile, exact: between the two values around it, linearly.
         m.insert("Quantile", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE CAST(element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(FLOOR((COUNT({0}) - 1) * {1}) AS INTEGER) + 1) AS DOUBLE) + ((COUNT({0}) - 1) * {1} - FLOOR((COUNT({0}) - 1) * {1})) * (CAST(element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(CEIL((COUNT({0}) - 1) * {1}) AS INTEGER) + 1) AS DOUBLE) - CAST(element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(FLOOR((COUNT({0}) - 1) * {1}) AS INTEGER) + 1) AS DOUBLE)) END)");
@@ -2724,6 +2740,8 @@ impl Dialect for PrestoDialect {
         // A list's values in order; its distinct values, in order.
         m.insert("Sort", "array_sort({0})");
         // The median, exact, between the two middle values for an even count.
+        // That of decimals keeps no more digits than they have.
+        m.insert("Avg", "AVG(CAST(%s AS DOUBLE))");
         m.insert("Median", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE (element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST((COUNT({0}) + 1) / 2 AS INTEGER)) + element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(COUNT({0}) / 2 + 1 AS INTEGER))) / 2.0 END)");
         // The `{1}` quantile, exact: between the two values around it, linearly.
         m.insert("Quantile", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE CAST(element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(FLOOR((COUNT({0}) - 1) * {1}) AS INTEGER) + 1) AS DOUBLE) + ((COUNT({0}) - 1) * {1} - FLOOR((COUNT({0}) - 1) * {1})) * (CAST(element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(CEIL((COUNT({0}) - 1) * {1}) AS INTEGER) + 1) AS DOUBLE) - CAST(element_at(array_sort(filter(array_agg({0}), v -> v IS NOT NULL)), CAST(FLOOR((COUNT({0}) - 1) * {1}) AS INTEGER) + 1) AS DOUBLE)) END)");
@@ -3450,6 +3468,24 @@ fn clickhouse_checks<'a>(exact: &str, steps: impl IntoIterator<Item = (&'a str, 
 }
 
 impl Dialect for ClickHouseDialect {
+    fn remainder_of_fractions(&self) -> Option<&'static str> {
+        // `%` of decimals is that of their digits: both sides are given as
+        // many, by adding a zero of the other's. By -1 as by 1, which the
+        // least integer has.
+        Some(
+            "arrayElement(arrayMap((synalog_a, synalog_b) -> synalog_a % NULLIF(if(synalog_b = -1, -synalog_b, synalog_b), 0), \
+             [({0}) + (({1}) - ({1}))], [({1}) + (({0}) - ({0}))]), 1)",
+        )
+    }
+    fn product_of_decimals(&self) -> Option<&'static str> {
+        // Past 38 digits it wraps around, without an error: it is then off by
+        // more than itself.
+        Some(
+            "arrayElement(arrayMap((synalog_a, synalog_b) -> synalog_a * synalog_b + throwIf(ifNull(\
+             abs(toFloat64(synalog_a * synalog_b) - toFloat64(synalog_a) * toFloat64(synalog_b)) \
+             > abs(toFloat64(synalog_a) * toFloat64(synalog_b)) / 2, 0), 'decimal overflow'), [{0}], [{1}]), 1)",
+        )
+    }
     fn whole_division(&self) -> &'static str { "if({1} = 0, NULL, toInt64(intDiv({0}, if({1} = 0, 1, {1}))))" }
     fn typed_by_numbers(&self, ty: &Type) -> bool { holds_record(ty) }
     fn integer_literal(&self, text: &str) -> String {
@@ -3819,7 +3855,9 @@ impl Dialect for ClickHouseDialect {
         let mut m = HashMap::new();
         // In floats: a decimal divided keeps its scale here (10.25 / 2 is 5.12).
         m.insert("/", "toFloat64({0}) / NULLIF({1}, 0)");
-        m.insert("%", "({0}) % NULLIF({1}, 0)");
+        // By -1, `%` of the least integer is an error. Of fractions:
+        // `remainder_of_fractions`.
+        m.insert("%", "moduloOrNull({0}, {1})");
         m.insert("++", "concat(%s, %s)");
         // A null in the list is no element (`!(1 in [2, null])` holds), a null
         // sought gives null: as on DuckDB.

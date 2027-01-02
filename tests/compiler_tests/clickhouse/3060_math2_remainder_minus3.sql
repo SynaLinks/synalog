@@ -65,7 +65,7 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_V.id AS id,
-  ((t_0_V.x) % NULLIF(-3, 0)) AS v
+  (arrayElement(arrayMap((synalog_a, synalog_b) -> synalog_a % NULLIF(if(synalog_b = -1, -synalog_b, synalog_b), 0), [(t_0_V.x) + ((-3) - (-3))], [(-3) + ((t_0_V.x) - (t_0_V.x))]), 1)) AS v
 FROM
   t_1_V AS t_0_V
 WHERE

@@ -30,7 +30,7 @@ WITH t_0_P AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   P.r.home.city AS city,
-  AVG(P.r.age) AS a
+  AVG(CAST(P.r.age AS DOUBLE)) AS a
 FROM
   t_0_P AS P
 WHERE

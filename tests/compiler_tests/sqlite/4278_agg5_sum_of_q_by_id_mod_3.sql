@@ -100,8 +100,8 @@ WITH t_0_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  (((S.id) - (3) * CAST((S.id) / NULLIF(3, 0) AS INTEGER))) AS k,
+  ((S.id) % (3)) AS k,
   SUM(S.q) AS v
 FROM
   t_0_S AS S
-GROUP BY (((S.id) - (3) * CAST((S.id) / NULLIF(3, 0) AS INTEGER))) ORDER BY k NULLS LAST;
+GROUP BY ((S.id) % (3)) ORDER BY k NULLS LAST;

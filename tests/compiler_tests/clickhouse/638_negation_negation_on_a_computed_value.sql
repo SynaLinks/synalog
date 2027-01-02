@@ -23,5 +23,5 @@ WHERE
     (SELECT 'singleton' as s) as unused_singleton
     ARRAY JOIN [1, 2, 3] AS x_9
   WHERE
-    (((x_9) % NULLIF(2, 0)) = 0)
+    ((moduloOrNull(x_9, 2)) = 0)
   GROUP BY 1) AS synalog_m)) ORDER BY x;

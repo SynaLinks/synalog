@@ -12,4 +12,4 @@ SET allow_suspicious_types_in_group_by = 1;
 SET allow_suspicious_types_in_order_by = 1;
 
 SELECT
-  (((- (((7) % NULLIF(3, 0)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((- (((7) % NULLIF(3, 0)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((- (((7) % NULLIF(3, 0)))) * toInt8(1)) - (- (toFloat64(((7) % NULLIF(3, 0)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS r;
+  (((- ((moduloOrNull(7, 3)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((- ((moduloOrNull(7, 3)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((- ((moduloOrNull(7, 3)))) * toInt8(1)) - (- (toFloat64((moduloOrNull(7, 3)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS r;

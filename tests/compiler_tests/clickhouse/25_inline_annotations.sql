@@ -12,7 +12,7 @@ SET allow_suspicious_types_in_group_by = 1;
 SET allow_suspicious_types_in_order_by = 1;
 
 WITH t_0_P1 AS (SELECT
-  ((((((x_2) * (17)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_2) * (17)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_2) * (17)) * toInt8(1)) - ((toFloat64(x_2)) * (toFloat64(17)))) > 4.6e18, 0), 'integer overflow') /* overflow */)) % NULLIF(39, 0)) AS col0
+  (moduloOrNull(((((x_2) * (17)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64(((x_2) * (17)) * toInt8(1))) < 3.7e19 AND abs(toFloat64(((x_2) * (17)) * toInt8(1)) - ((toFloat64(x_2)) * (toFloat64(17)))) > 4.6e18, 0), 'integer overflow') /* overflow */), 39)) AS col0
 FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(10, 0)))) AS x_2),
@@ -27,7 +27,7 @@ FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN arrayMap(x -> toInt64(x), range(toUInt64(greatest(20, 0)))) AS x_5
 WHERE
-  (((x_5) % NULLIF(2, 0)) = 0) ORDER BY col0 LIMIT 3)
+  ((moduloOrNull(x_5, 2)) = 0) ORDER BY col0 LIMIT 3)
 SELECT * FROM (
   
     SELECT

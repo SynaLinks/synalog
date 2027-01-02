@@ -30,6 +30,6 @@ WITH t_1_L AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_L.k AS k,
-  (SELECT AVG(synalog_p.synalog_c0) FROM UNNEST(TRANSFORM(FILTER(COALESCE(t_0_L.l, ARRAY[]), synalog_u0 -> (synalog_u0 > 0)), synalog_u0 -> synalog_u0)) AS synalog_p(synalog_c0)) AS v
+  (SELECT AVG(CAST(synalog_p.synalog_c0 AS DOUBLE)) FROM UNNEST(TRANSFORM(FILTER(COALESCE(t_0_L.l, ARRAY[]), synalog_u0 -> (synalog_u0 > 0)), synalog_u0 -> synalog_u0)) AS synalog_p(synalog_c0)) AS v
 FROM
   t_1_L AS t_0_L ORDER BY k;

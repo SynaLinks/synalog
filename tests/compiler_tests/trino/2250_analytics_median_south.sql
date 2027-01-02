@@ -175,6 +175,6 @@ WITH t_0_Mid AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  AVG(Mid.v) AS m
+  AVG(CAST(Mid.v AS DOUBLE)) AS m
 FROM
   t_0_Mid AS Mid;

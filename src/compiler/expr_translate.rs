@@ -1329,7 +1329,11 @@ impl<'a> ExprTranslator<'a> {
                             results.push(self.dialect.integer_literal(&value.to_string()));
                             continue;
                         } else if let Some((arithmetic, operands)) =
-                            self.dialect.checks_overflow().then(|| Arithmetic::to_check(expr, |e| self.number(e))).flatten()
+                            self.dialect.checks_overflow().then(|| {
+                                // A product of decimals has a check of its own.
+                                let apart = |e: &Json| self.dialect.product_of_decimals().is_some() && self.is_product_of_decimals(e);
+                                Arithmetic::to_check(expr, |e| self.number(e), &apart)
+                            }).flatten()
                         {
                             tasks.push(Task::Combine(CK::Arithmetic(arithmetic), operands.len()));
                             tasks.extend(operands.into_iter().rev().map(Task::Eval));
@@ -1368,6 +1372,10 @@ impl<'a> ExprTranslator<'a> {
                                         false => of_fractions.to_string(),
                                     }
                                 }
+                                _ => tmpl.clone(),
+                            };
+                            let tmpl = &match self.dialect.product_of_decimals() {
+                                Some(checked) if self.is_product_of_decimals(expr) => checked.to_string(),
                                 _ => tmpl.clone(),
                             };
                             tasks.push(Task::Combine(CK::TemplateParens(self.of_null_lists(pred_name, &sides, tmpl.clone())), 2));
@@ -2745,6 +2753,11 @@ impl<'a> ExprTranslator<'a> {
         self.numbers(expr)?.number()
     }
 
+    /// Whether `expr` multiplies a decimal, and by no float.
+    fn is_product_of_decimals(&self, expr: &Json) -> bool {
+        matches!(call_of(expr), Some(("*", sides)) if sides.len() == 2) && self.number(expr) == Some(Number::Decimal)
+    }
+
     fn is_float_value(&self, expr: &Json) -> bool {
         self.number(expr) == Some(Number::Float)
     }
@@ -3377,10 +3390,15 @@ enum Arithmetic {
 
 impl Arithmetic {
     /// The calculation `expr` is and its operands, when it may overflow: a
-    /// step in whole numbers, unless all are written out and fit.
-    fn to_check(expr: &Json, number: impl Fn(&Json) -> Option<Number>) -> Option<(Checked, Vec<&Json>)> {
+    /// step in whole numbers, unless all are written out and fit. What is
+    /// `apart` is an operand.
+    fn to_check<'b>(
+        expr: &'b Json,
+        number: impl Fn(&Json) -> Option<Number>,
+        apart: &dyn Fn(&Json) -> bool,
+    ) -> Option<(Checked, Vec<&'b Json>)> {
         let mut operands = Vec::new();
-        let read = Self::read(expr, &mut operands);
+        let read = Self::read(expr, &mut operands, apart);
         let whole: Vec<Option<bool>> = operands.iter()
             .map(|o| if is_float(o) { Some(false) } else if is_whole_number_literal(o) { Some(true) } else { number(o).map(|n| n == Number::Int) })
             .collect();
@@ -3391,19 +3409,19 @@ impl Arithmetic {
     /// The result of a calculation of whole numbers written out.
     fn constant(expr: &Json) -> Option<i64> {
         let mut operands = Vec::new();
-        let read = Self::read(expr, &mut operands);
+        let read = Self::read(expr, &mut operands, &|_| false);
         if matches!(read, Self::Operand(_)) { None } else { read.value(&operands) }
     }
 
-    fn read<'b>(expr: &'b Json, operands: &mut Vec<&'b Json>) -> Arithmetic {
-        match call_of(expr) {
+    fn read<'b>(expr: &'b Json, operands: &mut Vec<&'b Json>, apart: &dyn Fn(&Json) -> bool) -> Arithmetic {
+        match call_of(expr).filter(|_| !apart(expr)) {
             Some((op @ ("+" | "-" | "*"), arguments)) if arguments.len() == 2 => {
-                let left = Self::read(arguments[0], operands);
-                let right = Self::read(arguments[1], operands);
+                let left = Self::read(arguments[0], operands, apart);
+                let right = Self::read(arguments[1], operands, apart);
                 Self::Of(op.chars().next().unwrap(), Box::new(left), Box::new(right))
             }
             Some(("-", arguments)) if arguments.len() == 1 => {
-                Self::Negated(Box::new(Self::read(arguments[0], operands)))
+                Self::Negated(Box::new(Self::read(arguments[0], operands, apart)))
             }
             _ => {
                 operands.push(expr);

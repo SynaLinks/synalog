@@ -30,4 +30,4 @@ FROM
   t_0_Name AS Name
   ARRAY JOIN [1, 2] AS x_6
 WHERE
-  (Name.p = CASE WHEN (((x_6) % NULLIF(2, 0)) = 0) THEN 0 ELSE 1 END) ORDER BY x;
+  (Name.p = CASE WHEN ((moduloOrNull(x_6, 2)) = 0) THEN 0 ELSE 1 END) ORDER BY x;

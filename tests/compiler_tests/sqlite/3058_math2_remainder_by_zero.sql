@@ -29,6 +29,6 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_V.id AS id,
-  (((t_0_V.x) - (t_0_V.z) * CAST((t_0_V.x) / NULLIF(t_0_V.z, 0) AS INTEGER))) AS v
+  ((CASE WHEN TYPEOF(t_0_V.x) = 'integer' AND TYPEOF(t_0_V.z) = 'integer' THEN (t_0_V.x) % (t_0_V.z) ELSE (t_0_V.x) - (t_0_V.z) * CAST((t_0_V.x) / NULLIF(t_0_V.z, 0) AS INTEGER) END)) AS v
 FROM
   t_1_V AS t_0_V ORDER BY id NULLS LAST;

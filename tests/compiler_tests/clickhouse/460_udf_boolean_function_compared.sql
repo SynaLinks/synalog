@@ -17,4 +17,4 @@ FROM
   (SELECT 'singleton' as s) as unused_singleton
   ARRAY JOIN [1, 2, 3, 4] AS x_6
 WHERE
-  (true = (((x_6) % NULLIF(2, 0)) = 0)) ORDER BY x;
+  (true = ((moduloOrNull(x_6, 2)) = 0)) ORDER BY x;

@@ -45,6 +45,6 @@ WITH t_1_X AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_X.k AS k,
-  (((t_0_X.x) - (3) * CAST((t_0_X.x) / NULLIF(3, 0) AS INTEGER))) AS v
+  ((t_0_X.x) % (3)) AS v
 FROM
   t_1_X AS t_0_X ORDER BY k NULLS LAST;

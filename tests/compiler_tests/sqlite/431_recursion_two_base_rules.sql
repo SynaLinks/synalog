@@ -27,7 +27,7 @@ SELECT
 FROM
   t_0_R_RecursiveCte AS t_2_R_RecursiveCte
 WHERE
-  (((((t_2_R_RecursiveCte.x) - (10) * CAST((t_2_R_RecursiveCte.x) / NULLIF(10, 0) AS INTEGER))) = 0) OR (t_2_R_RecursiveCte.x = 1)) AND
+  ((((t_2_R_RecursiveCte.x) % (10)) = 0) OR (t_2_R_RecursiveCte.x = 1)) AND
   (t_2_R_RecursiveCte.synalog_step < 3))
 SELECT
   R_RecursiveCte.x AS x

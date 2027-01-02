@@ -69,7 +69,7 @@ WITH t_1_E AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  ),
 t_2_A AS (SELECT
   t_3_E.d AS d,
-  AVG(t_3_E.pay) AS a
+  AVG(CAST(t_3_E.pay AS DOUBLE)) AS a
 FROM
   t_1_E AS t_3_E
 GROUP BY 1)

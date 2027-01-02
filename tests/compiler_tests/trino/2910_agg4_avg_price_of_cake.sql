@@ -85,7 +85,7 @@ WITH t_0_S AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  AVG(S.price) AS a
+  AVG(CAST(S.price AS DOUBLE)) AS a
 FROM
   t_0_S AS S
 WHERE

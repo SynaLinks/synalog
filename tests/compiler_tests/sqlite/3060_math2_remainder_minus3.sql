@@ -55,7 +55,7 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_V.id AS id,
-  (((t_0_V.x) - (-3) * CAST((t_0_V.x) / NULLIF(-3, 0) AS INTEGER))) AS v
+  ((CASE WHEN TYPEOF(t_0_V.x) = 'integer' AND TYPEOF(-3) = 'integer' THEN (t_0_V.x) % (-3) ELSE (t_0_V.x) - (-3) * CAST((t_0_V.x) / NULLIF(-3, 0) AS INTEGER) END)) AS v
 FROM
   t_1_V AS t_0_V
 WHERE

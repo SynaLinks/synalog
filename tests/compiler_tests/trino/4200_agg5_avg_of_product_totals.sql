@@ -106,6 +106,6 @@ FROM
   t_2_S AS S
 GROUP BY 1)
 SELECT
-  AVG(t_0_T.t) AS m
+  AVG(CAST(t_0_T.t AS DOUBLE)) AS m
 FROM
   t_1_T AS t_0_T;

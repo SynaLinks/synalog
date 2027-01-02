@@ -55,6 +55,6 @@ WITH t_1_X AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_X.k AS k,
-  ((t_0_X.x) % NULLIF(3, 0)) AS v
+  (arrayElement(arrayMap((synalog_a, synalog_b) -> synalog_a % NULLIF(if(synalog_b = -1, -synalog_b, synalog_b), 0), [(t_0_X.x) + ((3) - (3))], [(3) + ((t_0_X.x) - (t_0_X.x))]), 1)) AS v
 FROM
   t_1_X AS t_0_X ORDER BY k;

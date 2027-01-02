@@ -95,7 +95,7 @@ GROUP BY 1;
 -- Interacting with table synalog_home.synalog_home.U
 
 WITH t_2_A AS (SELECT
-  AVG(t_3_U.u) AS a
+  AVG(CAST(t_3_U.u AS DOUBLE)) AS a
 FROM
   synalog_home.synalog_home.U AS t_3_U)
 SELECT

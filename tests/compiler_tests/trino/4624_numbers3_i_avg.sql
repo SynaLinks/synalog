@@ -44,6 +44,6 @@ WITH t_1_X AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  AVG(t_0_X.x) AS a
+  AVG(CAST(t_0_X.x AS DOUBLE)) AS a
 FROM
   t_1_X AS t_0_X;
