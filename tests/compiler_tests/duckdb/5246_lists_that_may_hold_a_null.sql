@@ -21,8 +21,8 @@ CREATE TABLE synalog_home.P AS WITH t_0_T AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  ARRAY_AGG(T.x) AS "some",
-  ARRAY_AGG(T.i) AS "all"
+  ARRAY_AGG(DISTINCT T.x ORDER BY T.x) AS "some",
+  ARRAY_AGG(DISTINCT T.i ORDER BY T.i) AS "all"
 FROM
   t_0_T AS T;
 
@@ -30,8 +30,9 @@ FROM
 
 SELECT * FROM (
 SELECT
-  {"all": P."all", "some": P."some"} AS r,
+  P."some" AS "some",
+  P."all" AS "all",
   [1, 2] AS known
 FROM
   synalog_home.P AS P
-) AS UNUSED_TABLE_NAME ORDER BY r IS NULL ASC, r ASC;
+) AS UNUSED_TABLE_NAME ORDER BY "some" IS NULL ASC, "some" ASC;

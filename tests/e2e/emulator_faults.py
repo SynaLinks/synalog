@@ -19,6 +19,7 @@ class EmulatorFault(Exception):
 
 MESSAGES: dict[str, str] = {
     "no such function: googlesqlite_unary_minus": "it has no `-x` of a calculated value",
+    "ARRAY_AGG: input value must be not null": "its ARRAY_AGG refuses a null",
     "invalid memory address or nil pointer dereference": "it crashes, as on ARRAY_TO_STRING of a null",
 }
 

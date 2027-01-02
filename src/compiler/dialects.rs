@@ -1318,7 +1318,7 @@ impl Dialect for BigQueryDialect {
             "Sort" => format!("synalog_ordered({{0}}, {kind}, FALSE)"),
             "Unique" => format!("synalog_ordered({{0}}, {kind}, TRUE)"),
             "Count" => format!("COUNT(DISTINCT IF({{0}} IS NULL, NULL, {}))", bigquery_key(self, ty, "{0}")),
-            "in" => format!("EXISTS(SELECT 1 FROM UNNEST({{1}}) AS synalog_e WHERE {} = {})",
+            "in" => format!("(CASE WHEN {{0}} IS NOT NULL AND {{1}} IS NOT NULL THEN EXISTS(SELECT 1 FROM UNNEST({{1}}) AS synalog_e WHERE {} = {}) END)",
                 bigquery_key(self, ty, &self.unnested(ty).unwrap_or("{0}").replace("{0}", "synalog_e")), bigquery_key(self, ty, "{0}")),
             "Max" => best(" DESC"),
             "Min" => best(""),
