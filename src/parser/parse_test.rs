@@ -709,3 +709,9 @@ fn test_a_parse_error_marks_the_offending_text() {
     let shown = ParsingException::new("Bad.", s.slice(18, 20)).show_message();
     assert!(shown.contains("\n  sA == a;\n  ^^\n"), "{shown}");
 }
+
+#[test]
+fn test_an_arrow_function_is_one_rule() {
+    let rules = |source: &str| parse_file(source, None, &[]).unwrap().as_object()["rule"].as_array().len();
+    assert_eq!(rules("Inc(x) --> x + 1;"), rules("Inc(x) = x + 1;"));
+}

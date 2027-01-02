@@ -320,16 +320,6 @@ fn test_limit_clause_empty() {
     assert_eq!(ann.limit_clause("T"), "");
 }
 
-// ── get_annotation_rules ──
-
-#[test]
-fn test_get_annotation_rules_returns_none() {
-    let ann = parse_annotations("sqlite", r#"
-        T("hello");
-    "#);
-    assert!(ann.get_annotation_rules("Recursive").is_none());
-}
-
 // ── DefineFlag ──
 
 #[test]
@@ -399,18 +389,6 @@ fn test_field_values_with_int_field() {
     "#);
     let cols = ann.order_by("T").unwrap();
     assert!(cols.len() >= 1, "Should have at least 1 column: {:?}", cols);
-}
-
-// ── get_annotation_rules for existing annotation ──
-
-#[test]
-fn test_get_annotation_rules_engine() {
-    let ann = parse_annotations("sqlite", r#"
-        @Recursive(T, 5);
-        T("hello");
-    "#);
-    // Recursive is stored as a regular annotation
-    let _ = ann.get_annotation_rules("Recursive");
 }
 
 // ── limit_of with number as object ──
@@ -590,4 +568,11 @@ fn test_define_flag_default_value() {
     "#);
     // Flag values should be populated
     let _ = ann; // Should not panic
+}
+
+#[test]
+fn test_upstream_directives_without_effect_are_refused() {
+    for name in ["@Flag", "@CompileAsUdf", "@CompileAsTvf", "@BareAggregation"] {
+        assert!(unknown_directive(name).is_some(), "{name}");
+    }
 }

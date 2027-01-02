@@ -739,11 +739,6 @@ pub trait Dialect {
         format!("'predicate_name:{}'", name)
     }
 
-    /// Whether this dialect is PostgreSQL-compatible.
-    fn is_postgresqlish(&self) -> bool {
-        false
-    }
-
     /// CASCADE keyword for DROP statements.
     fn cascading_deletion_word(&self) -> &'static str {
         ""
@@ -2291,7 +2286,6 @@ Str(a) = a;
     fn unnest_records_phrase(&self) -> &'static str { "LATERAL (SELECT UNNEST({0}) AS {1}) AS pushkin_{1}" }
     fn array_phrase(&self) -> &'static str { "ARRAY[%s]" }
     fn group_by_spec_by(&self) -> GroupBySpec { GroupBySpec::Expr }
-    fn is_postgresqlish(&self) -> bool { true }
     fn cascading_deletion_word(&self) -> &'static str { " CASCADE" }
 
     /// `ARRAY[]` is untyped and rejected by PostgreSQL; upstream solves this
@@ -3397,7 +3391,6 @@ ISum(a) = SqlExpr("SUM({value})", {value: a.value});
     fn unnest_phrase(&self) -> &'static str { "(select unnest({0}) as unnested_pod) as {1}" }
     fn array_phrase(&self) -> &'static str { "[%s]" }
     fn group_by_spec_by(&self) -> GroupBySpec { GroupBySpec::Expr }
-    fn is_postgresqlish(&self) -> bool { true }
 
     fn record_literal(&self, fields: &[Field]) -> String {
         let pairs: Vec<String> = fields.iter()

@@ -367,11 +367,6 @@ impl Functors {
         self.args_of.get(functor).cloned().unwrap_or_default()
     }
 
-    /// Get the full args_of map (predicate → transitive dependencies).
-    pub fn get_args_of_map(&self) -> &HashMap<String, HashSet<String>> {
-        &self.args_of
-    }
-
     fn all_rules_of(&self, functor: &str) -> CompileResult<Vec<Json>> {
         let mut result = Vec::new();
         if let Some(rules) = self.rules_of.get(functor) {
@@ -847,7 +842,7 @@ impl Functors {
     /// Matches Python's RecursiveAnalysis().
     fn recursive_analysis(
         &self,
-        depth_map: &mut HashMap<String, HashMap<String, SerdeLikeValue>>,
+        depth_map: &mut HashMap<String, i64>,
         default_iterative: bool,
         default_depth: i64,
     ) -> (HashMap<String, String>, HashMap<String, HashSet<String>>) {
@@ -889,10 +884,7 @@ impl Functors {
                 c.iter().min().unwrap().clone()
             };
 
-            let depth = depth_map.get(&p)
-                .and_then(|m| m.get("1"))
-                .and_then(|v| v.as_i64())
-                .unwrap_or(default_depth);
+            let depth = depth_map.get(&p).copied().unwrap_or(default_depth);
 
             // Past 20 steps a recursion is iterated, a table per step.
             let use_iterative = default_iterative || depth > 20;
@@ -1024,7 +1016,6 @@ impl Functors {
         rules: &mut Vec<Json>,
         iterative: bool,
         ignition_steps: i64,
-        stop: Option<&str>,
     ) -> CompileResult<()> {
         let sorted_cover: BTreeSet<String> = cover.iter().cloned().collect();
 
@@ -1061,7 +1052,7 @@ impl Functors {
         }
 
         // Whether semi-naive evaluation applies, read from the rules as written.
-        let semi_naive = if iterative && stop.is_none() {
+        let semi_naive = if iterative {
             semi_naive_fields(cover, &simplified_cover, rules)
         } else {
             None
@@ -1105,7 +1096,7 @@ impl Functors {
             get_semi_naive_recursion_functor(depth, p, &fields)
         } else if iterative && depth >= ignition_steps {
             get_flat_iterative_recursion_functor(
-                depth, &simplified_cover, &direct_args, ignition_steps, stop,
+                depth, &simplified_cover, &direct_args, ignition_steps,
             )
         } else {
             // Fewer steps than the iteration's ignition, which computes at
@@ -1277,7 +1268,7 @@ impl Functors {
     /// `cte_widen`, whether the query keeps the types of its first rows.
     pub fn unfold_recursions(
         &mut self,
-        depth_map: &mut HashMap<String, HashMap<String, SerdeLikeValue>>,
+        depth_map: &mut HashMap<String, i64>,
         default_iterative: bool,
         default_depth: i64,
         cte_steps: usize,
@@ -1291,16 +1282,11 @@ impl Functors {
         let mut sorted_recurse: Vec<_> = should_recurse.iter().collect();
         sorted_recurse.sort_by(|a, b| a.0.cmp(b.0));
         for (p, style) in sorted_recurse {
-            let depth = depth_map.get(p)
-                .and_then(|m| m.get("1"))
-                .and_then(|v| v.as_i64())
-                .unwrap_or(default_depth);
+            let depth = depth_map.get(p).copied().unwrap_or(default_depth);
 
             let cover = my_cover.get(p).unwrap();
 
-            let stopped = depth_map.get(p).map_or(false, |m| m.contains_key("stop"));
             if cte_steps > 0
-                && !stopped
                 && self.unfold_recursive_predicate_cte(p, cover, depth, &mut new_rules, cte_steps, cte_widen)?
             {
                 continue;
@@ -1317,35 +1303,9 @@ impl Functors {
                     if ignition % 2 == depth % 2 {
                         ignition += 1;
                     }
-                    // Check for explicit ignition override in depth_map
-                    let ignition_steps = depth_map.get(p)
-                        .and_then(|m| m.get("ignition"))
-                        .and_then(|v| v.as_i64())
-                        .unwrap_or(ignition);
-                    // Get stop signal
-                    let stop = depth_map.get(p)
-                        .and_then(|m| m.get("stop"))
-                        .and_then(|v| match v {
-                            SerdeLikeValue::Str(s) => Some(s.clone()),
-                            _ => None,
-                        });
-                    // Validate stop signal is in cover
-                    if let Some(ref stop_pred) = stop {
-                        if !cover.contains(stop_pred) {
-                            return Err(CompileError::new(
-                                format!(
-                                    "Recursive predicate '{}' uses stop signal '{}' that \
-                                     does not exist or is outside of the recursive component: \
-                                     name a predicate of the recursion.",
-                                    p, stop_pred
-                                ),
-                                p,
-                            ));
-                        }
-                    }
                     self.unfold_recursive_predicate_flat(
                         cover, depth, &mut new_rules,
-                        is_iterative, ignition_steps, stop.as_deref(),
+                        is_iterative, ignition,
                     )?;
                 }
                 _ => {}
@@ -1360,30 +1320,6 @@ impl Functors {
 /// compiler adds for rules with several bodies.
 fn visible_count(cover: &HashSet<String>) -> usize {
     cover.iter().filter(|p| !p.contains("_MultBodyAggAux")).count()
-}
-
-/// Simple enum for depth_map values (int or bool).
-#[derive(Clone, Debug)]
-pub enum SerdeLikeValue {
-    Int(i64),
-    Bool(bool),
-    Str(String),
-}
-
-impl SerdeLikeValue {
-    pub fn as_i64(&self) -> Option<i64> {
-        match self {
-            SerdeLikeValue::Int(n) => Some(*n),
-            _ => None,
-        }
-    }
-
-    pub fn as_bool(&self) -> Option<bool> {
-        match self {
-            SerdeLikeValue::Bool(b) => Some(*b),
-            _ => None,
-        }
-    }
 }
 
 /// Generate recursion functor program text.
@@ -1630,7 +1566,6 @@ fn get_flat_iterative_recursion_functor(
     cover: &BTreeSet<String>,
     direct_args_of: &HashMap<String, Vec<String>>,
     ignition_steps: i64,
-    stop: Option<&str>,
 ) -> String {
     let cover_set: HashSet<&String> = cover.iter().collect();
     let mut result_rules = Vec::new();
@@ -1686,25 +1621,17 @@ fn get_flat_iterative_recursion_functor(
     let repetitions = synalog_verified::recursion::repetitions(depth, ignition_steps);
     let min_cover = cover.iter().next().unwrap();
 
-    let mut iteration_line = format!(
-        "@Iteration({}, predicates: [{}], repetitions: {}",
+    result_rules.push(format!(
+        "@Iteration({}, predicates: [{}], repetitions: {});",
         min_cover, iterate_over_str, repetitions
-    );
-    if let Some(stop_pred) = stop {
-        iteration_line.push_str(&format!(
-            ", stop_signal: \"/tmp/logical_stop_{}\"",
-            stop_pred
-        ));
-    }
-    iteration_line.push_str(");");
-    result_rules.push(iteration_line);
+    ));
 
     result_rules.join("\n")
 }
 
 /// Process @Recursive annotations and unfold recursion.
 pub fn unfold_recursion(rules: &[Json], engine: &str) -> CompileResult<Vec<Json>> {
-    let mut depth_map: HashMap<String, HashMap<String, SerdeLikeValue>> = HashMap::new();
+    let mut depth_map: HashMap<String, i64> = HashMap::new();
 
     // Extract @Recursive annotations directly from rules
     let recursive_rules: Vec<&Json> = rules.iter().filter(|r| {
@@ -1733,7 +1660,7 @@ pub fn unfold_recursion(rules: &[Json], engine: &str) -> CompileResult<Vec<Json>
                 continue;
             };
 
-            let mut params = HashMap::new();
+            let mut depth = 8;
             if fvs.len() > 1 {
                 let second = &fvs[1].as_object()["value"];
                 if let Some(expr) = second.as_object().get("expression") {
@@ -1743,7 +1670,7 @@ pub fn unfold_recursion(rules: &[Json], engine: &str) -> CompileResult<Vec<Json>
                     }
                     if let Some(lit) = expr.as_object().get("literal") {
                         if let Some(n) = lit.as_object().get("the_number") {
-                            let depth = if n.is_int() {
+                            depth = if n.is_int() {
                                 n.as_int()
                             } else if n.is_object() {
                                 if let Some(num) = n.as_object().get("number") {
@@ -1754,15 +1681,11 @@ pub fn unfold_recursion(rules: &[Json], engine: &str) -> CompileResult<Vec<Json>
                             } else {
                                 8
                             };
-                            params.insert("1".to_string(), SerdeLikeValue::Int(depth));
                         }
                     }
                 }
             }
-            if !params.contains_key("1") {
-                params.insert("1".to_string(), SerdeLikeValue::Int(8));
-            }
-            depth_map.insert(pred_name, params);
+            depth_map.insert(pred_name, depth);
         }
     }
 
@@ -1943,32 +1866,9 @@ pub fn run_makes(rules: &[Json]) -> CompileResult<Vec<Json>> {
     Ok(functors.extended_rules)
 }
 
-/// Like `run_makes` but also returns the args_of dependency map.
-pub fn run_makes_with_deps(
-    rules: &[Json],
-) -> CompileResult<(Vec<Json>, HashMap<String, HashSet<String>>)> {
-    let make_rules: Vec<&Json> = rules
-        .iter()
-        .filter(|r| {
-            r.as_object()["head"].as_object()["predicate_name"].as_str() == "@Make"
-        })
-        .collect();
-
-    if make_rules.is_empty() {
-        let functors = Functors::new(rules);
-        return Ok((rules.to_vec(), functors.get_args_of_map().clone()));
-    }
-
-    // Reuse run_makes logic but also extract args_of
-    let extended = run_makes(rules)?;
-    let functors = Functors::new(&extended);
-    Ok((extended, functors.get_args_of_map().clone()))
-}
-
 #[cfg(test)]
 #[path = "functors_test.rs"]
 mod functors_test;
-
 
 /// The functor's arguments, each naming a predicate the applicant depends on.
 ///

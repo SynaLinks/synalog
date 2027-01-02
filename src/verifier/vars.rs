@@ -222,15 +222,6 @@ impl VarCollector {
         vars
     }
 
-    /// Get variables appearing in rule body.
-    pub fn body_vars(rule: &Json) -> HashSet<String> {
-        let mut vars = HashSet::new();
-        if let Some(body) = rule.as_object().get("body") {
-            Self::collect_conjunction_vars(body, &mut vars);
-        }
-        vars
-    }
-
     /// Get variables bound positively (safe to use in head/negation).
     pub fn positive_vars(rule: &Json) -> HashSet<String> {
         Self::positive_vars_from(rule, HashSet::new())
