@@ -105,7 +105,7 @@ Three things are verified, each at its own time:
 
 Assertions are first-order statements in the notation of [Lean](https://lean-lang.org/), a different language from the rules, so a mistake made in one is unlikely to be repeated in the other.
 
-**What a proof covers.** Joins, negation, conditions, `+`, `-` and `*` of integers, sums, counts, minimums and maximums. Recursion, division, and calculations on decimals or floats are not proved: assertions about them are checked on the data, where holding means that no counterexample is *there*. `verify` always says which of the two you got. Proofs work on every engine but BigQuery. No proof can tell whether "revenue" means what your finance team means: that part stays yours to review.
+**What a proof covers.** Joins, negation, conditions, `+`, `-` and `*` of integers, sums, counts, minimums and maximums. Recursion, division, and calculations on decimals or floats are not proved: assertions about them are checked on the data, where holding means that no counterexample is *there*. `verify` always says which of the two you got. Proofs work on every engine; on BigQuery, no automated test checks them. No proof can tell whether "revenue" means what your finance team means: that part stays yours to review.
 
 ### Assertions
 
