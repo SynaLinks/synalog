@@ -11,6 +11,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
+use super::step::OneStep;
 use super::Dialect;
 use crate::compiler::numbers::{numbers_of, Number, Numbers};
 use crate::compiler::universe::SynalogProgram;
@@ -89,6 +90,9 @@ pub struct Program {
     pub rules: BTreeMap<String, Vec<Rule>>,
     /// The tables read, whose rows are unknown, with the columns read.
     pub tables: BTreeMap<String, BTreeSet<String>>,
+    /// Those among them that hold the rows of a step of a recursion, which
+    /// its rules give and no database stores.
+    pub unknown: BTreeSet<String>,
     columns: HashMap<(String, String), Class>,
     parents: Vec<Class>,
     kinds: Vec<Kind>,
@@ -141,7 +145,7 @@ impl Program {
     /// them, each in its own way.
     pub fn assuming(&self) -> Vec<Assumed> {
         let mut held: BTreeMap<Class, Vec<(String, String)>> = BTreeMap::new();
-        for (table, columns) in &self.tables {
+        for (table, columns) in self.tables.iter().filter(|(table, _)| !self.unknown.contains(*table)) {
             for column in columns {
                 if let Some(class) = self.column(table, column) {
                     held.entry(self.class_of(class)).or_default().push((table.clone(), column.clone()));
@@ -234,10 +238,12 @@ impl Kind {
 }
 
 /// Read `predicates` and everything they depend on, or say what of it a proof
-/// cannot follow. No predicate may be recursive.
-pub fn read(program: &SynalogProgram, predicates: &[&str]) -> Result<Program> {
-    let read = Program { dialect: Dialect::of(program.engine()), ..Program::default() };
-    let mut reader = Reader { program, read };
+/// cannot follow. No predicate may be recursive: `program` then has a `step`
+/// of the recursions of `written`.
+pub fn read(program: &SynalogProgram, step: Option<(&OneStep, &SynalogProgram)>, predicates: &[&str]) -> Result<Program> {
+    let unknown = step.map(|(step, _)| step.tables.keys().cloned().collect()).unwrap_or_default();
+    let read = Program { dialect: Dialect::of(program.engine()), unknown, ..Program::default() };
+    let mut reader = Reader { program, step, read };
     for predicate in predicates {
         reader.predicate(predicate)?;
     }
@@ -254,6 +260,7 @@ struct Scope {
 
 struct Reader<'a> {
     program: &'a SynalogProgram,
+    step: Option<(&'a OneStep, &'a SynalogProgram)>,
     read: Program,
 }
 
@@ -299,7 +306,7 @@ impl Reader<'_> {
                     ));
                 }
                 scope.classes.insert(var.clone(), self.read.column_class(source, column));
-                if let Some(number) = program.column_numbers(source, column) {
+                if let Some(number) = self.column_numbers(source, column) {
                     scope.numbers.insert(var.clone(), number);
                 }
                 columns.push((column.clone(), var.clone()));
@@ -314,6 +321,14 @@ impl Reader<'_> {
                     .extend(columns.iter().map(|(column, _)| column.clone()));
                 let named = columns.iter().map(|(column, _)| (source.clone(), column.clone()));
                 self.read.required.extend(named.filter(|column| program.required_columns.contains(column)));
+                // What a step holds is what the rules give: of the same types.
+                if let Some(given) = self.step.and_then(|(step, _)| step.tables.get(source)) {
+                    self.predicate(given)?;
+                    for (column, _) in &columns {
+                        let (held, given) = (self.read.column_class(source, column), self.read.column_class(given, column));
+                        self.read.unify(held, given)?;
+                    }
+                }
             }
             read.reads.push((source.clone(), columns));
         }
@@ -360,6 +375,13 @@ impl Reader<'_> {
                 read.columns.push((column.clone(), value));
             }
         }
+        if !read.aggregates.is_empty() && read.columns.is_empty() && self.step.is_some_and(|(step, _)| step.tables.values().any(|p| p == predicate)) {
+            // Its first step has no row where it reads the recursion, or one.
+            return Err(format!(
+                "'{predicate}' is recursive and aggregates all its rows into one, which a proof does not follow: \
+                 give it a key, or aggregate in a predicate outside the recursion"
+            ));
+        }
         if !read.aggregates.is_empty() && read.grouped == read.columns.is_empty() {
             return Err(format!(
                 "'{predicate}' aggregates rows its key already tells apart: remove 'distinct' or its aggregates"
@@ -400,8 +422,16 @@ impl Reader<'_> {
         ))
     }
 
+    /// As the compiler knows them: of a recursion, in the program it compiles.
+    fn column_numbers(&self, predicate: &str, column: &str) -> Option<Numbers> {
+        match self.step {
+            Some((step, written)) => written.column_numbers(step.written(predicate), column),
+            None => self.program.column_numbers(predicate, column),
+        }
+    }
+
     fn numbers_of(&self, e: &Json, scope: &Scope) -> Option<Numbers> {
-        numbers_of(e, &scope.numbers, &|predicate, column| self.program.column_numbers(predicate, column))
+        numbers_of(e, &scope.numbers, &|predicate, column| self.column_numbers(predicate, column))
     }
 
     fn term(&mut self, e: &Json, scope: &Scope) -> Result<(Term, Class)> {

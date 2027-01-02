@@ -80,7 +80,7 @@ fn walk_with_taboo(node: &Json, act: &dyn Fn(&Json) -> Vec<String>, taboo: &Hash
 }
 
 /// Walk a JSON tree, modifying predicate names in-place.
-fn walk_replace_predicate(node: &mut Json, from: &str, to: &str) {
+pub(crate) fn walk_replace_predicate(node: &mut Json, from: &str, to: &str) {
     let mut stack: Vec<*mut Json> = vec![node as *mut Json];
     while let Some(ptr) = stack.pop() {
         // SAFETY: Each pointer is derived from a unique child of the tree.
@@ -111,7 +111,7 @@ fn walk_replace_predicate(node: &mut Json, from: &str, to: &str) {
 }
 
 /// Extract predicate names from a JSON tree.
-fn extract_predicate_names(node: &Json) -> HashSet<String> {
+pub(crate) fn extract_predicate_names(node: &Json) -> HashSet<String> {
     walk(node, &|x| {
         if let Json::Object(o) = x {
             if let Some(pn) = o.get("predicate_name") {

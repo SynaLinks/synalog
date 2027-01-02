@@ -15,7 +15,8 @@ use crate::compiler::annotations::{declared_engine as program_declared_engine, e
 use crate::compiler::dialects;
 use crate::compiler::universe::{SynalogProgram, Pagination, PlanStep};
 use crate::parser::{front_matter as read_front_matter, parse_file, DeclaredType, Json, PredicateNames, SpanString};
-use crate::verifier::{assertions_before, builtin_function_names, column_types, dependencies as program_dependencies, reserved_predicate_names, assertion_check, validate, AssertionStatus};
+use crate::prover::Beside;
+use crate::verifier::{assertions_beside, builtin_function_names, column_types, dependencies as program_dependencies, reserved_predicate_names, assertion_check, validate, AssertionStatus};
 
 fn map_err<E: std::fmt::Display>(e: E) -> PyErr {
     PyValueError::new_err(e.to_string())
@@ -541,18 +542,27 @@ fn prove(
         let names = PredicateNames::of(&parsed);
         let rules: Vec<&Json> = parsed.as_object()["rule"].as_array().iter().collect();
         let translation = assertion_check(&rules, &names.internal(predicate), name).map_err(written_err(&names))?;
-        let (axioms, translations): (Vec<_>, Vec<_>) = assertions_before(&rules, &names.internal(predicate), name)
+        let (axioms, beside): (Vec<_>, Vec<_>) = assertions_beside(&rules, &names.internal(predicate), name)
             .into_iter()
-            .filter_map(|(predicate, name)| {
+            .filter_map(|(predicate, name, axiom)| {
                 let translation = assertion_check(&rules, &predicate, &name).ok()?;
-                Some((format!("{predicate}.{name}"), translation))
+                Some((format!("{predicate}.{name}"), Beside { translation, axiom }))
             })
             .unzip();
-        let checks: Vec<&str> = std::iter::once(&translation).chain(&translations).map(|t| t.rules.as_str()).collect();
+        let checks: Vec<&str> =
+            std::iter::once(&translation).chain(beside.iter().map(|b| &b.translation)).map(|t| t.rules.as_str()).collect();
         let parsed = parse_source(&format!("{}\n{}\n", source, checks.join("\n")), None, import_root)?;
-        let mut program = build_program(&parsed, engine)?;
-        know_types(&mut program, types)?;
-        let proof = crate::prover::prove(&parsed, &program, &translation, &translations, seconds);
+        // What the program itself does wrong is raised as by the search.
+        know_types(&mut build_program(&parsed, engine)?, types.clone())?;
+        let build = |parsed: &Json| {
+            let build = || {
+                let mut program = build_program(parsed, engine)?;
+                know_types(&mut program, types.clone())?;
+                PyResult::Ok(program)
+            };
+            build().map_err(|e| e.to_string())
+        };
+        let proof = crate::prover::prove(&parsed, &build, &translation, &beside, seconds);
         PyResult::Ok((names, axioms, proof))
     })?;
     let dict = pyo3::types::PyDict::new(py);

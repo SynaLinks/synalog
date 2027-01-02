@@ -74,6 +74,11 @@ PROVED = {
     ),
     "a greatest text": ("P(s? Max= s) distinct :- t(s:), s is not null;", "∀ s, P s → s = s",
         ["t.s holds values without a collation"]),
+    "a recursion": (
+        "@Recursive(P, 9);\nP(x:, n:) distinct :- t(x:, n:), n > 0;\n"
+        "P(x:, n: n * m) distinct :- P(x:, n:), t(x: n, n: m), m > 0;", "∀ x n, P x n → n > 0",
+        ["t.n and t.x hold 64-bit integers"],
+    ),
     "a total without a key": (
         "P(n? Count= x) distinct :- t(x:);", "∃ n, P n", [],
     ),
@@ -98,9 +103,12 @@ NOT_PROVED = {
     "a function of texts": ('P(s: Upper(s)) :- t(s:);', '∀ s, P s → s ≠ "a"', "'Upper(s)' is not followed"),
     "an average": ("P(v? Avg= v) distinct :- t(v:);", "∀ v, P v → v > 0", "is not followed"),
     "a limit": ("@Limit(P, 1);\nP(x:) :- t(x:);", "∀ x, P x → x = x", "@Limit(P)"),
-    "a recursion": (
+    "a recursion cut short": (
         "@Recursive(P, 5);\nP(x:, y:) :- t(x:, y:);\nP(x:, y: z) :- P(x:, y:), t(x: y, y: z);",
-        "∀ x y z, P x y → P y z → P x z", "'P' is recursive"),
+        "∀ x y z, P x y → P y z → P x z", "the rules allow a counterexample"),
+    "what a step breaks": (
+        "@Recursive(P, 5);\nP(x: 1) distinct;\nP(x: y + 1) distinct :- P(x: y);",
+        "∀ x, P x → x < 3", "assert something stronger that every step keeps"),
 }
 
 
@@ -189,6 +197,34 @@ def test_an_assertion_is_an_axiom_of_those_built_on_it(engine):
     assert revenue["proved"], revenue["detail"]
     assert revenue["given"] == ["Order.positive"]  # and not Order.small
     assert revenue["types"] == [("integer", [("orders", "amount")])]
+
+
+PARTS = """
+Uses(part:, component:, qty:) :- uses(part:, component:, qty:);
+@Recursive(Contains, 9);
+Contains(part:, component:, qty:) distinct :- Uses(part:, component:, qty:);
+Contains(part:, component: c, qty: n * m) distinct :-
+  Contains(part:, component:, qty: n), Uses(part: component, component: c, qty: m);
+Total(component:, qty? += qty) distinct :- Contains(component:, qty:);
+@Assert(Uses, positive: "∀ p c n, Uses p c n → n > 0");
+@Assert(Contains, positive: "∀ p c n, Contains p c n → n > 0");
+@Assert(Total, positive: "∀ c n, Total c n → n > 0");
+"""
+
+
+@pytest.mark.parametrize("engine", PROVED_ON)
+def test_what_reads_a_recursion_is_proved_from_what_it_keeps(engine):
+    assert synalog.prove(PARTS, "Contains", "positive", engine=engine)["given"] == ["Uses.positive"]
+    found = synalog.prove(PARTS, "Total", "positive", engine=engine)
+    assert found["proved"] and found["given"] == ["Contains.positive"]
+
+
+def test_verify_proves_a_recursion(tmp_path):
+    for rows, said in [("1,2,2\n2,3,3\n", ["holds", "proved", "proved"]), ("1,2,2\n2,3,-3\n", ["violated"] * 3)]:
+        path = tmp_path / "uses.csv"
+        path.write_text("part,component,qty\n" + rows)
+        output = CliRunner().invoke(main, ["-c", PARTS, "verify", "--load", f"uses={path}"]).output
+        assert re.findall(r"^\W \w+\.positive (?:is )?(\w+)", output, re.M) == said, output
 
 
 def test_two_assertions_never_prove_each_other():
@@ -340,14 +376,17 @@ EDGES = [2**63 - 1, -(2**63), 2**53, 2**53 + 1, 2**24 + 1]
 class Program:
     """A random program: predicates over `t` and `u`, then over each other,
     all of integer columns except `s`, and a statement about them. With
-    `stored`, some of them are tables of their own (`@Ground`)."""
+    `stored`, some of them are tables of their own (`@Ground`). With
+    `recursive`, they start with a recursion."""
 
-    def __init__(self, rng: random.Random, stored: bool = True):
+    def __init__(self, rng: random.Random, stored: bool = True, recursive: bool = False):
         self.rng = rng
         self.columns: dict[str, list[str]] = {}
         shape = rng.random()
         self.axioms = ""
-        if shape < 0.25:
+        if recursive:
+            rules, statement = self.recursion()
+        elif shape < 0.25:
             rules, statement = self.built_on_axioms()
         elif shape < 0.4:
             rules, statement = self.computed()
@@ -366,6 +405,45 @@ class Program:
         self.source += self.axioms
         if not self.axioms and rng.random() < 0.6:
             self.source += "".join(self.axiom(i) for i in range(rng.randint(1, 2)))
+
+    def recursion(self) -> tuple[list[str], str]:
+        """A recursion of one predicate or two, what may read it, and bounds
+        that a step keeps, or nearly."""
+        rng = self.rng
+        names = ["P0", "P1"] if rng.random() < 0.25 else ["P0"]
+        self.columns.update({name: ["k", "v"] for name in names})
+        bounds = [f"{rng.choice('kv')} {rng.choice(['>', '>=', '<', '<=', '!='])} {rng.randint(-1, 2)}", "k < v", "k <= v", "v > 0", "v >= 0"]
+        kept = rng.sample(bounds, rng.randint(1, 2))
+        rules = [f"@Recursive(P0, {rng.randint(1, 5)});"]
+        for name, other in zip(names, reversed(names)):
+            row = rng.choice(["T(a: k, b: v)", "T(a: k, b: v)", "U(a: k, c: v)"])
+            first = f"{row}, {', '.join(kept)}"
+            value = rng.choice(["v", "w", "w", "v + 1", "v + w", "v - 1", "v * 2", "v * w", "Ifnull(w, v)", "if v > 1 then v else w"])
+            step = rng.choice([f"{other}(k:, v:), T(a: v, b: w)", f"{other}(k:, v:), U(a: v, c: w)", f"{other}(k:, v:), {other}(k: v, v: w)",
+                               f"{other}(k:, v:), w == k"])
+            if rng.random() < 0.6:
+                step += f", {rng.choice([*kept, 'v < w', 'w > 0', 'v < 3', 'v >= 0'])}"
+            if rng.random() < 0.15:
+                step += f", ~{rng.choice('TU')}(a: w)"
+            if rng.random() < 0.25:
+                rules.append(f"{name}(k:, v? {rng.choice(['Min=', 'Max=', '+=', 'Count='])} x) distinct :- {first}, x == v | {step}, x == {value};")
+            else:
+                # Copies of copies would fill the memory at a few steps.
+                distinct = "" if step.count(other) == 1 and rng.random() < 0.25 else " distinct"
+                rules += [f"{name}(k:, v:){distinct} :- {first};", f"{name}(k:, v: {value}){distinct} :- {step};"]
+        logic = {">=": "≥", "<=": "≤", "!=": "≠"}
+        said = [re.sub(">=|<=|!=", lambda m: logic[m[0]], bound) for bound in kept]
+        about = {name: f"∀ k v, {name} k v → {' ∧ '.join(said[: rng.randint(1, 2)])}" for name in names}
+        self.axioms = "".join(f"\n@Assert({name}, kept_{name}: '{about[name]}');" for name in names if rng.random() < 0.7)
+        if rng.random() < 0.4:
+            rules.append(self.predicate("P2"))
+            return rules, self.statement()
+        last = names[-1]
+        return rules, rng.choice([
+            about[last], about[last], f"∀ k v, {last} k v → {rng.choice(said)}",
+            f"∀ k, ¬ {last} k k", f"∀ x y z, {last} x y → {last} y z → {last} x z", f"∀ k v, {last} k v → ∃ b s, T k b s",
+            f"∀ k v w, {last} k v → {last} k w → v = w", f"∃ k v, {last} k v", self.statement(),
+        ])
 
     def built_on_axioms(self) -> tuple[list[str], str]:
         """What follows, or nearly, from bounds of the values read."""
@@ -777,7 +855,7 @@ def counterexample(source: str, engine: str, session, assuming: list[str], rng: 
     return ran, None
 
 
-def try_programs(seed: int, programs: int, databases: int, sessions: dict | None = None) -> dict:
+def try_programs(seed: int, programs: int, databases: int, sessions: dict | None = None, recursive: bool = False) -> dict:
     """Prove random programs, and look for counterexamples of each."""
     rng = random.Random(seed)
     count = dict.fromkeys(["programs", "invalid", "proved", "violated", "undecided", "refused", "stored", "made", "runs of proved", "from axioms", "runs of those"], 0)
@@ -785,7 +863,7 @@ def try_programs(seed: int, programs: int, databases: int, sessions: dict | None
     stored = sessions is None
     sessions = sessions or {engine: open_session() for engine, open_session in ENGINES.items()}
     while count["programs"] < programs:
-        source = Program(rng, stored).source
+        source = Program(rng, stored, recursive).source
         try:
             if synalog.check(source, assertions=False)[0]:
                 raise ValueError
@@ -825,6 +903,13 @@ def test_nothing_proved_is_ever_violated():
     # The oracle says something only if some are proved, and some violated.
     assert count["proved"] > programs / 10 and count["violated"] > programs / 10, count
     assert count["from axioms"] and count["runs of those"] and count["stored"] and count["made"], count
+
+
+def test_nothing_proved_of_a_recursion_is_ever_violated():
+    programs = int(os.environ.get("SYNALOG_PROOF_PROGRAMS", 100))
+    count = try_programs(int(os.environ.get("SYNALOG_PROOF_SEED", 0)), programs, databases=30, recursive=True)
+    print(count)
+    assert count["proved"] > programs / 10 and count["violated"] > programs / 10, count
 
 
 @pytest.mark.parametrize("type_, taken", [("DECIMAL(12, 2)", True), ("DECIMAL(38, 20)", False), ("DOUBLE", True)])

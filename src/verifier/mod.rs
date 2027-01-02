@@ -53,7 +53,7 @@ pub use functors::{FunctorError, check_functors};
 pub use directives::{DirectiveError, check_directives, recursion_depth_error};
 pub use dependencies::dependencies;
 #[cfg(feature = "prover")]
-pub(crate) use dependencies::{assertions_before, recursion_under};
+pub(crate) use dependencies::{assertions_beside, of_bodies, recursions_under, Recursions};
 pub(crate) use dependencies::Reach;
 pub use functors::functor_names;
 pub(crate) use assertions::{predicate_name, string_literal};

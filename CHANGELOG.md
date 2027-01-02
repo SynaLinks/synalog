@@ -13,6 +13,7 @@ carries it.
 
 ### Added
 
+- Assertions about recursive predicates are proved, by induction on the steps of the recursion: what the first step gives and no step breaks holds at any depth. Assertions about the same recursion are proved together, and what reads a recursion is proved from them. `verify` no longer runs those on the data.
 - `synalog load data/*.csv` loads the data files of a project (csv, tsv, json, jsonl, ndjson, parquet) as tables of its own database, a DuckDB or SQLite file at its root, once: every command then reads it, and warns when a file was modified since. A project can be connected to such a file it already has, `synalog connect duckdb path=mine.duckdb` (docs/cli.md).
 - `synalog init` makes a `utils/` folder, for the functions that the other files share.
 - Declared types: `Orders(id:, amount:) :- orders(id:, amount:), id ~ Required(Int), amount ~ Decimal(12, 2);` says what a table's columns hold (`Num`, `Int`, `Float`, `Decimal(p, s)`, `Str`, `Bool`, `Time`, lists, records), and a column used as another type is refused when compiling. They are optional and filter no row. `x ~ Num`, inherited from Logica, was parsed but had no effect, and `check` refused it as a table named `~` (docs/language/index.md#tables).

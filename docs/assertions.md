@@ -230,11 +230,35 @@ Every engine has proofs, and a program means the same on each. Those for BigQuer
 
 | Followed | Not followed |
 |---|---|
-| joins, several rules, `distinct`, `~`, `\|\|`, `if`, `is null`, `x in [1, 2]`, `@Make` | recursive predicates, `@Limit`, lists that are computed, the rest of a row (`..`) |
+| joins, several rules, `distinct`, `~`, `\|\|`, `if`, `is null`, `x in [1, 2]`, `@Make`, recursion | `@Limit`, lists that are computed, the rest of a row (`..`) |
 | comparisons, `+`, `-`, `*` of integers, `Abs`, `ToInt64`, `Ifnull` | `/`, `%`, `^`, decimals and floats computed with, functions of texts and dates |
 | `+=`, `Sum=`, `Min=`, `Max=`, `Count=` | the other aggregates |
 
 Of a sum, a proof knows only its bounds: at least each value when none is negative, at most each when none is positive. That a total equals the sum of its parts is not proved.
+
+### Recursion
+
+What a recursion gives is proved by its steps: the statement holds of the first step, and of the next whenever it holds of the one before. It is then true at any depth, however deep the data goes:
+
+```synalog
+Uses(part:, component:, qty:) :- uses(part:, component:, qty:);
+
+@Recursive(Contains, 20);
+Contains(part:, component:, qty:) distinct :- Uses(part:, component:, qty:);
+Contains(part:, component: c, qty: n * m) distinct :-
+  Contains(part:, component:, qty: n), Uses(part: component, component: c, qty: m);
+
+@Assert(Uses, positive: "∀ p c n, Uses p c n → n > 0");
+@Assert(Contains, positive: "∀ p c n, Contains p c n → n > 0");
+```
+
+`Contains.positive` is proved from `Uses.positive`.
+
+- **State what every step keeps.** `∀ x, ¬ Before x x` is true when every pair of `Before` is ordered, and yet not kept by a step taken alone: rows that satisfy it may still lead back to where they start. Assert the order too, `∀ x y, Before x y → x < y`, and both are proved. The assertions about a recursion are tried together, and those that a step may break are left out.
+- **Predicates that read each other** are proved together: assert what each of them keeps.
+- **What reads a recursion**, such as a total over it, is proved from the assertions about the recursion.
+- **Transitivity is not proved**: a recursion cut short by its depth is not transitive. `verify` checks it on the data.
+- **Not followed**: a recursive predicate that aggregates all its rows into one, without a key, and a predicate made by a functor (`@Make`) over a recursion.
 
 ## Status
 

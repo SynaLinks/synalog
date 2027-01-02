@@ -23,6 +23,11 @@ use super::undefined::{builtin_function_names, collect_body_refs, collect_expr_r
 
 const AUX_SUFFIX: &str = "_MultBodyAggAux";
 
+/// The predicate whose bodies `name` holds, or `name` itself.
+pub(crate) fn of_bodies(name: &str) -> &str {
+    name.strip_suffix(AUX_SUFFIX).unwrap_or(name)
+}
+
 /// Every predicate the program defines, and what it depends on. `rules`
 /// must include the annotation rules.
 pub fn dependencies(rules: &[&Json]) -> BTreeMap<String, BTreeSet<String>> {
@@ -76,11 +81,12 @@ impl<'a> Reach<'a> {
     }
 }
 
-/// The assertions a proof of `name` of `predicate` may take as axioms: those
-/// about some of the predicates it is about, and not all. Being fewer orders
-/// them, so no assertion is ever proved from itself.
+/// The assertions that a proof of `name` of `predicate` may use, those about
+/// none but the predicates it is about, and whether as an axiom: it is about
+/// fewer of them. That orders them, so no assertion is ever proved from
+/// itself. One about the same may only be proved along with it.
 #[cfg(feature = "prover")]
-pub(crate) fn assertions_before(rules: &[&Json], predicate: &str, name: &str) -> Vec<(String, String)> {
+pub(crate) fn assertions_beside(rules: &[&Json], predicate: &str, name: &str) -> Vec<(String, String, bool)> {
     let reads = reads(rules);
     let reach = Reach::of(&reads);
     let (assertions, _) = super::assertions::check_assertions(rules);
@@ -96,19 +102,39 @@ pub(crate) fn assertions_before(rules: &[&Json], predicate: &str, name: &str) ->
     assertions
         .iter()
         .zip(&about)
-        .filter(|(a, about_it)| {
-            a.status == super::AssertionStatus::Unchecked && about_it.is_subset(&about[goal]) && **about_it != about[goal]
+        .enumerate()
+        .filter(|(i, (a, about_it))| {
+            *i != goal && a.status == super::AssertionStatus::Unchecked && about_it.is_subset(&about[goal])
         })
-        .map(|(a, _)| (a.predicate.clone(), a.name.clone()))
+        .map(|(_, (a, about_it))| (a.predicate.clone(), a.name.clone(), *about_it != about[goal]))
         .collect()
 }
 
-/// A recursive predicate that `from` depends on, itself included.
+/// The recursions that some predicates depend on.
 #[cfg(feature = "prover")]
-pub(crate) fn recursion_under(rules: &[&Json], from: &str) -> Option<String> {
+pub(crate) struct Recursions {
+    /// Of each, the predicates that read each other.
+    pub each: Vec<BTreeSet<String>>,
+    /// Of what those predicates depend on, and of them, what reads a recursion
+    /// and is in none.
+    pub readers: BTreeSet<String>,
+}
+
+#[cfg(feature = "prover")]
+pub(crate) fn recursions_under(rules: &[&Json], from: &[&str]) -> Recursions {
     let reads = reads(rules);
     let reach = Reach::of(&reads);
-    reach.under(from).intersection(&reach.recursive()).next().map(|name| name.to_string())
+    let below: BTreeSet<&str> = from.iter().flat_map(|name| reach.under(name)).chain(from.iter().copied()).collect();
+    let recursive: BTreeSet<&str> = reach.recursive().intersection(&below).copied().collect();
+    let mut each: Vec<BTreeSet<String>> = Vec::new();
+    for name in &recursive {
+        if !each.iter().any(|known| known.contains(*name)) {
+            let with = reach.under(name).into_iter().filter(|other| reach.under(other).contains(name));
+            each.push(with.map(str::to_string).collect());
+        }
+    }
+    let readers = below.iter().filter(|name| !recursive.contains(*name) && !reach.under(name).is_disjoint(&recursive));
+    Recursions { each, readers: readers.map(|name| name.to_string()).collect() }
 }
 
 /// What the rules of each predicate read, itself and built-ins included.
@@ -133,7 +159,7 @@ fn reads(rules: &[&Json]) -> BTreeMap<String, BTreeSet<String>> {
         if let Some(record) = head.get("record") {
             collect_expr_refs(record, &mut refs);
         }
-        found.entry(name.strip_suffix(AUX_SUFFIX).unwrap_or(name).to_string()).or_default().extend(refs);
+        found.entry(of_bodies(name).to_string()).or_default().extend(refs);
     }
     found
 }

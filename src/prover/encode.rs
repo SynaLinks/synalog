@@ -64,11 +64,23 @@ struct Truth {
 type Row = HashMap<String, Value>;
 
 /// Ok when no database gives `predicate` a row and those of `empty` none, with
-/// the places in `empty` of those that took; else why that is not proved. Z3
-/// has `left` of the `seconds` asked for.
-pub fn refute(program: &Program, predicate: &str, columns: &[String], empty: &[&str], left: Duration, seconds: f64) -> Result<Vec<usize>> {
+/// the places in `empty` of those that took; else why that is not proved, and
+/// `advice` on a counterexample. Of the tables of a step of a recursion, those
+/// in `rowless` have no row. Z3 has `left` of the `seconds` asked for.
+#[allow(clippy::too_many_arguments)]
+pub fn refute(
+    program: &Program,
+    predicate: &str,
+    columns: &[String],
+    empty: &[&str],
+    rowless: &BTreeSet<&str>,
+    advice: &str,
+    left: Duration,
+    seconds: f64,
+) -> Result<Vec<usize>> {
     let mut encoder = Encoder {
         program,
+        rowless,
         telling: true,
         reads: 0,
         fresh: 0,
@@ -128,16 +140,14 @@ pub fn refute(program: &Program, predicate: &str, columns: &[String], empty: &[&
             } else {
                 format!("the rules, as far as a proof follows them, allow a counterexample{example}, and there may be none ({})", partly.join("; "))
             };
-            Err(format!(
-                "{found}: rule it out with a condition in a rule, in a premise of the \
-                 statement ('… → …'), or by an assertion about a predicate it reads"
-            ))
+            Err(format!("{found}{advice}"))
         }
     }
 }
 
 struct Encoder<'a> {
     program: &'a Program,
+    rowless: &'a BTreeSet<&'a str>,
     /// Whether to say what is known of aggregates. It is true of every
     /// database, so of the formula's meaning it changes nothing: Z3 needs it
     /// of the rows there are, not of those a negation looks for.
@@ -180,6 +190,9 @@ impl Encoder<'_> {
             let ways = rules.iter().map(|rule| self.gives(predicate, rule, row)).collect::<Result<Vec<_>>>()?;
             return Ok(Bool::or(&ways));
         }
+        if self.rowless.contains(predicate) {
+            return Ok(Bool::from_bool(false));
+        }
         // A table: a relation of all the columns the program reads of it.
         let mut arguments = Vec::new();
         let mut all = Vec::new();
@@ -193,7 +206,9 @@ impl Encoder<'_> {
                     value
                 }
             };
-            if program.column(predicate, column).is_some_and(|class| program.kind(class) == Kind::Integer) {
+            // What a rule computes may be larger.
+            let stored = !program.unknown.contains(predicate);
+            if stored && program.column(predicate, column).is_some_and(|class| program.kind(class) == Kind::Integer) {
                 all.push(in_64_bits(&value.value));
             }
             if program.required.contains(&(predicate.to_string(), column.clone())) {
