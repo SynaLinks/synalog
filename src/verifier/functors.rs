@@ -112,7 +112,7 @@ pub fn check_functors(rules: &[&Json]) -> Vec<FunctorError> {
     let Ok(unfolded) = crate::compiler::functors::unfold_recursion(&owned, "duckdb") else {
         return Vec::new();
     };
-    crate::compiler::functors::run_makes_with_deps(&unfolded)
+    crate::compiler::functors::run_makes(&unfolded)
         .err()
         .map(|e| FunctorError { message: e.message })
         .into_iter()

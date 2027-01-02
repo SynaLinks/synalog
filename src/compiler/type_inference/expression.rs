@@ -90,7 +90,7 @@ impl Expression {
 
     /// The type all elements of a list have (`[null, "a"]` holds texts), if they match.
     pub fn element_type(elements: &[Expression]) -> Option<Type> {
-        elements.iter().try_fold(Type::Any, |known, element| intersect(known, element.get_type().clone(), (0, 0)).ok())
+        elements.iter().try_fold(Type::Any, |known, element| intersect(known, element.get_type().clone()).ok())
     }
 
     /// Create a list literal expression.
@@ -144,14 +144,6 @@ impl Expression {
             }
             Expression::ListLiteral { expr_type, .. } => *expr_type = new_type,
             Expression::RecordLiteral { expr_type, .. } => *expr_type = new_type,
-        }
-    }
-
-    /// Get predicate name if this is a PredicateAddressing.
-    pub fn predicate_name(&self) -> Option<&str> {
-        match self {
-            Expression::PredicateAddressing { predicate_name, .. } => Some(predicate_name),
-            _ => None,
         }
     }
 

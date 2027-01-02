@@ -34,7 +34,7 @@ import json
 import os
 import sys
 from collections.abc import Mapping
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from pathlib import Path
 
 if sys.version_info >= (3, 11):
@@ -61,12 +61,6 @@ class Field:
     options: tuple[str, ...] = ()
     #: For a secret: the variable holding it, when not SYNALOG_<ENGINE>_<KEY>.
     env: str | None = None
-
-    def as_dict(self) -> dict:
-        d = {k: v for k, v in asdict(self).items() if v not in (None, False, ())}
-        if self.options:
-            d["options"] = list(self.options)
-        return d
 
 
 @dataclass(frozen=True)
