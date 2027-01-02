@@ -18,6 +18,10 @@
 //!   * [`lemma_remainder`]: `%` of integers, from the remainder that Z3 knows,
 //!     which is never negative.
 //!
+//!   * [`lemma_remainder_of_reals`]: `%` of decimals;
+//!   * [`lemma_power`]: `^` by a whole number, of any result next to the exact
+//!     one, as libraries compute it without rounding it to the nearest.
+//!
 //! The exact result being in the range of floats is for the prover to check:
 //! `synalog::prover::digits` bounds it.
 
@@ -311,6 +315,79 @@ pub proof fn lemma_remainder(a: int, b: int)
         assert(one * b == size);
         assert(a == (a / b + one) * b + r);
     }
+}
+
+/// `a % b` of decimals: `a` less `b` times the whole part of the quotient, `q`.
+pub proof fn lemma_remainder_of_reals(a: real, b: real, q: int)
+    requires
+        b != 0real,
+        size(q as real * b) <= size(a),
+        size(a) < size(q as real * b) + size(b),
+        q != 0 ==> (q as real * b >= 0real <==> a >= 0real),
+    ensures ({
+        let r = a - q as real * b;
+        &&& (a >= 0real ==> r >= 0real) && (a <= 0real ==> r <= 0real)
+        &&& size(r) < size(b) && size(r) <= size(a)
+        &&& (size(a) < size(b) ==> r == a)
+    }),
+{
+    let (n, whole) = (q as real, q as real * b);
+    assert(q == 0 ==> whole == 0real) by (nonlinear_arith) requires whole == q as real * b;
+    if q != 0 {
+        lemma_size(n, b);
+        assert(size(n) >= 1real);
+        let (s, t) = (size(n), size(b));
+        assert(s * t >= t) by (nonlinear_arith) requires s >= 1real, t >= 0real;
+    }
+}
+
+pub open spec fn power(a: real, n: nat) -> real
+    decreases n,
+{
+    if n == 0 { 1real } else { a * power(a, (n - 1) as nat) }
+}
+
+/// The sign and the size of the exact power.
+proof fn lemma_exact_power(a: real, n: nat)
+    requires n >= 1,
+    ensures
+        n % 2 == 0 ==> power(a, n) >= 0real,
+        n % 2 == 1 ==> (a >= 0real ==> power(a, n) >= 0real) && (a <= 0real ==> power(a, n) <= 0real),
+        size(a) <= 1real ==> size(power(a, n)) <= size(a),
+        size(a) >= 1real ==> size(power(a, n)) >= size(a),
+    decreases n,
+{
+    reveal_with_fuel(power, 2);
+    if n == 1 {
+        assert(a * 1real == a) by (nonlinear_arith);
+    } else {
+        let p = power(a, (n - 1) as nat);
+        lemma_exact_power(a, (n - 1) as nat);
+        assert(power(a, n) == a * p);
+        lemma_part(a, p);
+        assert(a >= 0real && p >= 0real || a <= 0real && p <= 0real ==> a * p >= 0real) by (nonlinear_arith);
+        assert(a >= 0real && p <= 0real || a <= 0real && p >= 0real ==> a * p <= 0real) by (nonlinear_arith);
+    }
+}
+
+/// `a ^ n` of a float, `r` being on the side of every float that the exact
+/// power is.
+pub proof fn lemma_power(float: spec_fn(real) -> bool, a: real, n: nat, r: real)
+    requires
+        n >= 1,
+        float(a),
+        float(0real),
+        forall|x: real| float(x) ==> #[trigger] float(-x),
+        forall|x: real| #[trigger] float(x) && power(a, n) >= x ==> r >= x,
+        forall|x: real| #[trigger] float(x) && power(a, n) <= x ==> r <= x,
+    ensures
+        n % 2 == 0 ==> r >= 0real,
+        n % 2 == 1 ==> (a >= 0real ==> r >= 0real) && (a <= 0real ==> r <= 0real),
+        size(a) <= 1real ==> size(r) <= size(a),
+        size(a) >= 1real ==> size(r) >= size(a),
+{
+    lemma_exact_power(a, n);
+    assert(float(-a));
 }
 
 } // verus!

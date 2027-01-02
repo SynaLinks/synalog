@@ -1375,10 +1375,12 @@ impl<'a> ExprTranslator<'a> {
                                 }
                                 _ => tmpl.clone(),
                             };
-                            let tmpl = &match self.dialect.of_decimals(pred_name) {
-                                Some(checked) if self.number(expr) == Some(Number::Decimal) => checked.to_string(),
-                                _ => tmpl.clone(),
+                            let of_fractions = match self.number(expr) {
+                                Some(Number::Decimal) => self.dialect.of_decimals(pred_name),
+                                Some(number) if in_float(number) => self.dialect.of_floats(pred_name),
+                                _ => None,
                             };
+                            let tmpl = &of_fractions.map_or_else(|| tmpl.clone(), str::to_string);
                             tasks.push(Task::Combine(CK::TemplateParens(self.of_null_lists(pred_name, &sides, tmpl.clone())), 2));
                         } else if pred_name == "Format" && self.dialect.format_uses_concat() {
                             // PrestoDB has no FORMAT/printf function; lower

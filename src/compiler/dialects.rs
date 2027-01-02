@@ -1669,6 +1669,17 @@ pub(crate) fn sqlite_float_literal(text: &str) -> String {
     if negative { format!("(-{})", out) } else { out }
 }
 
+/// Of decimals and floats, which SQLite stores as integers when they are whole:
+/// 3 and 3.0 are one number, and would give two results past 53 bits.
+fn in_reals(operator: &str) -> Option<&'static str> {
+    match operator {
+        "+" => Some("CAST({0} AS REAL) + ({1})"),
+        "-" => Some("CAST({0} AS REAL) - ({1})"),
+        "*" => Some("CAST({0} AS REAL) * ({1})"),
+        _ => None,
+    }
+}
+
 impl Dialect for SqLiteDialect {
     fn reserves(&self, name: &str) -> bool {
         SQLITE_RESERVED.iter().any(|w| w.eq_ignore_ascii_case(name))
@@ -1715,8 +1726,13 @@ impl Dialect for SqLiteDialect {
     }
     // It holds decimals in floats, whose remainder is another: that of 0.3 by
     // 0.1 is nearly 0.1.
+    fn of_floats(&self, function: &str) -> Option<&'static str> { in_reals(function) }
     fn of_decimals(&self, function: &str) -> Option<&'static str> {
-        (function == "%").then_some("SYNALOG_REMAINDER({0}, {1})")
+        match function {
+            "%" => Some("SYNALOG_REMAINDER({0}, {1})"),
+            "Agg+" | "Sum" => Some("SUM(CAST({0} AS REAL))"),
+            _ => in_reals(function),
+        }
     }
     fn checks_overflow(&self) -> bool { true }
     fn checked_arithmetic(&self, exact: &str, steps: &[Step]) -> String {

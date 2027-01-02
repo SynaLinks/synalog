@@ -95,8 +95,8 @@ NOT_PROVED = {
     "a sum without rows": ("P(v? += v) distinct :- t(v:), v > 0;", "∃ v, P v ∧ v > 0", "counterexample"),
     "texts under a collation": (
         'P(s:) :- t(s:), s == "Paid";', '∀ s, P s → s ≠ "PAID"', "counterexample"),
-    "powers": ("P(x: a ^ 3) :- t(a:);", "∀ x, P x → x = x", "'a ^ 3' is not followed"),
-    "remainders of fractions": ("P(x: a % 0.5) :- t(a:);", "∀ x, P x → x < 1", "'a % 0.5' is a remainder of decimals"),
+    "powers": ("P(x: a ^ 0.5) :- t(a:);", "∀ x, P x → x = x", "'a ^ 0.5' is followed only by a whole number"),
+    "remainders of floats": ("P(x: a % 0.5) :- t(a:);", "∀ x, P x → x < 1", "'a % 0.5' is a remainder of floats"),
     "numbers floats confuse": (
         "P(x:) :- t(x:), x >= 16777217;", "∀ x, P x → x > 16777216", "not exact in a column of floats"),
     "decimals floats confuse": (
@@ -407,7 +407,7 @@ def read(rng: random.Random, fractions: bool = False) -> str:
     among them with `fractions`."""
     rules = ""
     declaring = fractions or rng.random() < 0.6
-    some = rng.choice([[*DECIMALS, *DECIMALS, "Int", "Int", ""], DECIMALS[:2], ["Int"]]) if fractions else ["", "Int", "Float", "Float", "Required(Int)", "Required(Float)"]
+    some = rng.choice([[*DECIMALS, *DECIMALS, "Int", "Int", "Float", ""], DECIMALS[:2], ["Int"], ["Float"]]) if fractions else ["", "Int", "Float", "Float", "Required(Int)", "Required(Float)"]
     for table, columns in TABLES.items():
         fields = ", ".join(f"{c}:" for c in columns)
         types = {c: rng.choice(some) for c in columns if c != "s"}
@@ -549,7 +549,7 @@ class Program:
         up = lambda: rng.choice([">", ">=", ">="])  # noqa: E731
         kept = rng.sample([f"v0 {up()} 0", f"v1 {up()} 0", f"v1 {up()} v0", f"v1 {up()} {bound()}", f"v0 {rng.choice(['<', '<='])} {bound()}", "v0 != v1", "v0 == v1"], rng.randint(1, 3))
         body = ", ".join([rng.choice(["T(a: v0, b: v1)", "T(a: v0, b: v1)", "T(a: v1, b: v0)", "T(a: v0), U(c: v1)", "U(a: v1, c: v0)"]), *kept])
-        value = rng.choice(["v0 / v1", "v0 / v1", "v0 * v1", "v0 - v1", "v0 + v1", "v0 % v1", "v0 % 3", "v0 * 0.2", "v0 / 3", "v0 / 1.2", "v0 * 1.1", self.number(["v0", "v1"])])
+        value = rng.choice(["v0 / v1", "v0 / v1", "v0 * v1", "v0 - v1", "v0 + v1", "v0 % v1", "v0 % 3", "v0 * 0.2", "v0 ^ 2", "v0 ^ 3", "v0 / (v1 * 1.5)", "v0 / (v1 - v0)", "v0 / 3", "v0 / 1.2", "v0 * 1.1", self.number(["v0", "v1"])])
         value = rng.choice([value, value, value, f"({value}) * 100", f"({value}) * v1", f"({value}) + v0", f"1 - {value}", f"({value}) / 7", f"Abs({value})"])
         self.columns["P0"] = ["k", "v"]
         shape = rng.random()
@@ -781,6 +781,9 @@ def held(assuming: list[str]) -> dict[str, tuple[int, str]]:
 
 def values(rng: random.Random, what: str, engine: str, types: set[str]) -> tuple[str, list]:
     """A type for columns that hold `what`, declared `types`, and values of it."""
+    if in_range := re.match(r"floats, each 0 or from 1e-(\d+)", what):
+        least, most = 10.0 ** -int(in_range[1]), 10.0 ** int(in_range[1])
+        return "DOUBLE", [0.5, 1.0, 1.5, 0.1, 0.2, 0.3, -0.0, 0.0, 2.0, 3.0, -1.0, 2.0**53, 2.0**53 + 2, 1 - 2.0**-53, least, -least, most, -most, None]
     if len(types) == 1 and (decimal := re.fullmatch(r"Decimal\((\d+), (\d+)\)", *types)) and what != "64-bit integers":
         digits, places = map(int, decimal.groups())
         # A float tells no more apart.

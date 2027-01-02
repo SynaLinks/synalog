@@ -11,7 +11,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-use super::digits::Form;
+use super::digits::{Form, LARGEST};
 use super::step::OneStep;
 use super::Dialect;
 use crate::compiler::numbers::{numbers_of, Number, Numbers};
@@ -50,6 +50,10 @@ pub enum Term {
     Real(char, Box<Term>, Box<Term>, [Form; 2]),
     /// `%`, of integers.
     Remainder(Box<Term>, Box<Term>),
+    /// `%`, one a decimal.
+    RemainderOfDecimals(Box<Term>, Box<Term>, [Form; 2]),
+    /// `^`, by a whole number that is not negative.
+    Power(Box<Term>, u32, Form),
     /// `-x`, exact for any number.
     Opposite(Box<Term>),
     /// `ToInt64` of a value of a class.
@@ -131,11 +135,13 @@ pub struct Program {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Assumed {
     pub said: String,
-    /// What the columns hold: "integer", "decimal", "number", "text", "boolean" or, of
+    /// What the columns hold: "integer", "decimal", "float", "number", "text", "boolean" or, of
     /// values only compared, "value"; "required" of one declared without a null.
     pub kind: &'static str,
     /// Tables and columns, all of one type.
     pub columns: Vec<(String, String)>,
+    /// Of floats: each is zero, or between 10 to minus this and 10 to this.
+    pub digits: Option<u32>,
 }
 
 type Result<T> = std::result::Result<T, String>;
@@ -174,7 +180,7 @@ impl Program {
                 return Err("a recursion that computes decimals or floats is not followed: compute them outside it".to_string());
             }
             let stored = self.tables.contains_key(predicate);
-            if form.is_none() || (stored && !matches!(form, Some(Form::Decimal { .. }))) {
+            if form.is_none() || (stored && form.is_some_and(Form::is_whole)) {
                 return Err(format!("of {predicate}.{column}: {MIXED}"));
             }
         }
@@ -217,19 +223,25 @@ impl Program {
                     Kind::Bool => "booleans".to_string(),
                     Kind::Real => match self.forms.get(&columns[0]) {
                         Some(Form::Decimal { whole, scale }) => format!("Decimal({}, {scale})", whole + scale),
+                        Some(Form::Float { whole, .. }) => format!("floats, each 0 or from 1e-{whole} to 1e{whole} in size, and no NaN"),
                         form => unreachable!("check_fractions left {form:?}"),
                     },
                 };
                 let what = if apart { format!("{what}, no floats") } else { what };
                 let names: Vec<String> = columns.iter().map(|(table, column)| format!("{table}.{column}")).collect();
                 let said = format!("{} {verb} {what}", names.join(" and "));
-                Some(Assumed { said, kind: self.kinds[class].name(), columns })
+                let digits = match self.forms.get(&columns[0]) {
+                    Some(Form::Float { whole, .. }) if self.kinds[class] == Kind::Real => Some(*whole),
+                    _ => None,
+                };
+                Some(Assumed { said, kind: if digits.is_some() { "float" } else { self.kinds[class].name() }, columns, digits })
             })
             .collect();
         assuming.extend(self.required.iter().map(|(table, column)| Assumed {
             said: format!("{table}.{column} is never null"),
             kind: "required",
             columns: vec![(table.clone(), column.clone())],
+            digits: None,
         }));
         assuming.sort_by(|a, b| a.said.cmp(&b.said));
         assuming
@@ -295,10 +307,32 @@ impl Kind {
 /// Read `predicates` and everything they depend on, or say what of it a proof
 /// cannot follow. No predicate may be recursive: `program` then has a `step`
 /// of the recursions of `written`.
+///
+/// Floats that are stored may be of any size, and what is computed of them
+/// pass the largest. They are taken for as large as they may be without that.
 pub fn read(program: &SynalogProgram, step: Option<(&OneStep, &SynalogProgram)>, predicates: &[&str]) -> Result<Program> {
+    let read = |floats| read_of(program, step, predicates, floats);
+    let (mut most, mut past) = (1, LARGEST + 1);
+    let widest = read(LARGEST);
+    if widest.is_ok() {
+        return widest;
+    }
+    // Of the smallest, it says what else it does not follow.
+    let mut found = read(most)?;
+    while past - most > 1 {
+        let digits = (most + past) / 2;
+        match read(digits) {
+            Ok(wider) => (most, found) = (digits, wider),
+            Err(_) => past = digits,
+        }
+    }
+    Ok(found)
+}
+
+fn read_of(program: &SynalogProgram, step: Option<(&OneStep, &SynalogProgram)>, predicates: &[&str], floats: u32) -> Result<Program> {
     let unknown = step.map(|(step, _)| step.tables.keys().cloned().collect()).unwrap_or_default();
     let read = Program { dialect: Dialect::of(program.engine()), unknown, ..Program::default() };
-    let mut reader = Reader { program, step, read };
+    let mut reader = Reader { program, step, read, floats };
     for predicate in predicates {
         reader.predicate(predicate)?;
     }
@@ -319,6 +353,8 @@ struct Reader<'a> {
     program: &'a SynalogProgram,
     step: Option<(&'a OneStep, &'a SynalogProgram)>,
     read: Program,
+    /// The digits before the point of the floats that are stored.
+    floats: u32,
 }
 
 impl Reader<'_> {
@@ -388,6 +424,7 @@ impl Reader<'_> {
                     let column = (source.clone(), column.clone());
                     let form = match self.column_numbers(source, &column.1) {
                         Some(Numbers::Of(Number::Int)) => Some(Form::INT),
+                        Some(Numbers::Of(Number::Float)) => Some(Form::stored(self.floats)),
                         _ => program.decimal_columns.get(&column).map(|(digits, scale)| Form::Decimal { whole: digits - scale, scale: *scale }),
                     };
                     // Those of a step are computed: without the bound of a type.
@@ -594,7 +631,7 @@ impl Reader<'_> {
                     if self.form(&term, scope).is_none() {
                         return Err(if operator == '/' && !forms[1].is_exact() {
                             format!(
-                                "{} divides by a float, which may be near zero and the quotient infinite: \
+                                "{} divides by a float that may be so near zero that the quotient is infinite: \
                                  divide by an integer, a decimal, or a number written out",
                                 written(e)
                             )
@@ -609,9 +646,35 @@ impl Reader<'_> {
                     let (right, right_class) = self.term(right, scope)?;
                     let forms = [self.numeric(&left, class, scope)?, self.numeric(&right, right_class, scope)?];
                     if !forms.iter().all(|form| form.is_whole()) {
-                        return Err(format!("{} is a remainder of decimals: only that of integers is followed", written(e)));
+                        let term = Term::RemainderOfDecimals(Box::new(left), Box::new(right), forms);
+                        if !forms.iter().all(|form| form.is_exact()) {
+                            return Err(format!(
+                                "{} is a remainder of floats, whose last digits decide it: take it of integers or decimals",
+                                written(e)
+                            ));
+                        }
+                        if self.form(&term, scope).is_none() {
+                            return Err(too_many_digits(e));
+                        }
+                        return Ok((term, self.read.fresh(Kind::Real)));
                     }
                     return Ok((Term::Remainder(Box::new(left), Box::new(right)), self.read.fresh(Kind::Integer)));
+                }
+                ("^", [value, by]) => {
+                    let by = literal(by).and_then(|l| l.get("the_number")).and_then(|n| n.as_object()["number"].as_str().parse().ok());
+                    let Some(by) = by else {
+                        return Err(format!(
+                            "{} is followed only by a whole number written out, 0 or more: others give an infinity, a NaN or \
+                             an error, by the engine; for a negative one divide, as in '1 / x ^ 2'",
+                            written(e)
+                        ));
+                    };
+                    let (value, class) = self.term(value, scope)?;
+                    let form = self.numeric(&value, class, scope)?;
+                    if form.power(by).is_none() {
+                        return Err(format!("{} may pass the largest float: declare fewer digits, or take a smaller power", written(e)));
+                    }
+                    return Ok((Term::Power(Box::new(value), by, form), self.read.fresh(Kind::Real)));
                 }
                 ("-", [value]) => {
                     let (value, class) = self.term(value, scope)?;
@@ -650,7 +713,7 @@ impl Reader<'_> {
         // A condition as a value (`big: x > 10`).
         let condition = self.condition_of_values(e, scope)?.ok_or_else(|| {
             format!(
-                "{} is not followed: only comparisons and arithmetic (+, -, *, /, %) are; \
+                "{} is not followed: only comparisons and arithmetic (+, -, *, /, %, ^) are; \
                  state the property of the rows before it, or compute it in a table",
                 written(e)
             )
@@ -686,14 +749,10 @@ impl Reader<'_> {
             Term::Null => Some(Form::NULL),
             Term::Number(number, _) => Form::literal(number),
             Term::Arithmetic(..) | Term::Remainder(..) | Term::ToInteger(..) => Some(Form::INT),
-            Term::Real('/', _, right, [a, b]) => {
-                let literal = match &**right {
-                    Term::Number(number, _) => Some(number.as_str()),
-                    _ => None,
-                };
-                Form::quotient(*a, *b, literal)
-            }
+            Term::Real('/', _, _, [a, b]) => Form::quotient(*a, *b),
             Term::Real(operator, _, _, [a, b]) => Form::of(*operator, *a, *b),
+            Term::RemainderOfDecimals(_, _, [a, b]) => Form::remainder(*a, *b),
+            Term::Power(_, by, form) => form.power(*by),
             Term::Opposite(value) => self.form(value, scope),
             Term::If(_, then, otherwise) => self.form(then, scope)?.or(self.form(otherwise, scope)?),
             Term::Text(..) | Term::Truth(_) => None,

@@ -39,6 +39,7 @@ const NO_VARIABLE: &str = "violated";
 
 /// What a proof knows a part of, and the part it knows.
 const OF_AGGREGATES: &str = "of an aggregate, a proof knows that it is null, or bounds the values, and not what it is";
+const OF_REMAINDERS: &str = "of a remainder of decimals, a proof knows its sign and that it is below the divisor, and not what it is";
 const OF_ROUNDED: &str = "of a quotient, and of what is computed in floats, a proof knows the sign and bounds, and not the last digits";
 const OF_DECIMALS: &str = "of a column of decimals, a proof knows how many digits are before the point, and not after";
 const OF_TO_INT64: &str = "of 'ToInt64', a proof knows that the same value gives the same integer, and not which";
@@ -566,6 +567,27 @@ impl Encoder<'_> {
                 let signed = Bool::or(&[a.ge(&zero), least.eq(&zero)]).ite(&least, &(&least - &size));
                 Value { null: Bool::or(&[left.null, right.null, b.eq(&zero)]), value: Number::Int(signed) }
             }
+            Term::RemainderOfDecimals(left, right, _) => {
+                let (left, right) = (self.term(left, env)?, self.term(right, env)?);
+                let (a, b) = (left.value.real(), right.value.real());
+                self.partly.insert(OF_REMAINDERS);
+                let parts = [&a, &b].map(|part| Dynamic::from_ast(part));
+                let result = apply("remainder", &parts, &Sort::real()).as_real().unwrap();
+                let value = rounding::remainder(&a, &b, self.program.dialect.decimals_in_floats, &result);
+                Value { null: Bool::or(&[left.null, right.null, b.eq(real(0))]), value: Number::Real(value) }
+            }
+            Term::Power(value, by, form) => {
+                let value = self.term(value, env)?;
+                let result = if *by == 0 {
+                    real(1)
+                } else {
+                    self.partly.insert(OF_ROUNDED);
+                    let float = self.in_float("float", &value.value.real(), *form);
+                    let result = apply(&format!("power {by}"), &[Dynamic::from_ast(&float)], &Sort::real()).as_real().unwrap();
+                    rounding::power(&float, *by, &result)
+                };
+                Value { null: value.null, value: Number::Real(result) }
+            }
             Term::Real(operator, left, right, forms) => {
                 let literal = [&**left, &**right].map(|side| matches!(side, Term::Number(..)));
                 let (left, right) = (self.term(left, env)?, self.term(right, env)?);
@@ -638,7 +660,7 @@ impl Encoder<'_> {
     /// A number once in a float, by the conversion `named`.
     fn in_float(&mut self, named: &str, exact: &Real, form: Form) -> Real {
         let stored = self.program.dialect.decimals_in_floats && !form.is_whole();
-        if (stored || form.is_whole()) && form.is_in_float() || (!form.is_exact() && !self.program.dialect.decimals_in_floats) {
+        if (stored || form.is_whole()) && form.is_in_float() || !form.is_exact() {
             return exact.clone();
         }
         let float = apply(named, &[Dynamic::from_ast(exact)], &Sort::real()).as_real().unwrap();

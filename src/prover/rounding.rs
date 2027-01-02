@@ -159,6 +159,34 @@ pub fn quotient(x: &Operand, y: &Operand, ordered: bool, rounded: &Real) -> Real
     with_facts(rounded, &facts, &signed(&x.float, &y.float, &of_size))
 }
 
+/// `x % y` of decimals, of a `y` that is not zero (`lemma_remainder_of_reals`).
+/// `rounded`: it is once in a float, which may be that of `y`.
+pub fn remainder(x: &Real, y: &Real, rounded: bool, result: &Real) -> Real {
+    let (zero, a, b, r) = (real(0), size(x), size(y), size(result));
+    let below = if rounded { r.le(&b) } else { r.lt(&b) };
+    let facts = [
+        x.ge(&zero).implies(result.ge(&zero)),
+        x.le(&zero).implies(result.le(&zero)),
+        below,
+        r.le(&a),
+        a.lt(&b).implies(result.eq(x)),
+    ];
+    with_facts(result, &facts, &a.lt(&b).ite(x, &zero))
+}
+
+/// `x ^ by`, of a float and a whole number that is not zero (`lemma_power`).
+pub fn power(x: &Real, by: u32, rounded: &Real) -> Real {
+    let (zero, one, a, r) = (real(0), real(1), size(x), size(rounded));
+    let even = by % 2 == 0;
+    let sign = if even {
+        rounded.ge(&zero)
+    } else {
+        Bool::and(&[x.ge(&zero).implies(rounded.ge(&zero)), x.le(&zero).implies(rounded.le(&zero))])
+    };
+    let facts = [sign, a.le(&one).implies(r.le(&a)), a.ge(&one).implies(r.ge(&a))];
+    with_facts(rounded, &facts, if even { &a } else { x })
+}
+
 /// The bound of a sum of floats next to one of its values (`lemma_total`).
 pub fn slack(value: &Real) -> Real {
     &size(value) * &relative()

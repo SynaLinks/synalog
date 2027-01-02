@@ -230,10 +230,21 @@ _HELD = {
     "integer": {"integer"},
     # Of the digits the program declares, which `column_types.compare` checks.
     "decimal": {"decimal", "large decimal"},
+    "float": {"float"},
     "number": {"integer", "large integer", "decimal", "float"},
     "text": {"text"},
     "boolean": {"boolean"},
 }
+
+
+def _past(table: str, column: str, digits: str, s: Session) -> bool:
+    """Whether a column of floats holds one that is not 0 nor from 1e-`digits`
+    to 1e`digits` in size: a NaN is greater than every number."""
+    source = (
+        f"T(x:) :- {table}({column}: x), x ~ Float;\n"
+        f"Past(x:) :- T(x:), Abs(x) > 1e{digits} || (x != 0 && Abs(x) < 1e-{digits});"
+    )
+    return bool(s.run(_synalog.compile(source, "Past", limit=1, engine=s.engine))[1])
 
 
 def refuted_types(proof: dict, s: Session) -> tuple[str | None, bool]:
@@ -245,6 +256,7 @@ def refuted_types(proof: dict, s: Session) -> tuple[str | None, bool]:
     for said, (kind, columns) in zip(proof["assuming"], proof["types"]):
         if kind == "required":  # `column_types.compare` looks for its nulls
             continue
+        kind, _, digits = kind.partition(" ")
         held = {type_ for table, column in columns for type_ in _types_held(table, column, s)}
         kinds = {_kind(type_, s.engine) for type_ in held}
         allowed = _HELD.get(kind, kinds - {"large decimal"})
@@ -259,5 +271,7 @@ def refuted_types(proof: dict, s: Session) -> tuple[str | None, bool]:
         if not kinds <= allowed or (len(columns) > 1 and len(types) > 1):
             fix = f": declare {' and '.join(f'{t}.{c}' for t, c in columns)} Float" if "float" in kinds - allowed else ""
             return f"a proof needs that {said}, and here the type is {' and '.join(sorted(held)).upper()}{fix}", False
+        if digits and any(_past(table, column, digits, s) for table, column in columns):
+            return f"a proof needs that {said}, and the data has others", False
         text = text or "text" in kinds
     return None, text

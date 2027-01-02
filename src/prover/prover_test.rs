@@ -35,7 +35,7 @@ fn a_proof_says_what_it_assumes() {
     for engine in ENGINES {
         let found = proof("P(x:) :- t(x:), x > 1;", "∀ x, P x → x > 0", engine);
         let said = if Dialect::of(engine).nan_apart { "t.x holds numbers, no floats" } else { "t.x holds numbers" };
-        let assumed = Assumed { said: said.into(), kind: "number", columns: vec![("t".into(), "x".into())] };
+        let assumed = Assumed { said: said.into(), kind: "number", columns: vec![("t".into(), "x".into())], digits: None };
         assert_eq!(found, Proof { proved: true, assuming: vec![assumed], ..Proof::default() });
     }
 }
@@ -50,9 +50,9 @@ fn a_null_is_not_equal_to_itself() {
 #[test]
 fn what_is_not_followed_is_not_proved() {
     for (rules, reason) in [
-        ("P(x: a ^ 2) :- t(a:);", "'a ^ 2' is not followed"),
-        ("P(x: a / (b / 3)) :- t(a:, b:);", "divides by a float, which may be near zero"),
-        ("T(a:) :- t(a:), a ~ Decimal(12, 2);\nP(x: a % 2) :- T(a:);", "is a remainder of decimals"),
+        ("P(x: a ^ 0.5) :- t(a:);", "'a ^ 0.5' is followed only by a whole number written out"),
+        ("T(a:) :- t(a:), a ~ Float;\nP(x: a % 2) :- T(a:);", "is a remainder of floats"),
+        ("T(a:) :- t(a:), a ~ Float;\nP(x: a ^ 400) :- T(a:);", "may pass the largest float"),
         ("T(a:) :- t(a:), a ~ Decimal(12, 2);\nP(x: a * a * a * a) :- T(a:);", "has more digits than every engine keeps"),
         ("P(x: a) :- t(a:);\nP(x: b / 2) :- t(b:);", "integers, decimals and floats are one value here"),
         ("T(a:) :- t(a:), a ~ Decimal(12, 2);\nP(x: a) :- T(a:);\nP(x: a / 2) :- T(a:);", "integers, decimals and floats are one value here"),
@@ -107,6 +107,15 @@ fn fractions_are_followed_as_engines_hold_them() {
         ("x: n % m, y: m :- m > 0", "x < y", YES),
         ("x: n % m, y: n :- n < 0", "x ≤ 0", YES),
         ("x: n % 2, y: n", "x = 0 ∨ x = 1", NO),
+        ("x: a % b, y: b :- a >= 0, b > 0", "x ≥ 0 ∧ x ≤ y", YES),
+        ("x: a % b, y: b :- a >= 0, b > 0", "x < y", IF_EXACT),
+        ("x: a % b, y: a :- a >= 0, b > a", "x = y", YES),
+        ("x: a % b, y: b :- b > 0", "x ≥ 0", NO),
+        ("x: a ^ 2, y: a", "x ≥ 0", YES),
+        ("x: a ^ 3, y: a", "x ≥ 0", NO),
+        ("x: a ^ 3, y: a :- a > 1", "x ≥ y", YES),
+        ("x: n ^ 2, y: n :- n > 1", "x > y", NO),
+        ("x: a ^ 0, y: a", "x = 1", YES),
         ("x: (if n / m is null then 1 else 0), y: n :- n > 0, m >= 0", "x = 0", NO),
         ("x: (if n / m is null then 1 else 0), y: n :- m > 0, n > 0", "x = 0", YES),
     ] {
@@ -171,7 +180,7 @@ fn a_declared_type_is_not_assumed_again() {
     let declared = "T(x:) :- t(x:), x ~ Float;\nP(x:) :- T(x:), x > 1;";
     for engine in ENGINES {
         let found = proof(declared, "∀ x, P x → x > 0", engine);
-        let assumed = Assumed { said: "t.x holds numbers".into(), kind: "number", columns: vec![("t".into(), "x".into())] };
+        let assumed = Assumed { said: "t.x holds numbers".into(), kind: "number", columns: vec![("t".into(), "x".into())], digits: None };
         assert_eq!(found, Proof { proved: true, assuming: vec![assumed], ..Proof::default() });
     }
 }
@@ -228,6 +237,30 @@ N(x:, m? Max= y) distinct :- P(x:, y:);";
             let found = proof_with(rules, &statements, engine);
             assert_eq!(found.proved, proved, "{engine}: {statements:?} of\n{rules}\n{:?}", found.detail);
             assert!(found.given.is_empty() && !found.detail.unwrap_or_default().contains("before_"));
+        }
+    }
+}
+
+#[test]
+fn stored_floats_are_followed_within_a_range() {
+    for (rule, statement, proved, range) in [
+        ("x: f / g, y: g :- f > 0, g >= f", "x > 0 ∧ x ≤ 1", false, 0),
+        ("x: f / g, y: g :- f > 0, g >= f", "x ≥ 0 ∧ x ≤ 1", true, 154),
+        ("x: f + g, y: f :- g >= 0", "x ≥ y", true, 307),
+        ("x: f + g, y: f :- g > 0", "x > y", false, 0),
+        ("x: f * f, y: f", "x ≥ 0", true, 154),
+        ("x: f ^ 2, y: f", "x ≥ 0", true, 154),
+        ("x: 1 / (f / g), y: f :- f > 0, g > 0", "x ≥ 0", true, 0),
+    ] {
+        for engine in ENGINES {
+            let (head, conditions) = rule.split_once(" :- ").map_or((rule, String::new()), |(head, when)| (head, format!(", {when}")));
+            let source = format!("T(f:, g:) :- t(f:, g:), f ~ Float, g ~ Float;\nP({head}) :- T(f:, g:){conditions};");
+            let found = proof(&source, &format!("∀ x y, P x y → {statement}"), engine);
+            assert_eq!(found.proved, proved, "{engine}: {rule}, {statement}: {found:?}");
+            if range > 0 {
+                let all: Vec<_> = found.assuming.iter().map(|a| a.digits).collect();
+                assert!(all.iter().all(|digits| *digits == Some(range)), "{engine}: {rule}: {all:?}");
+            }
         }
     }
 }

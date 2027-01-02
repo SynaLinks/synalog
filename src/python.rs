@@ -569,7 +569,7 @@ fn prove(
     dict.set_item("proved", proof.proved)?;
     dict.set_item("given", proof.given.iter().map(|i| names.written(&axioms[*i])).collect::<Vec<_>>())?;
     dict.set_item("assuming", proof.assuming.iter().map(|a| names.written(&a.said)).collect::<Vec<_>>())?;
-    dict.set_item("types", proof.assuming.into_iter().map(|a| (a.kind, a.columns)).collect::<Vec<_>>())?;
+    dict.set_item("types", proof.assuming.into_iter().map(|a| (a.digits.map_or(a.kind.to_string(), |digits| format!("{} {digits}", a.kind)), a.columns)).collect::<Vec<_>>())?;
     dict.set_item("detail", proof.detail.map(|detail| names.written(&detail)))?;
     Ok(dict.into_any().unbind())
 }
