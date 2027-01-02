@@ -1779,3 +1779,56 @@ fn test_bigquery_argmax_ties_by_the_order_of_records_only() {
     assert!(!numbers.contains("synalog_order"), "{}", numbers);
     assert!(numbers.contains("desc, [1][offset(0)] desc"), "{}", numbers);
 }
+
+// ── Lists that may hold a null, on BigQuery ──
+
+/// `T` holds a null; `E` has none; `S` is a table of the database.
+fn apart(rules: &str) -> bool {
+    let facts = "T(x: 1);\nT(x: null);\nE(a: 1, b: 2);\nE(a: 2, b: 3);\n";
+    compiled("bigquery", &format!("{facts}{rules}"), "Q").contains(" AS synalog_v FROM ")
+}
+
+#[test]
+fn test_a_list_that_may_hold_a_null_is_returned_apart() {
+    for rules in [
+        "Q(l: [1, null]);",
+        "Q(l: [{a: 1}, null]);",
+        "Q(r: {a: [1, null]});",
+        "Q(l: [[1, null], [2]]);",
+        "Q(l: [1]);\nQ(l: [null]);",
+        "Q(l? List= x) distinct :- T(x:);",
+        "Q(l:) :- l List= (x :- T(x:));",
+        "Q(l: Sort(l)) :- P(l:);\nP(l? Set= x) distinct :- T(x:);",
+        "Q(l? List= x) distinct :- S(x:);",
+        "Q(l? List= (if a > 1 then a else null)) distinct :- E(a:);",
+        "@Recursive(Q, 3);\nQ(a:, p: [a]) :- E(a:);\nQ(a:, p: ArrayConcat(p, [x])) :- Q(a:, p:), T(x:);",
+    ] {
+        assert!(apart(rules), "{rules}");
+    }
+}
+
+#[test]
+fn test_a_list_that_holds_no_null_is_returned_as_it_is() {
+    for rules in [
+        "Q(l: [1, 2]);",
+        "Q(l: [[1], [2]]);",
+        "Q(l: [{a: 1, b: null}]);",
+        "Q(l: Split(\"a,b\", \",\"));",
+        "Q(l:) :- S(l:);",
+        "Q(l? List= x) distinct :- T(x:), x is not null;",
+        "Q(l? List= x) distinct :- S(x:), x > 0;",
+        "Q(l:) :- l List= (x :- T(x:), x is not null);",
+        "D(x:) :- s(x:), x ~ Required(Int);\nQ(l? List= x) distinct :- D(x:);",
+        "Q(l? List= Coalesce(x, 0)) distinct :- T(x:);",
+        "@Recursive(Q, 3);\nQ(a:, p: [a]) :- E(a:);\nQ(a: b, p: ArrayConcat(p, [b])) :- Q(a:, p:), E(a:, b:);",
+    ] {
+        assert!(!apart(rules), "{rules}");
+    }
+}
+
+#[test]
+fn test_a_table_holds_such_a_list_apart_and_is_read_back() {
+    let sql = compiled("bigquery", "@Ground(P);\nP(l: [1, null]);\nQ(n: Size(l)) :- P(l:);", "Q");
+    assert!(sql.contains(" AS synalog_v FROM UNNEST(l)"), "{sql}");
+    assert!(sql.contains(".synalog_v FROM UNNEST(l)"), "{sql}");
+}

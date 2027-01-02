@@ -59,6 +59,15 @@ impl Numbers {
         }
     }
 
+    /// Whether it holds a number that SQL holds in a float.
+    pub fn holds_float(&self) -> bool {
+        match self {
+            Self::Nothing => false,
+            Self::Of(number) => in_float(*number),
+            Self::Fields(fields) => fields.values().flatten().any(Self::holds_float),
+        }
+    }
+
     /// Of a value that is one of the two.
     fn with(self, other: Self) -> Option<Self> {
         match (self, other) {

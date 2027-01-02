@@ -691,6 +691,16 @@ impl<'a> ExprTranslator<'a> {
                             if let Some(elements) = list.as_object().get("element").filter(|e| !e.as_array().is_empty()) {
                                 let elems = elements.as_array();
                                 let n = elems.len();
+                                // Of nulls alone, it has no type of its own, as `[]`.
+                                let hinted = match self.type_hints.borrow().get(&node_key(expr)) {
+                                    Some(Type::List(element)) if elems.iter().all(is_null) && self.dialect.types_empty_lists() => {
+                                        self.dialect.typed_array("{0}", element)
+                                    }
+                                    _ => None,
+                                };
+                                if let Some(template) = hinted {
+                                    tasks.push(Task::Combine(CK::Template(template), 1));
+                                }
                                 tasks.push(Task::Combine(CK::ArrayLiteral(self.dialect.array_phrase().to_string()), n));
                                 let in_floats = self.in_one_type(&elems.iter().collect::<Vec<_>>());
                                 let element = self.meeting(elems, &Type::Any);
@@ -1311,7 +1321,7 @@ impl<'a> ExprTranslator<'a> {
                                 (true, None) => self.dialect.equal_values(&ty).to_string(),
                                 (false, None) => self.dialect.distinct_values(&ty).to_string(),
                             };
-                            let template = self.beside_nan(self.keys_with_one_zero(pred_name, &template, sides[0], sides[1]), &sides);
+                            let template = self.constants_apart(self.beside_nan(self.keys_with_one_zero(pred_name, &template, sides[0], sides[1]), &sides), &sides);
                             tasks.push(Task::Combine(CK::NullSafe(pred_name == "is", template), 2));
                         } else if let Some(value) = (self.dialect.name() == "clickhouse").then(|| Arithmetic::constant(expr)).flatten() {
                             // Each step is of a larger unsigned type there, up to
@@ -1332,16 +1342,24 @@ impl<'a> ExprTranslator<'a> {
                             let tmpl = &self.compared_with_nan(pred_name, sides[0], sides[1])
                                 .map_or_else(|| self.keys_with_one_zero(pred_name, &self.built_in_infix_operators[pred_name], sides[0], sides[1]), str::to_string);
                             let tmpl = &match pred_name {
-                                "==" | "!=" | "<" | "<=" | ">" | ">=" => self.beside_nan(tmpl.clone(), &sides),
+                                "==" | "!=" | "<" | "<=" | ">" | ">=" => self.constants_apart(self.beside_nan(tmpl.clone(), &sides), &sides),
                                 _ => tmpl.clone(),
                             };
                             // A list sought in a list of lists.
                             let sought = self.value_type(sides[0]);
                             let nested = (pred_name == "in" && is_nested(&sought)).then(|| self.dialect.of_nested("in", &sought, None)).flatten();
                             let tmpl = &match self.dialect.as_element(&sought) {
-                                _ if nested.is_some() => nested.unwrap_or_default(),
+                                _ if nested.is_some() => self.sought_in_one_type(nested.unwrap_or_default(), sides[0], sides[1]),
                                 Some(element) if pred_name == "in" && self.dialect.name() == "psql" => tmpl.replace("{0}", element),
                                 _ => tmpl.clone(),
+                            };
+                            // `null = ANY('{}')` is false: null, as elsewhere. An
+                            // array that has a value says so itself, and is
+                            // left to the indexes.
+                            let has_value = || written_elements(sides[1]).iter().any(|e| e.as_object().contains_key("literal") && !is_null(e));
+                            let tmpl = &match pred_name == "in" && self.dialect.name() == "psql" && !has_value() {
+                                true => format!("CASE WHEN {{0}} IS NOT NULL THEN {tmpl} END"),
+                                false => tmpl.clone(),
                             };
                             let tmpl = &match self.dialect.remainder_of_fractions() {
                                 Some(of_fractions) if pred_name == "%" && !sides.iter().all(|e| self.number(e) == Some(Number::Int)) => {
@@ -2998,6 +3016,37 @@ impl<'a> ExprTranslator<'a> {
         (of(&left) && of(&right) && matches!(op, "==" | "!=" | "is" | "is not")).then(|| "to_jsonb({0})".to_string())
     }
 
+    /// `template`, which seeks the list `{0}` in the list `{1}`, both given in
+    /// one type where they hold other numbers and must (`Dialect::types_lists`).
+    fn sought_in_one_type(&self, template: String, sought: &Json, list: &Json) -> String {
+        let (own, held) = (self.numbers(sought), self.numbers(list));
+        let ty = self.value_type(sought);
+        if !self.dialect.types_lists() || !matches!(ty, Type::List(_)) || own == held {
+            return template;
+        }
+        let all = Numbers::of_all([own, held]);
+        let cast = |e, ty, place: &str| self.as_list(e, ty, all.as_ref()).map_or(place.to_string(), |cast| cast.replace("{0}", place));
+        let given = [cast(sought, &ty, "{0}"), self.dialect.list_or_empty(&cast(list, &Type::list(ty.clone()), "{1}"))];
+        fill(&template, &["{0}", "{1}"], &given)
+    }
+
+    /// `template`, a comparison of `sides`, each that is a constant list or
+    /// record of floats in a subquery (`Dialect::hides_nested_constants`).
+    fn constants_apart(&self, template: String, sides: &[&Json]) -> String {
+        let constant = |e: &Json| {
+            let mut read = HashSet::new();
+            crate::compiler::rule_translate::all_mentioned_variables_impl(e, &mut read, true);
+            read.is_empty() && is_nested(&self.value_type(e)) && self.numbers(e).is_some_and(|n| n.holds_float())
+        };
+        if !self.dialect.hides_nested_constants() || !sides.iter().any(|e| constant(e)) {
+            return template;
+        }
+        let given: Vec<&str> = sides.iter().zip(["{0}", "{1}"]).zip(["(SELECT {0})", "(SELECT {1})"])
+            .map(|((e, plain), apart)| if constant(e) { apart } else { plain })
+            .collect();
+        fill(&template.replacen("%s", "{0}", 1).replacen("%s", "{1}", 1), &["{0}", "{1}"], &given)
+    }
+
     /// A comparison's template, a whole number beside what may be a NaN
     /// written as the dialect needs it.
     fn beside_nan(&self, template: String, sides: &[&Json]) -> String {
@@ -3482,6 +3531,14 @@ fn is_boolean_expression(expr: &Json) -> bool {
                 | "ILike" | "StartsWith" | "EndsWith" | "RegexpContains"
         )
     })
+}
+
+/// The elements of a list written out.
+fn written_elements(list: &Json) -> &[Json] {
+    list.as_object().get("literal")
+        .and_then(|l| l.as_object().get("the_list"))
+        .and_then(|l| l.as_object().get("element"))
+        .map_or(&[], |e| e.as_array().as_slice())
 }
 
 /// Whether a list may be null by its form.

@@ -13,6 +13,7 @@
 // rule_translate::decorate_combine_rule(). The boolean flag on the Dialect trait
 // controls whether it's called from universe.rs during combine processing.
 
+use super::nulls::Nulls;
 use super::numbers::{Number, Numbers};
 use std::collections::HashMap;
 use std::collections::hash_map::DefaultHasher;
@@ -938,6 +939,13 @@ pub trait Dialect {
         None
     }
 
+    /// `sql`, a column of type `ty`, as the engine returns and stores it, where
+    /// its nulls make it write the value another way; `reading`, the value of
+    /// what it stored so.
+    fn held(&self, _ty: &Type, _nulls: &Nulls, _sql: &str, _reading: bool) -> Option<String> {
+        None
+    }
+
     /// Whether a GROUP BY takes no key of type `ty`, but its `group_key`.
     fn groups_by_its_key(&self, _ty: &Type) -> bool {
         false
@@ -958,6 +966,13 @@ pub trait Dialect {
     /// number and a float have no common type.
     fn in_floats(&self, _ty: &Type) -> Option<&'static str> {
         None
+    }
+
+    /// Whether a constant list or record of floats is compared as the value of
+    /// a subquery. DuckDB before 2.0 casts a constant to the type of the column
+    /// it is compared to, and so takes `[2]` for equal to `[2.5]`.
+    fn hides_nested_constants(&self) -> bool {
+        false
     }
 
     /// Whether the keys of a group are computed in a subquery. Presto's
@@ -1247,6 +1262,42 @@ impl Dialect for BigQueryDialect {
         matches!(ty, Type::List(_)).then_some("{0}.synalog_l")
     }
     fn picked(&self, ty: &Type, _number: Option<Number>) -> String { self.unnested(ty).unwrap_or("{0}").to_string() }
+    // A query holds a null in an array, but returns and stores none: each
+    // element that may be one is in a record, `synalog_v`, as a list in a list
+    // is in `synalog_l`.
+    fn held(&self, ty: &Type, nulls: &Nulls, sql: &str, reading: bool) -> Option<String> {
+        match ty {
+            Type::List(inner) => {
+                let element = format!("synalog_e{}", sql.matches("synalog_e").count());
+                let within = nulls.element();
+                let (holder, apart) = match **inner {
+                    Type::List(_) => ("synalog_l", true),
+                    _ => ("synalog_v", within.itself),
+                };
+                let value = if apart && (reading || holder == "synalog_l") { format!("{element}.{holder}") } else { element.clone() };
+                let changed = self.held(inner, &within, &value, reading);
+                if changed.is_none() && (holder == "synalog_l" || !apart) {
+                    return None;
+                }
+                let value = changed.unwrap_or(value);
+                let written = match apart && (!reading || holder == "synalog_l") {
+                    true => format!("AS STRUCT {value} AS {holder}"),
+                    false => value,
+                };
+                Some(format!("ARRAY(SELECT {written} FROM UNNEST({sql}) AS {element} WITH OFFSET AS synalog_o ORDER BY synalog_o)"))
+            }
+            Type::Record { .. } => {
+                let fields: Vec<String> = fields_in_order(ty).into_iter()
+                    .filter_map(|(f, t)| {
+                        let value = self.held(t, &nulls.field(f), &self.subscript(sql, f, false), reading)?;
+                        Some(format!("{value} AS {}", self.record_field(f)))
+                    })
+                    .collect();
+                (!fields.is_empty()).then(|| format!("IF({sql} IS NULL, NULL, (SELECT AS STRUCT {sql}.* REPLACE({})))", fields.join(", ")))
+            }
+            _ => None,
+        }
+    }
     fn groups_by_its_key(&self, ty: &Type) -> bool { is_nested(ty) }
     fn group_key(&self, ty: &Type, sql: &str) -> String { bigquery_key(self, ty, sql) }
     // It partitions by no float: by its text, that of 0.0 for -0.0.
@@ -3121,6 +3172,7 @@ impl Dialect for DuckDbDialect {
         Some("list_transform([{0}], lambda synalog_v: (CASE WHEN synalog_v IS NULL THEN NULL WHEN ABS(synalog_v) < 0.0000000000000005 THEN '0' WHEN synalog_v = FLOOR(synalog_v) AND ABS(synalog_v) < 1e18 THEN CAST(CAST(synalog_v AS BIGINT) AS VARCHAR) WHEN ABS(synalog_v) >= 1e38 THEN REPLACE(REPLACE(CAST(synalog_v AS VARCHAR), 'nan', 'NaN'), 'inf', 'Infinity') WHEN ABS(synalog_v) < 1 THEN TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM CAST(CAST(ROUND(CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,35)), 15) AS DECIMAL(38,35)) AS VARCHAR))) WHEN ABS(synalog_v) < 1e18 THEN list_transform([CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,20))], lambda synalog_t: TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM CAST(CASE LENGTH(CAST(CAST(FLOOR(ABS(synalog_t)) AS BIGINT) AS VARCHAR)) WHEN 1 THEN CAST(ROUND(synalog_t, 14) AS DECIMAL(38,20)) WHEN 2 THEN CAST(ROUND(synalog_t, 13) AS DECIMAL(38,20)) WHEN 3 THEN CAST(ROUND(synalog_t, 12) AS DECIMAL(38,20)) WHEN 4 THEN CAST(ROUND(synalog_t, 11) AS DECIMAL(38,20)) WHEN 5 THEN CAST(ROUND(synalog_t, 10) AS DECIMAL(38,20)) WHEN 6 THEN CAST(ROUND(synalog_t, 9) AS DECIMAL(38,20)) WHEN 7 THEN CAST(ROUND(synalog_t, 8) AS DECIMAL(38,20)) WHEN 8 THEN CAST(ROUND(synalog_t, 7) AS DECIMAL(38,20)) WHEN 9 THEN CAST(ROUND(synalog_t, 6) AS DECIMAL(38,20)) WHEN 10 THEN CAST(ROUND(synalog_t, 5) AS DECIMAL(38,20)) WHEN 11 THEN CAST(ROUND(synalog_t, 4) AS DECIMAL(38,20)) WHEN 12 THEN CAST(ROUND(synalog_t, 3) AS DECIMAL(38,20)) WHEN 13 THEN CAST(ROUND(synalog_t, 2) AS DECIMAL(38,20)) WHEN 14 THEN CAST(ROUND(synalog_t, 1) AS DECIMAL(38,20)) WHEN 15 THEN CAST(ROUND(synalog_t, 0) AS DECIMAL(38,20)) WHEN 16 THEN CAST(ROUND(synalog_t, -1) AS DECIMAL(38,20)) WHEN 17 THEN CAST(ROUND(synalog_t, -2) AS DECIMAL(38,20)) WHEN 18 THEN CAST(ROUND(synalog_t, -3) AS DECIMAL(38,20)) END AS VARCHAR))))[1] ELSE list_transform([CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,0))], lambda synalog_t: CAST(CASE LENGTH(CAST(ABS(synalog_t) AS VARCHAR)) WHEN 19 THEN CAST(ROUND(synalog_t, -4) AS DECIMAL(38,0)) WHEN 20 THEN CAST(ROUND(synalog_t, -5) AS DECIMAL(38,0)) WHEN 21 THEN CAST(ROUND(synalog_t, -6) AS DECIMAL(38,0)) WHEN 22 THEN CAST(ROUND(synalog_t, -7) AS DECIMAL(38,0)) WHEN 23 THEN CAST(ROUND(synalog_t, -8) AS DECIMAL(38,0)) WHEN 24 THEN CAST(ROUND(synalog_t, -9) AS DECIMAL(38,0)) WHEN 25 THEN CAST(ROUND(synalog_t, -10) AS DECIMAL(38,0)) WHEN 26 THEN CAST(ROUND(synalog_t, -11) AS DECIMAL(38,0)) WHEN 27 THEN CAST(ROUND(synalog_t, -12) AS DECIMAL(38,0)) WHEN 28 THEN CAST(ROUND(synalog_t, -13) AS DECIMAL(38,0)) WHEN 29 THEN CAST(ROUND(synalog_t, -14) AS DECIMAL(38,0)) WHEN 30 THEN CAST(ROUND(synalog_t, -15) AS DECIMAL(38,0)) WHEN 31 THEN CAST(ROUND(synalog_t, -16) AS DECIMAL(38,0)) WHEN 32 THEN CAST(ROUND(synalog_t, -17) AS DECIMAL(38,0)) WHEN 33 THEN CAST(ROUND(synalog_t, -18) AS DECIMAL(38,0)) WHEN 34 THEN CAST(ROUND(synalog_t, -19) AS DECIMAL(38,0)) WHEN 35 THEN CAST(ROUND(synalog_t, -20) AS DECIMAL(38,0)) WHEN 36 THEN CAST(ROUND(synalog_t, -21) AS DECIMAL(38,0)) WHEN 37 THEN CAST(ROUND(synalog_t, -22) AS DECIMAL(38,0)) WHEN 38 THEN CAST(ROUND(synalog_t, -23) AS DECIMAL(38,0)) END AS VARCHAR))[1] END))[1]")
     }
     fn name(&self) -> &'static str { "duckdb" }
+    fn hides_nested_constants(&self) -> bool { true }
     fn all_but(&self, table: &str, columns: &[String]) -> Option<String> {
         Some(format!("{table}.* EXCLUDE ({})", columns.iter().map(|c| sql_column(c, self)).collect::<Vec<_>>().join(", ")))
     }
@@ -3225,7 +3277,8 @@ impl Dialect for DuckDbDialect {
         let mut m = HashMap::new();
         m.insert("++", "(%s) || (%s)");
         m.insert("%", "(%s) % NULLIF(%s, 0)");
-        m.insert("in", "list_contains({right}, {left})");
+        // A null is not in an empty list, says `list_contains`: null, as elsewhere.
+        m.insert("in", "(CASE WHEN {left} IS NOT NULL THEN list_contains({right}, {left}) END)");
         m
     }
 

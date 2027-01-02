@@ -47,6 +47,6 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_V.k AS k,
-  CASE WHEN (list_contains([0, 5, 7], t_0_V.x)) THEN 'listed' ELSE 'other' END AS v
+  CASE WHEN ((CASE WHEN t_0_V.x IS NOT NULL THEN list_contains([0, 5, 7], t_0_V.x) END)) THEN 'listed' ELSE 'other' END AS v
 FROM
   t_1_V AS t_0_V ORDER BY k;

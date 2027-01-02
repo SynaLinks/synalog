@@ -37,6 +37,8 @@ The automated tests run on [an emulator](https://github.com/goccy/bigquery-emula
 
 An array holds no array there: a list in a list is in a record of its own, `{synalog_l: [1, 2]}`, in the SQL and in the tables it writes. `synalog … run` gives the list; your own client gives the record. Lists and records, which BigQuery does not order, are compared by a text that a temporary JavaScript function writes.
 
+BigQuery neither returns nor stores an array that holds a null. So a list that may hold one is an array of records there, `[{synalog_v: 1}, {synalog_v: null}]` for `[1, null]`, in the rows and in the tables it writes. `synalog … run` gives the list; your own client gives the records. Other lists are plain arrays: to get one from a column that may be null, collect it where `x is not null`, or declare the column `Required`.
+
 A null list is null in a rule (`l is null`, `Size(l)`), but BigQuery writes it as an empty list in a query's rows: to tell them apart there, give `l is null` as a column.
 
 ## ClickHouse

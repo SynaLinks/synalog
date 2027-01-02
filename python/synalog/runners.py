@@ -1189,10 +1189,11 @@ def _bigquery_type(field) -> str:
 
 
 def _inner_lists(value):
-    """A value of BigQuery, where a list in a list is in a record of its own."""
+    """A value of BigQuery, where a list in a list is in a record of its own,
+    as are the elements of a list that may hold a null."""
     if isinstance(value, dict):
         fields = {name: _inner_lists(v) for name, v in value.items()}
-        return fields["synalog_l"] if list(fields) == ["synalog_l"] else fields
+        return next(iter(fields.values())) if list(fields) in (["synalog_l"], ["synalog_v"]) else fields
     return [_inner_lists(v) for v in value] if isinstance(value, list) else value
 
 

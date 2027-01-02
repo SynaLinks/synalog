@@ -98,7 +98,7 @@ FROM
 GROUP BY I.customer)
 SELECT
   LEN((A.l || t_0_A.l)) AS n,
-  (list_contains((A.l || t_0_A.l), 'cap')) AS has_cap
+  ((CASE WHEN 'cap' IS NOT NULL THEN list_contains((A.l || t_0_A.l), 'cap') END)) AS has_cap
 FROM
   t_1_A AS A, t_1_A AS t_0_A
 WHERE

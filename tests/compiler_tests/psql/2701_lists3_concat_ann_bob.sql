@@ -98,7 +98,7 @@ FROM
 GROUP BY I.customer)
 SELECT
   CARDINALITY((SELECT synalog_a || synalog_b FROM (SELECT A.l AS synalog_a, t_0_A.l AS synalog_b) AS synalog_n WHERE synalog_a IS NOT NULL AND synalog_b IS NOT NULL)) AS n,
-  ('cap' = ANY(ARRAY_REMOVE((SELECT synalog_a || synalog_b FROM (SELECT A.l AS synalog_a, t_0_A.l AS synalog_b) AS synalog_n WHERE synalog_a IS NOT NULL AND synalog_b IS NOT NULL), null))) AS has_cap
+  (CASE WHEN 'cap' IS NOT NULL THEN 'cap' = ANY(ARRAY_REMOVE((SELECT synalog_a || synalog_b FROM (SELECT A.l AS synalog_a, t_0_A.l AS synalog_b) AS synalog_n WHERE synalog_a IS NOT NULL AND synalog_b IS NOT NULL), null)) END) AS has_cap
 FROM
   t_1_A AS A, t_1_A AS t_0_A
 WHERE

@@ -130,3 +130,50 @@ ALONE = {
 def test_a_value(engine, read, runner_for):
     source, expected = ALONE[read]
     assert answer(runner_for, engine, source) == [(plain(expected),)]
+
+
+FACTS = "T(i: 1, x: 5);\nT(i: 2, x: null);\nE(a: 1, b: 2);\nE(a: 2, b: 3);\n"
+#: Lists that hold a null, which BigQuery returns and stores in no list: a
+#: program and its rows, in order.
+WITH_A_NULL = {
+    "written": ("Q(l: [1, null]);", [((1, None),)]),
+    "collected": ("Q(l? Set= x) distinct :- T(x:);", [((5, None),)]),
+    "in a record": ("Q(r: {a: 1, l: [1, null]});", [((1, (1, None)),)]),
+    "in a list": ("Q(l: [[1, null], [2]]);", [(((1, None), (2,)),)]),
+    "of texts": ('Q(l: ["a", null]);', [(("a", None),)]),
+    "in order": (
+        '@OrderBy(Q, "l", "DESC");\nQ(l: [1, 2]);\nQ(l: [1, null]);\nQ(l: [3, 0]);',
+        [((3, 0),), ((1, None),), ((1, 2),)],
+    ),
+    "the first": ('@OrderBy(Q, "l");\n@Limit(Q, 1);\nQ(l: [1, null]);\nQ(l: [0, null]);', [((0, None),)]),
+    "stored": ("@Ground(P);\nP(i: 1, l: [1, null]);\nQ(l:, n: Size(l), x: Element(l, 0)) :- P(l:);", [((1, None), 2, 1)]),
+    "stored in a list": ("@Ground(P);\nP(l: [[1, null], [2]]);\nQ(l: Element(l, 0)) :- P(l:);", [((1, None),)]),
+    "stored in a record": ("@Ground(P);\nP(r: {a: 1, l: [1, null]});\nQ(l: r.l) :- P(r:);", [((1, None),)]),
+    "a recursion": (
+        '@OrderBy(Q, "a");\n@Recursive(P, 3);\nP(a:, l: [a, null]) :- E(a:);\nP(a: b, l: ArrayConcat(l, [b])) :- P(a:, l:), E(a:, b:);\n'
+        "Q(a:, l:) :- P(a:, l:), Size(l) > 2;",
+        [(2, (1, None, 2)), (3, (1, None, 2, 3)), (3, (2, None, 3))],
+    ),
+    "a deep recursion": (
+        "@Recursive(P, 30);\nP(a: 0, l: [0, null]);\nP(a: a + 1, l: [a + 1, null]) :- P(a:), a < 25;\nQ(l:) :- P(a: 25, l:);",
+        [((25, None),)],
+    ),
+}
+
+
+@on
+@pytest.mark.parametrize("name", WITH_A_NULL)
+def test_a_list_returned_with_a_null(engine, name, runner_for):
+    source, expected = WITH_A_NULL[name]
+    if engine == "psql" and name == "in a record":
+        # Its driver gives the text of a record.
+        expected = [('(1,"{1,NULL}")',)]
+    got = [plain(tuple(r)) for r in runner_for(engine).run_plan(synalog.plan(FACTS + source, "Q", engine=engine))]
+    assert (sorted(got, key=repr) if name == "a recursion" else got) == [plain(r) for r in expected]
+
+
+@on
+def test_a_page_of_lists_with_a_null(engine, runner_for):
+    source = '@OrderBy(Q, "l");\nQ(l: [3, null]);\nQ(l: [1, null]);\nQ(l: [2, null]);'
+    plan = synalog.plan(source, "Q", engine=engine, limit=1, offset=1)
+    assert [plain(tuple(r)) for r in runner_for(engine).run_plan(plan)] == [((2.0, None),)]

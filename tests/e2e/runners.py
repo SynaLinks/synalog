@@ -646,6 +646,19 @@ class BigQueryRunner(Runner):
         cls.sessions, cls.lost = 0, False
 
 
+class _Rows(list):
+    def __init__(self, rows, schema):
+        super().__init__(rows)
+        self.schema = schema
+
+
+def _null_in_a_list(value) -> bool:
+    """Whether BigQuery would refuse to return it: the emulator does not."""
+    if isinstance(value, dict):
+        return any(map(_null_in_a_list, value.values()))
+    return isinstance(value, list) and any(v is None or _null_in_a_list(v) for v in value)
+
+
 def _emulated(client):
     """synalog's session over a client of the emulator."""
     import re
@@ -675,6 +688,9 @@ def _emulated(client):
             except Exception as e:
                 BigQueryRunner.lost |= any(sign in str(e) for sign in ("timed out", "onnection", "already created"))
                 raise
+            rows = _Rows(rows, rows.schema)
+            if any(_null_in_a_list(value) for row in rows for value in row.values()):
+                raise RuntimeError("Array cannot have a null element, as BigQuery says")
             return type("Job", (), {"result": lambda _: rows})()
 
         def execute(self, statement):

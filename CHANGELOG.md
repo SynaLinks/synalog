@@ -117,6 +117,10 @@ carries it.
 - Databricks: an aggregate per row (`Sum{ v :- V(k:, v:) }`, `Max{ x :- x in l }`) of a table that several rules define stopped on Spark with "key not found".
 - BigQuery: `Set`, `Sort` and `Unique` of records of a table whose columns are not declared took two that differ by a field the program does not name for one.
 - BigQuery: `ToString` of a NaN is `NaN`, where the query failed.
+- `in`: a null sought in a list that is empty or holds nulls alone gives null on every engine, where it was false on PostgreSQL and DuckDB. On ClickHouse, a list of whole numbers can be sought among lists of floats, and the other way round.
+- PostgreSQL: a rule can read the elements of `[null]` as numbers.
+- DuckDB before 2.0 (the last for Python 3.10): a list or a record of whole numbers is no longer equal to a constant one of floats near them, as `[2]` was to `[2.5]`.
+- BigQuery: a list that holds a null is returned and stored, where the query failed. One that may hold a null is an array of records there, `{synalog_v: 1}`: `synalog … run` gives the list, your own client the records.
 - `ToString` of an infinity is `Infinity` or `-Infinity` on every engine: BigQuery and SQLite wrote `inf`.
 - BigQuery: assertions are proved, as on the other engines. The end-to-end tests run there too, on an emulator (docs/engines.md).
 - An aggregate per row of its row's values alone (`Max{ g :- P(f:), f >= g }`) is one per row on MySQL, which gave one row for the whole query, and on BigQuery.

@@ -23,6 +23,7 @@
 // Implemented: PerformIterationClosure, SelectAsRecord, iterations initialization, type_inference module.
 
 use super::numbers::{numbers_of, Numbers, VariableTypes};
+use super::nulls::{self, nulls_of, Nulls};
 use std::collections::{HashMap, HashSet};
 use std::cell::RefCell;
 use indexmap::IndexMap;
@@ -574,6 +575,7 @@ pub struct SynalogProgram {
     /// Which numbers the columns hold: those declared of the tables, then
     /// those of the predicates that were asked for (`column_number`).
     column_numbers: RefCell<HashMap<(String, String), Option<Numbers>>>,
+    column_nulls: RefCell<HashMap<(String, String), Nulls>>,
     /// The tables' columns declared `Required`, without a null.
     pub required_columns: HashSet<(String, String)>,
     /// Required type definitions from type inference.
@@ -771,6 +773,7 @@ impl SynalogProgram {
             predicate_signatures,
             predicate_types,
             column_numbers: RefCell::new(column_numbers),
+            column_nulls: RefCell::default(),
             required_columns,
             required_type_definitions: HashMap::new(),
             unsigned: HashMap::new(),
@@ -825,9 +828,33 @@ impl SynalogProgram {
         if self.get_predicate_rules(predicate).is_empty() {
             return None;
         }
+        let columns = |p: &str, c: &str| self.column_numbers(p, c);
+        let numbers = Numbers::of_all(self.of_rules(
+            predicate,
+            column,
+            &columns,
+            &|list, variables| numbers_of(list, variables, &columns),
+            &|_, value, variables| numbers_of(value, &variables, &columns),
+        ));
+        self.column_numbers.borrow_mut().insert(key, numbers.clone());
+        numbers
+    }
+
+    /// What each rule of a predicate gives its `column`: `of_value`, from what
+    /// is known of the rule's variables, those of a column by `of_column` and
+    /// those of a list's elements by `of_element`. `None` of a rule that
+    /// cannot be read.
+    fn of_rules<T>(
+        &self,
+        predicate: &str,
+        column: &str,
+        of_column: &dyn Fn(&str, &str) -> Option<T>,
+        of_element: &dyn Fn(&Json, &HashMap<String, T>) -> Option<T>,
+        of_value: &dyn Fn(&RuleStructure, &Json, HashMap<String, T>) -> Option<T>,
+    ) -> Vec<Option<T>> {
         // The names given while only looking are free again.
         let names = self.allocator.borrow().clone();
-        let numbers: Vec<Option<Numbers>> = self
+        let found = self
             .get_predicate_rules(predicate)
             .iter()
             .filter_map(|rule| {
@@ -837,24 +864,117 @@ impl SynalogProgram {
                 if s.tables.values().any(|table| table == "nil") {
                     return None;
                 }
-                let mut variables: HashMap<String, Numbers> = HashMap::new();
+                let mut variables: HashMap<String, T> = HashMap::new();
                 for (variable, (alias, field)) in &s.inv_vars_map {
-                    if let Some(numbers) = s.tables.get(alias).and_then(|p| self.column_numbers(p, field)) {
-                        variables.insert(variable.clone(), numbers);
+                    if let Some(known) = s.tables.get(alias).and_then(|p| of_column(p, field)) {
+                        variables.insert(variable.clone(), known);
                     }
                 }
                 for (element, list) in &s.unnestings {
-                    if let Some(numbers) = numbers_of(list, &variables, &|p, c| self.column_numbers(p, c)) {
-                        variables.insert(element.clone(), numbers);
+                    if let Some(known) = of_element(list, &variables) {
+                        variables.insert(element.clone(), known);
                     }
                 }
-                Some(numbers_of(value, &variables, &|p, c| self.column_numbers(p, c)))
+                Some(of_value(&s, value, variables))
             })
             .collect();
         *self.allocator.borrow_mut() = names;
-        let numbers = Numbers::of_all(numbers);
-        self.column_numbers.borrow_mut().insert(key, numbers.clone());
-        numbers
+        found
+    }
+
+    /// Where a predicate's column may hold a null. Recursive predicates are
+    /// read until nothing changes, from none at all.
+    pub fn column_nulls(&self, predicate: &str, column: &str) -> Nulls {
+        let key = (predicate.to_string(), column.to_string());
+        if let Some(nulls) = self.column_nulls.borrow().get(&key) {
+            return nulls.clone();
+        }
+        let found = RefCell::new(IndexMap::from([(key.clone(), Nulls::NEVER)]));
+        let columns = |p: &str, c: &str| {
+            let key = (p.to_string(), c.to_string());
+            if let Some(nulls) = self.column_nulls.borrow().get(&key) {
+                return nulls.clone();
+            }
+            if !self.defined_predicates.contains(p) {
+                return Nulls::stored(self.required_columns.contains(&key));
+            }
+            found.borrow_mut().entry(key).or_insert(Nulls::NEVER).clone()
+        };
+        loop {
+            let before = found.borrow().clone();
+            // Those found last are read by those before them.
+            for ((predicate, column), known) in before.iter().rev() {
+                let of_rules = self.of_rules(
+                    predicate,
+                    column,
+                    &|p, c| Some(columns(p, c)),
+                    &|list, variables| Some(nulls_of(list, variables, &columns).element()),
+                    &|s, value, mut variables| {
+                        nulls::narrow(&mut variables, &s.constraints);
+                        Some(nulls_of(value, &variables, &columns))
+                    },
+                );
+                let nulls = of_rules.into_iter().fold(known.clone(), |a, b| a.or(&b.unwrap_or(Nulls::ANYWHERE)));
+                found.borrow_mut().insert((predicate.clone(), column.clone()), nulls);
+            }
+            if *found.borrow() == before {
+                break;
+            }
+        }
+        let nulls = found.borrow()[&key].clone();
+        self.column_nulls.borrow_mut().extend(found.into_inner());
+        nulls
+    }
+
+    /// `REPLACE(…)` of the predicate's columns that are not written as they
+    /// are (`Dialect::held`): in its rows, in its table, or read from it.
+    fn held_columns(&self, predicate: &str, in_table: bool, reading: bool) -> CompileResult<Option<String>> {
+        let dialect = dialects::get(self.annotations.engine())?;
+        // The steps of a recursion go from a table to another: all are written
+        // alike, whatever each may hold.
+        let alike = in_table && !self.annotations.ground(predicate).is_some_and(|g| g.stays);
+        let held: Vec<String> = self.predicate_columns(predicate).iter()
+            .filter_map(|column| {
+                let ty = self.predicate_types.get(predicate)?.get(column)?;
+                let name = dialects::sql_column(column, dialect.as_ref());
+                // With every null possible, what would be written of this type.
+                dialect.held(ty, &Nulls::ANYWHERE, &name, reading)?;
+                let nulls = if alike { Nulls::ANYWHERE } else { self.column_nulls(predicate, column) };
+                Some(format!("{} AS {name}", dialect.held(ty, &nulls, &name, reading)?))
+            })
+            .collect();
+        Ok((!held.is_empty()).then(|| format!("REPLACE({})", held.join(", "))))
+    }
+
+    /// The rows of a predicate's table.
+    fn rows_of_table(&self, predicate: &str, table: String) -> CompileResult<String> {
+        Ok(match self.held_columns(predicate, true, true)? {
+            Some(held) => format!("(SELECT * {held} FROM {table})"),
+            None => table,
+        })
+    }
+
+    /// The query of a predicate's rows as its table holds them.
+    fn rows_for_table(&self, predicate: &str, query: String) -> CompileResult<String> {
+        Ok(match self.held_columns(predicate, true, false)? {
+            Some(held) => format!("SELECT * {held} FROM (\n{query}\n) AS synalog_rows"),
+            None => query,
+        })
+    }
+
+    /// The final query, its columns as the engine returns them, in its order.
+    fn returned_rows(&self, name: &str, query: String) -> CompileResult<String> {
+        let Some(held) = self.held_columns(name, false, false)? else { return Ok(query) };
+        let query = query.trim_end_matches(';');
+        let order = self.order_by_clause(name);
+        Ok(match order.is_empty() {
+            true => format!("SELECT * {held} FROM (\n{query}\n) AS synalog_rows"),
+            // The order is of the values, not of what is written of them.
+            false => format!(
+                "SELECT * EXCEPT(synalog_row) {held} FROM (\nSELECT *, ROW_NUMBER() OVER ({}) AS synalog_row FROM (\n{query}\n) AS _numbered\n) AS synalog_rows\nORDER BY synalog_row",
+                order.trim()
+            ),
+        })
     }
 
     /// Check that all rules of a predicate are consistently distinct-denoted (or not).
@@ -1904,6 +2024,7 @@ impl SynalogProgram {
             Some(p) => self.paginate_query(name, sql, p),
             None => sql,
         };
+        let sql = self.returned_rows(name, sql)?;
 
         // Get preamble and UDF definitions from execution
         let exec = self.execution.borrow();
@@ -2064,7 +2185,13 @@ impl SynalogProgram {
         let (new, back) = (&iteration.predicates[0], &iteration.predicates[1]);
         let full = iteration.accumulate.as_ref().expect("a semi-naive iteration");
         let accumulate = |from: &String| -> CompileResult<String> {
-            Ok(format!("INSERT INTO {} SELECT * FROM {};", table(full)?, table(from)?))
+            let stays = |p: &String| self.annotations.ground(p).is_some_and(|g| g.stays);
+            // Written alike, unless one is a table of the program's own.
+            let rows = match stays(full) == stays(from) {
+                true => format!("SELECT * FROM {}", table(from)?),
+                false => self.rows_for_table(full, format!("SELECT * FROM {}", self.rows_of_table(from, table(from)?)?))?,
+            };
+            Ok(format!("INSERT INTO {} {rows};", table(full)?))
         };
         let mut steps = vec![PlanStep::Loop {
             body: vec![
@@ -2605,6 +2732,7 @@ impl SynalogProgram {
             } else {
                 dependency_sql
             };
+            let dependency_sql = self.rows_for_table(table, dependency_sql)?;
 
             {
                 let mut exec = self.execution.borrow_mut();
@@ -2700,7 +2828,10 @@ impl SynalogProgram {
                 edge_needed,
             );
             *self.allocator.borrow_mut() = alloc;
-            return result;
+            return match self.defined_predicates.contains(table) {
+                true => self.rows_of_table(table, result?),
+                false => result,
+            };
         }
 
         if let Some((init, steps)) = self.recursive_cte_parts(table) {

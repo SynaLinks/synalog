@@ -9,6 +9,6 @@ create sequence if not exists synalog_home.eternal_logical_sequence;
 
 SELECT
   x_9.unnested_pod AS c,
-  (list_contains(['red', 'blue', 'yellow'], x_9.unnested_pod)) AS is_primary
+  ((CASE WHEN x_9.unnested_pod IS NOT NULL THEN list_contains(['red', 'blue', 'yellow'], x_9.unnested_pod) END)) AS is_primary
 FROM
   (select unnest(['red', 'green', 'blue']) as unnested_pod) as x_9 ORDER BY c;

@@ -64,12 +64,6 @@ TESTS: dict[str, list[str]] = {
         "test_a_text_to_a_number",
         "test_a_text_written_in_the_program",
     ],
-    "it returns no null in a list, nor can GoogleSQL's tool write one": [
-        "test_the_order_and_the_nulls[Set of a list]",
-        "test_the_order_and_the_nulls[Set of rows]",
-        "test_the_order_and_the_nulls[Sort]",
-        "test_the_order_and_the_nulls[Unique]",
-    ],
 }
 
 
