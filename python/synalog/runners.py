@@ -570,6 +570,15 @@ def sqlite_semantics(conn: sqlite3.Connection) -> list:
         lambda text, pattern: None if None in (text, pattern) else (lambda m: m.group(0) if m else None)(re.search(pattern, text)),
         deterministic=True,
     )
+    # Of the decimals that floats stand for, as `repr` writes them.
+    digits = decimal.Context(prec=700)
+    conn.create_function(
+        "SYNALOG_REMAINDER", 2,
+        lambda a, b: None if a is None or not b else (int if isinstance(a, int) and isinstance(b, int) else float)(
+            digits.remainder(decimal.Decimal(repr(a)), decimal.Decimal(repr(b)))
+        ),
+        deterministic=True,
+    )
     # Logica's math functions fail on a null; the math of a null is null.
     for name, arity, function in [
         ("SQRT", 1, lambda x: float(x) ** 0.5), ("POW", 2, lambda x, p: float(x) ** p),

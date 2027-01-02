@@ -1388,6 +1388,7 @@ impl Dialect for BigQueryDialect {
         m.insert("Div", "CAST((CASE WHEN (({0}) < 0) <> (({1}) < 0) THEN CEIL(CAST({0} AS FLOAT64) / NULLIF({1}, 0)) ELSE FLOOR(CAST({0} AS FLOAT64) / NULLIF({1}, 0)) END) AS INT64)");
         // LIKE has no ESCAPE clause here: a backslash escapes already.
         m.insert("Like", "({0} LIKE {1})");
+        m.insert("Pow", "POW(CAST({0} AS FLOAT64), {1})");
         m
     }
 
@@ -1398,6 +1399,8 @@ impl Dialect for BigQueryDialect {
         m.insert("/", "CAST(%s AS FLOAT64) / NULLIF(%s, 0)");
         // A null in the list is no value, as on the other engines.
         m.insert("in", "(CASE WHEN {0} IS NOT NULL AND {1} IS NOT NULL THEN EXISTS(SELECT 1 FROM UNNEST({1}) AS synalog_m WHERE synalog_m = {0}) END)");
+        // A float, as elsewhere: of numerics POW gives a numeric.
+        m.insert("^", "POW(CAST(%s AS FLOAT64), %s)");
         m
     }
 
@@ -1709,6 +1712,11 @@ impl Dialect for SqLiteDialect {
             "(CASE WHEN TYPEOF({0}) = 'integer' AND TYPEOF({1}) = 'integer' THEN ({0}) % ({1}) \
              ELSE ({0}) - ({1}) * CAST(({0}) / NULLIF({1}, 0) AS INTEGER) END)",
         )
+    }
+    // It holds decimals in floats, whose remainder is another: that of 0.3 by
+    // 0.1 is nearly 0.1.
+    fn of_decimals(&self, function: &str) -> Option<&'static str> {
+        (function == "%").then_some("SYNALOG_REMAINDER({0}, {1})")
     }
     fn checks_overflow(&self) -> bool { true }
     fn checked_arithmetic(&self, exact: &str, steps: &[Step]) -> String {
@@ -2244,6 +2252,7 @@ impl Dialect for PostgreSqlDialect {
         m.insert("Split", "(CASE WHEN {0} = '' THEN ARRAY[''] ELSE STRING_TO_ARRAY({0}, {1}) END)");
         m.insert("AnyValue", "(ARRAY_AGG(%s))[1]");
         m.insert("Log", "LN(%s)");
+        m.insert("Pow", "POW(CAST({0} AS double precision), {1})");
         m
     }
 
@@ -2254,6 +2263,8 @@ impl Dialect for PostgreSqlDialect {
         m.insert("/", "CAST(%s AS double precision) / NULLIF(%s, 0)");
         // MOD takes integers and numerics, not doubles.
         m.insert("%", "MOD(CAST(%s AS numeric), NULLIF(CAST(%s AS numeric), 0))");
+        // A double, as elsewhere: of decimals POW gives a numeric.
+        m.insert("^", "POW(CAST(%s AS double precision), %s)");
         m.insert("++", "%s || %s");
         // A null in the list is no element (`!(1 in [2, null])` holds), a null
         // sought gives null: as on DuckDB.

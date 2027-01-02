@@ -2,4 +2,4 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  ((2) * ((POW(3, 2)))) AS v;
+  ((2) * ((POW(CAST(3 AS FLOAT64), 2)))) AS v;

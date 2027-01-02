@@ -45,6 +45,6 @@ WITH t_1_X AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_X.k AS k,
-  POW(t_0_X.x, 2) AS v
+  POW(CAST(t_0_X.x AS FLOAT64), 2) AS v
 FROM
   t_1_X AS t_0_X ORDER BY k NULLS LAST;

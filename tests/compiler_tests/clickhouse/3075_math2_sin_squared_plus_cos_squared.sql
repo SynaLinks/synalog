@@ -65,6 +65,6 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_V.id AS id,
-  (((((POW(SIN(t_0_V.x), 2))) + ((POW(COS(t_0_V.x), 2)))) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((((POW(SIN(t_0_V.x), 2))) + ((POW(COS(t_0_V.x), 2)))) * toInt8(1))) < 3.7e19 AND abs(toFloat64((((POW(SIN(t_0_V.x), 2))) + ((POW(COS(t_0_V.x), 2)))) * toInt8(1)) - ((toFloat64((POW(SIN(t_0_V.x), 2)))) + (toFloat64((POW(COS(t_0_V.x), 2)))))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS v
+  (((POW(SIN(t_0_V.x), 2))) + ((POW(COS(t_0_V.x), 2)))) AS v
 FROM
   t_1_V AS t_0_V ORDER BY id;

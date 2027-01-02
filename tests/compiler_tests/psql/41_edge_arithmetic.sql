@@ -9,8 +9,8 @@ DO $$ BEGIN if not exists (select 'I(am) :- I(think)' from pg_type where typname
 
 SELECT
   x_11 AS x,
-  (POW(x_11, 2)) AS squared,
-  (POW(x_11, 3)) AS cubed
+  (POW(CAST(x_11 AS double precision), 2)) AS squared,
+  (POW(CAST(x_11 AS double precision), 3)) AS cubed
 FROM
   UNNEST(COALESCE((SELECT ARRAY_AGG(x) FROM GENERATE_SERIES(0, 10 - 1) as x), '{}')) as x_11
 WHERE

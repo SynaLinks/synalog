@@ -414,13 +414,14 @@ fn test_bigquery_built_in_functions() {
     // BigQuery uses the base functions but Like and ILike, whose LIKE has no
     // ESCAPE clause (a backslash escapes already), Div, RegexpContains, and
     // Median, Quantile, Mode, the day arithmetic and the string distances, which
-    // every engine writes its own way; Set, Sort and Unique put a NaN then a null
-    // last; the Synalog* ones are of its library (ArgMin, Array...).
+    // every engine writes its own way; Pow gives a float of numerics too; Set,
+    // Sort and Unique put a NaN then a null last; the Synalog* ones are of its
+    // library (ArgMin, Array...).
     let d = get("bigquery").unwrap();
     let f = d.built_in_functions();
     let mut keys = f.keys().collect::<Vec<_>>();
     keys.sort();
-    assert_eq!(keys, vec![&"DateAddDay", &"DateDiffDay", &"Div", &"ILike", &"JaroWinkler", &"Levenshtein", &"Like", &"MagicalEntangle", &"Median", &"Mode", &"Quantile", &"RegexpContains", &"Set", &"Sort", &"SynalogAscending", &"SynalogDescending", &"SynalogHeld", &"SynalogItem", &"Unique"]);
+    assert_eq!(keys, vec![&"DateAddDay", &"DateDiffDay", &"Div", &"ILike", &"JaroWinkler", &"Levenshtein", &"Like", &"MagicalEntangle", &"Median", &"Mode", &"Pow", &"Quantile", &"RegexpContains", &"Set", &"Sort", &"SynalogAscending", &"SynalogDescending", &"SynalogHeld", &"SynalogItem", &"Unique"]);
     assert!(!f["Like"].contains("ESCAPE"));
     assert!(!f["ILike"].contains("ESCAPE"));
 }

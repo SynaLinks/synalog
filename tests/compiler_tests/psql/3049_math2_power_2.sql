@@ -61,6 +61,6 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_V.id AS id,
-  (POW(t_0_V.x, 2)) AS v
+  (POW(CAST(t_0_V.x AS double precision), 2)) AS v
 FROM
   t_1_V AS t_0_V ORDER BY id;

@@ -30,6 +30,7 @@ TOO_LONG = ("-load/", "-recursion3/collatz_27")
 #: The tests of each fault.
 TESTS: dict[str, list[str]] = {
     "its MOD computes in floats": [
+        "test_program_rows[types/powers_and_remainders_of_decimals-rows-0]",
         "test_program_rows[types/remainders_of_decimals_and_integers-rows-1]",
         "test_program_rows[types/remainders_of_decimals_and_integers-rows-2]",
     ],
