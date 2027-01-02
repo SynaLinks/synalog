@@ -4,7 +4,7 @@
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
-      null AS x
+      CAST(null AS INT64) AS x
    UNION ALL
   
     SELECT
@@ -12,7 +12,7 @@ WITH t_0_V AS (SELECT * FROM (
    UNION ALL
   
     SELECT
-      null AS x
+      CAST(null AS INT64) AS x
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

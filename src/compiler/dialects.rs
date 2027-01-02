@@ -141,6 +141,34 @@ impl CastType {
 /// (`{0} + 0.0` makes a double of a decimal).
 pub const ONE_ZERO: &str = "if({0} = 0, abs({0}), {0})";
 
+/// `sql`, of type `ty`, as the part of a JSON key on Trino and Presto, where
+/// -0.0 is 0.0: a DISTINCT keeps one of the two, whose text is not the other's.
+fn json_key(dialect: &dyn Dialect, ty: &Type, sql: &str) -> String {
+    match ty {
+        Type::Number => ONE_ZERO.replace("{0}", sql),
+        Type::List(inner) if holds_number(inner) => {
+            let element = format!("synalog_j{}", sql.matches("synalog_j").count());
+            format!("TRANSFORM({sql}, {element} -> {})", json_key(dialect, inner, &element))
+        }
+        Type::Record { .. } if holds_number(ty) => {
+            let values: Vec<String> = fields_in_order(ty).iter()
+                .map(|(f, t)| format!("CAST({} AS JSON)", json_key(dialect, t, &dialect.subscript(sql, f, false))))
+                .collect();
+            format!("IF({sql} IS NULL, NULL, CAST(ARRAY[{}] AS JSON))", values.join(", "))
+        }
+        _ => sql.to_string(),
+    }
+}
+
+fn holds_number(ty: &Type) -> bool {
+    match ty {
+        Type::Number => true,
+        Type::List(inner) => holds_number(inner),
+        Type::Record { fields, .. } => fields.values().any(holds_number),
+        _ => false,
+    }
+}
+
 /// `comparable` of the engines with lambdas: a row of whether the value is
 /// null, and of the value. Trino and Presto compare no row nor list that holds
 /// a null; Spark and ClickHouse take it for the least.
@@ -174,7 +202,7 @@ fn comparable_row(dialect: &dyn Dialect, ty: &Type, sql: &str) -> String {
             let element = format!("synalog_l{}", sql.matches("synalog_l").count());
             let value = dialect.comparable(inner, &element);
             if clickhouse {
-                return format!("arrayMap({element} -> {value}, {sql})");
+                return format!("tuple(isNull({sql}), arrayMap({element} -> {value}, {}))", dialect.list_or_empty(sql));
             }
             format!("{row}({sql} IS NULL, TRANSFORM(COALESCE({sql}, {}), {element} -> {value}))", dialect.empty_array_literal())
         }
@@ -188,6 +216,20 @@ fn fields_in_order(ty: &Type) -> Vec<(&String, &Type)> {
     let mut fields: Vec<_> = fields.iter().collect();
     fields.sort_by(|a, b| a.0.cmp(b.0));
     fields
+}
+
+/// Whether a record or a list holds a list.
+fn holds_list(ty: &Type) -> bool {
+    match ty {
+        Type::List(inner) => matches!(**inner, Type::List(_)) || holds_list(inner),
+        Type::Record { fields, .. } => fields.values().any(|t| matches!(t, Type::List(_)) || holds_list(t)),
+        _ => false,
+    }
+}
+
+/// `list` on ClickHouse, null when the aggregate has no rows.
+fn null_of_no_rows(list: &str) -> String {
+    format!("if(count() = 0, NULL, {list})")
 }
 
 /// `of_nested` of the engines whose lists are sorted with a lambda.
@@ -226,20 +268,31 @@ pub(crate) fn fully_known(ty: &Type) -> bool {
 /// `equal_nested` of values not fully known: as values, whole, which no join hashes.
 const EQUAL_AS_VALUES: &str = "IF({0} IS NULL OR {1} IS NULL, NULL, {0} IS NOT DISTINCT FROM {1})";
 
+/// `in_floats` of a list on ClickHouse, null if it is.
+const LIST_IN_FLOATS: &str = "if(isNull({0}), NULL, CAST({0} AS Array(Nullable(Float64))))";
+
 /// Whether a type is a list or a record.
 pub(crate) fn is_nested(ty: &Type) -> bool {
     matches!(ty, Type::List(_) | Type::Record { .. })
 }
 
-/// How a correlated subquery is given its outer rows (`Dialect::rows_of_correlated`).
-pub struct OuterRows {
-    /// A number for each row.
-    pub number: &'static str,
-    /// A value `{0}` that may be null, as one that is not; and read back.
-    pub held: &'static str,
-    pub read: &'static str,
-    /// A condition `{0}` that the engine does not take for a join's key.
-    pub no_key: &'static str,
+/// Whether a value is a record, or a list of them.
+pub(crate) fn holds_record(ty: &Type) -> bool {
+    matches!(ty, Type::Record { .. }) || matches!(ty, Type::List(inner) if holds_record(inner))
+}
+
+/// Map an inferred `Type` to its PostgreSQL type name (logica's `PsqlType`).
+/// None when the type is not known: no cast is better than a wrong one
+/// (`CAST('ant' AS numeric)` fails).
+pub(crate) fn type_to_psql(t: &Type) -> Option<String> {
+    match t {
+        Type::Number => Some("numeric".to_string()),
+        Type::String => Some("text".to_string()),
+        Type::Bool => Some("bool".to_string()),
+        Type::List(element) if matches!(**element, Type::List(_)) => Some("jsonb[]".to_string()),
+        Type::List(element) => type_to_psql(element).map(|e| format!("{}[]", e)),
+        _ => None,
+    }
 }
 
 /// How GROUP BY references columns.
@@ -391,6 +444,12 @@ pub trait Dialect {
         "{0} IS NOT DISTINCT FROM {1}"
     }
 
+    /// The same of two lists or records, where the engine compares none: of
+    /// their keys.
+    fn same_nested(&self, _ty: &Type) -> Option<String> {
+        None
+    }
+
     /// `left != right` of two values either of which may be null: the
     /// negation of `equal_values`.
     fn distinct_values(&self, _ty: &Type) -> &'static str {
@@ -472,6 +531,18 @@ pub trait Dialect {
             "<=" if b => Some("({0} <= {1} OR /* NaN */ ({1} <> {1} AND ({0} = {0} OR {0} <> {0})))"),
             _ => None,
         }
+    }
+
+    /// The whole number `{0}` beside a float that may be a NaN, where the
+    /// engine cannot compare the two as they are.
+    fn whole_beside_nan(&self) -> Option<&'static str> {
+        None
+    }
+
+    /// Every column of `table` but these, in a SELECT; None where the engine
+    /// has no form for it.
+    fn all_but(&self, _table: &str, _columns: &[String]) -> Option<String> {
+        None
     }
 
     /// Whether `function` tells -0.0 from 0.0 here, which are equal: its
@@ -602,6 +673,30 @@ pub trait Dialect {
         true
     }
 
+    /// What a window is partitioned by for a value `{0}`, where the engine takes
+    /// none of its type.
+    fn partition_key(&self, _ty: &Type, _number: Option<Number>) -> Option<String> {
+        None
+    }
+
+    /// Whether ORDER BY, with the nulls first or last, does not take a NaN for
+    /// the greatest number.
+    fn misplaces_nan(&self, _nulls_first: bool) -> bool {
+        false
+    }
+
+    /// What floats `column` are sorted by before their values, so that a NaN is
+    /// the greatest.
+    fn nan_ordered(&self, column: &str, descending: bool, nulls_first: bool) -> String {
+        let (nan, number) = (format!("COALESCE({column} != {column}, FALSE)"), format!("COALESCE({column} = {column}, FALSE)"));
+        match (descending, nulls_first) {
+            (false, false) => format!("{number} DESC"),
+            (false, true) => nan,
+            (true, false) => format!("{nan} DESC"),
+            (true, true) => number,
+        }
+    }
+
     /// `item` sorted with nulls first or last: standard SQL's `NULLS FIRST`
     /// or `NULLS LAST`, a sort by whether `column` is null before it where
     /// the engine has neither (MySQL).
@@ -707,15 +802,20 @@ pub trait Dialect {
         false
     }
 
-    /// What tells its outer rows apart, where a correlated subquery takes the outer rows of
-    /// equal values for one another: ClickHouse joins the subquery's rows to
-    /// them once per equal row, so that a sum counts each several times. A rule
-    /// that has one numbers its rows, and the subquery reads the number. The
-    /// rows are read first, in a subquery: ClickHouse correlates to no join. It
-    /// joins no outer row that holds a null either: a value that the subquery
-    /// may take for a null (`k is x`) is held in a list. Of several equalities
-    /// with the outer row it forgets all but one: the others are no keys.
-    fn rows_of_correlated(&self) -> Option<OuterRows> {
+    /// Whether a subquery that reads the outer row is computed for all the
+    /// outer rows at once and joined to them, instead of per row. `hard`: it
+    /// holds another subquery, or reads the outer row elsewhere than in
+    /// comparisons, which Trino refuses. ClickHouse, Presto and Spark join
+    /// every one. ClickHouse drops a null key, and counts the subquery's rows
+    /// once per equal outer row; Presto finds no row of `a = outer.x AND
+    /// b <> outer.x`; Spark has no plan where the outer rows are a UNION ALL.
+    fn joins_subquery(&self, _hard: bool) -> bool {
+        false
+    }
+
+    /// The key of a value `{0}` of type `ty` in that join, equal for the same
+    /// value or null alone, where the engine hashes no `IS NOT DISTINCT FROM`.
+    fn hashed_key(&self, _ty: &Type) -> Option<String> {
         None
     }
 
@@ -744,6 +844,28 @@ pub trait Dialect {
     /// when the dialect writes one.
     fn typed_array(&self, _array: &str, _element: &Type) -> Option<String> {
         None
+    }
+
+    /// The template of a function whose arguments `lists` are lists, where it
+    /// takes no null list itself: null when one is.
+    fn of_null_lists(&self, _template: &str, _lists: &[usize]) -> Option<String> {
+        None
+    }
+
+    /// `list`, the empty list if it is null, where an unnesting takes no null.
+    fn list_or_empty(&self, list: &str) -> String {
+        list.to_string()
+    }
+
+    /// Whether a list that holds no value, which has no type, takes a cast to the
+    /// one its place knows: one of texts, as the engine says, meets no other.
+    fn types_empty_lists(&self) -> bool {
+        self.types_lists()
+    }
+
+    /// Whether lists that meet must have one type (`ExprTranslator::list_casts`).
+    fn types_lists(&self) -> bool {
+        false
     }
 
     /// `{0}`, a list or a record of type `ty`, as an element of a list, where
@@ -789,9 +911,36 @@ pub trait Dialect {
         sql.to_string()
     }
 
-    /// Whether a list can hold lists.
-    fn has_lists_of_lists(&self) -> bool {
-        true
+    /// The template that writes `{0}`, of type `ty`, as `row_field_type`.
+    fn as_row_field(&self, ty: &Type, numbers: Option<&Numbers>) -> String {
+        format!("CAST({{0}} AS {})", self.row_field_type(ty, numbers))
+    }
+
+    /// The same for `[]` or `null`, written there.
+    fn written_as_row_field(&self, ty: &Type, numbers: Option<&Numbers>) -> String {
+        self.as_row_field(ty, numbers)
+    }
+
+    /// The null of a column whose type `ty` is known, where the engine takes
+    /// one of no type for a number or a text.
+    fn typed_null(&self, _ty: &Type, _numbers: Option<&Numbers>) -> Option<String> {
+        None
+    }
+
+    /// Whether an operator takes no `null` written out, but a typed one.
+    fn refuses_null_operands(&self) -> bool {
+        false
+    }
+
+    /// `{0}`, an element of a list as an unnesting names it, as the value of
+    /// type `ty` it is, where `as_element` wrote another.
+    fn unnested(&self, _ty: &Type) -> Option<&'static str> {
+        None
+    }
+
+    /// Whether a GROUP BY takes no key of type `ty`, but its `group_key`.
+    fn groups_by_its_key(&self, _ty: &Type) -> bool {
+        false
     }
 
     /// `sql`, of type `ty`, as what GROUP BY tells values apart by.
@@ -859,10 +1008,17 @@ pub trait Dialect {
         }
     }
 
-    /// Whether a record is written with the SQL types of its fields, so that
-    /// records of whole numbers and of floats are two types.
-    fn types_records(&self) -> bool {
+    /// Whether a value of type `ty` has an SQL type told by its numbers, so that
+    /// those of whole numbers and of floats are two types: a record, where it is
+    /// written with the types of its fields.
+    fn typed_by_numbers(&self, _ty: &Type) -> bool {
         false
+    }
+
+    /// `{0} % {1}` of numbers that may be fractions, where the engine's own takes
+    /// none.
+    fn remainder_of_fractions(&self) -> Option<&'static str> {
+        None
     }
 
     /// Inline SQL type for a record field, recursing into nested records as
@@ -897,6 +1053,13 @@ pub trait Dialect {
     /// When true, `rule_translate::decorate_combine_rule()` performs the AST transformation.
     fn decorate_combine_rule(&self) -> bool {
         true
+    }
+
+    /// Whether those of a subquery that reads the outer row are: an aggregate of
+    /// outer values alone would be the outer query's (`Max{ g :- P() }`), which
+    /// would give one row.
+    fn ties_outer_aggregates(&self) -> bool {
+        self.decorate_combine_rule()
     }
 
     /// Generate a SQL condition that tests whether `column_expr` matches a regex `pattern`.
@@ -980,22 +1143,145 @@ impl Dialect for BigQueryDialect {
     fn whole_division(&self) -> &'static str { "DIV({0}, NULLIF({1}, 0))" }
     fn try_cast(&self, to: CastType, sql_type: &str) -> String {
         match to {
-            CastType::Int(..) => format!("SAFE_CAST(ROUND(SAFE_CAST(TRIM(CAST({{0}} AS STRING)) AS BIGNUMERIC)) AS {sql_type})"),
+            // Every whole number type is an INT64 here.
+            CastType::Int(least, most) => {
+                let whole = "SAFE_CAST(ROUND(SAFE_CAST(TRIM(CAST({0} AS STRING)) AS BIGNUMERIC)) AS INT64)";
+                if least == i64::MIN { return whole.to_string(); }
+                let within = format!("IF(synalog_v BETWEEN {least} AND {most}, synalog_v, NULL)");
+                self.bind_value().replace("{body}", &within).replace("{0}", whole)
+            }
             _ => format!("SAFE_CAST({{0}} AS {sql_type})"),
         }
     }
     fn number_of_text(&self, float: bool) -> String {
         if float { "CAST(TRIM({0}) AS FLOAT64)" } else { "CAST(ROUND(CAST(TRIM({0}) AS BIGNUMERIC)) AS INT64)" }.to_string()
     }
-    // It orders no record or list: their JSON text.
+    // It orders no record or list, and compares no list: their JSON text, in
+    // the order of what they hold.
     fn comparable(&self, ty: &Type, sql: &str) -> String {
-        if is_nested(ty) { format!("TO_JSON_STRING({sql})") } else { sql.to_string() }
+        match is_nested(ty) {
+            true if fully_known(ty) => format!("synalog_order(TO_JSON_STRING({sql}), {})", self.str_literal(&bigquery_kind(ty, false))),
+            true => format!("TO_JSON_STRING({sql})"),
+            false => sql.to_string(),
+        }
+    }
+    fn types_empty_lists(&self) -> bool { true }
+    // A list, as a record, of whole numbers is no list of floats.
+    fn typed_by_numbers(&self, ty: &Type) -> bool { is_nested(ty) }
+    fn scalar_sql_type(&self, ty: &Type) -> String {
+        match ty {
+            Type::Number => "FLOAT64".to_string(),
+            Type::Bool => "BOOL".to_string(),
+            _ => "STRING".to_string(),
+        }
+    }
+    fn row_field_type(&self, ty: &Type, numbers: Option<&Numbers>) -> String {
+        match ty {
+            // A null takes the type of any number.
+            Type::Number if matches!(numbers, Some(Numbers::Of(Number::Int) | Numbers::Nothing)) => "INT64".to_string(),
+            Type::List(inner) if matches!(**inner, Type::List(_)) => format!("ARRAY<STRUCT<synalog_l {}>>", self.row_field_type(inner, numbers)),
+            Type::List(inner) => format!("ARRAY<{}>", self.row_field_type(inner, numbers)),
+            Type::Record { .. } => {
+                let fields: Vec<String> = fields_in_order(ty).iter()
+                    .map(|(f, t)| format!("{} {}", self.record_field(f), self.row_field_type(t, numbers.and_then(|n| n.field(f)))))
+                    .collect();
+                format!("STRUCT<{}>", fields.join(", "))
+            }
+            _ => self.scalar_sql_type(ty),
+        }
+    }
+    fn as_row_field(&self, ty: &Type, numbers: Option<&Numbers>) -> String { bigquery_cast(self, ty, numbers, "{0}") }
+    fn written_as_row_field(&self, ty: &Type, numbers: Option<&Numbers>) -> String {
+        format!("CAST({{0}} AS {})", self.row_field_type(ty, numbers))
+    }
+    fn typed_null(&self, ty: &Type, numbers: Option<&Numbers>) -> Option<String> {
+        let numbers = if *ty == Type::Number { Some(&Numbers::Nothing) } else { numbers };
+        fully_known(ty).then(|| self.written_as_row_field(ty, numbers).replace("{0}", "null"))
+    }
+    // Of numbers, it is typed where they are known.
+    fn typed_array(&self, array: &str, element: &Type) -> Option<String> {
+        let list = Type::List(Box::new(element.clone()));
+        (fully_known(element) && !holds_number(element)).then(|| self.written_as_row_field(&list, None).replace("{0}", array))
+    }
+    fn refuses_null_operands(&self) -> bool { true }
+    // Every comparison with a NaN is false here, and `!=` true; it sorts first.
+    // So `x = x DESC, x` is the order of the other engines, NaN then null last,
+    // of any type.
+    fn nan_apart(&self) -> bool { true }
+    fn misplaces_nan(&self, _nulls_first: bool) -> bool { true }
+    fn in_with_nan(&self) -> Option<&'static str> {
+        Some("(CASE WHEN {0} IS NOT NULL AND {1} IS NOT NULL THEN EXISTS(SELECT 1 FROM UNNEST({1}) AS synalog_m \
+              WHERE synalog_m = {0} OR /* NaN */ (synalog_m != synalog_m AND {0} != {0})) END)")
+    }
+    // MIN and MAX of a NaN are one.
+    fn of_floats(&self, function: &str) -> Option<&'static str> {
+        macro_rules! least {
+            ($over:literal) => { concat!("COALESCE(/* NaN */ MIN(IF({0} = {0}, {0}, NULL))", $over, ", MIN({0})", $over, ")") };
+        }
+        match function {
+            "Min" => Some(least!("")),
+            "CumulativeMin" => Some(least!(" OVER (PARTITION BY {1} ORDER BY {2} ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)")),
+            "WindowMin" => Some(least!(" OVER (PARTITION BY {1} ORDER BY {2} ROWS BETWEEN {3} PRECEDING AND CURRENT ROW)")),
+            _ => None,
+        }
+    }
+    fn regex_match_condition(&self, column_expr: &str, pattern: &str) -> String {
+        format!("REGEXP_CONTAINS({}, {})", column_expr, self.str_literal(pattern))
+    }
+    fn remainder_of_fractions(&self) -> Option<&'static str> {
+        Some("MOD(CAST({0} AS BIGNUMERIC), NULLIF(CAST({1} AS BIGNUMERIC), 0))")
+    }
+    fn same_nested(&self, ty: &Type) -> Option<String> {
+        is_nested(ty).then(|| format!("{} = {}", bigquery_key(self, ty, "{0}"), bigquery_key(self, ty, "{1}")))
     }
     // It has no `=` of arrays. The JSON text of a null is 'null'.
     fn equal_nested(&self, ty: &Type) -> Option<String> {
-        Some(format!("IF({{0}} IS NULL, NULL, {}) = IF({{1}} IS NULL, NULL, {})", self.comparable(ty, "{0}"), self.comparable(ty, "{1}")))
+        Some(format!("IF({{0}} IS NULL, NULL, {}) = IF({{1}} IS NULL, NULL, {})", bigquery_key(self, ty, "{0}"), bigquery_key(self, ty, "{1}")))
     }
-    fn has_lists_of_lists(&self) -> bool { false }
+    // An array holds no array: each is in a record of its own.
+    fn as_element(&self, ty: &Type) -> Option<&'static str> {
+        matches!(ty, Type::List(_)).then_some("STRUCT({0} AS synalog_l)")
+    }
+    fn of_element(&self, ty: &Type, _number: Option<Number>) -> Option<String> { self.unnested(ty).map(str::to_string) }
+    fn unnested(&self, ty: &Type) -> Option<&'static str> {
+        matches!(ty, Type::List(_)).then_some("{0}.synalog_l")
+    }
+    fn picked(&self, ty: &Type, _number: Option<Number>) -> String { self.unnested(ty).unwrap_or("{0}").to_string() }
+    fn groups_by_its_key(&self, ty: &Type) -> bool { is_nested(ty) }
+    fn group_key(&self, ty: &Type, sql: &str) -> String { bigquery_key(self, ty, sql) }
+    // It partitions by no float: by its text, that of 0.0 for -0.0.
+    fn partition_key(&self, ty: &Type, number: Option<Number>) -> Option<String> {
+        match ty {
+            Type::Number if number != Some(Number::Int) => Some("CAST(IF({0} = 0, 0, {0}) AS STRING)".to_string()),
+            _ => is_nested(ty).then(|| self.group_key(ty, "{0}")),
+        }
+    }
+    fn library_helper(&self, function: &str, ty: &Type) -> Option<String> {
+        match function {
+            "SynalogItem" => self.as_element(ty).map(str::to_string),
+            "SynalogAscending" => is_nested(ty).then(|| format!("{{0}} IS NULL, {}", self.comparable(ty, "{0}"))),
+            _ => is_nested(ty).then(|| format!("IF({{0}} IS NULL, NULL, {}) desc", self.comparable(ty, "{0}"))),
+        }
+    }
+    fn of_nested(&self, function: &str, ty: &Type, _number: Option<Number>) -> Option<String> {
+        let item = self.as_element(ty).unwrap_or("{0}");
+        let kind = self.str_literal(&format!("[{}]", bigquery_kind(ty, true)));
+        let best = |order: &str| self.picked(ty, None).replace("{0}", &format!(
+            "ARRAY_AGG({item} ORDER BY IF({{0}} IS NULL, 1, 0), {}{order} LIMIT 1)[SAFE_OFFSET(0)]", self.comparable(ty, "{0}")
+        ));
+        Some(match function {
+            "List" => format!("ARRAY_AGG({item})"),
+            "Set" => format!("synalog_ordered(ARRAY_AGG({item}), {kind}, TRUE)"),
+            "Sort" => format!("synalog_ordered({{0}}, {kind}, FALSE)"),
+            "Unique" => format!("synalog_ordered({{0}}, {kind}, TRUE)"),
+            "Count" => format!("COUNT(DISTINCT IF({{0}} IS NULL, NULL, {}))", bigquery_key(self, ty, "{0}")),
+            "in" => format!("EXISTS(SELECT 1 FROM UNNEST({{1}}) AS synalog_e WHERE {} = {})",
+                bigquery_key(self, ty, &self.unnested(ty).unwrap_or("{0}").replace("{0}", "synalog_e")), bigquery_key(self, ty, "{0}")),
+            "Max" => best(" DESC"),
+            "Min" => best(""),
+            _ => return None,
+        })
+    }
     fn bind_value(&self) -> &'static str { "(SELECT {body} FROM UNNEST([{0}]) AS synalog_v)" }
     fn double_type(&self) -> &'static str { "FLOAT64" }
     fn number_to_string(&self) -> Option<&'static str> {
@@ -1013,23 +1299,33 @@ impl Dialect for BigQueryDialect {
     }
 
     fn name(&self) -> &'static str { "bigquery" }
+    fn all_but(&self, table: &str, columns: &[String]) -> Option<String> {
+        Some(format!("{table}.* EXCEPT ({})", columns.iter().map(|c| sql_column(c, self)).collect::<Vec<_>>().join(", ")))
+    }
     fn string_cast(&self, expr: &str) -> String { format!("CAST({} AS STRING)", expr) }
 
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
-        m.insert("Set", "ARRAY_AGG(DISTINCT {0} ORDER BY {0})");
-        // The key ArgMin/ArgMax order tied items by: the item itself,
-        // wrapped so that a number is not a column index; a record or a
-        // list, which BigQuery cannot order, by its JSON text (expr_translate).
-        m.insert("SynalogOrderKey", "[{0}][offset(0)]");
+        m.insert("MagicalEntangle", "(CASE WHEN {1} = 0 THEN {0} ELSE NULL END)");
+        m.insert("Set", "synalog_set(ARRAY_AGG({0}))");
+        m.insert("Sort", "(SELECT CASE WHEN synalog_l IS NOT NULL THEN ARRAY(SELECT x FROM UNNEST(synalog_l) as x ORDER BY x = x DESC, x) END FROM (SELECT {0} AS synalog_l) AS synalog_n)");
+        m.insert("Unique", "synalog_set({0})");
+        // What ArgMin and ArgMax order by, wrapped so that a number is not a
+        // column index (records and lists: `library_helper`).
+        m.insert("SynalogAscending", "{0} = {0} desc, [{0}][offset(0)]");
+        m.insert("SynalogDescending", "{0} != {0} desc, [{0}][offset(0)] desc");
+        // A list an aggregate collected, of its first argument's values.
+        m.insert("SynalogHeld", "{1}");
+        // A list as an item of a list (`library_helper`).
+        m.insert("SynalogItem", "{0}");
         // LIKE, whatever the case.
         m.insert("ILike", "(LOWER({0}) LIKE LOWER({1}))");
         // The median, exact, between the two middle values for an even count.
-        m.insert("Median", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE (ARRAY_AGG({0} IGNORE NULLS ORDER BY {0})[OFFSET(DIV(COUNT({0}) - 1, 2))] + ARRAY_AGG({0} IGNORE NULLS ORDER BY {0})[OFFSET(DIV(COUNT({0}), 2))]) / 2 END)");
+        m.insert("Median", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE (ARRAY_AGG({0} IGNORE NULLS ORDER BY {0} = {0} DESC, {0})[OFFSET(DIV(COUNT({0}) - 1, 2))] + ARRAY_AGG({0} IGNORE NULLS ORDER BY {0} = {0} DESC, {0})[OFFSET(DIV(COUNT({0}), 2))]) / 2 END)");
         // The `{1}` quantile, exact: between the two values around it, linearly.
-        m.insert("Quantile", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE CAST(ARRAY_AGG({0} IGNORE NULLS ORDER BY {0})[OFFSET(CAST(FLOOR((COUNT({0}) - 1) * {1}) AS INT64))] AS FLOAT64) + ((COUNT({0}) - 1) * {1} - FLOOR((COUNT({0}) - 1) * {1})) * (CAST(ARRAY_AGG({0} IGNORE NULLS ORDER BY {0})[OFFSET(CAST(CEIL((COUNT({0}) - 1) * {1}) AS INT64))] AS FLOAT64) - CAST(ARRAY_AGG({0} IGNORE NULLS ORDER BY {0})[OFFSET(CAST(FLOOR((COUNT({0}) - 1) * {1}) AS INT64))] AS FLOAT64)) END)");
+        m.insert("Quantile", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE CAST(ARRAY_AGG({0} IGNORE NULLS ORDER BY {0} = {0} DESC, {0})[OFFSET(CAST(FLOOR((COUNT({0}) - 1) * {1}) AS INT64))] AS FLOAT64) + ((COUNT({0}) - 1) * {1} - FLOOR((COUNT({0}) - 1) * {1})) * (CAST(ARRAY_AGG({0} IGNORE NULLS ORDER BY {0} = {0} DESC, {0})[OFFSET(CAST(CEIL((COUNT({0}) - 1) * {1}) AS INT64))] AS FLOAT64) - CAST(ARRAY_AGG({0} IGNORE NULLS ORDER BY {0} = {0} DESC, {0})[OFFSET(CAST(FLOOR((COUNT({0}) - 1) * {1}) AS INT64))] AS FLOAT64)) END)");
         // The most frequent value, the least of those as frequent.
-        m.insert("Mode", "(SELECT synalog_m FROM UNNEST(ARRAY_AGG({0} IGNORE NULLS)) AS synalog_m GROUP BY synalog_m ORDER BY COUNT(*) DESC, synalog_m LIMIT 1)");
+        m.insert("Mode", "synalog_mode(ARRAY_AGG({0} IGNORE NULLS))");
         m.insert("DateDiffDay", "DATE_DIFF(CAST({0} AS DATE), CAST({1} AS DATE), DAY)");
         // String distances over characters, from BigQuery's temporary JavaScript
         // functions (`function_definitions`): EDIT_DISTANCE is not documented to
@@ -1048,6 +1344,10 @@ impl Dialect for BigQueryDialect {
     fn infix_operators(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
         m.insert("++", "%s || %s");
+        // A decimal divides at its own scale, of 9 digits.
+        m.insert("/", "CAST(%s AS FLOAT64) / NULLIF(%s, 0)");
+        // A null in the list is no value, as on the other engines.
+        m.insert("in", "(CASE WHEN {0} IS NOT NULL AND {1} IS NOT NULL THEN EXISTS(SELECT 1 FROM UNNEST({1}) AS synalog_m WHERE synalog_m = {0}) END)");
         m
     }
 
@@ -1065,26 +1365,24 @@ impl Dialect for BigQueryDialect {
 ->(left:, right:) = {arg: left, value: right};
 `=`(left:, right:) = right :- left == right;
 
-# All ORDER BY arguments are wrapped, to avoid confusion with
-# column index.
-ArgMin(a) = SqlExpr("ARRAY_AGG({arg} order by [{value}][offset(0)], {key} limit 1)[OFFSET(0)]",
-                    {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg)});
+ArgMin(a) = SynalogPicked(a.arg, SqlExpr("ARRAY_AGG({item} order by {score}, {key} limit 1)[OFFSET(0)]",
+                    {item: SynalogItem(a.arg), score: SynalogAscending(a.value), key: SynalogAscending(a.arg)}));
 
-ArgMax(a) = SqlExpr(
-  "ARRAY_AGG({arg} order by  [{value}][offset(0)] desc, {key} desc limit 1)[OFFSET(0)]",
-  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg)});
+ArgMax(a) = SynalogPicked(a.arg, SqlExpr(
+  "ARRAY_AGG({item} order by {score}, {key} limit 1)[OFFSET(0)]",
+  {item: SynalogItem(a.arg), score: SynalogDescending(a.value), key: SynalogDescending(a.arg)}));
 
-ArgMaxK(a, l) = SqlExpr(
-  "ARRAY_AGG({arg} order by  [{value}][offset(0)] desc, {key} desc limit {lim})",
-  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), lim: l});
+ArgMaxK(a, l) = SynalogHeld(a.arg, SqlExpr(
+  "ARRAY_AGG({item} order by {score}, {key} limit {lim})",
+  {item: SynalogItem(a.arg), score: SynalogDescending(a.value), key: SynalogDescending(a.arg), lim: l}));
 
-ArgMinK(a, l) = SqlExpr(
-  "ARRAY_AGG({arg} order by  [{value}][offset(0)], {key} limit {lim})",
-  {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), lim: l});
+ArgMinK(a, l) = SynalogHeld(a.arg, SqlExpr(
+  "ARRAY_AGG({item} order by {score}, {key} limit {lim})",
+  {item: SynalogItem(a.arg), score: SynalogAscending(a.value), key: SynalogAscending(a.arg), lim: l}));
 
-Array(a) = SqlExpr(
-  "ARRAY_AGG({value} order by [{arg}][offset(0)])",
-  {arg: a.arg, value: a.value});
+Array(a) = SynalogHeld(a.value, SqlExpr(
+  "ARRAY_AGG({item} order by {score})",
+  {item: SynalogItem(a.value), score: SynalogAscending(a.arg)}));
 "#
     }
 
@@ -1126,6 +1424,52 @@ Array(a) = SqlExpr(
                 "return jaro + p * (1 - jaro) / 10;",
                 "\";",
             )),
+            // UNNEST takes no aggregate.
+            ("synalog_mode", concat!(
+                "CREATE TEMP FUNCTION IF NOT EXISTS synalog_mode(l ANY TYPE) AS ((",
+                "SELECT x FROM UNNEST(l) AS x GROUP BY x ORDER BY COUNT(*) DESC, x = x DESC, x LIMIT 1));",
+            )),
+            // ARRAY_AGG(DISTINCT x) is ordered by x only, a null first.
+            ("synalog_set", concat!(
+                "CREATE TEMP FUNCTION IF NOT EXISTS synalog_set(l ANY TYPE) AS (IF(l IS NULL, NULL, ARRAY(",
+                "SELECT x FROM UNNEST(l) AS x GROUP BY x ORDER BY x = x DESC, x)));",
+            )),
+            // The JSON text of a value as a text in its order: a list after
+            // its beginnings, a null last, a number by its digits (its sign,
+            // its power of ten, then each digit, those of a negative one
+            // reversed), and -0.0 as 0.0. `kind` has what the value has where
+            // it has numbers ('n').
+            ("synalog_order", concat!(
+                "CREATE TEMP FUNCTION IF NOT EXISTS synalog_order(json STRING, kind STRING) RETURNS STRING LANGUAGE js AS \"",
+                "if (json === null) return null; ",
+                "const number = (v) => { ",
+                "let t = String(v); ",
+                "const special = {'-Infinity': '0', 'Infinity': '4', 'NaN': '5'}[t]; ",
+                "if (special) return special; ",
+                "const negative = t[0] === '-'; ",
+                "if (negative) t = t.slice(1); ",
+                "const parts = t.toLowerCase().split('e'), digits = parts[0].split('.'); ",
+                "let d = digits.join(''), power = Number(parts[1] || 0) + digits[0].length; ",
+                "while (d[0] === '0') { d = d.slice(1); power--; } ",
+                "while (d[d.length - 1] === '0') d = d.slice(0, -1); ",
+                "if (d === '') return '2'; ",
+                "const key = String(power + 5000) + d; ",
+                "return negative ? '1' + Array.from(key).map(c => String(9 - Number(c))).join('') + '~' : '3' + key + ' '; }; ",
+                "const order = (v, k) => { ",
+                "if (v === null || v === undefined) return '~'; ",
+                "if (Array.isArray(k)) return v.map(e => '1' + order(e, k[0])).join('') + '0'; ",
+                "if (k === 'n') return number(v); ",
+                "if (k === 't') return Array.from(String(v)).map(c => '1' + c).join('') + '0'; ",
+                "return Object.keys(k).map(f => order(v[f], k[f])).join(''); }; ",
+                "return order(JSON.parse(json), JSON.parse(kind));",
+                "\";",
+            )),
+            // Sort and Unique of lists or records: UNNEST takes no aggregate.
+            ("synalog_ordered", concat!(
+                "CREATE TEMP FUNCTION IF NOT EXISTS synalog_ordered(l ANY TYPE, kind STRING, once BOOL) AS (IF(l IS NULL, NULL, ARRAY(",
+                "SELECT v FROM (SELECT ANY_VALUE(x) AS v, synalog_order(TO_JSON_STRING([x]), kind) AS k ",
+                "FROM UNNEST(l) AS x WITH OFFSET AS i GROUP BY k, IF(once, 0, i)) ORDER BY k)));",
+            )),
         ]
     }
 
@@ -1138,12 +1482,64 @@ Array(a) = SqlExpr(
     }
 
     fn record_literal(&self, fields: &[Field]) -> String {
-        let pairs: Vec<String> = fields.iter()
-            .map(|(k, v, ..)| format!("{} AS {}", v, self.record_field(k))).collect();
+        // A null or an empty list written there has no type of its own.
+        let value = |(_, v, ty, numbers): &Field| match *v == "null" || *v == self.empty_array_literal() {
+            true if fully_known(ty) => self.written_as_row_field(ty, *numbers).replace("{0}", v),
+            _ => v.to_string(),
+        };
+        let pairs: Vec<String> = fields.iter().map(|f| format!("{} AS {}", value(f), self.record_field(f.0))).collect();
         format!("STRUCT({})", pairs.join(", "))
     }
 
     fn decorate_combine_rule(&self) -> bool { false }
+    fn ties_outer_aggregates(&self) -> bool { true }
+}
+
+/// `sql`, of type `ty`, as a text equal for equal values: a number in it may be
+/// -0.0.
+fn bigquery_key(dialect: &BigQueryDialect, ty: &Type, sql: &str) -> String {
+    if is_nested(ty) && !holds_number(ty) { format!("TO_JSON_STRING({sql})") } else { dialect.comparable(ty, sql) }
+}
+
+/// What a value has where, for `synalog_order`: 'n' a number, 't' a text or a
+/// boolean. `item`: as `as_element` writes it.
+fn bigquery_kind(ty: &Type, item: bool) -> String {
+    match ty {
+        Type::List(_) if item => format!("{{\"synalog_l\":{}}}", bigquery_kind(ty, false)),
+        Type::List(inner) => format!("[{}]", bigquery_kind(inner, true)),
+        Type::Record { .. } => {
+            let fields: Vec<String> = fields_in_order(ty).iter()
+                .map(|(f, t)| format!("{}:{}", crate::parser::Json::from(f.as_str()).to_string_fmt(false), bigquery_kind(t, false)))
+                .collect();
+            format!("{{{}}}", fields.join(","))
+        }
+        Type::Number => "\"n\"".to_string(),
+        _ => "\"t\"".to_string(),
+    }
+}
+
+/// `sql`, of type `ty`, as a value that holds `numbers`: BigQuery casts no list
+/// to a list of other elements.
+fn bigquery_cast(dialect: &BigQueryDialect, ty: &Type, numbers: Option<&Numbers>, sql: &str) -> String {
+    let own = dialect.row_field_type(ty, numbers);
+    match ty {
+        Type::List(inner) => {
+            let element = format!("synalog_e{}", sql.matches("synalog_e").count());
+            let held = |t: Option<&'static str>, sql: &str| t.unwrap_or("{0}").replace("{0}", sql);
+            let cast = bigquery_cast(dialect, inner, numbers, &held(dialect.unnested(inner), &element));
+            format!(
+                "IF({sql} IS NULL, NULL, ARRAY(SELECT {} FROM UNNEST({sql}) AS {element} WITH OFFSET AS synalog_o ORDER BY synalog_o))",
+                held(dialect.as_element(inner), &cast)
+            )
+        }
+        Type::Record { .. } if holds_list(ty) => {
+            let values: Vec<String> = fields_in_order(ty).iter()
+                .map(|(f, t)| bigquery_cast(dialect, t, numbers.and_then(|n| n.field(f)), &dialect.subscript(sql, f, false)))
+                .collect();
+            format!("IF({sql} IS NULL, NULL, {own}({}))", values.join(", "))
+        }
+        _ => format!("CAST({sql} AS {own})"),
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -1464,7 +1860,11 @@ Char(code) = SqlExpr("CHAR({code})", {code:});
 
     fn record_literal(&self, fields: &[Field]) -> String {
         let pairs: Vec<String> = fields.iter()
-            .map(|(k, v, ..)| format!("{}, {}", self.str_literal(k), v)).collect();
+            // A list or a record is JSON, which a column holds as text.
+            .map(|(k, v, t, _)| match is_nested(t) {
+                true => format!("{}, JSON({v})", self.str_literal(k)),
+                false => format!("{}, {v}", self.str_literal(k)),
+            }).collect();
         format!("JSON_OBJECT({})", pairs.join(", "))
     }
 
@@ -1482,6 +1882,14 @@ Char(code) = SqlExpr("CHAR({code})", {code:});
 pub struct PostgreSqlDialect;
 
 impl Dialect for PostgreSqlDialect {
+    fn types_empty_lists(&self) -> bool { true }
+    fn as_row_field(&self, ty: &Type, _numbers: Option<&Numbers>) -> String {
+        let Type::List(element) = ty else { return "{0}".to_string() };
+        self.typed_array("{0}", element).unwrap_or_else(|| match **element {
+            Type::Record { .. } => "{0}".to_string(),
+            _ => "CAST({0} AS text[])".to_string(),
+        })
+    }
     fn whole_division(&self) -> &'static str { "CAST(DIV(CAST({0} AS numeric), NULLIF({1}, 0)) AS BIGINT)" }
     fn try_cast(&self, to: CastType, sql_type: &str) -> String {
         // OFFSET 0 keeps the planner from computing the cast of a constant
@@ -1649,6 +2057,7 @@ impl Dialect for PostgreSqlDialect {
     }
     fn nulls_first_by_default(&self, descending: bool) -> bool { descending }
     fn format_uses_concat(&self) -> bool { true }
+    fn typed_null(&self, ty: &Type, _numbers: Option<&Numbers>) -> Option<String> { type_to_psql(ty).map(|t| format!("CAST(null AS {t})")) }
     fn name(&self) -> &'static str { "psql" }
     fn equal_values(&self, ty: &Type) -> &'static str {
         // PostgreSQL joins on `IS NOT DISTINCT FROM` only by a nested loop.
@@ -1749,7 +2158,8 @@ impl Dialect for PostgreSqlDialect {
         m.insert("Size", "CARDINALITY({0})");
         m.insert("Count", "COUNT(DISTINCT {0})");
         m.insert("MagicalEntangle", "(CASE WHEN {1} = 0 THEN {0} ELSE NULL END)");
-        m.insert("ArrayConcat", "{0} || {1}");
+        // Its `||` takes a null array for an empty one, unlike the others.
+        m.insert("ArrayConcat", "(SELECT synalog_a || synalog_b FROM (SELECT {0} AS synalog_a, {1} AS synalog_b) AS synalog_n WHERE synalog_a IS NOT NULL AND synalog_b IS NOT NULL)");
         // STRING_TO_ARRAY('', ',') is empty; elsewhere one empty part.
         m.insert("Split", "(CASE WHEN {0} = '' THEN ARRAY[''] ELSE STRING_TO_ARRAY({0}, {1}) END)");
         m.insert("AnyValue", "(ARRAY_AGG(%s))[1]");
@@ -1834,6 +2244,8 @@ Str(a) = a;
             Type::String => "text",
             Type::Bool => "bool",
             Type::List(_) => "jsonb",
+            // A type the preamble creates.
+            Type::Record { .. } if fully_known(element) => &record_type_name(element),
             _ => return None,
         };
         Some(format!("CAST({} AS {}[])", array, t))
@@ -1924,6 +2336,7 @@ fn trino_of_floats(function: &str) -> Option<&'static str> {
 }
 
 impl Dialect for TrinoDialect {
+    fn types_empty_lists(&self) -> bool { true }
     fn cast_type<'n>(&self, name: &'n str) -> std::borrow::Cow<'n, str> {
         std::borrow::Cow::Borrowed(match name.to_ascii_uppercase().as_str() {
             "TEXT" | "STRING" => "VARCHAR",
@@ -1933,7 +2346,7 @@ impl Dialect for TrinoDialect {
             _ => name,
         })
     }
-    fn types_records(&self) -> bool { true }
+    fn typed_by_numbers(&self, ty: &Type) -> bool { holds_record(ty) }
     fn try_cast(&self, to: CastType, sql_type: &str) -> String {
         match to {
             CastType::Int(..) => format!("TRY_CAST(TRY_CAST(TRIM(CAST({{0}} AS VARCHAR)) AS DECIMAL(38,18)) AS {sql_type})"),
@@ -1955,8 +2368,18 @@ impl Dialect for TrinoDialect {
         is_nested(ty).then(|| format!("IF({{0}} IS NULL, NULL, {})", self.comparable(ty, "{0}")))
     }
     fn of_nested(&self, function: &str, ty: &Type, _number: Option<Number>) -> Option<String> { sorted_by_comparable(self, function, ty) }
+    // In a row: the planner orders a list column and a constant list to compare
+    // them, and stops on a null element ("ARRAY comparison not supported").
+    fn equal_values(&self, ty: &Type) -> &'static str {
+        if is_nested(ty) { "ROW({0}) IS NOT DISTINCT FROM ROW({1})" } else { "{0} IS NOT DISTINCT FROM {1}" }
+    }
+    fn distinct_values(&self, ty: &Type) -> &'static str {
+        if is_nested(ty) { "ROW({0}) IS DISTINCT FROM ROW({1})" } else { "{0} IS DISTINCT FROM {1}" }
+    }
     fn in_with_nan(&self) -> Option<&'static str> { Some(TRINO_IN_WITH_NAN) }
     fn nan_apart(&self) -> bool { true }
+    // Right with the nulls last, a NaN is the least with the nulls first.
+    fn misplaces_nan(&self, nulls_first: bool) -> bool { nulls_first }
     fn of_floats(&self, function: &str) -> Option<&'static str> { trino_of_floats(function) }
     fn bind_value(&self) -> &'static str { "element_at(transform(ARRAY[{0}], synalog_v -> {body}), 1)" }
     fn number_to_string(&self) -> Option<&'static str> {
@@ -2083,7 +2506,14 @@ impl Dialect for TrinoDialect {
     }
 
     fn subscript(&self, record: &str, subscript: &str, _record_is_table: bool) -> String {
-        format!("{}.{}", record, self.record_field(subscript))
+        let field = self.record_field(subscript);
+        // A lambda's variable, or a field of one: reading a field of a null
+        // record fails there ("Cannot invoke SqlRow.getRawFieldBlock").
+        let in_lambda = record.starts_with("IF(") || record.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+        match in_lambda {
+            true => format!("IF({record} IS NULL, NULL, {record}.{field})"),
+            false => format!("{record}.{field}"),
+        }
     }
 
     fn library_program(&self) -> &'static str {
@@ -2119,6 +2549,10 @@ Array(a) = SqlExpr(
     fn array_phrase(&self) -> &'static str { "ARRAY[%s]" }
     fn group_by_spec_by(&self) -> GroupBySpec { GroupBySpec::Index }
     fn decorate_combine_rule(&self) -> bool { false }
+    fn joins_subquery(&self, hard: bool) -> bool { hard }
+    fn hashed_key(&self, ty: &Type) -> Option<String> {
+        (fully_known(ty) || matches!(ty, Type::List(_))).then(|| format!("JSON_FORMAT(CAST(ARRAY[{}] AS JSON))", json_key(self, ty, "{0}")))
+    }
 
     fn record_literal(&self, fields: &[Field]) -> String {
         // Named record fields require an explicit row type:
@@ -2142,6 +2576,7 @@ Array(a) = SqlExpr(
 pub struct PrestoDialect;
 
 impl Dialect for PrestoDialect {
+    fn types_empty_lists(&self) -> bool { true }
     fn cast_type<'n>(&self, name: &'n str) -> std::borrow::Cow<'n, str> {
         std::borrow::Cow::Borrowed(match name.to_ascii_uppercase().as_str() {
             "TEXT" | "STRING" => "VARCHAR",
@@ -2151,7 +2586,7 @@ impl Dialect for PrestoDialect {
             _ => name,
         })
     }
-    fn types_records(&self) -> bool { true }
+    fn typed_by_numbers(&self, ty: &Type) -> bool { holds_record(ty) }
     fn computes_keys_first(&self) -> bool { true }
     fn try_cast(&self, to: CastType, sql_type: &str) -> String {
         match to {
@@ -2175,8 +2610,14 @@ impl Dialect for PrestoDialect {
     }
     fn of_nested(&self, function: &str, ty: &Type, _number: Option<Number>) -> Option<String> { sorted_by_comparable(self, function, ty) }
     // Some versions compare a NaN as the other engines do, some as Trino.
+    // Presto's planner rounds a constant beside a whole column to compare them
+    // as whole numbers, and stops on a NaN ("input is infinite or NaN"). A
+    // computed float is compared as it is.
+    fn whole_beside_nan(&self) -> Option<&'static str> { Some("({0} + 0E0)") }
     fn in_with_nan(&self) -> Option<&'static str> { Some(TRINO_IN_WITH_NAN) }
     fn nan_apart(&self) -> bool { true }
+    // Right with the nulls last, a NaN is the least with the nulls first.
+    fn misplaces_nan(&self, nulls_first: bool) -> bool { nulls_first }
     fn of_floats(&self, function: &str) -> Option<&'static str> { trino_of_floats(function) }
     fn bind_value(&self) -> &'static str { "element_at(transform(ARRAY[{0}], synalog_v -> {body}), 1)" }
     fn number_to_string(&self) -> Option<&'static str> {
@@ -2336,6 +2777,10 @@ Array(a) = SqlExpr(
     fn array_phrase(&self) -> &'static str { "ARRAY[%s]" }
     fn group_by_spec_by(&self) -> GroupBySpec { GroupBySpec::Index }
     fn decorate_combine_rule(&self) -> bool { false }
+    fn joins_subquery(&self, _hard: bool) -> bool { true }
+    fn hashed_key(&self, ty: &Type) -> Option<String> {
+        (fully_known(ty) || matches!(ty, Type::List(_))).then(|| format!("JSON_FORMAT(CAST(ARRAY[{}] AS JSON))", json_key(self, ty, "{0}")))
+    }
 
     fn record_literal(&self, fields: &[Field]) -> String {
         // Named record fields require an explicit row type:
@@ -2360,6 +2805,22 @@ Array(a) = SqlExpr(
 pub struct DatabricksDialect;
 
 impl Dialect for DatabricksDialect {
+    fn types_empty_lists(&self) -> bool { true }
+    fn row_field_type(&self, ty: &Type, numbers: Option<&Numbers>) -> String {
+        match ty {
+            Type::Number if numbers == Some(&Numbers::Of(Number::Int)) => "BIGINT".to_string(),
+            Type::Number => "DOUBLE".to_string(),
+            Type::Bool => "BOOLEAN".to_string(),
+            Type::List(inner) => format!("ARRAY<{}>", self.row_field_type(inner, numbers)),
+            Type::Record { .. } => {
+                let fields: Vec<String> = fields_in_order(ty).iter()
+                    .map(|(f, t)| format!("{}: {}", self.record_field(f), self.row_field_type(t, numbers.and_then(|n| n.field(f)))))
+                    .collect();
+                format!("STRUCT<{}>", fields.join(", "))
+            }
+            _ => "STRING".to_string(),
+        }
+    }
     fn cast_type<'n>(&self, name: &'n str) -> std::borrow::Cow<'n, str> {
         std::borrow::Cow::Borrowed(match name.to_ascii_uppercase().as_str() {
             "TEXT" | "VARCHAR" => "STRING",
@@ -2434,6 +2895,9 @@ impl Dialect for DatabricksDialect {
     }
 
     fn name(&self) -> &'static str { "databricks" }
+    fn all_but(&self, table: &str, columns: &[String]) -> Option<String> {
+        Some(format!("{table}.* EXCEPT ({})", columns.iter().map(|c| sql_column(c, self)).collect::<Vec<_>>().join(", ")))
+    }
     fn equal_values(&self, _ty: &Type) -> &'static str {
         "{0} <=> {1}"
     }
@@ -2602,6 +3066,7 @@ Array(a) = SqlExpr(
     fn array_phrase(&self) -> &'static str { "ARRAY(%s)" }
     fn group_by_spec_by(&self) -> GroupBySpec { GroupBySpec::Index }
     fn decorate_combine_rule(&self) -> bool { false }
+    fn joins_subquery(&self, _hard: bool) -> bool { true }
 
     fn record_literal(&self, fields: &[Field]) -> String {
         let pairs: Vec<String> = fields.iter()
@@ -2655,6 +3120,9 @@ impl Dialect for DuckDbDialect {
         Some("list_transform([{0}], lambda synalog_v: (CASE WHEN synalog_v IS NULL THEN NULL WHEN ABS(synalog_v) < 0.0000000000000005 THEN '0' WHEN synalog_v = FLOOR(synalog_v) AND ABS(synalog_v) < 1e18 THEN CAST(CAST(synalog_v AS BIGINT) AS VARCHAR) WHEN ABS(synalog_v) >= 1e38 THEN REPLACE(REPLACE(CAST(synalog_v AS VARCHAR), 'nan', 'NaN'), 'inf', 'Infinity') WHEN ABS(synalog_v) < 1 THEN TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM CAST(CAST(ROUND(CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,35)), 15) AS DECIMAL(38,35)) AS VARCHAR))) WHEN ABS(synalog_v) < 1e18 THEN list_transform([CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,20))], lambda synalog_t: TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM CAST(CASE LENGTH(CAST(CAST(FLOOR(ABS(synalog_t)) AS BIGINT) AS VARCHAR)) WHEN 1 THEN CAST(ROUND(synalog_t, 14) AS DECIMAL(38,20)) WHEN 2 THEN CAST(ROUND(synalog_t, 13) AS DECIMAL(38,20)) WHEN 3 THEN CAST(ROUND(synalog_t, 12) AS DECIMAL(38,20)) WHEN 4 THEN CAST(ROUND(synalog_t, 11) AS DECIMAL(38,20)) WHEN 5 THEN CAST(ROUND(synalog_t, 10) AS DECIMAL(38,20)) WHEN 6 THEN CAST(ROUND(synalog_t, 9) AS DECIMAL(38,20)) WHEN 7 THEN CAST(ROUND(synalog_t, 8) AS DECIMAL(38,20)) WHEN 8 THEN CAST(ROUND(synalog_t, 7) AS DECIMAL(38,20)) WHEN 9 THEN CAST(ROUND(synalog_t, 6) AS DECIMAL(38,20)) WHEN 10 THEN CAST(ROUND(synalog_t, 5) AS DECIMAL(38,20)) WHEN 11 THEN CAST(ROUND(synalog_t, 4) AS DECIMAL(38,20)) WHEN 12 THEN CAST(ROUND(synalog_t, 3) AS DECIMAL(38,20)) WHEN 13 THEN CAST(ROUND(synalog_t, 2) AS DECIMAL(38,20)) WHEN 14 THEN CAST(ROUND(synalog_t, 1) AS DECIMAL(38,20)) WHEN 15 THEN CAST(ROUND(synalog_t, 0) AS DECIMAL(38,20)) WHEN 16 THEN CAST(ROUND(synalog_t, -1) AS DECIMAL(38,20)) WHEN 17 THEN CAST(ROUND(synalog_t, -2) AS DECIMAL(38,20)) WHEN 18 THEN CAST(ROUND(synalog_t, -3) AS DECIMAL(38,20)) END AS VARCHAR))))[1] ELSE list_transform([CAST(CAST(synalog_v AS VARCHAR) AS DECIMAL(38,0))], lambda synalog_t: CAST(CASE LENGTH(CAST(ABS(synalog_t) AS VARCHAR)) WHEN 19 THEN CAST(ROUND(synalog_t, -4) AS DECIMAL(38,0)) WHEN 20 THEN CAST(ROUND(synalog_t, -5) AS DECIMAL(38,0)) WHEN 21 THEN CAST(ROUND(synalog_t, -6) AS DECIMAL(38,0)) WHEN 22 THEN CAST(ROUND(synalog_t, -7) AS DECIMAL(38,0)) WHEN 23 THEN CAST(ROUND(synalog_t, -8) AS DECIMAL(38,0)) WHEN 24 THEN CAST(ROUND(synalog_t, -9) AS DECIMAL(38,0)) WHEN 25 THEN CAST(ROUND(synalog_t, -10) AS DECIMAL(38,0)) WHEN 26 THEN CAST(ROUND(synalog_t, -11) AS DECIMAL(38,0)) WHEN 27 THEN CAST(ROUND(synalog_t, -12) AS DECIMAL(38,0)) WHEN 28 THEN CAST(ROUND(synalog_t, -13) AS DECIMAL(38,0)) WHEN 29 THEN CAST(ROUND(synalog_t, -14) AS DECIMAL(38,0)) WHEN 30 THEN CAST(ROUND(synalog_t, -15) AS DECIMAL(38,0)) WHEN 31 THEN CAST(ROUND(synalog_t, -16) AS DECIMAL(38,0)) WHEN 32 THEN CAST(ROUND(synalog_t, -17) AS DECIMAL(38,0)) WHEN 33 THEN CAST(ROUND(synalog_t, -18) AS DECIMAL(38,0)) WHEN 34 THEN CAST(ROUND(synalog_t, -19) AS DECIMAL(38,0)) WHEN 35 THEN CAST(ROUND(synalog_t, -20) AS DECIMAL(38,0)) WHEN 36 THEN CAST(ROUND(synalog_t, -21) AS DECIMAL(38,0)) WHEN 37 THEN CAST(ROUND(synalog_t, -22) AS DECIMAL(38,0)) WHEN 38 THEN CAST(ROUND(synalog_t, -23) AS DECIMAL(38,0)) END AS VARCHAR))[1] END))[1]")
     }
     fn name(&self) -> &'static str { "duckdb" }
+    fn all_but(&self, table: &str, columns: &[String]) -> Option<String> {
+        Some(format!("{table}.* EXCLUDE ({})", columns.iter().map(|c| sql_column(c, self)).collect::<Vec<_>>().join(", ")))
+    }
     fn int64_of_literal(&self) -> Option<&'static str> {
         Some("CAST({0} AS BIGINT)")
     }
@@ -2680,6 +3148,8 @@ impl Dialect for DuckDbDialect {
         m.insert("RegexpContains", "regexp_matches({0}, {1})");
         m.insert("RegexpReplace", "regexp_replace({0}, {1}, {2}, 'g')");
         m.insert("RegexpExtract", "(CASE WHEN regexp_matches({0}, {1}) THEN regexp_extract({0}, {1}) END)");
+        // `list_concat` takes a null list for an empty one, unlike the others.
+        m.insert("ArrayConcat", "({0} || {1})");
         m.insert("Element", "(CASE WHEN {1} < 0 THEN NULL ELSE array_extract({0}, CAST({1} + 1 AS BIGINT)) END)");
         // A cast rounds a double half to even (2.5 to 2); ROUND rounds half
         // away from zero, as the other engines (2.5 to 3).
@@ -2914,7 +3384,7 @@ fn clickhouse_checks<'a>(exact: &str, steps: impl IntoIterator<Item = (&'a str, 
 
 impl Dialect for ClickHouseDialect {
     fn whole_division(&self) -> &'static str { "if({1} = 0, NULL, toInt64(intDiv({0}, if({1} = 0, 1, {1}))))" }
-    fn types_records(&self) -> bool { true }
+    fn typed_by_numbers(&self, ty: &Type) -> bool { holds_record(ty) }
     fn integer_literal(&self, text: &str) -> String {
         // Unsigned here: of 32 bits it still has a type with a signed one.
         match text.parse::<i64>() {
@@ -2966,35 +3436,32 @@ impl Dialect for ClickHouseDialect {
     fn in_floats(&self, ty: &Type) -> Option<&'static str> {
         match ty {
             Type::Number => Some("toFloat64({0})"),
-            Type::List(inner) if **inner == Type::Number => Some("arrayMap(synalog_v -> toFloat64(synalog_v), {0})"),
+            Type::List(inner) if **inner == Type::Number => Some(LIST_IN_FLOATS),
             _ => None,
         }
     }
     fn comparable(&self, ty: &Type, sql: &str) -> String { comparable_row(self, ty, sql) }
     fn equal_nested(&self, ty: &Type) -> Option<String> {
         // A list is equal to itself whatever it holds, but a record in it.
-        fn holds_record(ty: &Type) -> bool {
-            matches!(ty, Type::Record { .. }) || matches!(ty, Type::List(inner) if holds_record(inner))
-        }
         holds_record(ty).then(|| match fully_known(ty) {
-            true => format!("{} = {}", self.comparable(ty, "{0}"), self.comparable(ty, "{1}")),
+            true => format!("if(isNull({{0}}), NULL, {}) = if(isNull({{1}}), NULL, {})", self.comparable(ty, "{0}"), self.comparable(ty, "{1}")),
             false => EQUAL_AS_VALUES.to_string(),
         })
     }
-    fn of_nested(&self, function: &str, ty: &Type, _number: Option<Number>) -> Option<String> {
+    fn of_nested(&self, function: &str, ty: &Type, number: Option<Number>) -> Option<String> {
         let (key, of_item) = (self.comparable(ty, "synalog_x"), self.comparable(ty, "synalog_x.1"));
+        // Lists of floats told apart by their values, where -0.0 is not 0.0.
+        let of_floats = matches!(ty, Type::List(inner) if **inner == Type::Number) && !matches!(number, None | Some(Number::Int));
+        let value = of_floats.then(|| self.of_null_lists(&self.list_with_one_zero(), &[0])).flatten().unwrap_or("{0}".to_string());
         Some(match function {
-            // A list is never null here: the one past the end is empty.
-            "Element" if matches!(ty, Type::List(_)) => {
-                "arrayElement({0}, if({1} < 0, length({0}) + 1, toInt64({1}) + 1))".to_string()
-            }
             // `has` finds no `[1]` among `[1.0]`; `=` compares them.
             "in" => "if(isNull({0}), null, arrayExists(synalog_x -> ifNull(synalog_x = {0}, 0), {1}))".to_string(),
             "Sort" => format!("arraySort(synalog_x -> {key}, {{0}})"),
             "Unique" => format!("arraySort(synalog_x -> {key}, arrayDistinct({{0}}))"),
-            "Set" => format!("arrayMap(synalog_x -> synalog_x.1, arraySort(synalog_x -> {of_item}, groupUniqArray(tuple({{0}}))))"),
-            "Max" => format!("tupleElement(argMax(tuple({{0}}), {}), 1)", self.comparable(ty, "{0}")),
-            "Min" => format!("tupleElement(argMin(tuple({{0}}), {}), 1)", self.comparable(ty, "{0}")),
+            "Count" if matches!(ty, Type::List(_)) => format!("toInt64(length(groupUniqArrayIf(tuple({value}), isNotNull({{0}}))))"),
+            "Set" => null_of_no_rows(&format!("arrayMap(synalog_x -> synalog_x.1, arraySort(synalog_x -> {of_item}, groupUniqArray(tuple({value}))))")),
+            "Max" => format!("tupleElement(argMaxIf(tuple({{0}}), {}, isNotNull({{0}})), 1)", self.comparable(ty, "{0}")),
+            "Min" => format!("tupleElement(argMinIf(tuple({{0}}), {}, isNotNull({{0}})), 1)", self.comparable(ty, "{0}")),
             _ => return None,
         })
     }
@@ -3005,9 +3472,14 @@ impl Dialect for ClickHouseDialect {
         matches!(function, "==" | "is" | "GROUP BY" | "Count" | "Set" | "Unique" | "Mode")
     }
     fn name(&self) -> &'static str { "clickhouse" }
+    fn all_but(&self, table: &str, columns: &[String]) -> Option<String> {
+        Some(format!("{table}.* EXCEPT ({})", columns.iter().map(|c| sql_column(c, self)).collect::<Vec<_>>().join(", ")))
+    }
     fn double_type(&self) -> &'static str { "Float64" }
     fn bind_value(&self) -> &'static str { "arrayElement(arrayMap(synalog_v -> {body}, [{0}]), 1)" }
     fn nan_apart(&self) -> bool { true }
+    // It sorts with the nulls, in both directions.
+    fn misplaces_nan(&self, _nulls_first: bool) -> bool { true }
     fn in_with_nan(&self) -> Option<&'static str> {
         Some("if(isNull({0}), null, has({1}, {0}) OR /* NaN */ ({0} <> {0} AND arrayExists(x -> ifNull(x <> x, 0), {1})))")
     }
@@ -3047,8 +3519,9 @@ impl Dialect for ClickHouseDialect {
     fn greatest_skips_nulls(&self) -> bool { true }
     fn correlated_count_may_be_null(&self) -> bool { true }
     fn negation_by_membership(&self) -> bool { true }
-    fn rows_of_correlated(&self) -> Option<OuterRows> {
-        Some(OuterRows { number: "row_number() OVER ()", held: "[{0}]", read: "arrayElement({0}, 1)", no_key: "ifNull({0}, 0)" })
+    fn joins_subquery(&self, _hard: bool) -> bool { true }
+    fn hashed_key(&self, ty: &Type) -> Option<String> {
+        matches!(ty, Type::List(_)).then(|| "ifNull(toJSONString({0}), 'null')".to_string())
     }
     // A comparison is a UInt8 here, whose text is 1 or 0.
     fn boolean_to_string(&self) -> Option<&'static str> {
@@ -3097,13 +3570,29 @@ impl Dialect for ClickHouseDialect {
         }).as_str())
     }
     fn int64_of_literal(&self) -> Option<&'static str> { Some("CAST({0} AS Nullable(Int64))") }
-    fn typed_array(&self, _array: &str, element: &Type) -> Option<String> {
-        // An array has no null here (no Nullable(Array)): a null list is
-        // empty, and an empty one has the type of its elements, not Nothing.
-        if *element == Type::Any {
-            return None;
-        }
-        Some(format!("CAST([] AS Array({}))", self.row_field_type(element, None)))
+    // A null list is one of a Variant of a single type (there is no
+    // Nullable(Array)), which array functions do not take: `list_or_empty`.
+    fn typed_array(&self, array: &str, element: &Type) -> Option<String> {
+        let list = Type::List(Box::new(element.clone()));
+        let ty = if array == "null" { nested_type(self, &list, None) } else { self.row_field_type(&list, None) };
+        (*element != Type::Any).then(|| format!("CAST({array} AS {ty})"))
+    }
+    // The one array function that takes the Variant too, and gives its array.
+    fn list_or_empty(&self, list: &str) -> String {
+        format!("arrayConcat({list})")
+    }
+    fn types_lists(&self) -> bool { true }
+    fn of_null_lists(&self, template: &str, lists: &[usize]) -> Option<String> {
+        let names: Vec<String> = lists.iter().map(|i| format!("synalog_l{i}")).collect();
+        let body = lists.iter().zip(&names).fold(template.to_string(), |body, (i, name)| {
+            body.replace(&format!("{{{i}}}"), &self.list_or_empty(name))
+        });
+        let null = names.iter().map(|n| format!("isNull({n})")).collect::<Vec<_>>().join(" OR ");
+        let given = lists.iter().map(|i| format!("[{{{i}}}]")).collect::<Vec<_>>().join(", ");
+        Some(format!("arrayElement(arrayMap(({}) -> if({null}, NULL, {body}), {given}), 1)", names.join(", ")))
+    }
+    fn as_row_field(&self, ty: &Type, numbers: Option<&Numbers>) -> String {
+        format!("CAST({} AS {})", as_nested(self, ty, numbers, "{0}"), nested_type(self, ty, numbers))
     }
     fn unnest_is_clause(&self) -> bool { true }
     fn except_distinct(&self) -> &'static str { "EXCEPT DISTINCT" }
@@ -3232,15 +3721,17 @@ impl Dialect for ClickHouseDialect {
         m.insert("Element", "(CASE WHEN {1} < 0 OR {1} >= length({0}) THEN NULL ELSE arrayElement({0}, toInt64({1}) + 1) END)");
         m.insert("Range", "arrayMap(x -> toInt64(x), range(toUInt64(greatest({0}, 0))))");
         m.insert("Join", "arrayStringConcat({0}, {1})");
-        // An array is never null here (splitByString of a nullable text fails).
-        // That of a null text is the null list, which is empty.
-        m.insert("Split", "if(isNull({0}), [], splitByString({1}, ifNull({0}, '')))");
+        // splitByString of a nullable text fails.
+        m.insert("Split", "if(isNull({0}), NULL, splitByString({1}, ifNull({0}, '')))");
         m.insert("ArrayConcat", "arrayConcat({0}, {1})");
         // groupArray skips nulls: the values are collected in tuples.
-        m.insert("List", "arrayMap(t -> t.1, groupArray(tuple(%s)))");
+        m.insert("List", "if(count() = 0, NULL, arrayMap(t -> t.1, groupArray(tuple(%s))))");
         // In tuples: groupUniqArray leaves a null out.
-        m.insert("Set", "arraySort(arrayMap(t -> t.1, groupUniqArray(tuple({0}))))");
-        m.insert("Agg++", "arrayFlatten(groupArray(%s))");
+        m.insert("Set", "if(count() = 0, NULL, arraySort(arrayMap(t -> t.1, groupUniqArray(tuple({0})))))");
+        static MERGED: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+        m.insert("Agg++", MERGED.get_or_init(|| {
+            format!("if(count({{0}}) = 0, NULL, arrayFlatten(groupArray({})))", ClickHouseDialect.list_or_empty("{0}"))
+        }));
         m.insert("StringAgg", "(CASE WHEN count({0}) > 0 THEN arrayStringConcat(groupArray(toString({0})), ',') END)");
         // On x86 ClickHouse computes log and exp with FastOps, which is off
         // in the ninth digit (exp(log(1000000)) is 1000000.000213). log2,
@@ -3288,15 +3779,15 @@ ArgMin(a) = SynalogHeld(a.arg, SqlExpr("tupleElement(argMin(tuple({arg}), (isNul
 ArgMax(a) = SynalogHeld(a.arg, SqlExpr("tupleElement(argMax(tuple({arg}), (isNotNull({value}), ifNull({score} <> {score}, 0), if(ifNull({score} <> {score}, 0), NULL, {score}), isNotNull({arg}), {key})), 1)", {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value)}));
 
 ArgMaxK(a, l) = SynalogHeld(a.arg, SqlExpr(
-  "arraySlice(arrayMap(t -> t.4, arrayReverseSort(groupArray(tuple({score} <> {score}, if({score} <> {score}, defaultValueOfArgumentType({score}), {score}), {key}, {arg})))), 1, {lim})",
+  "if(count() = 0, NULL, arraySlice(arrayMap(t -> t.4, arrayReverseSort(groupArray(tuple({score} <> {score}, if({score} <> {score}, defaultValueOfArgumentType({score}), {score}), {key}, {arg})))), 1, {lim}))",
   {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value), lim: l}));
 
 ArgMinK(a, l) = SynalogHeld(a.arg, SqlExpr(
-  "arraySlice(arrayMap(t -> t.4, arraySort(groupArray(tuple({score} <> {score}, if({score} <> {score}, defaultValueOfArgumentType({score}), {score}), {key}, {arg})))), 1, {lim})",
+  "if(count() = 0, NULL, arraySlice(arrayMap(t -> t.4, arraySort(groupArray(tuple({score} <> {score}, if({score} <> {score}, defaultValueOfArgumentType({score}), {score}), {key}, {arg})))), 1, {lim}))",
   {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value), lim: l}));
 
 Array(a) = SynalogHeld(a.value, SqlExpr(
-  "arrayMap(t -> t.2, arraySort(t -> t.1, groupArray(tuple({key}, {value}))))",
+  "if(count() = 0, NULL, arrayMap(t -> t.2, arraySort(t -> t.1, groupArray(tuple({key}, {value})))))",
   {arg: a.arg, value: a.value, key: SynalogOrderKey(a.arg), score: SynalogOrderKey(a.value)}));
 "#
     }
@@ -3310,7 +3801,7 @@ Array(a) = SynalogHeld(a.value, SqlExpr(
         match ty {
             Type::Number => "Nullable(Float64)".to_string(),
             Type::Bool => "Nullable(Bool)".to_string(),
-            Type::List(inner) => format!("Array({})", self.scalar_sql_type(inner)),
+            Type::List(inner) => format!("Array({})", nested_type(self, inner, None)),
             _ => "Nullable(String)".to_string(),
         }
     }
@@ -3318,13 +3809,13 @@ Array(a) = SynalogHeld(a.value, SqlExpr(
     fn row_field_type(&self, ty: &Type, numbers: Option<&Numbers>) -> String {
         match ty {
             Type::Number if numbers == Some(&Numbers::Of(Number::Int)) => "Nullable(Int64)".to_string(),
-            Type::List(inner) => format!("Array({})", self.row_field_type(inner, numbers)),
+            Type::List(inner) => format!("Array({})", nested_type(self, inner, numbers)),
             Type::Record { fields, .. } => {
                 let mut items: Vec<(&String, &Type)> = fields.iter().collect();
                 items.sort_by(|a, b| a.0.cmp(b.0));
                 let parts: Vec<String> = items
                     .iter()
-                    .map(|(k, t)| format!("{} {}", self.record_field(k), self.row_field_type(t, numbers.and_then(|n| n.field(k)))))
+                    .map(|(k, t)| format!("{} {}", self.record_field(k), nested_type(self, t, numbers.and_then(|n| n.field(k)))))
                     .collect();
                 format!("Tuple({})", parts.join(", "))
             }
@@ -3337,10 +3828,10 @@ Array(a) = SynalogHeld(a.value, SqlExpr(
         // sorted, as `row_field_type` writes a nested record's.
         let mut fs: Vec<Field> = fields.to_vec();
         fs.sort_by(|a, b| a.0.cmp(b.0));
-        let vals: Vec<&str> = fs.iter().map(|t| t.1).collect();
+        let vals: Vec<String> = fs.iter().map(|t| as_nested(self, t.2, t.3, t.1)).collect();
         let types: Vec<String> = fs
             .iter()
-            .map(|t| format!("{} {}", self.record_field(t.0), self.row_field_type(t.2, t.3)))
+            .map(|t| format!("{} {}", self.record_field(t.0), nested_type(self, t.2, t.3)))
             .collect();
         format!("CAST(tuple({}) AS Tuple({}))", vals.join(", "), types.join(", "))
     }
@@ -3388,6 +3879,45 @@ fn mysql_scalar_key(v: &str) -> String {
          WHEN {text} LIKE '%e%' THEN CONCAT('3', LPAD({exponent}, 3, '0'), {mantissa}) \
          ELSE CONCAT('2', {fixed}, '1') END"
     )
+}
+
+/// The type of a list's element or a record's field: a list or a record in it
+/// may be null.
+fn nested_type(dialect: &ClickHouseDialect, ty: &Type, numbers: Option<&Numbers>) -> String {
+    let own = dialect.row_field_type(ty, numbers);
+    match ty {
+        Type::List(_) => format!("Variant({own})"),
+        Type::Record { .. } => format!("Nullable({own})"),
+        _ => own,
+    }
+}
+
+/// `sql`, of type `ty`, ready for a cast to `nested_type`: a cast to a Variant
+/// takes a value of its very type only, so lists are cast one by one.
+fn as_nested(dialect: &ClickHouseDialect, ty: &Type, numbers: Option<&Numbers>, sql: &str) -> String {
+    match ty {
+        _ if sql == "null" => sql.to_string(),
+        // Named, as it is read several times: an aggregate's type is no constant
+        // there, and casts in casts would double the query each.
+        _ if (matches!(ty, Type::List(_)) || holds_list(ty)) && !sql.chars().all(|c| c.is_alphanumeric() || c == '_') => {
+            format!("arrayElement(arrayMap(synalog_c -> {}, [{sql}]), 1)", as_nested(dialect, ty, numbers, "synalog_c"))
+        }
+        Type::List(inner) => {
+            let element = format!("synalog_e{}", sql.matches("synalog_e").count());
+            let list = match holds_list(ty) {
+                true => format!("arrayMap({element} -> {}, {})", as_nested(dialect, inner, numbers, &element), dialect.list_or_empty(sql)),
+                false => format!("ifNull({sql}, [])"),
+            };
+            format!("if(isNull({sql}), NULL, CAST({list} AS {}))", dialect.row_field_type(ty, numbers))
+        }
+        Type::Record { .. } if holds_list(ty) => {
+            let values: Vec<String> = fields_in_order(ty).iter().map(|(f, t)| {
+                as_nested(dialect, t, numbers.and_then(|n| n.field(f)), &dialect.subscript(sql, f, false))
+            }).collect();
+            format!("if(isNull({sql}), NULL, CAST(tuple({}) AS {}))", values.join(", "), dialect.row_field_type(ty, numbers))
+        }
+        _ => sql.to_string(),
+    }
 }
 
 impl Dialect for MySqlDialect {
@@ -3497,11 +4027,7 @@ impl Dialect for MySqlDialect {
              ROW_NUMBER() OVER (ORDER BY synalog_i.v IS NULL, synalog_i.k) AS n FROM {items}{once}) AS synalog_q) END)"
         ))
     }
-    fn list_with_one_zero(&self) -> String {
-        "(CASE WHEN {0} IS NULL THEN NULL ELSE (SELECT COALESCE(JSON_ARRAYAGG(IF(synalog_z.v = CAST(0 AS JSON), CAST(0 AS JSON), synalog_z.v)), JSON_ARRAY()) \
-         FROM JSON_TABLE({0}, '$[*]' COLUMNS (v JSON PATH '$')) AS synalog_z) END)".to_string()
-    }
-    fn zeros_apart(&self, function: &str) -> bool { matches!(function, "Set" | "Unique" | "Mode") }
+    fn zeros_apart(&self, function: &str) -> bool { matches!(function, "Mode") }
     fn name(&self) -> &'static str { "mysql" }
     fn double_type(&self) -> &'static str { "DOUBLE" }
     fn string_cast(&self, expr: &str) -> String { format!("CAST({} AS CHAR)", expr) }
@@ -3593,6 +4119,7 @@ impl Dialect for MySqlDialect {
 
     fn built_in_functions(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
+        m.insert("MagicalEntangle", "(CASE WHEN {1} = 0 THEN {0} ELSE NULL END)");
         // The order of a value for ArgMin and ArgMax, a null last. COALESCE:
         // a number is no column's place (`ORDER BY 1`).
         m.insert("SynalogAscending", "COALESCE({0}) IS NULL ASC, COALESCE({0}) ASC");
@@ -3679,7 +4206,7 @@ impl Dialect for MySqlDialect {
         m.insert("SynalogPicked", "{1}");
         // What an aggregate gives, which holds the values of `{0}` (`numbers_of`).
         m.insert("SynalogHeld", "{1}");
-        m.insert("Set", "(CASE WHEN COUNT(*) = 0 THEN NULL ELSE (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(COALESCE(CAST(synalog_o.v AS CHAR), 'null') ORDER BY synalog_o.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM (SELECT synalog_e.v, ROW_NUMBER() OVER (ORDER BY synalog_e.v IS NULL, synalog_e.v) AS n FROM (SELECT JSON_ARRAYAGG({0}) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (v JSON PATH '$')) AS synalog_e GROUP BY synalog_e.v) AS synalog_o) END)");
+        m.insert("Set", "(CASE WHEN COUNT(*) = 0 THEN NULL ELSE (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(COALESCE(CAST(synalog_o.v AS CHAR), 'null') ORDER BY synalog_o.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM (SELECT synalog_e.v, ROW_NUMBER() OVER (ORDER BY synalog_e.v IS NULL, synalog_e.v) AS n FROM (SELECT JSON_ARRAYAGG({0}) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (v JSON PATH '$')) AS synalog_z, LATERAL (SELECT IF(synalog_z.v = CAST(0 AS JSON), CAST(0 AS JSON), synalog_z.v) AS v) AS synalog_e GROUP BY synalog_e.v) AS synalog_o) END)");
         // Lists of no element concatenated are an empty one; no list, null.
         m.insert("Agg++", "(CASE WHEN COUNT({0}) > 0 THEN CAST(CONCAT('[', COALESCE(GROUP_CONCAT(NULLIF(SUBSTR(CAST({0} AS CHAR), 2, CHAR_LENGTH(CAST({0} AS CHAR)) - 2), '') SEPARATOR ','), ''), ']') AS JSON) END)");
         m.insert("ArrayConcat", "JSON_MERGE_PRESERVE({0}, {1})");
@@ -3692,7 +4219,7 @@ impl Dialect for MySqlDialect {
         // Null for a null list; values compared as JSON (numbers as numbers).
         // GROUP_CONCAT orders JSON's fractions wrong; ORDER BY does not.
         m.insert("Sort", "(CASE WHEN {0} IS NULL THEN NULL ELSE (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(COALESCE(CAST(synalog_o.v AS CHAR), 'null') ORDER BY synalog_o.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM (SELECT synalog_e.v, ROW_NUMBER() OVER (ORDER BY synalog_e.v IS NULL, synalog_e.v) AS n FROM (SELECT {0} AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (v JSON PATH '$')) AS synalog_e) AS synalog_o) END)");
-        m.insert("Unique", "(CASE WHEN {0} IS NULL THEN NULL ELSE (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(COALESCE(CAST(synalog_o.v AS CHAR), 'null') ORDER BY synalog_o.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM (SELECT synalog_e.v, ROW_NUMBER() OVER (ORDER BY synalog_e.v IS NULL, synalog_e.v) AS n FROM (SELECT {0} AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (v JSON PATH '$')) AS synalog_e GROUP BY synalog_e.v) AS synalog_o) END)");
+        m.insert("Unique", "(CASE WHEN {0} IS NULL THEN NULL ELSE (SELECT COALESCE(CAST(CONCAT('[', GROUP_CONCAT(COALESCE(CAST(synalog_o.v AS CHAR), 'null') ORDER BY synalog_o.n SEPARATOR ','), ']') AS JSON), JSON_ARRAY()) FROM (SELECT synalog_e.v, ROW_NUMBER() OVER (ORDER BY synalog_e.v IS NULL, synalog_e.v) AS n FROM (SELECT {0} AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (v JSON PATH '$')) AS synalog_z, LATERAL (SELECT IF(synalog_z.v = CAST(0 AS JSON), CAST(0 AS JSON), synalog_z.v) AS v) AS synalog_e GROUP BY synalog_e.v) AS synalog_o) END)");
         m.insert("Median", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE (CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(GROUP_CONCAT({0} ORDER BY {0} SEPARATOR ','), ',', FLOOR((COUNT({0}) + 1) / 2)), ',', -1) AS DOUBLE) + CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(GROUP_CONCAT({0} ORDER BY {0} SEPARATOR ','), ',', FLOOR(COUNT({0}) / 2) + 1), ',', -1) AS DOUBLE)) / 2 END)");
         // The `{1}` quantile, exact: between the two values around it, linearly.
         m.insert("Quantile", "(CASE WHEN COUNT({0}) = 0 THEN NULL ELSE CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(GROUP_CONCAT({0} ORDER BY {0} SEPARATOR ','), ',', FLOOR((COUNT({0}) - 1) * {1}) + 1), ',', -1) AS DOUBLE) + ((COUNT({0}) - 1) * {1} - FLOOR((COUNT({0}) - 1) * {1})) * (CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(GROUP_CONCAT({0} ORDER BY {0} SEPARATOR ','), ',', CEIL((COUNT({0}) - 1) * {1}) + 1), ',', -1) AS DOUBLE) - CAST(SUBSTRING_INDEX(SUBSTRING_INDEX(GROUP_CONCAT({0} ORDER BY {0} SEPARATOR ','), ',', FLOOR((COUNT({0}) - 1) * {1}) + 1), ',', -1) AS DOUBLE)) END)");
@@ -3757,6 +4284,7 @@ Array(a) = SynalogHeld(a.value, SqlExpr(
     fn array_phrase(&self) -> &'static str { "JSON_ARRAY(%s)" }
     fn group_by_spec_by(&self) -> GroupBySpec { GroupBySpec::Index }
     fn decorate_combine_rule(&self) -> bool { false }
+    fn ties_outer_aggregates(&self) -> bool { true }
 
     fn scalar_sql_type(&self, ty: &Type) -> String {
         match ty {

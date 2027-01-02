@@ -10,12 +10,12 @@ WITH t_0_S AS (SELECT * FROM (
   
     SELECT
       2 AS k,
-      ARRAY[] AS l
+      CAST(ARRAY[] AS array(varchar)) AS l
    UNION ALL
   
     SELECT
       3 AS k,
-      null AS l
+      CAST(null AS array(varchar)) AS l
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

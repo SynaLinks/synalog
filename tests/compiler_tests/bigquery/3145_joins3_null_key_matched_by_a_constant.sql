@@ -6,4 +6,4 @@ SELECT
 FROM
   (SELECT 'singleton' as s) as unused_singleton
 WHERE
-  (5 = null);
+  (5 = CAST(null AS INT64));

@@ -55,6 +55,6 @@ WITH t_1_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_V.id AS id,
-  ROUND(((t_0_V.x) / NULLIF(2, 0))) AS v
+  ROUND((CAST(t_0_V.x AS FLOAT64) / NULLIF(2, 0))) AS v
 FROM
   t_1_V AS t_0_V ORDER BY id NULLS LAST;

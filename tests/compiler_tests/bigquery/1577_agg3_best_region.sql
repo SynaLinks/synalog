@@ -90,6 +90,6 @@ FROM
   t_2_Sale AS Sale
 GROUP BY region)
 SELECT
-  ARRAY_AGG(R.region order by  [R.revenue][offset(0)] desc, [R.region][offset(0)] desc limit 1)[OFFSET(0)] AS region
+  ARRAY_AGG(R.region order by R.revenue != R.revenue desc, [R.revenue][offset(0)] desc, R.region != R.region desc, [R.region][offset(0)] desc limit 1)[OFFSET(0)] AS region
 FROM
   t_1_R AS R;

@@ -31,6 +31,6 @@ WITH t_1_L AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_L.k AS k,
-  (CASE WHEN ((LEN(ARRAY_CONCAT(t_0_L.l, [1, 2]))) - (1)) < 0 THEN NULL ELSE array_extract(ARRAY_CONCAT(t_0_L.l, [1, 2]), CAST(((LEN(ARRAY_CONCAT(t_0_L.l, [1, 2]))) - (1)) + 1 AS BIGINT)) END) AS v
+  (CASE WHEN ((LEN((t_0_L.l || [1, 2]))) - (1)) < 0 THEN NULL ELSE array_extract((t_0_L.l || [1, 2]), CAST(((LEN((t_0_L.l || [1, 2]))) - (1)) + 1 AS BIGINT)) END) AS v
 FROM
   t_1_L AS t_0_L ORDER BY k;

@@ -12,7 +12,7 @@ FROM
   t_1_Items AS Items
 HAVING COUNT(*) >= 0),
 t_2_FilteredTags AS (SELECT
-  FLATTEN(COLLECT_LIST(CASE WHEN (ARRAY_SIZE(t_3_Items.tags) > 1) THEN t_3_Items.tags ELSE ARRAY() END)) AS synalog_value
+  FLATTEN(COLLECT_LIST(CASE WHEN (ARRAY_SIZE(t_3_Items.tags) > 1) THEN t_3_Items.tags ELSE CAST(ARRAY() AS ARRAY<STRING>) END)) AS synalog_value
 FROM
   t_1_Items AS t_3_Items
 HAVING COUNT(*) >= 0)

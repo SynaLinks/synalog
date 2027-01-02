@@ -6,7 +6,10 @@ SET join_use_nulls = 1;
 SET allow_experimental_correlated_subqueries = 1;
 SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
+SET allow_experimental_nullable_tuple_type = 1;
 SET transform_null_in = 1;
+SET allow_suspicious_types_in_group_by = 1;
+SET allow_suspicious_types_in_order_by = 1;
 
 WITH t_1_W AS (SELECT * FROM (
   
@@ -54,7 +57,7 @@ SELECT
   x_2 AS part
 FROM
   t_1_W AS t_0_W
-  ARRAY JOIN if(isNull(t_0_W.w), [], splitByString('''', ifNull(t_0_W.w, ''))) AS x_2
+  ARRAY JOIN arrayConcat(if(isNull(t_0_W.w), NULL, splitByString('''', ifNull(t_0_W.w, '')))) AS x_2
 WHERE
   (t_0_W.w LIKE '%''%')
 GROUP BY 1 ORDER BY part;

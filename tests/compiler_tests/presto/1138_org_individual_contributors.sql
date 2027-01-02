@@ -73,13 +73,25 @@ FROM
   t_2_Manages AS t_6_Manages
 GROUP BY 1)
 SELECT
-  Person.name AS name
+  synalog_computed.synalog_v0 AS name
 FROM
-  t_0_Person AS Person
+  (WITH synalog_read0 AS (
+    SELECT
+      Person.name AS synalog_v0
+    FROM
+      t_0_Person AS Person
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[synalog_v0] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, t_5_Boss AS t_4_Boss
+    WHERE
+      (t_4_Boss.name = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_h0
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[synalog_read0.synalog_v0] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_5_Boss AS t_4_Boss
-  WHERE
-    (t_4_Boss.name = Person.name)) IS NULL) ORDER BY name;
+  (synalog_computed.synalog_c0 IS NULL) ORDER BY name;

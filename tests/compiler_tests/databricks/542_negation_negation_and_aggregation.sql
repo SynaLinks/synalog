@@ -2,14 +2,26 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  SUM(x_2) AS t
+  SUM(synalog_computed.synalog_v0) AS t
 FROM
-  LATERAL (SELECT explode(ARRAY(1, 2, 3)) AS x_2) AS pushkin
+  (WITH synalog_read0 AS (
+    SELECT
+      x_2 AS synalog_v0
+    FROM
+      LATERAL (SELECT explode(ARRAY(1, 2, 3)) AS x_2) AS pushkin
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer
+    WHERE
+      (synalog_outer.synalog_k0 = 2)
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    (SELECT 'singleton' as s) as unused_singleton
-  WHERE
-    (x_2 = 2)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 HAVING COUNT(*) >= 0;

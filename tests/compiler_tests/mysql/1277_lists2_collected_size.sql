@@ -31,7 +31,7 @@ WITH t_3_L AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_All AS (SELECT
-  JSON_ARRAYAGG(JSON_VALUE(x_2.value, '$' RETURNING DOUBLE)) AS xs
+  JSON_ARRAYAGG(JSON_VALUE(x_2.value, '$' RETURNING SIGNED ERROR ON ERROR)) AS xs
 FROM
   t_3_L AS t_2_L, LATERAL (SELECT synalog_u.value FROM (SELECT t_2_L.l AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_2)
 SELECT

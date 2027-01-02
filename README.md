@@ -888,7 +888,7 @@ Running(customer:, day:, so_far: CumulativeSum(amount, customer, day), last_7: W
 | Trino | `trino` | |
 | Presto | `presto` | |
 | Databricks | `databricks` | Double-quoted string literals |
-| ClickHouse | `clickhouse` | 26.3 or later; a list is never null |
+| ClickHouse | `clickhouse` | 26.3 or later |
 | MySQL | `mysql` | 8.4 or later; lists and records are JSON |
 
 </div>

@@ -68,15 +68,28 @@ GROUP BY 1, 2;
 -- Interacting with table synalog_home.synalog_home.In_table
 
 SELECT
-  t_0_In.item AS item
+  synalog_computed.synalog_v0 AS item
 FROM
-  synalog_home.synalog_home.In_table AS t_0_In
+  (WITH synalog_read0 AS (
+    SELECT
+      t_0_In.item AS synalog_v0
+    FROM
+      synalog_home.synalog_home.In_table AS t_0_In
+    WHERE
+      (t_0_In.warehouse = 'east')
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[synalog_v0] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.In_table AS t_1_In
+    WHERE
+      (t_1_In.warehouse = 'south') AND
+      (t_1_In.item = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_h0
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[synalog_read0.synalog_v0] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.In_table AS t_1_In
-  WHERE
-    (t_1_In.warehouse = 'south') AND
-    (t_1_In.item = t_0_In.item)) IS NULL) AND
-  (t_0_In.warehouse = 'east') ORDER BY item;
+  (synalog_computed.synalog_c0 IS NULL) ORDER BY item;

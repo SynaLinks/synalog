@@ -17,7 +17,7 @@ WITH t_0_S AS (SELECT * FROM (
       "oslo" AS shop,
       "2026-01-17" AS day,
       "cake" AS product,
-      null AS qty,
+      CAST(null AS INT64) AS qty,
       4.0 AS price
    UNION ALL
   
@@ -62,7 +62,7 @@ WITH t_0_S AS (SELECT * FROM (
       "lima" AS shop,
       "2026-01-30" AS day,
       "tea" AS product,
-      null AS qty,
+      CAST(null AS INT64) AS qty,
       3.25 AS price
    UNION ALL
   
@@ -84,6 +84,7 @@ WITH t_0_S AS (SELECT * FROM (
       5.0 AS price
   
 ) AS UNUSED_TABLE_NAME  )
+SELECT * FROM (
 SELECT
   S.shop AS shop,
   SUM(1) AS n,
@@ -93,4 +94,5 @@ SELECT
   AVG(S.price) AS avg
 FROM
   t_0_S AS S
-GROUP BY shop ORDER BY shop NULLS LAST, n NULLS LAST, u NULLS LAST, lo NULLS LAST, hi NULLS LAST, avg NULLS LAST;
+GROUP BY shop
+) AS UNUSED_TABLE_NAME ORDER BY shop NULLS LAST, n NULLS LAST, u NULLS LAST, lo NULLS LAST, hi NULLS LAST, COALESCE(avg = avg, FALSE) DESC, avg NULLS LAST;

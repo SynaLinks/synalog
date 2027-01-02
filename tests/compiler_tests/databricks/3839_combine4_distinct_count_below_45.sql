@@ -1,7 +1,13 @@
 -- Compiled by SynaLog: logic programming for AI agents
 -- SPDX-License-Identifier: Apache-2.0
 
-WITH t_1_O AS (SELECT * FROM VALUES
+WITH t_1_C AS (SELECT * FROM VALUES
+  ("ann"),
+  ("bob"),
+  ("cid"),
+  ("dee")
+AS UNUSED_TABLE_NAME(c)),
+t_2_O AS (SELECT * FROM VALUES
   (1, "ann", 30),
   (2, "ann", 12),
   (3, "bob", 50),
@@ -9,21 +15,27 @@ WITH t_1_O AS (SELECT * FROM VALUES
   (5, "cid", 7),
   (6, "cid", 40),
   (7, "bob", 5)
-AS UNUSED_TABLE_NAME(id, c, amt)),
-t_2_C AS (SELECT * FROM VALUES
-  ("ann"),
-  ("bob"),
-  ("cid"),
-  ("dee")
-AS UNUSED_TABLE_NAME(c))
+AS UNUSED_TABLE_NAME(id, c, amt))
 SELECT
-  t_0_C.c AS c,
-  (SELECT
-  COUNT(DISTINCT O.amt) AS synalog_value
+  synalog_computed.synalog_v0 AS c,
+  COALESCE(synalog_computed.synalog_c0, 0) AS v
 FROM
-  t_1_O AS O
-WHERE
-  (O.amt < 45) AND
-  (O.c = t_0_C.c)) AS v
-FROM
-  t_2_C AS t_0_C ORDER BY c NULLS LAST;
+  (WITH synalog_read0 AS (
+    SELECT
+      t_0_C.c AS synalog_v0
+    FROM
+      t_1_C AS t_0_C
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      COUNT(DISTINCT O.amt) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, t_2_O AS O
+    WHERE
+      (O.amt < 45) AND
+      (O.c = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed ORDER BY c NULLS LAST;

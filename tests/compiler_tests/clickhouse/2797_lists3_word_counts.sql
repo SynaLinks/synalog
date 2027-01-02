@@ -6,7 +6,10 @@ SET join_use_nulls = 1;
 SET allow_experimental_correlated_subqueries = 1;
 SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
+SET allow_experimental_nullable_tuple_type = 1;
 SET transform_null_in = 1;
+SET allow_suspicious_types_in_group_by = 1;
+SET allow_suspicious_types_in_order_by = 1;
 
 WITH t_1_W AS (SELECT * FROM (
   
@@ -35,7 +38,7 @@ SELECT
   (((SUM(1)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(1)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(1)) * toInt8(1)) - (SUM(toFloat64(1)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS n
 FROM
   t_1_W AS t_0_W
-  ARRAY JOIN if(isNull(t_0_W.s), [], splitByString(' ', ifNull(t_0_W.s, ''))) AS x_2
+  ARRAY JOIN arrayConcat(if(isNull(t_0_W.s), NULL, splitByString(' ', ifNull(t_0_W.s, '')))) AS x_2
 WHERE
   (x_2 != '')
 GROUP BY 1 ORDER BY w, n;

@@ -14,6 +14,6 @@ WITH t_0_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  AVG(((V.a) / NULLIF(V.b, 0))) AS r
+  AVG((CAST(V.a AS FLOAT64) / NULLIF(V.b, 0))) AS r
 FROM
   t_0_V AS V;

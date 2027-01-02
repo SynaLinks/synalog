@@ -10,7 +10,7 @@ WITH t_0_V AS (SELECT * FROM (
   
     SELECT
       2 AS id,
-      null AS z
+      CAST(null AS STRING) AS z
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

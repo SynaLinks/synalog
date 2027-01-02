@@ -22,7 +22,7 @@
 //   - Annotation validation: CheckAnnotatedObjects() — verify annotations target existing predicates.
 // Implemented: PerformIterationClosure, SelectAsRecord, iterations initialization, type_inference module.
 
-use super::numbers::{is_null, numbers_of, Numbers, VariableTypes};
+use super::numbers::{numbers_of, Numbers, VariableTypes};
 use std::collections::{HashMap, HashSet};
 use std::cell::RefCell;
 use indexmap::IndexMap;
@@ -633,7 +633,7 @@ impl SynalogProgram {
             crate::compiler::functors::unfold_recursion(&raw_rule_list, engine)?;
 
         // Step 2: Run @Make functors
-        let (extended_rules, functors_args_of) =
+        let (mut extended_rules, functors_args_of) =
             crate::compiler::functors::run_makes_with_deps(&unfolded_rules)?;
 
         // The raw-SQL escape hatches are refused before the library is
@@ -647,6 +647,8 @@ impl SynalogProgram {
                 return Err(CompileError::verification(e.to_string()));
             }
         }
+
+        crate::compiler::write_out_rest(&mut extended_rules);
 
         // Step 3: Add library program rules
         let dialect = dialects::get(engine)?;
@@ -779,8 +781,8 @@ impl SynalogProgram {
     /// Take the types a database has of its tables' columns, by table and
     /// column, for those the program does not declare.
     pub fn know_types(&mut self, types: &HashMap<String, HashMap<String, DeclaredType>>) -> CompileResult<()> {
-        // The SQL depends on which columns are lists of lists, and on every
-        // field of a record that is compared.
+        // No SQL is right without knowing which columns are lists of lists, and
+        // every field of a record that is compared.
         fn holds_nested(of: &DeclaredType) -> bool {
             match of {
                 DeclaredType::List(inner) => matches!(**inner, DeclaredType::List(_)) || holds_nested(inner),
@@ -790,8 +792,9 @@ impl SynalogProgram {
         }
         let columns = || types.values().flat_map(HashMap::values);
         let nested = columns().any(holds_nested);
-        // `ToInt64` of a text is not that of a number.
-        if nested || columns().any(|of| *of == DeclaredType::Str) {
+        // `ToInt64` of a text is not that of a number; a list collected from a
+        // column has its type.
+        if columns().next().is_some() {
             match Self::run_typechecker(&self.rules, types) {
                 Ok(inferred) => (self.typing_preamble, self.predicate_signatures, self.predicate_types) = inferred,
                 Err(error) if nested => return Err(error),
@@ -818,6 +821,10 @@ impl SynalogProgram {
         }
         // Not known of itself, while its rules are read.
         self.column_numbers.borrow_mut().insert(key.clone(), None);
+        // What a stored table holds is not known but by its declaration.
+        if self.get_predicate_rules(predicate).is_empty() {
+            return None;
+        }
         // The names given while only looking are free again.
         let names = self.allocator.borrow().clone();
         let numbers: Vec<Option<Numbers>> = self
@@ -827,7 +834,7 @@ impl SynalogProgram {
                 let Ok(s) = self.rule_structure(rule, None, None, false) else { return Some(None) };
                 let value = s.select.get(column)?;
                 // A recursion starts from `nil`, which has no row.
-                if is_null(value) || s.tables.values().any(|table| table == "nil") {
+                if s.tables.values().any(|table| table == "nil") {
                     return None;
                 }
                 let mut variables: HashMap<String, Numbers> = HashMap::new();
@@ -952,7 +959,7 @@ impl SynalogProgram {
                 .and_then(|f| jget(f, "value"))
                 .and_then(|v| jget(v, "expression"));
             let ty = self.aggregation_result_type(agg_name, operand, body);
-            return type_to_psql(&ty);
+            return super::dialects::type_to_psql(&ty);
         }
         None
     }
@@ -1243,7 +1250,11 @@ impl SynalogProgram {
 
     /// The predicate's `@OrderBy`, by the types of its columns.
     fn order_by_clause(&self, name: &str) -> String {
-        self.annotations.order_by_clause_of(name, &|column| self.predicate_types.get(name)?.get(column).cloned())
+        self.annotations.order_by_clause_of(
+            name,
+            &|column| self.predicate_types.get(name)?.get(column).cloned(),
+            &|column| self.column_numbers(name, column).and_then(|n| n.number()) == Some(super::numbers::Number::Float),
+        )
     }
 
     /// The predicate's `@OrderBy` where its query keeps it: under its
@@ -1287,7 +1298,19 @@ impl SynalogProgram {
         // A rule that fails to compile because it is unsafe (a variable never
         // given a value) fails on the compiler's own variable names (`x_1`):
         // say what the verifier says instead, with the names the rule uses.
-        self.rule_sql(rule, external_vocabulary, external_types, is_combine, must_not_be_nil)
+        self.single_rule_sql_of_rows(rule, external_vocabulary, external_types, is_combine, must_not_be_nil, None)
+    }
+
+    fn single_rule_sql_of_rows(
+        &self,
+        rule: &Json,
+        external_vocabulary: Option<&HashMap<String, String>>,
+        external_types: Option<&VariableTypes>,
+        is_combine: bool,
+        must_not_be_nil: bool,
+        outer_rows: Option<rule_translate::OuterRows>,
+    ) -> CompileResult<String> {
+        self.rule_sql(rule, external_vocabulary, external_types, is_combine, must_not_be_nil, outer_rows)
             .map_err(|error| {
                 let given = external_vocabulary.into_iter().flatten().map(|(v, _)| written_name(v)).collect();
                 match crate::verifier::check_rule_safety_in(&with_written_names(rule), &given).into_iter().next() {
@@ -1304,9 +1327,11 @@ impl SynalogProgram {
         external_types: Option<&VariableTypes>,
         is_combine: bool,
         must_not_be_nil: bool,
+        outer_rows: Option<rule_translate::OuterRows>,
     ) -> CompileResult<String> {
         let dialect = dialects::get(self.annotations.engine())?;
         let mut s = self.rule_structure(rule, external_vocabulary, external_types, is_combine)?;
+        s.outer_rows = outer_rows;
 
         // Check for nil tables or nil calls in unnestings or select expressions
         fn contains_nil_predicate(json: &Json) -> bool {
@@ -1384,7 +1409,24 @@ impl SynalogProgram {
         // Get dialect early to check decorate_combine_rule setting
         let dialect = dialects::get(self.annotations.engine())?;
 
-        let r = if is_combine && dialect.decorate_combine_rule() {
+        // Reads outer values, and none of its own rows: `Max{ g :- P() }`.
+        let reads_outer = || {
+            let Some(aggregated) = super::expr_translate::aggregated_value(rule) else { return false };
+            let (mut read, mut own, mut all) = (HashSet::new(), HashSet::new(), HashSet::new());
+            rule_translate::all_mentioned_variables_impl(aggregated, &mut read, true);
+            rule_translate::all_mentioned_variables_impl(rule, &mut all, true);
+            for conjunct in super::expr_translate::conjuncts_of(rule).into_iter().flatten().map(|c| c.as_object()) {
+                let rows = conjunct.get("predicate")
+                    .filter(|p| !rule_translate::built_in_function_names().contains(p.as_object()["predicate_name"].as_str()))
+                    .or_else(|| conjunct.get("inclusion").map(|i| &i.as_object()["element"]));
+                if let Some(rows) = rows {
+                    rule_translate::all_mentioned_variables_impl(rows, &mut own, true);
+                }
+            }
+            let outer = |v: &String| external_vocabulary.is_some_and(|o| o.contains_key(v));
+            !read.is_empty() && all.iter().any(outer) && !read.iter().any(|v| own.contains(v) && !outer(v))
+        };
+        let r = if is_combine && (dialect.decorate_combine_rule() || dialect.ties_outer_aggregates() && reads_outer()) {
             let var = self.allocator.borrow_mut().alloc_var();
             rule_translate::decorate_combine_rule(rule, &var)
         } else {
@@ -1699,10 +1741,14 @@ impl SynalogProgram {
         // definition precedes every statement calling it.
         let definitions = dialects::get(engine)?.function_definitions();
         let define = |sql: &mut String| {
-            let needed: Vec<&str> = definitions.iter()
-                .filter(|(function, _)| sql.contains(&format!("{function}(")))
-                .map(|(_, definition)| *definition)
-                .collect();
+            // One may call those before it.
+            let needed = definitions.iter().rev().fold(Vec::new(), |mut needed: Vec<&str>, (function, definition)| {
+                let call = format!("{function}(");
+                if sql.contains(&call) || needed.iter().any(|d| d.contains(&call)) {
+                    needed.insert(0, definition);
+                }
+                needed
+            });
             if !needed.is_empty() {
                 *sql = format!("{}\n{}", needed.join("\n"), sql);
             }
@@ -2759,15 +2805,19 @@ impl<'a> SubqueryTranslator for UniverseSubqueryTranslator<'a> {
             .single_rule_sql(rule, Some(external_vocabulary), Some(external_types), is_combine, false)
     }
 
-    fn combine_psql_type(&self, combine: &Json) -> Option<String> {
-        self.program.combine_psql_type(combine)
+    fn translate_rule_of_rows(
+        &self,
+        rule: &Json,
+        external_vocabulary: &HashMap<String, String>,
+        external_types: &VariableTypes,
+        outer_rows: rule_translate::OuterRows,
+    ) -> CompileResult<String> {
+        self.program
+            .single_rule_sql_of_rows(rule, Some(external_vocabulary), Some(external_types), true, false, Some(outer_rows))
     }
 
-    fn column_psql_type(&self, predicate: &str, column: &str) -> Option<String> {
-        if self.program.annotations.engine() != "psql" {
-            return None;
-        }
-        self.column_type(predicate, column).as_ref().and_then(type_to_psql)
+    fn combine_psql_type(&self, combine: &Json) -> Option<String> {
+        self.program.combine_psql_type(combine)
     }
 
     fn column_type(&self, predicate: &str, column: &str) -> Option<Type> {
@@ -2827,20 +2877,6 @@ fn engine_keywords(engine: &str) -> &'static [&'static str] {
 fn jget<'a>(node: &'a Json, key: &str) -> Option<&'a Json> {
     match node {
         Json::Object(o) => o.get(key),
-        _ => None,
-    }
-}
-
-/// Map an inferred `Type` to its PostgreSQL type name (logica's `PsqlType`).
-/// None when the type is not known: no cast is better than a wrong one
-/// (`CAST('ant' AS numeric)` fails).
-fn type_to_psql(t: &Type) -> Option<String> {
-    match t {
-        Type::Number => Some("numeric".to_string()),
-        Type::String => Some("text".to_string()),
-        Type::Bool => Some("bool".to_string()),
-        Type::List(element) if matches!(**element, Type::List(_)) => Some("jsonb[]".to_string()),
-        Type::List(element) => type_to_psql(element).map(|e| format!("{}[]", e)),
         _ => None,
     }
 }

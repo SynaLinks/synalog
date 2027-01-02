@@ -15,7 +15,7 @@ WITH t_1_V AS (SELECT * FROM (
   
     SELECT
       3 AS k,
-      null AS v
+      CAST(null AS ARRAY<INT64>) AS v
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

@@ -99,22 +99,41 @@ GROUP BY 1;
 -- Interacting with table synalog_home.synalog_home.D
 
 SELECT
-  t_1_D.d AS first,
-  MIN(t_2_D.d) AS last
+  synalog_computed.synalog_v0 AS first,
+  MIN(synalog_computed.synalog_v1) AS last
 FROM
-  synalog_home.synalog_home.D AS t_1_D, synalog_home.synalog_home.D AS t_2_D
+  (WITH synalog_read0 AS (
+    SELECT
+      t_1_D.d AS synalog_v0,
+      t_2_D.d AS synalog_v1
+    FROM
+      synalog_home.synalog_home.D AS t_1_D, synalog_home.synalog_home.D AS t_2_D
+    WHERE
+      (t_2_D.d >= t_1_D.d)
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0, synalog_s1.synalog_value AS synalog_c1
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.D AS t_3_D
+    WHERE
+      (t_3_D.d = ((synalog_outer.synalog_k0) - (1)))
+    GROUP BY synalog_outer.synalog_h0
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON))
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h1 AS synalog_h1
+    FROM
+      (SELECT DISTINCT synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.D AS t_4_D
+    WHERE
+      (t_4_D.d = ((synalog_outer.synalog_k1) + (1)))
+    GROUP BY synalog_outer.synalog_h1
+  ) AS synalog_s1 ON synalog_s1.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON))) AS synalog_computed
 WHERE
-  (t_2_D.d >= t_1_D.d) AND
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.D AS t_3_D
-  WHERE
-    (t_3_D.d = ((t_1_D.d) - (1)))) IS NULL) AND
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.D AS t_4_D
-  WHERE
-    (t_4_D.d = ((t_2_D.d) + (1)))) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL) AND
+  (synalog_computed.synalog_c1 IS NULL)
 GROUP BY 1 ORDER BY first, last;

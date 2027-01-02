@@ -36,15 +36,28 @@ FROM
   t_1_U_MultBodyAggAux AS U_MultBodyAggAux
 GROUP BY 1)
 SELECT
-  U.x AS x
+  synalog_computed.synalog_v0 AS x
 FROM
-  t_0_U AS U
+  (WITH synalog_read0 AS (
+    SELECT
+      U.x AS synalog_v0
+    FROM
+      t_0_U AS U
+    WHERE
+      (U.x > 7)
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, t_2_A AS t_5_A, t_3_B AS t_6_B
+    WHERE
+      (t_6_B.x = t_5_A.x) AND
+      (synalog_outer.synalog_k0 = t_5_A.x)
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
 WHERE
-  (U.x > 7) AND
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_2_A AS t_5_A, t_3_B AS t_6_B
-  WHERE
-    (t_6_B.x = t_5_A.x) AND
-    (U.x = t_5_A.x)) IS NULL) ORDER BY x NULLS LAST;
+  (synalog_computed.synalog_c0 IS NULL) ORDER BY x NULLS LAST;

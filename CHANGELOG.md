@@ -37,6 +37,7 @@ carries it.
 - The other errors of the verifier that only stated the problem say how to fix it too: an unbound variable, an arity mismatch, an unknown column, a reserved name, a directive, a functor, a front matter name. So do the errors of the command line, the project file and the files to load (`synalog run p.l V` is answered with the order to write), and the syntax and compile errors a program can cause: `Could not parse proposition` shows the forms a condition takes, and `and` between conditions is answered with `,` (it was `&&`, which holds inside a value only). One about a predicate that does not exist is worded as everywhere else, with the closest name: `@OrderBy(Zed): undefined predicate 'Zed': ...`.
 - `check` refuses a lowercase function in a value (`upper(s)`, `foo(x)`), which it let through as a table for the database to refuse, and suggests the built-in it stands for.
 - `check` and the compiler refuse a built-in function given too few or too many arguments, and say which it takes. The extra ones were ignored without a word: `Range(3, 5)` ran as `Range(3)`, `Div(7, 2, 9)` as `Div(7, 2)`. `Log` takes one argument on every engine: SQLite alone took a base.
+- A list of values of two types, `[1, "a"]` or `[[1], ["a"]]`, is refused when compiling, as a type error: only its first value was looked at, and some engines refused it, others not.
 
 ### Fixed
 
@@ -100,10 +101,24 @@ carries it.
 - PostgreSQL: `is` against a column of nulls only was a type error.
 - Python 3.10, which has DuckDB 1: a csv's whole numbers past 64 bits lost their digits, and a time with a zone could not be read (`pytz` is now installed there).
 - PostgreSQL: of two runs that wrote the same grounded table, or needed the same new record type, for the first time at once, one failed with `duplicate key value`. They take turns.
-- ClickHouse: a decimal divided was cut to its scale (`10.25 / 2` gave 5.12), and `Size(Split(null, ","))` was 1; it is the size of a null list there, 0.
-- BigQuery: `==` compares lists; a list of lists, which BigQuery does not have, is refused by `compile` with what to write instead.
+- ClickHouse: a decimal divided was cut to its scale (`10.25 / 2` gave 5.12).
+- BigQuery: a null, an empty list, or a record holding one, written beside a text, a list or a record was refused (`STRUCT(null)` is a whole number's there); so were lists of whole numbers beside lists of floats, `%` of a fraction, a comparison with a null written out, `Mode=`, a text with a line break, and grouping by a list. Lists compare with `==`, and lists and records are ordered by what they hold, as on the other engines (`[2]` before `[10]`).
+- BigQuery: `synalog search` failed on every predicate (`REGEXP_LIKE` does not exist there). A null came first in `Sort`, `Unique` and `Set`, and made `!(x in [1, null])` null; a NaN equalled nothing and came first; a window per fraction was refused; `TryCast(x, "INTEGER")` kept numbers past 32 bits; a decimal divided kept 9 digits; `Join` of nulls alone was refused; the types of stored columns were not read. All are as on the other engines.
+- SQLite, MySQL, Databricks, BigQuery: in the order of a window (`CumulativeSum(x, group, t)`), a row with a null came first; it comes last, as on the other engines and as with `@OrderBy`.
+- ClickHouse: `@OrderBy(P, "x desc")` put a NaN after the numbers; it is the greatest, as elsewhere.
+- BigQuery: lists of lists work (an inner list is held in a record, `{synalog_l: [1, 2]}`, in the SQL and in the tables it writes; `synalog run` gives the list).
+- ClickHouse: a list collected from a number column of a table the program does not declare was read as a list of texts when its elements were.
 - Two files of the same name in two folders can be imported together (`import north.sales.P; import south.sales.S;`).
 - An error about several variables or predicates names the same one at every run.
+- A null list is null on ClickHouse, as on the other engines, and not an empty list: its `Size` is null, `l is null` holds, and a `List` of no rows is null.
+- An empty list or one of nulls (`[]`, `[null]`) goes with any other list on every engine: in `if`, `Coalesce`, `==`, `is`, `in`, `ArrayConcat`, the rules of a predicate and the fields of a record. PostgreSQL, Trino, Presto, Databricks and ClickHouse refused some of them, whose type they did not know.
+- `ArrayConcat` with a null list is null on DuckDB and PostgreSQL too, which took it for an empty one.
+- An aggregate per row may read its row anywhere (`combine += a :- T(v: a), a > b`, inside another, in `@OrderBy`, in an aggregate) on ClickHouse, Trino, Presto and Databricks, which refused it or, ClickHouse, could count rows twice.
+- Databricks: an aggregate per row (`Sum{ v :- V(k:, v:) }`, `Max{ x :- x in l }`) of a table that several rules define stopped on Spark with "key not found".
+- BigQuery: assertions are proved, as on the other engines.
+- An aggregate per row of its row's values alone (`Max{ g :- P(f:), f >= g }`) is one per row on MySQL, which gave one row for the whole query, and on BigQuery.
+- `T(k:, ..r)`, every column of `T` but `k`, and a column of it, `r.x`, work on every engine: the SQL was BigQuery's. Of a table whose columns are not declared, DuckDB, Databricks, ClickHouse and BigQuery only.
+- A whole number compared with a NaN on Presto, and a list with a written one that holds a null on Trino, no longer stop the query.
 
 ## 3.1.0 - 2026-12-23
 

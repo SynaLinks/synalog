@@ -10,7 +10,7 @@ WITH t_1_L AS (SELECT * FROM (
   
     SELECT
       2 AS id,
-      ARRAY[] AS l
+      CAST(ARRAY[] AS ARRAY<INT64>) AS l
    UNION ALL
   
     SELECT

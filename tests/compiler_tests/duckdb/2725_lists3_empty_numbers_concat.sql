@@ -26,6 +26,6 @@ WITH t_0_F AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   F.k AS k,
-  LEN(ARRAY_CONCAT(F.l, [9])) AS n
+  LEN((F.l || [9])) AS n
 FROM
   t_0_F AS F ORDER BY k;

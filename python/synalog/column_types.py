@@ -30,7 +30,7 @@ _SQLITE_HOLDS = {
 
 #: Where a NaN is not equal to itself, or -0.0 not always to 0.0: the SQL then
 #: depends on which columns are floats.
-_FLOATS_APART = ("clickhouse", "trino", "presto", "databricks", "mysql")
+_FLOATS_APART = ("clickhouse", "trino", "presto", "databricks", "mysql", "bigquery")
 
 #: The unsigned integers of MySQL, DuckDB and ClickHouse, where a type ends: a
 #: record's field may have the name of a type.
@@ -63,7 +63,10 @@ def types_held(source: str, engine: str, s: Session, import_root=None) -> dict[s
     for table in tables_read(source, engine, import_root):
         try:
             name = _synalog.table_reference(table, engine)
-            rows = s.run(_GRIDS.format(name.replace("'", "''")) if engine == "psql" else f"DESCRIBE {name}")[1]
+            if engine == "bigquery":  # It has no DESCRIBE.
+                rows = s.columns(name)
+            else:
+                rows = s.run(_GRIDS.format(name.replace("'", "''")) if engine == "psql" else f"DESCRIBE {name}")[1]
         # Each driver has its own exceptions. A table that cannot be described
         # is read as declared; the query itself says what is wrong with it.
         except Exception:  # noqa: BLE001

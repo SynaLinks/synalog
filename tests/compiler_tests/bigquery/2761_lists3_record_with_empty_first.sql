@@ -5,7 +5,7 @@ WITH t_1_R AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      STRUCT(ARRAY[] AS xs) AS r
+      STRUCT(CAST(ARRAY[] AS ARRAY<STRING>) AS xs) AS r
    UNION ALL
   
     SELECT

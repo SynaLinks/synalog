@@ -1,7 +1,33 @@
 -- Compiled by SynaLog: logic programming for AI agents
 -- SPDX-License-Identifier: Apache-2.0
 
-WITH t_1_E AS (SELECT * FROM (
+WITH t_1_D AS (SELECT * FROM (
+  
+    SELECT
+      10 AS d,
+      'sales' AS dn,
+      'paris' AS city
+   UNION ALL
+  
+    SELECT
+      20 AS d,
+      'tech' AS dn,
+      'oslo' AS city
+   UNION ALL
+  
+    SELECT
+      30 AS d,
+      'ops' AS dn,
+      'paris' AS city
+   UNION ALL
+  
+    SELECT
+      40 AS d,
+      'legal' AS dn,
+      'rome' AS city
+  
+) AS UNUSED_TABLE_NAME  ),
+t_2_E AS (SELECT * FROM (
   
     SELECT
       1 AS id,
@@ -66,40 +92,27 @@ WITH t_1_E AS (SELECT * FROM (
       30 AS d,
       2500 AS pay
   
-) AS UNUSED_TABLE_NAME  ),
-t_2_D AS (SELECT * FROM (
-  
-    SELECT
-      10 AS d,
-      'sales' AS dn,
-      'paris' AS city
-   UNION ALL
-  
-    SELECT
-      20 AS d,
-      'tech' AS dn,
-      'oslo' AS city
-   UNION ALL
-  
-    SELECT
-      30 AS d,
-      'ops' AS dn,
-      'paris' AS city
-   UNION ALL
-  
-    SELECT
-      40 AS d,
-      'legal' AS dn,
-      'rome' AS city
-  
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  t_0_D.dn AS dn,
-  COALESCE((SELECT
-  SUM(1) AS synalog_value
+  synalog_computed.synalog_v1 AS dn,
+  COALESCE(synalog_computed.synalog_c0, 0) AS n
 FROM
-  t_1_E AS E
-WHERE
-  (E.d = t_0_D.d)), 0) AS n
-FROM
-  t_2_D AS t_0_D ORDER BY dn;
+  (WITH synalog_read0 AS (
+    SELECT
+      t_0_D.d AS synalog_v0,
+      t_0_D.dn AS synalog_v1
+    FROM
+      t_1_D AS t_0_D
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      SUM(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, t_2_E AS E
+    WHERE
+      (E.d = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_h0
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON))) AS synalog_computed ORDER BY dn;

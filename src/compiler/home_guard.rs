@@ -371,7 +371,11 @@ impl<'a> Reader<'a> {
                     && is_word(rest.get(k + 4), "js")
                     && is_word(rest.get(k + 5), "as")
                     && matches!(rest.get(k + 6), Some(Raw::Str(_)));
-                self.push(if shaped { OTHER } else { FORBIDDEN });
+                // Or one of the compiler's own in SQL, to the letter.
+                let own = super::dialects::get(self.engine).is_ok_and(|d| {
+                    d.function_definitions().iter().any(|(_, sql)| lex(sql, self.engine).ends_with(&[rest, &[Raw::Semi]].concat()))
+                });
+                self.push(if shaped || own { OTHER } else { FORBIDDEN });
             }
             _ => self.push(FORBIDDEN),
         }

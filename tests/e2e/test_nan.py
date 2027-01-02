@@ -88,6 +88,14 @@ def test_a_join(engine, runner_for):
     }
 
 
+# Presto's planner stops on a whole column beside a constant NaN.
+@on
+@pytest.mark.parametrize("op", COMPARISONS)
+def test_a_whole_column_against_a_nan(engine, op, runner_for):
+    got = [int(i) for i, in rows(engine, runner_for, f"W(w: 1); W(w: 2);\nQ(n? += 1) distinct :- W(w:), V(i:, a:, b: 1.0), w {op} a;") if i is not None]
+    assert sum(got) == sum(compared(op, w, a) is True for w in (1, 2) for a in VALUES)
+
+
 @on
 def test_in_a_list(engine, runner_for):
     got = {int(i) for i, in rows(engine, runner_for, "Q(i:) :- V(i:, a:, b:), a in [b, 1.0];")}
@@ -106,6 +114,24 @@ def test_the_greatest_and_the_least(engine, name, pick, runner_for):
     rule = f"Q(i:, c: {name}(a, b)) :- V(i:, a:, b:), a is not null, b is not null;"
     for i, c in rows(engine, runner_for, rule):
         assert same(c, pick(PAIRS[int(i)], key=rank)), (PAIRS[int(i)], c)
+
+
+@on
+@pytest.mark.parametrize("descending", [False, True])
+@pytest.mark.parametrize("nulls_first", [False, True])
+def test_an_order(engine, descending, nulls_first, runner_for):
+    item = f"a{' desc' if descending else ''}{' nulls first' if nulls_first else ''}"
+    got = [a for a, in rows(engine, runner_for, f'@OrderBy(Q, "{item}");\nQ(a:) distinct :- V(a:);')]
+    numbers = [1.0, 2.0, NAN][:: -1 if descending else 1]
+    expected = [None, *numbers] if nulls_first else [*numbers, None]
+    assert len(got) == 4 and all(same(g, e) for g, e in zip(got, expected)), got
+
+
+@on
+def test_a_window(engine, runner_for):
+    rule = "W(a:) distinct :- V(a:);\nQ(a:, n: CumulativeSum(1, 1, a), alone: CumulativeSum(1, a, 1)) :- W(a:);"
+    got = {"null" if a is None else rank(float(a)): (int(n), int(alone)) for a, n, alone in rows(engine, runner_for, rule)}
+    assert got == {1.0: (1, 1), 2.0: (2, 1), math.inf: (3, 1), "null": (4, 1)}
 
 
 @on

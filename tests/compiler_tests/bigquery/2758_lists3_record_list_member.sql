@@ -10,7 +10,7 @@ WITH t_1_R AS (SELECT * FROM (
   
     SELECT
       2 AS id,
-      STRUCT("b" AS name, ARRAY[] AS tags) AS r
+      STRUCT("b" AS name, CAST(ARRAY[] AS ARRAY<STRING>) AS tags) AS r
    UNION ALL
   
     SELECT

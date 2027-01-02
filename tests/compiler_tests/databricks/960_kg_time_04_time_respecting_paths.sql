@@ -628,22 +628,40 @@ FROM
   t_1_ReachedBy_MultBodyAggAux_f12 AS ReachedBy_MultBodyAggAux_f12
 GROUP BY 1, 2, 3, 4)
 SELECT
-  ReachedBy_sn_step.source AS source,
-  ReachedBy_sn_step.target AS target,
-  ReachedBy_sn_step.valid_from AS valid_from,
-  ReachedBy_sn_step.valid_to AS valid_to
+  synalog_computed.synalog_v2 AS source,
+  synalog_computed.synalog_v3 AS target,
+  synalog_computed.synalog_v0 AS valid_from,
+  synalog_computed.synalog_v1 AS valid_to
 FROM
-  t_0_ReachedBy_sn_step AS ReachedBy_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      ReachedBy_sn_step.valid_from AS synalog_v0,
+      ReachedBy_sn_step.valid_to AS synalog_v1,
+      ReachedBy_sn_step.source AS synalog_v2,
+      ReachedBy_sn_step.target AS synalog_v3
+    FROM
+      t_0_ReachedBy_sn_step AS ReachedBy_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_read0.synalog_v3 AS synalog_v3, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1,
+      synalog_outer.synalog_k2 AS synalog_k2,
+      synalog_outer.synalog_k3 AS synalog_k3
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1, synalog_v2 AS synalog_k2, synalog_v3 AS synalog_k3 FROM synalog_read0) AS synalog_outer, synalog_home.ReachedBy_sn_full AS ReachedBy_sn_full
+    WHERE
+      (ReachedBy_sn_full.source <=> synalog_outer.synalog_k2) AND
+      (ReachedBy_sn_full.target <=> synalog_outer.synalog_k3) AND
+      (ReachedBy_sn_full.valid_from <=> synalog_outer.synalog_k0) AND
+      (ReachedBy_sn_full.valid_to <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1, synalog_outer.synalog_k2, synalog_outer.synalog_k3
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1 AND synalog_s0.synalog_k2 IS NOT DISTINCT FROM synalog_read0.synalog_v2 AND synalog_s0.synalog_k3 IS NOT DISTINCT FROM synalog_read0.synalog_v3) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.ReachedBy_sn_full AS ReachedBy_sn_full
-  WHERE
-    (ReachedBy_sn_full.source <=> ReachedBy_sn_step.source) AND
-    (ReachedBy_sn_full.target <=> ReachedBy_sn_step.target) AND
-    (ReachedBy_sn_full.valid_from <=> ReachedBy_sn_step.valid_from) AND
-    (ReachedBy_sn_full.valid_to <=> ReachedBy_sn_step.valid_to)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3, 4;
 
 INSERT INTO synalog_home.ReachedBy_sn_full SELECT * FROM synalog_home.ReachedBy_sn_new;
@@ -687,22 +705,40 @@ FROM
   t_1_ReachedBy_MultBodyAggAux_f1 AS ReachedBy_MultBodyAggAux_f1
 GROUP BY 1, 2, 3, 4)
 SELECT
-  ReachedBy_sn_back_step.source AS source,
-  ReachedBy_sn_back_step.target AS target,
-  ReachedBy_sn_back_step.valid_from AS valid_from,
-  ReachedBy_sn_back_step.valid_to AS valid_to
+  synalog_computed.synalog_v2 AS source,
+  synalog_computed.synalog_v3 AS target,
+  synalog_computed.synalog_v0 AS valid_from,
+  synalog_computed.synalog_v1 AS valid_to
 FROM
-  t_0_ReachedBy_sn_back_step AS ReachedBy_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      ReachedBy_sn_back_step.valid_from AS synalog_v0,
+      ReachedBy_sn_back_step.valid_to AS synalog_v1,
+      ReachedBy_sn_back_step.source AS synalog_v2,
+      ReachedBy_sn_back_step.target AS synalog_v3
+    FROM
+      t_0_ReachedBy_sn_back_step AS ReachedBy_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_read0.synalog_v3 AS synalog_v3, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1,
+      synalog_outer.synalog_k2 AS synalog_k2,
+      synalog_outer.synalog_k3 AS synalog_k3
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1, synalog_v2 AS synalog_k2, synalog_v3 AS synalog_k3 FROM synalog_read0) AS synalog_outer, synalog_home.ReachedBy_sn_full AS ReachedBy_sn_full
+    WHERE
+      (ReachedBy_sn_full.source <=> synalog_outer.synalog_k2) AND
+      (ReachedBy_sn_full.target <=> synalog_outer.synalog_k3) AND
+      (ReachedBy_sn_full.valid_from <=> synalog_outer.synalog_k0) AND
+      (ReachedBy_sn_full.valid_to <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1, synalog_outer.synalog_k2, synalog_outer.synalog_k3
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1 AND synalog_s0.synalog_k2 IS NOT DISTINCT FROM synalog_read0.synalog_v2 AND synalog_s0.synalog_k3 IS NOT DISTINCT FROM synalog_read0.synalog_v3) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.ReachedBy_sn_full AS ReachedBy_sn_full
-  WHERE
-    (ReachedBy_sn_full.source <=> ReachedBy_sn_back_step.source) AND
-    (ReachedBy_sn_full.target <=> ReachedBy_sn_back_step.target) AND
-    (ReachedBy_sn_full.valid_from <=> ReachedBy_sn_back_step.valid_from) AND
-    (ReachedBy_sn_full.valid_to <=> ReachedBy_sn_back_step.valid_to)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3, 4;
 
 INSERT INTO synalog_home.ReachedBy_sn_full SELECT * FROM synalog_home.ReachedBy_sn_delta;
@@ -746,22 +782,40 @@ FROM
   t_1_ReachedBy_MultBodyAggAux_f12 AS ReachedBy_MultBodyAggAux_f12
 GROUP BY 1, 2, 3, 4)
 SELECT
-  ReachedBy_sn_step.source AS source,
-  ReachedBy_sn_step.target AS target,
-  ReachedBy_sn_step.valid_from AS valid_from,
-  ReachedBy_sn_step.valid_to AS valid_to
+  synalog_computed.synalog_v2 AS source,
+  synalog_computed.synalog_v3 AS target,
+  synalog_computed.synalog_v0 AS valid_from,
+  synalog_computed.synalog_v1 AS valid_to
 FROM
-  t_0_ReachedBy_sn_step AS ReachedBy_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      ReachedBy_sn_step.valid_from AS synalog_v0,
+      ReachedBy_sn_step.valid_to AS synalog_v1,
+      ReachedBy_sn_step.source AS synalog_v2,
+      ReachedBy_sn_step.target AS synalog_v3
+    FROM
+      t_0_ReachedBy_sn_step AS ReachedBy_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_read0.synalog_v3 AS synalog_v3, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1,
+      synalog_outer.synalog_k2 AS synalog_k2,
+      synalog_outer.synalog_k3 AS synalog_k3
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1, synalog_v2 AS synalog_k2, synalog_v3 AS synalog_k3 FROM synalog_read0) AS synalog_outer, synalog_home.ReachedBy_sn_full AS ReachedBy_sn_full
+    WHERE
+      (ReachedBy_sn_full.source <=> synalog_outer.synalog_k2) AND
+      (ReachedBy_sn_full.target <=> synalog_outer.synalog_k3) AND
+      (ReachedBy_sn_full.valid_from <=> synalog_outer.synalog_k0) AND
+      (ReachedBy_sn_full.valid_to <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1, synalog_outer.synalog_k2, synalog_outer.synalog_k3
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1 AND synalog_s0.synalog_k2 IS NOT DISTINCT FROM synalog_read0.synalog_v2 AND synalog_s0.synalog_k3 IS NOT DISTINCT FROM synalog_read0.synalog_v3) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.ReachedBy_sn_full AS ReachedBy_sn_full
-  WHERE
-    (ReachedBy_sn_full.source <=> ReachedBy_sn_step.source) AND
-    (ReachedBy_sn_full.target <=> ReachedBy_sn_step.target) AND
-    (ReachedBy_sn_full.valid_from <=> ReachedBy_sn_step.valid_from) AND
-    (ReachedBy_sn_full.valid_to <=> ReachedBy_sn_step.valid_to)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3, 4;
 
 INSERT INTO synalog_home.ReachedBy_sn_full SELECT * FROM synalog_home.ReachedBy_sn_new;
@@ -805,22 +859,40 @@ FROM
   t_1_ReachedBy_MultBodyAggAux_f1 AS ReachedBy_MultBodyAggAux_f1
 GROUP BY 1, 2, 3, 4)
 SELECT
-  ReachedBy_sn_back_step.source AS source,
-  ReachedBy_sn_back_step.target AS target,
-  ReachedBy_sn_back_step.valid_from AS valid_from,
-  ReachedBy_sn_back_step.valid_to AS valid_to
+  synalog_computed.synalog_v2 AS source,
+  synalog_computed.synalog_v3 AS target,
+  synalog_computed.synalog_v0 AS valid_from,
+  synalog_computed.synalog_v1 AS valid_to
 FROM
-  t_0_ReachedBy_sn_back_step AS ReachedBy_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      ReachedBy_sn_back_step.valid_from AS synalog_v0,
+      ReachedBy_sn_back_step.valid_to AS synalog_v1,
+      ReachedBy_sn_back_step.source AS synalog_v2,
+      ReachedBy_sn_back_step.target AS synalog_v3
+    FROM
+      t_0_ReachedBy_sn_back_step AS ReachedBy_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_read0.synalog_v3 AS synalog_v3, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1,
+      synalog_outer.synalog_k2 AS synalog_k2,
+      synalog_outer.synalog_k3 AS synalog_k3
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1, synalog_v2 AS synalog_k2, synalog_v3 AS synalog_k3 FROM synalog_read0) AS synalog_outer, synalog_home.ReachedBy_sn_full AS ReachedBy_sn_full
+    WHERE
+      (ReachedBy_sn_full.source <=> synalog_outer.synalog_k2) AND
+      (ReachedBy_sn_full.target <=> synalog_outer.synalog_k3) AND
+      (ReachedBy_sn_full.valid_from <=> synalog_outer.synalog_k0) AND
+      (ReachedBy_sn_full.valid_to <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1, synalog_outer.synalog_k2, synalog_outer.synalog_k3
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1 AND synalog_s0.synalog_k2 IS NOT DISTINCT FROM synalog_read0.synalog_v2 AND synalog_s0.synalog_k3 IS NOT DISTINCT FROM synalog_read0.synalog_v3) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.ReachedBy_sn_full AS ReachedBy_sn_full
-  WHERE
-    (ReachedBy_sn_full.source <=> ReachedBy_sn_back_step.source) AND
-    (ReachedBy_sn_full.target <=> ReachedBy_sn_back_step.target) AND
-    (ReachedBy_sn_full.valid_from <=> ReachedBy_sn_back_step.valid_from) AND
-    (ReachedBy_sn_full.valid_to <=> ReachedBy_sn_back_step.valid_to)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3, 4;
 
 INSERT INTO synalog_home.ReachedBy_sn_full SELECT * FROM synalog_home.ReachedBy_sn_delta;
@@ -864,22 +936,40 @@ FROM
   t_1_ReachedBy_MultBodyAggAux_f12 AS ReachedBy_MultBodyAggAux_f12
 GROUP BY 1, 2, 3, 4)
 SELECT
-  ReachedBy_sn_step.source AS source,
-  ReachedBy_sn_step.target AS target,
-  ReachedBy_sn_step.valid_from AS valid_from,
-  ReachedBy_sn_step.valid_to AS valid_to
+  synalog_computed.synalog_v2 AS source,
+  synalog_computed.synalog_v3 AS target,
+  synalog_computed.synalog_v0 AS valid_from,
+  synalog_computed.synalog_v1 AS valid_to
 FROM
-  t_0_ReachedBy_sn_step AS ReachedBy_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      ReachedBy_sn_step.valid_from AS synalog_v0,
+      ReachedBy_sn_step.valid_to AS synalog_v1,
+      ReachedBy_sn_step.source AS synalog_v2,
+      ReachedBy_sn_step.target AS synalog_v3
+    FROM
+      t_0_ReachedBy_sn_step AS ReachedBy_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_read0.synalog_v3 AS synalog_v3, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1,
+      synalog_outer.synalog_k2 AS synalog_k2,
+      synalog_outer.synalog_k3 AS synalog_k3
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1, synalog_v2 AS synalog_k2, synalog_v3 AS synalog_k3 FROM synalog_read0) AS synalog_outer, synalog_home.ReachedBy_sn_full AS ReachedBy_sn_full
+    WHERE
+      (ReachedBy_sn_full.source <=> synalog_outer.synalog_k2) AND
+      (ReachedBy_sn_full.target <=> synalog_outer.synalog_k3) AND
+      (ReachedBy_sn_full.valid_from <=> synalog_outer.synalog_k0) AND
+      (ReachedBy_sn_full.valid_to <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1, synalog_outer.synalog_k2, synalog_outer.synalog_k3
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1 AND synalog_s0.synalog_k2 IS NOT DISTINCT FROM synalog_read0.synalog_v2 AND synalog_s0.synalog_k3 IS NOT DISTINCT FROM synalog_read0.synalog_v3) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.ReachedBy_sn_full AS ReachedBy_sn_full
-  WHERE
-    (ReachedBy_sn_full.source <=> ReachedBy_sn_step.source) AND
-    (ReachedBy_sn_full.target <=> ReachedBy_sn_step.target) AND
-    (ReachedBy_sn_full.valid_from <=> ReachedBy_sn_step.valid_from) AND
-    (ReachedBy_sn_full.valid_to <=> ReachedBy_sn_step.valid_to)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3, 4;
 
 INSERT INTO synalog_home.ReachedBy_sn_full SELECT * FROM synalog_home.ReachedBy_sn_new;
@@ -923,22 +1013,40 @@ FROM
   t_1_ReachedBy_MultBodyAggAux_f1 AS ReachedBy_MultBodyAggAux_f1
 GROUP BY 1, 2, 3, 4)
 SELECT
-  ReachedBy_sn_back_step.source AS source,
-  ReachedBy_sn_back_step.target AS target,
-  ReachedBy_sn_back_step.valid_from AS valid_from,
-  ReachedBy_sn_back_step.valid_to AS valid_to
+  synalog_computed.synalog_v2 AS source,
+  synalog_computed.synalog_v3 AS target,
+  synalog_computed.synalog_v0 AS valid_from,
+  synalog_computed.synalog_v1 AS valid_to
 FROM
-  t_0_ReachedBy_sn_back_step AS ReachedBy_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      ReachedBy_sn_back_step.valid_from AS synalog_v0,
+      ReachedBy_sn_back_step.valid_to AS synalog_v1,
+      ReachedBy_sn_back_step.source AS synalog_v2,
+      ReachedBy_sn_back_step.target AS synalog_v3
+    FROM
+      t_0_ReachedBy_sn_back_step AS ReachedBy_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_read0.synalog_v3 AS synalog_v3, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1,
+      synalog_outer.synalog_k2 AS synalog_k2,
+      synalog_outer.synalog_k3 AS synalog_k3
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1, synalog_v2 AS synalog_k2, synalog_v3 AS synalog_k3 FROM synalog_read0) AS synalog_outer, synalog_home.ReachedBy_sn_full AS ReachedBy_sn_full
+    WHERE
+      (ReachedBy_sn_full.source <=> synalog_outer.synalog_k2) AND
+      (ReachedBy_sn_full.target <=> synalog_outer.synalog_k3) AND
+      (ReachedBy_sn_full.valid_from <=> synalog_outer.synalog_k0) AND
+      (ReachedBy_sn_full.valid_to <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1, synalog_outer.synalog_k2, synalog_outer.synalog_k3
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1 AND synalog_s0.synalog_k2 IS NOT DISTINCT FROM synalog_read0.synalog_v2 AND synalog_s0.synalog_k3 IS NOT DISTINCT FROM synalog_read0.synalog_v3) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.ReachedBy_sn_full AS ReachedBy_sn_full
-  WHERE
-    (ReachedBy_sn_full.source <=> ReachedBy_sn_back_step.source) AND
-    (ReachedBy_sn_full.target <=> ReachedBy_sn_back_step.target) AND
-    (ReachedBy_sn_full.valid_from <=> ReachedBy_sn_back_step.valid_from) AND
-    (ReachedBy_sn_full.valid_to <=> ReachedBy_sn_back_step.valid_to)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3, 4;
 
 INSERT INTO synalog_home.ReachedBy_sn_full SELECT * FROM synalog_home.ReachedBy_sn_delta;
@@ -982,22 +1090,40 @@ FROM
   t_1_ReachedBy_MultBodyAggAux_f12 AS ReachedBy_MultBodyAggAux_f12
 GROUP BY 1, 2, 3, 4)
 SELECT
-  ReachedBy_sn_step.source AS source,
-  ReachedBy_sn_step.target AS target,
-  ReachedBy_sn_step.valid_from AS valid_from,
-  ReachedBy_sn_step.valid_to AS valid_to
+  synalog_computed.synalog_v2 AS source,
+  synalog_computed.synalog_v3 AS target,
+  synalog_computed.synalog_v0 AS valid_from,
+  synalog_computed.synalog_v1 AS valid_to
 FROM
-  t_0_ReachedBy_sn_step AS ReachedBy_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      ReachedBy_sn_step.valid_from AS synalog_v0,
+      ReachedBy_sn_step.valid_to AS synalog_v1,
+      ReachedBy_sn_step.source AS synalog_v2,
+      ReachedBy_sn_step.target AS synalog_v3
+    FROM
+      t_0_ReachedBy_sn_step AS ReachedBy_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_read0.synalog_v3 AS synalog_v3, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1,
+      synalog_outer.synalog_k2 AS synalog_k2,
+      synalog_outer.synalog_k3 AS synalog_k3
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1, synalog_v2 AS synalog_k2, synalog_v3 AS synalog_k3 FROM synalog_read0) AS synalog_outer, synalog_home.ReachedBy_sn_full AS ReachedBy_sn_full
+    WHERE
+      (ReachedBy_sn_full.source <=> synalog_outer.synalog_k2) AND
+      (ReachedBy_sn_full.target <=> synalog_outer.synalog_k3) AND
+      (ReachedBy_sn_full.valid_from <=> synalog_outer.synalog_k0) AND
+      (ReachedBy_sn_full.valid_to <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1, synalog_outer.synalog_k2, synalog_outer.synalog_k3
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1 AND synalog_s0.synalog_k2 IS NOT DISTINCT FROM synalog_read0.synalog_v2 AND synalog_s0.synalog_k3 IS NOT DISTINCT FROM synalog_read0.synalog_v3) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.ReachedBy_sn_full AS ReachedBy_sn_full
-  WHERE
-    (ReachedBy_sn_full.source <=> ReachedBy_sn_step.source) AND
-    (ReachedBy_sn_full.target <=> ReachedBy_sn_step.target) AND
-    (ReachedBy_sn_full.valid_from <=> ReachedBy_sn_step.valid_from) AND
-    (ReachedBy_sn_full.valid_to <=> ReachedBy_sn_step.valid_to)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3, 4;
 
 INSERT INTO synalog_home.ReachedBy_sn_full SELECT * FROM synalog_home.ReachedBy_sn_new;
@@ -1041,22 +1167,40 @@ FROM
   t_1_ReachedBy_MultBodyAggAux_f1 AS ReachedBy_MultBodyAggAux_f1
 GROUP BY 1, 2, 3, 4)
 SELECT
-  ReachedBy_sn_back_step.source AS source,
-  ReachedBy_sn_back_step.target AS target,
-  ReachedBy_sn_back_step.valid_from AS valid_from,
-  ReachedBy_sn_back_step.valid_to AS valid_to
+  synalog_computed.synalog_v2 AS source,
+  synalog_computed.synalog_v3 AS target,
+  synalog_computed.synalog_v0 AS valid_from,
+  synalog_computed.synalog_v1 AS valid_to
 FROM
-  t_0_ReachedBy_sn_back_step AS ReachedBy_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      ReachedBy_sn_back_step.valid_from AS synalog_v0,
+      ReachedBy_sn_back_step.valid_to AS synalog_v1,
+      ReachedBy_sn_back_step.source AS synalog_v2,
+      ReachedBy_sn_back_step.target AS synalog_v3
+    FROM
+      t_0_ReachedBy_sn_back_step AS ReachedBy_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_read0.synalog_v3 AS synalog_v3, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1,
+      synalog_outer.synalog_k2 AS synalog_k2,
+      synalog_outer.synalog_k3 AS synalog_k3
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1, synalog_v2 AS synalog_k2, synalog_v3 AS synalog_k3 FROM synalog_read0) AS synalog_outer, synalog_home.ReachedBy_sn_full AS ReachedBy_sn_full
+    WHERE
+      (ReachedBy_sn_full.source <=> synalog_outer.synalog_k2) AND
+      (ReachedBy_sn_full.target <=> synalog_outer.synalog_k3) AND
+      (ReachedBy_sn_full.valid_from <=> synalog_outer.synalog_k0) AND
+      (ReachedBy_sn_full.valid_to <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1, synalog_outer.synalog_k2, synalog_outer.synalog_k3
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1 AND synalog_s0.synalog_k2 IS NOT DISTINCT FROM synalog_read0.synalog_v2 AND synalog_s0.synalog_k3 IS NOT DISTINCT FROM synalog_read0.synalog_v3) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.ReachedBy_sn_full AS ReachedBy_sn_full
-  WHERE
-    (ReachedBy_sn_full.source <=> ReachedBy_sn_back_step.source) AND
-    (ReachedBy_sn_full.target <=> ReachedBy_sn_back_step.target) AND
-    (ReachedBy_sn_full.valid_from <=> ReachedBy_sn_back_step.valid_from) AND
-    (ReachedBy_sn_full.valid_to <=> ReachedBy_sn_back_step.valid_to)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3, 4;
 
 INSERT INTO synalog_home.ReachedBy_sn_full SELECT * FROM synalog_home.ReachedBy_sn_delta;
@@ -1100,22 +1244,40 @@ FROM
   t_1_ReachedBy_MultBodyAggAux_f12 AS ReachedBy_MultBodyAggAux_f12
 GROUP BY 1, 2, 3, 4)
 SELECT
-  ReachedBy_sn_step.source AS source,
-  ReachedBy_sn_step.target AS target,
-  ReachedBy_sn_step.valid_from AS valid_from,
-  ReachedBy_sn_step.valid_to AS valid_to
+  synalog_computed.synalog_v2 AS source,
+  synalog_computed.synalog_v3 AS target,
+  synalog_computed.synalog_v0 AS valid_from,
+  synalog_computed.synalog_v1 AS valid_to
 FROM
-  t_0_ReachedBy_sn_step AS ReachedBy_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      ReachedBy_sn_step.valid_from AS synalog_v0,
+      ReachedBy_sn_step.valid_to AS synalog_v1,
+      ReachedBy_sn_step.source AS synalog_v2,
+      ReachedBy_sn_step.target AS synalog_v3
+    FROM
+      t_0_ReachedBy_sn_step AS ReachedBy_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_read0.synalog_v3 AS synalog_v3, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1,
+      synalog_outer.synalog_k2 AS synalog_k2,
+      synalog_outer.synalog_k3 AS synalog_k3
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1, synalog_v2 AS synalog_k2, synalog_v3 AS synalog_k3 FROM synalog_read0) AS synalog_outer, synalog_home.ReachedBy_sn_full AS ReachedBy_sn_full
+    WHERE
+      (ReachedBy_sn_full.source <=> synalog_outer.synalog_k2) AND
+      (ReachedBy_sn_full.target <=> synalog_outer.synalog_k3) AND
+      (ReachedBy_sn_full.valid_from <=> synalog_outer.synalog_k0) AND
+      (ReachedBy_sn_full.valid_to <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1, synalog_outer.synalog_k2, synalog_outer.synalog_k3
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1 AND synalog_s0.synalog_k2 IS NOT DISTINCT FROM synalog_read0.synalog_v2 AND synalog_s0.synalog_k3 IS NOT DISTINCT FROM synalog_read0.synalog_v3) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.ReachedBy_sn_full AS ReachedBy_sn_full
-  WHERE
-    (ReachedBy_sn_full.source <=> ReachedBy_sn_step.source) AND
-    (ReachedBy_sn_full.target <=> ReachedBy_sn_step.target) AND
-    (ReachedBy_sn_full.valid_from <=> ReachedBy_sn_step.valid_from) AND
-    (ReachedBy_sn_full.valid_to <=> ReachedBy_sn_step.valid_to)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3, 4;
 
 INSERT INTO synalog_home.ReachedBy_sn_full SELECT * FROM synalog_home.ReachedBy_sn_new;
@@ -1159,22 +1321,40 @@ FROM
   t_1_ReachedBy_MultBodyAggAux_f1 AS ReachedBy_MultBodyAggAux_f1
 GROUP BY 1, 2, 3, 4)
 SELECT
-  ReachedBy_sn_back_step.source AS source,
-  ReachedBy_sn_back_step.target AS target,
-  ReachedBy_sn_back_step.valid_from AS valid_from,
-  ReachedBy_sn_back_step.valid_to AS valid_to
+  synalog_computed.synalog_v2 AS source,
+  synalog_computed.synalog_v3 AS target,
+  synalog_computed.synalog_v0 AS valid_from,
+  synalog_computed.synalog_v1 AS valid_to
 FROM
-  t_0_ReachedBy_sn_back_step AS ReachedBy_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      ReachedBy_sn_back_step.valid_from AS synalog_v0,
+      ReachedBy_sn_back_step.valid_to AS synalog_v1,
+      ReachedBy_sn_back_step.source AS synalog_v2,
+      ReachedBy_sn_back_step.target AS synalog_v3
+    FROM
+      t_0_ReachedBy_sn_back_step AS ReachedBy_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_read0.synalog_v3 AS synalog_v3, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1,
+      synalog_outer.synalog_k2 AS synalog_k2,
+      synalog_outer.synalog_k3 AS synalog_k3
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1, synalog_v2 AS synalog_k2, synalog_v3 AS synalog_k3 FROM synalog_read0) AS synalog_outer, synalog_home.ReachedBy_sn_full AS ReachedBy_sn_full
+    WHERE
+      (ReachedBy_sn_full.source <=> synalog_outer.synalog_k2) AND
+      (ReachedBy_sn_full.target <=> synalog_outer.synalog_k3) AND
+      (ReachedBy_sn_full.valid_from <=> synalog_outer.synalog_k0) AND
+      (ReachedBy_sn_full.valid_to <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1, synalog_outer.synalog_k2, synalog_outer.synalog_k3
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1 AND synalog_s0.synalog_k2 IS NOT DISTINCT FROM synalog_read0.synalog_v2 AND synalog_s0.synalog_k3 IS NOT DISTINCT FROM synalog_read0.synalog_v3) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.ReachedBy_sn_full AS ReachedBy_sn_full
-  WHERE
-    (ReachedBy_sn_full.source <=> ReachedBy_sn_back_step.source) AND
-    (ReachedBy_sn_full.target <=> ReachedBy_sn_back_step.target) AND
-    (ReachedBy_sn_full.valid_from <=> ReachedBy_sn_back_step.valid_from) AND
-    (ReachedBy_sn_full.valid_to <=> ReachedBy_sn_back_step.valid_to)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3, 4;
 
 INSERT INTO synalog_home.ReachedBy_sn_full SELECT * FROM synalog_home.ReachedBy_sn_delta;

@@ -17,7 +17,7 @@ WITH t_3_S AS (SELECT * FROM (
       "oslo" AS shop,
       "2026-01-17" AS day,
       "cake" AS product,
-      null AS qty,
+      CAST(null AS INT64) AS qty,
       4.0 AS price
    UNION ALL
   
@@ -62,7 +62,7 @@ WITH t_3_S AS (SELECT * FROM (
       "lima" AS shop,
       "2026-01-30" AS day,
       "tea" AS product,
-      null AS qty,
+      CAST(null AS INT64) AS qty,
       3.25 AS price
    UNION ALL
   
@@ -91,6 +91,6 @@ FROM
   t_3_S AS S
 GROUP BY shop)
 SELECT
-  ARRAY_AGG(t_0_U.shop order by  [t_0_U.u][offset(0)] desc, [t_0_U.shop][offset(0)] desc limit 1)[OFFSET(0)] AS best
+  ARRAY_AGG(t_0_U.shop order by t_0_U.u != t_0_U.u desc, [t_0_U.u][offset(0)] desc, t_0_U.shop != t_0_U.shop desc, [t_0_U.shop][offset(0)] desc limit 1)[OFFSET(0)] AS best
 FROM
   t_2_U AS t_0_U;

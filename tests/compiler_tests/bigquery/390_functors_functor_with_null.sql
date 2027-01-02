@@ -4,7 +4,7 @@
 WITH t_0_WithNull AS (SELECT * FROM (
   
     SELECT
-      null AS x
+      CAST(null AS INT64) AS x
    UNION ALL
   
     SELECT

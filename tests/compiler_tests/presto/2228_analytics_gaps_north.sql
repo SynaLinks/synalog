@@ -104,14 +104,27 @@ WITH t_0_B AS (SELECT
 FROM
   synalog_home.synalog_home.D AS t_1_D)
 SELECT
-  x_3 AS d
+  synalog_computed.synalog_v0 AS d
 FROM
-  t_0_B AS B, UNNEST(TRANSFORM(FILTER(SEQUENCE(0, ((B.hi) + (1))), x -> x < ((B.hi) + (1))), synalog_e -> ROW(synalog_e))) as pushkin(x_3)
+  (WITH synalog_read0 AS (
+    SELECT
+      x_3 AS synalog_v0
+    FROM
+      t_0_B AS B, UNNEST(TRANSFORM(FILTER(SEQUENCE(0, ((B.hi) + (1))), x -> x < ((B.hi) + (1))), synalog_e -> ROW(synalog_e))) as pushkin(x_3)
+    WHERE
+      (x_3 > B.lo)
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.D AS t_2_D
+    WHERE
+      (t_2_D.d = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_h0
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON))) AS synalog_computed
 WHERE
-  (x_3 > B.lo) AND
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.D AS t_2_D
-  WHERE
-    (t_2_D.d = x_3)) IS NULL);
+  (synalog_computed.synalog_c0 IS NULL);

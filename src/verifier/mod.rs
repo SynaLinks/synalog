@@ -188,7 +188,9 @@ pub fn validate(parsed: &Json) -> CheckResult {
     let Some(rules_json) = parsed.as_object().get("rule") else {
         return result;
     };
-    let rules = rules_json.as_array();
+    // As compiled: `..rest` is the columns it stands for.
+    let mut rules = rules_json.as_array().to_vec();
+    crate::compiler::write_out_rest(&mut rules);
 
     // All rules including annotations
     let all_rules: Vec<&Json> = rules.iter().collect();

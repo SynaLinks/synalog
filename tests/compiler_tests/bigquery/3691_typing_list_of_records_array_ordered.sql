@@ -14,7 +14,7 @@ WITH t_4_V AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_L AS (SELECT
-  ARRAY_AGG(STRUCT(V.n AS n) order by [V.k][offset(0)]) AS l
+  ARRAY_AGG(STRUCT(V.n AS n) order by V.k = V.k desc, [V.k][offset(0)]) AS l
 FROM
   t_4_V AS V)
 SELECT

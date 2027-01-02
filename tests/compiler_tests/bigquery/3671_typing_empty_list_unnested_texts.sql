@@ -4,7 +4,7 @@
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
-      ARRAY[] AS l
+      CAST(ARRAY[] AS ARRAY<STRING>) AS l
    UNION ALL
   
     SELECT

@@ -399,18 +399,32 @@ FROM
   t_1_Reach_MultBodyAggAux_f8 AS Reach_MultBodyAggAux_f8
 GROUP BY 1, 2)
 SELECT
-  Reach_sn_step.s AS s,
-  Reach_sn_step.t AS t
+  synalog_computed.synalog_v0 AS s,
+  synalog_computed.synalog_v1 AS t
 FROM
-  t_0_Reach_sn_step AS Reach_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Reach_sn_step.s AS synalog_v0,
+      Reach_sn_step.t AS synalog_v1
+    FROM
+      t_0_Reach_sn_step AS Reach_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Reach_sn_full AS Reach_sn_full
+    WHERE
+      (Reach_sn_full.s IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Reach_sn_full.t IS NOT DISTINCT FROM synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Reach_sn_full AS Reach_sn_full
-  WHERE
-    (Reach_sn_full.s IS NOT DISTINCT FROM Reach_sn_step.s) AND
-    (Reach_sn_full.t IS NOT DISTINCT FROM Reach_sn_step.t)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.synalog_home.Reach_sn_full SELECT * FROM synalog_home.synalog_home.Reach_sn_new;
@@ -458,18 +472,32 @@ FROM
   t_1_Reach_MultBodyAggAux_f1 AS Reach_MultBodyAggAux_f1
 GROUP BY 1, 2)
 SELECT
-  Reach_sn_back_step.s AS s,
-  Reach_sn_back_step.t AS t
+  synalog_computed.synalog_v0 AS s,
+  synalog_computed.synalog_v1 AS t
 FROM
-  t_0_Reach_sn_back_step AS Reach_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Reach_sn_back_step.s AS synalog_v0,
+      Reach_sn_back_step.t AS synalog_v1
+    FROM
+      t_0_Reach_sn_back_step AS Reach_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Reach_sn_full AS Reach_sn_full
+    WHERE
+      (Reach_sn_full.s IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Reach_sn_full.t IS NOT DISTINCT FROM synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Reach_sn_full AS Reach_sn_full
-  WHERE
-    (Reach_sn_full.s IS NOT DISTINCT FROM Reach_sn_back_step.s) AND
-    (Reach_sn_full.t IS NOT DISTINCT FROM Reach_sn_back_step.t)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.synalog_home.Reach_sn_full SELECT * FROM synalog_home.synalog_home.Reach_sn_delta;
@@ -517,18 +545,32 @@ FROM
   t_1_Reach_MultBodyAggAux_f8 AS Reach_MultBodyAggAux_f8
 GROUP BY 1, 2)
 SELECT
-  Reach_sn_step.s AS s,
-  Reach_sn_step.t AS t
+  synalog_computed.synalog_v0 AS s,
+  synalog_computed.synalog_v1 AS t
 FROM
-  t_0_Reach_sn_step AS Reach_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Reach_sn_step.s AS synalog_v0,
+      Reach_sn_step.t AS synalog_v1
+    FROM
+      t_0_Reach_sn_step AS Reach_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Reach_sn_full AS Reach_sn_full
+    WHERE
+      (Reach_sn_full.s IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Reach_sn_full.t IS NOT DISTINCT FROM synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Reach_sn_full AS Reach_sn_full
-  WHERE
-    (Reach_sn_full.s IS NOT DISTINCT FROM Reach_sn_step.s) AND
-    (Reach_sn_full.t IS NOT DISTINCT FROM Reach_sn_step.t)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.synalog_home.Reach_sn_full SELECT * FROM synalog_home.synalog_home.Reach_sn_new;
@@ -576,18 +618,32 @@ FROM
   t_1_Reach_MultBodyAggAux_f1 AS Reach_MultBodyAggAux_f1
 GROUP BY 1, 2)
 SELECT
-  Reach_sn_back_step.s AS s,
-  Reach_sn_back_step.t AS t
+  synalog_computed.synalog_v0 AS s,
+  synalog_computed.synalog_v1 AS t
 FROM
-  t_0_Reach_sn_back_step AS Reach_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Reach_sn_back_step.s AS synalog_v0,
+      Reach_sn_back_step.t AS synalog_v1
+    FROM
+      t_0_Reach_sn_back_step AS Reach_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Reach_sn_full AS Reach_sn_full
+    WHERE
+      (Reach_sn_full.s IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Reach_sn_full.t IS NOT DISTINCT FROM synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Reach_sn_full AS Reach_sn_full
-  WHERE
-    (Reach_sn_full.s IS NOT DISTINCT FROM Reach_sn_back_step.s) AND
-    (Reach_sn_full.t IS NOT DISTINCT FROM Reach_sn_back_step.t)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.synalog_home.Reach_sn_full SELECT * FROM synalog_home.synalog_home.Reach_sn_delta;
@@ -635,18 +691,32 @@ FROM
   t_1_Reach_MultBodyAggAux_f8 AS Reach_MultBodyAggAux_f8
 GROUP BY 1, 2)
 SELECT
-  Reach_sn_step.s AS s,
-  Reach_sn_step.t AS t
+  synalog_computed.synalog_v0 AS s,
+  synalog_computed.synalog_v1 AS t
 FROM
-  t_0_Reach_sn_step AS Reach_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Reach_sn_step.s AS synalog_v0,
+      Reach_sn_step.t AS synalog_v1
+    FROM
+      t_0_Reach_sn_step AS Reach_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.Reach_sn_full AS Reach_sn_full
+    WHERE
+      (Reach_sn_full.s IS NOT DISTINCT FROM synalog_outer.synalog_k0) AND
+      (Reach_sn_full.t IS NOT DISTINCT FROM synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.synalog_home.Reach_sn_full AS Reach_sn_full
-  WHERE
-    (Reach_sn_full.s IS NOT DISTINCT FROM Reach_sn_step.s) AND
-    (Reach_sn_full.t IS NOT DISTINCT FROM Reach_sn_step.t)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2;
 
 INSERT INTO synalog_home.synalog_home.Reach_sn_full SELECT * FROM synalog_home.synalog_home.Reach_sn_new;

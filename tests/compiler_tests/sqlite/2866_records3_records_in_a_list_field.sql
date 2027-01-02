@@ -4,11 +4,11 @@
 WITH t_0_T AS (SELECT * FROM (
   
     SELECT
-      JSON_OBJECT('items', JSON_ARRAY(JSON(JSON_OBJECT('n', 'p')), JSON(JSON_OBJECT('n', 'q'))), 'name', 'a') AS r
+      JSON_OBJECT('items', JSON(JSON_ARRAY(JSON(JSON_OBJECT('n', 'p')), JSON(JSON_OBJECT('n', 'q')))), 'name', 'a') AS r
    UNION ALL
   
     SELECT
-      JSON_OBJECT('items', JSON_ARRAY(JSON(JSON_OBJECT('n', 'r'))), 'name', 'b') AS r
+      JSON_OBJECT('items', JSON(JSON_ARRAY(JSON(JSON_OBJECT('n', 'r')))), 'name', 'b') AS r
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

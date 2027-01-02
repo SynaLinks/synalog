@@ -46,7 +46,7 @@ t_8_C_MultBodyAggAux_recursive_head_f2 AS (SELECT * FROM (
       C_r0.owner AS owner,
       t_9_Own.owned AS entity,
       ((C_r0.hops) + (1)) AS hops,
-      ((C_r0.stake) * (((t_9_Own.percent) / NULLIF(100, 0)))) AS stake
+      ((C_r0.stake) * ((CAST(t_9_Own.percent AS FLOAT64) / NULLIF(100, 0)))) AS stake
     FROM
       t_10_C_r0 AS C_r0, t_14_Own AS t_9_Own
     WHERE
@@ -76,7 +76,7 @@ t_5_C_MultBodyAggAux_recursive_head_f3 AS (SELECT * FROM (
       C_r1.owner AS owner,
       t_6_Own.owned AS entity,
       ((C_r1.hops) + (1)) AS hops,
-      ((C_r1.stake) * (((t_6_Own.percent) / NULLIF(100, 0)))) AS stake
+      ((C_r1.stake) * ((CAST(t_6_Own.percent AS FLOAT64) / NULLIF(100, 0)))) AS stake
     FROM
       t_7_C_r1 AS C_r1, t_14_Own AS t_6_Own
     WHERE
@@ -106,7 +106,7 @@ t_2_C_MultBodyAggAux_recursive_head_f4 AS (SELECT * FROM (
       C_r2.owner AS owner,
       t_3_Own.owned AS entity,
       ((C_r2.hops) + (1)) AS hops,
-      ((C_r2.stake) * (((t_3_Own.percent) / NULLIF(100, 0)))) AS stake
+      ((C_r2.stake) * ((CAST(t_3_Own.percent AS FLOAT64) / NULLIF(100, 0)))) AS stake
     FROM
       t_4_C_r2 AS C_r2, t_14_Own AS t_3_Own
     WHERE
@@ -136,7 +136,7 @@ t_0_C_MultBodyAggAux_recursive_head_f5 AS (SELECT * FROM (
       C_r3.owner AS owner,
       Own.owned AS entity,
       ((C_r3.hops) + (1)) AS hops,
-      ((C_r3.stake) * (((Own.percent) / NULLIF(100, 0)))) AS stake
+      ((C_r3.stake) * ((CAST(Own.percent AS FLOAT64) / NULLIF(100, 0)))) AS stake
     FROM
       t_1_C_r3 AS C_r3, t_14_Own AS Own
     WHERE

@@ -2,4 +2,4 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  TRIM(null) AS v;
+  TRIM(CAST(null AS STRING)) AS v;

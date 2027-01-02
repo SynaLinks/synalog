@@ -37,13 +37,25 @@ WHERE
   (Engagements.client_id = t_5_Client.client_id)
 GROUP BY 1, 2)
 SELECT
-  t_0_Team.team_id AS team_id
+  synalog_computed.synalog_v0 AS team_id
 FROM
-  t_1_Team AS t_0_Team
+  (WITH synalog_read0 AS (
+    SELECT
+      t_0_Team.team_id AS synalog_v0
+    FROM
+      t_1_Team AS t_0_Team
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, t_3_EngagedWith AS EngagedWith
+    WHERE
+      (EngagedWith.team_id = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_3_EngagedWith AS EngagedWith
-  WHERE
-    (EngagedWith.team_id = t_0_Team.team_id)) IS NULL) ORDER BY team_id NULLS LAST;
+  (synalog_computed.synalog_c0 IS NULL) ORDER BY team_id NULLS LAST;

@@ -164,27 +164,54 @@ t_6_Loan AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_2_Missed AS (SELECT
-  t_3_Member.name AS name
+  synalog_computed.synalog_v0 AS name
 FROM
-  t_1_Member AS t_3_Member, t_5_Book AS t_4_Book
+  (WITH synalog_read0 AS (
+    SELECT
+      t_3_Member.name AS synalog_v0,
+      t_4_Book.id AS synalog_v1
+    FROM
+      t_1_Member AS t_3_Member, t_5_Book AS t_4_Book
+    WHERE
+      (t_4_Book.author = 'gibson')
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0,
+      synalog_outer.synalog_h1 AS synalog_h1
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[synalog_v0] AS JSON)) AS synalog_h0, synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[if(synalog_v1 = 0, abs(synalog_v1), synalog_v1)] AS JSON)) AS synalog_h1 FROM synalog_read0) AS synalog_outer, t_6_Loan AS Loan
+    WHERE
+      (Loan.member = synalog_outer.synalog_k0) AND
+      (Loan.book = synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_h0, synalog_outer.synalog_h1
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[synalog_read0.synalog_v0] AS JSON)) AND synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v1 = 0, abs(synalog_read0.synalog_v1), synalog_read0.synalog_v1)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_6_Loan AS Loan
-  WHERE
-    (Loan.member = t_3_Member.name) AND
-    (Loan.book = t_4_Book.id)) IS NULL) AND
-  (t_4_Book.author = 'gibson')
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1)
 SELECT
-  t_0_Member.name AS name
+  synalog_computed.synalog_v0 AS name
 FROM
-  t_1_Member AS t_0_Member
+  (WITH synalog_read0 AS (
+    SELECT
+      t_0_Member.name AS synalog_v0
+    FROM
+      t_1_Member AS t_0_Member
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[synalog_v0] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, t_2_Missed AS Missed
+    WHERE
+      (Missed.name = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_h0
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[synalog_read0.synalog_v0] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_2_Missed AS Missed
-  WHERE
-    (Missed.name = t_0_Member.name)) IS NULL);
+  (synalog_computed.synalog_c0 IS NULL);

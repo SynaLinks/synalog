@@ -19,14 +19,26 @@ FROM
   t_4_I AS I
 GROUP BY 1)
 SELECT
-  t_0_L.`order` AS `order`
+  synalog_computed.synalog_v0 AS `order`
 FROM
-  t_1_L AS t_0_L
+  (WITH synalog_read0 AS (
+    SELECT
+      t_0_L.`order` AS synalog_v0
+    FROM
+      t_1_L AS t_0_L
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, t_1_L AS t_5_L, LATERAL (SELECT explode(t_5_L.l) AS x_20) AS pushkin
+    WHERE
+      ("ink" = x_20) AND
+      (synalog_outer.synalog_k0 = t_5_L.`order`)
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_1_L AS t_5_L, LATERAL (SELECT explode(t_5_L.l) AS x_20) AS pushkin
-  WHERE
-    ("ink" = x_20) AND
-    (t_0_L.`order` = t_5_L.`order`)) IS NULL) ORDER BY `order` NULLS LAST;
+  (synalog_computed.synalog_c0 IS NULL) ORDER BY `order` NULLS LAST;

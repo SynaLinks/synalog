@@ -1160,7 +1160,38 @@ class BigQuerySession(Session):
         result = self.client.query(statement.rstrip("; \n")).result()
         if not result.schema:
             return None
-        return [field.name for field in result.schema], [tuple(row.values()) for row in result]
+        return [field.name for field in result.schema], [tuple(map(_inner_lists, row.values())) for row in result]
+
+    def columns(self, table: str) -> list[tuple[str, str]]:
+        """The columns of a table and their types, which the client gives
+        without a query."""
+        name = table.replace("`", "")
+        if "." not in name:
+            dataset = self.client.default_query_job_config.default_dataset
+            name = f"{dataset.project}.{dataset.dataset_id}.{name}"
+        return [(field.name, _bigquery_type(field)) for field in self.client.get_table(name).schema]
+
+
+def _bigquery_type(field) -> str:
+    """The SQL type of a field of BigQuery's client."""
+    names = {"INTEGER": "INT64", "FLOAT": "FLOAT64", "BOOLEAN": "BOOL"}
+    of = names.get(field.field_type, field.field_type)
+    if of in ("RECORD", "STRUCT"):
+        fields = list(field.fields)
+        # A list in a list: see `_inner_lists`.
+        inner = [f.name for f in fields] == ["synalog_l"]
+        of = _bigquery_type(fields[0]) if inner else "STRUCT<" + ", ".join(f"{f.name} {_bigquery_type(f)}" for f in fields) + ">"
+    elif field.precision:
+        of = f"{of}({field.precision}, {field.scale or 0})"
+    return f"ARRAY<{of}>" if field.mode == "REPEATED" else of
+
+
+def _inner_lists(value):
+    """A value of BigQuery, where a list in a list is in a record of its own."""
+    if isinstance(value, dict):
+        fields = {name: _inner_lists(v) for name, v in value.items()}
+        return fields["synalog_l"] if list(fields) == ["synalog_l"] else fields
+    return [_inner_lists(v) for v in value] if isinstance(value, list) else value
 
 
 def session(engine: str, connection: Mapping | None = None, loads=()) -> Session:

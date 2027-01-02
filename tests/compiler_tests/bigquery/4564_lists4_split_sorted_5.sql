@@ -30,11 +30,11 @@ WITH t_2_T AS (SELECT * FROM (
   
     SELECT
       6 AS k,
-      null AS s
+      CAST(null AS STRING) AS s
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  ARRAY_AGG(x_4 order by [x_4][offset(0)]) AS a
+  ARRAY_AGG(x_4 order by x_4 = x_4 desc, [x_4][offset(0)]) AS a
 FROM
   t_2_T AS T, UNNEST(SPLIT(T.s, ",")) as x_4
 WHERE

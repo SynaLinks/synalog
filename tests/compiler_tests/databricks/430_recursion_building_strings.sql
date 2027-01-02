@@ -164,16 +164,28 @@ FROM
   t_1_W_MultBodyAggAux_f6 AS W_MultBodyAggAux_f6
 GROUP BY 1)
 SELECT
-  W_sn_step.w AS w
+  synalog_computed.synalog_v0 AS w
 FROM
-  t_0_W_sn_step AS W_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      W_sn_step.w AS synalog_v0
+    FROM
+      t_0_W_sn_step AS W_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, synalog_home.W_sn_full AS W_sn_full
+    WHERE
+      (W_sn_full.w <=> synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.W_sn_full AS W_sn_full
-  WHERE
-    (W_sn_full.w <=> W_sn_step.w)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1;
 
 INSERT INTO synalog_home.W_sn_full SELECT * FROM synalog_home.W_sn_new;
@@ -199,16 +211,28 @@ FROM
   t_1_W_MultBodyAggAux_f1 AS W_MultBodyAggAux_f1
 GROUP BY 1)
 SELECT
-  W_sn_back_step.w AS w
+  synalog_computed.synalog_v0 AS w
 FROM
-  t_0_W_sn_back_step AS W_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      W_sn_back_step.w AS synalog_v0
+    FROM
+      t_0_W_sn_back_step AS W_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, synalog_home.W_sn_full AS W_sn_full
+    WHERE
+      (W_sn_full.w <=> synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.W_sn_full AS W_sn_full
-  WHERE
-    (W_sn_full.w <=> W_sn_back_step.w)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1;
 
 INSERT INTO synalog_home.W_sn_full SELECT * FROM synalog_home.W_sn_delta;
@@ -234,16 +258,28 @@ FROM
   t_1_W_MultBodyAggAux_f6 AS W_MultBodyAggAux_f6
 GROUP BY 1)
 SELECT
-  W_sn_step.w AS w
+  synalog_computed.synalog_v0 AS w
 FROM
-  t_0_W_sn_step AS W_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      W_sn_step.w AS synalog_v0
+    FROM
+      t_0_W_sn_step AS W_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, synalog_home.W_sn_full AS W_sn_full
+    WHERE
+      (W_sn_full.w <=> synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.W_sn_full AS W_sn_full
-  WHERE
-    (W_sn_full.w <=> W_sn_step.w)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1;
 
 INSERT INTO synalog_home.W_sn_full SELECT * FROM synalog_home.W_sn_new;
@@ -269,16 +305,28 @@ FROM
   t_1_W_MultBodyAggAux_f1 AS W_MultBodyAggAux_f1
 GROUP BY 1)
 SELECT
-  W_sn_back_step.w AS w
+  synalog_computed.synalog_v0 AS w
 FROM
-  t_0_W_sn_back_step AS W_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      W_sn_back_step.w AS synalog_v0
+    FROM
+      t_0_W_sn_back_step AS W_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, synalog_home.W_sn_full AS W_sn_full
+    WHERE
+      (W_sn_full.w <=> synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.W_sn_full AS W_sn_full
-  WHERE
-    (W_sn_full.w <=> W_sn_back_step.w)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1;
 
 INSERT INTO synalog_home.W_sn_full SELECT * FROM synalog_home.W_sn_delta;
@@ -304,16 +352,28 @@ FROM
   t_1_W_MultBodyAggAux_f6 AS W_MultBodyAggAux_f6
 GROUP BY 1)
 SELECT
-  W_sn_step.w AS w
+  synalog_computed.synalog_v0 AS w
 FROM
-  t_0_W_sn_step AS W_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      W_sn_step.w AS synalog_v0
+    FROM
+      t_0_W_sn_step AS W_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, synalog_home.W_sn_full AS W_sn_full
+    WHERE
+      (W_sn_full.w <=> synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.W_sn_full AS W_sn_full
-  WHERE
-    (W_sn_full.w <=> W_sn_step.w)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1;
 
 INSERT INTO synalog_home.W_sn_full SELECT * FROM synalog_home.W_sn_new;

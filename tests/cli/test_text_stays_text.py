@@ -82,8 +82,6 @@ def compiled(program: str, strings: list[str], engine: str) -> str:
 @pytest.mark.parametrize("engine", ENGINES)
 @pytest.mark.parametrize("program", PROGRAMS)
 def test_the_sql_around_a_text_is_the_same(engine, program):
-    if engine == "bigquery" and "[[" in program:
-        pytest.skip("BigQuery has no list of lists")
     count = len(re.findall(r"@(?![A-Z])", program))
     plain = compiled(program, [f"text{i}" for i in range(count)], engine)
     rng = random.Random(program)

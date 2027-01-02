@@ -79,12 +79,12 @@ t_7_M AS (SELECT * FROM (
   
     SELECT
       "a" AS src,
-      ARRAY[] AS l
+      CAST(ARRAY[] AS ARRAY<INT64>) AS l
    UNION ALL
   
     SELECT
       "b" AS src,
-      ARRAY[] AS l
+      CAST(ARRAY[] AS ARRAY<INT64>) AS l
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_All AS (SELECT * FROM (

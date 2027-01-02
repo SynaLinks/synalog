@@ -1,6 +1,7 @@
 -- Compiled by SynaLog: logic programming for AI agents
 -- SPDX-License-Identifier: Apache-2.0
 
+CREATE TEMP FUNCTION IF NOT EXISTS synalog_mode(l ANY TYPE) AS ((SELECT x FROM UNNEST(l) AS x GROUP BY x ORDER BY COUNT(*) DESC, x = x DESC, x LIMIT 1));
 WITH t_1_W AS (SELECT * FROM (
   
     SELECT
@@ -30,7 +31,7 @@ WITH t_1_W AS (SELECT * FROM (
   
     SELECT
       "a" AS g,
-      null AS w
+      CAST(null AS STRING) AS w
    UNION ALL
   
     SELECT
@@ -40,7 +41,7 @@ WITH t_1_W AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   t_0_W.g AS g,
-  (SELECT synalog_m FROM UNNEST(ARRAY_AGG(t_0_W.w IGNORE NULLS)) AS synalog_m GROUP BY synalog_m ORDER BY COUNT(*) DESC, synalog_m LIMIT 1) AS m
+  synalog_mode(ARRAY_AGG(t_0_W.w IGNORE NULLS)) AS m
 FROM
   t_1_W AS t_0_W
 GROUP BY g;

@@ -19,7 +19,7 @@ t_3_V AS (SELECT * FROM (
   
     SELECT
       1 AS k,
-      null AS v
+      CAST(null AS array(bigint)) AS v
    UNION ALL
   
     SELECT

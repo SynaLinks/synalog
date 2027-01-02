@@ -67,10 +67,10 @@ WITH t_1_B AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_A AS (SELECT
-  STRUCT(B.author AS author, B.sf AS sf) AS r
+  ANY_VALUE(STRUCT(B.author AS author, B.sf AS sf)) AS r
 FROM
   t_1_B AS B
-GROUP BY r)
+GROUP BY TO_JSON_STRING(STRUCT(B.author AS author, B.sf AS sf)))
 SELECT
   SUM(1) AS n
 FROM

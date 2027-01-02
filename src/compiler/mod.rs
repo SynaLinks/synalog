@@ -7,9 +7,12 @@ pub mod functors;
 pub mod home_guard;
 pub mod keys;
 pub mod numbers;
+mod rest;
 pub mod rule_translate;
 pub mod type_inference;
 pub mod universe;
+
+pub(crate) use rest::write_out_rest;
 
 use std::fmt;
 

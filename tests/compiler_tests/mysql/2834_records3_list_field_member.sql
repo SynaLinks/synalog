@@ -30,4 +30,4 @@ SELECT
 FROM
   t_0_S AS S, LATERAL (SELECT synalog_u.value FROM (SELECT NULLIF(JSON_EXTRACT(S.r, '$."xs"'), CAST('null' AS JSON)) AS synalog_a) AS synalog_s, JSON_TABLE(synalog_s.synalog_a, '$[*]' COLUMNS (value JSON PATH '$')) AS synalog_u) AS x_3
 WHERE
-  (2 = JSON_VALUE(x_3.value, '$' RETURNING DOUBLE));
+  (2 = JSON_VALUE(x_3.value, '$' RETURNING SIGNED ERROR ON ERROR));

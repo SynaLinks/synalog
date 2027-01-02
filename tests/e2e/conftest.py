@@ -31,7 +31,6 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).parents[1]))
 from runners import make_runner
-from known_failures import KNOWN_FAILURES, KnownFailure, test_key
 from tables import statements
 
 E2E_DIR = Path(__file__).parent
@@ -39,8 +38,8 @@ FIXTURES_DIR = E2E_DIR.parent / "compiler_tests"
 
 # Open-source engines we can execute against. `databricks` runs against an
 # Apache Spark Thrift Server as an open-source stand-in (the dialect targets
-# Spark SQL; see SparkRunner). bigquery stays compile-only — no comparable
-# open-source server.
+# Spark SQL; see SparkRunner). bigquery stays compile-only here: its
+# open-source emulator answers wrongly by itself (`1.0 = 1.5` holds in an array).
 ENGINES = ["sqlite", "duckdb", "psql", "trino", "presto", "databricks", "clickhouse", "mysql"]
 
 # Fixtures that cannot be compiled through the Python API (none: imports
@@ -260,24 +259,6 @@ def pytest_collection_modifyitems(config, items):
         engine = item_engine(item)
         if engine:
             item.add_marker(pytest.mark.xdist_group(engine))
-            # A test known to fail on the engine (known_failures.py) must
-            # fail: one that passes is reported, and leaves the list.
-            known = KNOWN_FAILURES.get(engine, {}).get(test_key(item.name))
-            if known:
-                item.add_marker(pytest.mark.xfail(reason=known.reason, raises=KnownFailure, strict=True))
-
-
-@pytest.hookimpl(wrapper=True)
-def pytest_runtest_call(item):
-    """A listed test that fails the way its entry states raises `KnownFailure`,
-    the one exception its xfail accepts."""
-    known = KNOWN_FAILURES.get(item_engine(item), {}).get(test_key(item.name))
-    try:
-        return (yield)
-    except Exception as error:
-        if known and known.failure(error):
-            raise KnownFailure(known.reason) from error
-        raise
 
 
 def pytest_runtest_logreport(report):

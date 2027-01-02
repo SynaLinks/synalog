@@ -1741,9 +1741,31 @@ fn bigquery_defines_a_string_distance_in_each_step_calling_it() {
 }
 
 #[test]
-fn test_bigquery_argmax_ties_by_json_text_of_records_only() {
-    // BigQuery orders no STRUCT: tied records go by their JSON text, tied
-    // numbers by themselves, as on the other engines.
+fn test_bigquery_writes_types_where_it_infers_none() {
+    let sql = |source: &str| {
+        let parsed = crate::parser::parse_file(source, None, &[]).unwrap();
+        SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), "bigquery").unwrap().formatted_predicate_sql("Q").unwrap()
+    };
+    // Of no type, a null is an INT64, and an empty list one of INT64s.
+    let empties = sql("T(r: {a: null, l: []}); T(r: {a: \"x\", l: [\"y\"]}); Q(a: r.a, n: Size(r.l)) :- T(r:);");
+    assert!(empties.contains("STRUCT(CAST(null AS STRING) AS a, CAST(ARRAY[] AS ARRAY<STRING>) AS l)"), "{empties}");
+    // No array is cast to one of another element, and no operator takes `null`.
+    let floats = sql("T(l: [1]); T(l: [1.5]); Q(l:) :- T(l:);");
+    assert!(floats.contains("ARRAY(SELECT CAST(synalog_e0 AS FLOAT64) FROM UNNEST(ARRAY[1])"), "{floats}");
+    assert!(sql("Q(a: 1) :- null == 1;").contains("CAST(null AS INT64) = 1"));
+    // An array holds no array.
+    let lists = sql("T(l: [[1], [2, 3]]); Q(n: Size(x), e: Element(l, 0)) :- T(l:), x in l;");
+    assert!(lists.contains("ARRAY[STRUCT(ARRAY[1] AS synalog_l), STRUCT(ARRAY[2, 3] AS synalog_l)]"), "{lists}");
+    assert!(lists.contains("ARRAY_LENGTH(x_0.synalog_l)") || lists.contains(".synalog_l)"), "{lists}");
+    // GROUP BY takes no array.
+    let groups = sql("T(l: [1]); Q(l:) distinct :- T(l:);");
+    assert!(groups.contains("ANY_VALUE(") && groups.contains("GROUP BY synalog_order("), "{groups}");
+}
+
+#[test]
+fn test_bigquery_argmax_ties_by_the_order_of_records_only() {
+    // BigQuery orders no STRUCT: tied records go by the text of their order,
+    // tied numbers by themselves, as on the other engines.
     let source = r#"
         V(n: 1, s: 2);
         R(best? ArgMax= {n:, s:} -> s) distinct :- V(n:, s:);
@@ -1752,8 +1774,8 @@ fn test_bigquery_argmax_ties_by_json_text_of_records_only() {
     let parsed = crate::parser::parse_file(source, None, &[]).unwrap();
     let program = SynalogProgram::new(&parsed, HashMap::new(), HashMap::new(), "bigquery").unwrap();
     let records = program.predicate_sql("R").unwrap();
-    assert!(records.contains("desc, TO_JSON_STRING(STRUCT("), "{}", records);
+    assert!(records.contains("synalog_order(TO_JSON_STRING(STRUCT("), "{}", records);
     let numbers = program.predicate_sql("N").unwrap();
-    assert!(!numbers.contains("TO_JSON_STRING"), "{}", numbers);
+    assert!(!numbers.contains("synalog_order"), "{}", numbers);
     assert!(numbers.contains("desc, [1][offset(0)] desc"), "{}", numbers);
 }

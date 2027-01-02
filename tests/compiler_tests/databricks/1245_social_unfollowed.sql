@@ -39,13 +39,25 @@ FROM
   t_3_Follows AS t_6_Follows
 GROUP BY 1)
 SELECT
-  t_0_User.u AS u
+  synalog_computed.synalog_v0 AS u
 FROM
-  t_1_User AS t_0_User
+  (WITH synalog_read0 AS (
+    SELECT
+      t_0_User.u AS synalog_v0
+    FROM
+      t_1_User AS t_0_User
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, t_5_Followed AS Followed
+    WHERE
+      (Followed.u = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_5_Followed AS Followed
-  WHERE
-    (Followed.u = t_0_User.u)) IS NULL);
+  (synalog_computed.synalog_c0 IS NULL);

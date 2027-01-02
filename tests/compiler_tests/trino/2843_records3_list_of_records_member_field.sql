@@ -18,5 +18,5 @@ SELECT
 FROM
   t_0_T AS T, UNNEST(TRANSFORM(T.l, synalog_e -> ROW(synalog_e))) as pushkin(x_3)
 WHERE
-  (x_3.n = 'b')
+  (IF(x_3 IS NULL, NULL, x_3.n) = 'b')
 GROUP BY 1;

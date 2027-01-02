@@ -9,7 +9,7 @@ WITH t_0_A AS (SELECT * FROM (
    UNION ALL
   
     SELECT
-      null AS k,
+      CAST(null AS INT64) AS k,
       2 AS v
   
 ) AS UNUSED_TABLE_NAME  ),
@@ -20,7 +20,7 @@ t_1_B AS (SELECT * FROM (
    UNION ALL
   
     SELECT
-      null AS k
+      CAST(null AS INT64) AS k
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

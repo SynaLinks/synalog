@@ -84,7 +84,7 @@ WITH t_3_Sale AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  ),
 t_0_A AS (SELECT
-  ARRAY_AGG(Sale.id order by [Sale.qty][offset(0)]) AS l
+  ARRAY_AGG(Sale.id order by Sale.qty = Sale.qty desc, [Sale.qty][offset(0)]) AS l
 FROM
   t_3_Sale AS Sale
 WHERE

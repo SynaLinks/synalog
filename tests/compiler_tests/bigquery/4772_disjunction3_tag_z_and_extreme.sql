@@ -7,7 +7,7 @@ WITH t_0_I AS (SELECT * FROM (
       1 AS id,
       "red" AS c,
       10 AS p,
-      null AS t
+      CAST(null AS STRING) AS t
    UNION ALL
   
     SELECT
@@ -28,7 +28,7 @@ WITH t_0_I AS (SELECT * FROM (
       4 AS id,
       "green" AS c,
       5 AS p,
-      null AS t
+      CAST(null AS STRING) AS t
    UNION ALL
   
     SELECT
@@ -40,7 +40,7 @@ WITH t_0_I AS (SELECT * FROM (
   
     SELECT
       6 AS id,
-      null AS c,
+      CAST(null AS STRING) AS c,
       30 AS p,
       "z" AS t
    UNION ALL

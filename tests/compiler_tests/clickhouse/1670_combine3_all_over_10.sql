@@ -6,7 +6,10 @@ SET join_use_nulls = 1;
 SET allow_experimental_correlated_subqueries = 1;
 SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
+SET allow_experimental_nullable_tuple_type = 1;
 SET transform_null_in = 1;
+SET allow_suspicious_types_in_group_by = 1;
+SET allow_suspicious_types_in_order_by = 1;
 
 WITH t_2_Ship AS (SELECT * FROM (
   
@@ -99,23 +102,23 @@ GROUP BY 1)
 SELECT
   synalog_computed.synalog_v0 AS client
 FROM
-  (SELECT
-    *,
-    (SELECT
-      MIN(t_3_Ship.kg) AS synalog_value
+  (WITH synalog_read0 AS (
+    SELECT
+      t_0_Client.client AS synalog_v0
     FROM
-      t_2_Ship AS t_3_Ship
+      t_1_Client AS t_0_Client
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(t_3_Ship.kg) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, t_2_Ship AS t_3_Ship
     WHERE
-      (t_3_Ship.client = synalog_numbered.synalog_v0) AND
-      (synalog_numbered.synalog_row >= 0)) AS synalog_c0
-  FROM (
-    SELECT *, row_number() OVER () AS synalog_row
-    FROM (
-      SELECT
-        t_0_Client.client AS synalog_v0
-      FROM
-        t_1_Client AS t_0_Client
-    ) AS synalog_read
-  ) AS synalog_numbered) AS synalog_computed
+      (t_3_Ship.client = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
 WHERE
   (synalog_computed.synalog_c0 > 10);

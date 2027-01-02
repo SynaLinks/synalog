@@ -673,22 +673,40 @@ FROM
   t_1_Need_MultBodyAggAux_f12 AS Need_MultBodyAggAux_f12
 GROUP BY 1, 2, 3, 4)
 SELECT
-  Need_sn_step.part AS part,
-  Need_sn_step.component AS component,
-  Need_sn_step.path_id AS path_id,
-  Need_sn_step.n AS n
+  synalog_computed.synalog_v2 AS part,
+  synalog_computed.synalog_v3 AS component,
+  synalog_computed.synalog_v0 AS path_id,
+  synalog_computed.synalog_v1 AS n
 FROM
-  t_0_Need_sn_step AS Need_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Need_sn_step.path_id AS synalog_v0,
+      Need_sn_step.n AS synalog_v1,
+      Need_sn_step.part AS synalog_v2,
+      Need_sn_step.component AS synalog_v3
+    FROM
+      t_0_Need_sn_step AS Need_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_read0.synalog_v3 AS synalog_v3, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1,
+      synalog_outer.synalog_k2 AS synalog_k2,
+      synalog_outer.synalog_k3 AS synalog_k3
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1, synalog_v2 AS synalog_k2, synalog_v3 AS synalog_k3 FROM synalog_read0) AS synalog_outer, synalog_home.Need_sn_full AS Need_sn_full
+    WHERE
+      (Need_sn_full.part <=> synalog_outer.synalog_k2) AND
+      (Need_sn_full.component <=> synalog_outer.synalog_k3) AND
+      (Need_sn_full.path_id <=> synalog_outer.synalog_k0) AND
+      (Need_sn_full.n <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1, synalog_outer.synalog_k2, synalog_outer.synalog_k3
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1 AND synalog_s0.synalog_k2 IS NOT DISTINCT FROM synalog_read0.synalog_v2 AND synalog_s0.synalog_k3 IS NOT DISTINCT FROM synalog_read0.synalog_v3) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Need_sn_full AS Need_sn_full
-  WHERE
-    (Need_sn_full.part <=> Need_sn_step.part) AND
-    (Need_sn_full.component <=> Need_sn_step.component) AND
-    (Need_sn_full.path_id <=> Need_sn_step.path_id) AND
-    (Need_sn_full.n <=> Need_sn_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3, 4;
 
 INSERT INTO synalog_home.Need_sn_full SELECT * FROM synalog_home.Need_sn_new;
@@ -736,22 +754,40 @@ FROM
   t_1_Need_MultBodyAggAux_f1 AS Need_MultBodyAggAux_f1
 GROUP BY 1, 2, 3, 4)
 SELECT
-  Need_sn_back_step.part AS part,
-  Need_sn_back_step.component AS component,
-  Need_sn_back_step.path_id AS path_id,
-  Need_sn_back_step.n AS n
+  synalog_computed.synalog_v2 AS part,
+  synalog_computed.synalog_v3 AS component,
+  synalog_computed.synalog_v0 AS path_id,
+  synalog_computed.synalog_v1 AS n
 FROM
-  t_0_Need_sn_back_step AS Need_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Need_sn_back_step.path_id AS synalog_v0,
+      Need_sn_back_step.n AS synalog_v1,
+      Need_sn_back_step.part AS synalog_v2,
+      Need_sn_back_step.component AS synalog_v3
+    FROM
+      t_0_Need_sn_back_step AS Need_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_read0.synalog_v3 AS synalog_v3, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1,
+      synalog_outer.synalog_k2 AS synalog_k2,
+      synalog_outer.synalog_k3 AS synalog_k3
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1, synalog_v2 AS synalog_k2, synalog_v3 AS synalog_k3 FROM synalog_read0) AS synalog_outer, synalog_home.Need_sn_full AS Need_sn_full
+    WHERE
+      (Need_sn_full.part <=> synalog_outer.synalog_k2) AND
+      (Need_sn_full.component <=> synalog_outer.synalog_k3) AND
+      (Need_sn_full.path_id <=> synalog_outer.synalog_k0) AND
+      (Need_sn_full.n <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1, synalog_outer.synalog_k2, synalog_outer.synalog_k3
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1 AND synalog_s0.synalog_k2 IS NOT DISTINCT FROM synalog_read0.synalog_v2 AND synalog_s0.synalog_k3 IS NOT DISTINCT FROM synalog_read0.synalog_v3) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Need_sn_full AS Need_sn_full
-  WHERE
-    (Need_sn_full.part <=> Need_sn_back_step.part) AND
-    (Need_sn_full.component <=> Need_sn_back_step.component) AND
-    (Need_sn_full.path_id <=> Need_sn_back_step.path_id) AND
-    (Need_sn_full.n <=> Need_sn_back_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3, 4;
 
 INSERT INTO synalog_home.Need_sn_full SELECT * FROM synalog_home.Need_sn_delta;
@@ -799,22 +835,40 @@ FROM
   t_1_Need_MultBodyAggAux_f12 AS Need_MultBodyAggAux_f12
 GROUP BY 1, 2, 3, 4)
 SELECT
-  Need_sn_step.part AS part,
-  Need_sn_step.component AS component,
-  Need_sn_step.path_id AS path_id,
-  Need_sn_step.n AS n
+  synalog_computed.synalog_v2 AS part,
+  synalog_computed.synalog_v3 AS component,
+  synalog_computed.synalog_v0 AS path_id,
+  synalog_computed.synalog_v1 AS n
 FROM
-  t_0_Need_sn_step AS Need_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Need_sn_step.path_id AS synalog_v0,
+      Need_sn_step.n AS synalog_v1,
+      Need_sn_step.part AS synalog_v2,
+      Need_sn_step.component AS synalog_v3
+    FROM
+      t_0_Need_sn_step AS Need_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_read0.synalog_v3 AS synalog_v3, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1,
+      synalog_outer.synalog_k2 AS synalog_k2,
+      synalog_outer.synalog_k3 AS synalog_k3
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1, synalog_v2 AS synalog_k2, synalog_v3 AS synalog_k3 FROM synalog_read0) AS synalog_outer, synalog_home.Need_sn_full AS Need_sn_full
+    WHERE
+      (Need_sn_full.part <=> synalog_outer.synalog_k2) AND
+      (Need_sn_full.component <=> synalog_outer.synalog_k3) AND
+      (Need_sn_full.path_id <=> synalog_outer.synalog_k0) AND
+      (Need_sn_full.n <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1, synalog_outer.synalog_k2, synalog_outer.synalog_k3
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1 AND synalog_s0.synalog_k2 IS NOT DISTINCT FROM synalog_read0.synalog_v2 AND synalog_s0.synalog_k3 IS NOT DISTINCT FROM synalog_read0.synalog_v3) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Need_sn_full AS Need_sn_full
-  WHERE
-    (Need_sn_full.part <=> Need_sn_step.part) AND
-    (Need_sn_full.component <=> Need_sn_step.component) AND
-    (Need_sn_full.path_id <=> Need_sn_step.path_id) AND
-    (Need_sn_full.n <=> Need_sn_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3, 4;
 
 INSERT INTO synalog_home.Need_sn_full SELECT * FROM synalog_home.Need_sn_new;
@@ -862,22 +916,40 @@ FROM
   t_1_Need_MultBodyAggAux_f1 AS Need_MultBodyAggAux_f1
 GROUP BY 1, 2, 3, 4)
 SELECT
-  Need_sn_back_step.part AS part,
-  Need_sn_back_step.component AS component,
-  Need_sn_back_step.path_id AS path_id,
-  Need_sn_back_step.n AS n
+  synalog_computed.synalog_v2 AS part,
+  synalog_computed.synalog_v3 AS component,
+  synalog_computed.synalog_v0 AS path_id,
+  synalog_computed.synalog_v1 AS n
 FROM
-  t_0_Need_sn_back_step AS Need_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Need_sn_back_step.path_id AS synalog_v0,
+      Need_sn_back_step.n AS synalog_v1,
+      Need_sn_back_step.part AS synalog_v2,
+      Need_sn_back_step.component AS synalog_v3
+    FROM
+      t_0_Need_sn_back_step AS Need_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_read0.synalog_v3 AS synalog_v3, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1,
+      synalog_outer.synalog_k2 AS synalog_k2,
+      synalog_outer.synalog_k3 AS synalog_k3
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1, synalog_v2 AS synalog_k2, synalog_v3 AS synalog_k3 FROM synalog_read0) AS synalog_outer, synalog_home.Need_sn_full AS Need_sn_full
+    WHERE
+      (Need_sn_full.part <=> synalog_outer.synalog_k2) AND
+      (Need_sn_full.component <=> synalog_outer.synalog_k3) AND
+      (Need_sn_full.path_id <=> synalog_outer.synalog_k0) AND
+      (Need_sn_full.n <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1, synalog_outer.synalog_k2, synalog_outer.synalog_k3
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1 AND synalog_s0.synalog_k2 IS NOT DISTINCT FROM synalog_read0.synalog_v2 AND synalog_s0.synalog_k3 IS NOT DISTINCT FROM synalog_read0.synalog_v3) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Need_sn_full AS Need_sn_full
-  WHERE
-    (Need_sn_full.part <=> Need_sn_back_step.part) AND
-    (Need_sn_full.component <=> Need_sn_back_step.component) AND
-    (Need_sn_full.path_id <=> Need_sn_back_step.path_id) AND
-    (Need_sn_full.n <=> Need_sn_back_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3, 4;
 
 INSERT INTO synalog_home.Need_sn_full SELECT * FROM synalog_home.Need_sn_delta;
@@ -925,22 +997,40 @@ FROM
   t_1_Need_MultBodyAggAux_f12 AS Need_MultBodyAggAux_f12
 GROUP BY 1, 2, 3, 4)
 SELECT
-  Need_sn_step.part AS part,
-  Need_sn_step.component AS component,
-  Need_sn_step.path_id AS path_id,
-  Need_sn_step.n AS n
+  synalog_computed.synalog_v2 AS part,
+  synalog_computed.synalog_v3 AS component,
+  synalog_computed.synalog_v0 AS path_id,
+  synalog_computed.synalog_v1 AS n
 FROM
-  t_0_Need_sn_step AS Need_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Need_sn_step.path_id AS synalog_v0,
+      Need_sn_step.n AS synalog_v1,
+      Need_sn_step.part AS synalog_v2,
+      Need_sn_step.component AS synalog_v3
+    FROM
+      t_0_Need_sn_step AS Need_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_read0.synalog_v3 AS synalog_v3, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1,
+      synalog_outer.synalog_k2 AS synalog_k2,
+      synalog_outer.synalog_k3 AS synalog_k3
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1, synalog_v2 AS synalog_k2, synalog_v3 AS synalog_k3 FROM synalog_read0) AS synalog_outer, synalog_home.Need_sn_full AS Need_sn_full
+    WHERE
+      (Need_sn_full.part <=> synalog_outer.synalog_k2) AND
+      (Need_sn_full.component <=> synalog_outer.synalog_k3) AND
+      (Need_sn_full.path_id <=> synalog_outer.synalog_k0) AND
+      (Need_sn_full.n <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1, synalog_outer.synalog_k2, synalog_outer.synalog_k3
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1 AND synalog_s0.synalog_k2 IS NOT DISTINCT FROM synalog_read0.synalog_v2 AND synalog_s0.synalog_k3 IS NOT DISTINCT FROM synalog_read0.synalog_v3) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Need_sn_full AS Need_sn_full
-  WHERE
-    (Need_sn_full.part <=> Need_sn_step.part) AND
-    (Need_sn_full.component <=> Need_sn_step.component) AND
-    (Need_sn_full.path_id <=> Need_sn_step.path_id) AND
-    (Need_sn_full.n <=> Need_sn_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3, 4;
 
 INSERT INTO synalog_home.Need_sn_full SELECT * FROM synalog_home.Need_sn_new;
@@ -988,22 +1078,40 @@ FROM
   t_1_Need_MultBodyAggAux_f1 AS Need_MultBodyAggAux_f1
 GROUP BY 1, 2, 3, 4)
 SELECT
-  Need_sn_back_step.part AS part,
-  Need_sn_back_step.component AS component,
-  Need_sn_back_step.path_id AS path_id,
-  Need_sn_back_step.n AS n
+  synalog_computed.synalog_v2 AS part,
+  synalog_computed.synalog_v3 AS component,
+  synalog_computed.synalog_v0 AS path_id,
+  synalog_computed.synalog_v1 AS n
 FROM
-  t_0_Need_sn_back_step AS Need_sn_back_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Need_sn_back_step.path_id AS synalog_v0,
+      Need_sn_back_step.n AS synalog_v1,
+      Need_sn_back_step.part AS synalog_v2,
+      Need_sn_back_step.component AS synalog_v3
+    FROM
+      t_0_Need_sn_back_step AS Need_sn_back_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_read0.synalog_v2 AS synalog_v2, synalog_read0.synalog_v3 AS synalog_v3, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0,
+      synalog_outer.synalog_k1 AS synalog_k1,
+      synalog_outer.synalog_k2 AS synalog_k2,
+      synalog_outer.synalog_k3 AS synalog_k3
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, synalog_v1 AS synalog_k1, synalog_v2 AS synalog_k2, synalog_v3 AS synalog_k3 FROM synalog_read0) AS synalog_outer, synalog_home.Need_sn_full AS Need_sn_full
+    WHERE
+      (Need_sn_full.part <=> synalog_outer.synalog_k2) AND
+      (Need_sn_full.component <=> synalog_outer.synalog_k3) AND
+      (Need_sn_full.path_id <=> synalog_outer.synalog_k0) AND
+      (Need_sn_full.n <=> synalog_outer.synalog_k1)
+    GROUP BY synalog_outer.synalog_k0, synalog_outer.synalog_k1, synalog_outer.synalog_k2, synalog_outer.synalog_k3
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0 AND synalog_s0.synalog_k1 IS NOT DISTINCT FROM synalog_read0.synalog_v1 AND synalog_s0.synalog_k2 IS NOT DISTINCT FROM synalog_read0.synalog_v2 AND synalog_s0.synalog_k3 IS NOT DISTINCT FROM synalog_read0.synalog_v3) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Need_sn_full AS Need_sn_full
-  WHERE
-    (Need_sn_full.part <=> Need_sn_back_step.part) AND
-    (Need_sn_full.component <=> Need_sn_back_step.component) AND
-    (Need_sn_full.path_id <=> Need_sn_back_step.path_id) AND
-    (Need_sn_full.n <=> Need_sn_back_step.n)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1, 2, 3, 4;
 
 INSERT INTO synalog_home.Need_sn_full SELECT * FROM synalog_home.Need_sn_delta;

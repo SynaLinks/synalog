@@ -6,7 +6,7 @@ WITH t_0_V AS (SELECT * FROM (
     SELECT
       1.5 AS x,
       42 AS y,
-      null AS z
+      CAST(null AS INT64) AS z
    UNION ALL
   
     SELECT

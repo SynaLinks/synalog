@@ -6,7 +6,10 @@ SET join_use_nulls = 1;
 SET allow_experimental_correlated_subqueries = 1;
 SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
+SET allow_experimental_nullable_tuple_type = 1;
 SET transform_null_in = 1;
+SET allow_suspicious_types_in_group_by = 1;
+SET allow_suspicious_types_in_order_by = 1;
 CREATE DATABASE IF NOT EXISTS synalog_home;
 
 DROP TABLE IF EXISTS synalog_home.A;
@@ -90,4 +93,4 @@ FROM
   synalog_home.A AS t_0_A, synalog_home.A AS t_1_A
 WHERE
   (t_0_A.id < t_1_A.id) AND
-  (tuple(t_1_A.r IS NULL, tuple(tupleElement(t_1_A.r, 'author') IS NULL, COALESCE(tupleElement(t_1_A.r, 'author'), ''))) = tuple(t_0_A.r IS NULL, tuple(tupleElement(t_0_A.r, 'author') IS NULL, COALESCE(tupleElement(t_0_A.r, 'author'), '')))) ORDER BY a, b;
+  (if(isNull(t_1_A.r), NULL, tuple(t_1_A.r IS NULL, tuple(tupleElement(t_1_A.r, 'author') IS NULL, COALESCE(tupleElement(t_1_A.r, 'author'), '')))) = if(isNull(t_0_A.r), NULL, tuple(t_0_A.r IS NULL, tuple(tupleElement(t_0_A.r, 'author') IS NULL, COALESCE(tupleElement(t_0_A.r, 'author'), ''))))) ORDER BY a, b;

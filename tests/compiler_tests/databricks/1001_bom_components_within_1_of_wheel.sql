@@ -239,16 +239,28 @@ FROM
   t_1_Down_MultBodyAggAux_f6 AS Down_MultBodyAggAux_f6
 GROUP BY 1)
 SELECT
-  Down_sn_step.component AS component
+  synalog_computed.synalog_v0 AS component
 FROM
-  t_0_Down_sn_step AS Down_sn_step
+  (WITH synalog_read0 AS (
+    SELECT
+      Down_sn_step.component AS synalog_v0
+    FROM
+      t_0_Down_sn_step AS Down_sn_step
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_k0 AS synalog_k0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, synalog_home.Down_sn_full AS Down_sn_full
+    WHERE
+      (Down_sn_full.component <=> synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_k0
+  ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    synalog_home.Down_sn_full AS Down_sn_full
-  WHERE
-    (Down_sn_full.component <=> Down_sn_step.component)) IS NULL)
+  (synalog_computed.synalog_c0 IS NULL)
 GROUP BY 1;
 
 INSERT INTO synalog_home.Down_sn_full SELECT * FROM synalog_home.Down_sn_new;

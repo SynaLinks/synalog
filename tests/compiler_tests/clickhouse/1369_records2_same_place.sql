@@ -6,7 +6,10 @@ SET join_use_nulls = 1;
 SET allow_experimental_correlated_subqueries = 1;
 SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
+SET allow_experimental_nullable_tuple_type = 1;
 SET transform_null_in = 1;
+SET allow_suspicious_types_in_group_by = 1;
+SET allow_suspicious_types_in_order_by = 1;
 CREATE DATABASE IF NOT EXISTS synalog_home;
 
 DROP TABLE IF EXISTS synalog_home.Place;
@@ -83,4 +86,4 @@ FROM
   synalog_home.Place AS Place, synalog_home.Place AS t_0_Place
 WHERE
   (Place.name < t_0_Place.name) AND
-  (tuple(t_0_Place.p IS NULL, tuple(tupleElement(t_0_Place.p, 'city') IS NULL, COALESCE(tupleElement(t_0_Place.p, 'city'), '')), tuple(tupleElement(t_0_Place.p, 'dept') IS NULL, COALESCE(tupleElement(t_0_Place.p, 'dept'), ''))) = tuple(Place.p IS NULL, tuple(tupleElement(Place.p, 'city') IS NULL, COALESCE(tupleElement(Place.p, 'city'), '')), tuple(tupleElement(Place.p, 'dept') IS NULL, COALESCE(tupleElement(Place.p, 'dept'), ''))));
+  (if(isNull(t_0_Place.p), NULL, tuple(t_0_Place.p IS NULL, tuple(tupleElement(t_0_Place.p, 'city') IS NULL, COALESCE(tupleElement(t_0_Place.p, 'city'), '')), tuple(tupleElement(t_0_Place.p, 'dept') IS NULL, COALESCE(tupleElement(t_0_Place.p, 'dept'), '')))) = if(isNull(Place.p), NULL, tuple(Place.p IS NULL, tuple(tupleElement(Place.p, 'city') IS NULL, COALESCE(tupleElement(Place.p, 'city'), '')), tuple(tupleElement(Place.p, 'dept') IS NULL, COALESCE(tupleElement(Place.p, 'dept'), '')))));

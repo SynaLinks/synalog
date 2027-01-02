@@ -6,7 +6,10 @@ SET join_use_nulls = 1;
 SET allow_experimental_correlated_subqueries = 1;
 SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
+SET allow_experimental_nullable_tuple_type = 1;
 SET transform_null_in = 1;
+SET allow_suspicious_types_in_group_by = 1;
+SET allow_suspicious_types_in_order_by = 1;
 
 WITH t_0_T AS (SELECT * FROM (
   
@@ -45,6 +48,6 @@ SELECT
   x_4 AS x
 FROM
   t_0_T AS T
-  ARRAY JOIN if(isNull(T.s), [], splitByString(';', ifNull(T.s, ''))) AS x_4
+  ARRAY JOIN arrayConcat(if(isNull(T.s), NULL, splitByString(';', ifNull(T.s, '')))) AS x_4
 WHERE
   (x_4 != '') ORDER BY k, x;

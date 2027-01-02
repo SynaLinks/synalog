@@ -6,7 +6,10 @@ SET join_use_nulls = 1;
 SET allow_experimental_correlated_subqueries = 1;
 SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
+SET allow_experimental_nullable_tuple_type = 1;
 SET transform_null_in = 1;
+SET allow_suspicious_types_in_group_by = 1;
+SET allow_suspicious_types_in_order_by = 1;
 
 WITH t_0_Emp AS (SELECT * FROM (
   
@@ -68,8 +71,8 @@ WITH t_0_Emp AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Emp.name AS name,
-  tupleElement(tupleElement(CAST(tuple(CAST(tuple(Emp.salary) AS Tuple(c Nullable(Int64)))) AS Tuple(b Tuple(c Nullable(Int64)))), 'b'), 'c') AS c
+  tupleElement(tupleElement(CAST(tuple(CAST(tuple(Emp.salary) AS Tuple(c Nullable(Int64)))) AS Tuple(b Nullable(Tuple(c Nullable(Int64))))), 'b'), 'c') AS c
 FROM
   t_0_Emp AS Emp
 WHERE
-  (tupleElement(tupleElement(CAST(tuple(CAST(tuple(Emp.salary) AS Tuple(c Nullable(Int64)))) AS Tuple(b Tuple(c Nullable(Int64)))), 'b'), 'c') > 6000) ORDER BY name, c;
+  (tupleElement(tupleElement(CAST(tuple(CAST(tuple(Emp.salary) AS Tuple(c Nullable(Int64)))) AS Tuple(b Nullable(Tuple(c Nullable(Int64))))), 'b'), 'c') > 6000) ORDER BY name, c;

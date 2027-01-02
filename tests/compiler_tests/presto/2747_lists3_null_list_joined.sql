@@ -2,4 +2,4 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  ARRAY_JOIN(null, ',') AS s;
+  ARRAY_JOIN(CAST(null AS array(varchar)), ',') AS s;

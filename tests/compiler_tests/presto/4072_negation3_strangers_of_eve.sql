@@ -81,15 +81,28 @@ t_2_F AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  t_0_U.u AS v
+  synalog_computed.synalog_v0 AS v
 FROM
-  t_1_U AS t_0_U
+  (WITH synalog_read0 AS (
+    SELECT
+      t_0_U.u AS synalog_v0
+    FROM
+      t_1_U AS t_0_U
+    WHERE
+      (t_0_U.u != 'eve')
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[synalog_v0] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, t_2_F AS F
+    WHERE
+      (F.a = 'eve') AND
+      (F.b = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_h0
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[synalog_read0.synalog_v0] AS JSON))) AS synalog_computed
 WHERE
-  (t_0_U.u != 'eve') AND
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_2_F AS F
-  WHERE
-    (F.a = 'eve') AND
-    (F.b = t_0_U.u)) IS NULL) ORDER BY v;
+  (synalog_computed.synalog_c0 IS NULL) ORDER BY v;

@@ -6,7 +6,9 @@ WITH t_1_Record AS (SELECT * FROM VALUES
   (4, 5, 6)
 AS UNUSED_TABLE_NAME(a, b, c)),
 t_0_CopyAll AS (SELECT
-  Record.*
+  Record.a AS a,
+  Record.b AS b,
+  Record.c AS c
 FROM
   t_1_Record AS Record)
 SELECT

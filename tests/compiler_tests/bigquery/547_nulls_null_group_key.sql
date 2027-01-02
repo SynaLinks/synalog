@@ -4,12 +4,12 @@
 WITH t_0_V AS (SELECT * FROM (
   
     SELECT
-      null AS g,
+      CAST(null AS INT64) AS g,
       1 AS x
    UNION ALL
   
     SELECT
-      null AS g,
+      CAST(null AS INT64) AS g,
       2 AS x
    UNION ALL
   

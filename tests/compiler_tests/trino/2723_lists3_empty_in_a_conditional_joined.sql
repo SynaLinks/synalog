@@ -13,6 +13,6 @@ WITH t_0_V AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   V.k AS k,
-  ARRAY_JOIN(CASE WHEN (V.k = 1) THEN ARRAY[] ELSE ARRAY['a', 'b'] END, ',') AS s
+  ARRAY_JOIN(CASE WHEN (V.k = 1) THEN CAST(ARRAY[] AS array(varchar)) ELSE ARRAY['a', 'b'] END, ',') AS s
 FROM
   t_0_V AS V ORDER BY k;

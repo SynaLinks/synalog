@@ -46,13 +46,26 @@ WITH t_0_C AS (SELECT * FROM (
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
-  C.id AS id
+  synalog_computed.synalog_v0 AS id
 FROM
-  t_0_C AS C
+  (WITH synalog_read0 AS (
+    SELECT
+      C.id AS synalog_v0,
+      C.code AS synalog_v1
+    FROM
+      t_0_C AS C
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h1 AS synalog_h1
+    FROM
+      (SELECT DISTINCT synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[synalog_v1] AS JSON)) AS synalog_h1 FROM synalog_read0) AS synalog_outer
+    WHERE
+      starts_with(CAST(synalog_outer.synalog_k1 AS VARCHAR), CAST('QZ' AS VARCHAR))
+    GROUP BY synalog_outer.synalog_h1
+  ) AS synalog_s0 ON synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[synalog_read0.synalog_v1] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    (SELECT 'singleton' as s) as unused_singleton
-  WHERE
-    starts_with(CAST(C.code AS VARCHAR), CAST('QZ' AS VARCHAR))) IS NULL) ORDER BY id;
+  (synalog_computed.synalog_c0 IS NULL) ORDER BY id;

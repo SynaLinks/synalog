@@ -15,7 +15,7 @@ WITH t_1_V AS (SELECT * FROM (
   
     SELECT
       3 AS k,
-      null AS v
+      CAST(null AS STRUCT<x INT64, y STRING>) AS v
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

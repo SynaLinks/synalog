@@ -83,14 +83,27 @@ t_3_F AS (SELECT * FROM (
 SELECT
   1 AS x
 FROM
-  t_1_U AS t_0_U
+  (WITH synalog_read0 AS (
+    SELECT
+      t_0_U.age AS synalog_v0
+    FROM
+      t_1_U AS t_0_U
+    WHERE
+      (t_0_U.u = 'dee')
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[if(synalog_v0 = 0, abs(synalog_v0), synalog_v0)] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, t_3_F AS F, t_1_U AS t_2_U
+    WHERE
+      (t_2_U.age > synalog_outer.synalog_k0) AND
+      (F.b = 'dee') AND
+      (t_2_U.u = F.a)
+    GROUP BY synalog_outer.synalog_h0
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[if(synalog_read0.synalog_v0 = 0, abs(synalog_read0.synalog_v0), synalog_read0.synalog_v0)] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_3_F AS F, t_1_U AS t_2_U
-  WHERE
-    (t_2_U.age > t_0_U.age) AND
-    (F.b = 'dee') AND
-    (t_2_U.u = F.a)) IS NULL) AND
-  (t_0_U.u = 'dee');
+  (synalog_computed.synalog_c0 IS NULL);

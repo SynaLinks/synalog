@@ -2,4 +2,4 @@
 -- SPDX-License-Identifier: Apache-2.0
 
 SELECT
-  ("a" || null) AS s;
+  ("a" || CAST(null AS STRING)) AS s;

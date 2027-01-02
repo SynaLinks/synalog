@@ -15,13 +15,13 @@ WITH t_0_Value AS (SELECT * FROM (
   
     SELECT
       3 AS id,
-      ((null) + (1)) AS x
+      ((CAST(null AS INT64)) + (1)) AS x
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   Value.id AS id,
   Value.x AS x,
-  CASE WHEN (Value.x IN UNNEST(ARRAY[2, null])) THEN 1 ELSE 0 END AS found,
-  CASE WHEN NOT (Value.x IN UNNEST(ARRAY[2, null])) THEN 1 ELSE 0 END AS missing
+  CASE WHEN ((CASE WHEN Value.x IS NOT NULL AND ARRAY[2, null] IS NOT NULL THEN EXISTS(SELECT 1 FROM UNNEST(ARRAY[2, null]) AS synalog_m WHERE synalog_m = Value.x) END)) THEN 1 ELSE 0 END AS found,
+  CASE WHEN NOT ((CASE WHEN Value.x IS NOT NULL AND ARRAY[2, null] IS NOT NULL THEN EXISTS(SELECT 1 FROM UNNEST(ARRAY[2, null]) AS synalog_m WHERE synalog_m = Value.x) END)) THEN 1 ELSE 0 END AS missing
 FROM
   t_0_Value AS Value ORDER BY id NULLS LAST;

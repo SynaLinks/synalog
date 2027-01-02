@@ -83,12 +83,12 @@ WITH t_3_M AS (SELECT * FROM (
   
     SELECT
       'a' AS src,
-      ARRAY[] AS l
+      CAST(ARRAY[] AS array(double)) AS l
    UNION ALL
   
     SELECT
       'b' AS src,
-      ARRAY[] AS l
+      CAST(ARRAY[] AS array(double)) AS l
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_All AS (SELECT * FROM (

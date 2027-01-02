@@ -15,7 +15,7 @@ WITH t_0_T AS (SELECT * FROM (
 ) AS UNUSED_TABLE_NAME  )
 SELECT
   T.k AS k,
-  x_3.n AS n,
-  x_3.v AS v
+  IF(x_3 IS NULL, NULL, x_3.n) AS n,
+  IF(x_3 IS NULL, NULL, x_3.v) AS v
 FROM
   t_0_T AS T, UNNEST(TRANSFORM(T.l, synalog_e -> ROW(synalog_e))) as pushkin(x_3) ORDER BY k, n;

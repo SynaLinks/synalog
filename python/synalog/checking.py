@@ -177,6 +177,8 @@ _TYPE_OF = {"psql": "pg_typeof({})::text", "clickhouse": "toTypeName({})"}
 
 def _types_held(table: str, column: str, s: Session) -> set[str]:
     """The types of a column, or those of SQLite's values."""
+    if s.engine == "bigquery":
+        return {type_.lower() for name, type_ in s.columns(table) if name.lower() == column.lower()} or {"unknown"}
     quote = "`" if s.engine in ("mysql", "databricks") else '"'
     name = quote + column.replace(quote, quote * 2) + quote
     if s.engine != "mysql":
@@ -208,7 +210,7 @@ def _kind(type_: str, engine: str) -> str:
         return "boolean"
     if word in _FLOATS:
         return "float"
-    if word in ("decimal", "numeric"):
+    if word in ("decimal", "numeric", "bignumeric"):
         # PostgreSQL alone compares its decimals as such with any number.
         digits = re.search(r"\d+", type_)
         return "decimal" if engine == "psql" or (digits and int(digits[0]) <= _EXACT_DIGITS) else "large decimal"

@@ -73,13 +73,25 @@ WHERE
   (t_4_Person.age > 30)
 GROUP BY 1)
 SELECT
-  t_0_Team.team AS team
+  synalog_computed.synalog_v0 AS team
 FROM
-  t_1_Team AS t_0_Team
+  (WITH synalog_read0 AS (
+    SELECT
+      t_0_Team.team AS synalog_v0
+    FROM
+      t_1_Team AS t_0_Team
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[synalog_v0] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, t_3_Senior AS Senior
+    WHERE
+      (Senior.team = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_h0
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[synalog_read0.synalog_v0] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_3_Senior AS Senior
-  WHERE
-    (Senior.team = t_0_Team.team)) IS NULL) ORDER BY team;
+  (synalog_computed.synalog_c0 IS NULL) ORDER BY team;

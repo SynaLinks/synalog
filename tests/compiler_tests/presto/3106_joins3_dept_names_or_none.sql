@@ -83,17 +83,29 @@ SELECT * FROM (
    UNION ALL
   
     SELECT
-      E.name AS name,
+      synalog_computed.synalog_v0 AS name,
       'none' AS dname
     FROM
-      t_0_E AS E
+      (WITH synalog_read0 AS (
+        SELECT
+          E.name AS synalog_v0
+        FROM
+          t_0_E AS E
+      )
+      SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+      FROM synalog_read0
+      LEFT JOIN (
+        SELECT
+          MIN(1) AS synalog_value,
+          synalog_outer.synalog_h0 AS synalog_h0
+        FROM
+          (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[synalog_v0] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, t_0_E, t_1_D AS D
+        WHERE
+          (D.dept = t_0_E.dept) AND
+          (synalog_outer.synalog_k0 = t_0_E.name)
+        GROUP BY synalog_outer.synalog_h0
+      ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[synalog_read0.synalog_v0] AS JSON))) AS synalog_computed
     WHERE
-      ((SELECT
-        MIN(1) AS synalog_value
-      FROM
-        t_0_E, t_1_D AS D
-      WHERE
-        (D.dept = t_0_E.dept) AND
-        (E.name = t_0_E.name)) IS NULL)
+      (synalog_computed.synalog_c0 IS NULL)
   
 ) AS UNUSED_TABLE_NAME  ORDER BY name, dname ;

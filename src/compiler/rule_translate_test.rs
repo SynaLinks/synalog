@@ -325,6 +325,12 @@ impl crate::compiler::expr_translate::SubqueryTranslator for MockTranslator {
     fn translate_table(&self, predicate: &str, _vocab: Option<&HashMap<String, String>>) -> crate::compiler::CompileResult<String> {
         Ok(predicate.to_string())
     }
+    fn translate_rule_of_rows(
+        &self, _: &crate::parser::Json, _: &HashMap<String, String>, _: &crate::compiler::numbers::VariableTypes, _: crate::compiler::rule_translate::OuterRows,
+    ) -> CompileResult<String> {
+        unimplemented!()
+    }
+
     fn translate_rule(&self, _rule: &crate::parser::Json, _vocab: &HashMap<String, String>, _types: &crate::compiler::numbers::VariableTypes, _is_combine: bool) -> crate::compiler::CompileResult<String> {
         Ok("(SELECT 1)".to_string())
     }

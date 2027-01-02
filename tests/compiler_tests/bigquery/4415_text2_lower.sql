@@ -25,7 +25,7 @@ WITH t_0_W AS (SELECT * FROM (
   
     SELECT
       5 AS k,
-      null AS s
+      CAST(null AS STRING) AS s
    UNION ALL
   
     SELECT

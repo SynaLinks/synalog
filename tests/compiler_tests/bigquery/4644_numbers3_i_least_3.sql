@@ -25,7 +25,7 @@ WITH t_1_X AS (SELECT * FROM (
   
     SELECT
       5 AS k,
-      null AS x
+      CAST(null AS INT64) AS x
    UNION ALL
   
     SELECT

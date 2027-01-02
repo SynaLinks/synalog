@@ -6,7 +6,10 @@ SET join_use_nulls = 1;
 SET allow_experimental_correlated_subqueries = 1;
 SET aggregate_functions_null_for_empty = 1;
 SET cast_keep_nullable = 1;
+SET allow_experimental_nullable_tuple_type = 1;
 SET transform_null_in = 1;
+SET allow_suspicious_types_in_group_by = 1;
+SET allow_suspicious_types_in_order_by = 1;
 
 WITH t_0_B AS (SELECT * FROM (
   
@@ -78,4 +81,4 @@ SELECT
 FROM
   t_0_B AS B
 WHERE
-  (tuple(CAST(tuple('lem', 'Ubik') AS Tuple(author Nullable(String), title Nullable(String))) IS NULL, tuple(tupleElement(CAST(tuple('lem', 'Ubik') AS Tuple(author Nullable(String), title Nullable(String))), 'author') IS NULL, COALESCE(tupleElement(CAST(tuple('lem', 'Ubik') AS Tuple(author Nullable(String), title Nullable(String))), 'author'), '')), tuple(tupleElement(CAST(tuple('lem', 'Ubik') AS Tuple(author Nullable(String), title Nullable(String))), 'title') IS NULL, COALESCE(tupleElement(CAST(tuple('lem', 'Ubik') AS Tuple(author Nullable(String), title Nullable(String))), 'title'), ''))) = tuple(CAST(tuple(B.author, B.title) AS Tuple(author Nullable(String), title Nullable(String))) IS NULL, tuple(tupleElement(CAST(tuple(B.author, B.title) AS Tuple(author Nullable(String), title Nullable(String))), 'author') IS NULL, COALESCE(tupleElement(CAST(tuple(B.author, B.title) AS Tuple(author Nullable(String), title Nullable(String))), 'author'), '')), tuple(tupleElement(CAST(tuple(B.author, B.title) AS Tuple(author Nullable(String), title Nullable(String))), 'title') IS NULL, COALESCE(tupleElement(CAST(tuple(B.author, B.title) AS Tuple(author Nullable(String), title Nullable(String))), 'title'), ''))));
+  (if(isNull(CAST(tuple('lem', 'Ubik') AS Tuple(author Nullable(String), title Nullable(String)))), NULL, tuple(CAST(tuple('lem', 'Ubik') AS Tuple(author Nullable(String), title Nullable(String))) IS NULL, tuple(tupleElement(CAST(tuple('lem', 'Ubik') AS Tuple(author Nullable(String), title Nullable(String))), 'author') IS NULL, COALESCE(tupleElement(CAST(tuple('lem', 'Ubik') AS Tuple(author Nullable(String), title Nullable(String))), 'author'), '')), tuple(tupleElement(CAST(tuple('lem', 'Ubik') AS Tuple(author Nullable(String), title Nullable(String))), 'title') IS NULL, COALESCE(tupleElement(CAST(tuple('lem', 'Ubik') AS Tuple(author Nullable(String), title Nullable(String))), 'title'), '')))) = if(isNull(CAST(tuple(B.author, B.title) AS Tuple(author Nullable(String), title Nullable(String)))), NULL, tuple(CAST(tuple(B.author, B.title) AS Tuple(author Nullable(String), title Nullable(String))) IS NULL, tuple(tupleElement(CAST(tuple(B.author, B.title) AS Tuple(author Nullable(String), title Nullable(String))), 'author') IS NULL, COALESCE(tupleElement(CAST(tuple(B.author, B.title) AS Tuple(author Nullable(String), title Nullable(String))), 'author'), '')), tuple(tupleElement(CAST(tuple(B.author, B.title) AS Tuple(author Nullable(String), title Nullable(String))), 'title') IS NULL, COALESCE(tupleElement(CAST(tuple(B.author, B.title) AS Tuple(author Nullable(String), title Nullable(String))), 'title'), '')))));

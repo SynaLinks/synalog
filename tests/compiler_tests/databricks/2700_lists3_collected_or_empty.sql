@@ -25,17 +25,29 @@ t_1_L AS (SELECT * FROM (
    UNION ALL
   
     SELECT
-      t_4_G.g AS g,
-      ARRAY() AS l
+      synalog_computed.synalog_v0 AS g,
+      CAST(ARRAY() AS ARRAY<BIGINT>) AS l
     FROM
-      t_5_G AS t_4_G
+      (WITH synalog_read0 AS (
+        SELECT
+          t_4_G.g AS synalog_v0
+        FROM
+          t_5_G AS t_4_G
+      )
+      SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+      FROM synalog_read0
+      LEFT JOIN (
+        SELECT
+          MIN(1) AS synalog_value,
+          synalog_outer.synalog_k0 AS synalog_k0
+        FROM
+          (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, t_2_C AS t_6_C
+        WHERE
+          (t_6_C.g = synalog_outer.synalog_k0)
+        GROUP BY synalog_outer.synalog_k0
+      ) AS synalog_s0 ON synalog_s0.synalog_k0 IS NOT DISTINCT FROM synalog_read0.synalog_v0) AS synalog_computed
     WHERE
-      ((SELECT
-        MIN(1) AS synalog_value
-      FROM
-        t_2_C AS t_6_C
-      WHERE
-        (t_6_C.g = t_4_G.g)) IS NULL)
+      (synalog_computed.synalog_c0 IS NULL)
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

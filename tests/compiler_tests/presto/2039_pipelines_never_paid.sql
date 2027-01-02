@@ -115,13 +115,25 @@ WHERE
   (Price.item = t_4_Order.item)
 GROUP BY 1)
 SELECT
-  Person.who AS who
+  synalog_computed.synalog_v0 AS who
 FROM
-  t_0_Person AS Person
+  (WITH synalog_read0 AS (
+    SELECT
+      Person.who AS synalog_v0
+    FROM
+      t_0_Person AS Person
+  )
+  SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_s0.synalog_value AS synalog_c0
+  FROM synalog_read0
+  LEFT JOIN (
+    SELECT
+      MIN(1) AS synalog_value,
+      synalog_outer.synalog_h0 AS synalog_h0
+    FROM
+      (SELECT DISTINCT synalog_v0 AS synalog_k0, JSON_FORMAT(CAST(ARRAY[synalog_v0] AS JSON)) AS synalog_h0 FROM synalog_read0) AS synalog_outer, t_3_Spend AS Spend
+    WHERE
+      (Spend.who = synalog_outer.synalog_k0)
+    GROUP BY synalog_outer.synalog_h0
+  ) AS synalog_s0 ON synalog_s0.synalog_h0 = JSON_FORMAT(CAST(ARRAY[synalog_read0.synalog_v0] AS JSON))) AS synalog_computed
 WHERE
-  ((SELECT
-    MIN(1) AS synalog_value
-  FROM
-    t_3_Spend AS Spend
-  WHERE
-    (Spend.who = Person.who)) IS NULL);
+  (synalog_computed.synalog_c0 IS NULL);

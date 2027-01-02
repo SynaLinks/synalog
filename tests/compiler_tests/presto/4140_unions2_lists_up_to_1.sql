@@ -83,12 +83,12 @@ WITH t_3_M AS (SELECT * FROM (
   
     SELECT
       'a' AS src,
-      ARRAY[] AS l
+      CAST(ARRAY[] AS array(double)) AS l
    UNION ALL
   
     SELECT
       'b' AS src,
-      ARRAY[] AS l
+      CAST(ARRAY[] AS array(double)) AS l
   
 ) AS UNUSED_TABLE_NAME  ),
 t_1_All AS (SELECT * FROM (
@@ -101,17 +101,30 @@ t_1_All AS (SELECT * FROM (
    UNION ALL
   
     SELECT
-      M.src AS src,
-      M.l AS l
+      synalog_computed.synalog_v1 AS src,
+      synalog_computed.synalog_v0 AS l
     FROM
-      t_3_M AS M
+      (WITH synalog_read0 AS (
+        SELECT
+          M.l AS synalog_v0,
+          M.src AS synalog_v1
+        FROM
+          t_3_M AS M
+      )
+      SELECT synalog_read0.synalog_v0 AS synalog_v0, synalog_read0.synalog_v1 AS synalog_v1, synalog_s0.synalog_value AS synalog_c0
+      FROM synalog_read0
+      LEFT JOIN (
+        SELECT
+          MIN(1) AS synalog_value,
+          synalog_outer.synalog_h1 AS synalog_h1
+        FROM
+          (SELECT DISTINCT synalog_v1 AS synalog_k1, JSON_FORMAT(CAST(ARRAY[synalog_v1] AS JSON)) AS synalog_h1 FROM synalog_read0) AS synalog_outer, synalog_home.synalog_home.L AS t_4_L
+        WHERE
+          (t_4_L.src = synalog_outer.synalog_k1)
+        GROUP BY synalog_outer.synalog_h1
+      ) AS synalog_s0 ON synalog_s0.synalog_h1 = JSON_FORMAT(CAST(ARRAY[synalog_read0.synalog_v1] AS JSON))) AS synalog_computed
     WHERE
-      ((SELECT
-        MIN(1) AS synalog_value
-      FROM
-        synalog_home.synalog_home.L AS t_4_L
-      WHERE
-        (t_4_L.src = M.src)) IS NULL)
+      (synalog_computed.synalog_c0 IS NULL)
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

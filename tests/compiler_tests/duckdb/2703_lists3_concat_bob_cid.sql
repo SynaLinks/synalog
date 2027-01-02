@@ -97,8 +97,8 @@ FROM
   t_2_I AS I
 GROUP BY I.customer)
 SELECT
-  LEN(ARRAY_CONCAT(A.l, t_0_A.l)) AS n,
-  (list_contains(ARRAY_CONCAT(A.l, t_0_A.l), 'cap')) AS has_cap
+  LEN((A.l || t_0_A.l)) AS n,
+  (list_contains((A.l || t_0_A.l), 'cap')) AS has_cap
 FROM
   t_1_A AS A, t_1_A AS t_0_A
 WHERE

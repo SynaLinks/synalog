@@ -15,7 +15,7 @@ WITH t_0_S AS (SELECT * FROM (
   
     SELECT
       3 AS k,
-      STRUCT("c" AS name, ARRAY[] AS xs) AS r
+      STRUCT("c" AS name, CAST(ARRAY[] AS ARRAY<INT64>) AS xs) AS r
   
 ) AS UNUSED_TABLE_NAME  )
 SELECT

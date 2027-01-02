@@ -1,5 +1,4 @@
 # Test: Two lists of lists compared. (from tests/programs/limits/lists_of_lists.l)
-# Expected Message (bigquery): A list of lists is not supported on bigquery
 
 L(i: 1, l: [[1, 2], [3]]);
 L(i: 2, l: [[3], [1]]);
