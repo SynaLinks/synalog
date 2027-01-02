@@ -30,7 +30,11 @@ Rate(id:, rate: amount / id) :- Orders(id:, amount:);
 def test_types_do_not_change_the_query(engine, predicate):
     typed, plain = (ORDERS.format(types=types) + RULES for types in (TYPES, ""))
     assert synalog.check(typed, assertions=False) == ([], [])
-    assert synalog.compile(typed, predicate, engine=engine) == synalog.compile(plain, predicate, engine=engine)
+    typed, plain = (synalog.compile(source, predicate, engine=engine) for source in (typed, plain))
+    if (predicate, engine) == ("Total", "clickhouse"):  # its sums of decimals wrap around, without an error
+        assert "decimal overflow" in typed and "decimal overflow" not in plain
+        return
+    assert typed == plain
 
 
 def test_postgresql_casts_a_combine_to_the_declared_type():
