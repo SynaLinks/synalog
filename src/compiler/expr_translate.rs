@@ -1331,7 +1331,8 @@ impl<'a> ExprTranslator<'a> {
                         } else if let Some((arithmetic, operands)) =
                             self.dialect.checks_overflow().then(|| {
                                 // A product of decimals has a check of its own.
-                                let apart = |e: &Json| self.dialect.product_of_decimals().is_some() && self.is_product_of_decimals(e);
+                                let apart = |e: &Json| call_of(e).is_some_and(|(name, _)| self.dialect.of_decimals(name).is_some())
+                                    && self.number(e) == Some(Number::Decimal);
                                 Arithmetic::to_check(expr, |e| self.number(e), &apart)
                             }).flatten()
                         {
@@ -1374,8 +1375,8 @@ impl<'a> ExprTranslator<'a> {
                                 }
                                 _ => tmpl.clone(),
                             };
-                            let tmpl = &match self.dialect.product_of_decimals() {
-                                Some(checked) if self.is_product_of_decimals(expr) => checked.to_string(),
+                            let tmpl = &match self.dialect.of_decimals(pred_name) {
+                                Some(checked) if self.number(expr) == Some(Number::Decimal) => checked.to_string(),
                                 _ => tmpl.clone(),
                             };
                             tasks.push(Task::Combine(CK::TemplateParens(self.of_null_lists(pred_name, &sides, tmpl.clone())), 2));
@@ -1411,7 +1412,9 @@ impl<'a> ExprTranslator<'a> {
                                 ("Div", 2) if whole => self.dialect.whole_division(),
                                 // As it is: the engine's own may go through a float.
                                 ("Floor" | "Ceil" | "Ceiling" | "Trunc" | "Round", 1) if whole => "{0}",
-                                _ => floats.then(|| self.dialect.of_floats(pred_name)).flatten().unwrap_or(tmpl),
+                                _ if floats => self.dialect.of_floats(pred_name).unwrap_or(tmpl),
+                                _ if self.number(expr) == Some(Number::Decimal) => self.dialect.of_decimals(pred_name).unwrap_or(tmpl),
+                                _ => tmpl,
                             };
                             let tmpl = match indexed.first() {
                                 Some((_, e)) if self.dialect.zeros_apart(pred_name) => {
@@ -2751,11 +2754,6 @@ impl<'a> ExprTranslator<'a> {
     /// The number `expr` is, or that the elements of a list are.
     pub fn number(&self, expr: &Json) -> Option<Number> {
         self.numbers(expr)?.number()
-    }
-
-    /// Whether `expr` multiplies a decimal, and by no float.
-    fn is_product_of_decimals(&self, expr: &Json) -> bool {
-        matches!(call_of(expr), Some(("*", sides)) if sides.len() == 2) && self.number(expr) == Some(Number::Decimal)
     }
 
     fn is_float_value(&self, expr: &Json) -> bool {

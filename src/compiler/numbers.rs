@@ -199,8 +199,7 @@ pub fn numbers_of(expr: &Json, variables: &HashMap<String, Numbers>, columns: Co
     };
     match name {
         "ToInt64" | "Div" | "Count" | "Size" | "Length" | "Range" => Some(Numbers::Of(Number::Int)),
-        "/" => computed(Number::Finite, Number::Decimal),
-        "Avg" => computed(Number::Finite, Number::Finite),
+        "/" | "Avg" => computed(Number::Finite, Number::Finite),
         "+" | "-" | "*" | "Agg+" | "Sum" => computed(Number::Int, Number::Decimal),
         // Of others, what it is depends on the engine.
         "%" => of_arguments().filter(|n| n.number() == Some(Number::Int)),

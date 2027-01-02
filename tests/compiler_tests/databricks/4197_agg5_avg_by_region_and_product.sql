@@ -18,7 +18,7 @@ AS UNUSED_TABLE_NAME(id, r, p, q, pr))
 SELECT
   S.r AS r,
   S.p AS p,
-  AVG(S.q) AS v
+  AVG(CAST(S.q AS DOUBLE)) AS v
 FROM
   t_0_S AS S
 GROUP BY 1, 2 ORDER BY r NULLS LAST, p NULLS LAST;

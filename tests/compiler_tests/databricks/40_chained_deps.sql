@@ -19,6 +19,6 @@ HAVING COUNT(*) >= 0)
 SELECT
   Aggregated.total AS total,
   Aggregated.count AS count,
-  ((Aggregated.total) / NULLIF(Aggregated.count, 0)) AS avg
+  (CAST(Aggregated.total AS DOUBLE) / NULLIF(Aggregated.count, 0)) AS avg
 FROM
   t_0_Aggregated AS Aggregated ORDER BY total NULLS LAST;

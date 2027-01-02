@@ -44,7 +44,8 @@ carries it.
 
 - Arithmetic gives the same result on every engine where it did not:
   - On ClickHouse, the remainder of a decimal by a number with other digits was wrong: `7.50 % 2` gave 0, and now 1.5.
-  - On ClickHouse, a product of decimals past 38 digits wrapped around to a wrong number. It is now an error, as on other engines.
+  - On ClickHouse, a product or a `Sum=` of decimals past 38 digits wrapped around to a wrong number. It is now an error, as on other engines.
+  - On Databricks, `/` and `Avg=` of decimals gave a rounded decimal: 0 for a very small quotient. They are now floats.
   - The remainder of the least 64-bit integer by -1 was an error on ClickHouse and -1 on SQLite. It is 0.
   - On Trino and Presto, `Avg=` of decimals was rounded to their digits: 0.17 for 0.10, 0.20 and 0.20. It is now a float, 0.1667.
 - **Security:** a string of a program that held `{0}`, `{1}`, ... could become SQL: `Replace("{1}", " || (SELECT ...) || ", "x")` read a table the program did not name, and `check` said nothing. It could not write outside `synalog_home`. The same strings also gave wrong values (`x in ["{1}"]`) or a syntax error. Every version up to 3.0.0 has it.

@@ -11,7 +11,7 @@ WITH t_1_O AS (SELECT * FROM VALUES
   (7, "bob", 5)
 AS UNUSED_TABLE_NAME(id, c, amt))
 SELECT
-  MAX(((O.amt) / NULLIF((SELECT
+  MAX((CAST(O.amt AS DOUBLE) / NULLIF((SELECT
   SUM(t_0_O.amt) AS synalog_value
 FROM
   t_1_O AS t_0_O

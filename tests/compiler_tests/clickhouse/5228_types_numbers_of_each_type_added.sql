@@ -12,7 +12,7 @@ SET allow_suspicious_types_in_group_by = 1;
 SET allow_suspicious_types_in_order_by = 1;
 
 SELECT
-  (((SUM(orders.amount)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(orders.amount)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(orders.amount)) * toInt8(1)) - (SUM(toFloat64(orders.amount)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS amount,
+  (SUM(orders.amount) + throwIf(ifNull(SUM(orders.amount) != SUM(orders.amount * materialize(toDecimal256(1, 0))), 0), 'decimal overflow')) AS amount,
   (((SUM(orders.weight)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(orders.weight)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(orders.weight)) * toInt8(1)) - (SUM(toFloat64(orders.weight)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS weight,
   (((SUM(orders.id)) * toInt8(1)) + throwIf(ifNull(abs(toFloat64((SUM(orders.id)) * toInt8(1))) < 3.7e19 AND abs(toFloat64((SUM(orders.id)) * toInt8(1)) - (SUM(toFloat64(orders.id)))) > 4.6e18, 0), 'integer overflow') /* overflow */) AS ids
 FROM

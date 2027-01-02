@@ -13,7 +13,7 @@ FROM
   t_1_V AS V
 GROUP BY 1)
 SELECT
-  AVG(S.t) AS a
+  AVG(CAST(S.t AS DOUBLE)) AS a
 FROM
   t_0_S AS S
 HAVING COUNT(*) >= 0;

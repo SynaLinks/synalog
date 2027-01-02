@@ -10,7 +10,7 @@ AS UNUSED_TABLE_NAME(n, s))
 SELECT
   MIN(V.s) AS lo,
   MAX(V.s) AS hi,
-  AVG(V.s) AS a
+  AVG(CAST(V.s AS DOUBLE)) AS a
 FROM
   t_0_V AS V
 HAVING COUNT(*) >= 0;

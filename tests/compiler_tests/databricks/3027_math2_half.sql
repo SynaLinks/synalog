@@ -15,6 +15,6 @@ WITH t_1_V AS (SELECT * FROM VALUES
 AS UNUSED_TABLE_NAME(id, x))
 SELECT
   t_0_V.id AS id,
-  ((t_0_V.x) / NULLIF(2, 0)) AS v
+  (CAST(t_0_V.x AS DOUBLE) / NULLIF(2, 0)) AS v
 FROM
   t_1_V AS t_0_V ORDER BY id NULLS LAST;

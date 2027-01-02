@@ -1,4 +1,5 @@
-"""A whole number past 64 bits is never a wrong one, on any engine.
+"""A whole number past 64 bits is never a wrong one, on any engine, nor is a
+decimal past 38 digits.
 
 ClickHouse wraps around and SQLite goes on with floats: the compiler writes a
 check there. Each engine either stops, or gives the exact result in a larger
@@ -7,10 +8,13 @@ type (a sum on DuckDB, PostgreSQL and MySQL).
 
 from __future__ import annotations
 
+import re
+from decimal import Decimal
+
 import pytest
 
 import synalog
-from conftest import ENGINES
+from conftest import ENGINES, table_steps
 
 MOST = 2**63 - 1
 V = "V(a: {0}, b: {1}, c: 1.5);\n"
@@ -72,6 +76,34 @@ def test_sums(engine, name, runner_for):
     for rule in ("Q(x? += a) distinct :- V(a:);", f"Q(x:) :- x == (combine += a :- a in [{a}, {b}]);"):
         value = run(engine, runner_for, facts + rule)
         assert value == exact if value is not STOPPED else exact > MOST, (rule, value)
+
+
+#: Decimals: the expression of a rule that aggregates, their values, and the exact result.
+DECIMALS = {
+    "a product past": ("Sum= d * e", ["90000000000000000000.00"], 81 * 10**38),
+    "a product": ("Sum= d * e", ["-9000000000.50"], Decimal("81000000009000000000.25")),
+    "a sum past": ("Sum= d * e", ["90000000000000000.00"] * 30, 243 * 10**33),
+    "a sum": ("Sum= d", ["0.10", "-0.10", "0.20"], Decimal("0.20")),
+    "a sum of nulls": ("Sum= d", [None], None),
+}
+
+
+@on(ENGINES)
+@pytest.mark.parametrize("name", DECIMALS)
+def test_decimals(engine, name, runner_for):
+    expression, values, exact = DECIMALS[name]
+    rows = ", ".join(f"({i}, {v!r}, {v!r})".replace("'", '"') for i, v in enumerate(values))
+    source = f"# Table: money(id: Int, d: Decimal(31, 2), e: Decimal(31, 2)) = [{rows}]\n"
+    source += "M(d:, e:) :- money(d:, e:), d ~ Decimal(31, 2), e ~ Decimal(31, 2);\n"
+    source += f"Q(x? {expression}) distinct :- M(d:, e:);"
+    plan = table_steps(engine, source) + synalog.plan(source, "Q", engine=engine)
+    try:
+        [(value,)] = runner_for(engine).run_plan(plan)
+    except Exception as e:  # noqa: BLE001 — each driver has its own
+        assert "past" in name and re.search("(?i)overflow|out.of.range|exceed|too large", str(e)), e
+        return
+    # SQLite has no decimals, but floats.
+    assert value is None if exact is None else float(value) == pytest.approx(float(exact), rel=1e-12)
 
 
 @on(ENGINES)

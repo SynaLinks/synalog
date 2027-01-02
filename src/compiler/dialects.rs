@@ -577,9 +577,10 @@ pub trait Dialect {
         None
     }
 
-    /// `{0} * {1}`, one of them a decimal and the other no float, where a
-    /// result of too many digits is wrong, not an error as on the others.
-    fn product_of_decimals(&self) -> Option<&'static str> {
+    /// The template of a product or a sum of decimals, none of them a float,
+    /// where a result of too many digits is wrong, not an error as on the
+    /// other engines.
+    fn of_decimals(&self, _function: &str) -> Option<&'static str> {
         None
     }
 
@@ -3002,6 +3003,8 @@ impl Dialect for DatabricksDialect {
         m.insert("Unique", "array_sort(array_distinct({0}))");
         // A list's values in order; its distinct values, in order.
         m.insert("Sort", "array_sort({0})");
+        // That of decimals is a decimal here, rounded.
+        m.insert("Avg", "AVG(CAST(%s AS DOUBLE))");
         // The median, exact, between the two middle values for an even count.
         m.insert("Median", "PERCENTILE({0}, 0.5)");
         // The `{1}` quantile, exact: between the two values around it, linearly.
@@ -3092,6 +3095,8 @@ impl Dialect for DatabricksDialect {
 
     fn infix_operators(&self) -> HashMap<&'static str, &'static str> {
         let mut m = HashMap::new();
+        // Of decimals it is a decimal here, rounded: a small quotient is 0.
+        m.insert("/", "CAST(%s AS DOUBLE) / NULLIF(%s, 0)");
         m.insert("++", "CONCAT(%s, %s)");
         // ARRAY_CONTAINS(array, element): the membership operands arrive as
         // (element, array), so swap them.
@@ -3477,14 +3482,20 @@ impl Dialect for ClickHouseDialect {
              [({0}) + (({1}) - ({1}))], [({1}) + (({0}) - ({0}))]), 1)",
         )
     }
-    fn product_of_decimals(&self) -> Option<&'static str> {
-        // Past 38 digits it wraps around, without an error: it is then off by
-        // more than itself.
-        Some(
-            "arrayElement(arrayMap((synalog_a, synalog_b) -> synalog_a * synalog_b + throwIf(ifNull(\
+    fn of_decimals(&self, function: &str) -> Option<&'static str> {
+        // Past 38 digits both wrap around, without an error.
+        match function {
+            // It is then off by more than itself.
+            "*" => Some("arrayElement(arrayMap((synalog_a, synalog_b) -> synalog_a * synalog_b + throwIf(ifNull(\
              abs(toFloat64(synalog_a * synalog_b) - toFloat64(synalog_a) * toFloat64(synalog_b)) \
-             > abs(toFloat64(synalog_a) * toFloat64(synalog_b)) / 2, 0), 'decimal overflow'), [{0}], [{1}]), 1)",
-        )
+             > abs(toFloat64(synalog_a) * toFloat64(synalog_b)) / 2, 0), 'decimal overflow'), [{0}], [{1}]), 1)"),
+            // In 256 bits it does not. Without `materialize`, the engine takes
+            // the factor out of the sum, which then wraps around as well.
+            "Agg+" | "Sum" => Some(
+                "(SUM({0}) + throwIf(ifNull(SUM({0}) != SUM({0} * materialize(toDecimal256(1, 0))), 0), 'decimal overflow'))",
+            ),
+            _ => None,
+        }
     }
     fn whole_division(&self) -> &'static str { "if({1} = 0, NULL, toInt64(intDiv({0}, if({1} = 0, 1, {1}))))" }
     fn typed_by_numbers(&self, ty: &Type) -> bool { holds_record(ty) }

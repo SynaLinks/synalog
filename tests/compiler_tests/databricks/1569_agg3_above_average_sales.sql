@@ -14,7 +14,7 @@ WITH t_1_Sale AS (SELECT * FROM VALUES
   (10, "east", "cake", 3, 80)
 AS UNUSED_TABLE_NAME(id, region, item, qty, price)),
 t_2_A AS (SELECT
-  AVG(((t_3_Sale.qty) * (t_3_Sale.price))) AS a
+  AVG(CAST(((t_3_Sale.qty) * (t_3_Sale.price)) AS DOUBLE)) AS a
 FROM
   t_1_Sale AS t_3_Sale
 HAVING COUNT(*) >= 0)

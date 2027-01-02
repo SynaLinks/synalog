@@ -30,7 +30,7 @@ FROM
   FROM synalog_read0
   LEFT JOIN (
     SELECT
-      AVG(O.amt) AS synalog_value,
+      AVG(CAST(O.amt AS DOUBLE)) AS synalog_value,
       synalog_outer.synalog_k0 AS synalog_k0
     FROM
       (SELECT DISTINCT synalog_v0 AS synalog_k0 FROM synalog_read0) AS synalog_outer, t_2_O AS O

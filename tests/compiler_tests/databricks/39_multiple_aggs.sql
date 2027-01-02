@@ -17,7 +17,7 @@ t_0_CustomerStats AS (SELECT
   SUM(1) AS count,
   MAX(Transactions.col2) AS max_txn,
   MIN(Transactions.col2) AS min_txn,
-  AVG(Transactions.col2) AS avg_txn
+  AVG(CAST(Transactions.col2 AS DOUBLE)) AS avg_txn
 FROM
   t_1_Transactions AS Transactions
 GROUP BY 1)

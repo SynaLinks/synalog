@@ -9,6 +9,6 @@ WITH t_0_V AS (SELECT * FROM VALUES
 AS UNUSED_TABLE_NAME(n, s))
 SELECT
   (SELECT
-  AVG(V.s) AS synalog_value
+  AVG(CAST(V.s AS DOUBLE)) AS synalog_value
 FROM
   t_0_V AS V) AS t;

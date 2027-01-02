@@ -11,7 +11,7 @@ WITH t_0_B AS (SELECT * FROM VALUES
   (7, "Valis", "dick", 1981, 271, true)
 AS UNUSED_TABLE_NAME(id, title, author, year, pages, sf))
 SELECT
-  AVG(STRUCT((B.pages > 300) AS long, B.pages AS pages).pages) AS a
+  AVG(CAST(STRUCT((B.pages > 300) AS long, B.pages AS pages).pages AS DOUBLE)) AS a
 FROM
   t_0_B AS B
 HAVING COUNT(*) >= 0;

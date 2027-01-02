@@ -9,7 +9,7 @@ WITH t_0_Person AS (SELECT * FROM VALUES
   (5, "eve", null)
 AS UNUSED_TABLE_NAME(id, name, age))
 SELECT
-  AVG(Person.age) AS a
+  AVG(CAST(Person.age AS DOUBLE)) AS a
 FROM
   t_0_Person AS Person
 HAVING COUNT(*) >= 0;

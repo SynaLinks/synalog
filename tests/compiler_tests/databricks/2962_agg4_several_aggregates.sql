@@ -18,7 +18,7 @@ SELECT
   SUM(S.qty) AS u,
   MIN(S.price) AS lo,
   MAX(S.price) AS hi,
-  AVG(S.price) AS avg
+  AVG(CAST(S.price AS DOUBLE)) AS avg
 FROM
   t_0_S AS S
 GROUP BY 1 ORDER BY shop NULLS LAST, n NULLS LAST, u NULLS LAST, lo NULLS LAST, hi NULLS LAST, avg NULLS LAST;

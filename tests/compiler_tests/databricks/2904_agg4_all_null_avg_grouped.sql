@@ -14,7 +14,7 @@ WITH t_0_S AS (SELECT * FROM VALUES
 AS UNUSED_TABLE_NAME(id, shop, day, product, qty, price))
 SELECT
   S.shop AS shop,
-  AVG(S.qty) AS a
+  AVG(CAST(S.qty AS DOUBLE)) AS a
 FROM
   t_0_S AS S
 WHERE

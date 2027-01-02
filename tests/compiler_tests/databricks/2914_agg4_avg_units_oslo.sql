@@ -13,7 +13,7 @@ WITH t_0_S AS (SELECT * FROM VALUES
   (9, "lima", "2026-02-14", "cake", 2, 5.0E0)
 AS UNUSED_TABLE_NAME(id, shop, day, product, qty, price))
 SELECT
-  AVG(S.qty) AS a
+  AVG(CAST(S.qty AS DOUBLE)) AS a
 FROM
   t_0_S AS S
 WHERE

@@ -3,8 +3,8 @@
 
 WITH t_0_V AS (SELECT * FROM VALUES
   (1, 0.1E0),
-  (2, ((1) / NULLIF(3, 0))),
-  (3, ((4) / NULLIF(2, 0))),
+  (2, (CAST(1 AS DOUBLE) / NULLIF(3, 0))),
+  (3, (CAST(4 AS DOUBLE) / NULLIF(2, 0))),
   (4, 1e6)
 AS UNUSED_TABLE_NAME(k, x))
 SELECT

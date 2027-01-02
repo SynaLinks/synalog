@@ -13,6 +13,6 @@ WITH t_0_R AS (SELECT * FROM VALUES
 AS UNUSED_TABLE_NAME(k, x, s, b))
 SELECT
   R.k AS k,
-  ((R.x) / NULLIF(2, 0)) AS h
+  (CAST(R.x AS DOUBLE) / NULLIF(2, 0)) AS h
 FROM
   t_0_R AS R ORDER BY h desc, k NULLS LAST;

@@ -14,7 +14,7 @@ WITH t_0_Sale AS (SELECT * FROM VALUES
   (10, "east", "cake", 3, 80)
 AS UNUSED_TABLE_NAME(id, region, item, qty, price))
 SELECT
-  AVG(Sale.price) AS a
+  AVG(CAST(Sale.price AS DOUBLE)) AS a
 FROM
   t_0_Sale AS Sale
 WHERE

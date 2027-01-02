@@ -13,7 +13,7 @@ WITH t_1_S AS (SELECT * FROM VALUES
   (9, "lima", "2026-02-14", "cake", 2, 5.0E0)
 AS UNUSED_TABLE_NAME(id, shop, day, product, qty, price))
 SELECT
-  AVG(CASE WHEN (t_0_S.qty IS null) THEN 0 ELSE 1 END) AS s
+  AVG(CAST(CASE WHEN (t_0_S.qty IS null) THEN 0 ELSE 1 END AS DOUBLE)) AS s
 FROM
   t_1_S AS t_0_S
 WHERE
